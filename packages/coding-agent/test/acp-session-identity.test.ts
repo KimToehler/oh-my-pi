@@ -214,25 +214,27 @@ function holdDeleteConfirmation(): { reached: Promise<void>; release(): void } {
 		);
 	};
 	const originalV1 = AgentSideConnection.prototype.sessionUpdate;
-	vi.spyOn(AgentSideConnection.prototype, "sessionUpdate").mockImplementation(
-		async function (this: AgentSideConnection, notification) {
-			if (isConfirmation(notification)) {
-				reached.resolve();
-				await released.promise;
-			}
-			return await originalV1.call(this, notification);
-		},
-	);
+	vi.spyOn(AgentSideConnection.prototype, "sessionUpdate").mockImplementation(async function (
+		this: AgentSideConnection,
+		notification,
+	) {
+		if (isConfirmation(notification)) {
+			reached.resolve();
+			await released.promise;
+		}
+		return await originalV1.call(this, notification);
+	});
 	const originalV2 = AgentSideConnectionV2.prototype.sessionUpdate;
-	vi.spyOn(AgentSideConnectionV2.prototype, "sessionUpdate").mockImplementation(
-		async function (this: AgentSideConnectionV2, notification) {
-			if (isConfirmation(notification)) {
-				reached.resolve();
-				await released.promise;
-			}
-			return await originalV2.call(this, notification);
-		},
-	);
+	vi.spyOn(AgentSideConnectionV2.prototype, "sessionUpdate").mockImplementation(async function (
+		this: AgentSideConnectionV2,
+		notification,
+	) {
+		if (isConfirmation(notification)) {
+			reached.resolve();
+			await released.promise;
+		}
+		return await originalV2.call(this, notification);
+	});
 	return { reached: reached.promise, release: released.resolve };
 }
 

@@ -931,27 +931,28 @@ describe("cancel and errors (plan 5)", () => {
 			const releaseWrite = Promise.withResolvers<void>();
 			const idleQueued = Promise.withResolvers<void>();
 			let chain: Promise<unknown> = Promise.resolve();
-			const spy = vi
-				.spyOn(AgentSideConnectionV2.prototype, "sessionUpdate")
-				.mockImplementation(function (this: AgentSideConnectionV2, notification) {
-					const { update } = notification;
-					const hold =
-						update.sessionUpdate === "tool_call_update" &&
-						update.toolCallId === "call-todo" &&
-						update.status === "completed";
-					if (update.sessionUpdate === "state_update" && update.state === "idle") idleQueued.resolve();
-					const previous = chain;
-					const write = (async () => {
-						await previous;
-						if (hold) {
-							writeHeld.resolve();
-							await releaseWrite.promise;
-						}
-						return await original.call(this, notification);
-					})();
-					chain = write.catch(() => {});
-					return write;
-				});
+			const spy = vi.spyOn(AgentSideConnectionV2.prototype, "sessionUpdate").mockImplementation(function (
+				this: AgentSideConnectionV2,
+				notification,
+			) {
+				const { update } = notification;
+				const hold =
+					update.sessionUpdate === "tool_call_update" &&
+					update.toolCallId === "call-todo" &&
+					update.status === "completed";
+				if (update.sessionUpdate === "state_update" && update.state === "idle") idleQueued.resolve();
+				const previous = chain;
+				const write = (async () => {
+					await previous;
+					if (hold) {
+						writeHeld.resolve();
+						await releaseWrite.promise;
+					}
+					return await original.call(this, notification);
+				})();
+				chain = write.catch(() => {});
+				return write;
+			});
 			teardown.unshift(async () => {
 				releaseWrite.resolve();
 				spy.mockRestore();
@@ -997,15 +998,16 @@ describe("cancel and errors (plan 5)", () => {
 		const original = AgentSideConnectionV2.prototype.sessionUpdate;
 		const writeHeld = Promise.withResolvers<void>();
 		const releaseWrite = Promise.withResolvers<void>();
-		const spy = vi
-			.spyOn(AgentSideConnectionV2.prototype, "sessionUpdate")
-			.mockImplementation(async function (this: AgentSideConnectionV2, notification) {
-				if (notification.update.sessionUpdate === "user_message") {
-					writeHeld.resolve();
-					await releaseWrite.promise;
-				}
-				return await original.call(this, notification);
-			});
+		const spy = vi.spyOn(AgentSideConnectionV2.prototype, "sessionUpdate").mockImplementation(async function (
+			this: AgentSideConnectionV2,
+			notification,
+		) {
+			if (notification.update.sessionUpdate === "user_message") {
+				writeHeld.resolve();
+				await releaseWrite.promise;
+			}
+			return await original.call(this, notification);
+		});
 		teardown.unshift(async () => {
 			releaseWrite.resolve();
 			spy.mockRestore();
@@ -1054,12 +1056,13 @@ describe("cancel and errors (plan 5)", () => {
 				});
 			const releaseWrite = Promise.withResolvers<void>();
 			const originalUpdate = AgentSideConnectionV2.prototype.sessionUpdate;
-			const write = vi
-				.spyOn(AgentSideConnectionV2.prototype, "sessionUpdate")
-				.mockImplementation(async function (this: AgentSideConnectionV2, notification) {
-					if (notification.update.sessionUpdate === "available_commands_update") await releaseWrite.promise;
-					return await originalUpdate.call(this, notification);
-				});
+			const write = vi.spyOn(AgentSideConnectionV2.prototype, "sessionUpdate").mockImplementation(async function (
+				this: AgentSideConnectionV2,
+				notification,
+			) {
+				if (notification.update.sessionUpdate === "available_commands_update") await releaseWrite.promise;
+				return await originalUpdate.call(this, notification);
+			});
 			const originalDispose = session.dispose.bind(session);
 			const dispose = vi.spyOn(session, "dispose").mockImplementation(async (...args) => {
 				if (resume === "while the close disposes the session") {

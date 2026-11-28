@@ -404,10 +404,8 @@ describe("reflection bundle", () => {
 		const childRewards: Record<string, number> = {};
 		const baseRewards: Record<string, number> = {};
 		tasks.forEach((task, i) => {
-			if (i < 4)
-				[childRewards[task], baseRewards[task]] = [1, 0]; // improvements
-			else if (i < 8)
-				[childRewards[task], baseRewards[task]] = [0, 1]; // regressions
+			if (i < 4) [childRewards[task], baseRewards[task]] = [1, 0]; // improvements
+			else if (i < 8) [childRewards[task], baseRewards[task]] = [0, 1]; // regressions
 			else [childRewards[task], baseRewards[task]] = [0, 0]; // persistent failures
 		});
 		const mk = (rewards: Record<string, number>, jobName: string) =>
