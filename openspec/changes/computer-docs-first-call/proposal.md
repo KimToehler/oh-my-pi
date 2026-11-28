@@ -12,7 +12,7 @@ Since commit 97534f8afd inlined that documentation (so a computer session no lon
 - With `first-call`, the `computer` prelude is listed in the eval description's first-call block with its one-line summary instead of the inline `<computer>` block, and its full documentation (the same rendered text the inline block carries, including the active `computer.takeover` wording) is delivered as the first-call guide after the tool batch that first names or calls `computer`.
 - The always-on `# Computer Use` system-prompt guidance block stays in both modes, so the first call is still written with the core routes in view.
 - Sessions without the `read` tool keep today's behaviour in both modes: every topic is inlined in the eval description and no guide is sent.
-- Changing the setting rebuilds the system prompt while the transcript is empty, like `computer.enabled`; mid-session, the cached prompt stays byte-stable and the new mode applies from the next prompt rebuild or session.
+- The mode is read once, when a session creates its `computer` prelude, and stays fixed for that session: the provider-bound eval description and the guide behaviour never change mid-session. A changed setting applies to sessions started afterwards (new processes, subagents, restarts).
 
 Alternative considered and rejected: turning `computer.enabled` off and enabling it per session. Autonomous goal-mode lanes and QA subagents (the `app-qa-drivers` skill permits `computer` for app dialogs and host menus) cannot switch the setting themselves, so the capability would be missing exactly where it is used without a human present.
 
@@ -27,7 +27,7 @@ Alternative considered and rejected: turning `computer.enabled` off and enabling
 
 - `packages/coding-agent/src/tools/settings.ts`: new `computer.documentation` enum setting in the Computer group.
 - `packages/coding-agent/src/tools/computer.ts`: prelude definition derives `inlineDocumentation` and `firstCallDocumentation` from the setting.
-- `packages/coding-agent/src/session/agent-session.ts`: setting listener reusing the eval-prelude reconcile path.
+- `packages/coding-agent/src/sdk.ts` (unchanged): it creates the computer prelude once per session, which is where the mode is captured.
 - Tests: `packages/coding-agent/test/tools/eval-description.test.ts` and `packages/coding-agent/test/eval-prelude-guides.test.ts`.
 - `docs/` settings reference and `packages/coding-agent/CHANGELOG.md` (Added).
 - No wire, persistence or provider change. Users who keep the default see no difference.

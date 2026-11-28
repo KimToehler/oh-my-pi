@@ -49,3 +49,14 @@ A session without the `read` tool SHALL get every eval documentation topic, incl
 #### Scenario: Negative control
 - **WHEN** that session's eval tool description is checked for a `help://eval/computer` link without the documentation text
 - **THEN** a check that only the link is present MUST fail
+
+### Requirement: The delivery mode is fixed for a running session
+A session SHALL read `computer.documentation` once, when it creates its `computer` prelude, and SHALL keep that mode for its lifetime: changing the setting afterwards SHALL NOT change the eval tool description sent to the provider nor the session's guide behaviour. Sessions created after the change SHALL use the new value.
+
+#### Scenario: Mid-session change leaves the provider-bound description unchanged
+- **WHEN** a running session with the `computer` prelude created and `inlineToolDescriptors: off` has its `computer.documentation` value changed from `inline` to `first-call`, and another from `first-call` to `inline`, and each then sends its next model request
+- **THEN** each next request carries an eval tool description byte-identical to the one its session sent before the change
+
+#### Scenario: Negative control
+- **WHEN** a new session is created after the value changed from `inline` to `first-call`
+- **THEN** a check that its eval tool description equals the first session's description MUST fail
