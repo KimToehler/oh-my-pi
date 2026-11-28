@@ -68,9 +68,6 @@ import { MCPManager } from "../../mcp/manager";
 import { reconnectMcpManagerServer } from "../../mcp/oauth-reauth";
 import type { MCPServerConfig } from "../../mcp/types";
 import { loadAllExtensions } from "../../modes/components/extensions/state-manager";
-import { AgentRegistry } from "../../registry/agent-registry";
-import { registerPersistedSubagents } from "../../registry/persisted-agents";
-import type { AgentCostSnapshot } from "../view-model/overlays/agent-hub-projection";
 import {
 	normalizePlanTitle,
 	type PlanApprovalDetails,
@@ -100,7 +97,6 @@ import { buildAvailableSlashCommands, toAcpAvailableCommands } from "../../slash
 import type { SlashCommandRuntime } from "../../slash-commands/types";
 import { DEFAULT_STT_MODEL_KEY, STT_MODELS } from "../../stt/models";
 import { refreshAgentDiscovery } from "../../task";
-import { sumSubagentTreeCost } from "../agent-hub-runtime";
 import { AUTO_THINKING, parseConfiguredThinkingLevel } from "../../thinking/levels";
 import {
 	choiceValue,
@@ -174,7 +170,6 @@ import { cfgGoalEnabled } from "../../goals/settings";
 import { cfgMcpStartupTimeoutMs } from "../../mcp/settings";
 import { cfgPlanEnabled } from "../../plan-mode/settings";
 import { currentTheme } from "@oh-my-pi/pi-tui/theme/runtime";
-import { SessionObserverRegistry } from "../../task/session-observer-registry";
 import { extensionTheme } from "../../ui/extensions/render-output";
 
 const DEFAULT_PLAN_FILE_URL = "local://PLAN.md";
@@ -1066,10 +1061,6 @@ export class AcpAgent implements Agent {
 	#foregroundTurns = new WeakMap<ForegroundWork, PromptTurnState>();
 	#surfaceV2: AcpSurface<AcpWireV2>;
 	#v2ClientCapabilities: v2.ClientCapabilities | undefined;
-	/** ACP has no Agent Hub, so tree costs read each subagent's live session directly. */
-	#subagentObservers = new SessionObserverRegistry();
-	#subagentSessionCosts = new WeakMap<object, AgentCostSnapshot>();
-	#subagentCostHydrations = new Map<string, Promise<void>>();
 
 	/** The one send funnel for core-built v1 notifications; the surface sends or converts them. */
 	#emit(notification: SessionNotification, source?: AcpEmitSource): Promise<void> {
@@ -1131,6 +1122,7 @@ export class AcpAgent implements Agent {
 	async newSession(params: NewSessionRequest): Promise<NewSessionResponse> {
 		this.#assertAbsoluteCwd(params.cwd);
 		const record = await this.#createNewSessionRecord(params.cwd, params.mcpServers);
+		await record.session.modelRegistry.awaitBackgroundRefresh();
 		const response: NewSessionResponse = {
 			sessionId: record.protocolSessionId,
 			...(await this.#surfaceV1.sessionSetupResponse(record, "new")),
@@ -1143,6 +1135,7 @@ export class AcpAgent implements Agent {
 		this.#assertAbsoluteCwd(params.cwd);
 		const record = await this.#loadManagedSession(params.sessionId, params.cwd, params.mcpServers);
 		await this.#surface.replay(record);
+		await record.session.modelRegistry.awaitBackgroundRefresh();
 		const response: LoadSessionResponse = await this.#surfaceV1.sessionSetupResponse(record, "load");
 		this.#scheduleBootstrapUpdates(record.protocolSessionId);
 		return response;
@@ -1168,6 +1161,7 @@ export class AcpAgent implements Agent {
 	async resumeSession(params: ResumeSessionRequest): Promise<ResumeSessionResponse> {
 		this.#assertAbsoluteCwd(params.cwd);
 		const record = await this.#resumeManagedSession(params.sessionId, params.cwd, params.mcpServers ?? []);
+		await record.session.modelRegistry.awaitBackgroundRefresh();
 		const response: ResumeSessionResponse = await this.#surfaceV1.sessionSetupResponse(record, "resume");
 		this.#scheduleBootstrapUpdates(record.protocolSessionId);
 		return response;
@@ -1176,6 +1170,7 @@ export class AcpAgent implements Agent {
 	async unstable_forkSession(params: ForkSessionRequest): Promise<ForkSessionResponse> {
 		this.#assertAbsoluteCwd(params.cwd);
 		const record = await this.#forkManagedSession(params);
+		await record.session.modelRegistry.awaitBackgroundRefresh();
 		const response: ForkSessionResponse = {
 			sessionId: record.protocolSessionId,
 			...(await this.#surfaceV1.sessionSetupResponse(record, "fork")),
@@ -1220,6 +1215,7 @@ export class AcpAgent implements Agent {
 			newSession: async params => {
 				this.#assertAbsoluteCwd(params.cwd);
 				const record = await this.#createNewSessionRecord(params.cwd, toV1McpServers(params.mcpServers));
+				await record.session.modelRegistry.awaitBackgroundRefresh();
 				const setup = await this.#surfaceV2.sessionSetupResponse(record, "new");
 				this.#scheduleBootstrapUpdates(record.protocolSessionId);
 				return { sessionId: record.protocolSessionId, ...setup };
@@ -1233,6 +1229,7 @@ export class AcpAgent implements Agent {
 					toV1McpServers(params.mcpServers),
 				);
 				await this.#surfaceV2.replay(record, params.replayFrom);
+				await record.session.modelRegistry.awaitBackgroundRefresh();
 				const setup = await this.#surfaceV2.sessionSetupResponse(record, "resume");
 				this.#scheduleBootstrapUpdates(record.protocolSessionId);
 				return setup;
@@ -2206,10 +2203,7 @@ export class AcpAgent implements Agent {
 			throw error;
 		}
 		// Before the first usage update: persisted background subagents count toward the loaded session's cost.
-		await this.#hydratePersistedSubagentCosts(
-			session.sessionManager.getSessionFile() ?? undefined,
-			session.sessionManager.isSessionOnDisk(),
-		);
+		await session.hydratePersistedSubagents();
 		return await this.#registerPreparedSession(session, mcpServers, setToolUIContext, protocolSessionId);
 	}
 
@@ -2998,6 +2992,7 @@ export class AcpAgent implements Agent {
 	}
 
 	async #setModelById(session: AgentSession, modelId: string): Promise<void> {
+		await session.modelRegistry.awaitBackgroundRefresh();
 		const model = session.getAvailableModels().find(candidate => this.#toModelId(candidate) === modelId);
 		if (!model) {
 			throw new Error(`Unknown ACP model: ${modelId}`);
@@ -3481,35 +3476,11 @@ export class AcpAgent implements Agent {
 	 * `usage_update` land after the client already saw the turn go idle.
 	 */
 	#sessionTreeCost(record: ManagedSessionRecord): number {
-		const sessionManager = record.session.sessionManager;
-		const rootSessionFile = sessionManager.getSessionFile() ?? undefined;
 		// Loads hydrate before registering; this only starts it for a session switched in place.
-		void this.#hydratePersistedSubagentCosts(rootSessionFile, sessionManager.isSessionOnDisk());
-		const usage = sessionManager.getUsageStatistics();
-		const treeCost = sumSubagentTreeCost({
-			refs: AgentRegistry.global().list(),
-			observers: this.#subagentObservers,
-			rootSessionFile,
-			sessionCosts: this.#subagentSessionCosts,
-		});
+		void record.session.hydratePersistedSubagents();
+		const usage = record.session.sessionManager.getUsageStatistics();
+		const treeCost = record.session.getSubagentTreeSpend().cost;
 		return Math.max(0, usage.cost - usage.subagentCost) + Math.max(treeCost, usage.subagentCost);
-	}
-
-	/**
-	 * Register a loaded session's persisted subagent transcripts (with usage
-	 * history) once per root, as the TUI does, so background spend from before a
-	 * restart still counts after `session/load`.
-	 */
-	#hydratePersistedSubagentCosts(rootSessionFile: string | undefined, onDisk: boolean): Promise<void> {
-		if (!rootSessionFile || !onDisk) return Promise.resolve();
-		let hydration = this.#subagentCostHydrations.get(rootSessionFile);
-		if (!hydration) {
-			hydration = registerPersistedSubagents(AgentRegistry.global(), rootSessionFile).catch(error => {
-				logger.warn("Persisted subagent cost hydration failed", { rootSessionFile, error: String(error) });
-			});
-			this.#subagentCostHydrations.set(rootSessionFile, hydration);
-		}
-		return hydration;
 	}
 
 	async #listStoredSessions(cwd?: string): Promise<StoredSessionInfo[]> {
@@ -3735,6 +3706,7 @@ export class AcpAgent implements Agent {
 			async () => ({ cancelled: false, result: await relocateHeadlessSession(runtime, targetPath) }),
 			{ detachesRun: false },
 		);
+		if (result.memoryWarning) await runtime.output(result.memoryWarning);
 		if (result.ok) return { ok: true };
 		if (result.fatal) {
 			this.#endSessionAfterTurn(record, undefined);

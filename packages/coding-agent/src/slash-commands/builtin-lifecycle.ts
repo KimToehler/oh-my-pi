@@ -139,14 +139,19 @@ function formatWorkspaceDirectories(runtime: SlashCommandRuntime, note?: string)
 /**
  * Run the shared headless relocation with this runtime. Returns a result when
  * the move did not complete; `undefined` on success so the caller can report
- * its own confirmation.
+ * its own confirmation. The memory warning for the directory the session ends
+ * up in is reported after the move or its rollback settled, so a failed
+ * delivery cannot roll back a committed move.
  */
 async function relocateWithRuntime(
 	runtime: SlashCommandRuntime,
 	resolvedPath: string,
 ): Promise<SlashCommandResult | undefined> {
 	const outcome = await relocateHeadlessSession(runtime, resolvedPath);
-	if (outcome.ok) return undefined;
+	if (outcome.ok) {
+		if (outcome.memoryWarning) await runtime.output(outcome.memoryWarning);
+		return undefined;
+	}
 	if (outcome.fatal) {
 		await runtime.output(outcome.reason);
 		// The session is unusable: the host stops accepting work for it, then it is disposed at once.
@@ -154,7 +159,9 @@ async function relocateWithRuntime(
 		await runtime.session.dispose();
 		return commandConsumed();
 	}
-	return usage(outcome.reason, runtime);
+	const failure = await usage(outcome.reason, runtime);
+	if (outcome.memoryWarning) await runtime.output(outcome.memoryWarning);
+	return failure;
 }
 
 /** Session id `/pin` and `/unpin` act on (the argument's match, else the active session), or the usage result. */
@@ -454,7 +461,8 @@ export const BUILTIN_LIFECYCLE_SLASH_COMMANDS: ReadonlyArray<SlashCommandSpec> =
 			return commandConsumed({ agentInvoked: true });
 		},
 		handleTui: async (_command, runtime) => {
-			const didRetry = await runtime.ctx.session.retry();
+			// The viewed session, like Alt+R: a focused subagent retries its own failed turn.
+			const didRetry = await runtime.ctx.viewSession.retry();
 			if (!didRetry) {
 				runtime.ctx.showStatus("Nothing to retry");
 			}

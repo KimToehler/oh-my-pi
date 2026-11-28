@@ -362,10 +362,10 @@ describe("tui session move", () => {
 			const entered = Promise.withResolvers<void>();
 			const gate = Promise.withResolvers<void>();
 			const applyCwdChange = mode.applyCwdChange.bind(mode);
-			vi.spyOn(mode, "applyCwdChange").mockImplementation(async cwd => {
+			vi.spyOn(mode, "applyCwdChange").mockImplementation(async (cwd, options) => {
 				entered.resolve();
 				await gate.promise;
-				return applyCwdChange(cwd);
+				return applyCwdChange(cwd, options);
 			});
 			try {
 				const relocation = relocate();
@@ -471,8 +471,8 @@ describe("tui session move", () => {
 			// Only the move's own apply fails; the rollback's re-apply of the source cwd runs for real.
 			const applyCwdChange = mode.applyCwdChange.bind(mode);
 			let failed = false;
-			vi.spyOn(mode, "applyCwdChange").mockImplementation(async cwd => {
-				if (failed) return applyCwdChange(cwd);
+			vi.spyOn(mode, "applyCwdChange").mockImplementation(async (cwd, options) => {
+				if (failed) return applyCwdChange(cwd, options);
 				failed = true;
 				entered.resolve();
 				await gate.promise;
