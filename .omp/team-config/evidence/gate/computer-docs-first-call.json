@@ -1,0 +1,87 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/computer-docs-first-call",
+  "plan_sha256": "a75598ca4c5b0779ad3b21d7082bbd31a850a91cadb84f1d3d5f7ec6a5dbde7f",
+  "reviewed_sha": "b07bad7faf65c241d36528f275cd692af664ce75",
+  "diff_base": "c8270934d0ef6ac1054e0fdd4bd1b301cddea506",
+  "reviewers_run": [
+    "implementation-audit"
+  ],
+  "decision_reason": "Depth standard from gate.md: mandatory class none and no review, gate or release mechanism changes; one implementation-audit",
+  "mandatory_class": "none",
+  "implementation_models": [
+    "anthropic/claude-opus-5-5"
+  ],
+  "qa": [
+    {
+      "name": "Q1 requirement: computer documentation delivery is selectable",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/computer-docs-first-call/wave-1/q1-selectable.md",
+      "artifact_sha256": "f2aa19d048e1492e10cb4d648bb3eb6b199378a3bc6000a54b85e6e8865818ad"
+    },
+    {
+      "name": "Q2 requirement: first-call mode lists computer in one line",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/computer-docs-first-call/f1/r2-first-call-listing.md",
+      "artifact_sha256": "a5d8533f298cd8d23aa3124fbb6cce6bd933aa2da26c273e4b4045dbebb12f9b"
+    },
+    {
+      "name": "Q3 requirement: first-call mode delivers the full documentation after first use",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/computer-docs-first-call/f1/r3-guide-delivery.md",
+      "artifact_sha256": "2341624362a43fccf16cfb37eb357a2331a545a2b8f02c9b770ccb6b69505922"
+    },
+    {
+      "name": "Q4 requirement: sessions without read keep inline topics",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/computer-docs-first-call/wave-1/q4-no-read.md",
+      "artifact_sha256": "45fa000c1e3494b985191eccb0b41f75458d33f5d12699fbb87b363ea45c7dec"
+    },
+    {
+      "name": "Q5 requirement: the delivery mode is fixed for a running session",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/computer-docs-first-call/wave-1/q5-mode-fixed-midsession.md",
+      "artifact_sha256": "3c71952a490689bafc3f9bf060292215cd5950356bc041a6670573c43413935b"
+    },
+    {
+      "name": "Q6 happy path: first computer call without a prior help read",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/computer-docs-first-call/f1/r5-happy-path.md",
+      "artifact_sha256": "181a6faa29258d47ff8fc0c05ec80bcffb0e73926ce2fad4e08c25835c250232"
+    },
+    {
+      "name": "Q7 riskiest edge: guide carries the omp-decides takeover wording",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/computer-docs-first-call/f1/r6-edge-takeover.md",
+      "artifact_sha256": "74bc7f54bf07dd6da05ae2fc001c67c23e5057326ad65bfb861ff60a8595249b"
+    },
+    {
+      "name": "Q8 regression: browser first-call guide still follows a browser cell",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/computer-docs-first-call/f1/r7-regression-browser.md",
+      "artifact_sha256": "6e0ed75984511cf176c54be781c47134cfb7728aba164bd49a8c2a042dfd4f59"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/computer-docs-first-call/wave-1/trailer-implementation-audit.txt",
+      "trailer_sha256": "49d5491d6e0ffc67142acc96c541803f96bda38ea2050376753289073644d6b2",
+      "note": "PASS, no blockers; non-blocking notes: docs/tools/computer.md:27 inline wording, test/eval-prelude-guides.test.ts:339 pins a wording fragment"
+    }
+  ],
+  "blockers": []
+}

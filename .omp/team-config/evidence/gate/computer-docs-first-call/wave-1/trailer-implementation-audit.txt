@@ -1,0 +1,40 @@
+## 1. Goal and behavioural contract
+
+Implementation meets the requested delivery contract: default inline rendering is preserved; first-call mode uses the existing guide mechanism; the mode is captured when the prelude is created.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Traced the complete supplied diff through SDK prelude caching, description generation, provider tool normalization, naming detection, guide delivery, and conversation reset. No blocking defect found.
+
+Note: `docs/tools/computer.md:27` still unconditionally promises inline documentation at startup, contradicting the new setting. Qualify this as default/inline behaviour. Non-blocking: documentation inconsistency only.
+
+## 3. Security and privacy delta
+
+No security delta found. Approval, authorization, desktop execution, and credential handling remain unchanged.
+
+## 4. Verification adequacy
+
+Reviewed the new tests, existing generic/browser guide tests, and supplied Q1–Q8 QA matrix. Tests capture provider-request descriptions and model-visible guide delivery rather than merely inspecting configuration. The invocation stub does not bypass naming detection or guide delivery.
+
+Note: `packages/coding-agent/test/eval-prelude-guides.test.ts:339` pins a natural-language fragment. Prefer comparing delivery against the independently rendered takeover-specific documentation. Non-blocking: maintenance brittleness, not a demonstrated behavioural defect.
+
+Checks were not rerun. QA captures and mutation results are author-supplied evidence, not independently reproduced.
+
+## 5. Final verdict
+
+No blockers. Residual uncertainty concerns unexecuted combinations; generic coverage supports string/comment filtering, compaction recovery, and conversation resets.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Mentioning computer only inside ordinary string literals, comments, or another object's property must not incur computer guide delivery.
+  positive_witness: A first-call session evaluating print("computer") or obj.computer receives no computer guide.
+  negative_control: Substring-based detection queues a computer guide for print("computer") and MUST fail.
+  observable: Absence versus presence of a typed eval-prelude-guide message naming computer after the cell; existing generic probe tests cover the filtering mechanism.
+  boundary: Eval source-name detection through hidden conversation-message delivery.
+END-REVIEW-TRAILER
