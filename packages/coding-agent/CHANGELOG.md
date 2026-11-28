@@ -10,6 +10,7 @@
 
 ### Added
 
+- `computer.documentation: first-call` keeps the ~8.5k-token computer documentation out of every request: computer is listed in one line and its full documentation arrives after the first Eval cell that uses it.
 - Plan mode can have each proposed plan reviewed by a model from a different family before approval (`plan.review.enabled`, off by default); a rejection goes back to the planner for up to two rounds and a review that cannot run never blocks.
 - SDK: task results can list the models that answered (`SingleResult.answeringModels`)
 - ACP protocol v2 is available as an opt-in (`acp.protocolV2`): clients get explicit run-state updates, ids for the prompts saved in your transcript that stay stable across resume (agent replies and locally handled commands get fresh ids), and resume replay on request.
