@@ -868,6 +868,33 @@ export const cfgComputerTakeover = register({
 	},
 });
 
+export const cfgComputerDocumentation = register({
+	id: "computer.documentation",
+	type: "enum",
+	values: ["inline", "first-call"] as const,
+	default: "inline",
+	ui: {
+		tab: "tools",
+		group: "Computer",
+		label: "Computer Documentation",
+		description:
+			"How the computer prelude's documentation reaches the model. Read when a session creates the prelude: a change applies to omp processes and subagents started afterwards, while a running session (including after /new) keeps its mode",
+		options: [
+			{
+				value: "inline",
+				label: "Inline",
+				description: "Write the full documentation into the eval tool description of every request",
+			},
+			{
+				value: "first-call",
+				label: "First call",
+				description:
+					"List computer in one line; send the full documentation as a guide after the first eval cell that uses it (needs the read tool, otherwise it stays inline)",
+			},
+		],
+	},
+});
+
 export const cfgImagesQuestionTimeoutMs = register({
 	id: "images.questionTimeoutMs",
 	type: "number",

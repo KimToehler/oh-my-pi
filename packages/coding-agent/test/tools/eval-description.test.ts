@@ -9,12 +9,14 @@ import type { EvalPreludeDefinition } from "@oh-my-pi/pi-coding-agent/eval/prelu
 import { disposeAllKernelSessions, executePython } from "@oh-my-pi/pi-coding-agent/eval/py/executor";
 import type { ToolSession } from "@oh-my-pi/pi-coding-agent/tools";
 import { EvalTool, getEvalToolDescription } from "@oh-my-pi/pi-coding-agent/tools/eval";
+import { createComputerPrelude } from "@oh-my-pi/pi-coding-agent/tools/computer";
 import { getEvalDocTopics } from "@oh-my-pi/pi-coding-agent/tools/eval-doc-topics";
 import { ReadTool } from "@oh-my-pi/pi-coding-agent/tools/read";
 import { TempDir } from "@oh-my-pi/pi-utils";
 
 import { cfgEvalPy } from "@oh-my-pi/pi-coding-agent/eval/settings";
 import { cfgTaskMaxRecursionDepth } from "@oh-my-pi/pi-coding-agent/task/settings";
+import { cfgComputerDocumentation } from "@oh-my-pi/pi-coding-agent/tools/settings";
 
 function makeSession(opts: {
 	cwd?: string;
@@ -249,6 +251,65 @@ describe("eval tool description", () => {
 		expect(new EvalTool(session).description).not.toContain("No `read` needed");
 		session.noteEvalPreludeCall = () => {};
 		expect(new EvalTool(session).description).toContain("No `read` needed");
+	});
+
+	describe("computer documentation delivery", () => {
+		function computerTool(settings: Record<string, unknown>, opts: { readActive?: boolean } = {}) {
+			let preludes: readonly EvalPreludeDefinition[] = [];
+			const session = makeSession({
+				settings: { "computer.enabled": true, ...settings },
+				preludes: () => preludes,
+				readActive: opts.readActive,
+			});
+			session.noteEvalPreludeCall = () => {};
+			const prelude = createComputerPrelude(session, () => ({
+				async run() {
+					return { displays: [], returnValue: undefined, screenshots: [] };
+				},
+				async capabilities() {
+					return undefined;
+				},
+				async reset() {},
+				async close() {},
+			}));
+			preludes = [prelude];
+			return { session, prelude, tool: new EvalTool(session) };
+		}
+
+		it("writes the full documentation inline by default", () => {
+			const { prelude, tool } = computerTool({});
+			expect(tool.description).toContain("<computer>");
+			expect(tool.description).toContain(prelude.documentation.trim());
+			expect(tool.description).not.toContain("help://eval/computer");
+		});
+
+		it("lists computer in one line with a first-call guide in first-call mode", () => {
+			const { prelude, tool } = computerTool({ "computer.documentation": "first-call" });
+			const summary = prelude.documentation.trim().split("\n", 1)[0]!;
+			expect(tool.description).toContain(`- \`computer\`: ${summary} → \`help://eval/computer\``);
+			expect(tool.description).not.toContain("<computer>");
+			expect(tool.description).not.toContain(prelude.documentation.trim());
+			expect(prelude.firstCallDocumentation?.trim()).toBe(prelude.documentation.trim());
+		});
+
+		it("keeps the full documentation in a session without read", () => {
+			const { prelude, tool } = computerTool({ "computer.documentation": "first-call" }, { readActive: false });
+			expect(tool.description).toContain(prelude.documentation.trim());
+			expect(tool.description).not.toContain("No `read` needed");
+		});
+
+		it("keeps a created prelude's description when the setting changes", () => {
+			for (const [from, to] of [
+				["inline", "first-call"],
+				["first-call", "inline"],
+			] as const) {
+				const { session, tool } = computerTool({ "computer.documentation": from });
+				const before = tool.description;
+				cfgComputerDocumentation.override(session.settings, to);
+				expect(tool.description).toBe(before);
+				expect(computerTool({ "computer.documentation": to }).tool.description).not.toBe(before);
+			}
+		});
 	});
 });
 

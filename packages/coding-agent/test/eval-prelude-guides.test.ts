@@ -10,6 +10,7 @@ import { Settings } from "@oh-my-pi/pi-coding-agent/config/settings";
 import { createAgentSession } from "@oh-my-pi/pi-coding-agent/sdk";
 import type { AgentSession } from "@oh-my-pi/pi-coding-agent/session/agent-session";
 import { SessionManager } from "@oh-my-pi/pi-coding-agent/session/session-manager";
+import { cfgComputerDocumentation } from "@oh-my-pi/pi-coding-agent/tools/settings";
 import { removeSyncWithRetries, Snowflake, spillUrlIds } from "@oh-my-pi/pi-utils";
 
 function text(context: Context): string {
@@ -251,5 +252,106 @@ describe("Eval first-call guide messages", () => {
 				message => message.role === "custom" && message.customType === "eval-prelude-guide",
 			),
 		).toHaveLength(1);
+	});
+
+	describe("computer documentation", () => {
+		async function openComputer(documentation: "inline" | "first-call", takeover = "fallback") {
+			const { session } = await createAgentSession({
+				cwd: dir,
+				agentDir: dir,
+				modelRegistry,
+				sessionManager: SessionManager.inMemory(dir),
+				settings: Settings.isolated({
+					"computer.enabled": true,
+					"computer.documentation": documentation,
+					"computer.takeover": takeover,
+					inlineToolDescriptors: "off",
+					"browser.enabled": false,
+					"archive.enabled": false,
+					"async.enabled": false,
+					"compaction.enabled": false,
+					"todo.enabled": false,
+				}),
+				model: getBundledModel("openai", "gpt-4o-mini"),
+				disableExtensionDiscovery: true,
+				skills: [],
+				contextFiles: [],
+				promptTemplates: [],
+				slashCommands: [],
+				enableMCP: false,
+				enableLsp: false,
+				skipPythonPreflight: true,
+			});
+			sessions.push(session);
+			const definition = session.getEvalPreludes().find(prelude => prelude.name === "computer");
+			if (!definition) throw new Error("Expected computer prelude");
+			// The cells only name `computer`; a call reaching the desktop would fail the test.
+			definition.invoke = async () => {
+				throw new Error("unexpected computer call");
+			};
+			return { session, documentation: definition.documentation.trim() };
+		}
+
+		function evalDescription(context: Context): string {
+			const tool = context.tools?.find(candidate => candidate.name === "eval");
+			if (!tool) throw new Error("Expected eval tool");
+			return tool.description;
+		}
+
+		function guideMessages(session: AgentSession) {
+			return session.agent.state.messages.filter(
+				message => message.role === "custom" && message.customType === "eval-prelude-guide",
+			);
+		}
+
+		it("sends the full documentation once, after the first cell naming computer", async () => {
+			const { session, documentation } = await openComputer("first-call");
+			const calls = await drive(session, ["typeof computer", "typeof computer"]);
+			expect(evalDescription(calls[0]!)).not.toContain(documentation);
+			expect(text(calls[0]!)).not.toContain(documentation);
+			expect(text(calls[1]!)).toContain(documentation);
+			expect(text(calls[2]!).split(documentation)).toHaveLength(2);
+			expect(guideMessages(session)).toHaveLength(1);
+			expect(guideMessages(session)[0]).toMatchObject({ display: false, details: { names: ["computer"] } });
+		});
+
+		it("sends no computer documentation to a session that never names computer", async () => {
+			const { session, documentation } = await openComputer("first-call");
+			const calls = await drive(session, ["1 + 1"]);
+			for (const context of calls) {
+				expect(text(context)).not.toContain(documentation);
+				expect(evalDescription(context)).not.toContain(documentation);
+			}
+			expect(guideMessages(session)).toHaveLength(0);
+		});
+
+		it("sends no guide in inline mode", async () => {
+			const { session, documentation } = await openComputer("inline");
+			const calls = await drive(session, ["typeof computer"]);
+			expect(evalDescription(calls[0]!)).toContain(documentation);
+			expect(text(calls[1]!)).not.toContain(documentation);
+			expect(guideMessages(session)).toHaveLength(0);
+		});
+
+		it("carries the omp-decides takeover wording in the guide", async () => {
+			const { session } = await openComputer("first-call", "always");
+			const calls = await drive(session, ["typeof computer"]);
+			expect(text(calls[1]!)).toContain("input omp runs in takeover");
+		});
+
+		it("keeps a running session's eval description when the setting changes", async () => {
+			for (const [from, to] of [
+				["inline", "first-call"],
+				["first-call", "inline"],
+			] as const) {
+				const { session } = await openComputer(from);
+				const before = await drive(session, ["1 + 1"]);
+				cfgComputerDocumentation.override(session.settings, to);
+				const after = await drive(session, ["1 + 1"]);
+				expect(evalDescription(after[0]!)).toBe(evalDescription(before.at(-1)!));
+				const fresh = await drive((await openComputer(to)).session, ["1 + 1"]);
+				expect(evalDescription(fresh[0]!)).not.toBe(evalDescription(before.at(-1)!));
+			}
+		});
 	});
 });

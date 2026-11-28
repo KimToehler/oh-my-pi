@@ -28,6 +28,7 @@ import { clampTimeout } from "./tool-timeouts";
 
 import {
 	cfgComputerTakeover,
+	cfgComputerDocumentation,
 	cfgComputerDisplay,
 	cfgComputerEnabled,
 	cfgComputerMaxHeight,
@@ -161,6 +162,9 @@ export function createComputerPrelude(
 		unregisterOwner();
 		void controller.close();
 	});
+	// Fixed for the session: the eval description re-reads this definition on every request, so following the live
+	// setting would change the provider-bound tool prefix mid-session.
+	const firstCall = cfgComputerDocumentation.get(session.settings) === "first-call";
 
 	return {
 		name: "computer",
@@ -168,7 +172,12 @@ export function createComputerPrelude(
 		get documentation() {
 			return renderComputerPrompt(computerPreludeAssets.documentation, cfgComputerTakeover.get(session.settings));
 		},
-		inlineDocumentation: true,
+		inlineDocumentation: !firstCall,
+		get firstCallDocumentation() {
+			return firstCall
+				? renderComputerPrompt(computerPreludeAssets.documentation, cfgComputerTakeover.get(session.settings))
+				: undefined;
+		},
 		javascript: computerPreludeAssets.javascript,
 		python: computerPreludeAssets.python,
 		exports: ["computer"],
