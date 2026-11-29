@@ -123,6 +123,7 @@ function createDelayedSession(
 			return true;
 		},
 		disableStopTimeTodoReminders: () => {},
+		waitForRunEnd: async () => {},
 		prepareForHeadlessAdvisorDrain: () => {
 			advisorDrainPrepared = true;
 		},
@@ -316,6 +317,7 @@ describe("print mode working indicator", () => {
 				return true;
 			},
 			disableStopTimeTodoReminders: () => {},
+			waitForRunEnd: async () => {},
 			prepareForHeadlessAdvisorDrain: () => {},
 			waitForIdle: async () => {},
 			waitForAdvisorCatchup: async (timeoutMs: number) => {
@@ -379,6 +381,7 @@ describe("print mode working indicator", () => {
 			},
 			setTextOutputCommitted: () => {},
 			disableStopTimeTodoReminders: () => {},
+			waitForRunEnd: async () => {},
 			prepareForHeadlessAdvisorDrain: () => {},
 			waitForIdle: async () => {},
 			waitForAdvisorCatchup: async (timeoutMs: number) => {
@@ -426,6 +429,7 @@ describe("print mode working indicator", () => {
 				return true;
 			},
 			disableStopTimeTodoReminders: () => {},
+			waitForRunEnd: async () => {},
 			prepareForHeadlessAdvisorDrain: () => {},
 			waitForIdle: async () => {},
 			waitForAdvisorCatchup: async () => true,

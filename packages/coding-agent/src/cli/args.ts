@@ -7,7 +7,8 @@ import chalk from "@oh-my-pi/pi-utils/chalk";
 import type { MotionMode } from "../config/motion-presets";
 import type { ServiceTierOpenAISettingValue } from "../config/service-tier";
 import type { ApprovalMode } from "../tools/approval";
-import { CLI_THINKING_LEVELS, parseCliThinkingLevel } from "../thinking/levels";
+import { CLI_THINKING_LEVELS } from "../thinking/cli-levels";
+import { parseCliThinkingLevel } from "../thinking/levels";
 import { type ConfiguredThinkingLevel } from "../utils/render-utils";
 import { BUILTIN_TOOL_NAMES, normalizeToolNames } from "../tools/builtin-names";
 import {
@@ -59,7 +60,7 @@ export interface Args {
 	serviceTier?: ServiceTierOpenAISettingValue;
 	hideThinking?: boolean;
 	advisor?: boolean;
-	/** Print mode: wake the session with background-job results before exiting (`async.printWake`). */
+	/** Print mode: wake the session with background-job results before exiting, even when `async.printWake` is off. */
 	waitAsync?: boolean;
 	externalThinking?: boolean;
 	continue?: boolean;

@@ -75,8 +75,14 @@ import {
 	type ResolvedApprovedPlan,
 } from "../../plan-mode/approved-plan";
 import { autosaveApprovedPlan } from "../../plan-mode/plan-autosave";
-import type { AgentSession, AgentSessionEvent, ResolvedRoleModel } from "../../session/agent-session";
+import {
+	type AgentSession,
+	type AgentSessionEvent,
+	cutsTurnOff,
+	type ResolvedRoleModel,
+} from "../../session/agent-session";
 import type { SubmissionOutcome } from "../../session/agent-session-types";
+import { INTERRUPTED_TURN_ERROR } from "../../session/exit-diagnostics";
 import { cfgCycleOrder } from "../../config/model-settings";
 import { modelsAreEqual } from "@oh-my-pi/pi-catalog/models";
 import { shortenPath } from "../../utils/render-utils";
@@ -1690,13 +1696,14 @@ export class AcpAgent implements Agent {
 	}
 
 	/**
-	 * Transition a still-running turn into cancellation: mark intent, drop the live-event
-	 * subscription, start the bounded `abort()` race, and resolve the ACP prompt response
-	 * with `stopReason: "cancelled"` so the client sees acceptance immediately. The
-	 * returned promise is the cleanup barrier — it resolves when `abort()` completes and
-	 * rejects when the timeout fires. Idempotent: a second call returns the same barrier.
+	 * Mark the turn canceled, stop event delivery and begin bounded abort cleanup.
+	 * The reason labels the aborted turn. Client cancels keep the user-interrupt label.
 	 */
-	#beginCancelCleanup(record: ManagedSessionRecord, work: ForegroundWork): Promise<void> {
+	#beginCancelCleanup(
+		record: ManagedSessionRecord,
+		work: ForegroundWork,
+		reason: string = USER_INTERRUPT_LABEL,
+	): Promise<void> {
 		if (work.cleanup) {
 			return work.cleanup;
 		}
@@ -1707,7 +1714,7 @@ export class AcpAgent implements Agent {
 		const goalStop = record.goal.stop();
 		work.abortController.abort();
 		work.unsubscribe?.();
-		const cleanup = this.#runCancelCleanup(record, work, goalStop);
+		const cleanup = this.#runCancelCleanup(record, work, goalStop, reason);
 		work.cleanup = cleanup;
 		this.#finishPrompt(record, {
 			stopReason: "cancelled",
@@ -1716,13 +1723,18 @@ export class AcpAgent implements Agent {
 		return cleanup;
 	}
 
-	async #runCancelCleanup(record: ManagedSessionRecord, work: ForegroundWork, goalStop: AcpGoalStop): Promise<void> {
+	async #runCancelCleanup(
+		record: ManagedSessionRecord,
+		work: ForegroundWork,
+		goalStop: AcpGoalStop,
+		reason: string,
+	): Promise<void> {
 		let timer: NodeJS.Timeout | undefined;
 		// The interrupted pause stays bound to this abort until the abort itself settles, even when the
 		// cleanup timeout wins the race below and the session is being closed.
 		const abort = (async () => {
 			try {
-				await record.session.abort({ reason: USER_INTERRUPT_LABEL, goalStamp: goalStop.stamp });
+				await record.session.abort({ reason, goalStamp: goalStop.stamp });
 			} finally {
 				goalStop.abortSettled();
 			}
@@ -3869,7 +3881,7 @@ export class AcpAgent implements Agent {
 	): Promise<void> {
 		record.closedError ??= RequestError.resourceNotFound(sessionId);
 		try {
-			await this.#cancelPromptForClose(record);
+			await this.#cancelPromptForClose(record, cancelReasonFor(disposal?.reason));
 			// The close response is the session's last frame (v2: queued and in-flight updates are written first).
 			if (!disposal) await this.#surface.drain(record);
 			await this.#disposeSessionRecord(record, disposal?.reason);
@@ -3903,14 +3915,14 @@ export class AcpAgent implements Agent {
 		return record.closedError !== undefined;
 	}
 
-	async #cancelPromptForClose(record: ManagedSessionRecord): Promise<void> {
+	async #cancelPromptForClose(record: ManagedSessionRecord, reason: string = USER_INTERRUPT_LABEL): Promise<void> {
 		// The same view `cancel` uses: v2 work lives in `record.foreground`, not `record.promptTurn`.
 		const promptTurn = this.#turnOf(record);
 		if (!isPromptTurnInFlight(promptTurn)) {
 			return;
 		}
 		this.#surface.beforeCancel(record);
-		const cleanup = promptTurn.work.cleanup ?? this.#beginCancelCleanup(record, promptTurn.work);
+		const cleanup = promptTurn.work.cleanup ?? this.#beginCancelCleanup(record, promptTurn.work, reason);
 		try {
 			await cleanup;
 		} catch (error) {
@@ -3962,11 +3974,12 @@ export class AcpAgent implements Agent {
 			this.#sessions.clear();
 			// Closes that were queued or are running finish here too, so dispose returns with every record disposed.
 			const closing = Array.from(this.#closing.entries());
+			const abortReason = cancelReasonFor(reason);
 			await Promise.all(
 				records.map(async ([sessionId, record]) => {
 					try {
 						record.closedError ??= RequestError.resourceNotFound(sessionId);
-						await this.#cancelPromptForClose(record);
+						await this.#cancelPromptForClose(record, abortReason);
 						await this.#disposeSessionRecord(record, reason);
 					} catch (error) {
 						logger.warn("Failed to clean up ACP session", { acpSessionId: sessionId, error });
@@ -3993,4 +4006,9 @@ export class AcpAgent implements Agent {
 
 		await this.#disposePromise;
 	}
+}
+
+/** Abort label for a turn stopped by close or dispose: shutdown signals mark it interrupted so `--restore` resumes it. */
+function cancelReasonFor(reason: postmortem.Reason | undefined): string {
+	return cutsTurnOff(reason) ? INTERRUPTED_TURN_ERROR : USER_INTERRUPT_LABEL;
 }
