@@ -2,9 +2,33 @@
 
 ## [Unreleased]
 
+### Breaking Changes
+
+- SDK: `PlanProposalHandler` now receives the resolved plan (`{ planFilePath, planContent, title }`) instead of the proposed title; `AgentSession.preparePlanForReview` was removed.
+- SDK: `ClientBridge.deferAgentInitiatedTurns` and `AgentSession.setAcpPromptOpen()` were replaced by one callback, `ClientBridge.allowAgentInitiatedTurns?: () => boolean`, asked whenever a turn the agent starts on its own (such as a background-job wake) would begin; return what you used to pass to `setAcpPromptOpen`.
+- ACP sessions now default to the `write` approval mode when no config or flag sets `tools.approvalMode`; tool calls the TUI would ask about send a `session/request_permission`. Set `tools.approvalMode: yolo` or launch `omp acp --yolo` to keep running without prompts.
+
 ### Added
 
 - Python `eval` kernels now reclaim memory after five unused turns when usage exceeds 2 GB and prompt the agent to reset the kernel at 4 GB. On macOS, kernels return freed memory to the system by default unless `MallocLargeCache` is already set.
+- `computer.documentation: first-call` keeps the ~8.5k-token computer documentation out of every request: computer is listed in one line and its full documentation arrives after the first Eval cell that uses it.
+- Plan mode can have each proposed plan reviewed by a model from a different family before approval (`plan.review.enabled`, off by default); a rejection goes back to the planner for up to two rounds and a review that cannot run never blocks.
+- SDK: task results can list the models that answered (`SingleResult.answeringModels`)
+- ACP protocol v2 is available as an opt-in (`acp.protocolV2`): clients get explicit run-state updates, ids for the prompts saved in your transcript that stay stable across resume (agent replies and locally handled commands get fresh ids), and resume replay on request.
+- ACP clients such as JetBrains IDEs can pick a Goal mode: your next message becomes the objective, the agent keeps working on it turn after turn within that reply until the goal is complete, Stop pauses the goal, and your next message resumes it (`goal.continuationModes` now includes `"acp"` by default)
+- `wait` and `read proc://` now show a running subagent's run time, request count, cost, context fill and stage, so a subagent that is looping is visible without opening its transcript
+- Subagents that keep compacting are now stopped automatically: after `task.softCompactionBudget` compactions (default 3) they are asked to wrap up (when `task.softRequestBudgetNotice` is on), and one more compaction stops the run and asks for a final report
+- The agent can move its own session into another checkout of the repository with the new `session_move` tool (interactive, ACP and RPC sessions): the main checkout, a registered worktree, or a new worktree it creates under `worktree.repoDir` (default `.worktrees`); the move happens after the current tool batch and the conversation continues in the new directory
+- RPC `get_state` now reports the session's working directory as `cwd`
+- Subagents of an ACP session now read and write files through the client like the parent (so they see unsaved editor buffers) and inherit the session's "reject always" answers, including denials made while they run
+
+### Changed
+
+- ACP plan approval no longer asks the judge model to recommend an implementation model; the dialog opens immediately with the `default` role preselected, like the terminal approval slider
+- Deleting or moving files through `edit` now asks for approval every time outside `yolo` mode, in the TUI and in ACP
+- ACP permission requests now offer the same choices as the TUI prompt (approve for this session, always-ask-cached grants, reject for this session) and reach clients without form elicitation
+- Under ACP, extension commands calling `newSession`, `switchSession` or `branch` now get `{ cancelled: true }` and the session stays unchanged, instead of switching to a transcript the client never learns about; `navigateTree` and `reload` still work
+- The plan-reviewer agent no longer asks for a credential inventory when a plan only runs ordinary agent sessions on their existing provider login; copying, logging or storing a credential, or code that handles one, still gets the full check
 
 ### Fixed
 
@@ -32,38 +56,6 @@
 - `omp --help` now works without loading the native addon ([#20733](https://github.com/can1357/oh-my-pi/pull/20733) by [@Quantum-Quasar](https://github.com/Quantum-Quasar)).
 - `/usage` now displays percentage-only Z.AI quotas as percentages rather than labeling them as credits used ([#9979](https://github.com/can1357/oh-my-pi/pull/9979) by [@aleister1102](https://github.com/aleister1102)).
 - Fixed startup failures when multiple `omp` processes initialize the same database or another process is writing to an up-to-date database ([#17968](https://github.com/can1357/oh-my-pi/pull/17968) by [@sjawhar](https://github.com/sjawhar)).
-
-## [19.3.0] - 2026-11-28
-
-### Breaking Changes
-
-- SDK: `PlanProposalHandler` now receives the resolved plan (`{ planFilePath, planContent, title }`) instead of the proposed title; `AgentSession.preparePlanForReview` was removed.
-- SDK: `ClientBridge.deferAgentInitiatedTurns` and `AgentSession.setAcpPromptOpen()` were replaced by one callback, `ClientBridge.allowAgentInitiatedTurns?: () => boolean`, asked whenever a turn the agent starts on its own (such as a background-job wake) would begin; return what you used to pass to `setAcpPromptOpen`.
-- ACP sessions now default to the `write` approval mode when no config or flag sets `tools.approvalMode`; tool calls the TUI would ask about send a `session/request_permission`. Set `tools.approvalMode: yolo` or launch `omp acp --yolo` to keep running without prompts.
-
-### Added
-
-- `computer.documentation: first-call` keeps the ~8.5k-token computer documentation out of every request: computer is listed in one line and its full documentation arrives after the first Eval cell that uses it.
-- Plan mode can have each proposed plan reviewed by a model from a different family before approval (`plan.review.enabled`, off by default); a rejection goes back to the planner for up to two rounds and a review that cannot run never blocks.
-- SDK: task results can list the models that answered (`SingleResult.answeringModels`)
-- ACP protocol v2 is available as an opt-in (`acp.protocolV2`): clients get explicit run-state updates, ids for the prompts saved in your transcript that stay stable across resume (agent replies and locally handled commands get fresh ids), and resume replay on request.
-- ACP clients such as JetBrains IDEs can pick a Goal mode: your next message becomes the objective, the agent keeps working on it turn after turn within that reply until the goal is complete, Stop pauses the goal, and your next message resumes it (`goal.continuationModes` now includes `"acp"` by default)
-- `wait` and `read proc://` now show a running subagent's run time, request count, cost, context fill and stage, so a subagent that is looping is visible without opening its transcript
-- Subagents that keep compacting are now stopped automatically: after `task.softCompactionBudget` compactions (default 3) they are asked to wrap up (when `task.softRequestBudgetNotice` is on), and one more compaction stops the run and asks for a final report
-- The agent can move its own session into another checkout of the repository with the new `session_move` tool (interactive, ACP and RPC sessions): the main checkout, a registered worktree, or a new worktree it creates under `worktree.repoDir` (default `.worktrees`); the move happens after the current tool batch and the conversation continues in the new directory
-- RPC `get_state` now reports the session's working directory as `cwd`
-- Subagents of an ACP session now read and write files through the client like the parent (so they see unsaved editor buffers) and inherit the session's "reject always" answers, including denials made while they run
-
-### Changed
-
-- ACP plan approval no longer asks the judge model to recommend an implementation model; the dialog opens immediately with the `default` role preselected, like the terminal approval slider
-- Deleting or moving files through `edit` now asks for approval every time outside `yolo` mode, in the TUI and in ACP
-- ACP permission requests now offer the same choices as the TUI prompt (approve for this session, always-ask-cached grants, reject for this session) and reach clients without form elicitation
-- Under ACP, extension commands calling `newSession`, `switchSession` or `branch` now get `{ cancelled: true }` and the session stays unchanged, instead of switching to a transcript the client never learns about; `navigateTree` and `reload` still work
-- The plan-reviewer agent no longer asks for a credential inventory when a plan only runs ordinary agent sessions on their existing provider login; copying, logging or storing a credential, or code that handles one, still gets the full check
-
-### Fixed
-
 - A failed `computer` call in eval now records only `failed` in the eval status, so a caught missing-window error no longer writes other apps' window titles into the session file
 - Fixed a gateway cutting a long reasoning stream (`stream_disconnected: stream closed before response.completed`) switching the session to a fallback model on the first failure: the turn is now retried once on the same model, as it already was for a raw socket drop
 - Fixed `omp --restore` reviving subagents that had already submitted their result before the crash; it re-ran them and overwrote their saved output, often with an empty one
@@ -90,18 +82,11 @@
 - Fixed a `task` call that mixes blocking and background agents listing the finished background agents among the call's inline results; they now arrive in `details.asyncResults`, and `details.usage` still totals both
 - Fixed ACP plan mode without the `bash` tool never offering `propose`, so the plan could not be submitted for approval
 - Fixed `propose`, `resolve`, `reject` and `report_issue` run as commands inside `bash` skipping extension `tool_call` hooks and ACP permission prompts that the same tool gets as a top-level call
-- `providers.fetch` values `native`, `trafilatura`, and `lynx` are replaced by a single `local` value for the in-process reader engine.
-- `/fast`, `/ultrafast`, and `/computer` toggle without arguments and accept explicit `on` or `off`. Check their status with `/session info`. The legacy `/fast ultra` still enables Ultrafast.
-- Snapcompact uses one installed font for the whole transcript. If no installed font covers it, automatic and default manual compaction try the next configured method, and inline content stays as text. The `silver16-bw` frame layout is now `cjk16-bw`.
-- Removed the `cwd` parameter from the `bash` tool; a leading `cd <path> && …` still selects the working directory
-- Removed the `cwd` argument of the eval `sh` helper; every `sh` command starts in the session cwd (use `cd <path> && …` inside the command)
-- The `providers.fetch` configuration values `native`, `trafilatura`, and `lynx` have been replaced by the single `local` value for the in-process reader engine.
-- Removed unused `parse*Args` and `print*Help` exports from the CLI configuration, grep, plugin, setup, shell, web-search, and update modules.
-- The `logout` RPC command (and its SDK bindings) no longer takes a `disconnect` parameter; it always revokes the credential at the provider when one supports it.
-- omp no longer reads other agents' user-level config (`~/.claude`, `~/.claude.json`, Claude Code plugins, `~/.codex`, `~/.config/opencode`, `~/.cursor`, `~/.codeium/windsurf`, `~/.copilot`); the `enabledProviders` setting, the `skills.enableClaudeUser`, `skills.enableCodexUser`, `commands.enableClaudeUser` and `commands.enableOpencodeUser` settings, and the dashboard's per-provider user toggle are gone. If you had opted in, the first launch offers to symlink or copy what you were inheriting into `~/.omp/agent`
-- Dropped discovery of GitHub Copilot (`.github/copilot-instructions.md`, `.github/instructions`, `.github/prompts`, `.github/skills`), Cursor (`.cursor/rules`, `.cursorrules`, `.cursor/mcp.json`), Windsurf (`.windsurf/`), VS Code (`.vscode/mcp.json`) and Cline (`.clinerules`) config
-- Project-level Claude Code, Codex and OpenCode config is limited to MCP servers, skills, commands and `.claude/CLAUDE.md`; `.claude/{tools,extensions,hooks,settings.json,SYSTEM.md}`, Codex commands, prompts, hooks, tools and settings, and OpenCode plugins and settings no longer load
-- Moonshot no longer accepts `KIMI_API_KEY` as a fallback alias for `MOONSHOT_API_KEY`: the alias silently authenticated Moonshot and exposed Moonshot models whenever a Kimi Code key was set. `KIMI_API_KEY` now belongs to the mainland `kimi-code` provider (global accounts use `KIMI_CODE_GLOBAL_API_KEY`); migrate Moonshot Open Platform keys from `KIMI_API_KEY` to `MOONSHOT_API_KEY` ([#20509](https://github.com/can1357/oh-my-pi/pull/20509) by [@digi4care](https://github.com/digi4care)).
+
+## [19.3.0] - 2026-11-28
+
+### Breaking Changes
+
 - `/fast`, `/ultrafast`, and `/computer` now toggle with no arguments and accept `on` or `off`. Check their state with `/session info`. `/fast ultra` still enables Ultrafast.
 - Snapcompact uses one installed font for the whole transcript. If it cannot cover the content, automatic compaction and manual compaction without a specified method try the next configured method; inline content stays text. The `silver16-bw` layout is now `cjk16-bw`.
 - The `bash` tool and eval `sh` helper no longer accept `cwd`. Commands start in the session directory; use `cd <path> && …` to run them elsewhere.
