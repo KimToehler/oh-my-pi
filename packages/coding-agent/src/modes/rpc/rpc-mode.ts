@@ -81,6 +81,7 @@ import {
 	formatPersistenceDurabilityFailure,
 	formatPersistenceFailure,
 	formatPersistenceNotice,
+	writeStderrLineFlushed,
 } from "../persistence-failure";
 import { initializeExtensions } from "../runtime-init";
 import { cfgSpellingAutocomplete } from "../settings";
@@ -1311,7 +1312,11 @@ function parseFormDialogResponse(
 
 	// Reject names the form does not have; hidden inputs may be echoed but keep the form's own values.
 	const named = form.fields.filter(field => field.name);
-	const names = new Set([...named.map(field => field.name), ...form.hidden.map(([name]) => name)]);
+	const names = new Set([
+		...named.map(field => field.name),
+		...form.hidden.map(([name]) => name),
+		...form.cards.map(card => card.name),
+	]);
 	for (const name of Object.keys(submitted)) {
 		if (!names.has(name)) throw new Error(`Form dialog data carries unknown field ${JSON.stringify(name)}`);
 	}
@@ -1347,6 +1352,13 @@ function parseFormDialogResponse(
 		for (const { value, carried } of values) {
 			if (carried && value !== undefined) data[name] = value;
 		}
+	}
+	// A card answers `true` (swiped right) or `false` (left); a skipped card is left out.
+	for (const { name } of form.cards) {
+		if (!name || !Object.hasOwn(submitted, name)) continue;
+		const value = submitted[name];
+		if (typeof value !== "boolean") throw new Error(`Form card ${JSON.stringify(name)} must carry true or false`);
+		data[name] = value;
 	}
 	return { data };
 }
@@ -2055,21 +2067,7 @@ export async function runRpcMode(session: AgentSession, options: RpcModeOptions 
 			// process ends (review 3983906393).
 			await outputWriter.close();
 			try {
-				if (!process.stderr.write(`${formatPersistenceDurabilityFailure(persistenceFailure.message)}\n`)) {
-					const { promise, resolve } = Promise.withResolvers<void>();
-					// A closed stream never emits `drain`; resolve on error/close too
-					// so an undeliverable mirror cannot strand the exit.
-					const settle = (): void => {
-						process.stderr.off("drain", settle);
-						process.stderr.off("error", settle);
-						process.stderr.off("close", settle);
-						resolve();
-					};
-					process.stderr.on("drain", settle);
-					process.stderr.on("error", settle);
-					process.stderr.on("close", settle);
-					await promise;
-				}
+				await writeStderrLineFlushed(formatPersistenceDurabilityFailure(persistenceFailure.message));
 			} catch {
 				// A mirror that cannot be written must not cost the exit code.
 			}

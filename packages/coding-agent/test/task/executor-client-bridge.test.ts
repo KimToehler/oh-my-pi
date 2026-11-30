@@ -23,6 +23,8 @@ import type { TaskParams } from "@oh-my-pi/pi-coding-agent/task/task-details";
 import {
 	type BridgeCalls,
 	type ChildStep,
+	recordPreviousActivation,
+	restartRootSession,
 	QUIET_SETTINGS,
 	recordingClientBridge,
 	SubagentSpawnHarness,
@@ -260,6 +262,7 @@ describe("subagent bridge", () => {
 		const agentId = "Revived";
 		const main = SessionManager.create(harness.cwd, path.join(harness.root, "sessions"));
 		main.appendMessage({ role: "user", content: "fan out", timestamp: Date.now() });
+		await recordPreviousActivation(main);
 		const mainFile = main.getSessionFile();
 		if (!mainFile) throw new Error("Expected a persisted session file");
 		await main.close();
@@ -300,17 +303,14 @@ describe("subagent bridge", () => {
 			timestamp: Date.now(),
 		});
 		await child.close();
+		const root = await restartRootSession(mainFile);
 
 		const manager = new AsyncJobManager({ maxRunningJobs: 4 });
 		AsyncJobManager.setInstance(manager);
 		const { bridge, calls } = client();
 		const settings = harness.parentSession().settings;
 		const session = {
-			sessionManager: {
-				getSessionFile: () => mainFile,
-				getCwd: () => harness.cwd,
-				getArtifactManager: () => undefined,
-			},
+			sessionManager: root,
 			asyncJobManager: manager,
 			settings,
 			clientBridge: bridge,
@@ -344,6 +344,7 @@ describe("subagent bridge", () => {
 		} finally {
 			AsyncJobManager.setInstance(undefined);
 			await manager.dispose({ timeoutMs: 1_000 });
+			await root.close();
 		}
 	}, 30_000);
 });

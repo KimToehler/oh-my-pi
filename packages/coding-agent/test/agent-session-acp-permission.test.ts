@@ -811,27 +811,25 @@ it("eval applies a custom-wire patch exactly once through the canonical tool", a
 	expect(evalSession.getToolForEvalBridge("edit")?.name).toBe("edit");
 	expect(evalSession.getEvalBridgeToolNames()).toEqual(["edit", "apply_patch"]);
 	expect(new EvalTool(evalToolSession).description).toContain("edit, apply_patch");
+	// Resolving the wire alias keeps raw patch validation.
+	expect(await callSessionTool("apply_patch", { input: "not a patch" }, { session: evalToolSession })).toMatchObject({
+		hasError: true,
+	});
 });
 
-it("eval refuses both canonical and wire names after their tool is disabled", async () => {
-	const edit = { ...makeFakeTool("edit"), customWireName: "apply_patch" };
-	evalSession = await createEvalSession([edit, makeFakeTool("read")]);
-	await evalSession.setActiveToolsByName(["read"]);
+it("eval resolves nothing for disabled, ambiguous, or direct-result-only tools", async () => {
+	evalSession = await createEvalSession([
+		{ ...makeFakeTool("edit"), customWireName: "apply_patch" },
+		makeFakeTool("read"),
+		{ ...makeFakeTool("first"), customWireName: "shared" },
+		{ ...makeFakeTool("second"), customWireName: "shared" },
+		{ ...makeFakeTool("checkpoint"), customWireName: "savepoint" },
+		{ ...makeFakeTool("rewind"), customWireName: "restorepoint" },
+	]);
+	await evalSession.setActiveToolsByName(["read", "first", "second", "checkpoint", "rewind"]);
 
-	expect(evalSession.getToolForEvalBridge("edit")).toBeUndefined();
-	expect(evalSession.getToolForEvalBridge("apply_patch")).toBeUndefined();
-	expect(evalSession.getEvalBridgeToolNames()).toEqual(["read"]);
-});
-
-it("eval preserves raw patch validation when resolving a wire alias", async () => {
-	const evalToolSession = makeEvalToolSession();
-	const editTool = new EditTool(evalToolSession);
-	evalSession = await createEvalSession([editTool as AgentTool]);
-	evalToolSession.getToolForEvalBridge = name => evalSession!.getToolForEvalBridge(name);
-
-	const result = await callSessionTool("apply_patch", { input: "not a patch" }, { session: evalToolSession });
-
-	expect(result).toMatchObject({ hasError: true });
+	for (const name of ["edit", "apply_patch", "shared"]) expect(evalSession.getToolForEvalBridge(name)).toBeUndefined();
+	expect(evalSession.getEvalBridgeToolNames()).toEqual(["first", "read", "second"]);
 });
 
 it("eval gives an exact custom name precedence even when that exact tool is disabled", async () => {
@@ -846,25 +844,6 @@ it("eval gives an exact custom name precedence even when that exact tool is disa
 	await evalSession.setActiveToolsByName(["edit"]);
 	expect(evalSession.getToolForEvalBridge("apply_patch")).toBeUndefined();
 	expect(evalSession.getEvalBridgeToolNames()).toEqual(["edit"]);
-});
-
-it("eval rejects ambiguous wire names rather than choosing a registry insertion order", async () => {
-	const first = { ...makeFakeTool("first"), customWireName: "shared" };
-	const second = { ...makeFakeTool("second"), customWireName: "shared" };
-	evalSession = await createEvalSession([first, second]);
-
-	expect(evalSession.getToolForEvalBridge("shared")).toBeUndefined();
-	expect(evalSession.getEvalBridgeToolNames()).toEqual(["first", "second"]);
-});
-
-it("eval does not advertise tools that require a direct tool result", async () => {
-	evalSession = await createEvalSession([
-		{ ...makeFakeTool("checkpoint"), customWireName: "savepoint" },
-		{ ...makeFakeTool("rewind"), customWireName: "restorepoint" },
-		makeFakeTool("read"),
-	]);
-
-	expect(evalSession.getEvalBridgeToolNames()).toEqual(["read"]);
 });
 
 it("eval applies direct-only restrictions to the resolved tool rather than its wire spelling", async () => {
@@ -924,6 +903,14 @@ it("eval leaves a Claude Code MCP spelling unresolved when mounted and active to
 	expect(evalSession.getToolForEvalBridge(emitted)).toBeUndefined();
 	toolCommands.mountedNames.delete(mounted.name);
 	expect(evalSession.getToolForEvalBridge(emitted)?.name).toBe(active.name);
+});
+
+it("setActiveToolsByName normalizes legacy tool names", async () => {
+	evalSession = await createEvalSession([makeFakeTool("grep"), makeFakeTool("glob")]);
+
+	await evalSession.setActiveToolsByName(["Search", "glob", "grep"]);
+
+	expect(evalSession.getActiveToolNames().toSorted()).toEqual(["glob", "grep"]);
 });
 
 describe("acp approve: intercepted bash", () => {

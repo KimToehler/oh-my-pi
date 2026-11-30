@@ -18,6 +18,8 @@ async function rejectionOf(request: Promise<unknown>): Promise<unknown> {
 	);
 }
 
+const toolsOf = (state: RpcSessionState) => state.dumpTools?.map(tool => tool.name) ?? [];
+
 describe("RPC goal command", () => {
 	let client: RpcClient | undefined;
 	let directory: string | undefined;
@@ -37,211 +39,49 @@ describe("RPC goal command", () => {
 		restrict?: boolean;
 	}): Promise<RpcClient> {
 		directory = await fs.mkdtemp(path.join(os.tmpdir(), "omp-rpc-goal-"));
+		const flag = (on?: boolean) => (on ? "1" : "0");
 		client = new RpcClient({
 			command: [process.execPath, path.join(import.meta.dir, "fixtures", "goal-rpc-agent.ts")],
 			cwd: directory,
 			env: {
 				PI_CODING_AGENT_DIR: directory,
 				PI_NO_TITLE: "1",
-				GOAL_RPC_CONTINUATION: options.continuation ? "1" : "0",
+				GOAL_RPC_CONTINUATION: flag(options.continuation),
 				GOAL_RPC_SCRIPT: options.script ?? "complete",
-				GOAL_RPC_PLAN: options.plan ? "1" : "0",
-				GOAL_RPC_PERSIST: options.persist ? "1" : "0",
-				GOAL_RPC_RESTRICT: options.restrict ? "1" : "0",
+				GOAL_RPC_PLAN: flag(options.plan),
+				GOAL_RPC_PERSIST: flag(options.persist),
+				GOAL_RPC_RESTRICT: flag(options.restrict),
 			},
 		});
 		await client.start();
 		return client;
 	}
 
-	test("get is a read without a model call; create activates the goal tool without prompting", async () => {
-		const rpc = await start({ continuation: false });
-		expect(await rpc.goal("get")).toEqual({ goal: null, state: null });
-		expect((await rpc.getState()).goal).toBeNull();
-
-		const created = await rpc.goal("create", { objective: "  ship it  ", tokenBudget: 5000 });
-		expect(created.goal).toMatchObject({ objective: "ship it", status: "active", tokenBudget: 5000 });
-		expect(created.state).toMatchObject({ enabled: true, mode: "active" });
-
-		const state = await rpc.getState();
-		expect(state.goal?.goal.objective).toBe("ship it");
-		expect(state.dumpTools?.map(tool => tool.name)).toContain("goal");
-		// Continuation is off: nothing ran, so no model turn happened.
-		expect(state.messageCount).toBe(0);
-		expect(state.isStreaming).toBe(false);
-	}, 30_000);
-
-	test("plan mode refuses create and resume", async () => {
-		const rpc = await start({ continuation: true, plan: true });
-		const refused = await rejectionOf(rpc.goal("create", { objective: "not while planning" }));
-		expect(refused).toMatchObject({ command: "goal", message: "Exit plan mode before starting a goal." });
-		const state = await rpc.getState();
-		expect(state.goal).toBeNull();
-		expect(state.messageCount).toBe(0);
-	}, 30_000);
-
-	test("a --no-tools session refuses create and keeps its exact tool list", async () => {
-		const rpc = await start({ continuation: true, restrict: true });
-		const refused = await rejectionOf(rpc.goal("create", { objective: "no goal tool here" }));
-		expect(refused).toMatchObject({
-			command: "goal",
-			message: "Goal mode is unavailable in a --no-tools session.",
-		});
-		const state = await rpc.getState();
-		expect(state.goal).toBeNull();
-		expect(state.dumpTools?.map(tool => tool.name)).toEqual(["read"]);
-	}, 30_000);
-
-	test("continuation stops after a turn with no progress and the goal stays active", async () => {
-		const rpc = await start({ continuation: true, script: "idle" });
+	/** Runs `action`, then waits for the next session_settled frame. */
+	async function untilSettled(rpc: RpcClient, label: string, action: () => Promise<unknown>): Promise<void> {
 		const settled = Promise.withResolvers<void>();
 		const unsubscribe = rpc.onSessionSettled(() => settled.resolve());
 		try {
-			await rpc.goal("create", { objective: "loop forever" });
-			await withTimeout(settled.promise, 15_000, "No-progress continuation never settled");
+			await action();
+			await withTimeout(settled.promise, 15_000, `${label} never settled`);
 		} finally {
 			unsubscribe();
 		}
-		const state = await rpc.getState();
-		expect(state.goal?.goal.status).toBe("active");
-		expect(state.isSettled).toBe(true);
-		const continuations = (await rpc.getMessages()).filter(
-			message => message.role === "custom" && message.customType === "goal-continuation",
-		);
-		expect(continuations).toHaveLength(1);
-	}, 30_000);
+	}
 
-	test("create refuses a second goal, a paused goal, and invalid input; pause/resume/drop restore tools", async () => {
-		const rpc = await start({ continuation: false });
-		const refused = { command: "goal" };
-		expect(await rejectionOf(rpc.goal("create", { objective: "   " }))).toMatchObject(refused);
-		expect(await rejectionOf(rpc.goal("create", { objective: "x", tokenBudget: 0 }))).toMatchObject(refused);
-		expect(await rejectionOf(rpc.goal("resume"))).toMatchObject(refused);
-
-		const toolsBefore = (await rpc.getState()).dumpTools?.map(tool => tool.name) ?? [];
-		expect(toolsBefore).not.toContain("goal");
-		await rpc.goal("create", { objective: "first" });
-		expect(await rejectionOf(rpc.goal("create", { objective: "second" }))).toMatchObject(refused);
-
-		const paused = await rpc.goal("pause");
-		expect(paused.goal?.status).toBe("paused");
-		expect((await rpc.getState()).dumpTools?.map(tool => tool.name)).toEqual(toolsBefore);
-		expect(await rejectionOf(rpc.goal("create", { objective: "second" }))).toMatchObject(refused);
-
-		const resumed = await rpc.goal("resume");
-		expect(resumed.goal).toMatchObject({ objective: "first", status: "active" });
-		expect((await rpc.getState()).dumpTools?.map(tool => tool.name)).toContain("goal");
-
-		const dropped = await rpc.goal("drop");
-		expect(dropped.goal).toBeNull();
-		expect((await rpc.getState()).dumpTools?.map(tool => tool.name)).toEqual(toolsBefore);
-		expect((await rpc.goal("create", { objective: "again" })).goal?.status).toBe("active");
-	}, 30_000);
-
-	test("with rpc continuation opted in, create drives turns until the agent completes the goal", async () => {
-		const rpc = await start({ continuation: true });
-		const updates: Array<string | undefined> = [];
-		const settled = Promise.withResolvers<void>();
-		const unsubscribe = rpc.onSessionEvent(event => {
-			if (event.type === "goal_updated") updates.push(event.state?.goal.status ?? "none");
+	/** Resolves once an event matching `match` arrives; dispose to unsubscribe. */
+	function nextEvent(rpc: RpcClient, match: (event: { type: string; message?: { role?: string } }) => boolean) {
+		const seen = Promise.withResolvers<void>();
+		const unsubscribe = rpc.onEvent(event => {
+			if (match(event as { type: string; message?: { role?: string } })) seen.resolve();
 		});
-		const unsubscribeSettled = rpc.onSessionSettled(() => settled.resolve());
-		try {
-			await rpc.goal("create", { objective: "finish the task" });
-			await withTimeout(settled.promise, 15_000, "Goal continuation never settled");
-		} finally {
-			unsubscribe();
-			unsubscribeSettled();
-		}
-		expect(updates).toContain("complete");
-		const state = await rpc.getState();
-		expect(state.goal).toBeNull();
-		expect(state.isSettled).toBe(true);
-		expect(state.dumpTools?.map(tool => tool.name)).not.toContain("goal");
+		return { promise: seen.promise, [Symbol.dispose]: unsubscribe };
+	}
+
+	async function continuationCount(rpc: RpcClient): Promise<number> {
 		const messages = await rpc.getMessages();
-		const continuations = messages.filter(
-			message => message.role === "custom" && message.customType === "goal-continuation",
-		);
-		// One continuation after create, and a second after that turn yielded unfinished.
-		expect(continuations).toHaveLength(2);
-		// The goal tool, not a text prompt, completed it.
-		expect(
-			messages.some(
-				message =>
-					message.role === "toolResult" &&
-					message.toolName === "goal" &&
-					JSON.stringify(message.content).includes("complete"),
-			),
-		).toBe(true);
-	}, 30_000);
-
-	test("host abort of a continuation turn pauses the goal and starts no further goal turn", async () => {
-		const rpc = await start({ continuation: true, script: "slow" });
-		let agentStarts = 0;
-		const started = Promise.withResolvers<void>();
-		const unsubscribe = rpc.onSessionEvent(event => {
-			if (event.type === "agent_start") {
-				agentStarts++;
-				started.resolve();
-			}
-		});
-		let state: RpcSessionState;
-		try {
-			await rpc.goal("create", { objective: "long task" });
-			await withTimeout(started.promise, 10_000, "Continuation turn never started");
-			await rpc.abort();
-			// A continuation escaping the abort is admitted synchronously one macrotask after
-			// the aborted run's agent_end; this later round-trip would observe it as busy.
-			state = await rpc.getState();
-		} finally {
-			unsubscribe();
-		}
-		expect(agentStarts).toBe(1);
-		expect(state.goal?.goal.status).toBe("paused");
-		expect(state.isStreaming).toBe(false);
-		expect(state.isSettled).toBe(true);
-	}, 30_000);
-
-	test("a new session leaves the previous session's goal, goal tool and continuation behind", async () => {
-		const rpc = await start({ continuation: true, script: "idle" });
-		const toolsBefore = (await rpc.getState()).dumpTools?.map(tool => tool.name) ?? [];
-		const firstSettle = Promise.withResolvers<void>();
-		const unsubscribe = rpc.onSessionSettled(() => firstSettle.resolve());
-		try {
-			await rpc.goal("create", { objective: "belongs to the first session" });
-			await withTimeout(firstSettle.promise, 15_000, "First session never settled");
-		} finally {
-			unsubscribe();
-		}
-		expect((await rpc.newSession()).cancelled).toBe(false);
-		const state = await rpc.getState();
-		expect(state.goal).toBeNull();
-		expect(state.dumpTools?.map(tool => tool.name)).toEqual(toolsBefore);
-		// A turn in the new session must not pick up the old objective's continuation.
-		await rpc.promptAndWait("hello in the second session");
-		const s2 = await rpc.getState();
-		expect(s2.isSettled).toBe(true);
-		const continuations = (await rpc.getMessages()).filter(
-			message => message.role === "custom" && message.customType === "goal-continuation",
-		);
-		expect(continuations).toEqual([]);
-		expect((await rpc.goal("create", { objective: "second session goal" })).goal?.status).toBe("active");
-	}, 30_000);
-
-	test("an extension command that starts a new session leaves the goal behind; navigation within the session keeps it", async () => {
-		const rpc = await start({ continuation: false });
-		await rpc.goal("create", { objective: "survives in-session navigation" });
-
-		await rpc.promptAndWait("/goaltest-navigate-here");
-		const kept = await rpc.getState();
-		expect(kept.goal?.goal).toMatchObject({ objective: "survives in-session navigation", status: "active" });
-		expect(kept.dumpTools?.map(tool => tool.name)).toContain("goal");
-
-		await rpc.promptAndWait("/goaltest-new-session");
-		const fresh = await rpc.getState();
-		expect(fresh.goal).toBeNull();
-		expect(fresh.dumpTools?.map(tool => tool.name)).not.toContain("goal");
-	}, 30_000);
+		return messages.filter(message => message.role === "custom" && message.customType === "goal-continuation").length;
+	}
 
 	/** Records every prompt_result by id; `statusOf` resolves once that prompt's result has arrived. */
 	function watchPromptResults(rpc: RpcClient) {
@@ -260,9 +100,9 @@ describe("RPC goal command", () => {
 				waiter = Promise.withResolvers<string>();
 				waiters.set(id, waiter);
 			}
-			return waiter.promise;
+			return withTimeout(waiter.promise, 10_000, `Prompt ${id} was never reported`);
 		};
-		return { results, statusOf, unsubscribe };
+		return { results, statusOf, [Symbol.dispose]: unsubscribe };
 	}
 
 	async function branchAt(rpc: RpcClient, text: string): Promise<void> {
@@ -271,16 +111,147 @@ describe("RPC goal command", () => {
 		expect((await rpc.branch(entry.entryId)).cancelled).toBe(false);
 	}
 
-	async function untilSettled(rpc: RpcClient, label: string, action: () => Promise<unknown>): Promise<void> {
-		const settled = Promise.withResolvers<void>();
-		const unsubscribe = rpc.onSessionSettled(() => settled.resolve());
+	test("get is a read without a model call; create activates the goal tool without prompting", async () => {
+		const rpc = await start({ continuation: false });
+		expect(await rpc.goal("get")).toEqual({ goal: null, state: null });
+		expect((await rpc.getState()).goal).toBeNull();
+
+		const created = await rpc.goal("create", { objective: "  ship it  ", tokenBudget: 5000 });
+		expect(created.goal).toMatchObject({ objective: "ship it", status: "active", tokenBudget: 5000 });
+		expect(created.state).toMatchObject({ enabled: true, mode: "active" });
+
+		const state = await rpc.getState();
+		expect(state.goal?.goal.objective).toBe("ship it");
+		expect(toolsOf(state)).toContain("goal");
+		// Continuation is off: no model turn happened.
+		expect(state).toMatchObject({ messageCount: 0, isStreaming: false });
+	}, 30_000);
+
+	test.each([
+		["plan mode", { plan: true }, "Exit plan mode before starting a goal.", undefined],
+		["a --no-tools session", { restrict: true }, "Goal mode is unavailable in a --no-tools session.", ["read"]],
+	])(
+		"%s refuses create and keeps its tools",
+		async (_name, options, message, tools) => {
+			const rpc = await start({ continuation: true, ...options });
+			expect(await rejectionOf(rpc.goal("create", { objective: "refused" }))).toMatchObject({
+				command: "goal",
+				message,
+			});
+			const state = await rpc.getState();
+			expect(state.goal).toBeNull();
+			expect(state.messageCount).toBe(0);
+			if (tools) expect(toolsOf(state)).toEqual(tools);
+		},
+		30_000,
+	);
+
+	test("continuation stops after a turn with no progress and the goal stays active", async () => {
+		const rpc = await start({ continuation: true, script: "idle" });
+		await untilSettled(rpc, "No-progress continuation", () => rpc.goal("create", { objective: "loop forever" }));
+		const state = await rpc.getState();
+		expect(state.goal?.goal.status).toBe("active");
+		expect(state.isSettled).toBe(true);
+		expect(await continuationCount(rpc)).toBe(1);
+	}, 30_000);
+
+	test("create refuses a second goal, a paused goal, and invalid input; pause/resume/drop restore tools", async () => {
+		const rpc = await start({ continuation: false });
+		const refused = { command: "goal" };
+		expect(await rejectionOf(rpc.goal("create", { objective: "   " }))).toMatchObject(refused);
+		expect(await rejectionOf(rpc.goal("create", { objective: "x", tokenBudget: 0 }))).toMatchObject(refused);
+		expect(await rejectionOf(rpc.goal("resume"))).toMatchObject(refused);
+
+		const toolsBefore = toolsOf(await rpc.getState());
+		expect(toolsBefore).not.toContain("goal");
+		await rpc.goal("create", { objective: "first" });
+		expect(await rejectionOf(rpc.goal("create", { objective: "second" }))).toMatchObject(refused);
+
+		expect((await rpc.goal("pause")).goal?.status).toBe("paused");
+		expect(toolsOf(await rpc.getState())).toEqual(toolsBefore);
+		expect(await rejectionOf(rpc.goal("create", { objective: "second" }))).toMatchObject(refused);
+
+		expect((await rpc.goal("resume")).goal).toMatchObject({ objective: "first", status: "active" });
+		expect(toolsOf(await rpc.getState())).toContain("goal");
+
+		expect((await rpc.goal("drop")).goal).toBeNull();
+		expect(toolsOf(await rpc.getState())).toEqual(toolsBefore);
+		expect((await rpc.goal("create", { objective: "again" })).goal?.status).toBe("active");
+	}, 30_000);
+
+	test("with rpc continuation opted in, create drives turns until the agent completes the goal", async () => {
+		const rpc = await start({ continuation: true });
+		const updates: string[] = [];
+		const unsubscribe = rpc.onSessionEvent(event => {
+			if (event.type === "goal_updated") updates.push(event.state?.goal.status ?? "none");
+		});
 		try {
-			await action();
-			await withTimeout(settled.promise, 15_000, `${label} never settled`);
+			await untilSettled(rpc, "Goal continuation", () => rpc.goal("create", { objective: "finish the task" }));
 		} finally {
 			unsubscribe();
 		}
-	}
+		expect(updates).toContain("complete");
+		const state = await rpc.getState();
+		expect(state.goal).toBeNull();
+		expect(state.isSettled).toBe(true);
+		expect(toolsOf(state)).not.toContain("goal");
+		// One continuation after create, and a second after that turn yielded unfinished.
+		expect(await continuationCount(rpc)).toBe(2);
+		// The goal tool, not a text prompt, completed it.
+		const messages = await rpc.getMessages();
+		expect(
+			messages.some(
+				message =>
+					message.role === "toolResult" &&
+					message.toolName === "goal" &&
+					JSON.stringify(message.content).includes("complete"),
+			),
+		).toBe(true);
+	}, 30_000);
+
+	test("host abort of a continuation turn pauses the goal and starts no further goal turn", async () => {
+		const rpc = await start({ continuation: true, script: "slow" });
+		let agentStarts = 0;
+		using started = nextEvent(rpc, event => event.type === "agent_start" && ++agentStarts > 0);
+		await rpc.goal("create", { objective: "long task" });
+		await withTimeout(started.promise, 10_000, "Continuation turn never started");
+		await rpc.abort();
+		// A continuation escaping the abort is admitted one macrotask after the aborted run's agent_end;
+		// this later round-trip would observe it as busy.
+		const state = await rpc.getState();
+		expect(agentStarts).toBe(1);
+		expect(state.goal?.goal.status).toBe("paused");
+		expect(state).toMatchObject({ isStreaming: false, isSettled: true });
+	}, 30_000);
+
+	test("a new session leaves the previous session's goal, goal tool and continuation behind", async () => {
+		const rpc = await start({ continuation: true, script: "idle" });
+		const toolsBefore = toolsOf(await rpc.getState());
+		await untilSettled(rpc, "First session", () => rpc.goal("create", { objective: "belongs to the first session" }));
+		expect((await rpc.newSession()).cancelled).toBe(false);
+		const state = await rpc.getState();
+		expect(state.goal).toBeNull();
+		expect(toolsOf(state)).toEqual(toolsBefore);
+		// A turn in the new session must not pick up the old objective's continuation.
+		await rpc.promptAndWait("hello in the second session");
+		expect((await rpc.getState()).isSettled).toBe(true);
+		expect(await continuationCount(rpc)).toBe(0);
+		expect((await rpc.goal("create", { objective: "second session goal" })).goal?.status).toBe("active");
+	}, 30_000);
+
+	test("an extension command that starts a new session leaves the goal behind; navigation within the session keeps it", async () => {
+		const rpc = await start({ continuation: false });
+		await rpc.goal("create", { objective: "survives in-session navigation" });
+		await rpc.promptAndWait("/goaltest-navigate-here");
+		const kept = await rpc.getState();
+		expect(kept.goal?.goal).toMatchObject({ objective: "survives in-session navigation", status: "active" });
+		expect(toolsOf(kept)).toContain("goal");
+
+		await rpc.promptAndWait("/goaltest-new-session");
+		const fresh = await rpc.getState();
+		expect(fresh.goal).toBeNull();
+		expect(toolsOf(fresh)).not.toContain("goal");
+	}, 30_000);
 
 	test("branching within the process keeps an active goal active", async () => {
 		const rpc = await start({ continuation: false, script: "idle", persist: true });
@@ -291,11 +262,10 @@ describe("RPC goal command", () => {
 		await branchAt(rpc, "third");
 
 		const state = await rpc.getState();
-		expect(state.goal?.goal).toMatchObject({ objective: "survives a branch", status: "active" });
-		expect(state.goal?.enabled).toBe(true);
-		expect(state.dumpTools?.map(tool => tool.name)).toContain("goal");
-		const { entries } = await rpc.getEntries();
+		expect(state.goal).toMatchObject({ enabled: true, goal: { objective: "survives a branch", status: "active" } });
+		expect(toolsOf(state)).toContain("goal");
 		// The branch journaled no pause.
+		const { entries } = await rpc.getEntries();
 		expect(entries.flatMap(entry => (entry.type === "mode_change" ? [entry.mode] : []))).toEqual(["goal"]);
 	}, 30_000);
 
@@ -307,106 +277,66 @@ describe("RPC goal command", () => {
 		await untilSettled(rpc, "Second prompt", () => rpc.promptAndWait("second"));
 		// The branch keeps "first" and the create's continuation, and drops "second" and its continuation.
 		await untilSettled(rpc, "Branch", () => branchAt(rpc, "second"));
-
 		const state = await rpc.getState();
 		expect(state.goal?.goal.status).toBe("active");
 		expect(state.isSettled).toBe(true);
-		const continuations = (await rpc.getMessages()).filter(
-			message => message.role === "custom" && message.customType === "goal-continuation",
-		);
-		expect(continuations).toHaveLength(2);
+		expect(await continuationCount(rpc)).toBe(2);
 	}, 30_000);
 
 	test("an extension session change aborts the detached run's prompt; the command's own result is unaffected", async () => {
 		const rpc = await start({ continuation: false, script: "slow" });
-		const { results, statusOf, unsubscribe } = watchPromptResults(rpc);
-		// The loop emits a turn's input as its model call starts. A run aborted before then ends
-		// without calling the model, which would leave the script's stall to the new session's run.
-		const stalled = Promise.withResolvers<void>();
-		const unsubscribeEvents = rpc.onEvent(event => {
-			if (event.type === "message_end" && event.message.role === "user") stalled.resolve();
-		});
-		try {
-			const first = await rpc.prompt("first, stalls");
-			await withTimeout(stalled.promise, 10_000, "First run's model call never started");
-			// The command then starts a run of its own in the new session.
-			await rpc.promptAndWait("/goaltest-new-session hello from the new session");
-			// The detached run never yields; its prompt must still be closed, as aborted.
-			expect(await withTimeout(statusOf(first), 10_000, "The detached run's prompt was never reported")).toBe(
-				"aborted",
-			);
-			const state = await rpc.getState();
-			expect(state.isSettled).toBe(true);
-		} finally {
-			unsubscribe();
-			unsubscribeEvents();
-		}
-		expect([...results.values()].filter(status => status !== "aborted")).toEqual(["completed"]);
+		using prompts = watchPromptResults(rpc);
+		// A run aborted before its model call starts would leave the script's stall to the new session's run.
+		using stalled = nextEvent(rpc, event => event.type === "message_end" && event.message?.role === "user");
+		const first = await rpc.prompt("first, stalls");
+		await withTimeout(stalled.promise, 10_000, "First run's model call never started");
+		// The command then starts a run of its own in the new session.
+		await rpc.promptAndWait("/goaltest-new-session hello from the new session");
+		// The detached run never yields; its prompt must still be closed, as aborted.
+		expect(await prompts.statusOf(first)).toBe("aborted");
+		expect((await rpc.getState()).isSettled).toBe(true);
+		expect([...prompts.results.values()].filter(status => status !== "aborted")).toEqual(["completed"]);
 	}, 30_000);
 
 	test("an extension navigation during a live run leaves that run's prompt to complete normally", async () => {
 		const rpc = await start({ continuation: false, script: "slow" });
-		const { results, statusOf, unsubscribe } = watchPromptResults(rpc);
-		const started = Promise.withResolvers<void>();
-		const unsubscribeEvents = rpc.onEvent(event => {
-			if (event.type === "agent_start") started.resolve();
-		});
-		try {
-			const first = await rpc.prompt("first, stalls");
-			await withTimeout(started.promise, 10_000, "First run never started");
-			// Navigation does not stop the run, so it must not close the run's prompt.
-			await rpc.promptAndWait("/goaltest-navigate-here");
-			expect(results.has(first)).toBe(false);
-			// The run is still live after the navigation; let its stalled turn finish.
-			await rpc.promptAndWait("/goaltest-release");
-			expect(await withTimeout(statusOf(first), 10_000, "The running prompt was never reported")).toBe("completed");
-		} finally {
-			unsubscribe();
-			unsubscribeEvents();
-		}
+		using prompts = watchPromptResults(rpc);
+		using started = nextEvent(rpc, event => event.type === "agent_start");
+		const first = await rpc.prompt("first, stalls");
+		await withTimeout(started.promise, 10_000, "First run never started");
+		// Navigation does not stop the run, so it must not close the run's prompt.
+		await rpc.promptAndWait("/goaltest-navigate-here");
+		expect(prompts.results.has(first)).toBe(false);
+		await rpc.promptAndWait("/goaltest-release");
+		expect(await prompts.statusOf(first)).toBe("completed");
 	}, 30_000);
 
 	test("an extension reload detaches the live run and closes its prompt as aborted", async () => {
 		const rpc = await start({ continuation: false, script: "slow", persist: true });
-		const { statusOf, unsubscribe } = watchPromptResults(rpc);
-		const started = Promise.withResolvers<void>();
-		const unsubscribeEvents = rpc.onEvent(event => {
-			if (event.type === "agent_start") started.resolve();
-		});
-		try {
-			const first = await rpc.prompt("first, stalls");
-			await withTimeout(started.promise, 10_000, "First run never started");
-			await rpc.promptAndWait("/goaltest-reload");
-			expect(await withTimeout(statusOf(first), 5_000, "The detached run's prompt was never reported")).toBe(
-				"aborted",
-			);
-			expect((await rpc.getState()).isSettled).toBe(true);
-		} finally {
-			unsubscribe();
-			unsubscribeEvents();
-		}
+		using prompts = watchPromptResults(rpc);
+		using started = nextEvent(rpc, event => event.type === "agent_start");
+		const first = await rpc.prompt("first, stalls");
+		await withTimeout(started.promise, 10_000, "First run never started");
+		await rpc.promptAndWait("/goaltest-reload");
+		expect(await prompts.statusOf(first)).toBe("aborted");
+		expect((await rpc.getState()).isSettled).toBe(true);
 	}, 30_000);
 
 	test("prompt_result reports the session unsettled when a goal continuation follows the prompt", async () => {
 		const rpc = await start({ continuation: true, script: "idle" });
-		const firstSettle = Promise.withResolvers<void>();
-		const unsubscribeSettled = rpc.onSessionSettled(() => firstSettle.resolve());
-		const results = new Map<string, boolean>();
-		const unsubscribeResults = rpc.onPromptResult(result => {
-			if (result.id) results.set(result.id, result.sessionSettled);
+		const results: boolean[] = [];
+		const unsubscribe = rpc.onPromptResult(result => {
+			if (result.id) results.push(result.sessionSettled);
 		});
 		try {
-			await rpc.goal("create", { objective: "keep going" });
 			// The first continuation makes no progress, so the loop stops and the session settles.
-			await withTimeout(firstSettle.promise, 15_000, "Initial continuation never settled");
+			await untilSettled(rpc, "Initial continuation", () => rpc.goal("create", { objective: "keep going" }));
 			const events = await rpc.promptAndWait("host input re-arms the goal");
 			expect(events.some(event => event.type === "agent_end")).toBe(true);
 		} finally {
-			unsubscribeSettled();
-			unsubscribeResults();
+			unsubscribe();
 		}
-		// The host prompt re-armed continuation; a goal turn follows it, so the prompt's
-		// own result must not claim the session settled.
-		expect([...results.values()]).toEqual([false]);
+		// The host prompt re-armed continuation; a goal turn follows it.
+		expect(results).toEqual([false]);
 	}, 30_000);
 });

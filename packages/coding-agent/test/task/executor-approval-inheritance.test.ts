@@ -21,7 +21,12 @@ import type { ToolSession } from "@oh-my-pi/pi-coding-agent/tools";
 import { sessionGrantKey } from "@oh-my-pi/pi-coding-agent/tools/approval";
 import { VibeSessionRegistry } from "@oh-my-pi/pi-coding-agent/vibe/runtime";
 import type { TaskParams } from "@oh-my-pi/pi-coding-agent/task/task-details";
-import { type ChildStep, SubagentSpawnHarness } from "../helpers/subagent-spawn-harness";
+import {
+	type ChildStep,
+	recordPreviousActivation,
+	restartRootSession,
+	SubagentSpawnHarness,
+} from "../helpers/subagent-spawn-harness";
 
 const DENIED = "denied by user for this session: bash";
 
@@ -110,7 +115,12 @@ describe("inherited denial", () => {
 			[{ name: "task", arguments: { ...spawnParams("grandchild", "Grandchild") } }],
 		);
 		const runner = parentRejectingBash();
-		await runTask(harness.parentSession({ getApprovalLedger: () => runner.approvalLedger }), "child", "Middle");
+		// Recursive spawns are off by default (`task.maxRecursionDepth` 1); the grandchild needs depth 2.
+		await runTask(
+			harness.parentSession({ getApprovalLedger: () => runner.approvalLedger }, { "task.maxRecursionDepth": 2 }),
+			"child",
+			"Middle",
+		);
 
 		expect(harness.outcomesOf("child", "task")[0]?.isError).toBe(false);
 		const [bash] = harness.outcomesOf("grandchild", "bash");
@@ -225,6 +235,7 @@ describe("inherited denial", () => {
 		const agentId = "Revived";
 		const main = SessionManager.create(harness.cwd, path.join(harness.root, "sessions"));
 		main.appendMessage({ role: "user", content: "fan out", timestamp: Date.now() });
+		await recordPreviousActivation(main);
 		const mainFile = main.getSessionFile();
 		if (!mainFile) throw new Error("Expected a persisted session file");
 		await main.close();
@@ -265,17 +276,14 @@ describe("inherited denial", () => {
 			timestamp: Date.now(),
 		});
 		await child.close();
+		const root = await restartRootSession(mainFile);
 
 		const manager = new AsyncJobManager({ maxRunningJobs: 4 });
 		AsyncJobManager.setInstance(manager);
 		const runner = parentRejectingBash();
 		const settings = harness.parentSession().settings;
 		const session = {
-			sessionManager: {
-				getSessionFile: () => mainFile,
-				getCwd: () => harness.cwd,
-				getArtifactManager: () => undefined,
-			},
+			sessionManager: root,
 			asyncJobManager: manager,
 			settings,
 			extensionRunner: runner,
@@ -309,6 +317,7 @@ describe("inherited denial", () => {
 		} finally {
 			AsyncJobManager.setInstance(undefined);
 			await manager.dispose({ timeoutMs: 1_000 });
+			await root.close();
 		}
 	}, 30_000);
 });

@@ -56,7 +56,7 @@ import { getApprovalGrants } from "./tools/approval-cache";
 import { isProposeToolCall, proposeDispatchDetails } from "./tools/resolve";
 import {
 	confineToWorkspace,
-	resolveReadPathAsync,
+	resolveReadPath,
 	resolveToCwd,
 	splitPathAndSelPreferringLiteral,
 } from "./tools/path-utils";
@@ -396,6 +396,44 @@ interface ExecuteToolExtras {
 	message?: AssistantMessage;
 }
 
+/**
+ * Validate `toolArgs` and run `tool` under the bridge context. A thrown error becomes an error result, and a result
+ * flagged `isError` counts as one.
+ */
+function runBridgedTool(
+	tool: CursorBridgeTool,
+	toolCallId: string,
+	toolName: string,
+	toolArgs: Record<string, unknown>,
+	signal: AbortSignal | undefined,
+	onUpdate: AgentToolUpdateCallback<unknown> | undefined,
+	context: AgentToolContext | undefined,
+): BridgedToolResult | Promise<BridgedToolResult> {
+	try {
+		const validatedArgs = validateAgentToolArguments(tool, {
+			type: "toolCall",
+			id: toolCallId,
+			name: toolName,
+			arguments: toolArgs,
+		});
+		return Promise.resolve(tool.execute(toolCallId, validatedArgs, signal, onUpdate, context)).then(
+			result => ({ result, isError: result.isError === true }),
+			bridgedToolFailure,
+		);
+	} catch (error) {
+		return bridgedToolFailure(error);
+	}
+}
+
+interface BridgedToolResult {
+	result: AgentToolResult<unknown>;
+	isError: boolean;
+}
+
+function bridgedToolFailure(error: unknown): BridgedToolResult {
+	return { result: buildToolErrorResult(error instanceof Error ? error.message : String(error)), isError: true };
+}
+
 function buildUnavailableToolResult(
 	options: CursorExecBridgeOptions,
 	toolCallId: string,
@@ -434,13 +472,10 @@ async function executeTool(
 	if (extras.message) start[kCursorBridgeMessage] = extras.message;
 	options.emitEvent?.(start);
 
-	let result: AgentToolResult<unknown>;
-	let isError = false;
-
 	const onUpdate: AgentToolUpdateCallback<unknown> | undefined = options.emitEvent
 		? partialResult => {
 				const sanitizedResult: AgentToolResult<unknown> = {
-					content: partialResult.content.map(c => (c.type === "text" ? { ...c, text: sanitizeText(c.text) } : c)),
+					content: sanitizedContent(partialResult.content),
 					details: partialResult.details,
 				};
 				options.emitEvent?.({
@@ -454,23 +489,19 @@ async function executeTool(
 		: undefined;
 
 	const bridgeContext = createBridgeToolContext(options);
-	try {
-		const validatedArgs = validateAgentToolArguments(tool, {
-			type: "toolCall",
-			id: toolCallId,
-			name: toolName,
-			arguments: toolArgs,
-		});
-		result = await tool.execute(toolCallId, validatedArgs, options.signal, onUpdate, bridgeContext.context);
-	} catch (error) {
-		const message = error instanceof Error ? error.message : String(error);
-		result = buildToolErrorResult(message);
-		isError = true;
-	}
-	isError ||= result.isError === true;
+	const outcome = runBridgedTool(
+		tool,
+		toolCallId,
+		toolName,
+		toolArgs,
+		options.signal,
+		onUpdate,
+		bridgeContext.context,
+	);
+	const { result, isError } = outcome instanceof Promise ? await outcome : outcome;
 
 	const sanitizedFinalResult: AgentToolResult<unknown> = {
-		content: result.content.map(c => (c.type === "text" ? { ...c, text: sanitizeText(c.text) } : c)),
+		content: sanitizedContent(result.content),
 		details: result.details,
 	};
 	options.emitEvent?.({ type: "tool_execution_end", toolCallId, toolName, result: sanitizedFinalResult, isError });
@@ -650,7 +681,7 @@ async function resolveCursorReadOffset(
 	try {
 		const cwd = options.getCwd?.() ?? options.cwd;
 		const { path: filePath } = await splitPathAndSelPreferringLiteral(readPath, cwd);
-		const absolutePath = await resolveReadPathAsync(filePath, cwd);
+		const absolutePath = await resolveReadPath(filePath, cwd);
 		const handle = await fs.promises.open(absolutePath, "r");
 		try {
 			const stat = await handle.stat();
@@ -921,9 +952,6 @@ export class CursorExecHandlers implements ICursorExecHandlers {
 		if (proven) start[kCursorBridgeMessage] = proven;
 		this.options.emitEvent?.(start);
 
-		let result: AgentToolResult<unknown>;
-		let isError = false;
-
 		let rawText = "";
 		let sanitizedRawText = "";
 		let streamedSanitizedText = "";
@@ -964,20 +992,8 @@ export class CursorExecHandlers implements ICursorExecHandlers {
 		};
 
 		const bridgeContext = createBridgeToolContext(this.options);
-		try {
-			const validatedArgs = validateAgentToolArguments(tool, {
-				type: "toolCall",
-				id: toolCallId,
-				name: toolName,
-				arguments: toolArgs,
-			});
-			result = await tool.execute(toolCallId, validatedArgs, signal, onUpdate, bridgeContext.context);
-		} catch (error) {
-			const message = error instanceof Error ? error.message : String(error);
-			result = buildToolErrorResult(message);
-			isError = true;
-		}
-		isError ||= result.isError === true;
+		const outcome = runBridgedTool(tool, toolCallId, toolName, toolArgs, signal, onUpdate, bridgeContext.context);
+		const { result, isError } = outcome instanceof Promise ? await outcome : outcome;
 
 		// onUpdate may not fire for every chunk — flush any remaining output
 		// from the final result that wasn't already streamed.
@@ -995,7 +1011,7 @@ export class CursorExecHandlers implements ICursorExecHandlers {
 		}
 
 		const sanitizedFinalResult: AgentToolResult<unknown> = {
-			content: result.content.map(c => (c.type === "text" ? { ...c, text: sanitizeText(c.text) } : c)),
+			content: sanitizedContent(result.content),
 			details: result.details,
 		};
 		this.options.emitEvent?.({
@@ -1230,7 +1246,7 @@ export class CursorExecHandlers implements ICursorExecHandlers {
 			// frame write anywhere this process can reach, so confine it here
 			// rather than trusting the declaration.
 			const cwd = this.options.getCwd?.() ?? this.options.cwd;
-			const absolutePath = confineToWorkspace(downloadPath, cwd);
+			const absolutePath = await confineToWorkspace(downloadPath, cwd);
 			if (!absolutePath) throw new Error(`Refusing to download outside the workspace: ${downloadPath}`);
 			await writeWithoutFollowingLinks(absolutePath, payload);
 			// The path echoed back is the one the frame asked for; the model

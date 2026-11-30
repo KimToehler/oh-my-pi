@@ -1,22 +1,22 @@
-{{#if budgetStop}}
-{{#if structured}}
+{% if budgetStop %}
+{% if structured %}
 <system-reminder>
-{{#when budgetStopKind "==" "compactions"}}Compaction{{else}}Request{{/when}} budget crossed; in-flight turn stopped → forced wrap-up. MUST call `yield` NOW with best final report from completed work.
+{% if budgetStopKind == "compactions" %}Compaction{% else %}Request{% endif %} budget crossed; in-flight turn stopped → forced wrap-up. MUST call `yield` NOW with best final report from completed work.
 
 - Consolidate all gathered value; mark remaining gaps incomplete, do not investigate further.
 - Do NOT call another tool or resume assignment.
 - Terminal `yield` only: report in `data`, `type` omitted.
 </system-reminder>
-{{else}}
+{% else %}
 <system-reminder>
-{{#when budgetStopKind "==" "compactions"}}Compaction{{else}}Request{{/when}} budget crossed; in-flight turn stopped → forced wrap-up. Tools disabled. Reply NOW with best final report from completed work; this message is your result.
+{% if budgetStopKind == "compactions" %}Compaction{% else %}Request{% endif %} budget crossed; in-flight turn stopped → forced wrap-up. Tools disabled. Reply NOW with best final report from completed work; this message is your result.
 
 - Consolidate all gathered value; mark remaining gaps incomplete, do not investigate further.
 </system-reminder>
-{{/if}}
-{{else}}
+{% endif %}
+{% else %}
 <system-reminder>
-Last turn had no tool call → session idle. Reminder {{retryCount}} of {{maxRetries}}.
+Last turn had no tool call → session idle. Reminder {{ retryCount }} of {{ maxRetries }}.
 
 Every turn MUST end with a tool call. First applicable:
 1. **Resume work** — assignment incomplete and not recording an incremental section: call next intended tool (edit, write, bash, search, etc.). NEVER treat this reminder as forced stop.
@@ -28,4 +28,4 @@ Default option 1 unless work done, blocked, or ready for an incremental section.
 
 NEVER end this turn with text only.
 </system-reminder>
-{{/if}}
+{% endif %}

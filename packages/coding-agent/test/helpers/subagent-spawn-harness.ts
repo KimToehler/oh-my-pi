@@ -3,7 +3,7 @@
  * served through the real `ModelRegistry`, agent definitions on disk, and a scripted child. The spawn paths
  * under test (`task`, eval `agent()`, vibe, revive) run unmodified; only the model is scripted.
  */
-import { vi } from "bun:test";
+import { setSystemTime, vi } from "bun:test";
 import * as fs from "node:fs/promises";
 import * as os from "node:os";
 import * as path from "node:path";
@@ -23,6 +23,7 @@ import type {
 	ClientBridgeCreateTerminalParams,
 	ClientBridgePermissionToolCall,
 } from "@oh-my-pi/pi-coding-agent/session/client-bridge";
+import { recordSessionActivation } from "@oh-my-pi/pi-coding-agent/session/exit-diagnostics";
 import { SessionManager } from "@oh-my-pi/pi-coding-agent/session/session-manager";
 import type { ToolSession } from "@oh-my-pi/pi-coding-agent/tools";
 import { __resetDirsFromEnvForTests, removeWithRetries, setAgentDir } from "@oh-my-pi/pi-utils";
@@ -74,6 +75,27 @@ export const QUIET_SETTINGS = {
 	"edit.mode": "apply_patch",
 	modelRoles: { default: "mock/mock-model", task: "mock/mock-model", smol: "mock/mock-model" },
 } as const;
+
+/**
+ * Persist the root `manager` with its activation as the previous process's start, dated before every
+ * transcript the test writes next, so `restoreSession` counts an interrupted subagent as active in the last run.
+ */
+export async function recordPreviousActivation(manager: SessionManager): Promise<void> {
+	setSystemTime(new Date(0));
+	try {
+		recordSessionActivation(manager);
+	} finally {
+		setSystemTime();
+	}
+	await manager.ensureOnDisk();
+}
+
+/** Reopen the root session `mainFile` as a restarted process does, recording the current activation. */
+export async function restartRootSession(mainFile: string): Promise<SessionManager> {
+	const root = await SessionManager.open(mainFile);
+	recordSessionActivation(root);
+	return root;
+}
 
 export class SubagentSpawnHarness {
 	readonly outcomes: ChildToolOutcome[] = [];

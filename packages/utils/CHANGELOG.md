@@ -20,8 +20,13 @@
 
 - Removed the unused `getToolsDir()` export; custom tool discovery is unchanged.
 - `@oh-my-pi/pi-utils/chalk` detects color on first use instead of at import. Use `detectColorLevel(process.env, Boolean(stream.isTTY))` in place of the `supportsColor` and `supportsColorStderr` exports.
+- Replaced the Handlebars-style prompt template engine with a strict Jinja2-subset engine: `{% if %}`, `{% for %}`, `{{ value | filter }}`; `prompt.registerHelper`, partials and `{{{ }}}` are gone, a value that is `undefined` throws unless the render is lenient, and interpolated values are no longer reformatted.
 
 ### Added
+
+- Added `prompt.fragment`, `prompt.doc` and named `{% block %}` anchors for composing prompts from fragments, plus `prompt.filter` for custom template filters.
+- Added the `convertEol` option to the `vterm` terminal, as in xterm: each `\n` also returns the cursor to column 0, and `discardScrollback()` for readers that copy rows out as they scroll off the screen.
+- Added `sep` for separators between rendered loop items, `??` for missing-value fallbacks that preserve `0`, `false` and `""`, and `{% slot name %}` for empty prompt anchors.
 
 - Added `initializeSqliteSchema(db, apply)` for repeatable SQLite schema initialization. It acquires a write lock only when the schema needs to change ([#17968](https://github.com/can1357/oh-my-pi/pull/17968) by [@sjawhar](https://github.com/sjawhar)).
 
