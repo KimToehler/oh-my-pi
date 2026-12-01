@@ -369,6 +369,22 @@ function waitForIdle(client: RawAcpClient, sessionId: string, afterIndex = -1, c
 	);
 }
 
+/**
+ * The session bootstrap (commands, session info, usage) goes out behind `ACP_BOOTSTRAP_RACE_GUARD_MS`;
+ * a test that counts frames across an idle background delivery (held for the idle delivery window)
+ * must let it land first, or the bootstrap frames show up inside the counted span.
+ */
+function waitForBootstrap(client: RawAcpClient, sessionId: string): Promise<void> {
+	return client.waitFor(c => {
+		const updates = c.updates(sessionId);
+		const info = updates.find(entry => kindOf(entry.update) === "session_info_update");
+		return (
+			info !== undefined &&
+			updates.some(entry => entry.index > info.index && kindOf(entry.update) === "usage_update")
+		);
+	}, "bootstrap session_info_update and usage_update");
+}
+
 function stateNames(client: RawAcpClient, sessionId: string): string[] {
 	return client.states(sessionId).map(state => state.state);
 }
@@ -766,6 +782,7 @@ describe("agent-initiated work (plan 4)", () => {
 		const { rig, client, sessionId, session } = await startReal({ asyncJobManager: manager, agentId: "AcpOwner" });
 		await sendPrompt(client, sessionId, "first");
 		await waitForIdle(client, sessionId);
+		await waitForBootstrap(client, sessionId);
 		const base = client.frames.length;
 		const callsBefore = rig.modelCalls;
 
@@ -1132,6 +1149,7 @@ describe("cancel and errors (plan 5)", () => {
 		await rig.gate(1).reached.promise;
 		await client.notify("session/cancel", { sessionId });
 		await waitForIdle(client, sessionId);
+		await waitForBootstrap(client, sessionId);
 		// The gate `AgentSession` reads before starting agent-initiated work is closed by the Stop itself.
 		expect(session.clientBridge?.allowAgentInitiatedTurns?.()).toBe(false);
 		const frames = client.frames.length;

@@ -110,7 +110,7 @@ import { type ArtifactManagerApi, writeArtifact } from "../session/artifacts";
 import { ASYNC_RESULT_MESSAGE_TYPE } from "../session/async-job-delivery";
 import type { AuthStorage } from "../session/auth-storage";
 import { type CostCapRefusal, CostCapError, type CostGateApi } from "../session/cost-gate";
-import { INTERRUPTED_TURN_ERROR } from "../session/exit-diagnostics";
+import { type ContinuingSubagents, INTERRUPTED_TURN_ERROR } from "../session/exit-diagnostics";
 import { assistantTurnProducedOutput, SKILL_PROMPT_MESSAGE_TYPE, usageContextTokens } from "../session/messages";
 import type { CompletionJournal } from "../session/model-usage-journal";
 import { hasConversationalHistory, SessionManager } from "../session/session-manager";
@@ -160,6 +160,7 @@ import {
 	MAX_OUTPUT_LINES,
 	TASK_SUBAGENT_EVENT_CHANNEL,
 	type SubagentLifecyclePayload,
+	type SubagentRunEnd,
 	TASK_SUBAGENT_LIFECYCLE_CHANNEL,
 	TASK_SUBAGENT_PROGRESS_CHANNEL,
 } from "./types";
@@ -1248,6 +1249,8 @@ export interface MCPToolFollower {
 	 * {@link MCPToolView.onClose}.
 	 */
 	bind(session: MCPToolFollowerSession): void;
+	/** Refresh the bound session from the view's current tools now, not on the next tick; no-op before {@link bind}. */
+	sync(): Promise<void>;
 	/** Drop the subscription and close the view when the session was never created; no grants are handed over. */
 	dispose(): void;
 }
@@ -1321,13 +1324,17 @@ export function followMCPTools(
 	let session: MCPToolFollowerSession | undefined;
 	let pending = false;
 	let scheduled = false;
+	const refresh = (target: MCPToolFollowerSession): Promise<void> => {
+		pending = false;
+		const proxies = createMCPProxyTools(mcpManager, scope);
+		return target.refreshMCPTools(
+			reservedNames?.size ? proxies.filter(tool => !reservedNames.has(tool.name)) : proxies,
+		);
+	};
 	const flush = (): void => {
 		scheduled = false;
 		if (!session || !pending) return;
-		pending = false;
-		const proxies = createMCPProxyTools(mcpManager, scope);
-		const tools = reservedNames?.size ? proxies.filter(tool => !reservedNames.has(tool.name)) : proxies;
-		session.refreshMCPTools(tools).catch(error => {
+		refresh(session).catch(error => {
 			logger.warn("Subagent MCP tool refresh failed", {
 				error: error instanceof Error ? error.message : String(error),
 			});
@@ -1357,6 +1364,9 @@ export function followMCPTools(
 				onClose?.(closed);
 			});
 			if (pending) schedule();
+		},
+		async sync() {
+			if (session) await refresh(session);
 		},
 		dispose() {
 			unsubscribe();
@@ -1514,7 +1524,7 @@ const MAX_YIELD_TOOL_ERRORS = 6;
 interface RunMonitorArgs {
 	index: number;
 	id: string;
-	agent: AgentDefinition;
+	agent: Pick<AgentDefinition, "name" | "source">;
 	task: string;
 	assignment?: string;
 	description?: string;
@@ -1908,7 +1918,13 @@ function createSubagentRunMonitor(args: RunMonitorArgs): SubagentRunMonitor {
 		signal.addEventListener(
 			"abort",
 			() => {
-				if (!resolved) requestAbort(signal.reason === ASYNC_JOB_MANAGER_SHUTDOWN_REASON ? "shutdown" : "signal");
+				// A process ending cuts the run off: background jobs see the manager's
+				// shutdown, a foreground call its owner's interrupted-turn abort.
+				if (!resolved) {
+					const cutOff =
+						signal.reason === ASYNC_JOB_MANAGER_SHUTDOWN_REASON || signal.reason === INTERRUPTED_TURN_ERROR;
+					requestAbort(cutOff ? "shutdown" : "signal");
+				}
 			},
 			{ once: true, signal: listenerSignal },
 		);
@@ -3041,6 +3057,8 @@ async function driveSessionToResult(
 		onPromptBusy?: () => Promise<void>;
 		/** Go on with the interrupted turn instead of sending `task`, which only labels the run. */
 		restore?: boolean;
+		/** With `restore`: this agent's children that go on as background jobs, by spawning call. */
+		continuing?: ContinuingSubagents;
 		/**
 		 * Called before every prompt submission attempt or restore scheduling. A retry
 		 * can use it to reacquire admission after the preceding attempt handed off.
@@ -3061,7 +3079,7 @@ async function driveSessionToResult(
 		stepReports?: StepReportRoute;
 	} = {},
 ): Promise<DriveOutcome> {
-	const { solutionSpace, onPromptBusy, restore, steps, stepReports, beforeHandOff, onHandOff } = options;
+	const { solutionSpace, onPromptBusy, restore, continuing, steps, stepReports, beforeHandOff, onHandOff } = options;
 	const structured = options.structured !== false;
 	const abortSignal = monitor.abortSignal;
 	let exitCode = 0;
@@ -3167,7 +3185,7 @@ async function driveSessionToResult(
 				try {
 					if (restore) {
 						await beforeHandOff?.();
-						await awaitAbortable(session.restoreInterruptedTurn());
+						await awaitAbortable(session.restoreInterruptedTurn(continuing));
 						handOff();
 					} else {
 						await dispatchPrompt(task, { attribution: "agent", solutionSpace }, "initial prompt");
@@ -3672,7 +3690,7 @@ async function finalizeRunResult(args: FinalizeRunArgs): Promise<SingleResult> {
 			detached: args.detached,
 			agentSource: agent.source,
 			description: progress.description,
-			status: progress.status as "completed" | "failed" | "aborted",
+			status: progress.status as SubagentRunEnd,
 			sessionFile: args.sessionFile,
 			index,
 		};
@@ -3959,6 +3977,76 @@ function emitSubagentStarted(
 	};
 	emitSubagentFrame(options.eventBus, options.subagentEventBus, TASK_SUBAGENT_LIFECYCLE_CHANNEL, payload);
 	return payload;
+}
+
+/** Options for {@link observeSubagentRun}. */
+export interface ObserveSubagentRunOptions {
+	/** Registry id of the observed agent. */
+	id: string;
+	/** The name and source its frames carry. */
+	agent: Pick<AgentDefinition, "name" | "source">;
+	/** What it was asked to do: its frames' task and assignment. */
+	assignment: string;
+	eventBus?: EventBus;
+	subagentEventBus?: EventBus;
+	sessionFile?: string;
+}
+
+/** A run {@link observeSubagentRun} reports until {@link ObservedSubagentRun.end}. */
+export interface ObservedSubagentRun {
+	/** Publish the run's final progress and settled lifecycle frame, then stop reporting it. */
+	end(status: SubagentRunEnd): void;
+}
+
+/**
+ * Report an agent run the executor does not drive (a `/tan` fork's first run) as a spawned
+ * subagent's is reported: a `started` lifecycle frame, then progress frames and the
+ * registry's activity gist while it runs, so the tray, HUD and agent hub show what it does.
+ * Observation only: no budget, deadline or probe steers the run, and nothing delivers its
+ * result; the caller owns both.
+ */
+export function observeSubagentRun(session: AgentSession, options: ObserveSubagentRunOptions): ObservedSubagentRun {
+	const { id, agent, assignment, sessionFile } = options;
+	const monitor = createSubagentRunMonitor({
+		index: 0,
+		id,
+		agent,
+		task: assignment,
+		assignment,
+		eventBus: options.eventBus,
+		subagentEventBus: options.subagentEventBus,
+		detached: true,
+		sessionFile,
+		softRequestBudget: 0,
+		softRequestBudgetNotice: false,
+		softCompactionBudget: 0,
+		maxRuntimeMs: 0,
+		completionProbe: false,
+		// A `/tan` fork has no `yield` tool: it ends its turn with a report.
+		structured: false,
+	});
+	emitSubagentStarted(options, agent, { id, detached: true, sessionFile, index: 0 });
+	monitor.setActiveSession(session);
+	const detach = monitor.attach(session);
+	return {
+		end: status => {
+			detach();
+			monitor.takeActiveSession();
+			monitor.finish();
+			monitor.progress.status = status;
+			monitor.scheduleProgress(true);
+			const settled: SubagentLifecyclePayload = {
+				id,
+				agent: agent.name,
+				agentSource: agent.source,
+				detached: true,
+				status,
+				sessionFile,
+				index: 0,
+			};
+			emitSubagentFrame(options.eventBus, options.subagentEventBus, TASK_SUBAGENT_LIFECYCLE_CHANNEL, settled);
+		},
+	};
 }
 
 /**
@@ -4415,6 +4503,8 @@ export interface FollowUpTurnOptions {
 	restore?: boolean;
 	/** With {@link restore}: the interrupted run's step progress; its unsent prompts follow the restored turn. */
 	steps?: StepProgress;
+	/** With {@link restore}: this agent's children that go on as background jobs, by spawning call. */
+	continuing?: ContinuingSubagents;
 	index?: number;
 	description?: string;
 	/** Explicit pre-expansion model role alias retained from the original run. */
@@ -4663,6 +4753,7 @@ async function driveFollowUpTurn(
 					await admission.acquire();
 				},
 				onHandOff: () => admission.release(),
+				continuing: options.continuing,
 				steps: options.steps,
 				stepReports: parentId ? { from: id, to: parentId } : undefined,
 				onPromptBusy: async () => {
@@ -4800,6 +4891,7 @@ function buildSubagentSessionOptions(
 		...spec.options,
 		mcpTools: mcpTools.length > 0 ? mcpTools : undefined,
 		mcpToolScope: mcpFollower?.scope,
+		syncMCPTools: mcpFollower ? () => mcpFollower.sync() : undefined,
 		customTools: customTools.length > 0 ? customTools : undefined,
 		settings,
 		sessionManager,
@@ -5979,6 +6071,7 @@ async function runSubprocessOnThisThread(options: ExecutorOptions): Promise<Sing
 				// stamp the contract so cold revival leaves them transcript-only
 				// even when the workspace was retained for recovery.
 				isolated: worktree !== undefined || undefined,
+				parentToolCallId: options.parentToolCallId,
 			});
 
 			abortSignal.addEventListener(

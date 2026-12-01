@@ -676,6 +676,7 @@ function host(f: Fixture, main = () => f.main) {
 		input: () => input(f),
 		main,
 		focusAgent: vi.fn(),
+		showAgentHub: vi.fn(),
 		showJobsSheet: vi.fn(),
 		steer: vi.fn(),
 		stopTurn: vi.fn(),
@@ -742,7 +743,7 @@ describe("TrayFeed", () => {
 		);
 	});
 
-	it("routes each event: open, stop, dismiss and the jobs sheet; the done card and `agents.open` open nothing", () => {
+	it("routes each event: open, stop, dismiss, the jobs sheet and the hub; the done card opens nothing", () => {
 		const { host, tray } = setup(seeded());
 		tray.describe();
 
@@ -779,13 +780,30 @@ describe("TrayFeed", () => {
 		expect(refs(after)).toEqual(["Scout", "bg_1", "done"]);
 		expect(JSON.stringify(children(after).find(node => prop(node, "ref") === "done"))).toContain('"2 done"');
 
-		const calls = (): number[] =>
-			[host.focusAgent, host.showJobsSheet, host.stopTurn, host.cancelJob].map(fn => fn.mock.calls.length);
-		const before = calls();
+		// A host that shows no tray (Tern's phone) opens the hub through it.
 		tray.act("agents.open", "");
-		expect(calls()).toEqual(before);
+		expect(host.showAgentHub).toHaveBeenCalledTimes(1);
 		tray.act("jobs.open", "");
 		expect(host.showJobsSheet).toHaveBeenCalledTimes(2);
+	});
+
+	it("opens a mentioned agent's chat; a mentioned job or agent with no chat unfolds its thread", () => {
+		const f = seeded();
+		f.refs.push({ ...ref("Advisor", "idle", 1), kind: "advisor" });
+		f.unopenable.add("Advisor");
+		const { host, tray } = setup(f);
+		tray.describe();
+
+		tray.act("tray.peek", "Scout");
+		tray.act("fleet.open", "Scout");
+		expect(host.focusAgent.mock.calls).toEqual([["Scout"]]);
+		expect(host.openThread).not.toHaveBeenCalled();
+		expect(prop(tray.describe(), "peek")).toBeUndefined();
+
+		tray.act("fleet.open", "bg_1");
+		tray.act("fleet.open", "Advisor");
+		expect(host.openThread.mock.calls.map(call => call[0])).toEqual(["bg_1", "Advisor"]);
+		expect(host.focusAgent).toHaveBeenCalledTimes(1);
 	});
 
 	it("drops the closer look when its card goes, and ignores a peek at no card", () => {
@@ -989,7 +1007,7 @@ describe("TrayFeed", () => {
 	it("says what the main agent is doing on the tray node while it has cards, and nothing without", () => {
 		const f = fixture();
 		const { tray } = setup(f);
-		expect(tray.describe().p).toEqual({ role: "omp.tray", hidden: true });
+		expect(tray.describe().p).toEqual({ role: "omp.tray", hub: true, hidden: true });
 		f.main = "waiting";
 		expect(tray.feed.syncMain()).toBe(false);
 
@@ -1165,12 +1183,26 @@ describe("fleet", () => {
 			["job", "bg_1", "running"],
 		]);
 		expect(open.lanes[0]!.spans).toEqual([
-			{ t0: 11_000, t1: 15_000, state: "ok", label: "Read a.ts", target: { kind: "file", value: "src/a.ts" } },
-			{ t0: 16_000, t1: 22_000, state: "err", label: "Edit a.ts", target: { kind: "file", value: "src/a.ts" } },
-			{ t0: 24_000, t1: undefined, state: "run", label: "Bash rm -rf build", target: undefined },
+			{
+				t0: 11_000,
+				t1: 15_000,
+				state: "ok",
+				label: "Read a.ts",
+				target: { kind: "file", value: "src/a.ts" },
+				tool: "read",
+			},
+			{
+				t0: 16_000,
+				t1: 22_000,
+				state: "err",
+				label: "Edit a.ts",
+				target: { kind: "file", value: "src/a.ts" },
+				tool: "edit",
+			},
+			{ t0: 24_000, t1: undefined, state: "run", label: "Bash rm -rf build", target: undefined, tool: "bash" },
 		]);
 		expect(open.lanes[1]!.spans).toEqual([
-			{ t0: 12_000, t1: undefined, state: "run", label: "cargo build", target: undefined },
+			{ t0: 12_000, t1: undefined, state: "run", label: "cargo build", target: undefined, tool: undefined },
 		]);
 
 		// Done: the call ends, and the result closes the lane.
@@ -1194,8 +1226,8 @@ describe("fleet", () => {
 		// Done, it moves after what still runs.
 		expect(later.lanes.map(lane => lane.ref)).toEqual(["bg_1", "Scout"]);
 		expect(later.lanes[1]!.spans.slice(2)).toEqual([
-			{ t0: 24_000, t1: 36_000, state: "ok", label: "Bash rm -rf build", target: undefined },
-			{ t0: 36_000, t1: 40_000, state: "ok", label: "Done: Cleaned the build", target: undefined },
+			{ t0: 24_000, t1: 36_000, state: "ok", label: "Bash rm -rf build", target: undefined, tool: "bash" },
+			{ t0: 36_000, t1: 40_000, state: "ok", label: "Done: Cleaned the build", target: undefined, tool: undefined },
 		]);
 
 		tray.act("fleet.tape", "off");

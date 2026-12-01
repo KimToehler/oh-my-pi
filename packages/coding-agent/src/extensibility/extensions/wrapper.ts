@@ -28,6 +28,10 @@ import { getApprovalGrants } from "../../tools/approval-cache";
 import { withToolApprovalScope } from "../../tools/approval-scope";
 import { defaultLoadModeForToolName } from "../../tools/essential-tools";
 import { withFileMutationSession } from "../../tools/file-write-fallback";
+import { cfgJudgmentAttemptTimeoutMs } from "../../config/model-settings";
+import type { InterceptionResult } from "../../tools/bash-interceptor";
+import { checkToolInterception, formatInterceptionDenyReason } from "../../tools/tool-interceptor";
+import { cfgToolInterceptorEnabled, cfgToolInterceptorRules } from "../../tools/settings";
 import { applyToolCallResult, normalizeToolEventInput, resolveToolEventInput } from "../tool-event-input";
 import { recordToolApprovalRequested, recordToolApprovalResolved } from "../../session/tool-approval-records";
 import { applyToolProxy } from "../tool-proxy";
@@ -420,6 +424,44 @@ export class ExtensionToolWrapper<TParameters extends TSchema = TSchema, TDetail
 			required: pendingSafetyChecks.length > 0 || (resolved.policy === "prompt" && !sessionApproved),
 			reason: resolved.reason,
 		};
+		const interceptorEnabled = approvalSettings ? cfgToolInterceptorEnabled.get(approvalSettings) : false;
+		if (interceptorEnabled && approvalSettings) {
+			const aliases = [resolved.policyKey, this.tool.customWireName].filter(
+				(alias): alias is string => typeof alias === "string" && alias.length > 0 && alias !== this.tool.name,
+			);
+			let interception: InterceptionResult;
+			try {
+				interception = await untilAborted(signal, () =>
+					checkToolInterception(this.tool.name, resolvedArgs, {
+						availableTools: context?.toolNames ?? [],
+						toolAliases: aliases,
+						policy: approvalCheck.required ? "prompt" : "allow",
+						rules: cfgToolInterceptorRules.get(approvalSettings),
+						judge: () => this.runner.getJudge("tool-interceptor", approvalSettings),
+						timeoutMs: cfgJudgmentAttemptTimeoutMs.get(approvalSettings),
+						warnScope: approvalSettings,
+						signal,
+					}),
+				);
+			} catch (error) {
+				cancelPreflight();
+				throw error;
+			}
+			if (interception.block) {
+				cancelPreflight();
+				throw denyError(
+					{
+						policy: "deny",
+						tier: resolved.tier,
+						override: true,
+						source: "tool",
+						reason: formatInterceptionDenyReason(interception),
+						...(resolved.policyKey ? { policyKey: resolved.policyKey } : {}),
+					},
+					this.tool.name,
+				);
+			}
+		}
 
 		if (approvalCheck.required) {
 			const scheduledCall = context?.toolCall?.toolCalls[context.toolCall.index];

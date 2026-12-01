@@ -8,9 +8,10 @@ import { memoryStatsUnavailableMessage, resolveMemoryBackend } from "../memory-b
 import type { InteractiveModeContext } from "../modes/types";
 import { continuesConversation } from "../modes/utils/conversation-position";
 import { COMPACT_MODES, findCompactMode, type ParsedCompactArgs, parseCompactArgs } from "../session/compact-modes";
-import { isInterruptReason } from "../session/messages";
+import { isInterruptReason, USER_INTERRUPT_LABEL } from "../session/messages";
 import { relocateHeadlessSession } from "../session/headless-relocation";
 import { resolveResumableSession, resolveResumeTarget } from "../session/session-listing";
+import { announceSessionMove } from "../session/session-move-notice";
 import { toggleSessionPin, unpinSession } from "../session/session-pins";
 import {
 	cleanSourceCheckoutIfConfigured,
@@ -644,13 +645,23 @@ export const BUILTIN_LIFECYCLE_SLASH_COMMANDS: ReadonlyArray<SlashCommandSpec> =
 		inlineHint: "[<path>]",
 		allowArgs: true,
 		handle: async (command, runtime) => {
-			if (runtime.session.isStreaming) return usage("Cannot move while streaming.", runtime);
 			if (!command.args) return usage("Usage: /move <path>", runtime);
+			const fromCwd = runtime.sessionManager.getCwd();
 			const resolvedPath = resolveToCwd(command.args, runtime.cwd);
-			const failure =
-				(await requireDirectory(resolvedPath, runtime)) || (await relocateWithRuntime(runtime, resolvedPath));
+			const missing = await requireDirectory(resolvedPath, runtime);
+			if (missing) return missing;
+			// A turn still running would keep issuing tool calls against the directory
+			// being left, so stop it first; the paused drain keeps its withdrawn
+			// messages from restarting a turn in the old cwd while the move lands.
+			if (runtime.session.isStreaming) {
+				await runtime.session.withQueueDrainPaused(() => runtime.session.abort({ reason: USER_INTERRUPT_LABEL }));
+			}
+			const failure = await relocateWithRuntime(runtime, resolvedPath);
 			if (failure) return failure;
-			await runtime.output(`Moved to ${runtime.sessionManager.getCwd()}.`);
+			const cwd = runtime.sessionManager.getCwd();
+			// A move to the directory the session already ran in records no notice.
+			if (cwd !== fromCwd) await announceSessionMove(runtime.session, { fromCwd, cwd });
+			await runtime.output(`Moved to ${cwd}.`);
 		},
 		handleTui: relocateHandler((ctx, arg) => ctx.handleMoveCommand(arg)),
 	},
@@ -663,9 +674,14 @@ export const BUILTIN_LIFECYCLE_SLASH_COMMANDS: ReadonlyArray<SlashCommandSpec> =
 		inlineHint: "[<branch>]",
 		allowArgs: true,
 		handle: async (command, runtime) => {
-			if (runtime.session.isStreaming) return usage("Cannot create a worktree while streaming.", runtime);
 			const branch = command.args.trim() || defaultSessionWorktreeBranch();
 			const sourceCwd = runtime.sessionManager.getCwd();
+			// Creating the worktree and cleaning the source checkout rewrite the directory a
+			// running turn works in, so stop it first; the paused drain keeps its withdrawn
+			// messages from restarting a turn in the source checkout while the move lands.
+			if (runtime.session.isStreaming) {
+				await runtime.session.withQueueDrainPaused(() => runtime.session.abort({ reason: USER_INTERRUPT_LABEL }));
+			}
 			let worktree: SessionWorktree;
 			try {
 				worktree = await createSessionWorktree(sourceCwd, runtime.settings, branch, {
@@ -676,6 +692,8 @@ export const BUILTIN_LIFECYCLE_SLASH_COMMANDS: ReadonlyArray<SlashCommandSpec> =
 			}
 			const failure = await relocateWithRuntime(runtime, worktree.path);
 			if (failure) return failure;
+			const cwd = runtime.sessionManager.getCwd();
+			if (cwd !== sourceCwd) await announceSessionMove(runtime.session, { fromCwd: sourceCwd, cwd });
 			const cleanup = await cleanSourceCheckoutIfConfigured(sourceCwd, runtime.settings);
 			if (cleanup.errorMessage !== undefined) {
 				await runtime.output(

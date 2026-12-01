@@ -1159,6 +1159,7 @@ function streamCursorWithWireMode(
 					requestContextRules,
 					onConversationCheckpoint,
 					options?.externalToolExecutor,
+					options?.signal,
 				).catch(error => {
 					log("error", "handleServerMessage", { error: String(error) });
 				});
@@ -1804,6 +1805,7 @@ export async function handleServerMessage(
 	requestContextRules: proto.CursorRule[] = [],
 	onConversationCheckpoint?: (checkpoint: proto.ConversationStateStructure) => void,
 	externalToolExecutor = false,
+	signal?: AbortSignal,
 ): Promise<void> {
 	const msgCase = msg.message.case;
 
@@ -1827,6 +1829,7 @@ export async function handleServerMessage(
 				stream,
 				state,
 				externalToolExecutor,
+				signal,
 			}),
 		);
 	} else if (msgCase === "interactionQuery") {
@@ -2040,6 +2043,8 @@ interface CursorExecContext {
 	stream: AssistantMessageEventStream;
 	state: BlockState;
 	externalToolExecutor: boolean;
+	/** Caller's cancellation signal for the streaming Cursor turn. */
+	signal?: AbortSignal;
 }
 
 /**
@@ -2201,7 +2206,7 @@ async function runExecServerMessage(
 	ctx: CursorExecContext,
 	predecodedMcpCall?: CursorMcpCall,
 ): Promise<void> {
-	const { runTransport, execHandlers, onToolResult, output, stream, state } = ctx;
+	const { runTransport, execHandlers, onToolResult, output, stream, state, signal } = ctx;
 	const message = execMsg.message;
 	log("exec", "dispatch", { execCase: message.case, execId: execMsg.execId, hasHandlers: !!execHandlers });
 	const send = <C extends ExecResultCase>(resultCase: C, value: ExecResultOf<C>): void =>
@@ -2401,13 +2406,14 @@ async function runExecServerMessage(
 		}
 		case "deleteArgs": {
 			const args = message.value;
+			const deleteHandler = execHandlers?.delete?.bind(execHandlers);
 			return runTool(
 				"deleteResult",
 				(args.toolCallId ||= crypto.randomUUID()),
 				"delete",
 				{ path: args.path },
 				args,
-				execHandlers?.delete?.bind(execHandlers),
+				deleteHandler && (deleteArgs => deleteHandler(deleteArgs, signal ? { signal } : undefined)),
 				toolResult => buildDeleteResultFromToolResult(args.path, toolResult),
 				reason => buildDeleteRejectedResult(args.path, reason),
 				error => buildDeleteErrorResult(args.path, error),
@@ -2514,11 +2520,14 @@ async function runExecServerMessage(
 			}
 			try {
 				// `null` is the handler's "no such server or uri"; a throw is a real failure.
-				const content = await execHandlers?.readMcpResource?.({
-					server: args.server,
-					uri: args.uri,
-					downloadPath: args.downloadPath,
-				});
+				const content = await execHandlers?.readMcpResource?.(
+					{
+						server: args.server,
+						uri: args.uri,
+						downloadPath: args.downloadPath,
+					},
+					signal ? { signal } : undefined,
+				);
 				execResult = create(proto.ReadMcpResourceExecResultSchema, {
 					result: content
 						? {
