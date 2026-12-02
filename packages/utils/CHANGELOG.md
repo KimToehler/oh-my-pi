@@ -5,8 +5,6 @@
 ### Breaking Changes
 
 - ACP: the `AgentSideConnection` factory now returns `AgentSurfaces` instead of an `Agent`; wrap an existing agent as `{ v1: agent, maxVersion: () => 1 }` to keep protocol v1 only, or add a `v2` handler with `maxVersion: () => 2` to negotiate v2
-- Removed the unused `getToolsDir()` export; custom tool discovery is unchanged.
-- `@oh-my-pi/pi-utils/chalk` detects color on first use instead of at import. Use `detectColorLevel(process.env, Boolean(stream.isTTY))` in place of the `supportsColor` and `supportsColorStderr` exports.
 
 ### Added
 
@@ -15,9 +13,15 @@
 
 ### Fixed
 
-- Fixed HTTP retry hint parsing so `Retry-After` HTTP-date values and delimited numeric values in response bodies are recognized, and timezone-less `asctime` headers are no longer misread as local time ([#21184](https://github.com/can1357/oh-my-pi/pull/21184) by [@b0r1sOm4g0](https://github.com/b0r1sOm4g0)).
-- Fixed `resolveEquivalentPath` to expand Windows 8.3 short-name aliases, so short and long spellings of the same path are treated as the same path ([#18305](https://github.com/can1357/oh-my-pi/issues/18305), [#21127](https://github.com/can1357/oh-my-pi/pull/21127) by [@koeria](https://github.com/koeria)).
 - ACP connections now accept JSON-RPC batch messages and answer malformed lines with a parse error instead of dropping the connection
+
+## [19.4.1] - 2026-12-01
+
+### Fixed
+
+- Fixed HTTP retry hint parsing: `Retry-After` HTTP-date values and delimited numeric values in response bodies are now recognized, and `asctime` headers without a timezone are no longer read as local time ([#21184](https://github.com/can1357/oh-my-pi/pull/21184) by [@b0r1sOm4g0](https://github.com/b0r1sOm4g0)).
+- Fixed bash commands on the main session thread picking up dotenv-only values from the launch directory after `omp --cwd`, a resume, or a `/move` before the first command. Launching from the home directory works the same as before ([#21059](https://github.com/can1357/oh-my-pi/pull/21059) by [@Dangerboi](https://github.com/Dangerboi)).
+- Fixed `resolveEquivalentPath` so it expands Windows 8.3 short-name aliases. Short and long spellings of the same path are now treated as the same path ([#18305](https://github.com/can1357/oh-my-pi/issues/18305), [#21127](https://github.com/can1357/oh-my-pi/pull/21127) by [@koeria](https://github.com/koeria)).
 
 ## [19.4.0] - 2026-11-30
 

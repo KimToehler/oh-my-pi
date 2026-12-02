@@ -5069,6 +5069,21 @@ describe("ACP agent", () => {
 			expect(await ctx.formDialog!(DEPLOY_FORM)).toBeUndefined();
 		});
 
+		it.each(["decline", "cancel"] as const)("reports the client's explicit %s to a declinable form", async action => {
+			const { connection } = createElicitConnection(async () => ({ action }));
+			const ctx = createAcpExtensionUiContext(connection, () => "session-form-declinable", FORM_CAPABILITIES);
+
+			expect(await ctx.declinableFormDialog!(DEPLOY_FORM)).toBe(action);
+		});
+
+		it("offers no form dialogs to a client without form elicitation", () => {
+			const { connection } = createElicitConnection(async () => ({ action: "cancel" }));
+			const ctx = createAcpExtensionUiContext(connection, () => "session-form-unsupported", {});
+
+			expect(ctx.formDialog).toBeUndefined();
+			expect(ctx.declinableFormDialog).toBeUndefined();
+		});
+
 		it("submits the form's defaults when a form elicitation times out", async () => {
 			vi.useFakeTimers();
 			try {

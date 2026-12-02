@@ -12,6 +12,12 @@ declare module "@oh-my-pi/pi-agent-core" {
 		toolCall?: ToolCallContext;
 		/** Called right before a tool asks the user for approval. */
 		onApprovalPrompt?(): void;
+		/**
+		 * Called when a tool waits on a user's verdict that the calling run must return in its own
+		 * result (`propose` in plan mode): a call waiting on the run keeps it in the foreground until
+		 * the returned release runs. Absent when nothing would background the run.
+		 */
+		awaitingVerdict?(): () => void;
 		/** Reports the approval tier resolved after an extension rewrites a tool command's input, so dispatch metadata describes the input that ran. */
 		toolCommandTierResolved?(tier: "read" | "write" | "exec"): void;
 		/** Set only after an interactive prompt approves provider computer safety checks. */

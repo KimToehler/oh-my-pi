@@ -55,6 +55,8 @@ import { Settings } from "../../config/settings";
 import { clearPluginRootsAndCaches, resolveActiveProjectRegistryPath } from "../../discovery/helpers";
 import {
 	type ExtensionAskDialogQuestion,
+	type ExtensionFormDialogResult,
+	type ExtensionFormDismissal,
 	type ExtensionUIContext,
 	type ExtensionUIDialogOptions,
 	getExtensionUISelectOptionLabel,
@@ -561,7 +563,7 @@ async function elicitFormFromAcpClient(
 	properties: Record<string, ElicitationPropertySchema>,
 	required: string[] | undefined,
 	dialogOptions: ExtensionUIDialogOptions | undefined,
-): Promise<Record<string, ElicitationContentValue> | undefined> {
+): Promise<Record<string, ElicitationContentValue> | ExtensionFormDismissal | undefined> {
 	const signal = dialogOptions?.signal;
 	if (signal?.aborted) {
 		return undefined;
@@ -605,10 +607,9 @@ async function elicitFormFromAcpClient(
 		settle(() => reject(new Error(`ACP client failed the ${method} elicitation: ${reason}`, { cause: error })));
 	});
 	const response = await promise;
-	if (!isAcceptedElicitation(response) || !response.content) {
-		return undefined;
-	}
-	return response.content;
+	if (!response) return undefined;
+	if (isAcceptedElicitation(response) && response.content) return response.content;
+	return response.action === "decline" ? "decline" : "cancel";
 }
 
 /**
@@ -634,7 +635,7 @@ async function elicitFromAcpClient(
 			["value"],
 			dialogOptions,
 		);
-		return content?.value;
+		return typeof content === "object" ? content.value : undefined;
 	} catch {
 		return undefined;
 	}
@@ -858,6 +859,36 @@ export function createAcpExtensionUiContext(
 ): ExtensionUIContext {
 	const elicit = (...args: Parameters<typeof elicitFromAcpClient>) => track(() => elicitFromAcpClient(...args));
 	const supportsForm = clientCapabilities?.elicitation?.form != null;
+	/** An HTML form as one ACP form elicitation: its data, the client's explicit decline or cancel, or `undefined` once aborted. */
+	const formFromAcpClient = async (
+		html: string,
+		dialogOptions: ExtensionUIDialogOptions | undefined,
+	): Promise<ExtensionFormDialogResult | ExtensionFormDismissal | undefined> => {
+		const form = parseHtmlForm(html);
+		const { properties, required } = formElicitationSchema(form);
+		let timedOut = false;
+		const content = await track(() =>
+			elicitFormFromAcpClient(
+				sendFormElicitation,
+				getSessionId(),
+				"formDialog",
+				// Section titles and captions already title the field properties ({@link formContext}).
+				formContext(form).join("\n\n") || "Fill in the form",
+				properties,
+				required.length > 0 ? required : undefined,
+				{
+					...dialogOptions,
+					onTimeout: () => {
+						timedOut = true;
+						dialogOptions?.onTimeout?.();
+					},
+				},
+			),
+		);
+		if (timedOut) return { data: defaultFormData(form), timedOut: true };
+		if (typeof content !== "object") return content;
+		return { data: formDataFromElicitation(form, content) };
+	};
 	return {
 		supportsEditor: false,
 		...(permissions
@@ -963,7 +994,7 @@ export function createAcpExtensionUiContext(
 				),
 			);
 			if (timedOut) return timedOutAskDialogResult(questions);
-			if (!content) return undefined;
+			if (typeof content !== "object") return undefined;
 
 			return {
 				kind: "submit",
@@ -976,33 +1007,15 @@ export function createAcpExtensionUiContext(
 				})),
 			};
 		},
-		formDialog: async (html, dialogOptions) => {
-			if (!supportsForm) return undefined;
-			const form = parseHtmlForm(html);
-			const { properties, required } = formElicitationSchema(form);
-			let timedOut = false;
-			const content = await track(() =>
-				elicitFormFromAcpClient(
-					sendFormElicitation,
-					getSessionId(),
-					"formDialog",
-					// Section titles and captions already title the field properties ({@link formContext}).
-					formContext(form).join("\n\n") || "Fill in the form",
-					properties,
-					required.length > 0 ? required : undefined,
-					{
-						...dialogOptions,
-						onTimeout: () => {
-							timedOut = true;
-							dialogOptions?.onTimeout?.();
-						},
-					},
-				),
-			);
-			if (timedOut) return { data: defaultFormData(form), timedOut: true };
-			if (!content) return undefined;
-			return { data: formDataFromElicitation(form, content) };
-		},
+		formDialog: supportsForm
+			? async (html, dialogOptions) => {
+					const answer = await formFromAcpClient(html, dialogOptions);
+					return typeof answer === "string" ? undefined : answer;
+				}
+			: undefined,
+		declinableFormDialog: supportsForm
+			? async (html, dialogOptions) => (await formFromAcpClient(html, dialogOptions)) ?? "cancel"
+			: undefined,
 		notify: (message, type) => {
 			logger.debug("ACP extension notification", { message, type });
 		},
