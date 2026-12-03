@@ -30,6 +30,25 @@ The `design.md` of an `omp-gated` change SHALL hold a `## Verification plan` sec
 - **WHEN** a plan names a requirement's level but no test that proves it at apply
 - **THEN** the validator MUST fail
 
+### Requirement: Plan entries are unambiguous and honest about their evidence
+
+Every requirement and scenario in the plan SHALL be identified by its capability (the spec's folder below `specs/`) and name, so equal names in two specs stay distinct. A duplicate entry, or repeated conflicting `Level` or `Proof` fields in one entry, SHALL be refused. A scenario that preserves existing behaviour, which the unchanged code already passes, SHALL name a retained baseline-pass run on the unchanged code and say so, never a RED claim.
+
+#### Scenario: Equal names in two capabilities
+
+- **WHEN** two specs of the change each hold a requirement and a scenario of the same name with different proofs
+- **THEN** the plan holds one entry per capability, and one entry covering both is refused
+
+#### Scenario: Preserved behaviour
+
+- **WHEN** a scenario's test already passes on the unchanged code
+- **THEN** its entry names the retained baseline-pass run and a GREEN run, and claims no RED
+
+#### Scenario: Negative control
+
+- **WHEN** a plan holds the same requirement entry twice with different proofs
+- **THEN** the validator MUST fail
+
 ### Requirement: A real-surface level states why a cheaper level cannot show the failure
 
 Every plan entry that assigns a requirement or scenario to the real surface (full stack, device, live service) SHALL carry a one-line reason why a unit or integration test cannot show that failure. An entry without that reason SHALL be refused, and a plan with a real-surface entry SHALL also state how its expensive runs behave.
@@ -93,7 +112,7 @@ The plan SHALL state, for its expensive runs, that a run stops at its first fail
 
 ### Requirement: The validator and the gate enforce the plan
 
-The change validator and the F2 gate-record validator SHALL refuse a `Verification plan` that omits a requirement, holds an entry without a valid level or proof, or a real-surface entry without a reason, whenever `design.md` has one, and SHALL refuse its absence when the project's installed `omp-gated` schema is version 2 or later. An older or missing schema file keeps the former checks.
+The change validator and the F2 gate-record validator SHALL refuse a `Verification plan` that omits a requirement, holds an entry without a valid level or proof, a real-surface entry without a reason, or an ambiguous entry (a duplicate, or repeated conflicting `Level` or `Proof` fields), whenever `design.md` has one, and SHALL refuse its absence when the project's installed `omp-gated` schema is version 2 or later. An older or missing schema file keeps the former checks.
 
 #### Scenario: Complete plan accepted
 

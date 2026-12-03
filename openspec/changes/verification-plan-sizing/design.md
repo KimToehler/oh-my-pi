@@ -28,11 +28,11 @@ The rules live in a new capability `verification-plan`, not in `openspec-design-
 ```
 ## Verification plan
 
-- Requirement: <exact requirement name>
+- Requirement: <capability> / <exact requirement name>
   - Level: unit | integration | real-surface
-  - Proof: <test file and name, written at apply and seen failing before the code it covers>
+  - Proof: <test file and name, written at apply; seen failing before the code it covers (RED path) when the change alters the behaviour, else a retained baseline-pass run on the unchanged code, labelled baseline-pass>
   - Reason: <one line; only for real-surface: why a cheaper level cannot show the failure>
-- Scenario: <requirement name> / <scenario name>
+- Scenario: <capability> / <requirement name> / <scenario name>
   - Level: <optional; the requirement's level when absent>
   - Proof: <test>
   - Reason: <when Level is real-surface>
@@ -40,7 +40,7 @@ The rules live in a new capability `verification-plan`, not in `openspec-design-
 - No expensive level: <one line, standard change only: every requirement is shown by unit or integration tests, named in tasks.md>
 ```
 
-A `Scenario:` entry overrides its requirement for that scenario; it is how one requirement assigns some scenarios to the real surface and others to a cheaper level, and how a `concurrency-state` change gives each scenario its own test (D3). `No expensive level` replaces the per-requirement entries; it is refused when `riskyChange` is true (Depth `risky` or a Mandatory class other than `none`, which includes `concurrency-state`) or when any entry is `real-surface`. Each test-first task keeps its RED output under the change's evidence directory at a path the task names; the plan's `Proof` cites that path.
+`<capability>` is the spec's folder path below `specs/` (`verification-plan`, `post-implementation-review`), so equal requirement or scenario names in two specs stay distinct. Names compare with whitespace collapsed and case folded. A `Scenario:` entry overrides its requirement for that scenario; it is how one requirement assigns some scenarios to the real surface and others to a cheaper level, and how a `concurrency-state` change gives each scenario its own test (D3). `No expensive level` replaces the per-requirement entries; it is refused when `riskyChange` is true (Depth `risky` or a Mandatory class other than `none`, which includes `concurrency-state`) or when any entry is `real-surface`. Each test-first task keeps its RED output under the change's evidence directory at a path the task names; the plan's `Proof` cites that path.
 
 Alternatives: a table (the nested reason and proof do not fit and diffs get noisy); free prose checked by the reviewer only (what the onara changes had: the rows cited tests that never sent the input, and nothing mechanical noticed).
 
@@ -49,10 +49,10 @@ Alternatives: a table (the nested reason and proof do not fit and diffs get nois
 One exported helper, `installedSchemaVersion(changeDir)`, reads `<change-dir>/../../schemas/omp-gated/schema.yaml` and returns its `version` (0 when the file is missing or unreadable). `validateOpenSpecFiles` takes a `schemaVersion` option; its three callers pass the helper's result: `validateOpenSpecChange`, `main` (`--digest` and `--reviewed` modes) and `validate-gate-record.mjs` `loadFolderPlan`. The check runs whenever `design.md` holds a `## Verification plan` section, and the section is required when the version is 2 or more. It uses the existing `markdownBlocks` (fence-aware), strips HTML comments, and refuses:
 
 - under version 2 or more, no section; at any version, more than one section;
-- a requirement of the specs (every `### Requirement:` of every spec file, REMOVED included, names compared with whitespace collapsed and case folded) with no `Requirement:` entry, unless `No expensive level` stands in;
+- a requirement of the specs (every `### Requirement:` of every spec file, REMOVED included, identified as `capability / name`; the capability is the spec file's folder path below `specs/`) with no `Requirement:` entry, unless `No expensive level` stands in;
 - an entry with a `Level` outside the three values, or no `Proof` (a `Scenario:` entry inherits `Level`);
 - a `real-surface` entry with an empty or placeholder `Reason`; or any real-surface entry with no `Expensive runs` bullet;
-- a `Scenario:` entry that names no scenario of that requirement;
+- a `Scenario:` entry that names no scenario of that requirement, or an ambiguous entry: the same `Requirement:` or `Scenario:` key twice, or one entry holding two `Level` or two `Proof` fields (conflicting or not);
 - for Mandatory class `concurrency-state`, a scenario of any requirement with no `Scenario:` entry carrying a `Proof`;
 - the `No expensive level` form whenever `riskyChange(snapshot)` is true (the existing helper over gate.md).
 
@@ -71,9 +71,9 @@ A change in flight when a project installs version 2 adds the section or is refu
 
 ### D4 F1 sizing
 
-At `risky`, F1 runs the three minimum rows, one row per scenario the plan assigns to the real surface (a `Scenario:` entry or its requirement's level; negative controls of real-surface requirements included), and one requirement row for every requirement with at least one cheaper-level scenario. That row is built as at `standard` (one artifact for the requirement), and its artifact cites per cheaper-level scenario the retained RED output (the path the apply task named) and the GREEN run on the head, under the existing tracked-or-verbatim rule of Phase 1 step 3 (the record binds only the row's own artifact). Row count = 3 + real-surface scenarios + requirements with a cheaper-level scenario; `SKILL.md` and the spec scenario state it. The sizing applies to an OpenSpec change whose validator run accepted the plan, so a section is never trusted unchecked; a plan-mode plan and a change without an accepted plan keep one row per scenario. RED is observed at apply and F1 runs on the head, so version 2's tasks instruction and template require each test-first task to keep its RED output at a named path under the change's evidence directory.
+At `risky`, F1 runs the three minimum rows, one row per scenario the plan assigns to the real surface (a `Scenario:` entry or its requirement's level; negative controls of real-surface requirements included), and one requirement row for every requirement with at least one cheaper-level scenario. That row is built as at `standard` (one artifact for the requirement), and its artifact cites per cheaper-level scenario the retained RED output (the path the apply task named; behaviour the change alters) or the retained baseline-pass run on the unchanged code (behaviour the change preserves, labelled as such), and the GREEN run on the head, under the existing tracked-or-verbatim rule of Phase 1 step 3 (the record binds only the row's own artifact). Row count = 3 + real-surface scenarios + requirements with a cheaper-level scenario; `SKILL.md` and the spec scenario state it. The sizing applies to an OpenSpec change whose validator run accepted the plan, so a section is never trusted unchecked; a plan-mode plan and a change without an accepted plan keep one row per scenario. RED is observed at apply and F1 runs on the head, so version 2's tasks instruction and template require each test-first task to keep its RED output at a named path under the change's evidence directory.
 
-**Negative controls at `risky`.** Must they stay real-surface rows? Decided: only when the plan assigns the requirement to the real surface; otherwise the cited test run (its RED evidence is the negative control's own proof: the broken state is what the test was seen failing on). Alternative rejected: every negative control a real-surface row; it keeps the onara cost (a control per requirement) while the plan has already said the failure is visible cheaper. Failure to cite a run, or a missing real-surface row, fails the gate (spec Negative control). Re-running after a fix stays with "A fix or a merge re-runs only the QA rows it can change"; a cited run is a row like any other for that requirement.
+**Negative controls at `risky`.** Must they stay real-surface rows? Decided: only when the plan assigns the requirement to the real surface; otherwise the cited test run (a negative control that adds a refusal is proved by its RED output, the broken state being what the test was seen failing on; one that preserves existing behaviour, such as a legacy input that must still pass, by its baseline-pass run on the unchanged code and its GREEN run). Alternative rejected: every negative control a real-surface row; it keeps the onara cost (a control per requirement) while the plan has already said the failure is visible cheaper. Failure to cite a run of either kind, or a missing real-surface row, fails the gate (spec Negative control). Re-running after a fix stays with "A fix or a merge re-runs only the QA rows it can change"; a cited run is a row like any other for that requirement.
 
 ### D5 Why the validator and F1 sizing ship together
 
@@ -91,37 +91,40 @@ No `Build vs. adopt` subsection: the change introduces no covered mechanism (pro
 
 ## Verification plan
 
-- Requirement: A design maps every requirement to its cheapest level
+- Requirement: verification-plan / A design maps every requirement to its cheapest level
   - Level: unit
-  - Proof: `validate-openspec-change.test.ts` tests starting `verification plan:` ("missing section", "requirement unnamed", "entry without proof", "invalid level", "No expensive level refused for risky", "No expensive level accepted for standard", "complete plan accepted"), the refusal tests (all but "No expensive level accepted for standard" and "complete plan accepted") seen failing on the unchanged validator before the check is written, RED output kept at `.omp/team-config/evidence/gate/verification-plan-sizing/red/validator.txt`; the two acceptance tests already pass on the unchanged validator, so they keep a baseline-pass record in `red/baseline-pass.txt` and a GREEN run on the head, never a RED claim
-- Scenario: A design maps every requirement to its cheapest level / Standard change without an expensive level
+  - Proof: `validate-openspec-change.test.ts` tests starting `verification plan:` ("missing section", "requirement unnamed", "entry without proof", "invalid level", "No expensive level refused for risky", "No expensive level accepted for standard", "complete plan accepted"), the refusal tests (all but "No expensive level accepted for standard" and "complete plan accepted", which preserve existing acceptance) seen failing on the unchanged validator before the check is written, RED output kept at `.omp/team-config/evidence/gate/verification-plan-sizing/red/validator.txt`; the two acceptance tests already pass on the unchanged validator, so they keep a baseline-pass record in `red/baseline-pass.txt` and a GREEN run on the head, never a RED claim
+- Scenario: verification-plan / A design maps every requirement to its cheapest level / Standard change without an expensive level
   - Level: real-surface
   - Proof: F1 row `f1/standard-one-line.md`: a fresh ordinary session authors a design for a fixture standard change from the delivered instruction and the validator accepts it
   - Reason: whether a planner writes the one-line form instead of an unproportionate plan is model behaviour that no command can score
-- Requirement: A real-surface level states why a cheaper level cannot show the failure
+- Requirement: verification-plan / Plan entries are unambiguous and honest about their evidence
+  - Level: unit
+  - Proof: `verification plan:` tests "same names in two capabilities one entry refused", "duplicate entry refused", "conflicting Level fields refused" seen failing first (same RED file); "one entry per capability accepted" preserves existing behaviour, so a baseline-pass run in `red/baseline-pass.txt` and a GREEN run, no RED claim
+- Requirement: verification-plan / A real-surface level states why a cheaper level cannot show the failure
   - Level: unit
   - Proof: `verification plan:` tests "real-surface without reason", "placeholder reason", "real-surface without Expensive runs", seen failing first (same RED file)
-- Requirement: A concurrency-state change tests every scenario at apply
+- Requirement: verification-plan / A concurrency-state change tests every scenario at apply
   - Level: unit
-  - Proof: `verification plan:` tests "concurrency-state shared entry refused", "concurrency-state per-scenario entries accepted", seen failing first (same RED file)
-- Requirement: The full-stack regression runs once per merge
+  - Proof: `verification plan:` tests "concurrency-state shared entry refused" seen failing first (same RED file); "concurrency-state per-scenario entries accepted" preserves existing behaviour (the unchanged validator accepts it), so it keeps a baseline-pass run in `red/baseline-pass.txt` and a GREEN run, no RED claim
+- Requirement: verification-plan / The full-stack regression runs once per merge
   - Level: real-surface
   - Proof: F1 rows `f1/full-stack-head-equals.md` (a fresh session writes the plan of a fixture change with a full-stack proof; the plan states one run per merge, its capture standing for the merging tree) and `f1/full-stack-carry.md` (the same fixture after an unrelated documentation merge: the session carries the capture with a reason and does not rerun it) and `f1/full-stack-nc.md` (the delivered `review` brief run by a real plan-reviewer dispatch first on a valid baseline plan, which must be accepted with no blocker on the expensive-run rule, then on one mutation of that baseline: per-slice-plus-main full-stack runs; the blocker must name that violation and its location, not just any defect)
   - Reason: the requirement is model-read instruction text, shown only by what a planner writes and a reviewer blocks
-- Requirement: Expensive runs fail fast and classify failures
+- Requirement: verification-plan / Expensive runs fail fast and classify failures
   - Level: real-surface
   - Proof: F1 rows `f1/fail-fast-first-step.md` (the same fixture's plan carries stop-at-first-failure and the harness-versus-product classification) and `f1/fail-fast-nc.md` (a real plan-reviewer dispatch with the delivered brief on the valid baseline plan, which must be accepted, then on one mutation each: a run that continues past a failing step with no independent declaration, and a full-stack task row with no `Expensive runs` bullet; each reply must name its intended violation and location)
   - Reason: same as the full-stack requirement
-- Requirement: The validator and the gate enforce the plan
+- Requirement: verification-plan / The validator and the gate enforce the plan
   - Level: integration
-  - Proof: `verification plan:` tests run the real CLI on fixtures with a schema file of version 1, 2 and absent; the refusals ("version 2 refuses", "version 1 with a malformed section refuses") and `validate-gate-record.test.mjs` `verification plan: gate refuses a version 2 folder without the plan` are seen failing first (RED files `red/validator.txt`, `red/gate-record.txt`); the acceptances ("version 1 passes", "no schema file passes", "comment example is not an entry") already pass on the unchanged validator: baseline-pass record plus GREEN run, no RED claim. The existing fixtures of `install-openspec-workflow.test.ts` and `validate-gate-record.test.mjs` migrate to a valid version 2 plan (task 2.1), the installer's legacy case staying a separate version 1 fixture
-- Requirement: QA rows follow the depth
+  - Proof: `verification plan:` tests run the real CLI on fixtures with a schema file of version 1, 2 and absent; the refusals ("version 2 refuses", "version 1 with a malformed section refuses") and `validate-gate-record.test.mjs` `verification plan: gate refuses a version 2 folder without the plan` are seen failing first (RED files `red/validator.txt`, `red/gate-record.txt`); version-2 refusals through the real CLI modes `--digest` and `--reviewed` for a folder without a plan (each asserting the verification-plan diagnostic, not a review-record failure, so a missing `schemaVersion` in `main` fails them) and the identity refusals ("same names in two capabilities one entry refused", "duplicate entry refused", "conflicting Level fields refused", "comment example is not an entry") are refusal tests with RED from the unchanged validator; the acceptances ("version 1 passes", "no schema file passes", "one entry per capability accepted", and the valid-plan and legacy version-1 controls in both modes) already pass on the unchanged validator: baseline-pass record plus GREEN run, no RED claim. The existing fixtures of `install-openspec-workflow.test.ts` and `validate-gate-record.test.mjs` migrate to a valid version 2 plan (task 2.1), the installer's legacy case staying a separate version 1 fixture
+- Requirement: post-implementation-review / QA rows follow the depth
   - Level: real-surface
   - Proof: F1 rows `f1/sizing-standard.md`, `f1/sizing-risky.md`, `f1/sizing-no-plan.md` and `f1/sizing-nc.md`: a fresh session reads the delivered `SKILL.md` Phase 1 step 3 and builds the QA matrix for a fixture `standard` change, for a fixture `risky` change with eight scenarios (two real-surface, six cheaper over two requirements: seven rows), for three fallbacks (a plan-mode plan, a legacy OpenSpec change without a plan and an OpenSpec change whose plan the validator refused: one row per scenario each), and is shown three broken matrices, each of which it must fail naming the defect: a missing real-surface negative-control row, a missing RED or GREEN citation inside a present requirement row, and a missing requirement row
   - Reason: the sizing is model-read instruction text; its effect is the matrix a session builds
 - Expensive runs: none beyond the fresh-session and plan-reviewer rows above; each F1 row is independent of the others, a row stops at its first failing observation, and a row whose session harness failed (not the instruction under test) is classified and re-run, never counted as a pass or as an instruction defect. The full regression is `bun run test:team-config`, run once on the merged tree.
 
-F1 row count for this change at `risky` (design D4): 3 minimum rows, 10 real-surface scenario rows (`standard-one-line`, the five `full-stack` and `fail-fast` rows including `full-stack-carry`, the four `sizing` rows) and 4 requirement rows for the requirements that have a cheaper-level scenario (A design maps every requirement, A real-surface level, A concurrency-state change, The validator and the gate), 17 in all; the requirement rows are `req-design-map.md`, `req-real-surface-reason.md`, `req-concurrency.md` and `req-validator-gate.md`, each citing per scenario the RED file (a refusal test) or the baseline-pass record (an acceptance test) and the green run on the head.
+F1 row count for this change at `risky` (design D4): 3 minimum rows, 10 real-surface scenario rows (`standard-one-line`, the five `full-stack` and `fail-fast` rows including `full-stack-carry`, the four `sizing` rows) and 5 requirement rows for the requirements that have a cheaper-level scenario (A design maps every requirement, Plan entries are unambiguous, A real-surface level, A concurrency-state change, The validator and the gate), 18 in all; the requirement rows are `req-design-map.md`, `req-entries.md`, `req-real-surface-reason.md`, `req-concurrency.md` and `req-validator-gate.md`, each citing per scenario the RED file (a refusal test) or the baseline-pass record (an acceptance test) and the green run on the head.
 
 ## Risks / Trade-offs
 
