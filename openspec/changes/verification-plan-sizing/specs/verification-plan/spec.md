@@ -1,0 +1,101 @@
+# Spec Delta
+
+## Purpose
+
+Defines the verification plan an `omp-gated` design carries: which level shows each requirement's failure, what proves it at apply, when a real-surface or full-stack run is justified, and how the team validator enforces the plan for changes under the new schema version.
+
+## ADDED Requirements
+
+### Requirement: A design maps every requirement to its cheapest level
+
+The `design.md` of an `omp-gated` change SHALL hold a `## Verification plan` section that names every requirement of the change's specs, the cheapest level that can show its failure (`unit`, `integration` or `real-surface`), and the test that proves it at apply, seen failing before the code it covers. A `standard` change with no expensive level MAY say so in one line.
+
+#### Scenario: Requirement shown by a unit test
+
+- **WHEN** a requirement's failure is visible in a function's output
+- **THEN** the plan names `unit` and a test that is written and seen failing before the code it covers
+
+#### Scenario: Standard change without an expensive level
+
+- **WHEN** a `standard` change proves every requirement with unit or integration tests
+- **THEN** one line of the plan states that, and no per-requirement entry names `real-surface`
+
+#### Scenario: Negative control
+
+- **WHEN** a plan names a requirement's level but no test that proves it at apply
+- **THEN** the validator MUST fail
+
+### Requirement: A real-surface level states why a cheaper level cannot show the failure
+
+Every plan entry that assigns a requirement or scenario to the real surface (full stack, device, live service) SHALL carry a one-line reason why a unit or integration test cannot show that failure. An entry without that reason SHALL be refused, and a plan with a real-surface entry SHALL also state how its expensive runs behave.
+
+#### Scenario: Device behaviour
+
+- **WHEN** a requirement concerns focus handling that only a real device renders
+- **THEN** the entry is `real-surface` and its reason names what the device shows that a component test does not
+
+#### Scenario: Negative control
+
+- **WHEN** an entry says `real-surface` with an empty or placeholder reason
+- **THEN** the validator MUST fail
+
+### Requirement: A concurrency-state change tests every scenario at apply
+
+For a change whose Mandatory class is `concurrency-state`, the plan SHALL give every scenario its own test, written at apply and seen failing before F3 begins. A requirement-wide entry that does not name a test per scenario SHALL NOT satisfy it.
+
+#### Scenario: Race class with one test per interleaving
+
+- **WHEN** a `concurrency-state` requirement has scenarios for a discard racing a create and an unbounded settlement
+- **THEN** the plan names one test per scenario, each seen failing at apply
+
+#### Scenario: Negative control
+
+- **WHEN** a `concurrency-state` plan covers a requirement's scenarios with one shared entry and no per-scenario test
+- **THEN** the validator MUST fail
+
+### Requirement: The full-stack regression runs once per merge
+
+The plan SHALL state that a project's full-stack regression runs once per merge, on the tree that merges. A run on a head whose tree equals the merged default branch counts, and no second run on the default branch SHALL be required.
+
+#### Scenario: Head equals merged tree
+
+- **WHEN** the work branch head's tree equals the tree the merge produces
+- **THEN** the head's regression run counts and no run on the default branch follows
+
+#### Scenario: Negative control
+
+- **WHEN** a plan requires the full-stack regression per slice branch and again on the merged default branch
+- **THEN** review of that plan MUST fail
+
+### Requirement: Expensive runs fail fast and classify failures
+
+The plan SHALL state, for its expensive runs, that a run stops at its first failing step unless a step is declared independent, and that a harness or proof-script failure is classified apart from a product failure.
+
+#### Scenario: Failing first step
+
+- **WHEN** the first step of a full-stack run fails and no step is declared independent
+- **THEN** the run stops there and its report classifies the failure as harness or product
+
+#### Scenario: Negative control
+
+- **WHEN** a plan lets an expensive run continue past a failing step that no declaration marks independent
+- **THEN** review of that plan MUST fail
+
+### Requirement: The validator enforces the plan under schema version 2
+
+`validate-openspec-change.mjs` SHALL refuse a change whose `design.md` lacks the `Verification plan` section, omits a requirement of the specs, holds an entry without a valid level or proof, or holds a real-surface entry without a reason, when the project's installed `omp-gated` schema is version 2 or later. A change under an older or missing schema file SHALL keep its former checks.
+
+#### Scenario: Complete plan accepted
+
+- **WHEN** a change under schema version 2 lists every requirement with a level and proof, and each real-surface entry has a reason
+- **THEN** the validator passes
+
+#### Scenario: Change in flight under an older install
+
+- **WHEN** the project's installed schema is version 1 and `design.md` has no `Verification plan`
+- **THEN** the validator passes as before
+
+#### Scenario: Negative control
+
+- **WHEN** a change under schema version 2 has a requirement that the plan does not name
+- **THEN** the validator MUST fail
