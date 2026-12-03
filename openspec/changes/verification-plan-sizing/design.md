@@ -13,7 +13,7 @@ See proposal.md - Why. Today:
 
 **Goals:** a plan-time decision, validated mechanically, of the cheapest level for each requirement; F1 at `risky` reads that decision instead of running one real-surface row per scenario; changes in flight keep their old rules.
 
-**Non-Goals:** the re-run scoping of "A fix or a merge re-runs only the QA rows it can change" (referenced, unchanged); plan-mode plans (`rule://plan-merge-gate`), whose F1 rule is not touched; F2 lanes, fix rounds and the `review` artifact's reviewer briefs (the plan-reviewer already reads design.md and judges whether a plan's tests could fail); how a project's proof harness stops or classifies a failing step (that lives in the project; this change fixes only what the plan states); changing `install-openspec-workflow.mjs`.
+**Non-Goals:** the re-run scoping of "A fix or a merge re-runs only the QA rows it can change" (referenced, unchanged); plan-mode plans (`rule://plan-merge-gate`), whose F1 rule is not touched; F2 lanes and fix rounds, and the `review` artifact's reviewer briefs except for the one sentence of D7; how a project's proof harness stops or classifies a failing step (that lives in the project; this change fixes only what the plan states); changing `install-openspec-workflow.mjs`.
 
 ## Decisions
 
@@ -40,20 +40,23 @@ The rules live in a new capability `verification-plan`, not in `openspec-design-
 - No expensive level: <one line, standard change only: every requirement is shown by unit or integration tests, named in tasks.md>
 ```
 
-A `Scenario:` entry overrides its requirement for that scenario; it is how one requirement assigns some scenarios to the real surface and others to a cheaper level, and how a `concurrency-state` change gives each scenario its own test (D3). `No expensive level` replaces the per-requirement entries; it is refused when the Mandatory class is `concurrency-state` or when any entry is `real-surface`.
+A `Scenario:` entry overrides its requirement for that scenario; it is how one requirement assigns some scenarios to the real surface and others to a cheaper level, and how a `concurrency-state` change gives each scenario its own test (D3). `No expensive level` replaces the per-requirement entries; it is refused when `riskyChange` is true (Depth `risky` or a Mandatory class other than `none`, which includes `concurrency-state`) or when any entry is `real-surface`. Each test-first task keeps its RED output under the change's evidence directory at a path the task names; the plan's `Proof` cites that path.
 
 Alternatives: a table (the nested reason and proof do not fit and diffs get noisy); free prose checked by the reviewer only (what the onara changes had: the rows cited tests that never sent the input, and nothing mechanical noticed).
 
 ### D3 Validator check
 
-`validateOpenSpecFiles` gains a `verificationPlan` option (true or false), computed by its two callers (`validateOpenSpecChange` and `main`) from the project: `<change-dir>/../../schemas/omp-gated/schema.yaml` has `version: N` with `N >= 2`. When true it requires `design.md` and parses its `## Verification plan` section with the existing `markdownBlocks` (fence-aware), after stripping HTML comments, and refuses:
+One exported helper, `installedSchemaVersion(changeDir)`, reads `<change-dir>/../../schemas/omp-gated/schema.yaml` and returns its `version` (0 when the file is missing or unreadable). `validateOpenSpecFiles` takes a `schemaVersion` option; its three callers pass the helper's result: `validateOpenSpecChange`, `main` (`--digest` and `--reviewed` modes) and `validate-gate-record.mjs` `loadFolderPlan`. The check runs whenever `design.md` holds a `## Verification plan` section, and the section is required when the version is 2 or more. It uses the existing `markdownBlocks` (fence-aware), strips HTML comments, and refuses:
 
-- no section, or more than one;
+- under version 2 or more, no section; at any version, more than one section;
 - a requirement of the specs (every `### Requirement:` of every spec file, REMOVED included, names compared with whitespace collapsed and case folded) with no `Requirement:` entry, unless `No expensive level` stands in;
 - an entry with a `Level` outside the three values, or no `Proof` (a `Scenario:` entry inherits `Level`);
 - a `real-surface` entry with an empty or placeholder `Reason`; or any real-surface entry with no `Expensive runs` bullet;
 - a `Scenario:` entry that names no scenario of that requirement;
-- for Mandatory class `concurrency-state`, a scenario of any requirement with no `Scenario:` entry carrying a `Proof`, and the `No expensive level` form.
+- for Mandatory class `concurrency-state`, a scenario of any requirement with no `Scenario:` entry carrying a `Proof`;
+- the `No expensive level` form whenever `riskyChange(snapshot)` is true (the existing helper over gate.md).
+
+**Gate behaviour.** The F2 gate enforces the same check: the gate does not run `--reviewed`, and a fix round can move a scenario from real-surface to unit after F1 was sized from it, so a gate that accepted the folder without the check would break the rule that gate and validator refuse for the same reasons. The consequence for this repository: its changes in flight reach version 2 through the symlink when they merge `main` (the mandatory F1 merge), and add the section before their F2 snapshot.
 
 The validator checks form, not truth: it cannot tell whether the named test discriminates. That stays with the plan reviewer (scope B already goes requirement by requirement) and, for apply, with the RED evidence rule (`rule://evidence-discipline`).
 
@@ -62,27 +65,27 @@ The validator checks form, not truth: it cannot tell whether the named test disc
 - *`created` date in `.openspec.yaml`*: the validator is deployed everywhere at once but a project's schema only at its install, so a change created between deploy and install would be refused for a section its own instructions never asked for. Rejected.
 - *A key in `.openspec.yaml`*: `openspec new change` writes only `schema` and `created`; the schema cannot add keys.
 - *Always required*: refuses every change in flight in weaver and onara. Rejected.
-- *Version 2 of the installed schema* (chosen): the instruction text and the check arrive together, at the install, which the rollout puts at a roadmap-item boundary. A missing schema file (a bare fixture, a store) reads as not required: the cutover then fails open, and the same is true today of every `.openspec.yaml` check.
+- *Version 2 of the installed schema* (chosen): the instruction text and the check arrive together, at the install, which the rollout puts at a roadmap-item boundary. A missing schema file (a bare fixture, a store) reads as version 0, not required: the cutover then fails open, and the same is true today of every `.openspec.yaml` check. A section that is present is checked at any version, so the F1 sizing never trusts an unchecked section (D4).
 
 A change in flight when a project installs version 2 adds the section or is refused; the install is at a boundary, so none is expected. `openspec validate` is unaffected by the `version` bump (checked at apply, task 1.1).
 
 ### D4 F1 sizing
 
-At `risky`, F1 runs the three minimum rows, one row per scenario the plan assigns to the real surface (a `Scenario:` entry or its requirement's level), and the negative controls of real-surface requirements. A scenario assigned to a cheaper level is covered inside its requirement's row by citing the test run (RED-then-GREEN evidence), not by a separate row. A change with no plan (installed schema version 1, or a plan-mode plan) keeps one row per scenario.
+At `risky`, F1 runs the three minimum rows, one row per scenario the plan assigns to the real surface (a `Scenario:` entry or its requirement's level; negative controls of real-surface requirements included), and one requirement row for every requirement with at least one cheaper-level scenario. That row is built as at `standard` (one artifact for the requirement), and its artifact cites per cheaper-level scenario the retained RED output (the path the apply task named) and the GREEN run on the head, under the existing tracked-or-verbatim rule of Phase 1 step 3 (the record binds only the row's own artifact). Row count = 3 + real-surface scenarios + requirements with a cheaper-level scenario; `SKILL.md` and the spec scenario state it. The sizing applies to an OpenSpec change whose validator run accepted the plan, so a section is never trusted unchecked; a plan-mode plan and a change without an accepted plan keep one row per scenario. RED is observed at apply and F1 runs on the head, so version 2's tasks instruction and template require each test-first task to keep its RED output at a named path under the change's evidence directory.
 
 **Negative controls at `risky`.** Must they stay real-surface rows? Decided: only when the plan assigns the requirement to the real surface; otherwise the cited test run (its RED evidence is the negative control's own proof: the broken state is what the test was seen failing on). Alternative rejected: every negative control a real-surface row; it keeps the onara cost (a control per requirement) while the plan has already said the failure is visible cheaper. Failure to cite a run, or a missing real-surface row, fails the gate (spec Negative control). Re-running after a fix stays with "A fix or a merge re-runs only the QA rows it can change"; a cited run is a row like any other for that requirement.
 
 ### D5 Why the validator and F1 sizing ship together
 
-Two mechanisms, one shared contract: the plan format (D2). F1 sizing reads the plan, and the validator is the only thing that guarantees the plan exists, is complete and carries the reasons F1 relies on; shipped alone, the sizing would trust an unchecked section, and the validator without the sizing would add a required section nothing consumes. The same schema version cutover (D3) switches both, so a project is never on one half. Parts: schema text and templates, validator and test, SKILL.md and README text; each is small and none can be released apart from the plan format.
+Two mechanisms, one shared contract: the plan format (D2). F1 sizing reads the plan, and the validator is the only thing that guarantees the plan exists, is complete and carries the reasons F1 relies on; shipped alone, the sizing would trust an unchecked section, and the validator without the sizing would add a required section nothing consumes. The same schema version cutover (D3) switches both, so a project is never on one half. Parts: schema text (design, tasks and review instructions) and templates, validator, gate-record validator and their tests, SKILL.md and README text; each is small and none can be released apart from the plan format.
 
 ### D6 design.md under version 2
 
 The design instruction says create `design.md` only if a condition applies. Under version 2 it says: always create it, because it carries the Verification plan; a `standard` change with no expensive level writes the plan as the one `No expensive level` line plus its Context. `tasks` already requires `design` in the schema graph, so no graph change.
 
-### D7 Full-stack once per merge and fail-fast are plan statements
+### D7 Full-stack once per merge and fail-fast are plan statements, enforced by plan review
 
-The two rules that live in a project's proof harness (weaver's m0/m3 queue, a `bun test` wrapper) cannot be enforced from team-config. The plan states them in `Expensive runs`, the plan reviewer judges them, F1 and F2 read the plan; the harness's own behaviour is the project's change. This change does not claim to fix the weaver queue, it fixes that the plan names and justifies each expensive run.
+The two rules that live in a project's proof harness (weaver's m0/m3 queue, a `bun test` wrapper) cannot be enforced from team-config; the harness's own behaviour is the project's change. What team-config can enforce is the plan: `Expensive runs` states them, and plan review blocks a plan that breaks them. The reviewer briefs name only one paragraph of the design instruction (`Build vs. adopt`) with a blocking sentence, and `plan-reviewer.md` review_scope 3 asks only whether tests could fail, so without a sentence of the same shape nothing would reject a per-slice full-stack task row. The change therefore adds to the `review` instruction of `schema.yaml`, in the all-scopes and Scope B paragraphs, one sentence shaped like the `Build vs. adopt` one: read the `Verification plan` paragraph of the design instruction; a full-stack run required per slice branch or again on the default branch, an expensive run that continues past a failing step not declared independent, or a full-stack task row with no `Expensive runs` bullet meets the blocking threshold. The rest of both briefs stays verbatim. Alternative rejected: leave the rules advisory and drop the two "review MUST fail" controls; the 84 h of per-branch proof runs in the Why is exactly the case that would then pass.
 
 No `Build vs. adopt` subsection: the change introduces no covered mechanism (project-specific parsing glue over the existing `markdownBlocks`).
 
@@ -90,33 +93,35 @@ No `Build vs. adopt` subsection: the change introduces no covered mechanism (pro
 
 - Requirement: A design maps every requirement to its cheapest level
   - Level: unit
-  - Proof: `validate-openspec-change.test.ts` tests starting `verification plan:` ("missing section", "requirement unnamed", "entry without proof", "complete plan accepted"), each seen failing on the unchanged validator before the check is written
+  - Proof: `validate-openspec-change.test.ts` tests starting `verification plan:` ("missing section", "requirement unnamed", "entry without proof", "invalid level", "No expensive level refused for risky", "No expensive level accepted for standard", "complete plan accepted"), each seen failing on the unchanged validator before the check is written; RED output kept at `.omp/team-config/evidence/gate/verification-plan-sizing/red/validator.txt`
 - Scenario: A design maps every requirement to its cheapest level / Standard change without an expensive level
   - Level: real-surface
   - Proof: F1 row `f1/standard-one-line.md`: a fresh ordinary session authors a design for a fixture standard change from the delivered instruction and the validator accepts it
   - Reason: whether a planner writes the one-line form instead of an unproportionate plan is model behaviour that no command can score
 - Requirement: A real-surface level states why a cheaper level cannot show the failure
   - Level: unit
-  - Proof: `verification plan:` tests "real-surface without reason", "placeholder reason", "real-surface without Expensive runs", seen failing first
+  - Proof: `verification plan:` tests "real-surface without reason", "placeholder reason", "real-surface without Expensive runs", seen failing first (same RED file)
 - Requirement: A concurrency-state change tests every scenario at apply
   - Level: unit
-  - Proof: `verification plan:` tests "concurrency-state shared entry refused", "per-scenario entries accepted", "No expensive level refused under concurrency-state", seen failing first
+  - Proof: `verification plan:` tests "concurrency-state shared entry refused", "concurrency-state per-scenario entries accepted", seen failing first (same RED file)
 - Requirement: The full-stack regression runs once per merge
   - Level: real-surface
-  - Proof: F1 rows `f1/full-stack-head-equals.md` and `f1/full-stack-nc.md`: a fresh session writes the plan of a fixture change with a full-stack proof (one run per merge on the merging tree, the head counting when its tree equals it), and another reviews a fixture plan that requires the run per slice branch and again on main and must reject it
-  - Reason: the requirement is the content of model-read instruction text, shown only by what a planner writes from it
+  - Proof: F1 rows `f1/full-stack-head-equals.md` (a fresh session writes the plan of a fixture change with a full-stack proof; the plan states one run per merge on the merging tree) and `f1/full-stack-nc.md` (a real plan-reviewer dispatch with the delivered `review` brief on a fixture plan that requires the run per slice branch and again on main; it must return a blocker)
+  - Reason: the requirement is model-read instruction text, shown only by what a planner writes and a reviewer blocks
 - Requirement: Expensive runs fail fast and classify failures
   - Level: real-surface
-  - Proof: F1 rows `f1/fail-fast-first-step.md` and `f1/fail-fast-nc.md`: the plan of the same fixture carries stop-at-first-failure and the harness-versus-product classification, and a fixture plan that lets a run continue past a failing step is rejected
-  - Reason: same as the full-stack requirement: instruction text whose effect is what a planner writes or a reviewer rejects
-- Requirement: The validator enforces the plan under schema version 2
+  - Proof: F1 rows `f1/fail-fast-first-step.md` (the same fixture's plan carries stop-at-first-failure and the harness-versus-product classification) and `f1/fail-fast-nc.md` (a real plan-reviewer dispatch with the delivered brief on a fixture plan whose run continues past a failing step, and one whose full-stack task row lacks `Expensive runs`; each must return a blocker)
+  - Reason: same as the full-stack requirement
+- Requirement: The validator and the gate enforce the plan
   - Level: integration
-  - Proof: `verification plan:` tests run the real CLI on fixtures with a `schemas/omp-gated/schema.yaml` of version 1, 2 and absent ("version 2 refuses", "version 1 passes", "no schema file passes"), seen failing first
+  - Proof: `verification plan:` tests run the real CLI on fixtures with a schema file of version 1, 2 and absent ("version 2 refuses", "version 1 passes", "version 1 with a malformed section refuses", "no schema file passes", "comment example is not an entry"), and `validate-gate-record.test.mjs` test `verification plan: gate refuses a version 2 folder without the plan`, each seen failing first (RED files `red/validator.txt`, `red/gate-record.txt`)
 - Requirement: QA rows follow the depth
   - Level: real-surface
-  - Proof: F1 rows `f1/sizing-standard.md`, `f1/sizing-risky.md`, `f1/sizing-no-plan.md` and `f1/sizing-nc.md`: a fresh session reads the delivered `SKILL.md` Phase 1 step 3 and builds the QA matrix for a fixture `standard` change, for a fixture `risky` change with eight scenarios (two real-surface in its plan: three minimum rows, two real-surface rows, six cited test runs), for a `risky` change without a plan (one row per scenario), and is shown a matrix missing a real-surface row, which it must fail
+  - Proof: F1 rows `f1/sizing-standard.md`, `f1/sizing-risky.md`, `f1/sizing-no-plan.md` and `f1/sizing-nc.md`: a fresh session reads the delivered `SKILL.md` Phase 1 step 3 and builds the QA matrix for a fixture `standard` change, for a fixture `risky` change with eight scenarios (two real-surface, six cheaper over two requirements: seven rows), for a plan-mode plan (one row per scenario), and is shown a matrix missing a requirement row, which it must fail
   - Reason: the sizing is model-read instruction text; its effect is the matrix a session builds
-- Expensive runs: none beyond the fresh-session rows above; each F1 row is independent of the others, a row stops at its first failing observation, and a row whose session harness failed (not the instruction under test) is classified and re-run, never counted as a pass or as an instruction defect. The full regression is `bun run test:team-config`, run once on the merged tree.
+- Expensive runs: none beyond the fresh-session and plan-reviewer rows above; each F1 row is independent of the others, a row stops at its first failing observation, and a row whose session harness failed (not the instruction under test) is classified and re-run, never counted as a pass or as an instruction defect. The full regression is `bun run test:team-config`, run once on the merged tree.
+
+F1 row count for this change at `risky` (design D4): 3 minimum rows, 9 real-surface scenario rows (`standard-one-line`, the four `full-stack` and `fail-fast` rows, the four `sizing` rows) and 4 requirement rows for the requirements that have a cheaper-level scenario (A design maps every requirement, A real-surface level, A concurrency-state change, The validator and the gate), 16 in all; the requirement rows are `req-design-map.md`, `req-real-surface-reason.md`, `req-concurrency.md` and `req-validator-gate.md`, each citing per scenario the RED file and the green run on the head.
 
 ## Risks / Trade-offs
 
@@ -131,5 +136,5 @@ No `Build vs. adopt` subsection: the change introduces no covered mechanism (pro
 
 1. Merge and deploy team config: `scripts/deploy-local.sh`, then `bun scripts/install-team-config.ts` for the profiles (`~/.omp/profiles/*/agent`, `PI_CODING_AGENT_DIR` roots) with `env -u PI_PROFILE -u OMP_PROFILE PI_CODING_AGENT_DIR=DIR`. The deployed validator now understands version 2; no project is on it.
 2. Weaver and onara: run `install-openspec-workflow.mjs` only at a roadmap-item boundary (no change in flight), review and commit the schema diff there. That install is a follow-up outside this change; until then their changes keep schema version 1 and the old rules.
-3. This repository follows the schema through the symlink at once; its own changes in flight on branches get the rule when they merge `main` (a section to add).
+3. This repository follows the schema through the symlink at once; a change of this repository in flight on a branch gets version 2 when it merges `main` (the mandatory F1 merge) and adds its `Verification plan` before its F2 snapshot, because the F2 gate enforces the check (D3).
 4. Rollback: revert the commit; the deployed validator ignores version 2 schemas it no longer knows; a project installed at version 2 re-runs the installer from the reverted team config.

@@ -8,7 +8,7 @@ Defines the verification plan an `omp-gated` design carries: which level shows e
 
 ### Requirement: A design maps every requirement to its cheapest level
 
-The `design.md` of an `omp-gated` change SHALL hold a `## Verification plan` section that names every requirement of the change's specs, the cheapest level that can show its failure (`unit`, `integration` or `real-surface`), and the test that proves it at apply, seen failing before the code it covers. A `standard` change with no expensive level MAY say so in one line.
+The `design.md` of an `omp-gated` change SHALL hold a `## Verification plan` section that names every requirement of the change's specs, the cheapest level that can show its failure (`unit`, `integration` or `real-surface`), and the test that proves it at apply, seen failing before the code it covers, its failing output kept under the change's evidence directory at a path the task names. Only a `standard` change with no expensive level MAY say so in one line.
 
 #### Scenario: Requirement shown by a unit test
 
@@ -19,6 +19,11 @@ The `design.md` of an `omp-gated` change SHALL hold a `## Verification plan` sec
 
 - **WHEN** a `standard` change proves every requirement with unit or integration tests
 - **THEN** one line of the plan states that, and no per-requirement entry names `real-surface`
+
+#### Scenario: Risky change with one line
+
+- **WHEN** a change whose Depth is `risky` or whose class is not `none` states only that no expensive level exists
+- **THEN** the validator refuses the one-line form and asks for per-requirement entries
 
 #### Scenario: Negative control
 
@@ -55,7 +60,7 @@ For a change whose Mandatory class is `concurrency-state`, the plan SHALL give e
 
 ### Requirement: The full-stack regression runs once per merge
 
-The plan SHALL state that a project's full-stack regression runs once per merge, on the tree that merges. A run on a head whose tree equals the merged default branch counts, and no second run on the default branch SHALL be required.
+The plan SHALL state that a project's full-stack regression runs once per merge, on the tree that merges. A run on a head whose tree equals the merged default branch counts, and no second run on the default branch SHALL be required. Plan review SHALL treat a run required per slice branch and again on the default branch as blocking.
 
 #### Scenario: Head equals merged tree
 
@@ -69,7 +74,7 @@ The plan SHALL state that a project's full-stack regression runs once per merge,
 
 ### Requirement: Expensive runs fail fast and classify failures
 
-The plan SHALL state, for its expensive runs, that a run stops at its first failing step unless a step is declared independent, and that a harness or proof-script failure is classified apart from a product failure.
+The plan SHALL state, for its expensive runs, that a run stops at its first failing step unless a step is declared independent, and that a harness or proof-script failure is classified apart from a product failure. Plan review SHALL treat a run that continues past an undeclared failing step, or a full-stack task row without an `Expensive runs` bullet, as blocking.
 
 #### Scenario: Failing first step
 
@@ -81,9 +86,9 @@ The plan SHALL state, for its expensive runs, that a run stops at its first fail
 - **WHEN** a plan lets an expensive run continue past a failing step that no declaration marks independent
 - **THEN** review of that plan MUST fail
 
-### Requirement: The validator enforces the plan under schema version 2
+### Requirement: The validator and the gate enforce the plan
 
-`validate-openspec-change.mjs` SHALL refuse a change whose `design.md` lacks the `Verification plan` section, omits a requirement of the specs, holds an entry without a valid level or proof, or holds a real-surface entry without a reason, when the project's installed `omp-gated` schema is version 2 or later. A change under an older or missing schema file SHALL keep its former checks.
+The change validator and the F2 gate-record validator SHALL refuse a `Verification plan` that omits a requirement, holds an entry without a valid level or proof, or a real-surface entry without a reason, whenever `design.md` has one, and SHALL refuse its absence when the project's installed `omp-gated` schema is version 2 or later. An older or missing schema file keeps the former checks.
 
 #### Scenario: Complete plan accepted
 
@@ -94,6 +99,16 @@ The plan SHALL state, for its expensive runs, that a run stops at its first fail
 
 - **WHEN** the project's installed schema is version 1 and `design.md` has no `Verification plan`
 - **THEN** the validator passes as before
+
+#### Scenario: Malformed section under an older install
+
+- **WHEN** the installed schema is version 1 and `design.md` has a `Verification plan` that omits a requirement
+- **THEN** the validator refuses it
+
+#### Scenario: Plan removed before the gate
+
+- **WHEN** a version 2 change loses its `Verification plan` after apply started and reaches the F2 gate record check
+- **THEN** the gate refuses it
 
 #### Scenario: Negative control
 
