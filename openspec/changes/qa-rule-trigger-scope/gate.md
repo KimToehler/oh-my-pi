@@ -1,0 +1,9 @@
+# Gate
+
+- **Mandatory class**: auth-secrets-pii
+- **Risk tier**: product
+- **Depth**: risky (the change narrows when the rules that keep real credentials and evidence out of transcripts load)
+- **Author's risk assessment**: The two rules are the guard that keeps login-surface reads, credential-bearing driver output and evidence a session did not write out of the transcript, where a credential cannot be scrubbed. Narrowing their triggers can let a driving call or a read of driver output run before the credentials rule is in force, or let a search with ignore rules off reach evidence before the evidence rule is in force; relaxing the body lets a non-QA session read evidence that is not driver output after a clean scan. A miss leaks a real account credential into a transcript of a product repository (onara, weaver), which needs rotation. Class `auth-secrets-pii` because the rules protect real credentials; tier `product` because the repositories under the rules drive apps with real accounts. Over-triggering, the current state, only costs time.
+- **Whole-diff review**: not needed (whole-diff surface reviewed in F2)
+- **Accepted residual risks**: A driving command no condition names (a project wrapper script under another name) runs before the credentials rule loads in a session that has not read the QA skill; QA sessions still read the rule first through the skills, and the replay reports sessions with a driving call before the load. A search with ignore rules on over the whole worktree before any rule loaded stays the residual the `app-qa-driver` spec already accepts.
+- **Out of scope for blocking**: the TTSR engine's whole-message abort and `repeatMode`; the Login surfaces, Maestro and On a leak sections of the credentials rule; the shared driver `qa.mjs`; the computer-use exception and its requirements; project QA skills in weaver and onara.
