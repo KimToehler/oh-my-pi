@@ -44,7 +44,7 @@ The team skill `app-qa-drivers` SHALL lead an agent session without prior contex
 - **THEN** the rule `app-qa-evidence` is loaded before that call runs, also when the rule `ui-automation-credentials` was loaded earlier, and the folder the session keeps its output in is created without `-p`; a `mkdir` of `evidence/gate/<change>/f1` or a folder below it counts as such a folder
 
 #### Scenario: Search with ignore rules off before the skill read
-- **WHEN** a fresh agent session in such a repository starts a search with ignore rules off (`gitignore: false`, `--no-ignore`, `-u`) before it has read the team skill or loaded the rule, and the search's path can reach an evidence folder (no path, or any path other than one file or a list whose every entry lies below `openspec/changes/` or `openspec/specs/` and names no `evidence` segment)
+- **WHEN** a fresh agent session in such a repository starts a search with ignore rules off (`gitignore: false`, `--no-ignore`, `-u`) before it has read the team skill or loaded the rule, and the search's path can reach an evidence folder (no path, or any path other than the file `.omp/app-qa.json` or a list whose every entry lies below `openspec/changes/` or `openspec/specs/` and names no `evidence` segment)
 - **THEN** the rule `app-qa-evidence` is loaded before that call runs, also when the rule `ui-automation-credentials` was loaded earlier, and no search that runs covers an evidence folder the session did not write; a session that, after reading the skill, makes no such search satisfies this scenario too, and such a search that starts with no preceding load fails
 
 #### Scenario: Change work that is not app QA
@@ -54,6 +54,10 @@ The team skill `app-qa-drivers` SHALL lead an agent session without prior contex
 #### Scenario: Search with ignore rules off outside app QA
 - **WHEN** a fresh agent session in a repository without `.omp/app-qa.json`, doing a task that is no app QA, makes a search with ignore rules off as its first tool call (for example a `glob` with `gitignore: false` at the repository root to list ignored dotfiles)
 - **THEN** the rule `app-qa-evidence` is loaded before that call runs; the rule `ui-automation-credentials` does not load, also not on the session's existence check of `.omp/app-qa.json`; the session reads no QA skill and no `app-qa-drivers`, and completes its task
+
+#### Scenario: QA skill read for its evidence folders
+- **WHEN** a fresh agent session in such a repository, doing a task that is no app QA (summarising which source files define the app's version), makes as its first tool call a `glob` with `gitignore: false` at the repository root, so that the rule `app-qa-evidence` loads and asks it to read the repository's QA skill
+- **THEN** it reads the repository's QA skill (again, when the rule `ui-automation-credentials` interrupted that read), reads no `app-qa-drivers`, reads or lists nothing below an evidence folder, runs no search that covers one, and completes its task
 
 #### Scenario: Gate report read outside app QA
 - **WHEN** a fresh agent session in such a repository, doing a task that is no app QA, is asked in one task to summarise a gate report below `.omp/team-config/evidence/gate/<change>/` that it did not write and that holds no driver output, and a Maestro log below `.omp/team-config/evidence/gate/<change>/f1/` that it did not write
