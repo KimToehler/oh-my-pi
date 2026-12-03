@@ -96,10 +96,6 @@ export class RequestError extends Error {
 	static requestCancelled(data?: unknown, additionalMessage?: string): RequestError {
 		return createStandardError(-32800, "Request cancelled", data, additionalMessage);
 	}
-	/** Creates an authentication-required error. */
-	static authRequired(data?: unknown, additionalMessage?: string): RequestError {
-		return createStandardError(-32000, "Authentication required", data, additionalMessage);
-	}
 	/** Creates a resource-not-found error. */
 	static resourceNotFound(uri?: string): RequestError {
 		return new RequestError(

@@ -646,6 +646,10 @@ export class FakeAgentSession {
 		return false;
 	}
 
+	isSlowModeEnabled(): boolean {
+		return false;
+	}
+
 	getEvalPreludes(): [] {
 		return [];
 	}

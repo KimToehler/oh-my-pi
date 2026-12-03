@@ -1,14 +1,17 @@
 import { afterEach, describe, expect, it, spyOn, vi } from "bun:test";
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { AgentBusyError } from "@oh-my-pi/pi-agent-core";
+import { type } from "@oh-my-pi/omptype";
+import { AgentBusyError, type AgentTool } from "@oh-my-pi/pi-agent-core";
 import { Database } from "bun:sqlite";
 import { AuthStorage, SqliteAuthCredentialStore } from "@oh-my-pi/pi-ai";
 import { Settings } from "@oh-my-pi/pi-coding-agent/config/settings";
+import type { MockResponse } from "@oh-my-pi/pi-ai/providers/mock";
 import { cfgExtensions } from "@oh-my-pi/pi-coding-agent/extensibility/settings";
 import { resolveLocalUrlToPath } from "@oh-my-pi/pi-coding-agent/internal-urls";
 import * as oauthFlowModule from "@oh-my-pi/pi-coding-agent/mcp/oauth-flow";
 import { createAcpExtensionUiContext } from "@oh-my-pi/pi-coding-agent/modes/acp/acp-agent";
+import { createAcpConnection } from "@oh-my-pi/pi-coding-agent/modes/acp/acp-mode";
 import { type AgentRef, AgentRegistry } from "@oh-my-pi/pi-coding-agent/registry/agent-registry";
 import type { AgentSessionEvent, RoleModelCycle } from "@oh-my-pi/pi-coding-agent/session/agent-session";
 import { SILENT_ABORT_MARKER, USER_INTERRUPT_LABEL } from "@oh-my-pi/pi-coding-agent/session/messages";
@@ -25,8 +28,11 @@ import type {
 	RequestPermissionRequest,
 	SessionConfigOption,
 	SessionNotification,
+	SessionUpdate,
 } from "@oh-my-pi/pi-utils/acp";
 import {
+	ClientSideConnection,
+	ndJsonStream,
 	RequestError,
 	zForkSessionResponse,
 	zLoadSessionResponse,
@@ -34,6 +40,7 @@ import {
 	zPromptResponse,
 } from "@oh-my-pi/pi-utils/acp";
 import { TOOL_NAME as DELAYED_MCP_TOOL_NAME } from "./fixtures/delayed-tool-mcp";
+import { createTestSession, disposeTestSessions, harnessDir } from "./helpers/t-agent-session-7";
 
 import { cfgMcpStartupTimeoutMs } from "@oh-my-pi/pi-coding-agent/mcp/settings";
 import { cfgPlanAutosave, cfgPlanAutosaveDir, cfgPlanEnabled } from "@oh-my-pi/pi-coding-agent/plan-mode/settings";
@@ -62,6 +69,14 @@ import {
 } from "./acp-test-harness";
 
 afterEach(cleanupHarnessState);
+
+/** A client with an elicitation form whose user approves every plan on the current model. */
+const APPROVING_CLIENT = {
+	elicitationHandler: async (): Promise<CreateElicitationResponse> => ({
+		action: "accept",
+		content: { value: "approve" },
+	}),
+};
 
 describe("ACP agent", () => {
 	it("keeps the ACP handle after the durable session changes", async () => {
@@ -232,7 +247,7 @@ describe("ACP agent", () => {
 	});
 
 	it("plan-proposal handler approves the agent-named plan and exits plan mode on submit", async () => {
-		const harness = await createHarness();
+		const harness = await createHarness(APPROVING_CLIENT);
 		cfgPlanEnabled.set(Settings.instance, true);
 
 		const created = await harness.agent.newSession({ cwd: harness.cwdA, mcpServers: [] });
@@ -293,7 +308,7 @@ describe("ACP agent", () => {
 	});
 
 	it("plan-proposal handler executes a reviewed plan from its snapshot and names that snapshot", async () => {
-		const harness = await createHarness();
+		const harness = await createHarness(APPROVING_CLIENT);
 		const { session } = await enterPlanWithPlanFile(harness);
 
 		const result = (await proposePlan(session, "words-counter", { reviewed: true })) as {
@@ -311,8 +326,61 @@ describe("ACP agent", () => {
 		await Bun.sleep(0);
 	});
 
+	it("plan-proposal without elicitation form refuses, keeps plan mode on, and points at the Default mode switch", async () => {
+		const elicitations: CreateElicitationRequest[] = [];
+		// Explicit empty capabilities: the client advertises no elicitation.form, but the
+		// handler records any elicitation/create request the agent makes anyway.
+		const harness = await createHarness({
+			clientCapabilities: {},
+			elicitationHandler: async request => {
+				elicitations.push(request);
+				return { action: "cancel" };
+			},
+		});
+		const { session } = await enterPlanWithPlanFile(harness);
+
+		const result = (await proposePlan(session, "words-counter")) as { content: Array<{ text: string }> };
+		const text = result.content[0]?.text ?? "";
+
+		expect(session.planModeState?.enabled).toBe(true);
+		expect(elicitations).toHaveLength(0);
+		// The refusal reaches the agent only as this tool result: it must stop the agent from calling
+		// `propose` again on this client and name the client's mode selector as the way forward.
+		expect(text).toMatch(/Do not call propose again/);
+		expect(text).toMatch(/switch the session to Default mode/);
+		expect(text).not.toMatch(/Plan refinement requested/);
+
+		harness.abortController.abort();
+	});
+
+	it("plan-proposal refusal keeps plan mode off after a Default switch during the plan read", async () => {
+		const harness = await createHarness({ clientCapabilities: {} });
+		cfgPlanEnabled.set(Settings.instance, true);
+		const created = await harness.agent.newSession({ cwd: harness.cwdA, mcpServers: [] });
+		const session = harness.findSession(created.sessionId)!;
+		await harness.agent.setSessionMode({ sessionId: created.sessionId, modeId: "plan" });
+		const localOptions = {
+			getArtifactsDir: () => session.sessionManager.getArtifactsDir(),
+			getSessionId: () => session.sessionManager.getSessionId(),
+		};
+		cleanupRoots.push(resolveLocalUrlToPath("local://", localOptions));
+		await Bun.write(resolveLocalUrlToPath("local://words-counter-plan.md", localOptions), "# Words Counter");
+
+		const resolving = Promise.withResolvers<void>();
+		const pending = proposePlan(session, "words-counter", { resolving: resolving.promise });
+		// The switch lands while the proposal still reads the plan.
+		await harness.agent.setSessionMode({ sessionId: created.sessionId, modeId: "default" });
+		resolving.resolve();
+		const result = (await pending) as { content: Array<{ text: string }> };
+
+		expect(session.planModeState?.enabled).toBeFalsy();
+		expect(result.content[0]?.text ?? "").not.toMatch(/Plan mode stays on/);
+
+		harness.abortController.abort();
+	});
+
 	it("plan-proposal handler autosaves the approved plan without leaking the path", async () => {
-		const harness = await createHarness();
+		const harness = await createHarness(APPROVING_CLIENT);
 		cfgPlanEnabled.set(Settings.instance, true);
 		cfgPlanAutosave.set(Settings.instance, true);
 
@@ -346,7 +414,7 @@ describe("ACP agent", () => {
 	});
 
 	it("plan-proposal handler approves and notes autosave failure without the path", async () => {
-		const harness = await createHarness();
+		const harness = await createHarness(APPROVING_CLIENT);
 		cfgPlanEnabled.set(Settings.instance, true);
 		const blocker = path.join(harness.cwdA, "blocker");
 		await Bun.write(blocker, "x");
@@ -2684,7 +2752,7 @@ describe("ACP agent", () => {
 		await Bun.sleep(0);
 	});
 
-	it("surfaces a provider error that reaches the client only via agent_end", async () => {
+	it("surfaces a provider error that reaches the client only via agent_end and rejects the prompt", async () => {
 		// A request that fails before streaming any assistant events (e.g.
 		// GitHub Copilot's HTTP 400 model_not_supported) emits no
 		// message_update/message_end — only agent_end carrying an empty
@@ -2700,6 +2768,7 @@ describe("ACP agent", () => {
 			...makeAssistantMessage(""),
 			stopReason: "error" as const,
 			errorMessage: errorText,
+			errorStatus: 400,
 		};
 		session.prompt = async (text: string): Promise<boolean> => {
 			session.promptCalls.push(text);
@@ -2712,11 +2781,9 @@ describe("ACP agent", () => {
 			return true;
 		};
 
-		const response = await harness.agent.prompt({
-			sessionId: created.sessionId,
-			prompt: [{ type: "text", text: "Say hello" }],
-		});
-		expectAcpStructure(zPromptResponse, response);
+		await expect(
+			harness.agent.prompt({ sessionId: created.sessionId, prompt: [{ type: "text", text: "Say hello" }] }),
+		).rejects.toMatchObject({ code: -32603, data: { httpStatus: 400 } });
 
 		const messageChunks = harness.updates.filter(
 			update => update.sessionId === created.sessionId && update.update.sessionUpdate === "agent_message_chunk",
@@ -2762,11 +2829,9 @@ describe("ACP agent", () => {
 			return true;
 		};
 
-		const response = await harness.agent.prompt({
-			sessionId: created.sessionId,
-			prompt: [{ type: "text", text: "Say hello" }],
-		});
-		expectAcpStructure(zPromptResponse, response);
+		await expect(
+			harness.agent.prompt({ sessionId: created.sessionId, prompt: [{ type: "text", text: "Say hello" }] }),
+		).rejects.toMatchObject({ code: -32603 });
 
 		const messageChunks = harness.updates.filter(
 			update => update.sessionId === created.sessionId && update.update.sessionUpdate === "agent_message_chunk",
@@ -2777,6 +2842,157 @@ describe("ACP agent", () => {
 
 		harness.abortController.abort();
 		await Bun.sleep(0);
+	});
+
+	describe("provider outcomes over the ACP transport", () => {
+		afterEach(disposeTestSessions);
+
+		const quotaFailure = {
+			stopReason: "error",
+			errorMessage: "429 quota exceeded for this account",
+		} satisfies MockResponse;
+		const transientError = { throw: "503 service unavailable: overloaded_error" };
+		const answer = { content: ["Final answer."] };
+		const toolCall = (name: string): MockResponse => ({
+			content: [{ type: "toolCall", id: "toolu_probe", name, arguments: {} }],
+		});
+		const cases: Array<{
+			name: string;
+			responses: MockResponse[];
+			outcome: "error" | "end_turn" | "refusal" | "max_tokens";
+			retry?: boolean;
+			text?: string[];
+			nextPrompt?: boolean;
+			toolStatus?: "completed" | "failed";
+		}> = [
+			{
+				name: "permanent quota failure",
+				responses: [quotaFailure],
+				outcome: "error",
+				text: [quotaFailure.errorMessage],
+			},
+			{
+				name: "provider failure without error text",
+				responses: [{ stopReason: "error", errorMessage: "" }],
+				outcome: "error",
+				text: [],
+				nextPrompt: true,
+			},
+			{
+				name: "refused provider connection",
+				responses: [
+					{ stopReason: "error", errorMessage: "Couldn't connect to the API host (connection refused)." },
+				],
+				outcome: "error",
+			},
+			{ name: "retry exhaustion", responses: [transientError, transientError], retry: true, outcome: "error" },
+			{ name: "retry recovery", responses: [transientError, answer], retry: true, outcome: "end_turn" },
+			{
+				name: "provider failure after a completed tool",
+				responses: [toolCall("probe"), quotaFailure],
+				outcome: "error",
+				toolStatus: "completed",
+			},
+			{
+				name: "successful response after a failed tool",
+				responses: [toolCall("missing_tool"), answer],
+				outcome: "end_turn",
+				toolStatus: "failed",
+			},
+			{
+				name: "model refusal",
+				responses: [{ stopReason: "error", errorMessage: "The model refused to answer." }],
+				outcome: "refusal",
+			},
+			{
+				name: "structured content filter without error text",
+				responses: [{ stopReason: "error", stopDetails: { type: "sensitive" }, errorMessage: "" }],
+				outcome: "refusal",
+			},
+			{
+				name: "model token limit",
+				responses: [{ stopReason: "length", content: ["Partial answer."] }],
+				outcome: "max_tokens",
+			},
+		];
+
+		it.each(cases)(
+			"reports $outcome for $name",
+			async ({ responses, outcome, retry, text, nextPrompt, toolStatus }) => {
+				const cwd = harnessDir().path();
+				const probe: AgentTool = {
+					name: "probe",
+					label: "Probe",
+					description: "Return a result",
+					parameters: type({}),
+					execute: async () => ({ content: [{ type: "text", text: "Tool succeeded." }], details: undefined }),
+				};
+				const { session, mock } = createTestSession({
+					responses: nextPrompt ? [...responses, answer] : responses,
+					sessionManager: SessionManager.inMemory(cwd),
+					settings: {
+						"retry.enabled": retry ?? false,
+						"retry.baseDelayMs": 5,
+						"retry.maxDelayMs": 100,
+						"retry.maxRetries": 1,
+						"retry.modelFallback": false,
+					},
+					tools: [probe],
+					config: { toolRegistry: new Map([[probe.name, probe]]) },
+				});
+				const updates: SessionUpdate[] = [];
+				const clientToAgent = new TransformStream<Uint8Array>();
+				const agentToClient = new TransformStream<Uint8Array>();
+				const client = new ClientSideConnection(
+					() => ({
+						requestPermission: async () => ({ outcome: { outcome: "selected", optionId: "allow_once" } }),
+						sessionUpdate: async ({ update }) => void updates.push(update),
+					}),
+					ndJsonStream(clientToAgent.writable, agentToClient.readable),
+				);
+				const server = createAcpConnection(
+					ndJsonStream(agentToClient.writable, clientToAgent.readable),
+					async () => session,
+				);
+				try {
+					await client.initialize({ protocolVersion: 1, clientCapabilities: {} });
+					const { sessionId } = await client.newSession({ cwd, mcpServers: [] });
+					const prompt = () => client.prompt({ sessionId, prompt: [{ type: "text", text: "Respond." }] });
+					if (outcome === "error") {
+						await expect(prompt()).rejects.toMatchObject({
+							code: -32603,
+							data: { provider: mock.provider, model: mock.id },
+						});
+					} else {
+						expect((await prompt()).stopReason).toBe(outcome);
+					}
+					expect(mock.calls).toHaveLength(responses.length);
+					const chunks = updates.flatMap(update =>
+						update.sessionUpdate === "agent_message_chunk" && update.content.type === "text"
+							? [update.content.text]
+							: [],
+					);
+					if (text !== undefined) expect(chunks).toEqual(text);
+					if (outcome === "end_turn") expect(chunks.at(-1)).toBe("Final answer.");
+					if (toolStatus) {
+						const probeUpdates = updates.filter(
+							update => "toolCallId" in update && update.toolCallId === "toolu_probe",
+						);
+						expect(probeUpdates.at(-1)).toMatchObject({ status: toolStatus });
+					}
+					if (nextPrompt) {
+						// A rejected prompt releases the turn so a client can prompt again.
+						expect((await prompt()).stopReason).toBe("end_turn");
+					}
+					await client.closeSession({ sessionId });
+				} finally {
+					await clientToAgent.writable.close();
+					await server.closed;
+					await agentToClient.writable.close();
+					await client.closed;
+				}
+			},
+		);
 	});
 
 	it("replays assistant tool calls and matching results without duplicating the start", async () => {

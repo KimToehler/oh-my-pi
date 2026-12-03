@@ -8,6 +8,7 @@ import {
 	isEnoent,
 	logger,
 	type postmortem,
+	prompt,
 	untilAborted,
 } from "@oh-my-pi/pi-utils";
 import {
@@ -51,6 +52,7 @@ import {
 	type v2,
 } from "@oh-my-pi/pi-utils/acp";
 import { disableProvider, enableProvider } from "../../capability";
+import acpPlanNotApprovedPrompt from "../../prompts/system/acp-plan-not-approved.md" with { type: "text" };
 import { Settings } from "../../config/settings";
 import { clearPluginRootsAndCaches, resolveActiveProjectRegistryPath } from "../../discovery/helpers";
 import {
@@ -3119,10 +3121,10 @@ export class AcpAgent implements Agent {
 	 *
 	 * Mirrors `InteractiveMode.#handlePlanProposal` for the parts the agent sees
 	 * (same `PlanApprovalDetails` shape). Clients without form-mode elicitation
-	 * get an auto-approve so plan mode is never stranded — the agent always has
-	 * a way out. The model switch lands mid-turn on purpose: the agent loop
-	 * reads the model per LLM call, so the implementation steps after this tool
-	 * result already run on the chosen model.
+	 * cannot approve, so the plan is refused and plan mode stays on (#11686).
+	 * The model switch lands mid-turn on purpose: the agent loop reads the
+	 * model per LLM call, so the implementation steps after this tool result
+	 * already run on the chosen model.
 	 */
 	async #handleAcpPlanProposal(
 		record: ManagedSessionRecord,
@@ -3152,19 +3154,20 @@ export class AcpAgent implements Agent {
 			// Rejection keeps plan mode active for another planning turn. Promote the
 			// reviewed path into plan-mode state so the next `#buildPlanModeMessage()`
 			// targets the plan just reviewed, not the stale state path.
-			if (state.planFilePath !== planFilePath) {
-				session.setPlanModeState({ ...state, planFilePath });
+			// Re-read the state: a Default switch during the awaited plan read clears it, and
+			// writing back the stale snapshot would re-enable plan mode.
+			const current = session.getPlanModeState();
+			if (current?.enabled && current.planFilePath !== planFilePath) {
+				session.setPlanModeState({ ...current, planFilePath });
 			}
-			const normalizedTitle = normalizePlanTitle(resolvedTitle).title;
-			return {
-				content: [
-					{
-						type: "text" as const,
-						text: `Plan refinement requested. Update the plan file, then submit ${normalizedTitle} with \`propose\` again when ready.`,
-					},
-				],
-				details,
-			};
+			// Without elicitation.form a retried propose hits the same refusal; a Default mode switch
+			// (#applyModeChange) is the way out, and it may already have cleared plan mode.
+			const text = prompt.render(acpPlanNotApprovedPrompt, {
+				noForm: !this.#supportsFormElicitation,
+				stillPlanning: current?.enabled === true,
+				title: normalizePlanTitle(resolvedTitle).title,
+			});
+			return { content: [{ type: "text" as const, text }], details };
 		}
 		// Approved. The next turn injects the plan as context from the plan reference.
 		// A plan whose bytes a review bound executes from an immutable snapshot of those
@@ -3259,9 +3262,10 @@ export class AcpAgent implements Agent {
 	 * Approves ONLY on an explicit approve value naming a known tier (or the
 	 * bare approve without tiers). Refine, dismissal, timeout, or any other
 	 * value falls through to refine semantics, so closing the dialog can never
-	 * grant write access. Clients without `elicitation.form` support
-	 * auto-approve on the current model because there is no confirmation
-	 * surface; without that, plan mode would strand the agent.
+	 * grant write access. Clients without `elicitation.form` support get a
+	 * refusal without a prompt, since no confirmation surface exists and
+	 * silence must never read as approval (#11686); the caller tells the agent
+	 * how to proceed.
 	 *
 	 * Before the dialog it publishes the plan file as a completed `read` tool
 	 * call so clients render it as a clickable file chip; elicitation text
@@ -3273,8 +3277,7 @@ export class AcpAgent implements Agent {
 		title: string,
 		planPath: string,
 	): Promise<{ approved: false } | { approved: true; executionModel?: ResolvedRoleModel }> {
-		const supportsForm = this.#supportsFormElicitation;
-		if (!supportsForm) return { approved: true };
+		if (!this.#supportsFormElicitation) return { approved: false };
 		try {
 			await this.#emit({
 				sessionId: record.protocolSessionId,

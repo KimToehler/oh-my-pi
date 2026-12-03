@@ -32,6 +32,7 @@ import {
 	createForegroundWork,
 	type ForegroundWork,
 	type PromptTurnState,
+	resolveProviderFailure,
 } from "./acp-foreground";
 import { iterateSessionReplay } from "./acp-replay";
 import {
@@ -281,7 +282,10 @@ export class AcpSurfaceV1 implements AcpSurface<AcpWireV1> {
 		if ("error" in end) {
 			promptTurn.reject(end.error);
 		} else {
-			promptTurn.resolve(end.response);
+			// A provider failure ends the run with an assistant `error` reply rather than a thrown error.
+			const failure = resolveProviderFailure(work);
+			if (failure) promptTurn.reject(failure);
+			else promptTurn.resolve(end.response);
 		}
 		work.markEnded();
 	}

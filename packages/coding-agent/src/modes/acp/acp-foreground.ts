@@ -6,7 +6,8 @@
  * prompted.
  */
 import type { AssistantMessage } from "@oh-my-pi/pi-ai";
-import type { PromptResponse, Usage } from "@oh-my-pi/pi-utils/acp";
+import * as AIError from "@oh-my-pi/pi-ai/error";
+import { type PromptResponse, RequestError, type Usage } from "@oh-my-pi/pi-utils/acp";
 import type { AgentSession, AgentSessionEvent } from "../../session/agent-session";
 import type { SubmissionOutcome } from "../../session/agent-session-types";
 import type { UsageStatistics } from "../../session/session-entries";
@@ -188,23 +189,52 @@ export function buildTurnUsage(work: ForegroundWork | undefined, current: UsageS
 	return usage;
 }
 
-/** Provider error text that marks a content-filter refusal rather than a failure. */
+/**
+ * Whether a failed reply is a model refusal rather than a failure: the provider's stop details say
+ * so, or its error text names a content filter or refusal. A refused connection is a transport
+ * failure, not a model refusal.
+ */
 function isRefusal(message: AssistantMessage): boolean {
-	return /content[_ ]?filter|refus(al|ed)/i.test(message.errorMessage ?? "");
+	const { errorMessage = "", stopDetails } = message;
+	return (
+		stopDetails?.type === "refusal" ||
+		stopDetails?.type === "sensitive" ||
+		/content[_ ]?filter|\brefusal\b/i.test(errorMessage) ||
+		(/\brefused\b/i.test(errorMessage) &&
+			!AIError.is(message.errorId ?? AIError.classify(errorMessage), AIError.Flag.Transient))
+	);
 }
 
-/**
- * The provider failure that ended `work`, if its last reply failed with an error other than a
- * refusal and no cancel was requested. v1 reports such a turn as `end_turn`; v2 reports
- * `idle(error)` with this message.
- */
-export function resolveTurnFailure(work: ForegroundWork): string | undefined {
+function lastFailedReply(work: ForegroundWork): AssistantMessage | undefined {
 	if (work.cancelRequested) return undefined;
 	const lastAssistant = work.lastAgentEnd?.messages.findLast(
 		(message): message is AssistantMessage => message.role === "assistant",
 	);
 	if (lastAssistant?.stopReason !== "error" || isRefusal(lastAssistant)) return undefined;
-	return lastAssistant.errorMessage || "The model request failed";
+	return lastAssistant;
+}
+
+/**
+ * The provider failure that ended `work`, if its last reply failed with an error other than a
+ * refusal and no cancel was requested. v1 rejects such a prompt ({@link resolveProviderFailure});
+ * v2 reports `idle(error)` with this message.
+ */
+export function resolveTurnFailure(work: ForegroundWork): string | undefined {
+	const failed = lastFailedReply(work);
+	return failed ? failed.errorMessage || "The model request failed" : undefined;
+}
+
+/**
+ * The v1 prompt error for a provider failure that ended `work`. Errors the agent loop raised
+ * itself (`errorFromAgentLoop`) end the turn normally instead.
+ */
+export function resolveProviderFailure(work: ForegroundWork): RequestError | undefined {
+	const failed = lastFailedReply(work);
+	if (!failed || failed.errorFromAgentLoop) return undefined;
+	return RequestError.internalError(
+		{ provider: failed.provider, model: failed.model, httpStatus: failed.errorStatus },
+		"Provider request failed",
+	);
 }
 
 /** Stop reason of `work`: its last `agent_end`, or `cancelled` once a cancel was requested. */

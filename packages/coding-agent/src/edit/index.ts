@@ -49,6 +49,7 @@ import { DeferredDiagnostics } from "../lsp/deferred-diagnostics";
 import { getDiagnosticsLedger } from "../lsp/diagnostics-ledger";
 import type { ToolSession } from "../tools";
 import { routeWriteThroughBridge } from "../tools/acp-bridge";
+import { earlierCalls, type FileTouchingTool, fileWriteOrder } from "../tools/earlier-calls";
 import { approvalTargetKey } from "../tools/approval-targets";
 import { strictestApproval, truncateForPrompt } from "../tools/approval";
 import {
@@ -517,11 +518,10 @@ function bytesEqual(left: Uint8Array, right: Uint8Array): boolean {
 	return Buffer.from(left.buffer, left.byteOffset, left.byteLength).equals(right);
 }
 
-export class EditTool implements AgentTool<TInput> {
+export class EditTool implements AgentTool<TInput>, FileTouchingTool {
 	readonly name = "edit";
 	readonly label = "Edit";
 	readonly loadMode = "essential";
-	readonly concurrency = "exclusive";
 	readonly strict = true;
 
 	readonly #editMode?: EditMode;
@@ -593,9 +593,8 @@ export class EditTool implements AgentTool<TInput> {
 	 * yolo, ahead of a user `allow` policy; a target's own deny still wins.
 	 */
 	readonly approval = (args: unknown): ToolApprovalDecision => {
-		const { paths, fileOps } = this.#inspect(args);
-		const targets = [...paths];
-		for (const op of fileOps) if (op.kind === "move" && op.to !== undefined) targets.push(op.to);
+		const targets = this.#writtenTargets(args);
+		const { fileOps } = this.#inspect(args);
 		const router = InternalUrlRouter.instance();
 		const strictest =
 			targets.length === 0
@@ -628,16 +627,26 @@ export class EditTool implements AgentTool<TInput> {
 	 * plus move/rename destinations, mirroring {@link approval}.
 	 */
 	readonly approvalCacheTargets = (args: unknown): readonly string[] | undefined => {
-		const { paths, fileOps } = this.#inspect(args);
-		const targets = [...paths];
-		for (const op of fileOps) if (op.kind === "move" && op.to !== undefined) targets.push(op.to);
 		const keys: string[] = [];
-		for (const target of targets) {
+		for (const target of this.#writtenTargets(args)) {
 			const key = approvalTargetKey(this.session.cwd, target);
 			if (key !== undefined) keys.push(key);
 		}
 		return keys.length > 0 ? keys : undefined;
 	};
+
+	/** The files the payload writes, keyed as {@link approvalCacheTargets} keys them. */
+	touchedFiles(args: unknown): readonly string[] | undefined {
+		return this.approvalCacheTargets(args);
+	}
+
+	/** Every path the payload writes: section targets plus move/rename destinations. */
+	#writtenTargets(args: unknown): string[] {
+		const { paths, fileOps } = this.#inspect(args);
+		const targets = [...paths];
+		for (const op of fileOps) if (op.kind === "move" && op.to !== undefined) targets.push(op.to);
+		return targets;
+	}
 
 	matcherDigest(args: unknown): string | undefined {
 		const digest = this.#inspect(args)
@@ -725,6 +734,11 @@ export class EditTool implements AgentTool<TInput> {
 		_onUpdate?: AgentToolUpdateCallback<EditToolDetails, TInput>,
 		context?: AgentToolContext,
 	): Promise<AgentToolResult<EditToolDetails, TInput>> {
+		// After the batch's earlier commands and its earlier calls on these files (or on files they cannot name);
+		// edits to other files run alongside. The batch's last edit/write waits for all the others first: its LSP
+		// flush covers their files.
+		const earlier = earlierCalls(context, signal, fileWriteOrder(this.touchedFiles(params), context?.toolCall));
+		if (earlier) await earlier;
 		if (this.#magic && "input" in params) {
 			return runMagicEdit({
 				session: this.session,
@@ -889,7 +903,14 @@ export class EditTool implements AgentTool<TInput> {
 		} catch {
 			inspection = { paths: [], entries: [], fileOps: [] };
 		}
-		if (tagged) tagged[kInspection] = { mode: this.mode, inspection };
+		// Non-enumerable: the memo must not change what equality checks and spreads see of the arguments.
+		if (tagged) {
+			Object.defineProperty(tagged, kInspection, {
+				value: { mode: this.mode, inspection },
+				configurable: true,
+				writable: true,
+			});
+		}
 		return inspection;
 	}
 

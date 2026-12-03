@@ -1705,6 +1705,7 @@ export interface AbortAndDeliverQueueResult {
 
 export interface NewSessionParams {
 	parentSession?: string;
+	sessionId?: string;
 }
 
 export interface ClearContextResult {
@@ -1712,7 +1713,8 @@ export interface ClearContextResult {
 }
 
 export interface OpenSessionParams {
-	sessionDir: string;
+	sessionDir?: string;
+	sessionId?: string;
 	provider?: string;
 	modelId?: string;
 }
@@ -1936,7 +1938,8 @@ export interface ExportHtmlResult {
 }
 
 export interface SwitchSessionParams {
-	sessionPath: string;
+	sessionPath?: string;
+	sessionId?: string;
 	provider?: string;
 	modelId?: string;
 }
