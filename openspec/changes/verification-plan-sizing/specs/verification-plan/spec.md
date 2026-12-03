@@ -60,12 +60,17 @@ For a change whose Mandatory class is `concurrency-state`, the plan SHALL give e
 
 ### Requirement: The full-stack regression runs once per merge
 
-The plan SHALL state that a project's full-stack regression runs once per merge, on the tree that merges. A run on a head whose tree equals the merged default branch counts, and no second run on the default branch SHALL be required. Plan review SHALL treat a run required per slice branch and again on the default branch as blocking.
+The plan SHALL state that a project's full-stack regression runs once per merge and that its capture stands for the tree that merges: a run on a head whose tree equals the merged default branch, or an earlier capture carried under the existing carry rule because the merged diff cannot change what it observed. No second run on the default branch SHALL be required. Plan review SHALL treat a run required per slice branch and again on the default branch as blocking.
 
 #### Scenario: Head equals merged tree
 
 - **WHEN** the work branch head's tree equals the tree the merge produces
 - **THEN** the head's regression run counts and no run on the default branch follows
+
+#### Scenario: Capture carried across an unrelated merge
+
+- **WHEN** the regression was captured on the head and the default branch then merges in only documentation changes the capture cannot observe
+- **THEN** the capture is carried with its one-line reason and the regression is not run again
 
 #### Scenario: Negative control
 
