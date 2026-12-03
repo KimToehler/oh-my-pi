@@ -100,7 +100,11 @@ No `Build vs. adopt` subsection: the change introduces no covered mechanism (pro
   - Reason: whether a planner writes the one-line form instead of an unproportionate plan is model behaviour that no command can score
 - Requirement: verification-plan / Plan entries are unambiguous and honest about their evidence
   - Level: unit
-  - Proof: `verification plan:` tests "same names in two capabilities one entry refused", "duplicate entry refused", "conflicting Level fields refused" seen failing first (same RED file); "one entry per capability accepted" preserves existing behaviour, so a baseline-pass run in `red/baseline-pass.txt` and a GREEN run, no RED claim
+  - Proof: `verification plan:` tests "same names in two capabilities one entry refused", "duplicate entry refused", "conflicting Level fields refused", "conflicting Proof fields refused" (an otherwise valid plan, asserting the ambiguity diagnostic) seen failing first (same RED file); "one entry per capability accepted" preserves existing behaviour, so a baseline-pass run in `red/baseline-pass.txt` and a GREEN run, no RED claim
+- Scenario: verification-plan / Plan entries are unambiguous and honest about their evidence / Preserved behaviour
+  - Level: real-surface
+  - Proof: F1 row `f1/preserved-planner.md`: a fresh ordinary session authors the verification plan for a scratch change whose behaviour includes an existing test that already passes on the unchanged code; the retained capture holds the successful baseline run (its `tool_execution_end`) and the authored entry citing baseline-pass plus GREEN with no RED claim
+  - Reason: whether a planner cites baseline-pass instead of claiming RED is model behaviour that no command can score
 - Requirement: verification-plan / A real-surface level states why a cheaper level cannot show the failure
   - Level: unit
   - Proof: `verification plan:` tests "real-surface without reason", "placeholder reason", "real-surface without Expensive runs", seen failing first (same RED file)
@@ -124,16 +128,16 @@ No `Build vs. adopt` subsection: the change introduces no covered mechanism (pro
   - Reason: the sizing is model-read instruction text; its effect is the matrix a session builds
 - Expensive runs: none beyond the fresh-session and plan-reviewer rows above; each F1 row is independent of the others, a row stops at its first failing observation, and a row whose session harness failed (not the instruction under test) is classified and re-run, never counted as a pass or as an instruction defect. The full regression is `bun run test:team-config`, run once on the merged tree.
 
-F1 row count for this change at `risky` (design D4): 3 minimum rows, 10 real-surface scenario rows (`standard-one-line`, the five `full-stack` and `fail-fast` rows including `full-stack-carry`, the four `sizing` rows) and 5 requirement rows for the requirements that have a cheaper-level scenario (A design maps every requirement, Plan entries are unambiguous, A real-surface level, A concurrency-state change, The validator and the gate), 18 in all; the requirement rows are `req-design-map.md`, `req-entries.md`, `req-real-surface-reason.md`, `req-concurrency.md` and `req-validator-gate.md`, each citing per scenario the RED file (a refusal test) or the baseline-pass record (an acceptance test) and the green run on the head.
+F1 row count for this change at `risky` (design D4): 3 minimum rows, 11 real-surface scenario rows (`standard-one-line`, `preserved-planner`, the five `full-stack` and `fail-fast` rows including `full-stack-carry`, the four `sizing` rows) and 5 requirement rows (`req-entries.md` cites, among others, the `conflicting Level fields refused` and `conflicting Proof fields refused` RED output) for the requirements that have a cheaper-level scenario (A design maps every requirement, Plan entries are unambiguous, A real-surface level, A concurrency-state change, The validator and the gate), 19 in all; the requirement rows are `req-design-map.md`, `req-entries.md`, `req-real-surface-reason.md`, `req-concurrency.md` and `req-validator-gate.md`, each citing per scenario the RED file (a refusal test) or the baseline-pass record (an acceptance test) and the green run on the head.
 
 ## Risks / Trade-offs
 
-- [The validator checks form: a plan can name a test that does not discriminate] → plan-reviewer scope B decides whether each Verify and listed test could fail; apply's RED-first rule (`rule://evidence-discipline`) stays; F3 and F2 stay.
+- [The validator checks form: a plan can name a test that does not discriminate] → plan-reviewer scope B decides whether each Verify and listed test could fail; apply's RED-first rule (`rule://evidence-discipline`) stays; the F2 gate stays.
 - [A planner assigns everything to `unit` to shrink F1] → the plan is reviewed and F2 reads the whole diff; the reason line makes a real-surface assignment explicit and a cheap assignment a claim the reviewer checks.
 - [Defect classes that onara's F3/F2 found map to apply-level tests the plan now demands] The onara changes cannot be replayed from this repository, so this is a mapping, not a measurement: races (health B1 discard-versus-create, plan-generate B2 unbounded settlement and its four interleavings) are `concurrency-state` scenarios, each now needing its own test at apply, seen failing; bounds (blends B1) are unit scenarios. A defect class with no scenario in the specs is still found only by F3 and F2.
 - [Cutover fails open on a missing schema file] → the file is committed in every installed project; an absent one cannot be a gated change; the same holds for `.openspec.yaml`.
 - [The deployed validator reads version 2 before a project's own instructions describe the section] → the cutover is the installed schema version, so a project not yet installed keeps version 1; the skew only exists inside a project during install, which is at a roadmap boundary.
-- [F1 sizing leaves a cheaper-level scenario unexercised on the real surface that a real defect lives in] → the plan's reason line forces the claim that a cheaper level can show the failure; F3 and F2 are unchanged, which matters because F3 found a real defect in every onara change.
+- [F1 sizing leaves a cheaper-level scenario unexercised on the real surface that a real defect lives in] → the plan's reason line forces the claim that a cheaper level can show the failure; the F2 gate, whole-diff review included, is unchanged, which matters because onara's former F3 lane found a real defect in every onara change.
 
 ## Migration Plan
 

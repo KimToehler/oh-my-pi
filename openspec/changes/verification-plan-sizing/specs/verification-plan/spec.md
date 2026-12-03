@@ -65,7 +65,7 @@ Every plan entry that assigns a requirement or scenario to the real surface (ful
 
 ### Requirement: A concurrency-state change tests every scenario at apply
 
-For a change whose Mandatory class is `concurrency-state`, the plan SHALL give every scenario its own test, written at apply and seen failing before F3 begins. A requirement-wide entry that does not name a test per scenario SHALL NOT satisfy it.
+For a change whose Mandatory class is `concurrency-state`, the plan SHALL give every scenario its own test, written at apply and seen failing before the F2 gate begins. A requirement-wide entry that does not name a test per scenario SHALL NOT satisfy it.
 
 #### Scenario: Race class with one test per interleaving
 
