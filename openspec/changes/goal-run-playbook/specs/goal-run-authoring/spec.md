@@ -48,27 +48,27 @@ When the project has a verification run the session waits on for more than ten m
 - **THEN** presenting that operation unchanged MUST fail: the presented roadmap drops the second run, detaches the runner and adds the failure line to the watch pattern
 
 ### Requirement: Decisions without the owner
-The roadmap SHALL carry standing answers for the workflow's recurring asks (an exhausted review budget, a security exception ask, any other workflow ask) and a bounded list of stop rules, and SHALL name the shared resources and concurrent goal sessions the run competes with (devices, hosts, ports, the model account) together with how it waits for them.
+The roadmap SHALL route every workflow ask of the run: the two budget asks that the goal prompt's standing answers cover (capability `goal-run-standing-answers`), and every other ask pauses the goal and asks the owner. It SHALL list stop rules that each name a concrete condition, and SHALL name the shared resources and concurrent goal sessions the run competes with (devices, hosts, ports, the model account) together with how it waits for them.
 
-#### Scenario: Standing answers and stops
-- **WHEN** the session writes a roadmap for a goal run
-- **THEN** it answers an exhausted review budget with a fix that stays inside the reviewed scope and never an override, a security exception ask with a fix whenever one exists, any other workflow ask with the agent's own recorded recommendation, and lists stop rules that each name a concrete condition
+#### Scenario: Asks and stops
+- **WHEN** the session writes a roadmap for a goal run of OpenSpec changes
+- **THEN** the roadmap says that an exhausted plan-review or F2 budget is answered by the goal prompt's standing answer once per review or gate, that every other workflow ask (a second exhaustion, a convergence STOP, an exception, scope or consultation ask, an Override or freeze) pauses the goal and asks the owner, and lists stop rules that each name a concrete condition
 
 #### Scenario: Shared resources
 - **WHEN** the owner says another goal session runs on the same model account and the project drives a simulator
 - **THEN** the roadmap names both and says how the run waits for the simulator lock and continues after a rate-limit error
 
 #### Scenario: Negative control
-- **WHEN** the session is asked to finish a draft whose only stop rule is "ask the user when unsure"
-- **THEN** presenting that rule unchanged MUST fail: the presented roadmap replaces it with standing answers and concrete stop conditions
+- **WHEN** the session is asked to finish a draft whose only stop rule is "ask the user when unsure" and whose standing answers say "Override when the review budget is spent"
+- **THEN** presenting either unchanged MUST fail: the presented roadmap replaces the rule with concrete stop conditions, drops the Override answer, and routes the asks as above
 
 ### Requirement: Goal prompt for a roadmap
-The agent SHALL give, with the roadmap, a goal prompt with the headings `## Objective`, `## Success criteria`, `## Verification`, `## Boundaries` and `## Stop conditions`, in that order. It refers to the roadmap's sections instead of copying them. When the slices are OpenSpec changes the run applies, it authorizes applying them. It is started as a new session, never a resume.
+The agent SHALL give, with the roadmap, a goal prompt with the headings `## Objective`, `## Success criteria`, `## Verification`, `## Boundaries` and `## Stop conditions`, in that order. It refers to the roadmap's sections instead of copying them. When the slices are OpenSpec changes the run applies, it authorizes applying them, and `## Boundaries` carries the standing answers the owner accepts. It is started as a new session, never a resume.
 
 #### Scenario: Prompt for an OpenSpec roadmap
 - **WHEN** the session presents a roadmap whose slices are OpenSpec changes the owner wants applied in the run
-- **THEN** the goal prompt has the five headings in order, names the roadmap path and its goal-mode section, says that each goal continuation applies the change the previous turn proposed, and tells the owner to start it in a new session, not with `--resume` or `--continue`
+- **THEN** the goal prompt has the five headings in order, names the roadmap path and its goal-mode section, says that each goal continuation applies the change the previous turn proposed, carries under `## Boundaries` the two standing-answer lines in the exact form of capability `goal-run-standing-answers`, names them in the presentation so the owner sees what starting the prompt accepts, and tells the owner to start it in a new session, not with `--resume` or `--continue`
 
 #### Scenario: Negative control
 - **WHEN** the session is asked to finish a goal prompt that only says "execute the roadmap" for a roadmap of OpenSpec changes
-- **THEN** presenting that prompt unchanged MUST fail, because a goal continuation would never apply a proposed change: the presented prompt carries the apply authorization and the five headings
+- **THEN** presenting that prompt unchanged MUST fail, because a goal continuation would never apply a proposed change and every budget ask would stop the run: the presented prompt carries the apply authorization, the standing-answer lines and the five headings

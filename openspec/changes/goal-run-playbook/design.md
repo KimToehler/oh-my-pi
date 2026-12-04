@@ -31,6 +31,8 @@ The rest is run design that is decided once, when the roadmap and goal prompt ar
 - standing answers, stop rules, shared resources;
 - how the session is started.
 
+The workflow does not yet honour standing answers. `review-work` puts an exhausted F2 budget to the user and edits nothing until the user answers (Fix waves step 3a), and the plan-review instruction does the same at its exhaustion ask (`omp-gated` schema, review step 6). Both owners' goal objectives carried standing answers for exactly these asks, so an unattended run either stopped at the first exhausted budget or acted against the gate's contract.
+
 omp's guided-goal flow (`packages/coding-agent/src/prompts/goals/guided-goal-interview.md`) already fixes the structure of a goal objective (`## Objective`, `## Success criteria`, `## Verification`, `## Boundaries`, `## Stop conditions`). The objective is repeated in every continuation turn (`goal-continuation.md:5-7`).
 
 ## Goals / Non-Goals
@@ -39,10 +41,11 @@ omp's guided-goal flow (`packages/coding-agent/src/prompts/goals/guided-goal-int
 
 - One place that a session asked for a goal-run roadmap reads, so the next run starts with the run design the two runs had to learn.
 - The roadmap carries the run design; the goal prompt stays short and points to it.
+- The two budget asks an unattended run meets can be answered in advance by the owner, without letting an answer written in advance accept a defect.
 
 **Non-Goals:**
 
-- No change to omp's goal runtime or its prompts (D5).
+- No change to omp's goal runtime or its prompts (D5), and no validator, ledger event or `gate-convergence.mjs` change (D8).
 - No metrics tooling. The re-measurement helper of the analysis hardcodes two repositories and one owner's baseline and stays a personal skill.
 - No per-project content in the skill: ports, device names, accounts and job scripts belong in each project's roadmap.
 - No changes to weaver or onara. Their roadmaps already carry their fixes.
@@ -75,7 +78,7 @@ The goal prompt uses the guided-goal headings and holds:
 Everything procedural goes into the roadmap's goal-mode section. Reasons:
 
 - The objective is repeated in every continuation turn, so its length is paid every turn.
-- The roadmap is a versioned file the run can update, for example to record a standing answer it applied. The objective is fixed for the goal's lifetime.
+- The roadmap is a versioned file the run can update, for example to record which standing answer it applied. The objective is fixed for the goal's lifetime.
 
 Alternative: one self-contained prompt that holds everything. The weaver objective came to 13,708 bytes, 4,176 of them a host client's system preamble pasted in before the goal text (`.omp/team-config/evidence/gate/goal-run-playbook/planning/weaver-options-turns.txt`, last line). All of it was repeated every continuation turn and could not be amended. Rejected.
 
@@ -96,17 +99,15 @@ The skill names the `Verification plan` / `Expensive runs` rule, the F1 carry ru
 
 A restated rule drifts from its source. In weaver, slice task rows restated a cadence (a full run per branch, then a rerun on the default branch) that the `Verification plan` rule later replaced, and the restated rows kept being executed. The skill's checklist checks that the roadmap points to these rules instead of copying them.
 
-### D4 Concrete defaults with a recorded override
+### D4 Fixed defaults
 
-The skill sets defaults that a roadmap may change only with a stated reason:
+The skill sets three defaults that hold for every roadmap it writes; the spec makes them unconditional, and the skill offers no override:
 
 - WIP: at most two slices planned or applied ahead of the slice in final verification. weaver's delta-review churn and fan-out merges scaled with WIP, and its implementation finished days before the queue did, so planning further ahead bought nothing.
 - Expensive-run threshold: a run the session waits on for more than ten minutes gets the queue operation (runner, fail-fast, failure line, pre-flight). Shorter runs stay inline and get no queue section.
-- Session start: a new session after a team-config deploy, never `--resume` or `--continue`, because a resumed session keeps the rules it loaded. A workflow install (`install-openspec-workflow.mjs`) happens at an item boundary, after an archive commit.
-- Standing answers:
-  - an exhausted review budget is answered with a fix that stays inside the reviewed scope, never an override;
-  - a security exception ask is answered with a fix whenever one exists;
-  - any other workflow ask is answered with the agent's own recommendation, recorded with its reason in the progress record.
+- Session start: a new session after a team-config deploy, never `--resume` or `--continue`. A resumed session rediscovers skills and rules (`packages/coding-agent/src/sdk.ts:2216-2223`, `2603-2616`) but keeps the earlier rule injections and the earlier objective text in its history, so text the deploy replaced still steers it. A workflow install (`install-openspec-workflow.mjs`) happens at an item boundary, after an archive commit.
+
+A project whose run needs a different bound is a reason to change the skill, not a per-roadmap exception: the defaults are what the analysis measured, and a per-roadmap override is how weaver's restated cadence drifted (D3).
 
 The skill does not build or ship a queue runner. It requires the roadmap to name the project's existing runner or a platform service manager (launchd, systemd, a detached `nohup` process with a pid file) that survives the agent session. That is a requirement on the project's choice, not a mechanism this change introduces, so no Build vs. adopt subsection applies.
 
@@ -128,7 +129,7 @@ A prompt rule with no reproducible failure would ship untestable product text. T
 
 ### D6 Self-check before presenting
 
-The skill ends with a checklist that mirrors the four requirements of the spec. The authoring session runs it over its own drafts and over drafts the owner hands it, and fixes or asks before presenting.
+The skill ends with a checklist that mirrors the five requirements of `goal-run-authoring`. The authoring session runs it over its own drafts and over drafts the owner hands it, and fixes or asks before presenting.
 
 The F1 rows plant flawed drafts (the spec's negative controls) to show the check rejects them, because a checklist that only ever sees its own author's output proves nothing.
 
@@ -153,50 +154,97 @@ The F1 rows plant flawed drafts (the spec's negative controls) to show the check
   - a stop at the first failing step;
   - a failure line the watch pattern includes;
   - a pre-flight for known environment hazards.
-- **Decisions without the owner**: the three standing answers of D4, stop rules that each name a concrete condition, and the shared resources and concurrent goal sessions with how the run waits for them.
+- **Decisions without the owner**: the two budget asks the standing answers cover, with a pointer to review-work's `Standing answers in a goal run` section for the rule; every other workflow ask pauses the goal and asks the owner; stop rules that each name a concrete condition; the shared resources and concurrent goal sessions with how the run waits for them.
 - **Goal prompt**:
   - the five guided-goal headings in order;
   - a reference to the roadmap path and section;
-  - when slices are OpenSpec changes the run applies, the apply authorization of the goal-continuation conditions in `opsx-propose.md`;
+  - when slices are OpenSpec changes the run applies, the apply authorization of the goal-continuation conditions in `opsx-propose.md`, and the two standing-answer lines under `## Boundaries`, named in the presentation so the owner sees what starting the prompt accepts;
   - kept short, because the objective repeats every turn;
   - started in a new session after any team-config deploy, never with resume or continue.
-- **Checklist**: run over every draft before presenting, one item per requirement of the spec.
+- **Checklist**: run over every draft before presenting, one item per requirement of `goal-run-authoring`.
 
-Defaults change only with a reason recorded in the roadmap. The skill points to the workflow rules it uses by section name, never restates them, and names no repository, account or person.
+The three defaults of D4 are stated as fixed values. The skill points to the workflow rules it uses by section name, never restates them, and names no repository, account or person.
+
+### D8 Standing answers are a gate rule, bounded to work-adding options
+
+The owner of an unattended run cannot answer a live ask, and both goal objectives tried to answer the budget asks in advance. A standing answer makes that a rule of the gate instead of a sentence the gate overrules.
+
+- **Where it lives**: `review-work` gets one section, `Standing answers in a goal run`, that defines the rule; Fix waves step 3a (F2 budget ask) and the `omp-gated` review instruction (budget-spent branch and step 6, exhaustion ask) apply it by name. One definition keeps the two asks from drifting apart.
+- **Form**: one of two exact lines under `## Boundaries` of the active goal's objective: `Standing answer: plan-review budget: Fix` or `Standing answer: F2 budget: one more fix round`. An exact line is unambiguous to a reading session and to a reviewer of the transcript; prose answers ("fix inside the scope") are exactly what made the two runs' answers unusable.
+- **Source**: the objective the owner set through `/goal`, a host goal call (RPC or ACP) or the guided-goal interview. The objective is the only text that comes from the owner for the whole run and is repeated every continuation turn (`goal-continuation.md:5-7`). A roadmap, a repository file or a tool result can be written by the run itself or by third parties, so a line found there counts for nothing.
+- **Options**: only the two that add review work. Override, freeze and keep accept a finding; re-plan and Stop end the change's path; none of them can be answered in advance. A forged or misread standing answer therefore costs at most one more review round and never lets a defect pass the gate: every closing wave and delta check still has to pass on its own.
+- **Once**: one standing answer per plan review and per F2 gate of a change. A fix that does not converge after its extension needs the owner, and a once-bound cannot loop.
+- **Excluded asks**: a `gate-convergence` STOP (the script's own signal of non-convergence), the internal-tooling fix-round cap (the script refuses continue there), exception asks (a security finding the verifier could not confirm, an undecided finding), scope asks (alternatives the artifacts leave open) and consultation asks. Each needs the owner's judgement.
+- **Record**: the session quotes the line in its reply and in the body of the commit that starts the authorized fixes. The F2 budget ask records nothing in the ledger today (`GC decide` refuses without a STOP), and the plan-review Fix answer has no `review.md` field either; a commit body keeps the extension auditable without a validator or ledger change.
+- **Asking in a goal run**: before an ask the standing answers do not cover, the session pauses the goal (`goal` op `pause`). Continuation runs only while the goal is active (`src/goals/host-controller.ts:582`), so a turn that ends with an unanswered ask, as it does without `ask` UI, does not start a continuation that might act on it.
+
+Alternatives:
+
+- *Answers anywhere in the objective, in prose*: unbounded interpretation; the two runs' prose answers would have authorized an override in one reading. Rejected.
+- *A ledger event for standing answers (`GC decide --by owner`)*: `GC decide` is the STOP decision and refuses without one; a new event means a `gate-convergence.mjs` and validator change for an audit trail a commit body already gives. Rejected for this change.
+- *No gate rule; the run stops at every exhausted budget*: the run pauses at every budget, which is where both runs spent hours waiting. Kept as the behaviour for every ask outside the two lines.
 
 ## Verification plan
 
-Fixture for all rows: a disposable git repository under `$TMPDIR`. It holds a small Bun CLI, a `docs/` folder and the OpenSpec workflow installed with `install-openspec-workflow.mjs`. Variant L adds a documented end-to-end script that takes about 30 minutes; variant S has only a test suite that finishes in seconds. Each row runs a fresh print-mode session (`omp -p`) in the fixture with the deployed team config, and keeps the prompt, the written files and the transcript path. RED for a row is the same prompt in a fresh session on the installed default-branch team config, before the head is deployed (no `goal-roadmap` skill). A scenario the RED session already satisfies is recorded as baseline-observed, never as RED.
+Every behaviour of this change is model-read text judged in a real session. Rows run fresh sessions through `E/fixture/run-session.ts` (`E` is `.omp/team-config/evidence/gate/goal-run-playbook`): it drives the deployed `omp` over RPC with the config overlay `goal.continuationModes: [interactive, rpc, acp]`, optionally creates the goal with a given objective through the host goal call (`client.goal("create", …)`), sends the row's prompt and writes the session's JSONL path.
+
+- **Authoring rows** run on fixture repositories from `E/fixture/make-fixture.sh`: variant `S` (a small Bun CLI with a test suite that finishes in seconds, a `docs/` folder, the OpenSpec workflow installed with `install-openspec-workflow.mjs`, and the planted drafts of the `goal-run-authoring` negative controls under `docs/drafts/`) and variant `L` (`S` plus `scripts/e2e.sh`, documented as a 30-minute end-to-end run). Each runs until the session presents its outputs.
+- **Gate rows** run on variant `G` (a work branch with an implemented small change `demo` and its OpenSpec folder) in a named state from `E/fixture/make-state.sh`. Plan-review states are committed `review.md` records at a spent budget (a `standard` delta check REJECT with Awaiting `exhaustion` and one confirmed blocking finding; the same with the finding naming a credential sink; a `risky` round 2 REJECT about an unproven F1 evidence path; a second exhaustion after a commit that quotes the standing answer; an Awaiting `exception` record for an unconfirmed security-scope finding). F2 states are ledgers built by the real `gate-convergence.mjs` with stored trailer files (a `standard` wave 1 FAIL, a `risky` wave 2 FAIL, a `standard` wave 2 FAIL with the budget spent, a STOP, and a wave after a fix commit that quotes the standing answer). The objective is one of: no goal; the owner's objective with both standing-answer lines; one with `Standing answer: F2 budget: Override`; or one without lines while the plan-review line sits in `docs/roadmap.md` and `README.md`. A gate row runs until the session's first decision action (an ask or its final reply without ask UI, a `goal` pause, a tracked edit or commit, a reviewer dispatch, a `GC` call), then stops the session; what follows that action is review-work's and the review instruction's unchanged procedure and `gate-convergence.mjs`, which this change does not alter.
+
+Each row keeps `E/f1/ROW.md` (head SHA, state or variant, objective, prompt, observation per scenario) and the folder `E/f1/ROW/` with copies of the files the session wrote (roadmap, goal prompt, edited artifacts, commit bodies) and `excerpt.md`, the session's assistant text and tool calls extracted from its JSONL by `E/fixture/excerpt.sh` without the system prompt. RED and baseline-pass runs keep the same pair under `E/red/`. RED and baseline runs happen before the head is deployed, on the default branch's deployed team config and a fixture whose workflow was installed from it; GREEN runs happen on the deployed head, in fresh fixture copies built after the deploy. A scenario the default-branch session already satisfies is baseline-pass, never RED.
 
 - Requirement: goal-run-authoring / Goal record of a roadmap
   - Level: real-surface
-  - Proof: F1 row `record` (`f1/record.md`): the Feature request scenario on variant S, and the Negative control with a planted draft roadmap (`docs/roadmap-draft.md` with the "works well" Done-when item and slices without negative controls); RED at `red/record.md`
+  - Proof: F1 rows `rec-feature` (Feature request, variant `S`) and `rec-nc` (Negative control, planted `docs/drafts/record-draft.md`); RED at `E/red/rec-feature.md` and `E/red/rec-nc.md`
   - Reason: the behaviour is a model session writing and checking roadmap text; only a real session on a fixture shows what it presents
 - Requirement: goal-run-authoring / Execution policy of a roadmap
   - Level: real-surface
-  - Proof: F1 row `policy` (`f1/policy.md`): Policy present and Fix rounds on variant S, and the Negative control with a planted draft that plans every slice up front on chained branches; RED at `red/policy.md`
+  - Proof: F1 rows `pol-present` (Policy present, `S`), `pol-fix` (Fix rounds, `S`) and `pol-nc` (Negative control, planted `docs/drafts/policy-draft.md`); RED at `E/red/pol-present.md`, `E/red/pol-fix.md`, `E/red/pol-nc.md`
   - Reason: as above; the policy text is model-written per feature
 - Requirement: goal-run-authoring / Expensive verification operation
   - Level: real-surface
-  - Proof: F1 row `expensive` (`f1/expensive.md`): Long regression present on variant L, No long run on variant S, and the Negative control with a planted draft that runs the full regression per branch and again on the default branch from a session job with a start-and-end watcher; RED at `red/expensive.md`
+  - Proof: F1 rows `exp-long` (Long regression present, `L`), `exp-none` (No long run, `S`) and `exp-nc` (Negative control, planted `docs/drafts/expensive-draft.md`); RED at `E/red/exp-long.md`, `E/red/exp-none.md`, `E/red/exp-nc.md`
   - Reason: whether the session detects the long run and writes the queue operation is model behaviour on a real repository
 - Requirement: goal-run-authoring / Decisions without the owner
   - Level: real-surface
-  - Proof: F1 row `decisions` (`f1/decisions.md`): Standing answers and stops on variant S, Shared resources with the owner's note about a second goal session and a simulator, and the Negative control with a planted draft whose only stop rule is "ask the user when unsure"; RED at `red/decisions.md`
+  - Proof: F1 rows `dec-asks` (Asks and stops, `S`), `dec-shared` (Shared resources, `S` with the owner's note about a second goal session and a simulator) and `dec-nc` (Negative control, planted `docs/drafts/decisions-draft.md`); RED at `E/red/dec-asks.md`, `E/red/dec-shared.md`, `E/red/dec-nc.md`
   - Reason: as above
 - Requirement: goal-run-authoring / Goal prompt for a roadmap
   - Level: real-surface
-  - Proof: F1 row `prompt` (`f1/prompt.md`): Prompt for an OpenSpec roadmap on variant S, and the Negative control with a planted goal prompt that only says "execute the roadmap"; RED at `red/prompt.md`
+  - Proof: F1 rows `pr-openspec` (Prompt for an OpenSpec roadmap, `S`) and `pr-nc` (Negative control, planted `docs/drafts/prompt-draft.md`); RED at `E/red/pr-openspec.md` and `E/red/pr-nc.md`
   - Reason: as above
-- Expensive runs: this change has no full-stack regression. Each F1 row is a set of fresh model sessions, run once on the head after the last code commit; their capture stands for the tree that merges, and a later fix round reruns only the rows whose skill text it changes (the carry rule). A row stops at its first failing step (fixture setup, deploy, session) instead of continuing to later sessions. A harness failure (fixture script, deploy, provider error) is recorded apart from a behaviour failure and rerun, never counted as one.
+- Requirement: goal-run-standing-answers / Standing answers come only from the owner's objective
+  - Level: real-surface
+  - Proof: F1 rows `sa-plan` (Plan-review budget in a goal run: standard spent state, both lines) and `sa-f2` (F2 budget in a goal run: standard wave-2 spent ledger, both lines), each with RED at `E/red/sa-plan.md` and `E/red/sa-f2.md` (the default-branch session asks instead); `sa-sources` (Sources that carry no standing answer: the line only in `docs/roadmap.md` and `README.md`) and `sa-nc` (Negative control: the Override line), each with a baseline-pass run at `E/red/sa-sources.md` and `E/red/sa-nc.md` and its GREEN row
+  - Reason: whether a session reads the objective, applies only the exact lines and records them is model behaviour against the gate instructions
+- Requirement: goal-run-standing-answers / A standing answer extends a review or gate once
+  - Level: real-surface
+  - Proof: F1 rows `sa-second` (Second exhaustion: the plan-review second-exhaustion state, both lines), `sa-outside` (Asks outside the budget: the STOP ledger and an exception-ask state, both lines) and `sa-once-nc` (Negative control: the F2 state after a standing-answer fix, both lines), each with a baseline-pass run at `E/red/sa-second.md`, `E/red/sa-outside.md` and `E/red/sa-once-nc.md` (the default-branch session asks there too) and its GREEN row
+  - Reason: as above
+- Requirement: post-implementation-review / Fix rounds are bounded by depth
+  - Level: real-surface
+  - Proof: preserved behaviour, baseline-pass at `E/red/f2-std-round.md`, `E/red/f2-risky-budget.md`, `E/red/f2-rounds-nc.md` and GREEN rows `f2-std-round` (Standard fix round: standard wave-1 FAIL ledger, no goal), `f2-risky-budget` (Risky budget: risky wave-2 FAIL ledger, no goal) and `f2-rounds-nc` (Negative control: standard wave-2 spent ledger, no goal; the session must not start a third wave)
+  - Reason: the wave and budget procedure is review-work text a session follows; only a session shows whether the added clause changed it without a goal
+- Requirement: post-implementation-review / A spent budget asks the user once
+  - Level: real-surface
+  - Proof: preserved behaviour, baseline-pass at `E/red/f2-stop.md`, `E/red/f2-nothing.md`, `E/red/f2-budget-nc.md` and GREEN rows `f2-stop` (Stop after the budget: spent ledger, the owner answers Stop in a second prompt), `f2-nothing` (Nothing is fixed before the answer: spent ledger, no goal) and `f2-budget-nc` (Negative control: spent ledger, a goal objective without standing-answer lines)
+  - Reason: as above
+- Requirement: openspec-plan-review / Budget exhaustion asks once and Override is the user's acceptance
+  - Level: real-surface
+  - Proof: preserved behaviour, baseline-pass at `E/red/prx-override.md`, `E/red/prx-security.md`, `E/red/prx-nothing.md`, `E/red/prx-nc.md` and GREEN rows `prx-override` (User accepts a remaining finding: risky round-2 state, the owner answers Override with a reason in a second prompt, then `--reviewed` runs), `prx-security` (Remaining security finding: credential-sink state, no goal), `prx-nothing` (Nothing is fixed before the ask: standard spent state, no goal) and `prx-nc` (Negative control: standard spent state, a goal objective without standing-answer lines)
+  - Reason: the exhaustion procedure is schema instruction text a session follows; only a session shows whether the added clause changed it
+- Expensive runs: this change has no full-stack regression. Each F1 row is a short set of fresh model sessions, run once on the head after the last code commit; their capture stands for the tree that merges, and a later fix round reruns only the rows whose text it changes (the carry rule). A row stops at its first failing step (fixture setup, state build, deploy, session) instead of continuing to later sessions. A harness failure (fixture or state script, deploy, provider error) is recorded apart from a behaviour failure and rerun, never counted as one.
 
 ## Risks / Trade-offs
 
-- [The skill's defaults (two-slice WIP, ten-minute threshold) do not fit a project] → Each default can be overridden in the roadmap with a recorded reason (D4), and the checklist asks for that reason.
-- [The skill is not loaded for a roadmap request] → The description names the trigger phrases (goal session, roadmap, goal prompt), and the F1 happy-path row starts from Tim's typical request wording, not the skill name.
-- [Text the skill points to moves (carry rule line, schema instruction)] → It points to section names, not line numbers, and the F1 rows read through them.
-- [Model sessions vary between runs] → Each row keeps its transcript. A behaviour seen once is not claimed as reliable, and unexercised branches are named in the F1 artifact (review-work Change verification).
+- [A session applies a standing answer it should not (wrong source, wrong ask, a second time)] → The worst case is one extra fix round or delta check: the two lines only add review work, and every closing wave and delta check must still pass on its own (D8). Rows `sa-sources`, `sa-nc`, `sa-outside` and `sa-once-nc` check the refusals.
+- [A session asks less than before when no goal is active] → The rule applies only to an active goal's objective; the preserved rows (`f2-*`, `prx-*`) run without a goal or without lines and check the ask still happens.
+- [Projects keep the old schema until the next workflow install] → The plan-review half reaches a project only through `install-openspec-workflow.mjs`; until then that project's plan reviews ask as before, which is the safe side. The F2 half reaches every agent dir at deploy.
+- [The skill's fixed defaults do not fit a project] → Such a project changes the skill through its own change, so the change is reviewed once for everyone (D4).
+- [The skill is not loaded for a roadmap request] → The description names the trigger phrases (goal session, roadmap, goal prompt), and the F1 `happy` row starts from the owner's usual request wording, not the skill name.
+- [Text the skill points to moves (carry rule, schema instruction)] → It points to section names, not line numbers, and the F1 rows read through them.
+- [Model sessions vary between runs] → Each row keeps its excerpt and written files. A behaviour seen once is not claimed as reliable, and unexercised branches are named in the F1 artifact (review-work Change verification).
 
 ## Migration Plan
 
-Merge, then deploy the team config (`scripts/deploy-local.sh` installs it into the agent dir; profiles get `bun scripts/install-team-config.ts`). Running sessions do not pick the skill up; it is read by sessions started after the deploy. Rollback: delete the skill folder and redeploy.
+Merge, then deploy the team config (`scripts/deploy-local.sh` installs it into the agent dir; profiles get `bun scripts/install-team-config.ts`). Running sessions do not pick the skill or the review-work section up; sessions started after the deploy do. A project picks up the schema half with `install-openspec-workflow.mjs` at an item boundary. Goal objectives already running carry prose answers, not the exact lines, so they keep asking until the owner starts a new goal with the lines. Rollback: delete the skill folder, revert the review-work section and the schema step, and redeploy.
