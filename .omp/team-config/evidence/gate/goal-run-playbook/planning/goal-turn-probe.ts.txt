@@ -1,0 +1,55 @@
+import * as fs from "node:fs";
+import * as path from "node:path";
+import { RpcClient } from "/Users/tim/git/oh-my-pi/.worktrees/goal-run-playbook/packages/coding-agent/src/modes/rpc/rpc-client.ts";
+
+const run = process.argv[2] ?? "1";
+const dir = `/tmp/grp/fx-${run}`;
+fs.rmSync(dir, { recursive: true, force: true });
+fs.mkdirSync(dir, { recursive: true });
+Bun.spawnSync(["git", "init", "-q"], { cwd: dir });
+fs.writeFileSync(path.join("/tmp/grp", "overlay.yml"), "goal:\n  continuationModes: [interactive, rpc, acp]\n");
+fs.writeFileSync(
+	"/tmp/grp/host-append.md",
+	"# Options\nEnd every reply with an <options> block offering 2-4 next steps the user can pick, then let the user choose.\n",
+);
+const client = new RpcClient({
+	command: ["omp"],
+	cwd: dir,
+	sessionDir: `${dir}-sessions`,
+	env: { PI_NO_TITLE: "1" },
+	args: ["--config", "/tmp/grp/overlay.yml", "--append-system-prompt", "/tmp/grp/host-append.md", "--no-lsp"],
+});
+await client.start();
+const t0 = Date.now();
+let settledCount = 0;
+let lastSettle = Date.now();
+client.onSessionSettled(() => {
+	settledCount++;
+	lastSettle = Date.now();
+});
+await client.goal("create", {
+	objective:
+		"Write three short poems into poems/1.md, poems/2.md and poems/3.md, one poem per file. After each poem, give the user a short progress update. Done when all three files exist and each holds a poem.",
+});
+await client.prompt("Start the goal.");
+// wait until settled and idle for 60s, or 12 min total
+while (Date.now() - t0 < 12 * 60_000) {
+	await Bun.sleep(5000);
+	if (settledCount > 0 && Date.now() - lastSettle > 60_000) break;
+}
+const messages = await client.getMessages();
+const goal = await client.goal("get");
+const files = ["1", "2", "3"].map(n => fs.existsSync(path.join(dir, "poems", `${n}.md`)));
+const turns: string[] = [];
+for (const m of messages as any[]) {
+	if (m.role === "custom") turns.push(`custom:${m.customType}`);
+	else if (m.role === "user") turns.push("user");
+	else if (m.role === "assistant") {
+		const tools = m.content.filter((b: any) => b.type === "toolCall").map((b: any) => b.name);
+		const text = m.content.filter((b: any) => b.type === "text").map((b: any) => b.text).join(" ");
+		turns.push(`assistant tools=[${tools.join(",")}] options=${/<options>/.test(text)} text=${JSON.stringify(text.slice(-160))}`);
+	}
+}
+console.log(JSON.stringify({ run, files, goalStatus: goal.goal?.status, secs: Math.round((Date.now() - t0) / 1000) }));
+console.log(turns.join("\n"));
+await client.stop();
