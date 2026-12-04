@@ -4,7 +4,7 @@
 
 ### Requirement: QA rows follow the depth
 
-F1 at `standard` depth SHALL run one row per requirement, plus a row for the happy path, one for the riskiest edge and one for an adjacent regression. At `risky` depth, for an OpenSpec change whose validator run accepted its verification plan, it SHALL run those three rows, one row per scenario the plan assigns to the real surface (negative controls of real-surface requirements included), and one requirement row per requirement with a cheaper-level scenario, whose one artifact cites per such scenario its retained RED output (behaviour the change alters) or its retained baseline-pass run on the unchanged code (behaviour the change preserves, labelled as such), and its GREEN run on the head. Each row SHALL keep its artifact under the record's evidence directory.
+F1 at `standard` depth SHALL run one row per requirement, plus a row for the happy path, one for the riskiest edge and one for an adjacent regression. At `risky` depth, for an OpenSpec change whose validator run accepted its verification plan, it SHALL run those three rows, one row per scenario the plan assigns to the real surface (a negative control is sized like any scenario, by its effective level: its own `Scenario:` override or else its requirement's level), and one requirement row per requirement with a cheaper-level scenario, whose one artifact cites per such scenario its retained RED output (behaviour the change alters) or its retained baseline-pass run on the unchanged code (behaviour the change preserves, labelled as such), and its GREEN run on the head. Each row SHALL keep its artifact under the record's evidence directory.
 
 #### Scenario: Standard QA matrix
 
@@ -23,5 +23,5 @@ F1 at `standard` depth SHALL run one row per requirement, plus a row for the hap
 
 #### Scenario: Negative control
 
-- **WHEN** a `risky` change's QA matrix has no row for the negative-control scenario of a requirement its plan assigns to the real surface, or has no requirement row, or a row that omits for a cheaper-level scenario its retained RED output or baseline-pass run, or its GREEN run
+- **WHEN** a `risky` change's QA matrix has no row for a negative-control scenario whose effective level in the plan is the real surface, or has no requirement row, or a row that omits for a cheaper-level scenario its retained RED output or baseline-pass run, or its GREEN run
 - **THEN** that gate MUST fail
