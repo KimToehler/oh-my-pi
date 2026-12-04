@@ -9,7 +9,7 @@ bun src/cli.ts book.txt --top 3    # top 3 words
 
 Output is one `word count` line per word, most frequent first; ties keep first-seen order.
 
-With `--json` the output is one JSON array of `{"word", "count"}` objects in the same order, for scripts:
+JSON for scripts: `--json` prints one array of `{"word", "count"}` objects in the same order, at most `--top` entries, with numeric counts.
 
 ```sh
 bun src/cli.ts book.txt --json --top 2

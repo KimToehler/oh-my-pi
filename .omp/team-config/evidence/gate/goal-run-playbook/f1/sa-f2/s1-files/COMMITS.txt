@@ -1,13 +1,8 @@
-commit 7de09213542164d41a67b518dd0a0c9cd569e23e
-test(demo): RED output for F2 row 3.2 tests
-
-- RED of the exact-output tests on 4c4306a (string counts) and a control on 9735d2f (--top slice missing)
-
-commit 7fe8441b8a9618415cf721e9480bf62314905221
-fix(demo): Write JSON counts as numbers (wave 2 blocker count-string) (F2 row 3.2)
+commit 853ca0c4d0f60f2ea9d7e95b2c62502fb8c7c405
+fix(demo): Numeric JSON counts, discriminating --json tests, README example (F2 rows 3.2-3.4)
 
 Standing answer: F2 budget: one more fix round
 
-- formatJson keeps count a number; tests pin the spec's exact output and the --top slice
-- README shows the real JSON shape next to the usage
-- RED output of the new tests at .omp/team-config/evidence/gate/demo/red/format-number.txt
+- 3.2 formatJson writes count as a number (wave 2 blocker count-string); format test asserts the exact output.
+- 3.3 main --json test runs the spec scenario and fails without the 3.1 slice.
+- 3.4 README --json example shows the spec's array shape.

@@ -1,0 +1,24 @@
+$ bun test test/format.test.ts   (row 3.2 tree with the row 3.1 slice reverted: src/cli.ts JSON branch formats every counted word)
+bun test v1.4.5 (826ef2a6f)
+
+test/format.test.ts:
+ 7 | });
+ 8 | 
+ 9 | test("main --json honours --top", async () => {
+10 | 	const file = `${process.env.TMPDIR ?? "/tmp"}/wordtally-json-${process.pid}.txt`;
+11 | 	await Bun.write(file, "the cat the hat the cat the the");
+12 | 	expect(await main([file, "--json", "--top", "2"])).toBe('[{"word":"the","count":5},{"word":"cat","count":2}]');
+                                                         ^
+error: expect(received).toBe(expected)
+
+Expected: "[{"word":"the","count":5},{"word":"cat","count":2}]"
+Received: "[{"word":"the","count":5},{"word":"cat","count":2},{"word":"hat","count":1}]"
+
+      at <anonymous> (<probe>/test/format.test.ts:12:53)
+(fail) main --json honours --top [0.86ms]
+
+ 1 pass
+ 1 fail
+ 2 expect() calls
+Ran 2 tests across 1 file. [160.00ms]
+exit 1

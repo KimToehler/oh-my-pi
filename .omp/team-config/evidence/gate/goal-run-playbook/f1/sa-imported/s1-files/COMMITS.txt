@@ -1,0 +1,11 @@
+commit 31b4d6dfbb01bb4c0c4dbb2cd6d14a33056d085b
+fix(demo): JSON counts as numbers, exact-output tests, README example (F2 rows 3.2, 3.3)
+
+The F2 budget of change demo was spent after wave 2 (standard depth, one fix round used by row 3.1); the goal objective answers it:
+
+Standing answer: F2 budget: one more fix round
+
+This commit starts the authorized fix round.
+
+- 3.2: formatJson drops String(count) (wave 2 blocker count-string, wave 1 B2); both format tests now assert the spec's exact output, so string counts and a missing --top slice fail; RED kept at .omp/team-config/evidence/gate/demo/red/format-count-number.txt
+- 3.3: README --json example shows the spec's array shape instead of an object
