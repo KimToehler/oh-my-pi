@@ -767,8 +767,9 @@ artifacts:
            Override accepts exactly them. Only the answer Fix authorizes the edits below.
            In a goal run, review-work's section `Standing answers in a goal run` decides first:
            when the objective's `Standing answer: plan-review budget: Fix` answers this ask (the
-           count above shows the budget just spent, and no commit of this review quotes the line
-           yet), it is the answer Fix. Ask nothing, record the round with Awaiting `none` (step
+           count above shows the budget just spent, and no fix commit of this review quotes the
+           line yet; a commit that changes only `review.md` is no fix commit), it is the answer
+           Fix. Ask nothing, record the round with Awaiting `none` (step
            7), quote the line in your reply and in the body of the fix commit, and fix as after an
            exhaustion Fix. Otherwise pause the goal and ask (step 6).
          - Budget left, the exhaustion ask answered Fix (by the user or by a standing answer Fix),
