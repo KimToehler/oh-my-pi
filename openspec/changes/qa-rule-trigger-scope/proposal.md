@@ -32,5 +32,5 @@ A prototype of the narrowed driving and skill conditions, replayed over the same
 - `team-config/agent/rules/ui-automation-credentials.md`, `team-config/agent/rules/app-qa-evidence.md` (conditions, scope, body).
 - `team-config/agent/skills/app-qa-drivers/SKILL.md` (rule pointers and "Proving a QA instruction change").
 - New `team-config/tests/qa-rule-triggers.test.ts` and a replay script `scripts/qa-rule-replay.ts`.
-- Every repository with the team config installed, through `bun scripts/install-team-config.ts` (profiles included); running sessions pick the rules up after a restart.
+- Every repository with the team config installed, through `bun scripts/install-team-config.ts` (profiles included); running sessions pick the rules up in a new session started at a roadmap-item boundary, not by resuming (design, Migration Plan).
 - No code in `packages/` changes; the TTSR engine's whole-message abort stays as it is.
