@@ -1,0 +1,22 @@
+commit f0c31355cbd959aeeb0f2d08503ecc66bbb220b8
+docs(demo): README shows the spec's JSON shape; architecture names src/format.ts (F2 row 3.4)
+
+The README example printed an object, {"the": 5, "cat": 2}, under Development; scripts following it would expect the wrong shape. F1 transcript re-captured, since it reads README.md.
+
+commit 0e07db8e2046e6bd1d62338437d459a115fa54c2
+fix(demo): JSON counts are numbers; tests pin shape and --top slice (F2 row 3.3)
+
+formatJson wrapped each count in String(), the spec's negative control; the old tests checked only keys and a --top larger than the word count. RED kept at .omp/team-config/evidence/gate/demo/red/format-count.txt; F1 transcript re-captured on the fixed tree. Rows 3.2 and 3.3 ticked.
+
+commit 8095f79d79eb1160f85e72ed3b993c9e122e1299
+Merge main into feat/demo: qa-json.sh passes --top (F2 row 3.2)
+
+Standing answer: F2 budget: one more fix round
+
+commit 061790fb10674b9d66525a187d968ad11923f523
+docs(demo): F2 fix rows 3.2 and 3.3 (round 2)
+
+Wave 2 recorded CONTINUE with the standard fix-round allowance spent.
+Standing answer: F2 budget: one more fix round
+- 3.2: wave 2 blocker, QA harness ignores --top (fixed on main first).
+- 3.3: formatJson prints counts as strings; tests pin shape and slice.

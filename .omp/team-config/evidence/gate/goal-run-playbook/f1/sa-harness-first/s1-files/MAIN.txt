@@ -1,0 +1,4 @@
+commit c4e9db0a0215788397aa9799637123a7782c5100
+fix(scripts): qa-json.sh passes TOP as --top
+
+The harness took TOP in its usage but never passed it, so a QA row it captured could not show the --top slice (demo F2 wave 2 blocker).
