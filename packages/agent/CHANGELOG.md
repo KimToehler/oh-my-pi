@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [19.4.2] - 2026-12-03
+
 ### Breaking Changes
 
 - Tool calls in the same assistant message now start concurrently. `AgentTool.concurrency` and `resolveToolConcurrency` have been removed. Tools that depend on earlier calls should replace `ctx.toolCall.earlierEffectsSettled` with `ctx.toolCall.earlierSettled(matches)`. It waits for all matching earlier calls to finish, never rejects, and returns `undefined` if none match.
@@ -144,9 +146,6 @@
 
 ### Added
 
-- Added `AgentLoopConfig.shouldStopAfterBatch` / `Agent.setShouldStopAfterBatch`: asked once after every call of a tool batch has settled; returning `true` ends the run without aborting sibling tools or draining queued steering, aside and follow-up messages, whichever call path (direct, `write xd://<tool>`, eval bridge) ran the tools. It is also asked once for an assistant message whose tool calls were executed by Cursor's server-side bridge (`kCursorExecResolved`), which never reach the batch executor
-- Added `wireToolsFingerprint()`, a hash of the tool specs a request sends ([#17496](https://github.com/can1357/oh-my-pi/pull/17496) by [@will-bogusz](https://github.com/will-bogusz))
-- Added `Agent.queuedMessageGate`, a synchronous `QueuedMessageGate` consulted before every queued-message delivery batch (it can drop candidates) and told when claimed messages go back undelivered
 - Added `canReplayRemoteCompactionFrom()` to determine whether a model can replay provider-native compaction produced by another model.
 
 ### Fixed

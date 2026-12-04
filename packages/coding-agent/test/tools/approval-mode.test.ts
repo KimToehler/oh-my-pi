@@ -187,6 +187,8 @@ describe("approval prompts through a host dialog", () => {
 				getContextUsage: () => undefined,
 				compact: async () => {},
 				getSystemPrompt: () => [],
+				getSkills: () => [],
+				setSkillHidden: async () => {},
 			},
 			undefined,
 			{

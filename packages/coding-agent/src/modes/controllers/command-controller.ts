@@ -100,7 +100,12 @@ import type { SessionRelocationResult } from "../../session/session-move";
 import { openPath } from "../../utils/open";
 import { resumeCommand } from "../../utils/resume-command";
 import { setSessionTerminalTitle } from "../../utils/title-generator";
-import { collapseSharedUsageReports, formatLimitTitle, summarizeUsageResetCredits } from "../../session/usage-display";
+import {
+	bindExhaustedUsageWindows,
+	collapseSharedUsageReports,
+	formatLimitTitle,
+	summarizeUsageResetCredits,
+} from "../../session/usage-display";
 import { formatAiuCredits } from "../../session/aiu-billing";
 import { formatRemainingOnlyTotal, isUsedOnlyAbsoluteAmount } from "../../slash-commands/helpers/usage-amounts";
 import type { UnavailableUsageAccount } from "../view-model/overlays/usage-dashboard";
@@ -111,6 +116,7 @@ import { cfgShareRedactSecrets, cfgShareServerUrl, cfgShareStore } from "../../c
 import { flagConsumesValue, restartArgv } from "../../cli/flag-tables";
 import {
 	createDefaultTerminalLaunchRequest,
+	detectTerminalLaunchMultiplexer,
 	getTerminalLaunchPlacement,
 	launchTerminal,
 	TerminalLaunchError,
@@ -1549,14 +1555,15 @@ export class CommandController {
 	async #handleForkTerminalCommand(placement: "pane" | "window"): Promise<void> {
 		const dependencies = this.#forkTerminalDependencies;
 		const environment = dependencies.environment();
-		const multiplexer = dependencies.classifyMultiplexer(environment);
+		const classified = dependencies.classifyMultiplexer(environment);
 		// Tern is no multiplexer, but opens the fork in a pane or tab of its own.
-		const tern = multiplexer === null ? resolveTernPane(environment) : null;
+		const tern = classified === null ? resolveTernPane(environment) : null;
 		if (tern) {
 			const refusal = await this.#forkIntoTern(tern, placement);
 			if (refusal !== undefined) this.ctx.showError(`Tern could not open the fork: ${refusal}`);
 			return;
 		}
+		const multiplexer = detectTerminalLaunchMultiplexer(environment, classified);
 		const placementInfo = getTerminalLaunchPlacement(multiplexer, placement);
 		if ("error" in placementInfo) {
 			this.ctx.showError(placementInfo.error);
@@ -2735,7 +2742,7 @@ export function renderUsageReports(
 	usageModelSelectors: readonly string[] = [],
 	unavailableAccounts: readonly UnavailableUsageAccount[] = [],
 ): string {
-	const displayReports = collapseSharedUsageReports(reports);
+	const displayReports = bindExhaustedUsageWindows(collapseSharedUsageReports(reports));
 	const lines: string[] = [];
 	const latestFetchedAt = Math.max(0, ...reports.map(report => report.fetchedAt ?? 0));
 	const headerSuffix = latestFetchedAt ? ` (${formatDuration(nowMs - latestFetchedAt)} ago)` : "";

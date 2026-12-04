@@ -26,6 +26,7 @@ type ReplayableToolItem = {
 	name?: unknown;
 	arguments?: unknown;
 	input?: unknown;
+	intent?: unknown;
 };
 
 export function messageToReplayNotifications(
@@ -152,6 +153,7 @@ function replayAssistantMessage(
 							toolCallId: toolItem.id,
 							toolName: toolItem.name,
 							args,
+							intent: typeof toolItem.intent === "string" ? toolItem.intent : undefined,
 						},
 						sessionId,
 						{ cwd },
