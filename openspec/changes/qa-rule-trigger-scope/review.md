@@ -7,7 +7,7 @@
 - **Verifier**: blocker-verifier, none
 - **Models**: PlanRevQaR17A openai-codex/gpt-6.1-sol; PlanRevQaR17B openai-codex/gpt-6.1-sol
 - **Round**: 17
-- **Awaiting**: triage
+- **Awaiting**: none
 - **Override**: none
 
 ## Blockers
@@ -15,12 +15,12 @@
 ### Scope A (PlanRevQaR17A)
 
 1. {"area": "Build vs. adopt — streaming JSON prefix parsing", "defect": "The Platform entry rejects platform facilities without the documentation URL required by the schema. This breaks the expressly required adoption record; it is a reversible planning defect, not an observed credential disclosure.", "evidence": "openspec/changes/qa-rule-trigger-scope/design.md:84 asserts that Bun.JSONL.parseChunk and JSON.parse cannot provide partial arguments but supplies no documentation URL. openspec/schemas/omp-gated/schema.yaml:217 requires a documentation URL, a documented unsuccessful search, or 'not searched, covered above'.", "change": "Since the Repository entry already covers the mechanism, stop there and mark Platform 'not searched, covered above'; alternatively retain the platform comparison with the required documentation URL."}
-   - Verifier: not triaged: the verifier has not returned
+   - Verifier: confirmed, not blocking (VerifQaR17): The streaming-prefix Platform entry in design.md:84 rejects two facilities without a documentation URL or a documented unsuccessful search. schema.yaml:217 requires one of those records or 'not searched, covered above'. This is a concrete adoption-record defect, but the decision already adopts the repository's live parser; the missing citation does not establish a material behaviour, value-proof or protected-asset failure.
 
 ### Scope B (PlanRevQaR17B)
 
 2. {"area": "Quality and verification — task 4.1", "defect": "The missing-old-alternative fixture cannot reach the per-call check it must prove. During the planned test run, removing condition 1 must terminate the replay before session files are read, yet the same fixture must identify and print an unguarded old match from a session. A conforming implementation cannot satisfy both assertions; task completion is blocked unless the test or the protection is weakened. The damage is reversible, but prevents executing the plan faithfully.", "evidence": "openspec/changes/qa-rule-trigger-scope/tasks.md:23 requires checking preserved old condition strings and exiting 1 'before reading sessions', then requires a fixture whose new credentials rule 'lacks condition 1' to be 'printed as an unguarded old match'. design.md:72 likewise requires the preservation check before reading any session and identifies per-call losses by session file and call index.", "change": "Separate the structural-preservation rejection test from per-call counting tests. Assert that missing condition 1 fails before any session is read; remove the incompatible per-call expectation, or test the counting component independently without bypassing the production preservation guard."}
-   - Verifier: not triaged: the verifier has not returned
+   - Verifier: confirmed, blocking (VerifQaR17): tasks.md:23 requires rejecting a new rule missing any preserved old condition before reading sessions, but also requires a fixture missing condition 1 to print a session-specific unguarded old match. design.md:72 confirms the unconditional pre-session guard. These delivery requirements contradict each other: the guarded production replay cannot extract the call it must print. The named test runs under task 4.1 but detecting that contradiction cannot resolve it; faithful task completion and the planned replay verification are blocked.
 
 ## Residuals
 
