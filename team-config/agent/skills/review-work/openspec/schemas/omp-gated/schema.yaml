@@ -765,7 +765,14 @@ artifacts:
            its delta check) with a confirmed blocking finding open: edit no artifact and dispatch
            nothing, and go to the exhaustion ask (step 6) on the bytes the round reviewed, so an
            Override accepts exactly them. Only the answer Fix authorizes the edits below.
-         - Budget left, the exhaustion ask answered Fix, or an exception or scope ask answered Fix
+           In a goal run, review-work's section `Standing answers in a goal run` decides first:
+           when the objective's `Standing answer: plan-review budget: Fix` answers this ask (the
+           count above shows the budget just spent, and no commit of this review quotes the line
+           yet), it is the answer Fix. Ask nothing, record the round with Awaiting `none` (step
+           7), quote the line in your reply and in the body of the fix commit, and fix as after an
+           exhaustion Fix. Otherwise pause the goal and ask (step 6).
+         - Budget left, the exhaustion ask answered Fix (by the user or by a standing answer Fix),
+           or an exception or scope ask answered Fix
            on a spent budget: fix every confirmed blocking finding
            in the artifacts (never in source code) and the
            findings answered Fix. A finding whose fix needs a scope decision the artifacts leave
@@ -823,6 +830,13 @@ artifacts:
          words in review.md with the artifacts unchanged (any edit makes the review stale) and is
          never offered while an open finding is in the security scope or has `protected` true;
          offer only Fix and Stop then.
+         In a goal run (review-work's `Standing answers in a goal run`), pause the goal (`goal` op
+         `pause`) before this ask and before every exception, scope or consultation ask; no
+         standing answer answers those. When the user
+         answers anything but Stop, resume the goal (`goal` op `resume`) before acting on the
+         answer; on Stop it stays paused. Tell the user that an answer sent as a message is a new
+         request under the goal-continuation conditions of `opsx-propose`, so it says whether the
+         run applies the change.
       7. Write review.md from the template with the digest of the bytes this round reviewed (step
          2's digest, or the delta check's own from the fix-delta path), its depth, the
          reviewer ids in dispatch order (scope A then scope B; a retried reviewer is listed with
@@ -839,6 +853,8 @@ artifacts:
          (`none`, `exception`, `exhaustion`, `incomplete`, `scope` or `triage`). Verdict is OKAY
          when no confirmed blocking finding, no untriaged finding and no finding awaiting an
          answer remains open, otherwise REJECT.
+         A round whose exhaustion ask a standing answer Fix answered (step 5) has no open ask and
+         is recorded with Awaiting `none`.
          `## Blockers`: `none` for OKAY; for REJECT one `### <Scope> (<subagent id>)` subsection
          per rejecting reviewer with its open findings verbatim, each with the verifier's result
          and reason, or `not triaged: the verifier failed twice` when Awaiting is `triage`, or
@@ -856,6 +872,10 @@ artifacts:
       resumes a review whose recorded digest still equals `V --digest` and whose
       `- **Awaiting**:` is `exception`, `exhaustion` or `scope` asks that ask again from the
       record's own fields, before any edit or dispatch.
+      A recorded `exhaustion` is an ask already put to the user: a standing answer never answers
+      it. A record with Awaiting `none` whose budget count shows the budget just spent, with a
+      confirmed blocking finding open and no fix commit after it, resumes through step 5's
+      budget-spent branch, where a standing answer still applies.
 
       A record with Awaiting `incomplete` on the unchanged digest
       re-runs the recorded round in full from step 3 with fresh reviewers, under the same round
