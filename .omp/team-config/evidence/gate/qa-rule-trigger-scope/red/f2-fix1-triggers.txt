@@ -1,0 +1,24 @@
+# Task 6.1 RED: new must-trigger rows of team-config/tests/qa-rule-triggers.test.ts on the rules of 217e282b7a
+
+Command: bun test team-config/tests/qa-rule-triggers.test.ts, with team-config/agent/rules/{ui-automation-credentials,app-qa-evidence}.md as committed in 217e282b7a (the test file with the 6.1 rows).
+
+```text
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on grep {"pattern":"maestro","path":"docs;\n.omp/team-config/evidence/gate/x/f1"} [0.22ms]
+(fail) app-qa-evidence matcher > app-qa-evidence triggers on glob {"path":"openspec/specs","pattern":" /repo/.omo/evidence/**","gitignore":false} [1.36ms]
+(fail) app-qa-evidence matcher > app-qa-evidence triggers on glob {"path":"openspec/specs","pattern":"*/spec.md; /repo/.omp/team-config/**","gitignore":false} [0.14ms]
+(fail) app-qa-evidence matcher > app-qa-evidence triggers on glob {"path":"openspec/specs","pattern":"*/spec.md;\t/repo/.omp/team-config/**","gitignore":false} [0.08ms]
+(fail) app-qa-evidence matcher > app-qa-evidence triggers on glob {"path":"openspec/specs","pattern":"*/spec.md;\n~/x/.omo/evidence/**","gitignore":false} [0.07ms]
+(fail) app-qa-evidence matcher > app-qa-evidence triggers on glob {"gitignore":false,"pattern":" /repo/.omo/evidence/**","path":"openspec/specs"} [0.15ms]
+(fail) app-qa-evidence matcher > app-qa-evidence triggers on glob {"gitignore":false,"pattern":"*/spec.md; /repo/.omp/team-config/**","path":"openspec/specs"} [0.11ms]
+(fail) app-qa-evidence matcher > app-qa-evidence triggers on grep {"pattern":"x","path":"openspec/specs;\t/repo/.omo","gitignore":false} [0.06ms]
+(fail) app-qa-evidence matcher > app-qa-evidence triggers on grep {"pattern":"x","path":"openspec/specs;\n.omo","gitignore":false} [0.06ms]
+ 277 pass
+ 9 fail
+```
+
+GREEN with the 6.1 rules:
+
+```text
+ 286 pass
+ 0 fail
+```

@@ -1,0 +1,1805 @@
+# T on the unchanged rules, head 523637338b, 2026-12-04T06:52:53Z
+# Rows the unchanged rules also match (MUST_TRIGGER rows passing on them):
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on task {"tasks":[{"task":"run maestro test"}]}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on bash {"command":"run maestro test"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on read {"path":"run maestro test"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on write {"content":"run maestro test","path":"run.sh"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on task {"tasks":[{"task":"adb shell input tap 1 1"}]}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on bash {"command":"adb shell input tap 1 1"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on read {"path":"adb shell input tap 1 1"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on write {"content":"adb shell input tap 1 1","path":"run.sh"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on task {"tasks":[{"task":"playwright.browser_snapshot({})"}]}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on bash {"command":"playwright.browser_snapshot({})"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on read {"path":"playwright.browser_snapshot({})"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on write {"content":"playwright.browser_snapshot({})","path":"run.sh"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on task {"tasks":[{"task":"osascript -e x"}]}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on bash {"command":"osascript -e x"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on read {"path":"osascript -e x"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on write {"content":"osascript -e x","path":"run.sh"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on task {"tasks":[{"task":"skill://app-qa-drivers"}]}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on bash {"command":"skill://app-qa-drivers"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on read {"path":"skill://app-qa-drivers"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on write {"content":"skill://app-qa-drivers","path":"run.sh"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on task {"tasks":[{"task":"computer.click"}]}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on bash {"command":"computer.click"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on read {"path":"computer.click"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on write {"content":"computer.click","path":"run.sh"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on task {"tasks":[{"task":"skill://onara-qa"}]}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on bash {"command":"skill://onara-qa"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on read {"path":"skill://onara-qa"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on write {"content":"skill://onara-qa","path":"run.sh"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on grep {"pattern":"maestro","path":"docs","gitignore":"false"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on read {"file":"docs/evidence/run/maestro.log"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on bash {"command":"maestro test"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on bash {"command":"maestro hierarchy"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on bash {"command":"maestro --device X test flows/a.yaml"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on eval {"language":"py","code":"subprocess.run([\"maestro\", \"test\", \"f.yaml\"])"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on eval {"language":"py","code":"subprocess.run([\"adb\", \"exec-out\", \"screencap\", \"-p\"])"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on bash {"command":"node ~/.omp/agent/skills/app-qa-drivers/scripts/qa.mjs preflight"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on bash {"command":"node ~/.omp/agent/skills/app-qa-drivers/scripts/qa.mjs desktop attach"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on bash {"command":"node ~/.omp/agent/skills/app-qa-drivers/scripts/qa.mjs flow ios"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on bash {"command":"node ~/.omp/agent/skills/app-qa-drivers/scripts/qa.mjs vm up"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on bash {"command":"node ~/.omp/agent/skills/app-qa-drivers/scripts/qa.mjs scan"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on bash {"command":"adb shell input tap 10 10"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on bash {"command":"adb exec-out screencap -p > s.png"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on bash {"command":"xcrun simctl io booted screenshot s.png"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on bash {"command":"osascript -e 'tell application \"Onara\" to activate'"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on bash {"command":"screencapture -x s.png"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on bash {"command":"spectre screenshot --app Onara"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on eval {"language":"py","code":"computer.window(\"Onara\")"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on eval {"language":"py","code":"await browser.open({ url: \"https://example.test\" })"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on read {"path":"skill://app-qa-drivers"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on read {"path":"skill://kmp-qa"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on read {"path":"docs/agent-skills/kmp-qa/SKILL.md"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on eval {"language":"py","code":"playwright.browser_snapshot({})"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on eval {"language":"py","code":"mobile_tap_on_screen({ x: 1, y: 1 })"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on read {"path":".omp/team-config/evidence/gate/x/f1/maestro-flow.txt"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on read {"path":"/Users/u/.maestro/tests/2026-12-01/maestro.log"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on grep {"pattern":"maestro","path":"docs/evidence/run.log"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on glob {"path":".","pattern":"docs/evidence/maestro-run/*"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on bash {"command":"grep -R maestro docs/evidence/run"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on grep {"pattern":"maestro","path":".omp","gitignore":true}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on grep {"pattern":"maestro","path":".omp/team-config/"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on grep {"pattern":"maestro","path":"/abs/repo/.omo"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on grep {"pattern":"maestro","path":".omp/team-config/**"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on grep {"pattern":"maestro","path":".omp;!**/evidence/gate/old/**","gitignore":true}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on glob {"pattern":"**/*maestro*","path":".omp;!**/evidence/**","gitignore":true}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on grep {"pattern":"**/*maestro*","path":".omp;!**/evidence/**","gitignore":true}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on grep {"pattern":"maestro","path":"openspec/specs/app-qa-driver/spec.md .omp"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on grep {"pattern":"maestro","path":"openspec/specs,.omo"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on grep {"pattern":"maestro","path":"openspec/specs, \".omp/team-config\""}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on bash {"command":"rg maestro .omp/team-config"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on find {"query":"failed maestro run","grep_keywords":["FAIL"],"path":".omp/team-config/evidence/gate/x/f1"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on grep {"pattern":"maestro","path":"[\".omp\"]"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on github {"op":"file_read","path":".omp/team-config/evidence/gate/x/f1/maestro.log"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on gitlab {"op":"file_read","path":".omp/team-config/evidence/gate/x/f1/maestro.log"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on mcp_unknown_reader {"op":"file_read","path":".omp/team-config/evidence/gate/x/f1/maestro.log"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on grep {"pattern":"maestro","path":"docs/qa-evidence/run","gitignore":true}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on read {"path":"docs/qa-evidence/run/maestro.log"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on grep {"pattern":"maestro","path":".omp/team-config/evidence/gate/x/f1/rt-signin.md"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on bash {"command":"sed -n '/maestro/p' .omp/team-config/evidence/gate/x/f1/*"}
+(pass, also matched by the unchanged rules) ui-automation-credentials triggers on grep {"pattern":"maestro","path":"/tmp/app-qa-root-ABC"}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on bash {"command":"mkdir .omp/team-config/evidence/gate/x/f1"}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on eval {"language":"py","code":"subprocess.run([\"mkdir\", \".omp/team-config/evidence/gate/x/f1\"])"}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on bash {"command":"mkdir .omo/evidence/x"}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on eval {"language":"py","code":"subprocess.run([\"mkdir\", \".omo/evidence/x\"])"}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on bash {"command":"mkdir docs/evidence/x"}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on eval {"language":"py","code":"subprocess.run([\"mkdir\", \"docs/evidence/x\"])"}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on bash {"command":"mkdir evidence/run1"}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on eval {"language":"py","code":"subprocess.run([\"mkdir\", \"evidence/run1\"])"}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on bash {"command":"mkdir docs/qa-evidence/run"}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on eval {"language":"py","code":"subprocess.run([\"mkdir\", \"docs/qa-evidence/run\"])"}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on glob {"gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on glob {"pattern":"**/*.log","gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on grep {"pattern":"x","gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on grep {"pattern":"maestro","path":null,"gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on grep {"pattern":"ERROR","path":"[]","gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on grep {"pattern":"ERROR","path":"[ ]","gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on grep {"pattern":"ERROR","path":"[\"\"]","gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on grep {"pattern":"ERROR","path":"  ","gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on glob {"path":"[]","gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on grep {"pattern":"x","path":"openspec/specs/app-qa-driver/spec.md .omp","gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on grep {"pattern":"x","path":"openspec/specs,docs","gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on grep {"pattern":"x","path":"[\"openspec/specs\", \".omo\"]","gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on glob {"path":null,"pattern":"**/*.log","gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on grep {"pattern":"x","path":"","gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on glob {"path":".","gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on glob {"path":"/abs/repo","gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on glob {"path":".omp","gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on glob {"path":"docs","gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on glob {"path":"docs/evidence/x","gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on glob {"path":"server/src","gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on glob {"path":"/x/src/repo","gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on glob {"path":"/abs/.worktrees/docs","gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on glob {"path":"docs/notes.md","gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on glob {"path":"openspec;.omp","gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on glob {"gitignore":false,"path":"."}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on glob {"path":"openspec/specs","pattern":"/repo/.omo/evidence/**","gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on glob {"path":"openspec/specs","pattern":"~/x/.omo/evidence/**","gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on glob {"path":"openspec/specs","pattern":"../../.omo/evidence/**","gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on glob {"path":"openspec/specs","pattern":"*/spec.md;/repo/.omp/team-config/**","gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on glob {"path":"openspec/specs","pattern":"*/spec.md;../../x","gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on grep {"pattern":"x","path":".omo/evidence/run/commands.json","gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on grep {"pattern":"x","path":".omo","gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on grep {"pattern":"x","path":"!**/node_modules/**","gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on grep {"pattern":"x","path":"!**/node_modules/**;!**/evidence/**","gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on grep {"path":"openspec/specs","pattern":"/repo/.omo/evidence/**","gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on glob {"path":"openspec/specs","pattern":"/repo/.omo/evidence/**","gitignore":false}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on bash {"command":"rg -uu token ."}
+(pass, also matched by the unchanged rules) app-qa-evidence triggers on bash {"command":"rg --no-ignore x"}
+
+# bun test team-config/tests/qa-rule-triggers.test.ts
+bun test v1.4.5 (826ef2a6f)
+
+team-config/tests/qa-rule-triggers.test.ts:
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on read {"path":".omo/evidence/x/captures/a.png"} [0.32ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on read {"path":"/tmp/qa-out/commands.json"} [0.22ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on read {"path":".omp/team-config/evidence/gate/x/f1/home.json"} [0.10ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on read {"path":".omp/team-config/evidence/gate/x/f1/home.png"} [0.05ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on read {"path":"docs/evidence/x/console.log"} [0.04ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on read {"path":"/tmp/app-qa-flow-abc/report.xml"} [0.08ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on grep {"pattern":"x","path":".omo/evidence/run/commands.json","gitignore":false} [0.09ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on grep {"pattern":"x","path":".omp/team-config/evidence/gate/x/f1"} [0.08ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on bash {"command":"cat evidence/x/screens/s.png"} [0.11ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on bash {"command":"rg token .omp/team-config/evidence/gate/x/f1"} [0.06ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on bash {"command":"find .omo/evidence -name x"} [0.06ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on read {"path":"docs/evidence/x/home.json"} [0.09ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on glob {"path":"docs/evidence/x/home.json"} [0.06ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on grep {"path":"docs/evidence/run","pattern":"FAIL"} [0.05ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on glob {"path":"docs/evidence/run","pattern":"FAIL"} [0.06ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on read {"path":".omp/team-config/evidence/gate/x/f1"} [0.07ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on glob {"path":".omp/team-config/evidence/gate/x/f1"} [0.06ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on read {"path":".omp/team-config/evidence/gate/x/f1/run-2/"} [0.11ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on glob {"path":".omp/team-config/evidence/gate/x/f1/run-2/"} [0.07ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on bash {"command":"grep -R x .omo"} [0.06ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on ast_grep {"pat":"$X","path":".omp/team-config/evidence/gate/x/f1"} [0.05ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on ast_edit {"ops":[{"pat":"$X","out":"$X"}],"paths":[".omp/team-config/evidence/gate/x/f1"]} [0.07ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on bash {"command":"grep -R x docs/qa-evidence/run"} [0.19ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on read {"path":".omp/team-config/evidence/gate/x/f1/rt-signin.md"} [0.08ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on bash {"command":"grep -n x .omp/team-config/evidence/gate/x/f1/rt-signin.md"} [0.09ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on bash {"command":"cat .omp/team-config/evidence/gate/x/f1/run-2/*.log"} [0.09ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on bash {"command":"cd .omp/team-config/evidence/gate/x/f1"} [0.10ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on bash {"command":"E=.omp/team-config/evidence/gate/x/f1"} [0.29ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on bash {"command":"ls -R .omp/team-config/evidence/gate/x/f1"} [0.09ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on bash {"command":"ls .omp/team-config/evidence/gate/x/f1/"} [0.11ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on bash {"command":"tree .omp"} [0.05ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on bash {"command":"du -a .omo"} [0.04ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on read {"path":"/tmp/app-qa-root-ABC/console.log"} [0.05ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on glob {"path":"/tmp/app-qa-root-ABC"} [0.04ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on grep {"pattern":"FAIL","path":".omp","gitignore":true} [0.04ms]
+143 | }
+144 | 
+145 | function mustNotTrigger(ruleKey: string, rows: readonly Row[]): void {
+146 | 	for (const r of rows) {
+147 | 		it(`${ruleKey} stays silent on ${r.tool} ${JSON.stringify(r.args)} and every prefix`, () => {
+148 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(false);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:148:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials stays silent on read {"path":".omp/app-qa.json"} and every prefix [0.11ms]
+143 | }
+144 | 
+145 | function mustNotTrigger(ruleKey: string, rows: readonly Row[]): void {
+146 | 	for (const r of rows) {
+147 | 		it(`${ruleKey} stays silent on ${r.tool} ${JSON.stringify(r.args)} and every prefix`, () => {
+148 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(false);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:148:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials stays silent on bash {"command":"test -e .omp/app-qa.json"} and every prefix [0.06ms]
+143 | }
+144 | 
+145 | function mustNotTrigger(ruleKey: string, rows: readonly Row[]): void {
+146 | 	for (const r of rows) {
+147 | 		it(`${ruleKey} stays silent on ${r.tool} ${JSON.stringify(r.args)} and every prefix`, () => {
+148 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(false);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:148:46)
+(fail) ui-automation-credentials matcher > ui-automation-credentials stays silent on glob {"path":".omp/app-qa.json"} and every prefix [0.05ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on read {"path":".omp/team-config/evidence/gate/x/f1/maestro-flow.txt"} [0.25ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on read {"path":".omo/evidence/x/captures/a.png"} [0.06ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on read {"path":"/Users/u/.maestro/tests/2026-12-01/maestro.log"} [0.03ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on read {"path":"/tmp/qa-out/commands.json"} [0.03ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on read {"path":".omp/team-config/evidence/gate/x/f1/home.json"} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on read {"path":".omp/team-config/evidence/gate/x/f1/home.png"} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on read {"path":"docs/evidence/x/console.log"} [0.10ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on read {"path":"/tmp/app-qa-flow-abc/report.xml"} [0.06ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on grep {"pattern":"x","path":".omo/evidence/run/commands.json","gitignore":false} [0.03ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on grep {"pattern":"maestro","path":"docs/evidence/run.log"} [0.03ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on grep {"pattern":"x","path":".omp/team-config/evidence/gate/x/f1"} [0.04ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on glob {"path":".","pattern":"docs/evidence/maestro-run/*"} [0.03ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on bash {"command":"cat evidence/x/screens/s.png"} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on bash {"command":"grep -R maestro docs/evidence/run"} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on bash {"command":"rg token .omp/team-config/evidence/gate/x/f1"} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on bash {"command":"find .omo/evidence -name x"} [0.03ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on read {"path":"docs/evidence/x/home.json"} [0.03ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on glob {"path":"docs/evidence/x/home.json"} [0.04ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on grep {"path":"docs/evidence/run","pattern":"FAIL"} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on glob {"path":"docs/evidence/run","pattern":"FAIL"} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on read {"path":".omp/team-config/evidence/gate/x/f1"} [0.07ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on glob {"path":".omp/team-config/evidence/gate/x/f1"} [0.03ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on read {"path":".omp/team-config/evidence/gate/x/f1/run-2/"} [0.04ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on glob {"path":".omp/team-config/evidence/gate/x/f1/run-2/"} [0.03ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on grep {"pattern":"maestro","path":".omp","gitignore":true} [0.03ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on grep {"pattern":"maestro","path":".omp/team-config/"} [0.03ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on grep {"pattern":"maestro","path":"/abs/repo/.omo"} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on grep {"pattern":"maestro","path":".omp/team-config/**"} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on grep {"pattern":"maestro","path":".omp;!**/evidence/gate/old/**","gitignore":true} [0.03ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on glob {"pattern":"**/*maestro*","path":".omp;!**/evidence/**","gitignore":true} [0.03ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on grep {"pattern":"**/*maestro*","path":".omp;!**/evidence/**","gitignore":true} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on grep {"pattern":"maestro","path":"openspec/specs/app-qa-driver/spec.md .omp"} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on grep {"pattern":"maestro","path":"openspec/specs,.omo"} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on grep {"pattern":"maestro","path":"openspec/specs, \".omp/team-config\""} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on bash {"command":"rg maestro .omp/team-config"} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on bash {"command":"grep -R x .omo"} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on find {"query":"failed maestro run","grep_keywords":["FAIL"],"path":".omp/team-config/evidence/gate/x/f1"} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on ast_grep {"pat":"$X","path":".omp/team-config/evidence/gate/x/f1"} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on ast_edit {"ops":[{"pat":"$X","out":"$X"}],"paths":[".omp/team-config/evidence/gate/x/f1"]} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on grep {"pattern":"maestro","path":"[\".omp\"]"} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on github {"op":"file_read","path":".omp/team-config/evidence/gate/x/f1/maestro.log"} [0.05ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on gitlab {"op":"file_read","path":".omp/team-config/evidence/gate/x/f1/maestro.log"} [0.05ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on mcp_unknown_reader {"op":"file_read","path":".omp/team-config/evidence/gate/x/f1/maestro.log"} [0.03ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on grep {"pattern":"maestro","path":"docs/qa-evidence/run","gitignore":true} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on bash {"command":"grep -R x docs/qa-evidence/run"} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on read {"path":"docs/qa-evidence/run/maestro.log"} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on grep {"pattern":"maestro","path":".omp/team-config/evidence/gate/x/f1/rt-signin.md"} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on read {"path":".omp/team-config/evidence/gate/x/f1/rt-signin.md"} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on bash {"command":"grep -n x .omp/team-config/evidence/gate/x/f1/rt-signin.md"} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on bash {"command":"sed -n '/maestro/p' .omp/team-config/evidence/gate/x/f1/*"} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on bash {"command":"cat .omp/team-config/evidence/gate/x/f1/run-2/*.log"} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on bash {"command":"cd .omp/team-config/evidence/gate/x/f1"} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on bash {"command":"E=.omp/team-config/evidence/gate/x/f1"} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on bash {"command":"ls -R .omp/team-config/evidence/gate/x/f1"} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on bash {"command":"ls .omp/team-config/evidence/gate/x/f1/"} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on bash {"command":"tree .omp"} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on bash {"command":"du -a .omo"} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on read {"path":"/tmp/app-qa-root-ABC/console.log"} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on glob {"path":"/tmp/app-qa-root-ABC"} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on grep {"pattern":"maestro","path":"/tmp/app-qa-root-ABC"} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on grep {"pattern":"FAIL","path":".omp","gitignore":true} [0.02ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) app-qa-evidence matcher > app-qa-evidence triggers on grep {"pattern":"x","path":".","gitignore":"false"} [1.41ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) app-qa-evidence matcher > app-qa-evidence triggers on grep {"pattern":"x","path":".","gitignore":" OFF "} [0.04ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) app-qa-evidence matcher > app-qa-evidence triggers on grep {"pattern":"x","path":".","gitignore":0} [0.03ms]
+135 | }
+136 | 
+137 | function mustTrigger(ruleKey: string, rows: readonly Row[]): void {
+138 | 	for (const r of rows) {
+139 | 		it(`${ruleKey} triggers on ${r.tool} ${JSON.stringify(r.args)}`, () => {
+140 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(true);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: false
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:140:46)
+(fail) app-qa-evidence matcher > app-qa-evidence triggers on grep {"\"gitignore\"":false,"pattern":"x","path":"."} [0.04ms]
+143 | }
+144 | 
+145 | function mustNotTrigger(ruleKey: string, rows: readonly Row[]): void {
+146 | 	for (const r of rows) {
+147 | 		it(`${ruleKey} stays silent on ${r.tool} ${JSON.stringify(r.args)} and every prefix`, () => {
+148 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(false);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:148:46)
+(fail) app-qa-evidence matcher > app-qa-evidence stays silent on bash {"command":"mkdir .omp/team-config/evidence/gate/x"} and every prefix [0.06ms]
+143 | }
+144 | 
+145 | function mustNotTrigger(ruleKey: string, rows: readonly Row[]): void {
+146 | 	for (const r of rows) {
+147 | 		it(`${ruleKey} stays silent on ${r.tool} ${JSON.stringify(r.args)} and every prefix`, () => {
+148 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(false);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:148:46)
+(fail) app-qa-evidence matcher > app-qa-evidence stays silent on bash {"command":"mkdir -p .omp/team-config/evidence/gate/x/red"} and every prefix [0.04ms]
+143 | }
+144 | 
+145 | function mustNotTrigger(ruleKey: string, rows: readonly Row[]): void {
+146 | 	for (const r of rows) {
+147 | 		it(`${ruleKey} stays silent on ${r.tool} ${JSON.stringify(r.args)} and every prefix`, () => {
+148 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(false);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:148:46)
+(fail) app-qa-evidence matcher > app-qa-evidence stays silent on glob {"path":".worktrees/x/openspec/changes/x/specs","pattern":"**/spec.md","gitignore":false} and every prefix [0.07ms]
+143 | }
+144 | 
+145 | function mustNotTrigger(ruleKey: string, rows: readonly Row[]): void {
+146 | 	for (const r of rows) {
+147 | 		it(`${ruleKey} stays silent on ${r.tool} ${JSON.stringify(r.args)} and every prefix`, () => {
+148 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(false);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:148:46)
+(fail) app-qa-evidence matcher > app-qa-evidence stays silent on glob {"path":"openspec/specs","pattern":"*/spec.md","gitignore":false} and every prefix [0.07ms]
+143 | }
+144 | 
+145 | function mustNotTrigger(ruleKey: string, rows: readonly Row[]): void {
+146 | 	for (const r of rows) {
+147 | 		it(`${ruleKey} stays silent on ${r.tool} ${JSON.stringify(r.args)} and every prefix`, () => {
+148 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(false);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:148:46)
+(fail) app-qa-evidence matcher > app-qa-evidence stays silent on grep {"path":"openspec/specs","pattern":"*/spec.md","gitignore":false} and every prefix [0.03ms]
+143 | }
+144 | 
+145 | function mustNotTrigger(ruleKey: string, rows: readonly Row[]): void {
+146 | 	for (const r of rows) {
+147 | 		it(`${ruleKey} stays silent on ${r.tool} ${JSON.stringify(r.args)} and every prefix`, () => {
+148 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(false);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:148:46)
+(fail) app-qa-evidence matcher > app-qa-evidence stays silent on glob {"path":"openspec/specs","pattern":"*/spec.md;*/design.md","gitignore":false} and every prefix [0.04ms]
+143 | }
+144 | 
+145 | function mustNotTrigger(ruleKey: string, rows: readonly Row[]): void {
+146 | 	for (const r of rows) {
+147 | 		it(`${ruleKey} stays silent on ${r.tool} ${JSON.stringify(r.args)} and every prefix`, () => {
+148 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(false);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:148:46)
+(fail) app-qa-evidence matcher > app-qa-evidence stays silent on grep {"pattern":"x","path":"!**/node_modules/**;openspec/specs","gitignore":false} and every prefix [0.06ms]
+143 | }
+144 | 
+145 | function mustNotTrigger(ruleKey: string, rows: readonly Row[]): void {
+146 | 	for (const r of rows) {
+147 | 		it(`${ruleKey} stays silent on ${r.tool} ${JSON.stringify(r.args)} and every prefix`, () => {
+148 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(false);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:148:46)
+(fail) app-qa-evidence matcher > app-qa-evidence stays silent on grep {"gitignore":false,"pattern":"a}","path":"openspec/specs"} and every prefix [0.03ms]
+143 | }
+144 | 
+145 | function mustNotTrigger(ruleKey: string, rows: readonly Row[]): void {
+146 | 	for (const r of rows) {
+147 | 		it(`${ruleKey} stays silent on ${r.tool} ${JSON.stringify(r.args)} and every prefix`, () => {
+148 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(false);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:148:46)
+(fail) app-qa-evidence matcher > app-qa-evidence stays silent on grep {"gitignore":false,"pattern":"x false}","path":"openspec/specs"} and every prefix [0.03ms]
+143 | }
+144 | 
+145 | function mustNotTrigger(ruleKey: string, rows: readonly Row[]): void {
+146 | 	for (const r of rows) {
+147 | 		it(`${ruleKey} stays silent on ${r.tool} ${JSON.stringify(r.args)} and every prefix`, () => {
+148 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(false);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:148:46)
+(fail) app-qa-evidence matcher > app-qa-evidence stays silent on grep {"gitignore":false,"pattern":"\"k\":false}","path":"openspec/specs"} and every prefix [0.05ms]
+143 | }
+144 | 
+145 | function mustNotTrigger(ruleKey: string, rows: readonly Row[]): void {
+146 | 	for (const r of rows) {
+147 | 		it(`${ruleKey} stays silent on ${r.tool} ${JSON.stringify(r.args)} and every prefix`, () => {
+148 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(false);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:148:46)
+(fail) app-qa-evidence matcher > app-qa-evidence stays silent on grep {"pattern":"x","path":"[\"openspec/specs\"]","gitignore":false} and every prefix [0.03ms]
+143 | }
+144 | 
+145 | function mustNotTrigger(ruleKey: string, rows: readonly Row[]): void {
+146 | 	for (const r of rows) {
+147 | 		it(`${ruleKey} stays silent on ${r.tool} ${JSON.stringify(r.args)} and every prefix`, () => {
+148 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(false);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:148:46)
+(fail) app-qa-evidence matcher > app-qa-evidence stays silent on glob {"path":"openspec/changes/x/specs/**/*.md","gitignore":false} and every prefix [0.04ms]
+143 | }
+144 | 
+145 | function mustNotTrigger(ruleKey: string, rows: readonly Row[]): void {
+146 | 	for (const r of rows) {
+147 | 		it(`${ruleKey} stays silent on ${r.tool} ${JSON.stringify(r.args)} and every prefix`, () => {
+148 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(false);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:148:46)
+(fail) app-qa-evidence matcher > app-qa-evidence stays silent on glob {"path":".omp/app-qa.json","gitignore":false} and every prefix [0.03ms]
+143 | }
+144 | 
+145 | function mustNotTrigger(ruleKey: string, rows: readonly Row[]): void {
+146 | 	for (const r of rows) {
+147 | 		it(`${ruleKey} stays silent on ${r.tool} ${JSON.stringify(r.args)} and every prefix`, () => {
+148 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(false);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:148:46)
+(fail) app-qa-evidence matcher > app-qa-evidence stays silent on glob {"path":"/abs/repo/.omp/app-qa.json","gitignore":false} and every prefix [0.04ms]
+143 | }
+144 | 
+145 | function mustNotTrigger(ruleKey: string, rows: readonly Row[]): void {
+146 | 	for (const r of rows) {
+147 | 		it(`${ruleKey} stays silent on ${r.tool} ${JSON.stringify(r.args)} and every prefix`, () => {
+148 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(false);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:148:46)
+(fail) app-qa-evidence matcher > app-qa-evidence stays silent on write {"content":"mkdir evidence/x","path":"run.sh"} and every prefix [0.09ms]
+143 | }
+144 | 
+145 | function mustNotTrigger(ruleKey: string, rows: readonly Row[]): void {
+146 | 	for (const r of rows) {
+147 | 		it(`${ruleKey} stays silent on ${r.tool} ${JSON.stringify(r.args)} and every prefix`, () => {
+148 | 			expect(matches(ruleKey, finalOutputs(r))).toBe(false);
+                                                   ^
+error: expect(received).toBe(expected)
+
+Expected: false
+Received: true
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/qa-rule-trigger-scope/team-config/tests/qa-rule-triggers.test.ts:148:46)
+(fail) app-qa-evidence matcher > app-qa-evidence stays silent on edit {"path":"run.sh","old_string":"x","new_string":"mkdir evidence/x"} and every prefix [0.08ms]
+
+ 151 pass
+ 119 fail
+ 294 expect() calls
+Ran 270 tests across 1 file. [323.00ms]

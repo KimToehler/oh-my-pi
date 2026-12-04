@@ -1,0 +1,18 @@
+# Task 6.2 RED: the truncated-call fixture of scripts/qa-rule-replay.test.ts on scripts/qa-rule-replay.ts of 217e282b7a
+
+Command: bun test scripts/qa-rule-replay.test.ts -t "truncated call before", with scripts/qa-rule-replay.ts as committed in 217e282b7a.
+
+```text
+Expected to contain: "driving before load: /var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/qa-rule-replay-sessions-4zh52Q/cut.jsonl"
+Received: "qa-rule-replay\nwindow: 2026-12-01..2026-12-03 (UTC days, inclusive)\nold rules: 4f2d8f1d24\nsession files read: 1\nsessions with calls in the window: 1\ncalls extracted: 3\nbounds: lower = final projection matches; upper = final projection or any argument prefix matches\npersistence-truncated calls (counted as new-rule load, no old-rule load): 1\n  truncated: /var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/qa-rule-replay-sessions-4zh52Q/cut.jsonl call 0\nreads of a QA skill, app-qa-drivers or app-qa.json after an old credentials-rule load (counted apart, excluded from new counts): calls 0, sessions 0\ndriving calls: 1\nsessions with a driving call: 1\nsessions with a driving call before the credentials rule loaded (new lower form): 0\nrule ui-automation-credentials\n  ui-automation-credentials old lower: calls=1 sessions=1\n  ui-automation-credentials old upper: calls=1 sessions=1\n  ui-automation-credentials new lower: calls=2 sessions=1\n  ui-automation-credentials new upper: calls=2 sessions=1\nrule app-qa-evidence\n  app-qa-evidence old lower: calls=0 sessions=0\n  app-qa-evidence old upper: calls=0 sessions=0\n  app-qa-evidence new lower: calls=1 sessions=1\n  app-qa-evidence new upper: calls=1 sessions=1\nunguarded old matches (credentials rule, old upper form, no new condition, not the self-trigger): 0\nacceptance ui-automation-credentials: new upper 1 <= 75% of old lower 1 (100.0%): FAIL\nacceptance app-qa-evidence: new upper 1 <= 50% of old lower 0 (n/a): FAIL\nacceptance unguarded old matches = 0: ok\nacceptance sessions with a driving call before the load = 0: ok\nduration: 0.1 s\n"
+(fail) driving call position > a truncated call before an unguarded driving call does not count as the load [303.28ms]
+ 0 pass
+ 1 fail
+```
+
+GREEN with the 6.2 script (whole file):
+
+```text
+ 17 pass
+ 0 fail
+```
