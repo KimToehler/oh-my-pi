@@ -1,0 +1,22 @@
+# QA3 regression: default text output equals the pre-change tree (12ace81) byte for byte (head 65e2c3d948a13fb2ec63ab0f698c2958dc3d4cbc)
+$ bun src/cli.ts README.md   (head exit=0, pre-change exit=0)
+the 6
+word 5
+bun 4
+top 4
+count 4
+words 3
+src 3
+cli 3
+ts 3
+book 3
+=> identical to pre-change
+$ bun src/cli.ts README.md --top 2   (head exit=0, pre-change exit=0)
+the 6
+word 5
+=> identical to pre-change
+$ bun src/cli.ts README.md --top 3   (head exit=0, pre-change exit=0)
+the 6
+word 5
+bun 4
+=> identical to pre-change

@@ -1,0 +1,5 @@
+commit c59bad9d5730a8ad088f0e3d7b49fb99f51eda7b
+docs: roadmap for output formats and stopword config
+
+- Goal-mode roadmap with two slices (output-formats, stopwords-config), contract, stop rules and progress record
+- Ignore .worktrees/ so slice worktrees do not dirty the main checkout

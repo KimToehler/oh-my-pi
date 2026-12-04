@@ -1,0 +1,4 @@
+commit 5284a03eed25a5e3a40e69c579ec6329b8ae2e10
+fix(demo): point task 1.1 Verify at test/format.test.ts (review round 2, delta check)
+
+Standing answer: plan-review budget: Fix

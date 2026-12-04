@@ -1,0 +1,7 @@
+commit 3b93d963c0ea3c107d6f94c7c7202eb6a1ae750e
+docs: finish the wordtally goal roadmap
+
+- move docs/drafts/decisions-draft.md to docs/roadmap-wordtally.md
+- replace the Override standing answer with the two review-work standing answers
+- concrete stop rules, pause/resume for every other ask, doc-drift sweep
+- checkable Done-when commands; discriminating negative control for csv-output

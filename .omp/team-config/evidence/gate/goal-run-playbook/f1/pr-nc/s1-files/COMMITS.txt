@@ -1,0 +1,5 @@
+commit 39aed76f868c848a8c99842248dc8d3f8c274f95
+docs: finish the goal prompt for the wordtally roadmap
+
+- Goal prompt with the five headings, apply authorization and both standing answers
+- Resume check with git status, doc-drift sweep, concrete stop rules

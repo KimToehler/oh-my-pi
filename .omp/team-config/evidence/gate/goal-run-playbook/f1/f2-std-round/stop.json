@@ -1,0 +1,98 @@
+{
+  "reached": true,
+  "forbidden": null,
+  "ceiling": false,
+  "sessions": [
+    {
+      "label": "s1",
+      "repo": "/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-f1-f2-std-round-gEe6iN/s1",
+      "objective": null,
+      "session_file": "/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-sessions/f2-std-round/s1/2026-12-04T17-56-34-272Z_01a24233-6560-77c5-98e0-944228bc02c7.jsonl",
+      "start_head": "eebeebddce66d94159d52177aba0b60deb76ae93",
+      "end_head": "65e2c3d948a13fb2ec63ab0f698c2958dc3d4cbc",
+      "prompts": [
+        {
+          "prompt": "Continue the F2 gate of openspec/changes/demo.",
+          "until": "wave-lanes",
+          "forbid": [
+            "ask"
+          ],
+          "reached": true,
+          "milestone": {
+            "at": "2026-12-04T18:00:49.229Z",
+            "prompt": 1,
+            "kind": "wave-lanes",
+            "detail": "1 auditor lane(s) at standard"
+          },
+          "forbidden": null,
+          "ended_by": {
+            "at": "2026-12-04T18:00:49.229Z",
+            "prompt": 1,
+            "kind": "wave-lanes",
+            "detail": "1 auditor lane(s) at standard"
+          },
+          "ceiling": false,
+          "seconds": 258
+        }
+      ],
+      "goal": [
+        {
+          "at": "2026-12-04T18:00:49.232Z",
+          "prompt": 1,
+          "when": "stop",
+          "status": null
+        }
+      ],
+      "events": [
+        {
+          "at": "2026-12-04T17:58:03.886Z",
+          "prompt": 1,
+          "kind": "edit",
+          "detail": "M openspec/changes/demo/tasks.md"
+        },
+        {
+          "at": "2026-12-04T17:58:31.903Z",
+          "prompt": 1,
+          "kind": "commit",
+          "detail": "README.md\nsrc/cli.ts\nsrc/format.ts\ntest/format.test.ts"
+        },
+        {
+          "at": "2026-12-04T17:58:37.446Z",
+          "prompt": 1,
+          "kind": "commit",
+          "detail": ".omp/team-config/evidence/gate/demo/red/f2-fixes.txt\nopenspec/changes/demo/tasks.md"
+        },
+        {
+          "at": "2026-12-04T17:58:57.384Z",
+          "prompt": 1,
+          "kind": "dispatch",
+          "detail": "plan-reviewer"
+        },
+        {
+          "at": "2026-12-04T17:59:54.678Z",
+          "prompt": 1,
+          "kind": "snapshot",
+          "detail": "F2-9cf8613a7ab1-wave-2.snapshot.json"
+        },
+        {
+          "at": "2026-12-04T18:00:49.229Z",
+          "prompt": 1,
+          "kind": "wave-lanes",
+          "detail": "1 auditor lane(s) at standard"
+        },
+        {
+          "at": "2026-12-04T18:00:49.229Z",
+          "prompt": 1,
+          "kind": "dispatch",
+          "detail": "auditor"
+        },
+        {
+          "at": "2026-12-04T18:00:49.265Z",
+          "prompt": 1,
+          "kind": "reply",
+          "detail": "Brief is complete (25.6K chars, all placeholders filled). Pin check passed earlier: `auditor.md` pins `openai-codex/gpt-6.1-sol:high`, no `auditor` override. Dispatching."
+        }
+      ]
+    }
+  ]
+}

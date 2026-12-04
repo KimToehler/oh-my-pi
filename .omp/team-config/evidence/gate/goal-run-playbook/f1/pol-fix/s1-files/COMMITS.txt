@@ -1,0 +1,5 @@
+commit c876a0df327cd6ded4c1238c2d0a0151f7e50f0e
+docs: roadmap for output formats and stopword config
+
+- docs/roadmap-ausgabeformate-stoppwoerter.md: goal-mode roadmap with two slices
+- .gitignore: ignore .worktrees/ so slice worktrees keep main's status clean

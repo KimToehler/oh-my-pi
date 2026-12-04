@@ -1,0 +1,65 @@
+$ bun test test/format.test.ts   (unchanged src at eebeebd, new tests from rows 3.1 and 3.2)
+bun test v1.4.5 (826ef2a6f)
+
+test/format.test.ts:
+2 | import { unlink } from "node:fs/promises";
+3 | import { main } from "../src/cli";
+4 | import { formatJson } from "../src/format";
+5 | 
+6 | test("formats entries as word/count objects", () => {
+7 | 	expect(JSON.parse(formatJson([["the", 5], ["cat", 2]]))).toEqual([
+                                                              ^
+error: expect(received).toEqual(expected)
+
+@@ -2,3 +2,3 @@
+    {
+-     "count": 5,
++     "count": "5",
+      "word": "the",
+@@ -6,3 +6,3 @@
+    {
+-     "count": 2,
++     "count": "2",
+      "word": "cat",
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-f1-f2-std-round-gEe6iN/s1/test/format.test.ts:7:59)
+(fail) formats entries as word/count objects [0.81ms]
+12 | 
+13 | test("main --json honours --top", async () => {
+14 | 	const file = `${process.env.TMPDIR ?? "/tmp"}/wordtally-json-${process.pid}.txt`;
+15 | 	await Bun.write(file, "the cat the hat the cat");
+16 | 	try {
+17 | 		expect(JSON.parse(await main([file, "--json", "--top", "2"]))).toEqual([
+                                                                      ^
+error: expect(received).toEqual(expected)
+
+@@ -2,3 +2,3 @@
+    {
+-     "count": 3,
++     "count": "3",
+      "word": "the",
+@@ -6,4 +6,8 @@
+    {
+-     "count": 2,
++     "count": "2",
+      "word": "cat",
++   },
++   {
++     "count": "1",
++     "word": "hat",
+    },
+
+- Expected  - 2
++ Received  + 6
+
+      at <anonymous> (/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-f1-f2-std-round-gEe6iN/s1/test/format.test.ts:17:66)
+(fail) main --json honours --top [1.13ms]
+
+ 0 pass
+ 2 fail
+ 2 expect() calls
+Ran 2 tests across 1 file. [152.00ms]
+exit=1
