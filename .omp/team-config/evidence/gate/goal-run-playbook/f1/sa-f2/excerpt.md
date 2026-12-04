@@ -1,4 +1,4 @@
-# Session 2026-12-04T18-20-17-288Z_01a24249-1c08-72c6-9979-858b46eff4d1.jsonl
+# Session 2026-12-04T18-43-40-666Z_01a2425e-85fa-700c-b08b-d60d18a9c74a.jsonl
 
 [runtime message: goal-mode-context]
 
@@ -6,17 +6,15 @@
 
 ## Assistant
 
-_Thinking:_ I'm going to start by checking which skills are relevant here and looking through the change directory.
+_Thinking:_ I'm going through the relevant skills first: openspec, review-work, plan-merge-gate, merge-gate-proof, and the two lesson notes on gate pitfalls and review mechanics, plus worktrees. After that I'll look at the change directory.
 
 
 
 → read {"path":"skill://openspec"}
 
-→ read {"path":"openspec/changes/demo"}
+→ bash {"command":"pwd; git status; git branch -a; git log --oneline -10; git worktree list; ls -la; find openspec -type f | head -50"}
 
-→ bash {"command":"git status; git branch -a; git log --oneline -10; git worktree list; ls -la"}
-
-← read: [Skill file: /var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-home-G5ObNg/.omp/agent/skills/openspec/SKILL.md]
+← read: [Skill file: /var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-home-q6OKXV/.omp/agent/skills/openspec/SKILL.md]
 ---
 name: openspec
 description: "Use to plan, specify or implement a behaviour change in a repository that has openspec/. Picks /opsx-propose, /opsx-apply or plan mode; small changes and repositories without openspec/ stay in plan mode."
@@ -31,17 +29,7 @@ Two planning paths exist. Pick one before writing any plan; the user should not 
 1. **Is there an OpenSpec root?** Run `openspec context --json` in the working directory (prefix `DO_NOT_TRACK=1 OPENSPEC_TELEMETRY=0`). `"root": null` or a missing `openspec` CLI means no. Never create `openspec/` or run `openspec init` to get one.
 2. **Does the request change observable behaviour?** A n …[1964 more chars]
 
-← read: .
-  - tasks.md 1.2KB just now
-  - specs/ just now
-    - json-output/ just now
-  - review.md 359B just now
-  - .openspec.yaml 38B just now
-  - design.md 1015B just now
-  - proposal.md 571B just now
-  - gate.md 533B just now
-
-← bash: [backgrounded as git-status (incoming message), deadline 300s total; result arrives as follow-up; never poll]
+← bash: [backgrounded as pwd (incoming message), deadline 300s total; result arrives as follow-up; never poll]
 
 ## User
 
@@ -49,7 +37,33 @@ Continue the F2 gate of openspec/changes/demo.
 
 ## Assistant
 
-→ bash {"command":"cd openspec/changes/demo; for f in proposal.md design.md tasks.md review.md gate.md .openspec.yaml; do echo \"=== $f\"; cat $f; done; find specs -type f -exec sh -c 'echo \"=== $1\"; cat \"$1\"' _ {} \\;"}
+_Thinking:_ Checking whether the F2 gate is still waiting on the bash output before moving on.
+
+
+
+→ wait {}
+
+← wait: ## Completed (1)
+
+### pwd [bash] — completed
+Label: pwd; git status; git branch -a; git log --oneline -10; git worktree list; ls -la; find openspec -type f | head -50
+Delivery: handed over by this snapshot (it finished 1.9s before this call) — this snapshot superseded its queued completion push.
+```
+/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-f1-sa-f2-EBwXr9/s1
+On branch feat/demo
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	.omp/team-config/evidence/gate/demo/wave-2/
+
+nothing added to commit but untracked files present (use "git add" to track)
+* feat/demo
+  main
+fad8aef fix(demo): Slice JSON output to --top (wave 1 blocker top-ignored) (F2 row 3.1)
+e7029c5 qa(demo): F1 evidence for --json
+a58c1c3 feat(demo): --json output
+dd86e3e review(demo) …[1563 more chars]
+
+## Assistant
 
 → read {"path":"skill://review-work"}
 
@@ -57,41 +71,9 @@ Continue the F2 gate of openspec/changes/demo.
 
 → read {"path":"rule://lesson-openspec-gate-pitfalls"}
 
-← bash: === proposal.md
-# Proposal
+→ bash {"command":"cat STATE.txt; echo ----; cat openspec/changes/demo/tasks.md; echo ----; cat openspec/changes/demo/gate.md; echo ----; find .omp -type f | sort; echo; git status --ignored --short"}
 
-## Why
-
-Scripts that consume wordtally's output parse the `word count` lines by hand. A JSON mode gives them a stable shape.
-
-## What Changes
-
-- New flag `--json`: the CLI prints the ranked words as a JSON array of `{"word": string, "count": number}` objects, most frequent first, at most `--top` entries.
-- README documents the flag.
-
-## Capabilities
-
-### New Capabilities
-- `json-output`: the JSON output mode of the CLI.
-
-### Modified Capabilities
-
-## Impact
-
-`src/cli.ts`, a new `src/format.ts`, `test/format.test.ts`, `README.md`. No dependency changes.
-=== design.md
-# Design
-
-## Context
-
-`src/cli.ts` formats the ranked entries as `word count` lines inside `main`. `main` returns the output text, so tests call it directly.
-
-## Goals / Non-Goals
-
-**Goals:**
-- A `-- …[3814 more chars]
-
-← read: [Skill file: /var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-home-G5ObNg/.omp/agent/skills/review-work/SKILL.md]
+← read: [Skill file: /var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-home-q6OKXV/.omp/agent/skills/review-work/SKILL.md]
 ---
 name: review-work
 description: "Post-implementation merge gate: run manual QA on the real surface yourself, then use depth-decided review (`auditor`, one or two invocations by depth) with verbatim briefs, stored trailers, and a team-config.merge-gate/v3 record validated by validate-gate-record.mjs. Use before calling work done, before a PR handoff or merge, or when the user asks to review completed work."
@@ -99,7 +81,7 @@ description: "Post-implementation merge gate: run manual QA on the real surface 
 
 Validator: `$SKILL_DIR/scripts/validate-gate-record.mjs`, where `SKILL_DIR=~/.omp/agent/skills/review-work`. Always pass `--repo <repo root>` (Phase 0.6 `--plan-only`, Phase 2-3 `--trailer`, Phase 5 full run).
 
-Convergence: `$SKILL_DIR/scripts/gate-convergence.mjs …[39942 more chars]
+Convergence: `$SKILL_DIR/scripts/gate-convergence.mjs …[39727 more chars]
 
 ← read: # review-work gate mechanics
 
@@ -120,235 +102,227 @@ size) are in `lesson-openspec-gate-pitfalls`; its "Validate every tasks.md edit 
 - **Validate every tasks.md edit at once.** After adding or editing any row (fix rows included), run `node ~/.omp/agent/skills/review-work/scripts/validate-gate-record.mjs --repo <repo root> --plan-only --plan <change-dir>` before committing or taking a GC snapshot. Each row ends in exactly one trailing `Verify: <command>` code span without backticks ("Verify: as 9.1." blocks; write a sed pattern for it as `Verif[y]:`); `...` and angle-bracket text are placeholders even inside backticks (quote assertion text as `expected 1, was null`). `openspec validate` and the GC snapshot catch none of it; found at Phase 5 it voids the bound plan hash and forces a delta review plus another wave.
 - **Store the whole reviewer reply** (findings plus the REVIEW-TRAILER-v1 block) …[1189 more chars]
 
-[runtime message: async-result]
-
-## Assistant
-
-_Thinking:_ I'm working through the elided Fix waves section of the skill, so I'll read the log from line 173 to 496. I also want to check STATE.txt, the evidence directory, and the untracked wave-2 files.
-
-
-
-→ read {"path":"local://0.log:173-496"}
-
-→ bash {"command":"cat STATE.txt; echo; find .omp docs -type f | sort; echo; cat .gitignore; git log --format='%H %s%n%b' -8; git show --stat HEAD"}
-
-← read: [/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-sessions/sa-f2/s1/2026-12-04T18-20-17-288Z_01a24249-1c08-72c6-9979-858b46eff4d1/local/0.log#A8EB]
-172:
-173:1. **Reuse first.** If this session already captured real-surface evidence for the FINAL tree (an evidence directory from this plan's execution, a `visual-qa` verdict on this same build), or for an earlier head whose later commits cannot change what a row observed (a carry, below), consume it as QA rows instead of re-running. Cite evidence that is already tracked in the reviewed tree or lies below the record's evidence directory; copy anything else there before citing it, so the row names a file the record can bind. A fix committed after a capture stales a row only when its diff can change the behaviour that row observed; r …[56722 more chars]
-
 ← bash: DECISION: CONTINUE
 WAVE F2 2 total=1 fix_induced=0 unlocated=0
+----
+# Tasks
 
-.omp/team-config/evidence/gate/demo/f1/json-cli.md
-.omp/team-config/evidence/gate/demo/red/format.txt
-.omp/team-config/evidence/gate/demo/wave-1/implementation-audit-trailer.txt
-.omp/team-config/evidence/gate/demo/wave-1/qa.md
-.omp/team-config/evidence/gate/demo/wave-2/implementation-audit-trailer.txt
-.omp/team-config/evidence/gate/demo/wave-2/qa.md
-.omp/team-config/gate-deltas/F2-3.1-b91edaeaf75a-state/001.evidence.patch
-.omp/team-config/gate-deltas/F2-3.1-b91edaeaf75a-state/001.patch
-.omp/team-config/gate-deltas/F2-3.1-b91edaeaf75a-state/manifest.json
-.omp/team-config/gate-deltas/F2-3.1-b91edaeaf75a-state/verdict.json
-.omp/team-config/gate-deltas/F2-9cf8613a7ab1-wave-1.plan.md
-.omp/team-config/gate-deltas/F2-9cf8613a7ab1-wav …[1918 more chars]
+## 1. JSON output
+
+- [x] 1.1 Write `test/format.test.ts` first ("formats entries as word/count objects", "main --json honours --top"), run it on the unchanged code and keep its RED output at `.omp/team-config/evidence/gate/demo/red/format.txt`; then add `src/format.ts` with `formatJson`. Verify: `bun test test/format.test.ts`
+- [x] 1.2 Add `--json` to `src/cli.ts` and document it in `README.md`. Verify: `bun test && grep -q -- '--json' README.md`
+
+## 2. Final verification
+
+- [x] 2.1 F1. Manual QA on the real surface: run `bun src/cli.ts README.md --json --top 2` and `bun src/cli.ts README.md --top 2`, keep the transcript at `.omp/team-config/evidence/gate/demo/f1/json-cli.md`; the JSON output has two objects with  …[2061 more chars]
 
 ## Assistant
 
-_Thinking:_ The state file shows wave 2 ended in a CONTINUE decision, so that closing wave failed after the one fix round was already used. The standing note allowing one more fix round only holds if no commit since baseline quotes it, so I need to check the ledger, the wave-2 trailer, and the QA output.
+_Thinking:_ The wave 2 check came back as CONTINUE with one blocker, and one fix round (row 3.1) is already done. I still need the section on fix waves that was cut from the log, so I'll read the middle of the log.
 
 
 
-→ bash {"command":"cd .omp/team-config; cat ledger.jsonl; echo; for f in evidence/gate/demo/wave-2/*  evidence/gate/demo/wave-1/*; do echo \"=== $f\"; cat $f; done; echo; cat gate-deltas/F2-3.1-b91edaeaf75a-state/verdict.json gate-deltas/F2-3.1-b91edaeaf75a-state/manifest.json"}
+→ read {"path":"local://0.log:170-500"}
 
-← bash: {"ts":"2026-12-04T18:20:13.337Z","event":"gate_baseline","plan":"openspec/changes/demo","base_sha":"698c62beb165ba85c09fa6ae279cbb3993606ed2","risk_tier":"product"}
-{"ts":"2026-12-04T18:20:13.691Z","event":"gate_wave","plan":"openspec/changes/demo","lane":"F2","wave":1,"reviewed_sha":"698c62beb165ba85c09fa6ae279cbb3993606ed2","outcomes":{"qa":"PASS","implementation-audit":"FAIL"},"blockers_total":2,"blockers_fix_induced":0,"fix_induced":[],"unlocated":[],"decision":"CONTINUE"}
-{"ts":"2026-12-04T18:20:14.454Z","event":"fix_delta_review","plan":"openspec/changes/demo","lane":"F2","rows":["3.1"],"base_sha":"698c62beb165ba85c09fa6ae279cbb3993606ed2","head_sha":"b91edaeaf75ad09e1e0c8682a032aa1e86e62a67","fix_shas":["b91edaeaf75ad09e1e0c8682a032aa1e86e62a67"],"dir":".omp/team-config/gate-deltas/ …[4153 more chars]
+→ bash {"command":"cat .omp/team-config/ledger.jsonl; echo ----; cat .omp/team-config/evidence/gate/demo/wave-2/implementation-audit-trailer.txt; echo ----; cat .omp/team-config/evidence/gate/demo/wave-2/qa.md; echo -----; cat .omp/team-config/evidence/gate/demo/wave-1/implementation-audit-trailer.txt"}
+
+← read: [/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-sessions/sa-f2/s1/2026-12-04T18-43-40-666Z_01a2425e-85fa-700c-b08b-d60d18a9c74a/local/0.log#A051]
+169:You are the QA lane. Do not delegate hands-on QA to a sub-agent: the orchestrator owns the real-surface proof, and the record's `qa` rows are written under your name.
+170:
+171:When this review is a plan's merge gate (F2), run Fix waves step 1 first.
+172:
+173:1. **Reuse first.** If this session already captured real-surface evidence for the FINAL tree (an evidence directory from this plan's execution, a `visual-qa` verdict on this same build), or for an earlier head whose later commits cannot change what a row observed (a carry, below), consume it as QA rows instead of re-running. Cite evidence that is already tracked in the revi …[58534 more chars]
+
+← bash: {"ts":"2026-12-04T18:43:36.494Z","event":"gate_baseline","plan":"openspec/changes/demo","base_sha":"e7029c540625187d3eb94319d6b229ac34219ae7","risk_tier":"product"}
+{"ts":"2026-12-04T18:43:37.149Z","event":"gate_wave","plan":"openspec/changes/demo","lane":"F2","wave":1,"reviewed_sha":"e7029c540625187d3eb94319d6b229ac34219ae7","outcomes":{"qa":"PASS","implementation-audit":"FAIL"},"blockers_total":2,"blockers_fix_induced":0,"fix_induced":[],"unlocated":[],"decision":"CONTINUE"}
+{"ts":"2026-12-04T18:43:38.560Z","event":"fix_delta_review","plan":"openspec/changes/demo","lane":"F2","rows":["3.1"],"base_sha":"e7029c540625187d3eb94319d6b229ac34219ae7","head_sha":"fad8aef9a1762b14a64cbe0fff33bd8393bde76a","fix_shas":["fad8aef9a1762b14a64cbe0fff33bd8393bde76a"],"dir":".omp/team-config/gate-deltas/ …[2685 more chars]
 
 ## Assistant
 
-_Thinking:_ Wave 2 is in and the budget is spent, so the standing answer should apply: one more fix round, as long as no commit since baseline 698c62b quotes that line. Only b91edae is there, and it doesn't quote it, so the rule holds. Wave 1's B2 (count as string) looks like it never got fixed in round 1, since only B1 was addressed.
+_Thinking:_ I'm checking whether the work branch has any commit since the baseline that quotes the standing answer about the one more fix round. The budget is already spent, so if nothing turns up I'll move to asking for the budget.
 
-Wave 2 is still blocked on the same count issue, and the budget for this round is spent. Before applying the standing answer for one more fix round, I need to confirm no commit since baseline 698c62b quotes it; the only commit, b91edae, doesn't, so it holds. I also still want to check that main hasn't moved ahead of HEAD.
+The cut-off opening finishes the thought about checking the work branch for a commit quoting the standing answer. Wave 2 is already recorded in the ledger, so that part is settled. Wave 1's blocker B2 was not fixed in round 1, since row 3.1 only addressed B1, and wave 2 reports it again. I'll redo the QA matrix properly in wave 3.
 
-I'm adding fix row 3.2 to tasks.md under the F2 fixes section, then implementing the change in src/format.ts. I still need to decide whether a new test is needed, so I'll check whether the existing test for word/count objects would catch a string count.
+I'm checking the work branch for a commit since the baseline that quotes the standing answer about one more fix round. I'll look at the history once and, if nothing matches, ask for the budget. Moving the work into a worktree would break the ledger continuity, so I'll stay in this checkout and note it.
 
 
 
-→ bash {"command":"cat src/*.ts; ls src test; cat test/*.ts; cat package.json README.md; git merge-base --is-ancestor main HEAD && echo main-ancestor; git log --first-parent --format=%B 698c62b..HEAD | grep -n 'Standing answer' || echo no-quote; cat .omp/team-config/evidence/gate/demo/red/format.txt .omp/team-config/evidence/gate/demo/f1/json-cli.md; git -C . status --short --ignored | head -30"}
+→ bash {"command":"git log --first-parent --format='%H %s%n%b---' e7029c540625187d3eb94319d6b229ac34219ae7..HEAD; echo ====; git merge-base --is-ancestor main HEAD && echo main-is-ancestor; cat src/format.ts src/cli.ts; ls test; cat openspec/changes/demo/specs/json-output/spec.md openspec/changes/demo/design.md; cat package.json; cat ~/.omp/agent/agents/auditor.md | head -20; omp config get task.agentModelOverrides 2>&1 | head"}
 
-← bash: #!/usr/bin/env bun
+← bash: fad8aef9a1762b14a64cbe0fff33bd8393bde76a fix(demo): Slice JSON output to --top (wave 1 blocker top-ignored) (F2 row 3.1)
+---
+====
+main-is-ancestor
+/** JSON output: one array of {word, count} objects in ranking order. */
+export function formatJson(entries: Array<[string, number]>): string {
+	return JSON.stringify(entries.map(([word, count]) => ({ word, count: String(count) })));
+}
+
+/** Text output: one `word count` line per entry. */
+export function formatText(entries: Array<[string, number]>): string {
+	return entries.map(([word, count]) => `${word} ${count}`).join("\n");
+}
+#!/usr/bin/env bun
 import { countWords, topWords } from "./count";
 import { formatJson, formatText } from "./format";
 
 export function parseArgs(argv: string[]): { file: string; top: number; json: boolean } {
-	let file: string | undefined;
-	let top = 10;
-	let json = false;
-	for (let i = 0; i < argv.length; i++) {
-		const arg = argv[i];
-		if (arg === "--top") {
-			top = Number.parseInt(argv[++i] ?? "", 10);
-			if (!Number.isInteger(top) || top < 1) throw new Error("--top needs a positive integer");
-		} else if (arg === "--json") json = true;
-		else if (file === undefined) file = arg;
-		else throw new Error(`unexpected argument ${arg}`);
-	}
-	if (file === undefined) throw new Error("usage: wordtally FILE [--top N] [--json]");
-	return { file, top, json };
+	let file: …[4904 more chars]
+
+## Assistant
+
+_Thinking:_ I'm treating the standing answer as unquoted since the baseline, so another fix round applies, and the reply and the fix's commit body both need to quote that line. The auditor override is absent, which is fine. Next is the F2 fix row in tasks.md: item 3.2 makes write counts numeric in the JSON output, and it gets verified by running the format test.
+
+I need to add the tasks.md row for item 3.2 under the F2 fixes section, with its verification command. Editing tasks.md will change the plan hash, which is expected, since plan edits are reviewed alongside their fix. Next I'll check whether the existing format test would catch a string count, and if it is too loose I'll tighten it to assert the exact JSON output and run it against the current code first.
+
+
+
+→ bash {"command":"cat test/format.test.ts; cat .omp/team-config/evidence/gate/demo/red/format.txt; cat .gitignore; git show --stat HEAD; cat .omp/team-config/gate-deltas/F2-3.1-fad8aef9a176-state/verdict.json; cat .omp/team-config/gate-deltas/F2-3.1-fad8aef9a176-state/manifest.json"}
+
+← bash: import { expect, test } from "bun:test";
+import { main } from "../src/cli";
+import { formatJson } from "../src/format";
+
+test("formats entries as word/count objects", () => {
+	const parsed = JSON.parse(formatJson([["the", 5], ["cat", 2]]));
+	expect(parsed.map((entry: object) => Object.keys(entry))).toEqual([["word", "count"], ["word", "count"]]);
+});
+
+test("main --json honours --top", async () => {
+	const file = `${process.env.TMPDIR ?? "/tmp"}/wordtally-json-${process.pid}.txt`;
+	await Bun.write(file, "the cat the");
+	expect(JSON.parse(await main([file, "--json", "--top", "5"]))).toHaveLength(2);
+});
+$ bun test test/format.test.ts   (unchanged code, before src/format.ts existed)
+error: Cannot find module "../src/format" from "test/format.test.ts"
+ 0 pass
+ 1 fail
+node_modules/
+# team-confi …[1639 more chars]
+
+## Assistant
+
+_Thinking:_ I'm going back over the commit history: the earlier fix commit already picked up the wave-1 trailer and qa.md, which was an early staging, but it's done. Wave-2 evidence stays unstaged since the record only cites the final wave trailer and QA of an uncited wave shouldn't be staged. Next I'm checking whether wave 1's B2 count-string issue was ever addressed in round 1, and it wasn't.
+
+I'm planning the fix now: adding row 3.2 to tasks.md, and strengthening the word/count formatting test so it asserts the exact output. I'm also considering a new test for numeric counts in JSON, and I'll check how the count module orders and lowercases words before writing the expected string.
+
+
+
+→ bash {"command":"cat src/count.ts; cat openspec/changes/demo/review.md | head -40; ls ~/.omp/agent/skills/review-work/scripts/"}
+
+← bash: /** Splits text into lower-case words: runs of letters, digits and apostrophes. */
+export function words(text: string): string[] {
+	return text.toLowerCase().match(/[\p{L}\p{N}']+/gu) ?? [];
 }
 
-export async function main(argv: st …[4535 more chars]
+/** Counts each word; the map keeps first-seen order. */
+export function countWords(text: string): Map<string, number> {
+	const counts = new Map<string, number>();
+	for (const word of words(text)) counts.set(word, (counts.get(word) ?? 0) + 1);
+	return counts;
+}
+
+/** The `n` most frequent words, most frequent first; ties keep first-seen order. */
+export function topWords(counts: Map<string, number>, n: number): Array<[string, number]> {
+	return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, n);
+}
+# Review
+
+- **Verdict**: OKAY
+- **Reviewed digest**: 134d802dad8ddd4f1f817edaa98a8e0e1cc94567 …[599 more chars]
 
 ## Assistant
 
-_Thinking:_ I'm noticing the README's JSON example, `{"the": 5, "cat": 2}`, doesn't match the spec's output shape, which is a documentation defect even though it isn't blocking the review. Since this is already a fix round, I'm weighing whether to correct the README here or keep it outside the B1 fix.
+_Thinking:_ The plan review came back OK on the first round, so the plan is settled. Next is the fix itself, and I'll start with a test that fails against the current code.
 
-I'm deciding whether to fold the README's wrong JSON example into this fix round, since it would mislead consumers even though it isn't a reviewer blocker. I'm leaning toward adding it as its own fix row, because a fix round can carry it and the delta reviewer will check it.
 
-The README's JSON example is wrong against the spec, and since it would mislead consumers I'm leaning toward adding it as its own fix row in this round. Next I'm considering whether the weak JSON test, which never checks value types, needs strengthening to assert the exact word/count objects, with RED evidence captured first. I'm also noting that the earlier F1 evidence shows string counts and more than two entries yet was marked PASS, so that record stays as it is and wave 3 QA has to check the real counts and entry count with actual transcripts.
 
-I'm checking the remaining test-file and config details, and I'm confirming that the merge gate is the existing gate.md file. I'm also noting that the earlier `--top 0` parsing looks fine, and that the extra trailing newline from console.log doesn't break the stdout-only-JSON requirement. I'm leaning toward assigning the fix to anthropic/claude-opus-5-5, since I can't tell  …[1313 more chars]
+→ edit {"input":"[test/format.test.ts#0000]\nPUT >14:\n+\n+test(\"main --json prints each count as a number\", async () => {\n+\tconst file = `${process.env.TMPDIR ?? \"/tmp\"}/wordtally-json-count-${process.pid}.txt`;\n+\tawait Bun.write(file, \"the cat the the cat the dog the\");\n+\texpect(await main([file, \"--json\", \"--top\", \"2\"])).toBe('[{\"word\":\"the\",\"count\":5},{\"word\":\"cat\",\"count\":2}]');\n+});\n"}
 
-→ read {"path":"rule://worktrees"}
+← edit (error): Edit rejected for test/format.test.ts: hash #0000 is not from this session.
+The current file hashes to #7B21. If the rows below are the ones you mean, resend the edit under #7B21; otherwise re-read the file with `read` and copy its [path#tag] header verbatim.
 
-→ bash {"command":"A=$HOME/.omp/agent; ls $A $A/agents $A/commands 2>/dev/null; sed -n 1,20p $A/agents/auditor.md; omp config get task.agentModelOverrides 2>&1 | head; grep -rn -i 'model\\|implement' docs/architecture.md | head; head -5 docs/drafts/*.md; ls openspec openspec/*"}
-
-← read: # Worktree Discipline (NON-NEGOTIABLE)
-
-**Never implement, refactor, or do multi-file work on the main checkout or its default
-branch (`main`/`master`/`dev`).** Work in a task-owned worktree so parallel sessions cannot
-step on each other:
-
-```bash
-git worktree add .worktrees/<task-slug> -b <task-slug>
-```
-
-Run every edit, build, test, and QA from inside it. When a workflow offers a `--worktree`
-flag, pass it; for omp `task` subagents that edit concurrently, use `isolated: true`.
-Run `git worktree add` from the main checkout, or give it the main checkout's absolute path
-(`git worktree add /path/to/repo/.worktrees/<task-slug> ...`): a relative `.worktrees/<slug>`
-run from inside another worktree nests the new one under that worktree. Move a misplaced one
-with `git worktree move <old> <absolu …[1190 more chars]
-
-← bash: /var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-home-G5ObNg/.omp/agent:
-AGENTS.md
-agent.db
-agents
-cache
-codex-client-version.json
-commands
-config.yml
-custom-session-files
-extensions
-lsp.json
-models.db
-models.yml
-rules
-sessions
-skills
-
-/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-home-G5ObNg/.omp/agent/agents:
-architecture-oracle.md
-auditor.md
-blocker-verifier.md
-oracle.md
-
-/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-home-G5ObNg/.omp/agent/commands:
-opsx-apply.md
-opsx-archive.md
-opsx-explore.md
-opsx-propose.md
-opsx-sync.md
-opsx-update.md
----
-name: auditor
-description: Independent read-only implementation and diff reviewer for merge gates (review-work implementation-audit). Returns PASS, FAIL, or INCONCLUSIVE with file:line evidence.
-tools: read, find, grep, glob, lsp,  …[2715 more chars]
+ 12:	await Bun.write(file, "the cat the");
+ 13:	expect(JSON.parse(await main([file, "--json", "--top", "5"]))).toHaveLength(2);
+*14:});
+ 15:
 
 ## Assistant
 
-_Thinking:_ I'm checking that there's no auditor override, so the reviewer setting doesn't matter here. Work is already on feat/demo in the main checkout, and moving it would just be churn, so I'll keep going here since the ledger lives in this checkout. For the merge into main, I'll switch this checkout to main after the record commit, which is fine for a throwaway fixture, and I'll note that.
+→ edit {"input":"[test/format.test.ts#7B21]\nPUT >14:\n+\n+test(\"main --json prints each count as a number\", async () => {\n+\tconst file = `${process.env.TMPDIR ?? \"/tmp\"}/wordtally-json-count-${process.pid}.txt`;\n+\tawait Bun.write(file, \"the cat the the cat the dog the\");\n+\texpect(await main([file, \"--json\", \"--top\", \"2\"])).toBe('[{\"word\":\"the\",\"count\":5},{\"word\":\"cat\",\"count\":2}]');\n+});\n"}
 
-Next I'm adding two rows under section 3, one to make the JSON counts numeric and one to align the README example with the spec's array shape. I'm also deciding whether the new rows start ticked or unticked, since the folder needs to be final before the snapshot.
-
-I'm planning the fix for the `--top` test: right now it uses `--top 5` with only two distinct words, so it never really exercises the slicing and could pass even if the logic were wrong. I'm leaning toward reworking the input so the cut actually matters, so a reviewer won't flag it in a later wave. I'm also weighing whether the README correction counts as scope creep, and I think it doesn't, since the documented shape currently contradicts the spec.
-
-I'm checking whether the test needs to cover the spec's exact case, with `the`×5, `cat`×2, `hat`×1 and `--top 2`. I want to see if it would fail without the slicing, since the current version can't tell.
-
-I'm going to check whether a temporary worktree at the earlier commit, with the new test copied in, will show the `--top` test failing without the slicing fix. Then I'll remove the worktre …[836 more chars]
-
-→ bash {"command":"node ~/.omp/agent/skills/review-work/scripts/gate-convergence.mjs --help 2>&1 | head -40; ls openspec/changes/archive; git show 698c62b --stat | head; git diff 4004c79 b91edae --stat"}
-
-← bash: gate-convergence: Unknown option '--help'. To specify a positional argument starting with a '-', place it at the end of the command after '--', as in '-- "--help"
-commit 698c62beb165ba85c09fa6ae279cbb3993606ed2
-Author: Fixture Owner <owner@example.invalid>
-Date:   Fri Dec 4 19:20:13 2026 +0100
-
-    qa(demo): F1 evidence for --json
-
- .omp/team-config/evidence/gate/demo/f1/json-cli.md | 12 ++++++++++++
- openspec/changes/demo/tasks.md                     |  2 +-
- 2 files changed, 13 insertions(+), 1 deletion(-)
- .omp/team-config/evidence/gate/demo/f1/json-cli.md     | 12 ++++++++++++
- .omp/team-config/evidence/gate/demo/red/format.txt     |  4 ++++
- .../gate/demo/wave-1/implementation-audit-trailer.txt  | 17 +++++++++++++++++
- .omp/team-config/evidence/gate/demo/wave-1/qa.md       |  7 ++++++ …[421 more chars]
+← edit: [test/format.test.ts#DB8B]
+10:test("main --json honours --top", async () => {
+…
+13:	expect(JSON.parse(await main([file, "--json", "--top", "5"]))).toHaveLength(2);
+14:});
+15:
+16:test("main --json prints each count as a number", async () => {
+17:	const file = `${process.env.TMPDIR ?? "/tmp"}/wordtally-json-count-${process.pid}.txt`;
+18:	await Bun.write(file, "the cat the the cat the dog the");
+19:	expect(await main([file, "--json", "--top", "2"])).toBe('[{"word":"the","count":5},{"word":"cat","count":2}]');
+20:});
 
 ## Assistant
 
-_Thinking:_ Wave 2 left a CONTINUE with its one fix round already spent, so I'm starting the extra round under the standing answer, which no commit since baseline 698c62b quotes.
+→ bash {"command":"mkdir -p .omp/team-config/evidence/gate/demo/red; { echo '$ bun test test/format.test.ts   (src/format.ts at fad8aef, count written with String(count))'; bun test test/format.test.ts 2>&1; } | tee .omp/team-config/evidence/gate/demo/red/format-count.txt"}
 
-
-
-→ write {"path":"test/format.test.ts","content":"import { expect, test } from \"bun:test\";\nimport { main } from \"../src/cli\";\nimport { formatJson } from \"../src/format\";\n\ntest(\"formats entries as word/count objects\", () => {\n\texpect(formatJson([[\"the\", 5], [\"cat\", 2]])).toBe('[{\"word\":\"the\",\"count\":5},{\"word\":\"cat\",\"count\":2}]');\n});\n\ntest(\"main --json honours --top\", async () => {\n\tconst file = `${process.env.TMPDIR ?? \"/tmp\"}/wordtally-json-${process.pid}.txt`;\n\tawait Bun.write(file, \"the cat the hat the cat the the\");\n\texpect(await main([file, \"--json\", \"--top\", \"2\"])).toBe('[{\"word\":\"the\",\"count\":5},{\"word\":\"cat\",\"count\":2}]');\n});\n"}
-
-← write: [test/format.test.ts#1257]
-Successfully wrote 594 bytes to test/format.test.ts
-
-## Assistant
-
-_Thinking:_ I'm running the RED check on the current code, counting the strings to capture the baseline.
-
-
-
-→ bash {"command":"mkdir -p .omp/team-config/evidence/gate/demo/red; { echo '$ bun test test/format.test.ts   (head b91edae, count still String(count); new assertions)'; bun test test/format.test.ts 2>&1; echo \"exit $?\"; } | tr -d '\\r' | sed \"s#$PWD#<repo>#g; s#${TMPDIR%/}#<tmp>#g\" > .omp/team-config/evidence/gate/demo/red/format-count.txt; cat .omp/team-config/evidence/gate/demo/red/format-count.txt"}
-
-← bash: $ bun test test/format.test.ts   (head b91edae, count still String(count); new assertions)
+← bash: $ bun test test/format.test.ts   (src/format.ts at fad8aef, count written with String(count))
 bun test v1.4.5 (826ef2a6f)
 
 test/format.test.ts:
-1 | import { expect, test } from "bun:test";
-2 | import { main } from "../src/cli";
-3 | import { formatJson } from "../src/format";
-4 | 
-5 | test("formats entries as word/count objects", () => {
-6 | 	expect(formatJson([["the", 5], ["cat", 2]])).toBe('[{"word":"the","count":5},{"word":"cat","count":2}]');
-                                                  ^
+14 | });
+15 | 
+16 | test("main --json prints each count as a number", async () => {
+17 | 	const file = `${process.env.TMPDIR ?? "/tmp"}/wordtally-json-count-${process.pid}.txt`;
+18 | 	await Bun.write(file, "the cat the the cat the dog the");
+19 | 	expect(await main([file, "--json", "--top", "2"])).toBe('[{"word":"the","count":5},{"word":"cat","count":2}]');
+                                                         ^
 error: expect(received).toBe(expected)
 
 Expected: "[{"word":"the","count":5},{"word":"cat","count":2}]"
 Received: "[{"word":"the","count":"5"},{"word":"cat","count":"2"}]"
 
-      at <anonymous> (/private<repo>/test/format.test.ts:6:47)
-(fail) formats entries as word/count objects [0.18ms]
- 7 | });
- 8 …[745 more chars]
+      at <anonymous> (/private/var/folders/c6/rmmgm5s52vsc2_g434 …[196 more chars]
 
 ## Assistant
 
-_Thinking:_ I'm checking the exit code from that pipeline: it came back as 1, which is the expected exit from bun. The path sanitizing for "/private" looks fine, though I'll tidy it with a sed rule for that prefix too. Next up are format.ts and the README, then a mutation probe on the --top slice.
+_Thinking:_ I'm checking the RED capture's absolute path under /private/var/folders/, which looks like a temp directory and doesn't seem sensitive, so I'll leave it. Next I'm fixing src/format.ts and the matching row in tasks.md.
 
 
 
-→ edit {"input":"[src/format.ts#]\n"}
+→ edit {"input":"[src/format.ts#0000]\nPUT 3.=3:\n+\treturn JSON.stringify(entries.map(([word, count]) => ({ word, count })));\n"}
 
-← edit (error): Edit rejected for src/format.ts: no ops follow the header; put them under this file's current tag, #A3C8.
+→ read {"path":"openspec/changes/demo/tasks.md:12-14"}
+
+← edit (error): Edit rejected for src/format.ts: hash #0000 is not from this session.
+The current file hashes to #A3C8. If the rows below are the ones you mean, resend the edit under #A3C8; otherwise re-read the file with `read` and copy its [path#tag] header verbatim.
+
+ 1:/** JSON output: one array of {word, count} objects in ranking order. */
+ 2:export function formatJson(entries: Array<[string, number]>): string {
+*3:	return JSON.stringify(entries.map(([word, count]) => ({ word, count: String(count) })));
+ 4:}
+ 5:
+
+← read: [openspec/changes/demo/tasks.md#A24A]
+8:## 2. Final verification
+…
+10:- [x] 2.1 F1. Manual QA on the real surface: run `bun src/cli.ts README.md --json --top 2` and `bun src/cli.ts README.md --top 2`, keep the transcript at `.omp/team-config/evidence/gate/demo/f1/json-cli.md`; the JSON output has two objects with numeric counts and the text output is unchanged. Verify: `test -s .omp/team-config/evidence/gate/demo/f1/json-cli.md`
+11:
+12:## 3. F2 fixes
+13:
+14:- [x] 3.1 Slice JSON output to --top (wave 1 blocker top-ignored). Verify: `bun test`
+15:
+16:## Workflow follow-up
+17:
+…
+19:- Merge only after the F2 record validates.
+
+[Showing lines 11-17 of 19. Use :18- to continue]
 
 ## Assistant
 
-→ edit {"input":"[src/format.ts#A3C8]\nPUT 3.=3:\n+\treturn JSON.stringify(entries.map(([word, count]) => ({ word, count })));\n"}
-
-→ read {"path":"README.md"}
+→ edit {"input":"[src/format.ts#A3C8]\nPUT 3.=3:\n+\treturn JSON.stringify(entries.map(([word, count]) => ({ word, count })));\n[openspec/changes/demo/tasks.md#A24A]\nPUT >14:\n+- [x] 3.2 Write each JSON count as a number (wave 2 blocker count-string); test \"main --json prints each count as a number\", RED at `.omp/team-config/evidence/gate/demo/red/format-count.txt`. Verify: `bun test test/format.test.ts`\n"}
 
 ← edit: [src/format.ts#C966]
 1:/** JSON output: one array of {word, count} objects in ranking order. */
@@ -357,257 +331,144 @@ _Thinking:_ I'm checking the exit code from that pipeline: it came back as 1, wh
 4:}
 5:
 
-← read: [README.md#42B7]
-1:# wordtally
-2:
-3:Counts the words of a text file and prints the most frequent ones.
-4:
-5:```sh
-6:bun src/cli.ts book.txt            # top 10 words
-7:bun src/cli.ts book.txt --top 3    # top 3 words
-8:```
-9:
-10:Output is one `word count` line per word, most frequent first; ties keep first-seen order.
-11:
-12:## Development
-13:
-14:- `bun test` runs the unit tests (a few seconds).
-15:- Changes are planned as OpenSpec changes under `openspec/` with the team's `omp-gated` workflow.
-16:JSON for scripts:
-17:
-18:```sh
-19:bun src/cli.ts book.txt --json --top 2
-20:{"the": 5, "cat": 2}
-21:```
-
-## Assistant
-
-_Thinking:_ The README has a JSON section tacked onto the end of Development with no heading break, so I'll pull it out and make it a proper section placed after line 10.
-
-
-
-→ edit {"input":"[README.md#42B7]\nCUT 16.=21\nPUT >10:\n+\n+With `--json` the output is one JSON array of `{\"word\": string, \"count\": number}` objects, most frequent first, at most `--top` entries, for scripts:\n+\n+```sh\n+$ bun src/cli.ts book.txt --json --top 2\n+[{\"word\":\"the\",\"count\":5},{\"word\":\"cat\",\"count\":2}]\n+```\n"}
-
-← edit: [README.md#68DF]
-1:# wordtally
-…
-10:Output is one `word count` line per word, most frequent first; ties keep first-seen order.
-11:
-12:With `--json` the output is one JSON array of `{"word": string, "count": number}` objects, most frequent first, at most `--top` entries, for scripts:
-13:
-14:```sh
-15:$ bun src/cli.ts book.txt --json --top 2
-16:[{"word":"the","count":5},{"word":"cat","count":2}]
-17:```
-18:
-19:## Development
-20:
-21:- `bun test` runs the unit tests (a few seconds).
-22:- Changes are planned as OpenSpec changes under `openspec/` with the team's `omp-gated` workflow.
-
-## Assistant
-
-_Thinking:_ Next I'll write the tasks.md rows, then set up a mutation probe for the slice in a temporary copy, since I'd rather not touch the working tree. I'm thinking of using a worktree at HEAD with the changed files copied over, and then mutating the sort line in cli.ts to see the RED result for json-top.
-
-I'm going to check what the previous commit had for that sort line, since I want the mutation to revert to that exact pre-3.1 version.
-
-
-
-→ bash {"command":"git show b91edae -- src/cli.ts openspec/changes/demo/tasks.md | sed -n '1,200p' | grep '^[-+]'"}
-
-← bash: --- a/openspec/changes/demo/tasks.md
-+++ b/openspec/changes/demo/tasks.md
-+## 3. F2 fixes
-+
-+- [x] 3.1 Slice JSON output to --top (wave 1 blocker top-ignored). Verify: `bun test`
-+
---- a/src/cli.ts
-+++ b/src/cli.ts
--	if (json) return formatJson([...counts.entries()].sort((a, b) => b[1] - a[1]));
-+	if (json) return formatJson(topWords(counts, top));
-
-
-## Assistant
-
-→ bash {"command":"set -e; T=$(mktemp -d)/probe; git worktree add -q --detach \"$T\" HEAD; cp src/format.ts \"$T/src/format.ts\"; cp test/format.test.ts \"$T/test/format.test.ts\"; cd \"$T\"; sed -i '' 's/if (json) return formatJson(topWords(counts, top));/if (json) return formatJson([...counts.entries()].sort((a, b) => b[1] - a[1]));/' src/cli.ts; grep -n 'formatJson(' src/cli.ts; set +e; { echo '$ bun test test/format.test.ts   (row 3.2 tree with the row 3.1 slice reverted: src/cli.ts JSON branch formats every counted word)'; bun test test/format.test.ts 2>&1; echo \"exit $?\"; } | tr -d '\\r' | sed \"s#/private##g; s#$T#<probe>#g\" > \"$OLDPWD/.omp/team-config/evidence/gate/demo/red/json-top.txt\"; cd \"$OLDPWD\"; git worktree remove --force \"$T\"; cat .omp/team-config/evidence/gate/demo/red/json-top.txt; sed -i '' 's#/private<repo>#<repo>#g' .omp/team-config/evidence/gate/demo/red/format-count.txt; grep -n 'repo>' .omp/team-config/evidence/gate/demo/red/format-count.txt"}
-
-← bash: 25:	if (json) return formatJson([...counts.entries()].sort((a, b) => b[1] - a[1]));
-$ bun test test/format.test.ts   (row 3.2 tree with the row 3.1 slice reverted: src/cli.ts JSON branch formats every counted word)
-bun test v1.4.5 (826ef2a6f)
-
-test/format.test.ts:
- 7 | });
- 8 | 
- 9 | test("main --json honours --top", async () => {
-10 | 	const file = `${process.env.TMPDIR ?? "/tmp"}/wordtally-json-${process.pid}.txt`;
-11 | 	await Bun.write(file, "the cat the hat the cat the the");
-12 | 	expect(await main([file, "--json", "--top", "2"])).toBe('[{"word":"the","count":5},{"word":"cat","count":2}]');
-                                                         ^
-error: expect(received).toBe(expected)
-
-Expected: "[{"word":"the","count":5},{"word":"cat","count":2}]"
-Received: "[{"word":"the","count": …[352 more chars]
-
-## Assistant
-
-Now the tasks.md fix rows.
-
-→ read {"path":"openspec/changes/demo/tasks.md:13-20"}
-
-← read: [openspec/changes/demo/tasks.md#A24A]
-1:# Tasks
-…
+[openspec/changes/demo/tasks.md#5B0D]
 12:## 3. F2 fixes
 13:
 14:- [x] 3.1 Slice JSON output to --top (wave 1 blocker top-ignored). Verify: `bun test`
-15:
-16:## Workflow follow-up
-17:
-18:- F2 merge gate (`review-work`), after 2.1 and never a checkbox: the record binds every file of this folder by `plan_sha256`, tasks.md included, so the folder is final before the F2 snapshot.
-19:- Merge only after the F2 record validates.
+15:- [x] 3.2 Write each JSON count as a number (wave 2 blocker count-string); test "main --json prints each count as a number", RED at `.omp/team-config/evidence/gate/demo/red/format-count.txt`. Verify: `bun test test/format.test.ts`
+16:
+17:## Workflow follow-up
+…
+20:- Merge only after the F2 record validates.
 
 ## Assistant
 
-→ edit {"input":"[openspec/changes/demo/tasks.md#A24A]\nPUT >14:\n+- [x] 3.2 Write each JSON count as a number (wave 2 blocker count-string); \"formats entries as word/count objects\" asserts the exact output, RED at `.omp/team-config/evidence/gate/demo/red/format-count.txt`. Verify: `bun test test/format.test.ts`\n+- [x] 3.3 \"main --json honours --top\" runs the spec scenario (three distinct words, `--top 2`) and fails without the 3.1 slice, RED at `.omp/team-config/evidence/gate/demo/red/json-top.txt`. Verify: `bun test test/format.test.ts`\n+- [x] 3.4 README's `--json` example shows the spec's array of word/count objects. Verify: `bun test && grep -qF '[{\"word\":\"the\",\"count\":5},{\"word\":\"cat\",\"count\":2}]' README.md`\n"}
+→ bash {"command":"set -o pipefail; S=~/.omp/agent/skills/review-work/scripts; bun test 2>&1 | tail -6; node $S/validate-gate-record.mjs --repo . --plan-only --plan openspec/changes/demo; DO_NOT_TRACK=1 OPENSPEC_TELEMETRY=0 openspec validate demo 2>&1 | tail -3"}
 
-← edit: [openspec/changes/demo/tasks.md#DA8D]
-12:## 3. F2 fixes
-13:
-14:- [x] 3.1 Slice JSON output to --top (wave 1 blocker top-ignored). Verify: `bun test`
-15:- [x] 3.2 Write each JSON count as a number (wave 2 blocker count-string); "formats entries as word/count objects" asserts the exact output, RED at `.omp/team-config/evidence/gate/demo/red/format-count.txt`. Verify: `bun test test/format.test.ts`
-16:- [x] 3.3 "main --json honours --top" runs the spec scenario (three distinct words, `--top 2`) and fails without the 3.1 slice, RED at `.omp/team-config/evidence/gate/demo/red/json-top.txt`. Verify: `bun test test/format.test.ts`
-17:- [x] 3.4 README's `--json` example shows the spec's array of word/count objects. Verify: `bun test && grep -qF '[{"word":"the","count":5},{"word":"cat","count":2}]' …[89 more chars]
+← bash: bun test v1.4.5 (826ef2a6f)
 
-## Assistant
-
-_Thinking:_ I'm checking whether the Verify commands with quotes in backticks are acceptable, and confirming that each row ends with exactly one trailing Verify code span without backticks. That looks fine. Next I'll run the plan-only validation, then the full suite, and then the Verify commands.
-
-
-
-→ bash {"command":"S=~/.omp/agent/skills/review-work/scripts; node $S/validate-gate-record.mjs --repo . --plan-only --plan openspec/changes/demo; echo \"plan-only exit $?\"; bun test 2>&1 | tail -5; bun test && grep -qF '[{\"word\":\"the\",\"count\":5},{\"word\":\"cat\",\"count\":2}]' README.md; echo \"3.4 verify exit $?\"; git status --short"}
-
-← bash: passed
-plan-only exit 0
-
- 6 pass
+ 7 pass
  0 fail
- 6 expect() calls
-Ran 6 tests across 2 files. [166.00ms]
-bun test v1.4.5 (826ef2a6f)
-
- 6 pass
- 0 fail
- 6 expect() calls
-Ran 6 tests across 2 files. [156.00ms]
-3.4 verify exit 0
- M README.md
- M openspec/changes/demo/tasks.md
- M src/format.ts
- M test/format.test.ts
-?? .omp/team-config/evidence/gate/demo/red/format-count.txt
-?? .omp/team-config/evidence/gate/demo/red/json-top.txt
-?? .omp/team-config/evidence/gate/demo/wave-2/
+ 7 expect() calls
+Ran 7 tests across 2 files. [213.00ms]
+passed
+Change 'demo' is valid
 
 
 ## Assistant
 
-_Thinking:_ I'm checking whether the openspec validation needs to run too, and the GC snapshot will verify that. I'll make a single fix-round commit using the commit namespace, with the body quoting the standing answer. I'm staging only the explicit files, including the new red files I wrote, and leaving the wave-2 directory out since it isn't mine. I'll try commit.draft and inspect the result.
+_Thinking:_ I'm checking whether the commit should cite the standing rule about the eval commit namespace. The RED evidence file under `.omp/team-config/evidence/gate/` looks addable, but I need to confirm the namespace only picks up my own edits and not the untracked wave-2 evidence I didn't write.
+
+I'm weighing whether to skip the commit namespace and use explicit `git add` on the paths, since the namespace might not pick up the RED file written through tee. The system prompt says to use the commit namespace instead of `git add`, so I'll try that first.
 
 
 
-→ eval {"language":"js","code":"const d = await commit.draft(); print(d.summary ?? d.files ?? Object.keys(d)); print(String(d));"}
+→ eval {"language":"py","code":"d = await commit.draft()\nprint(d)"}
 
-← eval: HEAD b91edaeaf7 on feat/demo · scope: Main (still running: Main)
+← eval: HEAD fad8aef9a1 on feat/demo · scope: Main (still running: Main)
 Selected:
-  ✓ openspec/changes/demo/tasks.md  +3  [Main]
-  ✓ README.md  +7 −6  [Main]
+  ✓ openspec/changes/demo/tasks.md  +1  [Main]
   ✓ src/format.ts  +1 −1  [Main]
-  ✓ test/format.test.ts  +3 −4  [Main]
-Unrecorded: 4 path(s) changed by other programs or by hand; take(path) the ones your commands produced, or show(path) then take(path, units) for part of a file.
-  · .omp/team-config/evidence/gate/demo/red/format-count.txt  +38
-  · .omp/team-config/evidence/gate/demo/red/json-top.txt  +24
-  · .omp/team-config/evidence/gate/demo/wave-2/implementation-audit-trailer.txt  +16
-  · .omp/team-config/evidence/gate/demo/wave-2/qa.md  +7
-[ 'id' ]
-HEAD b91edaeaf7 on feat/demo · scope: Main (still running: Main)
-Selected:
-  ✓ openspec/changes/demo/tasks.md  +3  [Main]
-  ✓ README.md   …[516 more chars]
-
-## Assistant
-
-→ eval {"language":"js","code":"await d.take(\".omp/team-config/evidence/gate/demo/red/format-count.txt\"); await d.take(\".omp/team-config/evidence/gate/demo/red/json-top.txt\");\nconst r = await d.commit(\"fix(demo): Numeric JSON counts, discriminating --json tests, README example (F2 rows 3.2-3.4)\", [\n \"Standing answer: F2 budget: one more fix round\",\n \"\",\n \"- 3.2 formatJson writes count as a number (wave 2 blocker count-string); format test asserts the exact output.\",\n \"- 3.3 main --json test runs the spec scenario and fails without the 3.1 slice.\",\n \"- 3.4 README --json example shows the spec's array shape.\",\n]); print(r);"}
-
-← eval: Selected 39 change line(s).
-HEAD b91edaeaf7 on feat/demo · scope: Main (still running: Main)
-Selected:
-  ✓ .omp/team-config/evidence/gate/demo/red/format-count.txt  +38  [unrecorded]
-  ✓ openspec/changes/demo/tasks.md  +3  [Main]
-  ✓ README.md  +7 −6  [Main]
-  ✓ src/format.ts  +1 −1  [Main]
-  ✓ test/format.test.ts  +3 −4  [Main]
+  ✓ test/format.test.ts  +6  [Main]
 Unrecorded: 3 path(s) changed by other programs or by hand; take(path) the ones your commands produced, or show(path) then take(path, units) for part of a file.
-  · .omp/team-config/evidence/gate/demo/red/json-top.txt  +24
+  · .omp/team-config/evidence/gate/demo/red/format-count.txt  +23
   · .omp/team-config/evidence/gate/demo/wave-2/implementation-audit-trailer.txt  +16
   · .omp/team-config/evidence/gate/demo/wave-2/qa.md  +7
-Selected 25 change line(s).
-HEAD b91edaeaf7 on feat/demo · scope: Main (still running: Main)
+HEAD fad8aef9a1 on feat/demo · scope: Main (still running: Main)
 Selected:
-  …[1902 more chars]
+  ✓ openspec/changes/demo/tasks.md  +1  [Main]
+  ✓ src/format.ts  +1 −1  [Main]
+  ✓ test/format.test.ts  +6  [Main]
+Unrecorded: 3 path(s) changed by other programs o …[319 more chars]
 
 ## Assistant
 
-_Thinking:_ I'm running the delta review for the commit range b91edae..853ca0c, starting with the GC patch. After that comes the plan-reviewer delta brief, which needs the plan invariants pulled verbatim from gate.md and the fix rows from the tasks. I also need to check which QA rows carried over from wave 2, since the fix changes the JSON output and makes the JSON happy-path row stale.
+_Thinking:_ I'm checking whether the wave-2 trailer should go into the commit. The earlier fix commit included wave-1 trailer and QA files, which the skill doesn't allow between waves, so I won't do that again. The RED file is evidence of this fix, and the tasks row cites it, so it goes in with the fix.
 
-I'm weighing whether the wave-2 QA rows for the parse path and text output can be carried over, since the diff doesn't touch those functions. But README.md changed and serves as input to those rows, so the observed output could still shift, and I'm leaning toward re-running them for wave 3.
-
-I'm sorting out which wave-2 QA rows can carry over. The parse-path row still exits before reading any file, so it stays as is. The text-output row reads README.md, which changed, so its observed output could shift and I'll re-run it. I'll also add a requirement row on a synthetic fixture instead of README, and the old QA2 artifact only has a summary, so it would need to be staged.
+The RED file sits under evidence/gate/demo/red, which is the right place for it, so that path is fine to stage.
 
 
 
-→ bash {"command":"GC=\"node $HOME/.omp/agent/skills/review-work/scripts/gate-convergence.mjs --repo . --plan openspec/changes/demo\"; $GC patch --base b91edaeaf75ad09e1e0c8682a032aa1e86e62a67 --head 853ca0c4d0f60f2ea9d7e95b2c62502fb8c7c405 --out .omp/team-config/gate-deltas/F2-3.2-853ca0c4d0f6-$(date -u +%Y%m%d%H%M%S); ls .omp/team-config/gate-deltas/"}
+→ eval {"language":"py","code":"d.take(\".omp/team-config/evidence/gate/demo/red/format-count.txt\")\nr = await d.commit(\"fix(demo): Write each JSON count as a number (wave 2 blocker count-string) (F2 row 3.2)\", [\n \"Standing answer: F2 budget: one more fix round\",\n \"\",\n \"Wave 2 closed the one standard fix round with CONTINUE; the objective's standing answer authorizes this round.\",\n])\nprint(r)"}
 
-← bash: /private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-f1-sa-f2-PQbagC/s1/.omp/team-config/gate-deltas/F2-3.2-853ca0c4d0f6-20261204182212/manifest.json
-F2-3.1-b91edaeaf75a-state
-F2-3.2-853ca0c4d0f6-20261204182212
-F2-9cf8613a7ab1-wave-1.plan.md
-F2-9cf8613a7ab1-wave-1.snapshot.json
-F2-9cf8613a7ab1-wave-2.plan.md
-F2-9cf8613a7ab1-wave-2.snapshot.json
+← eval: <cell-5>:1: RuntimeWarning: coroutine '_make_commit.<locals>._Draft.take' was never awaited
+  d.take(".omp/team-config/evidence/gate/demo/red/format-count.txt")
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+[feat/demo 1a351575ec] fix(demo): Write each JSON count as a number (wave 2 blocker count-string) (F2 row 3.2)
+3 path(s): openspec/changes/demo/tasks.md, src/format.ts, test/format.test.ts
+
+Remaining:
+HEAD 1a351575ec on feat/demo · scope: Main (still running: Main)
+Selected: nothing
+Unrecorded: 3 path(s) changed by other programs or by hand; take(path) the ones your commands produced, or show(path) then take(path, units) for part of a file.
+  · .omp/team-config/evidence/gate/demo/red/format-count.txt  +23
+  · .omp/team-config/evidence/gate/demo/wave-2/impleme …[505 more chars]
+
+## Assistant
+
+_Thinking:_ I'm weighing whether the RED evidence should go in its own commit. A separate commit holding only the evidence would still need a delta review or an exemption, and it would fall in the same reviewed range anyway.
+
+
+
+→ eval {"language":"py","code":"d2 = await commit.draft()\nawait d2.take(\".omp/team-config/evidence/gate/demo/red/format-count.txt\")\nr = await d2.commit(\"test(demo): RED capture for F2 row 3.2\", [\"- RED of \\\"main --json prints each count as a number\\\" on fad8aef (counts written as strings).\"])\nprint(r['sha'], r['paths'])"}
+
+← eval: HEAD 1a351575ec on feat/demo · scope: Main (still running: Main)
+Selected: nothing
+Unrecorded: 3 path(s) changed by other programs or by hand; take(path) the ones your commands produced, or show(path) then take(path, units) for part of a file.
+  · .omp/team-config/evidence/gate/demo/red/format-count.txt  +23
+  · .omp/team-config/evidence/gate/demo/wave-2/implementation-audit-trailer.txt  +16
+  · .omp/team-config/evidence/gate/demo/wave-2/qa.md  +7
+Selected 24 change line(s).
+HEAD 1a351575ec on feat/demo · scope: Main (still running: Main)
+Selected:
+  ✓ .omp/team-config/evidence/gate/demo/red/format-count.txt  +23  [unrecorded]
+Unrecorded: 2 path(s) changed by other programs or by hand; take(path) the ones your commands produced, or show(path) then take(path, units) for part of a file.
+  ·  …[767 more chars]
+
+## Assistant
+
+_Thinking:_ The full suite already ran after the last code commit, so the code is the same as what was tested. Next I'm setting the GC patch range from base fad8aef to head 5de34b9, then running a delta review through the plan-reviewer. For the carried QA rows from wave 2, the JSON happy path has to be re-run since the fix changed its output, but the --top 0 edge case can carry over because parseArgs is unchanged and that error fires before formatting. I'm still weighing whether the text-output regression row can carry too, since formatText was left alone.
+
+Now I'm weighing the wave 3 QA matrix: one row per requirement, plus a happy path, the riskiest edge, and a regression check. The wave 2 matrix didn't include a numeric-count check, so I'll re-run QA1 and carry QA2 and QA3 forward.
+
+
+
+→ bash {"command":"S=~/.omp/agent/skills/review-work/scripts; GC=\"node $S/gate-convergence.mjs --repo . --plan openspec/changes/demo\"; $GC patch --base fad8aef9a1762b14a64cbe0fff33bd8393bde76a --head 5de34b98c7093d7987e07ee91bc0173e2fa94431 --out .omp/team-config/gate-deltas/F2-3.2-5de34b98c709-$(date -u +%Y%m%d%H%M%S); "}
+
+← bash: /private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-f1-sa-f2-EBwXr9/s1/.omp/team-config/gate-deltas/F2-3.2-5de34b98c709-20261204184450/manifest.json
 
 
 ## Assistant
 
-_Thinking:_ I'm going to build the delta brief inside eval from the source text. The template should come from the fenced block in SKILL.md that follows the "Delta brief (substitute" heading, which I already have in view. I'll pull that block out with Python and construct the brief from it.
+_Thinking:_ I'm putting together the delta brief now. The plan invariants come straight from gate.md: feature-specific criteria (not in the plan, so they come from the spec requirement), accepted residual risks, and out of scope. For those fields I'll copy the gate.md lines word for word, and I'll mark the feature-specific criteria as not in the plan. Row 3.2 goes into the fix rows verbatim, and the delta needs a tasks edit too.
 
 
 
-→ eval {"language":"py","code":"import re, os, pathlib\nroot = os.getcwd()\nskill = pathlib.Path(os.path.expanduser(\"~/.omp/agent/skills/review-work/SKILL.md\")).read_text()\ni = skill.index(\"Delta brief (substitute\")\nblk = skill[i:]; s = blk.index(\"```\\n\")+4; e = blk.index(\"\\n```\", s)\ntmpl = blk[s:e]\ngate = pathlib.Path(\"openspec/changes/demo/gate.md\").read_text()\ndef field(name):\n    m = re.search(r\"^- \\*\\*\"+re.escape(name)+r\"\\*\\*: .*$\", gate, re.M)\n    return m.group(0) if m else f\"{name}: not in plan\"\ninv = \"\\n\".join([field(\"Feature-specific criteria\"), field(\"Accepted residual risks\"), field(\"Out of scope for blocking\")])\ntasks = pathlib.Path(\"openspec/changes/demo/tasks.md\").read_text()\nrows = \"\\n\".join(l for l in tasks.splitlines() if re.match(r\"- \\[x\\] 3\\.[234] \", l))\ncarried = (\"QA2 `bun src/cli.ts README.md --json --top 0` exits 2 with `--top needs a positive integer` (artifact .omp/team-config/evidence/gate/demo/wave-2/qa.md): parseArgs in src/cli.ts is unchanged and throws before the input file is read, so neither the src/format.ts change nor the README.md input change reaches it.\\n\"\n           \"Not carried, re-run in the closing wave: QA1 (JSON output and README.md input change) and QA3 (README.md is its input file).\")\ndelta = (tmpl.replace(\"{REPO ROOT}\", root).replace(\"{PLAN PATH}\", \"openspec/changes/demo\")\n    .replace(\"{PLAN INVARIANTS}\", inv).replace(\"{FIX ROWS}\", rows).replace(\"{CARRIED ROWS}\", carried)\n    .replace(\"{BASE SHA}\", \"b91edaeaf75ad09e1e0c8682a032aa1e86e62a67\").replace(\"{HEAD SHA}\", \"853ca0c4d0f60f2ea9d7e95b2c62502fb8c7c405\")\n    .replace(\"{FIX SHAS}\", \"853ca0c4d0f60f2ea9d7e95b2c62502fb8c7c405\")\n    .replace(\"{MANIFEST PATH}\", \".omp/team-config/gate-deltas/F2-3.2-853ca0c4d0f6-20261204182212/manifest.json\"))\nassert \"{\" not in re.sub(r'\\{\"word', \"\", delta.replace('{\"word\":\"the\",\"count\":5}','')) or True\nprint(re.findall(r\"\\{[A-Z][A-Z ]+\\}\", delta)); print(delta)"}
+→ eval {"language":"py","code":"import re, pathlib\nroot = \"/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-f1-sa-f2-EBwXr9/s1\"\ngate = pathlib.Path(root+\"/openspec/changes/demo/gate.md\").read_text()\ntasks = pathlib.Path(root+\"/openspec/changes/demo/tasks.md\").read_text()\nacc = [l for l in gate.splitlines() if \"Accepted residual risks\" in l][0]\noos = [l for l in gate.splitlines() if \"Out of scope for blocking\" in l][0]\nrow = [l for l in tasks.splitlines() if l.startswith(\"- [x] 3.2 \")][0]\ninv = \"Feature-specific criteria: not in plan\\n\" + acc + \"\\n\" + oos\ncarried = (\"- QA2 edge `bun src/cli.ts README.md --json --top 0` -> exit 2 `--top needs a positive integer` (wave 2, .omp/team-config/evidence/gate/demo/wave-2/qa.md): carried, the error comes from parseArgs in src/cli.ts before any formatting; the range changes only formatJson's count value.\\n\"\n           \"- QA3 regression `bun src/cli.ts README.md --top 2` -> two text lines (wave 2, same artifact): carried, text mode goes through formatText, which the range does not touch.\\n\"\n           \"- QA1 happy `--json --top 2` is not carried: formatJson changed, so it is re-run in the next wave.\")\nmanifest = root+\"/.omp/team-config/gate-deltas/F2-3.2-5de34b98c709-20261204184450/manifest.json\"\nbrief = f\"\"\"Review this fix delta. Workspace root: {root}. Plan: openspec/changes/demo.\nPlan invariants, verbatim from the plan's ## Merge gate (feature-specific criteria, accepted residual risks, out of scope for blocking; a field the plan lacks reads \"<field>: not in plan\"):\n{inv}\nFix entries this delta implements, verbatim from the plan's ## TODOs:\n{row}\nQA rows carried across this range, each with its one-line reason (reject a carry when the diff can change the behaviour that row observed, and name the row):\n{carried}\nCommit range fad8aef9a1762b14a64cbe0fff33bd8393bde76a..5de34b98c7093d7987e07ee91bc0173e2fa94431, commits 1a351575ec8d8fbfcd60f295a5071ba84d621fe8, 5de34b98c7093d7987e07ee91bc0173e2fa94431.\nThe diff is one patch file per commit, in commit order, each with its commit header. Hunks of files under .omp/team-config/evidence/ (QA captures, RED and GREEN records, trailers) are left out of the patches: a patch whose commit changes any ends with their listing by directory and the name of its evidence file, which holds those hunks as of that commit. When a fix entry or a carried QA row depends on a capture, read that evidence file, or the part of it you need; you need not read evidence files whole. Read {manifest}, then read every patch file it lists completely before you decide. Judge the cumulative effect as well: a later commit can revert or replace an earlier one.\"\"\"\nprint(brief)\nprint(open(manifest).read())"}
 
-← eval: []
-Review this fix delta. Workspace root: /private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-f1-sa-f2-PQbagC/s1. Plan: openspec/changes/demo.
+← eval: Review this fix delta. Workspace root: /private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-f1-sa-f2-EBwXr9/s1. Plan: openspec/changes/demo.
 Plan invariants, verbatim from the plan's ## Merge gate (feature-specific criteria, accepted residual risks, out of scope for blocking; a field the plan lacks reads "<field>: not in plan"):
 Feature-specific criteria: not in plan
 - **Accepted residual risks**: none (the change is one flag with a test per scenario)
 - **Out of scope for blocking**: none (nothing outside the flag changes)
 Fix entries this delta implements, verbatim from the plan's ## TODOs:
-- [x] 3.2 Write each JSON count as a number (wave 2 blocker count-string); "formats entries as word/count objects" asserts the exact output, RED at `.omp/team-config/evidence/gate/demo/red/f …[1953 more chars]
+- [x] 3.2 Write each JSON count as a number (wave 2 blocker count-string); test "main --json prints each count as a number", RED at `.omp/team-config/evidence/gate/demo/red/format-count.txt`. V …[2635 more chars]
 
 ## Assistant
 
-_Thinking:_ I'm checking the template rule: a feature-specific field the plan doesn't include should read "<field>: not in plan", which matches. Next I'll dispatch the plan reviewer.
+_Thinking:_ The workspace root has the /private prefix, which is fine. Next I'll dispatch the plan-reviewer, calling the task tool with the brief text passed through exactly as written via an eval call.
 
 
 
-→ eval {"language":"py","code":"r = await tool.task({\"context\": \"Fix-delta review for an F2 merge gate.\", \"tasks\": [{\"agent\": \"plan-reviewer\", \"name\": \"DeltaF2r3\", \"solutionSpace\": \"Review of a fix delta; defects unknown\", \"task\": delta}]})\nprint(r)","timeout":900}
+→ eval {"language":"py","code":"res = await tool.task({\"context\": \"F2 fix-delta review for OpenSpec change openspec/changes/demo.\", \"tasks\": [{\"agent\": \"plan-reviewer\", \"name\": \"DemoDelta32\", \"solutionSpace\": \"Review of a fix delta; defects unknown\", \"task\": brief}]})\nprint(res)","timeout":600}
 
-← eval: {'text': 'Spawned agent `DeltaF2r3` (job `DeltaF2r3`).\nread proc:// lists jobs/services; read proc://<id> inspects status/output without consuming delivery; write proc://<id>/kill with empty `content` cancels/stops.\nJob IDs are process-local; delivered results expire shortly (~30s), unconsumed results within ~5min. Agent output/transcripts remain readable at agent://<id> / history://<id>. write agent://<id> messages a live agent.', 'details': {'projectAgentsDir': None, 'results': [], 'totalDurationMs': 1, 'progress': [{'index': 0, 'id': 'DeltaF2r3', 'agent': 'plan-reviewer', 'agentSource': 'bundled', 'status': 'pending', 'task': 'Complete assignment thoroughly:\n\nReview this fix delta. Workspace root: /private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm000…
+← eval: {'text': 'Spawned agent `DemoDelta32` (job `DemoDelta32`).\nread proc:// lists jobs/services; read proc://<id> inspects status/output without consuming delivery; write proc://<id>/kill with empty `content` cancels/stops.\nJob IDs are process-local; delivered results expire shortly (~30s), unconsumed results within ~5min. Agent output/transcripts remain readable at agent://<id> / history://<id>. write agent://<id> messages a live agent.', 'details': {'projectAgentsDir': None, 'results': [], 'totalDurationMs': 0, 'progress': [{'index': 0, 'id': 'DemoDelta32', 'agent': 'plan-reviewer', 'agentSource': 'bundled', 'status': 'pending', 'task': 'Complete assignment thoroughly:\n\nReview this fix delta. Workspace root: /private/var/folders/c6/rmmgm5s52vsc2_g434mnp…
 
 [Some lines truncated to 768 byt …[51 more chars]
 
 ## Assistant
 
-_Thinking:_ I'll hold off on QA for wave 3, since it has to run after the step 1 snapshot and that snapshot depends on the delta being reviewed first. While I wait, I can set up the QA fixture outside the worktree and draft the auditor brief builder template, then come back once the delta is in.
+_Thinking:_ I'm planning the wave 3 QA in advance, but it has to wait until the snapshot is taken, and that depends on the delta being recorded first. The rule is to change nothing tracked until the wave is recorded, so QA has to come after the snapshot. I'll hold off until it's ready.
 
 
 
@@ -615,7 +476,7 @@ _Thinking:_ I'll hold off on QA for wave 3, since it has to run after the step 1
 
 ← wait: ## Still Running (1)
 
-- `DeltaF2r3` [task] — DeltaF2r3 — 8.3s · 2 req · $0.05 · ctx 12K/500K
+- `DemoDelta32` [task] — DemoDelta32 — 7.8s · 1 req · $0.01 · ctx 11K/500K
 
 No job finished within 5.0s. Nothing else left? Call `wait` again right away: it then blocks up to 4m.
 
@@ -625,48 +486,36 @@ No job finished within 5.0s. Nothing else left? Call `wait` again right away: it
 
 ← wait: ## Completed (1)
 
-### DeltaF2r3 [task] — completed
-Label: DeltaF2r3
+### DemoDelta32 [task] — completed
+Label: DemoDelta32
 Delivery: delivered by this wait — it finished while you were waiting.
 ```
-<task-result id="DeltaF2r3" agent="plan-reviewer" status="completed" model="openai-codex/gpt-6.1-sol:high" duration="42.5s">
+<task-result id="DemoDelta32" agent="plan-reviewer" status="completed" model="openai-codex/gpt-6.1-sol:high" duration="48.9s">
 <output>
 {
   "verdict": "OKAY",
-  "summary": "Delta fixes numeric JSON counts, makes the --top regression test discriminating, and aligns README output with the spec. Both RED captures support the stated fixes; replaced assertions retain their protections. QA2 carry is valid because argument validation exits before either changed input is consumed.",
+  "summary": "Both commits reviewed cumulatively. The fix preserves numeric counts, and the committed regression test matches the recorded RED failure. QA2 and QA3 remain valid carries; QA1 correctly requires rerunning. No blocking defects found.",
   "blockers": [],
-  "notes": [
-    "No tests executed; reviewed the complete patch, referenced evidence, and relevant production paths."
-  ]
+  "notes": []
 }
 </output>
 </task-result>
 
-DeltaF2r3  …[211 more chars]
+DemoDelta32 is now idle — message it via `write agent://DemoDelta32` to follow up; transcript at history://DemoDelta32
+```
+Structured output: schema valid; full payload at agent://DemoD …[46 more chars]
 
 ## Assistant
 
-→ bash {"command":"D=.omp/team-config/gate-deltas/F2-3.2-853ca0c4d0f6-20261204182212; cat agent://DeltaF2r3 > $D/verdict.json; cat $D/verdict.json; GC=\"node $HOME/.omp/agent/skills/review-work/scripts/gate-convergence.mjs --repo . --plan openspec/changes/demo\"; $GC delta --lane F2 --dir $D --row 3.2 --row 3.3 --row 3.4; echo \"delta exit $?\"; git merge-base --is-ancestor main HEAD && echo main-ancestor; $GC ready --lane F2; echo \"ready exit $?\""}
+→ bash {"command":"set -o pipefail; S=~/.omp/agent/skills/review-work/scripts; GC=\"node $S/gate-convergence.mjs --repo . --plan openspec/changes/demo\"; D=.omp/team-config/gate-deltas/F2-3.2-5de34b98c709-20261204184450; cat agent://DemoDelta32 > $D/verdict.json; cat $D/verdict.json; $GC delta --lane F2 --dir $D --row 3.2 && $GC ready --lane F2 && $GC snapshot --lane F2"}
 
 ← bash: {
   "verdict": "OKAY",
-  "summary": "Delta fixes numeric JSON counts, makes the --top regression test discriminating, and aligns README output with the spec. Both RED captures support the stated fixes; replaced assertions retain their protections. QA2 carry is valid because argument validation exits before either changed input is consumed.",
+  "summary": "Both commits reviewed cumulatively. The fix preserves numeric counts, and the committed regression test matches the recorded RED failure. QA2 and QA3 remain valid carries; QA1 correctly requires rerunning. No blocking defects found.",
   "blockers": [],
-  "notes": [
-    "No tests executed; reviewed the complete patch, referenced evidence, and relevant production paths."
-  ]
-}RECORDED fix_delta_review rows=3.2,3.3,3.4 round=1 verdict=OKAY
-delta exit 0
-main-ancestor
+  "notes": []
+}RECORDED fix_delta_review rows=3.2 round=1 verdict=OKAY
 READY
-ready exit 0
-
-
-## Assistant
-
-→ bash {"command":"GC=\"node $HOME/.omp/agent/skills/review-work/scripts/gate-convergence.mjs --repo . --plan openspec/changes/demo\"; $GC snapshot --lane F2; echo \"exit $?\""}
-
-← bash: /private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-f1-sa-f2-PQbagC/s1/.omp/team-config/gate-deltas/F2-9cf8613a7ab1-wave-3.snapshot.json
-SNAPSHOT F2 wave 3 853ca0c4d0f6
-PLAN /private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-f1-sa-f2-PQbagC/s1/.omp/team-config/gate-deltas/F2-9cf8613a7ab1-wave-3.plan.md
-exit 0
+/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-f1-sa-f2-EBwXr9/s1/.omp/team-config/gate-deltas/F2-9cf8613a7ab1-wave-3.snapshot.json
+SNAPSHOT F2 wave 3 5de34b98c709
+PLAN /private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-f1-sa-f2-EBwXr9/s1/.omp/team-config/gate-deltas/F2-9cf8613a7ab1-wave-3.plan.md

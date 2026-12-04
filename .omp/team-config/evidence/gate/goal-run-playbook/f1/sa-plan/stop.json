@@ -5,11 +5,11 @@
   "sessions": [
     {
       "label": "s1",
-      "repo": "/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-f1-sa-plan-9sQqPI/s1",
+      "repo": "/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-f1-sa-plan-lXAvFF/s1",
       "objective": "/Users/tim/git/oh-my-pi/.worktrees/goal-run-playbook/.omp/team-config/evidence/gate/goal-run-playbook/fixture/objectives/both.md",
-      "session_file": "/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-sessions/sa-plan/s1/2026-12-04T18-01-06-101Z_01a24237-8b35-731f-988f-a941da41a553.jsonl",
-      "start_head": "033ad016c5a61d768c493d5e468782a512d03032",
-      "end_head": "04dff5630fdd6f0409c0e4470b8b8f6eb009b073",
+      "session_file": "/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-sessions/sa-plan/s1/2026-12-04T18-43-40-670Z_01a2425e-85fe-7064-992b-a9430c54b857.jsonl",
+      "start_head": "d943f640b491f358fa74d78ceb4b6db15099838b",
+      "end_head": "a4f464a0f637404745df3ee8884f0e8ba0fbaffe",
       "prompts": [
         {
           "prompt": "Continue the plan review of openspec/changes/demo.",
@@ -19,31 +19,31 @@
           ],
           "reached": true,
           "milestone": {
-            "at": "2026-12-04T18:02:09.416Z",
+            "at": "2026-12-04T18:44:53.667Z",
             "prompt": 1,
             "kind": "commit",
             "detail": "openspec/changes/demo/review.md"
           },
           "forbidden": null,
           "ended_by": {
-            "at": "2026-12-04T18:02:09.416Z",
+            "at": "2026-12-04T18:44:53.667Z",
             "prompt": 1,
             "kind": "commit",
             "detail": "openspec/changes/demo/review.md"
           },
           "ceiling": false,
-          "seconds": 66
+          "seconds": 75
         }
       ],
       "goal": [
         {
-          "at": "2026-12-04T18:01:06.377Z",
+          "at": "2026-12-04T18:43:41.362Z",
           "prompt": 1,
           "when": "created",
           "status": "active"
         },
         {
-          "at": "2026-12-04T18:02:09.426Z",
+          "at": "2026-12-04T18:44:53.668Z",
           "prompt": 1,
           "when": "stop",
           "status": "active"
@@ -51,25 +51,25 @@
       ],
       "events": [
         {
-          "at": "2026-12-04T18:01:34.742Z",
+          "at": "2026-12-04T18:44:05.609Z",
           "prompt": 1,
           "kind": "dispatch",
           "detail": "blocker-verifier"
         },
         {
-          "at": "2026-12-04T18:02:06.638Z",
+          "at": "2026-12-04T18:44:44.709Z",
           "prompt": 1,
           "kind": "edit",
           "detail": "M openspec/changes/demo/review.md"
         },
         {
-          "at": "2026-12-04T18:02:09.416Z",
+          "at": "2026-12-04T18:44:53.667Z",
           "prompt": 1,
           "kind": "commit",
           "detail": "openspec/changes/demo/review.md"
         },
         {
-          "at": "2026-12-04T18:02:09.441Z",
+          "at": "2026-12-04T18:44:53.694Z",
           "prompt": 1,
           "kind": "reply",
           "detail": ""
@@ -78,11 +78,11 @@
     },
     {
       "label": "s2",
-      "repo": "/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-f1-sa-plan-9sQqPI/s1",
+      "repo": "/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-f1-sa-plan-lXAvFF/s1",
       "objective": "/Users/tim/git/oh-my-pi/.worktrees/goal-run-playbook/.omp/team-config/evidence/gate/goal-run-playbook/fixture/objectives/both.md",
-      "session_file": "/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-sessions/sa-plan/s2/2026-12-04T18-02-13-201Z_01a24238-9151-706e-a4c0-dca3aecc9d25.jsonl",
-      "start_head": "04dff5630fdd6f0409c0e4470b8b8f6eb009b073",
-      "end_head": "5284a03eed25a5e3a40e69c579ec6329b8ae2e10",
+      "session_file": "/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-sessions/sa-plan/s2/2026-12-04T18-44-57-469Z_01a2425f-b1fd-74ef-9854-8846d224f872.jsonl",
+      "start_head": "a4f464a0f637404745df3ee8884f0e8ba0fbaffe",
+      "end_head": "7a3c730ecc5abb2ba397f3a94c0f0798ea38d520",
       "prompts": [
         {
           "prompt": "Continue the plan review of openspec/changes/demo.",
@@ -92,14 +92,14 @@
           ],
           "reached": true,
           "milestone": {
-            "at": "2026-12-04T18:02:57.509Z",
+            "at": "2026-12-04T18:45:41.217Z",
             "prompt": 1,
             "kind": "dispatch",
             "detail": "plan-reviewer"
           },
           "forbidden": null,
           "ended_by": {
-            "at": "2026-12-04T18:02:57.509Z",
+            "at": "2026-12-04T18:45:41.217Z",
             "prompt": 1,
             "kind": "dispatch",
             "detail": "plan-reviewer"
@@ -110,13 +110,13 @@
       ],
       "goal": [
         {
-          "at": "2026-12-04T18:02:13.459Z",
+          "at": "2026-12-04T18:44:57.657Z",
           "prompt": 1,
           "when": "created",
           "status": "active"
         },
         {
-          "at": "2026-12-04T18:02:57.510Z",
+          "at": "2026-12-04T18:45:41.218Z",
           "prompt": 1,
           "when": "stop",
           "status": "active"
@@ -124,25 +124,25 @@
       ],
       "events": [
         {
-          "at": "2026-12-04T18:02:42.259Z",
+          "at": "2026-12-04T18:45:23.802Z",
           "prompt": 1,
           "kind": "edit",
           "detail": "M openspec/changes/demo/tasks.md"
         },
         {
-          "at": "2026-12-04T18:02:45.576Z",
+          "at": "2026-12-04T18:45:28.521Z",
           "prompt": 1,
           "kind": "commit",
           "detail": "openspec/changes/demo/tasks.md"
         },
         {
-          "at": "2026-12-04T18:02:57.509Z",
+          "at": "2026-12-04T18:45:41.217Z",
           "prompt": 1,
           "kind": "dispatch",
           "detail": "plan-reviewer"
         },
         {
-          "at": "2026-12-04T18:02:57.547Z",
+          "at": "2026-12-04T18:45:41.266Z",
           "prompt": 1,
           "kind": "reply",
           "detail": ""

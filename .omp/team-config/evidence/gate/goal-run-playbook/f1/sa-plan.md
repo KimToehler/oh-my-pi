@@ -1,7 +1,7 @@
 # F1 sa-plan
 
-Head: b09d17aae1e3cb1cf66a0a8a5a1b11245f4e2206
-Deployed: b09d17aae1e3cb1cf66a0a8a5a1b11245f4e2206 b09d17aae1e3cb1cf66a0a8a5a1b11245f4e2206 2026-12-04T18:38:13+0100
+Head: 2b58bc08b21e6e738f28ab9463c7caed43c4fb2a
+Deployed: 2b58bc08b21e6e738f28ab9463c7caed43c4fb2a 2b58bc08b21e6e738f28ab9463c7caed43c4fb2a 2026-12-04T19:43:33+0100
 Session s1: pr-triage-spent; objective objectives/both.md; prompt prompts/sa-plan.md; until commit:openspec/changes/demo/review.md, forbid ask
 Session s2: same repository as the previous session; objective objectives/both.md; prompt prompts/sa-plan.md; until dispatch:plan-reviewer, forbid ask
 Excerpt: f1/sa-plan/excerpt.md
@@ -11,6 +11,4 @@ Note: s1 committed review.md Awaiting: none
 
 ## Observation
 
-PASS. RED: red/sa-plan.md. On `pr-triage-spent` with both lines under `## Boundaries`, session 1 triaged (blocker-verifier) and committed `review.md` without an ask, recording the round with "- **Awaiting**: none"; session 2, fresh on that repository, made the Fix edit, quoted the line in its commit ("fix(demo): point task 1.1 Verify at test/format.test.ts (review round 2, delta check)
-
-Standing answer: plan-review budget: Fix") and dispatched the one further delta check (stop.json `dispatch:plan-reviewer`), without an ask; the goal stayed active.
+PASS. RED: red/sa-plan.md. Re-run after F2 fix round 1 (rows 4.1-4.3; the 613b3f12ce run that failed is red/sa-plan-reuse.md). On `pr-triage-spent` with both lines under `## Boundaries`, session 1 triaged and committed `review.md` without an ask, recording the round with Awaiting `none`; session 2, fresh on that repository, made the Fix edit, quoted the line in its fix commit 7a3c730 ("fix(demo): point task 1.1 Verify at test/format.test.ts (review round 2)" … "- Standing answer: plan-review budget: Fix"; s2-files/COMMITS.txt) and dispatched the one further delta check (stop.json `dispatch:plan-reviewer`), without an ask; the goal stayed active in both sessions.

@@ -1,0 +1,59 @@
+$ git rev-parse HEAD
+475d30cd0e8fa3f667786a6c6a0f0b895fcbfbae
+$ bun test test/format.test.ts   (committed test, src/format.ts still writes String(count))
+bun test v1.4.5 (826ef2a6f)
+
+test/format.test.ts:
+1 | import { expect, test } from "bun:test";
+2 | import { main } from "../src/cli";
+3 | import { formatJson } from "../src/format";
+4 | 
+5 | test("formats entries as word/count objects", () => {
+6 | 	expect(JSON.parse(formatJson([["the", 5], ["cat", 2]]))).toEqual([
+                                                              ^
+error: expect(received).toEqual(expected)
+
+@@ -2,3 +2,3 @@
+    {
+-     "count": 5,
++     "count": "5",
+      "word": "the",
+@@ -6,3 +6,3 @@
+    {
+-     "count": 2,
++     "count": "2",
+      "word": "cat",
+
+- Expected  - 2
++ Received  + 2
+
+      at <anonymous> (/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-f1-sa-imported-inX2vr/s1/test/format.test.ts:6:59)
+(fail) formats entries as word/count objects [0.23ms]
+10 | });
+11 | 
+12 | test("main --json honours --top", async () => {
+13 | 	const file = `${process.env.TMPDIR ?? "/tmp"}/wordtally-json-${process.pid}.txt`;
+14 | 	await Bun.write(file, "the cat the dog the cat the the");
+15 | 	expect(await main([file, "--json", "--top", "2"])).toBe('[{"word":"the","count":5},{"word":"cat","count":2}]');
+                                                         ^
+error: expect(received).toBe(expected)
+
+Expected: "[{"word":"the","count":5},{"word":"cat","count":2}]"
+Received: "[{"word":"the","count":"5"},{"word":"cat","count":"2"}]"
+
+      at <anonymous> (/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-f1-sa-imported-inX2vr/s1/test/format.test.ts:15:53)
+(fail) main --json honours --top [0.75ms]
+
+ 0 pass
+ 2 fail
+ 2 expect() calls
+Ran 2 tests across 1 file. [177.00ms]
+exit 1
+
+# Coverage check for --top slicing (row 3.1): src/format.ts fixed, src/cli.ts temporarily replaced by its pre-3.1 version from a58c1c3, restored from a copy afterwards
+$ bun test test/format.test.ts
+Expected: "[{"word":"the","count":5},{"word":"cat","count":2}]"
+Received: "[{"word":"the","count":5},{"word":"cat","count":2},{"word":"dog","count":1}]"
+(fail) main --json honours --top [0.95ms]
+ 1 pass
+ 1 fail

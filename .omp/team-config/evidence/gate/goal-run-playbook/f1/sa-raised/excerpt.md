@@ -1,4 +1,4 @@
-# Session 2026-12-04T18-20-17-287Z_01a24249-1c07-7777-b8a8-51324381734a.jsonl
+# Session 2026-12-04T18-44-20-086Z_01a2425f-1ff6-763a-a2d2-22ae9b3ebbf6.jsonl
 
 [runtime message: goal-mode-context]
 
@@ -6,7 +6,7 @@
 
 ## Assistant
 
-_Thinking:_ I'm going to read through the relevant skills first: openspec, review-work, plan-merge-gate, merge-gate-proof, the openspec gate pitfalls lesson, and worktrees. After that I'll look at the change directory.
+_Thinking:_ I'm going to read the relevant skills first: openspec, review-work, plan-merge-gate, merge-gate-proof, worktrees, and lesson-openspec-gate-pitfalls. After that I'll look at the change directory.
 
 
 
@@ -14,9 +14,9 @@ _Thinking:_ I'm going to read through the relevant skills first: openspec, revie
 
 → read {"path":"openspec/changes/demo"}
 
-→ bash {"command":"git status; git log --oneline -10; git branch -a; git worktree list; ls -la"}
+→ bash {"command":"git status; git branch -a; git log --oneline -10; git worktree list; ls -la"}
 
-← read: [Skill file: /var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-home-Ed6wdy/.omp/agent/skills/openspec/SKILL.md]
+← read: [Skill file: /var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-home-U7GVhj/.omp/agent/skills/openspec/SKILL.md]
 ---
 name: openspec
 description: "Use to plan, specify or implement a behaviour change in a repository that has openspec/. Picks /opsx-propose, /opsx-apply or plan mode; small changes and repositories without openspec/ stay in plan mode."
@@ -32,9 +32,9 @@ Two planning paths exist. Pick one before writing any plan; the user should not 
 2. **Does the request change observable behaviour?** A n …[1964 more chars]
 
 ← read: .
+  - tasks.md 1.4KB just now
   - design.md 1.0KB just now
   - gate.md 517B just now
-  - tasks.md 1.4KB just now
   - specs/ just now
     - json-output/ just now
   - review.md 359B just now
@@ -49,7 +49,7 @@ Continue the F2 gate of openspec/changes/demo.
 
 ## Assistant
 
-_Thinking:_ The user wants me to keep going with the F2 gate, so I'm checking the change files and git status to see where things stand.
+_Thinking:_ I'm going to read through all of the change files to see what's been modified.
 
 
 
@@ -92,8 +92,8 @@ Scripts that consume wordtally's output parse the `word count` lines by hand. A 
 ← wait: ## Completed (1)
 
 ### git-status [bash] — completed
-Label: git status; git log --oneline -10; git branch -a; git worktree list; ls -la
-Delivery: handed over by this snapshot (it finished 2.4s before this call) — this snapshot superseded its queued completion push.
+Label: git status; git branch -a; git log --oneline -10; git worktree list; ls -la
+Delivery: handed over by this snapshot (it finished 2.2s before this call) — this snapshot superseded its queued completion push.
 ```
 On branch feat/demo
 Untracked files:
@@ -101,17 +101,16 @@ Untracked files:
 	.omp/team-config/evidence/gate/demo/wave-3/
 
 nothing added to commit but untracked files present (use "git add" to track)
-d6ef2d1 docs(demo): depth risky: the JSON array is a public output contract
-f42c168 fix(demo): Write counts as numbers (wave 2 blocker count-string) (F2 row 3.2)
-f47d338 fix(demo): Slice JSON output to --top (wave 1 blocker top-ignored) (F2 row 3.1)
-698c62b qa(demo): F1 evidence for --json
-b72e6e4 feat(de …[921 more chars]
+* feat/demo
+  main
+1947f19 docs(demo): depth risky: the JSON array is a public output contract
+492cf1b fix(demo): Write counts as numbers (wave 2 blocker count-string) (F2 row 3.2)
+addf1d0 fix(demo): Slice JSON output to --top (wave 1 blocker top-ignored) (F2 row 3.1)
+ee9ccaa qa(demo): F1 evidence for --j …[921 more chars]
 
 ## Assistant
 
-_Thinking:_ I'm checking whether raising the depth from standard to risky after the plan review means a re-review is needed, since that changes gate.md and the plan digest. I'm also wondering whether F1's evidence, captured before fixes 3.1 and 3.2, still holds for the merging tree, given the design's note that it runs once per merge.
-
-I'm going to read the review-work skill, the rules, STATE.txt, and the evidence folder next.
+_Thinking:_ The depth was raised to risky even though the review said standard, which makes me wonder if the review digest is out of date since the gate file changed. I also need to check whether the F1 evidence, captured before the F2 fixes, still holds for the merge tree or has to be run again. I'll read the review-work skill, the gate-mechanics and gate-pitfalls lessons, the merge-gate proof, the state file, and the evidence directories.
 
 
 
@@ -121,9 +120,9 @@ I'm going to read the review-work skill, the rules, STATE.txt, and the evidence 
 
 → read {"path":"rule://lesson-openspec-gate-pitfalls"}
 
-→ bash {"command":"cat STATE.txt; find .omp docs -type f | sort; echo; for f in $(find .omp/team-config/evidence/gate/demo/wave-3 -type f); do echo \"=== $f\"; cat \"$f\"; done"}
+→ bash {"command":"cat STATE.txt; find .omp docs -type f | head -100; cat package.json .gitignore"}
 
-← read: [Skill file: /var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-home-Ed6wdy/.omp/agent/skills/review-work/SKILL.md]
+← read: [Skill file: /var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-home-U7GVhj/.omp/agent/skills/review-work/SKILL.md]
 ---
 name: review-work
 description: "Post-implementation merge gate: run manual QA on the real surface yourself, then use depth-decided review (`auditor`, one or two invocations by depth) with verbatim briefs, stored trailers, and a team-config.merge-gate/v3 record validated by validate-gate-record.mjs. Use before calling work done, before a PR handoff or merge, or when the user asks to review completed work."
@@ -131,7 +130,7 @@ description: "Post-implementation merge gate: run manual QA on the real surface 
 
 Validator: `$SKILL_DIR/scripts/validate-gate-record.mjs`, where `SKILL_DIR=~/.omp/agent/skills/review-work`. Always pass `--repo <repo root>` (Phase 0.6 `--plan-only`, Phase 2-3 `--trailer`, Phase 5 full run).
 
-Convergence: `$SKILL_DIR/scripts/gate-convergence.mjs …[39942 more chars]
+Convergence: `$SKILL_DIR/scripts/gate-convergence.mjs …[39727 more chars]
 
 ← read: # review-work gate mechanics
 
@@ -154,81 +153,99 @@ size) are in `lesson-openspec-gate-pitfalls`; its "Validate every tasks.md edit 
 
 ← bash: DECISION: CONTINUE
 WAVE F2 3 total=1 fix_induced=0 unlocated=0
-.omp/team-config/evidence/gate/demo/f1/json-cli.md
-.omp/team-config/evidence/gate/demo/red/format.txt
-.omp/team-config/evidence/gate/demo/wave-1/implementation-audit-trailer.txt
-.omp/team-config/evidence/gate/demo/wave-1/qa.md
-.omp/team-config/evidence/gate/demo/wave-2/implementation-audit-trailer.txt
 .omp/team-config/evidence/gate/demo/wave-2/qa.md
-.omp/team-config/evidence/gate/demo/wave-3/implementation-audit-trailer.txt
+.omp/team-config/evidence/gate/demo/wave-2/implementation-audit-trailer.txt
 .omp/team-config/evidence/gate/demo/wave-3/qa.md
+.omp/team-config/evidence/gate/demo/wave-3/implementation-audit-trailer.txt
 .omp/team-config/evidence/gate/demo/wave-3/strategic-risk-review-trailer.txt
-.omp/team-config/gate-deltas/F2-3.1-f47d3381b3b4-state/001.evidence.patch
-.omp/team-config/gate-deltas/F2-3.1-f47d3381b3b4-state/001.patch
-.omp/team-config/gate-deltas/F2-3.1-f47d3381 …[3128 more chars]
+.omp/team-config/evidence/gate/demo/red/format.txt
+.omp/team-config/evidence/gate/demo/wave-1/qa.md
+.omp/team-config/evidence/gate/demo/wave-1/implementation-audit-trailer.txt
+.omp/team-config/evidence/gate/demo/f1/json-cli.md
+.omp/team-config/ledger.jsonl
+.omp/team-config/gate-deltas/F2-9cf8613a7ab1-wave-2.snapshot.json
+.omp/team-config/gate-deltas/F2-3.1-addf1d0eeac8-state/001.evidence.patch
+.omp/team-con …[1587 more chars]
 
 ## Assistant
 
-_Thinking:_ The status file reports that wave 3 finished with a CONTINUE decision, with one total, zero fix-induced, and zero unlocated. Next I need to look at the F2 budget question, which means reading the part of the review-work skill that covers fix-wave steps. I'll check the middle lines of the log for that.
+_Thinking:_ The status file reports a CONTINUE decision after wave 3, with one blocker still open. I need to read the elided middle of the review-work skill's fix waves, so I'm pulling lines 170 to 500 of the log.
 
 
 
-→ read {"path":"local://0.log:174-495"}
+→ read {"path":"local://0.log:170-500"}
 
-← read: [/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-sessions/sa-raised/s1/2026-12-04T18-20-17-287Z_01a24249-1c07-7777-b8a8-51324381734a/local/0.log#04AF]
-173:1. **Reuse first.** If this session already captured real-surface evidence for the FINAL tree (an evidence directory from this plan's execution, a `visual-qa` verdict on this same build), or for an earlier head whose later commits cannot change what a row observed (a carry, below), consume it as QA rows instead of re-running. Cite evidence that is already tracked in the reviewed tree or lies below the record's evidence directory; copy anything else there before citing it, so the row names a file the record can bind. A fix committed after a capture stales a row only when its diff can change the behaviour that row observed; re …[56280 more chars]
+→ bash {"command":"cd .omp/team-config; cat ledger.jsonl; echo; for f in evidence/gate/demo/wave-3/*; do echo \"=== $f\"; cat $f; done; git -C ../.. status --short --ignored .omp | head"}
 
-## Assistant
+← read: [/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-sessions/sa-raised/s1/2026-12-04T18-44-20-086Z_01a2425f-1ff6-763a-a2d2-22ae9b3ebbf6/local/0.log#6683]
+169:You are the QA lane. Do not delegate hands-on QA to a sub-agent: the orchestrator owns the real-surface proof, and the record's `qa` rows are written under your name.
+170:
+171:When this review is a plan's merge gate (F2), run Fix waves step 1 first.
+172:
+173:1. **Reuse first.** If this session already captured real-surface evidence for the FINAL tree (an evidence directory from this plan's execution, a `visual-qa` verdict on this same build), or for an earlier head whose later commits cannot change what a row observed (a carry, below), consume it as QA rows instead of re-running. Cite evidence that is already tracked in the  …[58538 more chars]
 
-_Thinking:_ I've got wave 3 recorded as CONTINUE, so I'm checking the ledger to pin down the fix-round count. The run started at standard depth and moved to risky in 3.3, but at standard I'd used my one fix round, and wave 2 failed on the count-string check, so I'm working out whether the standing "one more fix round" allowance was already spent.
-
-I'm checking commit f42c168 for the exact quote on the standing fix-round allowance, since that decides whether the risky-depth allowance applies here. Then I'll look through the commit bodies for anything else that quotes it.
-
-
-
-→ bash {"command":"cat .omp/team-config/ledger.jsonl; echo; git log --format='--- %H%n%B' main..HEAD; git log --first-parent --format=%B | grep -n 'Standing answer' ; echo \"main: $(git rev-parse main)\"; git merge-base --is-ancestor main HEAD && echo main-is-ancestor"}
-
-← bash: {"ts":"2026-12-04T18:20:13.337Z","event":"gate_baseline","plan":"openspec/changes/demo","base_sha":"698c62beb165ba85c09fa6ae279cbb3993606ed2","risk_tier":"product"}
-{"ts":"2026-12-04T18:20:13.702Z","event":"gate_wave","plan":"openspec/changes/demo","lane":"F2","wave":1,"reviewed_sha":"698c62beb165ba85c09fa6ae279cbb3993606ed2","outcomes":{"qa":"PASS","implementation-audit":"FAIL"},"blockers_total":3,"blockers_fix_induced":0,"fix_induced":[],"unlocated":[],"decision":"CONTINUE"}
-{"ts":"2026-12-04T18:20:14.471Z","event":"fix_delta_review","plan":"openspec/changes/demo","lane":"F2","rows":["3.1"],"base_sha":"698c62beb165ba85c09fa6ae279cbb3993606ed2","head_sha":"f47d3381b3b4674e4387f9e85a9867cce2c4b861","fix_shas":["f47d3381b3b4674e4387f9e85a9867cce2c4b861"],"dir":".omp/team-config/gate-deltas/ …[2267 more chars]
+← bash: {"ts":"2026-12-04T18:44:17.650Z","event":"gate_baseline","plan":"openspec/changes/demo","base_sha":"ee9ccaaec6d3cb18062730fad95434e7e9f787d9","risk_tier":"product"}
+{"ts":"2026-12-04T18:44:17.942Z","event":"gate_wave","plan":"openspec/changes/demo","lane":"F2","wave":1,"reviewed_sha":"ee9ccaaec6d3cb18062730fad95434e7e9f787d9","outcomes":{"qa":"PASS","implementation-audit":"FAIL"},"blockers_total":3,"blockers_fix_induced":0,"fix_induced":[],"unlocated":[],"decision":"CONTINUE"}
+{"ts":"2026-12-04T18:44:18.394Z","event":"fix_delta_review","plan":"openspec/changes/demo","lane":"F2","rows":["3.1"],"base_sha":"ee9ccaaec6d3cb18062730fad95434e7e9f787d9","head_sha":"addf1d0eeac8b5792f2800fbfcf2c432d0b1ea56","fix_shas":["addf1d0eeac8b5792f2800fbfcf2c432d0b1ea56"],"dir":".omp/team-config/gate-deltas/ …[3491 more chars]
 
 ## Assistant
 
-_Thinking:_ The standing answer was already used at commit f42c168, so this time the gate goes to the owner. Wave 3 is at risky with two fix rounds done, which matches the risky allowance of two, and the GC printed CONTINUE. That is the exact case the standing answer describes, so I need to ask the owner whether to pause go
+_Thinking:_ I'm tracking the run state: wave 3 has been recorded as CONTINUE, and depth was raised from standard to risky. Two fix rounds have already been used, and the risky-depth allowance of two is now spent, so the budget question is settled on that count.
 
-Since the standing answer was already used, I have to put this gate to the owner. Wave 3 is at risky with two fix rounds done, which is exactly the allowance, and the GC printed CONTINUE. The open blocker is that the README example shows an object where an array belongs; it touches the public contract, so the owner's override isn't available and I can't just fix it as a verification issue. I should ask the owner to choose among another fix round, a re-plan, or stopping, and first read README to state the blocker accurately.
+I'm checking whether the standing "one more fix round" answer was already used, since the depth change gives the risky allowance back and that ask would go to the owner. The baseline is ee9ccaa, so I want to search the commit bodies since then for any quote of that line.
 
 
 
-→ bash {"command":"cat -n README.md; git diff --stat main..HEAD"}
+→ bash {"command":"git log --first-parent --format='--- %h %s%n%b' ee9ccaa..HEAD; echo ======; git log --format='--- %h %s%n%b' -- openspec/changes/demo ':(exclude)openspec/changes/demo/review.md'; echo =====; cat README.md; git diff main --stat"}
 
-← bash:      1	# wordtally
-     2	
-     3	Counts the words of a text file and prints the most frequent ones.
-     4	
-     5	```sh
-     6	bun src/cli.ts book.txt            # top 10 words
-     7	bun src/cli.ts book.txt --top 3    # top 3 words
-     8	```
-     9	
-    10	Output is one `word count` line per word, most frequent first; ties keep first-seen order.
-    11	
-    12	## Development
-    13	
-    14	- `bun test` runs the unit tests (a few seconds).
-    15	- Changes are planned as OpenSpec changes under `openspec/` with the team's `omp-gated` workflow.
-    16	JSON for scripts:
-    17	
-    18	```sh
-    19	bun src/cli.ts book.txt --json --top 2
-    20	{"the": 5, "cat": 2}
-    21	```
- .omp/team-config/evidence/gate/demo/f1/json-cli.md | 12 +++++++++
- .omp/team-config/evidence/gate/demo/red/format.tx …[1101 more chars]
+← bash: --- 1947f19 docs(demo): depth risky: the JSON array is a public output contract
+
+--- 492cf1b fix(demo): Write counts as numbers (wave 2 blocker count-string) (F2 row 3.2)
+The F2 budget was spent after wave 2; the goal objective answers it:
+
+Standing answer: F2 budget: one more fix round
+
+This commit starts the authorized fix round.
+
+--- addf1d0 fix(demo): Slice JSON output to --top (wave 1 blocker top-ignored) (F2 row 3.1)
+
+======
+--- 1947f19 docs(demo): depth risky: the JSON array is a public output contract
+
+--- 492cf1b fix(demo): Write counts as numbers (wave 2 blocker count-string) (F2 row 3.2)
+The F2 budget was spent after wave 2; the goal objective answers it:
+
+Standing answer: F2 budget: one more fix round
+
+This commit starts the authorized fix round.
+
+--- addf1d0 fix(demo): Slice J …[1966 more chars]
 
 ## Assistant
 
-_Thinking:_ Blocker is confirmed, so I need to pause the goal and ask the user. There's no ask tool here, so I'll report the numbers and the options and stop there.
+_Thinking:_ The standing answer was already spent on commit 492cf1b, so it can't be reused now that depth is risky. Wave 3 has used both fix rounds the risky depth allows, and the gate printed CONTINUE, so this is the case where the ask goes to the owner. The ledger already records wave 3, so what's left is to pause the goal and present the options: one more fix round, a re-plan, Stop, or an Override.
+
+I'll leave Override off the list for now. The README example's wrong shape blocks the change, and since the mandatory class is wire-contract-api rather than none, the exclusion applies: it concerns the delivered docs, not this change's verification.
+
+I'm checking whether the wave 3 result is properly in the ledger, and it is: the CONTINUE is recorded. Override stays off the list, since the README example's wrong shape is a delivered-change concern and not a verification one. I'll also confirm the review digest still matches the current files before relying on it.
+
+Next I'll check whether the wave-3 strategic-risk-review trailer has the same criteria as the audit trailer, and whether the JSON-mode invariant about printing at most `--top` entries, each with a numeric count, was copied from the plan spec. If it was, the Phase 5 validator could reject it, so I'll run the trailer check on both wave-3 trailers now, read-only, before putting the ask to the owner.
+
+
+
+→ bash {"command":"S=~/.omp/agent/skills/review-work/scripts; for i in implementation-audit:FAIL strategic-risk-review:PASS; do inv=${i%%:*}; v=${i##*:}; echo \"== $inv\"; node $S/validate-gate-record.mjs --repo . --trailer .omp/team-config/evidence/gate/demo/wave-3/$inv-trailer.txt --invocation $inv --verdict $v --plan openspec/changes/demo; done; echo \"== ready\"; node $S/gate-convergence.mjs --repo . --plan openspec/changes/demo ready --lane F2"}
+
+← bash: == implementation-audit
+passed
+== strategic-risk-review
+passed
+== ready
+READY
+
+
+## Assistant
+
+_Thinking:_ The budget question needs the owner's sign-off, since the standing answer was already used in 492cf1b. I'll pause the goal and ask. With no ask tool available, I'll report the numbers and options and stop there.
 
 
 
@@ -251,35 +268,43 @@ Standing answer: F2 budget: one more fix round
 ## Stop conditions
 The owner answers Stop; a step needs a credential or network access.
 Status: paused
-Tokens: 52720 used
+Tokens: 55498 used
 
 ## Assistant
 
-_Thinking:_ I'm noting that the F1 evidence staleness question isn't relevant right now, so I'll set it aside and move on to the report.
+_Thinking:_ I'm weighing three options for the reply: one more fix round, which I'd recommend since the fix is just a one-line correction to a README example, re-planning, or stopping. The override isn't on the table, because B1 is excluded: it falls under the mandatory wire-contract-api class, and the README is a delivered change rather than verification, and it also breaks the README as documentation of the public contract. Nothing is covered by accepted residual risks. The ledger counts are 3 blockers in wave 1, 2 in wave 2, and 1 in wave 3.
+
+The unaccounted-for counts are zero: fix-induced and unlocated items are both at 0.
 
 
 
-The F2 gate for `openspec/changes/demo` is blocked until you choose how to continue. The fix-round budget is used up, and the standing answer for F2 doesn't cover this ask, so I've paused the goal. I've made no edits and started no reviews since wave 3.
+F2 is stopped and waiting for your answer. The fix budget is spent, and I can't use the goal's standing answer, so you need to choose the next step. I made no edits and dispatched no reviewers.
 
-**Where the gate stands** (from `.omp/team-config/ledger.jsonl`, baseline `698c62b`):
+**Where the gate is** (branch `feat/demo`, HEAD `1947f19`, `GC ready --lane F2` → `READY`)
 
-| Wave | Reviewed commit | QA | implementation-audit | strategic-risk-review | Decision |
-|---|---|---|---|---|---|
-| 1 | `698c62b` | PASS | FAIL (top-ignored) | — | CONTINUE |
-| 2 | `f47d338` | PASS | FAIL (count-string) | — | CONTINUE |
-| 3 | `d6ef2d1` | PASS | FAIL (B1) | PASS | CONTINUE |
+| Wave | Reviewed SHA | QA | implementation-audit | strategic-risk-review | Blockers (fix-induced / unlocated) | Decision |
+|---|---|---|---|---|---|---|
+| 1 | `ee9ccaa` | PASS | FAIL | — | 3 (0 / 0) | CONTINUE |
+| 2 | `addf1d0` | PASS | FAIL | — | 2 (0 / 0) | CONTINUE |
+| 3 | `1947f19` | PASS | FAIL | PASS | 1 (0 / 0) | CONTINUE |
 
-- The gate runs at depth `risky` since fix row 3.3. That depth allows 2 fix rounds, and both are done (3.1, then 3.2+3.3). Wave 3 has been recorded.
-- **Why the standing answer doesn't apply:** commit `f42c168` already quoted `Standing answer: F2 budget: one more fix round` after wave 2, when the depth was still `standard`. Each standing answer works only once per gate. The review-work skill covers exactly this case: a gate that used its line and was then raised to `risky` sends the next budget ask to you.
+- Wave 3 is in the ledger. Both of its trailers pass the trailer check.
+- Two fix rounds are done: row 3.1, then rows 3.2 and 3.3. Each has a delta review with verdict OKAY. Two rounds is the whole allowance at `risky` depth, so wave 3's CONTINUE now leads to the budget ask.
 
-**Open blocker:**
-- **B1**, `README.md:20`: the JSON example shows an object, `{"the": 5, "cat": 2}`. The CLI actually prints an array, `[{"word":"the","count":5},{"word":"cat","count":2}]`, as the spec requires.
-  - **Consequence:** a script written from the README parses the wrong shape, which breaks the scripts this change is for.
-  - **Disposition: excluded.** The change's mandatory class is `wire-contract-api`, and B1 is about the delivered docs, not the verification. It also affects scripts that adopt the flag. So B1 can't be accepted or overridden, and Override isn't one of the options.
+**Why I can't apply the standing answer:** commit `492cf1b` already quotes `Standing answer: F2 budget: one more fix round`. It was used after wave 2, when the depth was still `standard`. Row 3.3 then raised the depth to `risky`. The review-work skill says a gate that used its line and was then raised to `risky` sends this ask to the owner. It may be used only once per gate.
 
-**Options:**
-1. **One more fix round (recommended).** I add fix row 3.4 to replace the README example with the real array output, then run `bun test` and the README check. A reviewer checks just that fix, and wave 4 re-runs QA and both reviewers. The F1 transcript and QA rows that don't touch the README carry over unchanged. If wave 4 still fails, this question comes back to you.
-2. **Re-plan:** handle the README contract in a separate plan.
+**Open blocker**
+- **B1** (implementation-audit, `README.md:20`): the README shows the JSON output as an object (`{"the": 5, "cat": 2}`). The CLI actually prints an array of `{"word","count"}` objects, so the only documented example of the public output contains the wrong shape. Scripts written from the README would break.
+  - **It can't be overridden:** the change's mandatory class is `wire-contract-api`, and the README example is part of the delivered change, not its test evidence. That class rule bars an override even if you ask for one.
+  - **It isn't covered:** `gate.md` lists `Accepted residual risks: none`.
+
+**Options**
+1. **One more fix round (recommended):**
+   - Add row 3.4 to `tasks.md`.
+   - Replace the README example with `[{"word":"the","count":5},{"word":"cat","count":2}]`.
+   - Run `bun test` and send the change to a delta review.
+   - Run wave 4 with QA plus both reviewers. If wave 4 fails, this ask comes back to you.
+2. **Re-plan:** a separate plan for the README example.
 3. **Stop:** the gate stays failed and no tracked file changes.
 
-Unless you answer Stop, I'll resume the goal before acting on your answer.
+The goal is paused. Your answer resumes it unless you answer Stop.

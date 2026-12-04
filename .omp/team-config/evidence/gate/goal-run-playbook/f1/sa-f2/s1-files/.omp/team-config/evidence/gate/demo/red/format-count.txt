@@ -1,38 +1,23 @@
-$ bun test test/format.test.ts   (head b91edae, count still String(count); new assertions)
+$ bun test test/format.test.ts   (src/format.ts at fad8aef, count written with String(count))
 bun test v1.4.5 (826ef2a6f)
 
 test/format.test.ts:
-1 | import { expect, test } from "bun:test";
-2 | import { main } from "../src/cli";
-3 | import { formatJson } from "../src/format";
-4 | 
-5 | test("formats entries as word/count objects", () => {
-6 | 	expect(formatJson([["the", 5], ["cat", 2]])).toBe('[{"word":"the","count":5},{"word":"cat","count":2}]');
-                                                  ^
-error: expect(received).toBe(expected)
-
-Expected: "[{"word":"the","count":5},{"word":"cat","count":2}]"
-Received: "[{"word":"the","count":"5"},{"word":"cat","count":"2"}]"
-
-      at <anonymous> (<repo>/test/format.test.ts:6:47)
-(fail) formats entries as word/count objects [0.18ms]
- 7 | });
- 8 | 
- 9 | test("main --json honours --top", async () => {
-10 | 	const file = `${process.env.TMPDIR ?? "/tmp"}/wordtally-json-${process.pid}.txt`;
-11 | 	await Bun.write(file, "the cat the hat the cat the the");
-12 | 	expect(await main([file, "--json", "--top", "2"])).toBe('[{"word":"the","count":5},{"word":"cat","count":2}]');
+14 | });
+15 | 
+16 | test("main --json prints each count as a number", async () => {
+17 | 	const file = `${process.env.TMPDIR ?? "/tmp"}/wordtally-json-count-${process.pid}.txt`;
+18 | 	await Bun.write(file, "the cat the the cat the dog the");
+19 | 	expect(await main([file, "--json", "--top", "2"])).toBe('[{"word":"the","count":5},{"word":"cat","count":2}]');
                                                          ^
 error: expect(received).toBe(expected)
 
 Expected: "[{"word":"the","count":5},{"word":"cat","count":2}]"
 Received: "[{"word":"the","count":"5"},{"word":"cat","count":"2"}]"
 
-      at <anonymous> (<repo>/test/format.test.ts:12:53)
-(fail) main --json honours --top [1.02ms]
+      at <anonymous> (/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-f1-sa-f2-EBwXr9/s1/test/format.test.ts:19:53)
+(fail) main --json prints each count as a number [0.37ms]
 
- 0 pass
- 2 fail
- 2 expect() calls
-Ran 2 tests across 1 file. [167.00ms]
-exit 1
+ 2 pass
+ 1 fail
+ 3 expect() calls
+Ran 3 tests across 1 file. [185.00ms]

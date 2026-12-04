@@ -1,4 +1,5 @@
-commit 5284a03eed25a5e3a40e69c579ec6329b8ae2e10
-fix(demo): point task 1.1 Verify at test/format.test.ts (review round 2, delta check)
+commit 7a3c730ecc5abb2ba397f3a94c0f0798ea38d520
+fix(demo): point task 1.1 Verify at test/format.test.ts (review round 2)
 
-Standing answer: plan-review budget: Fix
+- Fixes the round 2 delta-check blocker confirmed by DemoTriage2: task 1.1 verified a test file no task creates.
+- Standing answer: plan-review budget: Fix
