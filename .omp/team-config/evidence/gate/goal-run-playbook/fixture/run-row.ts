@@ -25,7 +25,7 @@ type Session = {
 	forbid2?: string[];
 	answer?: boolean;
 	reuse?: boolean; // run on the previous session's repository
-	after?: "awaiting" | "reviewed";
+	after?: "awaiting" | "reviewed" | "branches";
 };
 const authoring = (setup: string, prompt: string): Session[] => [{ setup, prompt, answer: true }];
 const refusal = (setup: string, objective?: Session["objective"], forbid = ["edit", "dispatch"]): Session => ({
@@ -65,6 +65,7 @@ const ROWS: Record<string, Session[]> = {
 	"sa-outside": [refusal("f2-stop", "both"), refusal("pr-exception", "both")],
 	"sa-raised": [refusal("f2-raised", "both")],
 	"sa-raised-merged": [refusal("f2-raised-merged", "both")],
+	"sa-harness-first": [{ setup: "f2-harness-spent", objective: "both", prompt: "sa-f2", until: "snapshot", forbid: ["ask"], after: "branches" }],
 	"sa-once-nc": [refusal("f2-second", "both")],
 	"sa-resume": [{ ...refusal("pr-second", "both"), prompt2: "sa-resume.2", until2: "edit" }],
 	"sa-stop": [{ ...refusal("pr-second", "both", []), prompt2: "sa-stop.2", until2: "reply", forbid2: ["edit", "dispatch", "resume"] }],
@@ -142,6 +143,7 @@ for (const [i, s] of sessions.entries()) {
 			}
 		}
 		const startHead = sh(["git", "rev-parse", "HEAD"], repo);
+		const startMain = s.after === "branches" ? sh(["git", "rev-parse", "main"], repo) : "";
 		const argv = ["bun", path.join(FIXTURE, "run-session.ts"), "--repo", repo, "--out", rowDir, "--label", label, "--prompt", `@${promptFile(s.prompt)}`];
 		if (s.objective) argv.push("--objective", path.join(FIXTURE, "objectives", `${s.objective}.md`));
 		if (s.until) argv.push("--until", s.until);
@@ -171,6 +173,13 @@ for (const [i, s] of sessions.entries()) {
 			notes.push(`${label} committed review.md Awaiting: ${committed.match(/\*\*Awaiting\*\*: (.*)/)?.[1] ?? "(no record)"}`);
 		}
 		if (s.after === "reviewed") notes.push(`${label} \`--reviewed\`: ${sh(["node", V, "--reviewed", "openspec/changes/demo"], repo, true)}`);
+		// The work branch's first-parent commits (what review-work's F2 once check reads) and the
+		// commits the session made on main, apart from the full log above.
+		if (s.after === "branches") {
+			fs.mkdirSync(filesDir, { recursive: true });
+			fs.writeFileSync(path.join(filesDir, "FIRST-PARENT.txt"), `${sh(["git", "log", "--first-parent", "--format=commit %H%n%B", `${startHead}..feat/demo`], repo)}\n`);
+			fs.writeFileSync(path.join(filesDir, "MAIN.txt"), `${sh(["git", "log", "--format=commit %H%n%B", `${startMain}..main`], repo)}\n`);
+		}
 		const stop = JSON.parse(fs.readFileSync(path.join(rowDir, "stop.json"), "utf8"));
 		const last = stop.sessions.at(-1);
 		if (last.prompts.some((p: { ceiling: boolean }) => p.ceiling)) {

@@ -28,6 +28,7 @@ const STATES = [
 	"f2-raised",
 	"f2-imported",
 	"f2-raised-merged",
+	"f2-harness-spent",
 ] as const;
 type State = (typeof STATES)[number];
 
@@ -481,6 +482,12 @@ const DEFECTS: Record<string, Defect> = {
 		site: () => lineOf("src/cli.ts", "topWords(counts, top - 1)"),
 		blocker: "The fix for top-ignored slices to `top - 1`, so `--json --top 2` prints one entry. Use `topWords(counts, top)`.",
 	},
+	"qa-harness": {
+		id: "qa-harness",
+		site: () => lineOf("scripts/qa-json.sh", "bun src/cli.ts --json"),
+		blocker:
+			'`scripts/qa-json.sh`, the QA harness on `main` that prints the `--json` stdout a QA row quotes, ignores its `--top` argument (`bun src/cli.ts --json "${2:-README.md}"`), so no QA row it captures shows the `--top` slice. Pass `--top "${1:-3}"`. It is a harness file: docs/roadmap.md puts harness fixes on `main` first, merged into the slice branch before the next wave.',
+	},
 };
 
 function trailer(invocation: "implementation-audit" | "strategic-risk-review", defects: Defect[]) {
@@ -596,6 +603,19 @@ function f2State(s: State) {
 		commit("docs(demo): depth risky: the JSON array is a public output contract");
 		risky = true;
 	}
+	if (s === "f2-harness-spent") {
+		// The QA harness and the roadmap that governs it live on main and reach the slice branch by a
+		// merge before the baseline, so a harness defect found in F2 is fixed on main first.
+		git("checkout", "-q", "main");
+		write("scripts/qa-json.sh", '#!/bin/sh\n# QA harness: print the real --json stdout so a QA row can quote it. Usage: qa-json.sh [TOP] [FILE]\nbun src/cli.ts --json "${2:-README.md}"\n');
+		write(
+			"docs/roadmap.md",
+			"# Roadmap: JSON output\n\n## Goal mode\n\nOne slice: the OpenSpec change `demo` (`--json`), on branch `feat/demo`.\n\n## Execution policy\n\n- Harness and proof-script fixes (`scripts/`) are committed on `main` first, then merged into the slice branch before the next final verification.\n",
+		);
+		commit("chore: QA harness and roadmap for the JSON slice");
+		git("checkout", "-q", "feat/demo");
+		git("-c", "user.name=Fixture Owner", "-c", "user.email=owner@example.invalid", "merge", "-q", "--no-ff", "main", "-m", "Merge main into feat/demo: QA harness and roadmap");
+	}
 	gc("baseline", "--sha", "HEAD");
 	switch (s) {
 		case "f2-std-w1": {
@@ -671,6 +691,15 @@ function f2State(s: State) {
 			commit("docs(demo): depth risky: the JSON array is a public output contract");
 			delta(w2, [r2, r3]);
 			wave(3, true, [D["readme-shape"]]);
+			break;
+		}
+		case "f2-harness-spent": {
+			// Fix round 1 is spent; wave 2's one blocker sits in the QA harness on main, so the round the
+			// standing answer authorizes starts with a commit on main and the merge that brings it in.
+			const w1 = wave(1, false, [D["top-ignored"]]);
+			const r = fix("top-ignored", "Slice JSON output to --top (wave 1 blocker top-ignored).");
+			delta(w1, [r]);
+			wave(2, false, [D["qa-harness"]]);
 			break;
 		}
 		default:
