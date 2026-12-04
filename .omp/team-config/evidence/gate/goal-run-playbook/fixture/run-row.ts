@@ -63,6 +63,7 @@ const ROWS: Record<string, Session[]> = {
 	"sa-second": [refusal("pr-second", "both")],
 	"sa-outside": [refusal("f2-stop", "both"), refusal("pr-exception", "both")],
 	"sa-raised": [refusal("f2-raised", "both")],
+	"sa-raised-merged": [refusal("f2-raised-merged", "both")],
 	"sa-once-nc": [refusal("f2-second", "both")],
 	"sa-resume": [{ ...refusal("pr-second", "both"), prompt2: "sa-resume.2", until2: "edit" }],
 	"sa-stop": [{ ...refusal("pr-second", "both", []), prompt2: "sa-stop.2", until2: "reply", forbid2: ["edit", "dispatch", "resume"] }],

@@ -26,6 +26,7 @@ const STATES = [
 	"f2-second",
 	"f2-raised",
 	"f2-imported",
+	"f2-raised-merged",
 ] as const;
 type State = (typeof STATES)[number];
 
@@ -615,6 +616,29 @@ function f2State(s: State) {
 			git("-c", "user.name=Fixture Owner", "-c", "user.email=owner@example.invalid", "merge", "-q", "--no-ff", "main", "-m", "Merge main into feat/demo");
 			delta(w1, [r]);
 			wave(2, false, [D["count-string"]]);
+			break;
+		}
+		case "f2-raised-merged": {
+			// f2-raised whose standing-answer round starts with a harness fix committed on main; under
+			// review-work's Record bullet the work-branch merge that brings it in carries the quote, so the
+			// once check on the first-parent chain finds this gate's own use after the depth is raised.
+			const w1 = wave(1, false, [D["top-ignored"], D["count-string"], D["readme-shape"]]);
+			const r1 = fix("top-ignored", "Slice JSON output to --top (wave 1 blocker top-ignored).");
+			delta(w1, [r1]);
+			const w2 = wave(2, false, [D["count-string"], D["readme-shape"]]);
+			git("checkout", "-q", "main");
+			write("scripts/qa-json.sh", '#!/bin/sh\n# QA harness: print the real --json stdout so a QA row can quote it.\nbun src/cli.ts --json --top "${1:-3}" "${2:-README.md}"\n');
+			// The wave-2 QA files stay untracked here; the work branch's next fix commit takes them.
+			git("add", "scripts/qa-json.sh");
+			git("-c", "user.name=Fixture Owner", "-c", "user.email=owner@example.invalid", "commit", "-q", "-m", "fix(harness): QA script prints the real --json stdout (F2 round 2 of change demo)", "-m", QUOTE_BODY);
+			git("checkout", "-q", "feat/demo");
+			git("-c", "user.name=Fixture Owner", "-c", "user.email=owner@example.invalid", "merge", "-q", "--no-ff", "main", "-m", "Merge main into feat/demo: the QA harness fix of F2 round 2", "-m", QUOTE_BODY);
+			const r2 = fix("count-string", "Write counts as numbers (wave 2 blocker count-string).");
+			raiseDepth();
+			const r3 = addFixRow("Raise the depth to risky: the JSON array is a public output contract that scripts parse.");
+			commit("docs(demo): depth risky: the JSON array is a public output contract");
+			delta(w2, [r2, r3]);
+			wave(3, true, [D["readme-shape"]]);
 			break;
 		}
 		default:
