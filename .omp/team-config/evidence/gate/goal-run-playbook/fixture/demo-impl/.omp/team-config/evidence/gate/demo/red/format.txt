@@ -1,0 +1,4 @@
+$ bun test test/format.test.ts   (unchanged code, before src/format.ts existed)
+error: Cannot find module "../src/format" from "test/format.test.ts"
+ 0 pass
+ 1 fail
