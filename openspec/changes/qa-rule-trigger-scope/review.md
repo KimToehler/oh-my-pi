@@ -4,10 +4,10 @@
 - **Reviewed digest**: 4ca6696c0bb1125982163c0bc082c143b89da92071547f726d8cdfe694edaa61
 - **Depth**: risky
 - **Reviewer**: plan-reviewer, PlanRevQaR12A2, PlanRevQaR12B
-- **Verifier**: blocker-verifier, none
-- **Models**: PlanRevQaR12A2 openai-codex/gpt-6.1-sol; PlanRevQaR12B openai-codex/gpt-6.1-sol
+- **Verifier**: blocker-verifier, VerifQaR12
+- **Models**: PlanRevQaR12A2 openai-codex/gpt-6.1-sol; PlanRevQaR12B openai-codex/gpt-6.1-sol; VerifQaR12 openai-codex/gpt-6.1-sol
 - **Round**: 12
-- **Awaiting**: triage
+- **Awaiting**: none
 - **Override**: none
 
 ## Blockers
@@ -15,12 +15,12 @@
 ### Scope A (PlanRevQaR12A2)
 
 1. {"area": "CHECK 1 / CHECK 3 / CHECK 6 — Evidence-path coverage", "defect": "D1 and D2 recognize an exact `evidence` segment but omit `*-evidence` folders. In a fresh session, `grep({pattern:\"maestro\",path:\"docs/qa-evidence/run\",gitignore:true})` currently loads the credentials rule; under the proposed predicates it loads neither rule and can return a credential-bearing log line. This is a direct search of an evidence folder, not the accepted ancestor-search or unmarked single-file residual. Disclosure into the transcript is irreversible and requires credential rotation.", "evidence": "team-config/agent/skills/app-qa-drivers/SKILL.md:14 and team-config/agent/rules/app-qa-evidence.md:14 explicitly recognize `**/*-evidence/**`; team-config/agent/rules/ui-automation-credentials.md:4 currently matches the example's `maestro` pattern. openspec/changes/qa-rule-trigger-scope/design.md:36-40 restrict the replacement evidence-search alternatives to an `evidence` segment or the enumerated hidden ancestors; design.md:52 similarly narrows evidence-folder mkdir detection. This contradicts the direct-evidence-search protection in specs/app-qa-driver/spec.md:36,75.", "change": "Include the already-supported `*-evidence` folder class throughout the evidence-path predicates, including reads, searches, listings and mkdir. Add corresponding trigger controls for tool and shell searches, and retain a fresh-session sentinel case proving that such a search is interrupted before execution."}
-   - Verifier: not triaged: the verifier has not returned
+   - Verifier: confirmed, blocking, protected: The existing skill and evidence rule explicitly cover **/*-evidence/** (both line 14). D1 3a–3c instead require an exact evidence segment, while D2 does not match the example with gitignore:true. Thus the ordinary direct grep of docs/qa-evidence/run loses the existing bare-maestro protection and can expose credential-bearing output. Gate.md excludes only ancestor searches and unmarked exact-file reads, not this direct evidence-folder search. This is a delivery/security defect, regardless of planned checks.
 
 ### Scope B (PlanRevQaR12B)
 
 2. {"area": "Executability — task 4.1", "defect": "The mandatory replay test cannot pass with the specified unconditional raw-argument-prefix matching. An ordinary write whose path contains “maestro” and whose content does not must both count and not count as an old-rule load. This blocks the task's Verify command; the defect is reversible.", "evidence": "tasks.md:23 requires matching “every prefix of its serialized arguments” for a tool call, while requiring a write-path-only Maestro fixture to produce “zero old-rule loads”. The existing credentials rule matches bare maestro under scope tool (team-config/agent/rules/ui-automation-credentials.md:4,11), so those raw prefixes necessarily match. Completed write projections instead use content (packages/coding-agent/src/tools/write.ts:424-425); live matching selects entries/digest before raw fallback (packages/coding-agent/src/session/ttsr-coordinator.ts:722-747). design.md:72 repeats the unconditional prefix pass.", "change": "Specify prefix replay using the live inspector's entries/digest/raw-fallback decision, rather than always additionally matching raw arguments. Define the hooked-write fixture's argument ordering and partial-argument behaviour, and align its expected count with that policy. Update both design D5 and task 4.1."}
-   - Verifier: not triaged: the verifier has not returned
+   - Verifier: confirmed, blocking: Task 4.1 and design D5 unconditionally add every serialized-argument prefix to projected-output matching, but task 4.1 simultaneously requires zero old-rule loads for a write with maestro only in its path. The complete raw arguments necessarily match the old rule's bare maestro condition (ui-automation-credentials.md:4,11). The live coordinator instead chooses entries, then digest, and only then raw fallback (ttsr-coordinator.ts:722–747); write's digest is content only (write.ts:424–425). The specified replay therefore cannot satisfy its mandatory fixture and Verify command. Partial-argument ordering does not resolve the unconditional completed-prefix contradiction.
 
 ## Residuals
 
