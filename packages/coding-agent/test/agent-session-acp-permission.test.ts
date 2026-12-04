@@ -175,6 +175,8 @@ function initializeAcpUi(
 			getContextUsage: () => undefined,
 			compact: async () => {},
 			getSystemPrompt: () => [],
+			getSkills: () => [],
+			setSkillHidden: async () => {},
 		},
 		undefined,
 		ui,

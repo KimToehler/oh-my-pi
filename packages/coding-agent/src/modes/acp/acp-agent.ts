@@ -68,6 +68,7 @@ import { runExtensionCompact } from "../../extensibility/extensions/compact-hand
 import { getSessionSlashCommands } from "../../extensibility/extensions/get-commands-handler";
 import { parseSkillInvocation } from "../../extensibility/skills";
 import { PYTHON_KERNEL_CANCEL_BUDGET_MS } from "../../eval/py/kernel";
+import { loadAllMCPConfigs } from "../../mcp/config";
 import { MCPManager } from "../../mcp/manager";
 import { reconnectMcpManagerServer } from "../../mcp/oauth-reauth";
 import type { MCPServerConfig } from "../../mcp/types";
@@ -92,7 +93,8 @@ import { modelsAreEqual } from "@oh-my-pi/pi-catalog/models";
 import { shortenPath } from "../../utils/render-utils";
 import { BlobStore, resolveImageDataSync } from "../../session/blob-store";
 import { relocateHeadlessSession } from "../../session/headless-relocation";
-import { isSilentAbort, SKILL_PROMPT_MESSAGE_TYPE, USER_INTERRUPT_LABEL } from "../../session/messages";
+import { isSilentAbort, USER_INTERRUPT_LABEL } from "../../session/messages";
+import { createSkillPromptMessage } from "../skill-command";
 import type { SessionInfo as StoredSessionInfo } from "../../session/session-listing";
 import { SessionManager } from "../../session/session-manager";
 import { resolveResumeLocation } from "../../session/session-resume-location";
@@ -179,7 +181,12 @@ import { buildToolCallStartUpdate, extractAssistantMessageText } from "./acp-eve
 
 import { cfgDisabledExtensions, cfgExtensions } from "../../extensibility/settings";
 import { cfgGoalEnabled } from "../../goals/settings";
-import { cfgMcpStartupTimeoutMs } from "../../mcp/settings";
+import {
+	cfgMcpAcpServers,
+	cfgMcpAllowedServers,
+	cfgMcpEnableProjectConfig,
+	cfgMcpStartupTimeoutMs,
+} from "../../mcp/settings";
 import { cfgPlanEnabled } from "../../plan-mode/settings";
 import { currentTheme } from "@oh-my-pi/pi-tui/theme/runtime";
 import { extensionTheme } from "../../ui/extensions/render-output";
@@ -1642,7 +1649,7 @@ export class AcpAgent implements Agent {
 		if (!record.session.skillsSettings?.enableSkillCommands) {
 			return false;
 		}
-		const parsed = parseSkillInvocation(text);
+		const parsed = parseSkillInvocation(text, [text]);
 		if (!parsed) {
 			return false;
 		}
@@ -1656,16 +1663,7 @@ export class AcpAgent implements Agent {
 		// Stop (or a replacing prompt) during the skill read: the skill must not run afterwards.
 		if (this.#isClosed(record)) return true;
 		if (turn && (turn.work.cancelRequested || turn.settled || this.#turnOf(record) !== turn)) return true;
-		await record.session.promptCustomMessage(
-			{
-				customType: SKILL_PROMPT_MESSAGE_TYPE,
-				content: images.length > 0 ? [{ type: "text", text: built.message }, ...images] : built.message,
-				display: true,
-				details: built.details,
-				attribution: "user",
-			},
-			{ streamingBehavior: "steer" },
-		);
+		await record.session.promptCustomMessage(createSkillPromptMessage(built, images), { streamingBehavior: "steer" });
 		return true;
 	}
 
@@ -3665,6 +3663,8 @@ export class AcpAgent implements Agent {
 				shutdown: () => {},
 				getContextUsage: () => record.session.getContextUsage(),
 				getSystemPrompt: () => record.session.systemPrompt,
+				getSkills: () => record.session.skills,
+				setSkillHidden: (name, hidden) => record.session.setSkillHidden(name, hidden),
 				runEphemeralTurn: args => record.session.runEphemeralTurn(args),
 				compact: instructionsOrOptions => runExtensionCompact(record.session, instructionsOrOptions),
 			},
@@ -3768,7 +3768,36 @@ export class AcpAgent implements Agent {
 		// stale tool set after this reconfiguration installs the new one.
 		await record.mcpRefreshChain;
 		record.mcpRefreshChain = undefined;
-		if (servers.length === 0) {
+		const configs: MCPConfigMap = {};
+		const sources: MCPSourceMap = {};
+		// `mcp.acpServers` opts named on-disk servers into ACP sessions for hosts that cannot pass
+		// them (#16783). Normal discovery resolves them, so `enabled: false`, `disabledServers` and
+		// `mcp.enableProjectConfig` still apply; a client-declared server of the same name wins below.
+		// The session's own allow-list (`mcp.allowedServers`, `--only-mcp`) still bounds them.
+		const allowed = cfgMcpAllowedServers.get(record.session.settings);
+		const acpServerNames = cfgMcpAcpServers
+			.get(record.session.settings)
+			.filter(name => allowed.length === 0 || allowed.includes(name));
+		if (acpServerNames.length > 0) {
+			const discovered = await loadAllMCPConfigs(record.session.sessionManager.getCwd(), {
+				enableProjectConfig: cfgMcpEnableProjectConfig.get(record.session.settings),
+				allowedServers: acpServerNames,
+				// A server named here is wanted as MCP: never swap it for the native Exa integration.
+				filterExa: false,
+			});
+			Object.assign(configs, discovered.configs);
+			Object.assign(sources, discovered.sources);
+		}
+		for (const server of servers) {
+			configs[server.name] = this.#toMcpConfig(server);
+			sources[server.name] = {
+				provider: "acp",
+				providerName: "ACP Client",
+				path: `acp://${server.name}`,
+				level: "project",
+			};
+		}
+		if (Object.keys(configs).length === 0) {
 			record.mcpManager = undefined;
 			await record.session.refreshMCPTools([]);
 			return;
@@ -3805,18 +3834,6 @@ export class AcpAgent implements Agent {
 			// Failures are logged once via the stored chain's catch above.
 			enqueueMcpToolsRefresh().catch(() => {});
 		});
-		const configs: MCPConfigMap = {};
-		const sources: MCPSourceMap = {};
-		for (const server of servers) {
-			configs[server.name] = this.#toMcpConfig(server);
-			sources[server.name] = {
-				provider: "acp",
-				providerName: "ACP Client",
-				path: `acp://${server.name}`,
-				level: "project",
-			};
-		}
-
 		// Honor the user's startup window like the interactive path does
 		// (`sdk.ts`); `OMP_MCP_STARTUP_TIMEOUT_MS` still takes precedence.
 		const result = await manager.connectServers(

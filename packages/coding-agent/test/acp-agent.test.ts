@@ -42,7 +42,7 @@ import {
 import { TOOL_NAME as DELAYED_MCP_TOOL_NAME } from "./fixtures/delayed-tool-mcp";
 import { createTestSession, disposeTestSessions, harnessDir } from "./helpers/t-agent-session-7";
 
-import { cfgMcpStartupTimeoutMs } from "@oh-my-pi/pi-coding-agent/mcp/settings";
+import { cfgMcpAcpServers, cfgMcpStartupTimeoutMs } from "@oh-my-pi/pi-coding-agent/mcp/settings";
 import { cfgPlanAutosave, cfgPlanAutosaveDir, cfgPlanEnabled } from "@oh-my-pi/pi-coding-agent/plan-mode/settings";
 import { cfgGoalEnabled } from "@oh-my-pi/pi-coding-agent/goals/settings";
 import type { GoalHostSession } from "@oh-my-pi/pi-coding-agent/goals/host-controller";
@@ -938,6 +938,31 @@ describe("ACP agent", () => {
 		expect(session.planModeState?.enabled).toBe(true);
 		expect(session.model).toBe(TEST_MODELS[0]);
 
+		harness.abortController.abort();
+	});
+
+	it("keeps running when the client is gone before the bootstrap updates go out", async () => {
+		// A client that disconnects right after `session/new` fails every later write.
+		let disconnected = false;
+		const refused = Promise.withResolvers<void>();
+		const harness = await createHarness({
+			sessionUpdateHook: () => {
+				if (!disconnected) return;
+				refused.resolve();
+				throw new TypeError("Cannot write to a WritableStream that is closing or closed");
+			},
+		});
+		vi.useFakeTimers();
+		const { sessionId } = await harness.agent.newSession({ cwd: harness.cwdA, mcpServers: [] });
+		disconnected = true;
+		await advanceBootstrapGuard();
+		vi.useRealTimers();
+		// Building the command list reads skills and commands from disk: the first write lands later.
+		// An unhandled rejection from that write fails this test; one macrotask lets it surface.
+		await refused.promise;
+		await Bun.sleep(1);
+		// The session survives the failed delivery.
+		expect(harness.findSession(sessionId)).toBeDefined();
 		harness.abortController.abort();
 	});
 
@@ -3073,6 +3098,56 @@ describe("ACP agent", () => {
 
 		harness.abortController.abort();
 		await Bun.sleep(0);
+	});
+
+	it("replays recorded tool intents as _meta.intent", async () => {
+		const harness = await createHarness();
+		const stored = new FakeAgentSession(harness.cwdA);
+		harness.sessions.push(stored);
+		stored.sessionManager.appendMessage({ role: "user", content: "run tests", timestamp: Date.now() });
+		stored.sessionManager.appendMessage({
+			...makeAssistantMessage(""),
+			content: [
+				{
+					type: "toolCall",
+					id: "toolu_bash",
+					name: "bash",
+					arguments: { command: "npm test" },
+					intent: "Running tests",
+				},
+				{ type: "toolCall", id: "toolu_read", name: "read", arguments: { path: "a.ts" } },
+			],
+			stopReason: "toolUse",
+		});
+		for (const [toolCallId, toolName] of [
+			["toolu_bash", "bash"],
+			["toolu_read", "read"],
+		]) {
+			stored.sessionManager.appendMessage({
+				role: "toolResult",
+				toolCallId,
+				toolName,
+				content: [{ type: "text", text: "done" }],
+				isError: false,
+				timestamp: Date.now(),
+			});
+		}
+		await stored.sessionManager.ensureOnDisk();
+		await stored.sessionManager.flush();
+
+		await harness.agent.loadSession({ sessionId: stored.sessionId, cwd: harness.cwdA, mcpServers: [] });
+
+		const starts = harness.updates
+			.filter(notification => notification.sessionId === stored.sessionId)
+			.map(notification => notification.update)
+			.filter(update => update.sessionUpdate === "tool_call");
+		expect(starts.find(update => update.toolCallId === "toolu_bash")).toMatchObject({
+			title: "$ npm test",
+			_meta: { intent: "Running tests" },
+		});
+		expect(starts.find(update => update.toolCallId === "toolu_read")?._meta?.intent).toBeUndefined();
+
+		harness.abortController.abort();
 	});
 
 	it("does not replay internal peer messages to ACP clients", async () => {
@@ -6669,6 +6744,8 @@ describe("ACP agent", () => {
 describe("ACP agent MCP server configuration (late-connecting servers)", () => {
 	const FIXTURE_PATH = path.join(import.meta.dir, "fixtures", "delayed-tool-mcp.ts");
 	const BUN_EXEC = process.execPath;
+	const delayedServer = { name: "delayed", command: BUN_EXEC, args: [FIXTURE_PATH], env: [] };
+	const namesOf = (tools: unknown[] = []) => (tools as Array<{ name: string }>).map(tool => tool.name);
 
 	// Real polling, not fake timers: the fixture is a genuine child process
 	// racing MCPManager's own `Bun.sleep`-based 250ms startup window, and a
@@ -6693,7 +6770,6 @@ describe("ACP agent MCP server configuration (late-connecting servers)", () => {
 	it("delivers a late-connecting server's tools via a queued refreshMCPTools call", async () => {
 		const harness = await createHarness();
 		const refreshSpy = spyOn(FakeAgentSession.prototype, "refreshMCPTools");
-		const namesOf = (tools: unknown[]) => (tools as Array<{ name: string }>).map(tool => tool.name);
 
 		try {
 			const created = await harness.agent.newSession({
@@ -6718,13 +6794,40 @@ describe("ACP agent MCP server configuration (late-connecting servers)", () => {
 		}
 	}, 15_000);
 
+	it("loads on-disk servers named in mcp.acpServers alongside the host's, host winning on a name clash (#16783)", async () => {
+		const harness = await createHarness();
+		cfgMcpStartupTimeoutMs.set(Settings.instance, 5_000);
+		cfgMcpAcpServers.set(Settings.instance, ["delayed", "omp_acp_disk_16783"]);
+		const fixture = { type: "stdio", command: process.execPath, args: [FIXTURE_PATH] };
+		await Bun.write(
+			path.join(harness.cwdA, ".mcp.json"),
+			JSON.stringify({
+				mcpServers: {
+					// The host's `delayed` must win: this on-disk entry would never connect.
+					delayed: { type: "stdio", command: "/nonexistent/omp-fixture-binary" },
+					omp_acp_disk_16783: fixture,
+					omp_acp_unlisted_16783: fixture,
+				},
+			}),
+		);
+		const refreshSpy = spyOn(FakeAgentSession.prototype, "refreshMCPTools");
+		try {
+			await harness.agent.newSession({ cwd: harness.cwdA, mcpServers: [delayedServer] });
+			expect(namesOf(refreshSpy.mock.calls[0]?.[0]).sort()).toEqual([
+				`mcp__delayed_${DELAYED_MCP_TOOL_NAME}`,
+				`mcp__omp_acp_disk_16783_${DELAYED_MCP_TOOL_NAME}`,
+			]);
+		} finally {
+			refreshSpy.mockRestore();
+		}
+	}, 15_000);
+
 	it("binds a slow server's tools before session/new returns when mcp.startupTimeoutMs covers it (#19253)", async () => {
 		const harness = await createHarness();
 		// Above the fixture's 450ms initialize delay, so the tools must be bound
 		// by the first, synchronous refresh instead of a background one.
 		cfgMcpStartupTimeoutMs.set(Settings.instance, 5_000);
 		const refreshSpy = spyOn(FakeAgentSession.prototype, "refreshMCPTools");
-		const namesOf = (tools: unknown[]) => (tools as Array<{ name: string }>).map(tool => tool.name);
 
 		try {
 			await harness.agent.newSession({

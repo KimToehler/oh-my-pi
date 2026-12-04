@@ -4,6 +4,7 @@ import type { ToolSession } from "../tools";
 import {
 	approvalRestrictions,
 	denyError,
+	extensionAnswerable,
 	requestApproval,
 	resolveApproval,
 	resolveApprovalFromContext,
@@ -15,6 +16,8 @@ export interface EvalPreludeContext {
 	session: ToolSession;
 	/** Tool-call-shaped identifier assigned to this individual host invocation. */
 	toolCallId: string;
+	/** The eval call whose cell made this invocation; journal approval records point at it, as `toolCallId` is synthetic. */
+	parentToolCallId?: string;
 	/** Cancellation signal for the active eval cell. */
 	signal?: AbortSignal;
 	/**
@@ -209,26 +212,48 @@ async function approvePreludeInvocation(
 	if (resolved.policy === "deny") throw denyError(resolved, definition.name);
 	if (resolved.policy !== "prompt") return;
 
-	const ui = context.context?.ui;
+	const hostUi = context.context?.ui;
 	// A host with an approval dialog (ACP's permission request) can ask even without form UI.
-	if (!ui || (context.context?.hasUI === false && !ui.approve)) {
+	const ui = hostUi && (context.context?.hasUI !== false || hostUi.approve) ? hostUi : undefined;
+	// The enclosing eval call, when the context names one, is the call the host already rendered.
+	const enclosing = context.context?.toolCall;
+	const renderedCallId = enclosing?.toolCalls[enclosing.index]?.id ?? context.toolCallId;
+	// Through the session's broker the approval is reported like a tool's (events and journal) and an extension
+	// may answer it; a context without one (no extension runner) shows the dialog alone.
+	const broker = context.context?.approvalBroker;
+	const { answer, by } = await untilAborted(context.signal, () =>
+		requestApproval(ui, subject, parameters, {
+			reason: resolved.reason,
+			call: { toolCallId: renderedCallId, toolName: definition.name, args: parameters, tier: resolved.tier },
+			signal: context.signal,
+			broker: broker
+				? {
+						broker,
+						subject: {
+							sessionId: context.session.getSessionId?.() ?? "",
+							approvalId: crypto.randomUUID(),
+							toolCallId: context.toolCallId,
+							...(context.parentToolCallId !== undefined && { parentToolCallId: context.parentToolCallId }),
+							toolName: definition.name,
+							...(resolved.reason ? { reason: resolved.reason } : {}),
+							approvalMode: mode,
+							safetyChecks: false,
+						},
+						answerable: extensionAnswerable(resolved, { hasUI: ui !== undefined, safetyChecks: false }),
+					}
+				: null,
+		}),
+	);
+	if (!ui) {
 		throw new Error(
 			`Eval prelude "${definition.name}" requires approval but no interactive UI is available.\n` +
 				`Set tools.approval.${definition.name}: allow or use an interactive UI to approve the call.`,
 		);
 	}
-	// The enclosing eval call, when the context names one, is the call the host already rendered.
-	const enclosing = context.context?.toolCall;
-	const toolCallId = enclosing?.toolCalls[enclosing.index]?.id ?? context.toolCallId;
-	const answer = await untilAborted(context.signal, () =>
-		requestApproval(ui, subject, parameters, {
-			reason: resolved.reason,
-			call: { toolCallId, toolName: definition.name, args: parameters, tier: resolved.tier },
-			signal: context.signal,
-		}),
-	);
-	// No session scope is offered here, so only "once" approves; anything else denies.
-	if (answer !== "once") throw new Error(`Eval prelude call denied by user: ${definition.name}`);
+	// No session scope or grant is offered here, so only "once" approves; anything else denies.
+	if (answer !== "once") {
+		throw new Error(`Eval prelude call denied by ${by === "extension" ? "extension" : "user"}: ${definition.name}`);
+	}
 }
 
 /**
