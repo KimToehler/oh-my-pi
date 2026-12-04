@@ -1,0 +1,31 @@
+# Review
+
+- **Verdict**: REJECT
+- **Reviewed digest**: bbaee8d7344ddbd9644c3e8db4e17f787d91b78eb967f8f0352f79dab545f31a
+- **Depth**: standard
+- **Reviewer**: plan-reviewer, GrpR1Review
+- **Verifier**: blocker-verifier, none
+- **Models**: GrpR1Review openai-codex/gpt-6.1-sol
+- **Round**: 1
+- **Awaiting**: triage
+- **Override**: none
+
+## Blockers
+
+### All scopes (GrpR1Review)
+
+1. {"area": "Workflow compatibility", "defect": "The blanket standing answer to exhausted review budgets cannot follow the existing workflow. In ordinary operation, an exhausted gate requires a user decision; an internal-tooling gate at its hard cap also refuses continuation. Automatically choosing another in-scope fix either bypasses that contract or stalls the autonomous run. This is reversible by correcting the roadmap policy.", "evidence": "openspec/changes/goal-run-playbook/design.md:107-109 and specs/goal-run-authoring/spec.md:55 prescribe automatic fixes and agent-selected answers. team-config/agent/skills/review-work/SKILL.md:477-489 requires the user's answer before further edits or dispatch. Its scripts/gate-convergence.mjs:671-672 refuses continuation past the internal-tooling cap.", "change": "Distinguish owner-preauthorized decisions from mandatory escalation and hard caps. Define the latter's stop/re-plan behaviour and align the requirement, skill design and scenarios; do not silently override review-work."}
+   - Verifier: not triaged: the verifier has not returned
+2. {"area": "Gate classification", "defect": "Depth is classified from unchanged filenames rather than delivered behaviour. The skill introduces instructions deciding how review-budget and other workflow decisions are answered, so it alters a review/gate mechanism. Standard depth consequently omits required review coverage. This is reversible before implementation.", "evidence": "openspec/changes/goal-run-playbook/gate.md:4 justifies standard depth because existing gate files remain untouched, while design.md:106-109 changes decision handling. openspec/schemas/omp-gated/schema.yaml:310 requires risky depth for altered review/gate mechanisms; team-config/agent/skills/review-work/SKILL.md:95 explicitly includes text. tasks.md:26 sizes F1 for standard depth.", "change": "Use risky depth while retaining these gate-policy instructions, resize F1 to the real-surface scenarios, and run the corresponding review lanes. Alternatively remove the gate-policy change and preserve the existing decision mechanism."}
+   - Verifier: not triaged: the verifier has not returned
+3. {"area": "Requirement/design consistency", "defect": "The design permits recorded-reason overrides of defaults that the requirements make unconditional. A normal project-specific override allowing three slices ahead, or keeping a run longer than ten minutes inline, would pass the designed checklist but fail the specified contract. The resulting roadmap is reversible, but violates the merge criteria.", "evidence": "openspec/changes/goal-run-playbook/design.md:101-105,165,195 permit default overrides; tasks.md:12 repeats this rule. specs/goal-run-authoring/spec.md:21,25,33 require the two-slice bound, and :36,40 require detached operation above ten minutes, without override exceptions.", "change": "Either prohibit overriding these required properties or specify the supported override contract and its acceptance scenarios. Make the checklist and verification exercise that choice."}
+   - Verifier: not triaged: the verifier has not returned
+4. {"area": "Verification evidence", "defect": "Tasks permit completing RED and F1 with observations and external path strings rather than retained behaviour evidence. During ordinary disposable-fixture cleanup, generated roadmaps/prompts disappear; missing transcript targets still pass every listed check. The retained row then cannot establish what the session produced or which successful tool interactions occurred. This loss is irreversible unless captures survive elsewhere or sessions are rerun.", "evidence": "openspec/changes/goal-run-playbook/tasks.md:8,19 require written-file paths and transcript paths; :8,26 only check nonempty files and marker strings. Design.md:169 also specifies a transcript path. team-config/agent/skills/review-work/SKILL.md:179 requires retained outputs, written artifacts and successful tool interactions; :181 requires cited captures tracked in the reviewed tree or reproduced verbatim.", "change": "Retain generated files and relevant successful transcript/tool excerpts under the evidence directory, or inline them verbatim in each row. Make the deterministic Verify commands check those retained artifacts and their provenance/references, without re-scoring model behaviour."}
+   - Verifier: not triaged: the verifier has not returned
+
+## Residuals
+
+- Notes (non-blocking): "Mechanical checks: CHECK 1 not triggered; CHECK 2/5 provenance is addressed by pinned deployment and the existing gate contract, subject to the evidence blocker; CHECK 3's lexical exclusion probe is incomplete but only affects reversible local text; CHECK 4 draft acceptance has planted negative controls; CHECK 6 covers authoring/repair and OpenSpec/plain-plan paths; CHECK 7 uses shared workflow references; CHECK 8 has explicit defaults, subject to the override contradiction."
+- Notes (non-blocking): "PROCESS 1 criteria are observable; PROCESS 2 has no unresolved approach decision; PROCESS 3–5 do not trigger. DOMAIN checks do not trigger: verification uses ordinary local sessions, and no runner is delivered. No covered Build-vs-adopt mechanism is introduced; expensive-run cadence and failure classification are stated."
+- Notes (non-blocking): "The frozen-rules rationale in design.md:105 is overstated: resumed session creation rediscovers skills and rules (packages/coding-agent/src/sdk.ts:2216-2223,2603-2616), while retaining prior injection history. Fresh-only startup remains a permissible policy."
+- Notes (non-blocking): "Historical run totals and failure attribution are not independently substantiated by the repository captures inspected; the retained planning captures support the options-turn and goal-probe observations. This does not independently block the authoring change."
