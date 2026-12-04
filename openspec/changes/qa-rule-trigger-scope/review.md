@@ -1,26 +1,18 @@
 # Review
 
-- **Verdict**: REJECT
-- **Reviewed digest**: 787be8ba4dd80909e0ee9e9b169016ea4f1167209b438129e381df40f4eed095
+- **Verdict**: OKAY
+- **Reviewed digest**: 2af6832e15f91d23356b1f4b9fa4811cbe86ef2b740b16326a352d84702c772e
 - **Depth**: risky
-- **Reviewer**: plan-reviewer, PlanRevQaR17A, PlanRevQaR17B
+- **Reviewer**: plan-reviewer, PlanRevQaR18A, PlanRevQaR18B
 - **Verifier**: blocker-verifier, none
-- **Models**: PlanRevQaR17A openai-codex/gpt-6.1-sol; PlanRevQaR17B openai-codex/gpt-6.1-sol
-- **Round**: 17
+- **Models**: PlanRevQaR18A openai-codex/gpt-6.1-sol; PlanRevQaR18B openai-codex/gpt-6.1-sol
+- **Round**: 18
 - **Awaiting**: none
 - **Override**: none
 
 ## Blockers
 
-### Scope A (PlanRevQaR17A)
-
-1. {"area": "Build vs. adopt — streaming JSON prefix parsing", "defect": "The Platform entry rejects platform facilities without the documentation URL required by the schema. This breaks the expressly required adoption record; it is a reversible planning defect, not an observed credential disclosure.", "evidence": "openspec/changes/qa-rule-trigger-scope/design.md:84 asserts that Bun.JSONL.parseChunk and JSON.parse cannot provide partial arguments but supplies no documentation URL. openspec/schemas/omp-gated/schema.yaml:217 requires a documentation URL, a documented unsuccessful search, or 'not searched, covered above'.", "change": "Since the Repository entry already covers the mechanism, stop there and mark Platform 'not searched, covered above'; alternatively retain the platform comparison with the required documentation URL."}
-   - Verifier: confirmed, not blocking (VerifQaR17): The streaming-prefix Platform entry in design.md:84 rejects two facilities without a documentation URL or a documented unsuccessful search. schema.yaml:217 requires one of those records or 'not searched, covered above'. This is a concrete adoption-record defect, but the decision already adopts the repository's live parser; the missing citation does not establish a material behaviour, value-proof or protected-asset failure.
-
-### Scope B (PlanRevQaR17B)
-
-2. {"area": "Quality and verification — task 4.1", "defect": "The missing-old-alternative fixture cannot reach the per-call check it must prove. During the planned test run, removing condition 1 must terminate the replay before session files are read, yet the same fixture must identify and print an unguarded old match from a session. A conforming implementation cannot satisfy both assertions; task completion is blocked unless the test or the protection is weakened. The damage is reversible, but prevents executing the plan faithfully.", "evidence": "openspec/changes/qa-rule-trigger-scope/tasks.md:23 requires checking preserved old condition strings and exiting 1 'before reading sessions', then requires a fixture whose new credentials rule 'lacks condition 1' to be 'printed as an unguarded old match'. design.md:72 likewise requires the preservation check before reading any session and identifies per-call losses by session file and call index.", "change": "Separate the structural-preservation rejection test from per-call counting tests. Assert that missing condition 1 fails before any session is read; remove the incompatible per-call expectation, or test the counting component independently without bypassing the production preservation guard."}
-   - Verifier: confirmed, blocking (VerifQaR17): tasks.md:23 requires rejecting a new rule missing any preserved old condition before reading sessions, but also requires a fixture missing condition 1 to print a session-specific unguarded old match. design.md:72 confirms the unconditional pre-session guard. These delivery requirements contradict each other: the guarded production replay cannot extract the call it must print. The named test runs under task 4.1 but detecting that contradiction cannot resolve it; faithful task completion and the planned replay verification are blocked.
+none
 
 ## Residuals
 
@@ -41,3 +33,5 @@
 - Round 14 (PlanRevQaR14A, PlanRevQaR14B; triage VerifQaR14): three findings confirmed blocking (validator-coerced or repaired arguments escaping anchored conditions; no adoption record for streaming JSON parsing; noqa-change and noqa-session without task-completion checks) fixed in 69888ee033: the credentials rule now keeps every old alternative except the self-trigger, unanchored, and the replay must find no unguarded old match.
 - Round 15 (PlanRevQaR15A, PlanRevQaR15B; triage VerifQaR15): two findings confirmed blocking (an encoded empty path list escaping the evidence rule; replay not covering throttled stale parses with raw fallback) fixed in c069521f79.
 - Round 16 (PlanRevQaR16A, PlanRevQaR16B; triage VerifQaR16): three replay findings confirmed blocking (argument excerpts reaching the centralized log; persistence-truncated arguments; edit-mode dependent projection) fixed in 707b79c796.
+- Round 17 (PlanRevQaR17A, PlanRevQaR17B; triage VerifQaR17): one finding confirmed blocking (replay test contradicting its own preservation guard) and one confirmed nonblocking (Platform entry without a documentation URL), both fixed in 4d412f63dd.
+- Round 18 (PlanRevQaR18A, PlanRevQaR18B): OKAY from both. Nonblocking notes carried into apply: `magic` edit calls are inspected separately (`edit/index.ts`), not as `replace`, so the replay's every-mode projection must add the magic inspector; reparsing every argument prefix is quadratic (`json-parse.ts`), so the replay's printed duration is checked on the corpus before the acceptance run.
