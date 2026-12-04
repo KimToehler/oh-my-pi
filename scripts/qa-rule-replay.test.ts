@@ -245,6 +245,25 @@ describe("streamed write without content", () => {
 	}, 120_000);
 });
 
+describe("long raw stream", () => {
+	test("a match only a prefix past 4 KiB holds counts in the upper form", async () => {
+		// `(?!l)` holds at the end of a prefix `…events.json` and nowhere in the whole command, whose names end `.jsonl`.
+		// The first name, barred by `(?<!a)`, sets off the condition's stream past 4 KiB, so a non-final check defers
+		// confirming the second name's prefix.
+		const rules = writeRules({
+			credentials: text => text.replace("condition:\n", "condition:\n  - '(?<!a)evidence/events\\.json(?!l)'\n"),
+		});
+		const sessions = tmp("sessions");
+		addSession(sessions, "long", [
+			bash(`echo ${"x".repeat(5000)} aevidence/events.jsonl > docs/evidence/events.jsonl`),
+		]);
+		const run = await replay(["--sessions", sessions, ...WINDOW, "--old", OLD_REF, "--new", rules]);
+		expect(run.code).toBe(0);
+		expect(counts(run.stdout, CRED, "new lower")).toEqual([0, 0]);
+		expect(counts(run.stdout, CRED, "new upper")).toEqual([1, 1]);
+	}, 120_000);
+});
+
 describe("driving call position", () => {
 	const rules = writeRules();
 

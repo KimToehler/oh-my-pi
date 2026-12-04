@@ -402,13 +402,14 @@ function evaluate(sets: readonly RuleSet[], name: string, args: unknown): Verdic
 	if (!anyUnresolved()) return verdicts;
 
 	const text = serialize(args);
-	// Raw bytes: a fresh stream per set fed one character per `checkDelta`.
+	// Raw bytes: a fresh stream per set fed one character per `checkDelta`, each a final check: a non-final check paces
+	// its confirming scans once the text passes 4 KiB, so a match that only a skipped prefix holds would go uncounted.
 	const rawContext = variants[0].inspector.matchContext(toolCallMessage(name, "raw", args).content[0] as never, 0);
 	for (const [s, set] of sets.entries()) {
 		if (!unresolved(s)) continue;
 		set.manager.resetBuffer();
 		for (const ch of text) {
-			for (const rule of set.manager.checkDelta(ch, rawContext)) verdicts[s].upper.add(rule.name);
+			for (const rule of set.manager.checkDelta(ch, rawContext, { final: true })) verdicts[s].upper.add(rule.name);
 			if (!unresolved(s)) break;
 		}
 	}

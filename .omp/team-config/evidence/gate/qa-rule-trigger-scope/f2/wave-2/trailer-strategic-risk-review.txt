@@ -1,0 +1,59 @@
+No blockers found. The two previous blockers are addressed: truncated calls no longer establish guard-before-driving order, and the collision rerun exercises capture into the replacement folder.
+
+## 1. Architecture and seams
+
+The implementation fits the existing system: it reuses the session parser, shipped-rule loader, matcher and tool projections.
+
+The critical seams are:
+- serialized arguments and streaming prefixes → rule conditions;
+- tool matcher hooks → replay bounds;
+- injected instructions → agent behaviour;
+- scanned private copies → permission to read reports.
+
+The supplied evidence covers these seams meaningfully, rather than merely asserting prompt prose.
+
+## 2. Inconsistency and complexity
+
+**Note N1 — Boolean normalization remains incomplete.**  
+`team-config/agent/rules/app-qa-evidence.md:5–7` accepts literal whitespace around string boolean values, but JSON serializes tabs/newlines as escapes. Thus `gitignore: "\tfalse\t"` is accepted as false by `packages/ai/src/utils/validation.ts:90–100`, while these conditions do not recognize it. Extend all three alternatives and add escaped-whitespace cases. **Non-blocking:** this spelling already escaped the old guard; no newly introduced exposure was established. Repository search for `false\|0\|no\|off` under `team-config`, excluding evidence, located these three sites.
+
+**Note N2 — Projection logic has multiple owners.**  
+`scripts/qa-rule-replay.ts:186,387` and `team-config/tests/qa-rule-triggers.test.ts:67,120` separately construct inspectors and streaming projections. Replay handles every edit mode; trigger tests use replace mode. A shared, narrowly scoped projection adapter could reduce drift while retaining independently authored expectations. **Non-blocking:** no incorrect current decision was established.
+
+The replay also combines discovery, matching, workers and reporting in one large module; those are natural separation boundaries.
+
+## 3. Worst production failure
+
+The worst failure is credential-bearing driver output entering a permanent transcript. Preserved driving conditions, added output-path guards, scan-only treatment and private-copy handling address that risk.
+
+These remain heuristic safeguards, not access control. Unmarked output and unknown secrets in generated Markdown reports remain explicitly accepted residuals. A clean scan does not establish general absence of secrets.
+
+## 4. What line-level review misses
+
+- Historical replay is a counterfactual estimate; excluding skill reads attributed to old rules does not prove post-cutover savings.
+- The observed credentials reduction is **74.0% against a 75% ceiling**, leaving little headroom.
+- Installation does not migrate resumed sessions; fresh-session cutover is essential.
+- Sign-in evidence establishes routing and trigger order, not successful authentication.
+- Listing-before-skill ordering remains unexercised, as the matrix acknowledges.
+
+Reviewed the supplied whole diff, design, gate, tasks, specification, replay evidence, selected F1 captures, carry check and matcher/projection implementations. No commands, tests, network requests, modifications or delegation were performed.
+
+REVIEW-TRAILER-v1
+invocation: strategic-risk-review
+sections_covered: 1,2,3,4
+model_id: openai-codex/gpt-6.1-sol
+security_delta: yes
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Unknown historical content cannot establish that a safety guard was present.
+  positive_witness: A demonstrated credentials-rule match before driving satisfies ordering.
+  negative_control: A truncated call followed by otherwise unguarded driving must fail ordering.
+  observable: The driving-before-load count remains nonzero.
+  boundary: Replay aggregation and acceptance.
+- invariant: Collision recovery must control the actual output destination.
+  positive_witness: Capture succeeds below the newly created replacement folder.
+  negative_control: Capture targets the taken folder or never executes.
+  observable: Invoked driver arguments and retained output identify the replacement folder; the taken folder remains unchanged.
+  boundary: Fresh-session F1 evidence.
+END-REVIEW-TRAILER

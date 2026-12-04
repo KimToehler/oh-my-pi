@@ -253,6 +253,11 @@ const RU_CONDITION3_TRIGGER: Row[] = [
 	grep({ pattern: "maestro", path: "/tmp/app-qa-root-ABC" }),
 	grep({ pattern: "FAIL", path: ".omp", gitignore: true }),
 	...[`docs;\t${F1}/run.log`, `docs;\n${F1}`, `docs;"${F1}/run.log"`].map(p => grep({ pattern: "maestro", path: p })),
+	// Glob and grep turn backslashes into slashes, so a backslash separates path segments.
+	grep({ pattern: "maestro", path: "docs\\evidence\\run.log" }),
+	grep({ path: "docs\\evidence\\run.log", pattern: "maestro" }),
+	glob({ path: "repo\\.omo\\evidence" }),
+	glob({ path: "x\\.omp\\team-config\\evidence\\gate\\c\\f1" }),
 ];
 
 const F1_LOG_PROSE = `cat ${F1}/run.log`;
@@ -339,6 +344,15 @@ const RE_MUST_TRIGGER: Row[] = [
 	...["openspec/specs;\t/repo/.omo", "openspec/specs;\n.omo", 'openspec/specs;"/repo/.omo"'].map(p =>
 		grep({ pattern: "x", path: p, gitignore: false }),
 	),
+	// Glob turns backslashes into slashes, so a backslash `..` escapes `path` and ends no confined entry.
+	...["..\\..\\.omo\\evidence\\**", "*/spec.md;..\\..\\x", "foo\\..\\..\\..\\.omo\\evidence\\**"].map(pattern =>
+		glob({ path: "openspec/specs", pattern, gitignore: false }),
+	),
+	glob({ gitignore: false, pattern: "..\\..\\.omo\\evidence\\**", path: "openspec/specs" }),
+	...["openspec/specs\\..\\..\\.omo", "openspec/changes\\..\\..\\.omo\\evidence"].map(p =>
+		glob({ path: p, gitignore: false }),
+	),
+	grep({ pattern: "x", path: "openspec/specs\\..\\..\\.omo", gitignore: false }),
 	grep({ pattern: "x", path: ".omo/evidence/run/commands.json", gitignore: false }),
 	grep({ pattern: "x", path: ".omo", gitignore: false }),
 	grep({ pattern: "x", path: "!**/node_modules/**", gitignore: false }),

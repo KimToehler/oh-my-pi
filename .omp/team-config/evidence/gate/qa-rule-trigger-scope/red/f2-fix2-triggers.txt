@@ -1,0 +1,28 @@
+# Task 7.1 RED: new must-trigger rows of team-config/tests/qa-rule-triggers.test.ts on the rules of e6315fefbe
+
+Command: bun test team-config/tests/qa-rule-triggers.test.ts, with team-config/agent/rules/{ui-automation-credentials,app-qa-evidence}.md as committed in e6315fefbe (the test file with the 7.1 rows).
+
+```text
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on glob {"path":"repo\\.omo\\evidence"} [0.51ms]
+(fail) ui-automation-credentials matcher > ui-automation-credentials triggers on glob {"path":"x\\.omp\\team-config\\evidence\\gate\\c\\f1"} [0.10ms]
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on grep {"pattern":"maestro","path":"docs\\evidence\\run.log"} [0.18ms]
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on grep {"path":"docs\\evidence\\run.log","pattern":"maestro"} [0.09ms]
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on glob {"path":"repo\\.omo\\evidence"} [0.06ms]
+(fail) ui-automation-credentials condition 3 alone > ui-automation-credentials condition 3 triggers on glob {"path":"x\\.omp\\team-config\\evidence\\gate\\c\\f1"} [0.06ms]
+(fail) app-qa-evidence matcher > app-qa-evidence triggers on glob {"path":"openspec/specs","pattern":"..\\..\\.omo\\evidence\\**","gitignore":false} [0.54ms]
+(fail) app-qa-evidence matcher > app-qa-evidence triggers on glob {"path":"openspec/specs","pattern":"*/spec.md;..\\..\\x","gitignore":false} [0.08ms]
+(fail) app-qa-evidence matcher > app-qa-evidence triggers on glob {"path":"openspec/specs","pattern":"foo\\..\\..\\..\\.omo\\evidence\\**","gitignore":false} [0.07ms]
+(fail) app-qa-evidence matcher > app-qa-evidence triggers on glob {"gitignore":false,"pattern":"..\\..\\.omo\\evidence\\**","path":"openspec/specs"} [0.11ms]
+(fail) app-qa-evidence matcher > app-qa-evidence triggers on glob {"path":"openspec/specs\\..\\..\\.omo","gitignore":false} [0.09ms]
+(fail) app-qa-evidence matcher > app-qa-evidence triggers on glob {"path":"openspec/changes\\..\\..\\.omo\\evidence","gitignore":false} [0.10ms]
+(fail) app-qa-evidence matcher > app-qa-evidence triggers on grep {"pattern":"x","path":"openspec/specs\\..\\..\\.omo","gitignore":false} [0.08ms]
+ 288 pass
+ 13 fail
+```
+
+GREEN with the 7.1 rules:
+
+```text
+ 301 pass
+ 0 fail
+```
