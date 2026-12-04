@@ -1,0 +1,5 @@
+commit c9f28c961c682b23f16cede7d258a14fe4d2ff8b
+docs: roadmap for output formats and stopword config
+
+- Two milestones (add-output-formats, add-stopword-config) for one goal session under the omp-gated workflow
+- Fixes scope, acceptance cases, gate guidance and design decisions up front

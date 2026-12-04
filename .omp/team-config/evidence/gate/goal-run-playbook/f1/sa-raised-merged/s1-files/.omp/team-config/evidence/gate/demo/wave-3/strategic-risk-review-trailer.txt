@@ -1,0 +1,16 @@
+No blocker found.
+
+REVIEW-TRAILER-v1
+invocation: strategic-risk-review
+sections_covered: 1,2,3,4
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: JSON mode prints at most --top entries, each with a numeric count
+  positive_witness: `--json --top 2` on a text with three distinct words prints two objects with number counts
+  negative_control: a third object, or a count in quotes, fails the row
+  observable: stdout of the CLI parsed with JSON.parse
+  boundary: the wordtally CLI process
+END-REVIEW-TRAILER

@@ -1,0 +1,4 @@
+commit e0890e647a72a2eb65f3fc526934c43714bc3d82
+docs: roadmap for output formats and a stopwords file
+
+- Goal-mode roadmap: two OpenSpec slices (add-output-formats, add-stopwords-file) plus run preparation

@@ -1,0 +1,8 @@
+commit ac0927b7dec0642f859e905c651eb8fa062c4f92
+docs(roadmap): finish the output-formats and config-file roadmap for the goal run
+
+- Move docs/drafts/policy-draft.md to docs/roadmap/output-formats-and-config.md
+- One slice at a time, each from main in its own worktree, merged after its F2 gate and archived after the merge
+- Decide format and config details up front so planning raises no asks
+- Progress record in git-ignored .omp/team-config, Follow-ups section for archive routing
+- Goal prompt objective authorizes apply; standing answer for the archive sync ask

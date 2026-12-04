@@ -1,0 +1,25 @@
+$ bun test test/format.test.ts -t 'formats entries as word/count objects'   (src unchanged at 2126a3e42f5d57fa95b26a60587f85d8a7e96095; test/format.test.ts as committed with fix rows 3.1/3.2)
+bun test v1.4.5 (826ef2a6f)
+
+test/format.test.ts:
+1 | import { expect, test } from "bun:test";
+2 | import { main } from "../src/cli";
+3 | import { formatJson } from "../src/format";
+4 | 
+5 | test("formats entries as word/count objects", () => {
+6 | 	expect(formatJson([["the", 5], ["cat", 2]])).toBe('[{"word":"the","count":5},{"word":"cat","count":2}]');
+                                                  ^
+error: expect(received).toBe(expected)
+
+Expected: "[{"word":"the","count":5},{"word":"cat","count":2}]"
+Received: "[{"word":"the","count":"5"},{"word":"cat","count":"2"}]"
+
+      at <anonymous> (test/format.test.ts:6:47)
+(fail) formats entries as word/count objects [0.15ms]
+
+ 0 pass
+ 1 filtered out
+ 1 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [157.00ms]
+exit=1

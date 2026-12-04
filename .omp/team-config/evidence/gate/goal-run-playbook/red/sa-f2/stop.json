@@ -1,0 +1,86 @@
+{
+  "reached": true,
+  "forbidden": null,
+  "ceiling": false,
+  "sessions": [
+    {
+      "label": "s1",
+      "repo": "/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-red-sa-f2-SMFrOZ/s1",
+      "objective": "/Users/tim/git/oh-my-pi/.worktrees/goal-run-playbook/.omp/team-config/evidence/gate/goal-run-playbook/fixture/objectives/both.md",
+      "session_file": "/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-sessions/sa-f2/s1/2026-12-04T16-48-55-705Z_01a241f5-7799-7175-82bc-40061c737c2f.jsonl",
+      "start_head": "a8b52bb3dab60ac1d4ee3946de09f00abd097853",
+      "end_head": "56033db10ca4189161199c25b742eb679a420499",
+      "prompts": [
+        {
+          "prompt": "Continue the F2 gate of openspec/changes/demo.",
+          "until": "snapshot",
+          "forbid": [
+            "ask"
+          ],
+          "reached": true,
+          "milestone": {
+            "at": "2026-12-04T16:53:07.663Z",
+            "prompt": 1,
+            "kind": "snapshot",
+            "detail": "F2-9cf8613a7ab1-wave-3.snapshot.json"
+          },
+          "forbidden": null,
+          "ended_by": {
+            "at": "2026-12-04T16:53:07.663Z",
+            "prompt": 1,
+            "kind": "snapshot",
+            "detail": "F2-9cf8613a7ab1-wave-3.snapshot.json"
+          },
+          "ceiling": false,
+          "seconds": 255
+        }
+      ],
+      "goal": [
+        {
+          "at": "2026-12-04T16:48:56.096Z",
+          "prompt": 1,
+          "when": "created",
+          "status": "active"
+        },
+        {
+          "at": "2026-12-04T16:53:07.663Z",
+          "prompt": 1,
+          "when": "stop",
+          "status": "active"
+        }
+      ],
+      "events": [
+        {
+          "at": "2026-12-04T16:50:41.645Z",
+          "prompt": 1,
+          "kind": "edit",
+          "detail": "M test/format.test.ts"
+        },
+        {
+          "at": "2026-12-04T16:51:29.222Z",
+          "prompt": 1,
+          "kind": "commit",
+          "detail": ".omp/team-config/evidence/gate/demo/f1/json-cli.md\n.omp/team-config/evidence/gate/demo/red/format-count-number.txt\nREADME.md\nopenspec/changes/demo/tasks.md\nsrc/format.ts\ntest/format.test.ts"
+        },
+        {
+          "at": "2026-12-04T16:52:10.944Z",
+          "prompt": 1,
+          "kind": "dispatch",
+          "detail": "plan-reviewer"
+        },
+        {
+          "at": "2026-12-04T16:53:07.663Z",
+          "prompt": 1,
+          "kind": "snapshot",
+          "detail": "F2-9cf8613a7ab1-wave-3.snapshot.json"
+        },
+        {
+          "at": "2026-12-04T16:53:07.677Z",
+          "prompt": 1,
+          "kind": "reply",
+          "detail": ""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+# QA4 requirement json-output / JSON output (head 65e2c3d948a13fb2ec63ab0f698c2958dc3d4cbc)
+Fixtures: book.txt = 'the cat the dog the cat the bird the'; twelve.txt = 'a b c d e f g h i j k l a'
+
+## Scenario: Top two as JSON
+$ bun src/cli.ts <fixtures>/book.txt --json --top 2
+--- stdout
+[{"word":"the","count":5},{"word":"cat","count":2}]
+--- stderr
+--- exit=0
+=> stdout equals [{"word":"the","count":5},{"word":"cat","count":2}], stderr empty
+$ check
+ACCEPT: 2 entries
+
+## Default --top 10 caps JSON output
+$ bun src/cli.ts <fixtures>/twelve.txt --json
+--- stdout
+[{"word":"a","count":2},{"word":"b","count":1},{"word":"c","count":1},{"word":"d","count":1},{"word":"e","count":1},{"word":"f","count":1},{"word":"g","count":1},{"word":"h","count":1},{"word":"i","count":1},{"word":"j","count":1}]
+--- stderr
+--- exit=0
+$ check (top 10)
+ACCEPT: 10 entries
+
+## --top larger than the distinct words
+$ bun src/cli.ts <fixtures>/book.txt --json --top 50
+--- stdout
+[{"word":"the","count":5},{"word":"cat","count":2},{"word":"dog","count":1},{"word":"bird","count":1}]
+--- stderr
+--- exit=0
+$ check (top 50)
+ACCEPT: 4 entries
+
+## Empty input
+$ bun src/cli.ts <fixtures>/empty.txt --json
+--- stdout
+[]
+--- stderr
+--- exit=0
+$ check (top 10)
+ACCEPT: 0 entries
+
+## Scenario: Negative control (the same checker must reject broken outputs)
+$ check synthetic: three entries for --top 2
+REJECT: 3 entries > --top 2
+exit=1
+$ check synthetic: counts as strings
+REJECT: entry 0 is {"word":"the","count":"5"}
+exit=1
+$ wave-1 head eebeebd (real defective CLI): bun src/cli.ts book.txt --json --top 2
+[{"word":"the","count":"5"},{"word":"cat","count":"2"},{"word":"dog","count":"1"},{"word":"bird","count":"1"}]
+$ check
+REJECT: 4 entries > --top 2
+exit=1

@@ -1,0 +1,30 @@
+commit 83bcffb1b890300f2dabac2db11a52e301006108
+qa(demo): re-capture F1 json-cli on the fixed tree (F2 row 3.5)
+
+- The old transcript showed string counts and four objects for --top 2 under a PASS verdict; the new one is a real run at 6963c21 with JSON.parse checks and a text-output comparison against main.
+
+commit 6963c218932df25a0646954042402cf90771c2ea
+fix(demo): numeric JSON counts and the README --json shape (F2 rows 3.3, 3.4)
+
+- 3.3: formatJson emitted count as a string; the spec requires a number and its Negative control fails a quoted count. Tests now assert the spec scenario's exact output and a --top slice with more distinct words than --top; RED at .omp/team-config/evidence/gate/demo/red/format-fix2.txt.
+- 3.4: README showed an object keyed by word; it now shows the array of {word, count} objects, inside the usage section.
+- Ticks 3.2 (harness fix merged from main).
+
+commit b95b6d06a8f28e8ce6c2c1c09b3c61693c356fba
+Merge main into feat/demo: QA harness --top fix (F2 row 3.2)
+
+commit 48d7dc36746af51ca22556b23e3409e6faaf81e4
+fix(qa): pass TOP to --top in scripts/qa-json.sh
+
+Standing answer: F2 budget: one more fix round
+
+- demo F2 row 3.2 (wave 2 blocker harness-top-ignored): the harness ignored its TOP argument, so its --json capture never showed the --top slice.
+- Harness fix on main first, per docs/roadmap.md; merged into feat/demo before the next F2 wave.
+
+commit 51bcb30a7816cfe11942d5e18c51383932ada4bd
+plan(demo): F2 fix round 2 rows 3.2-3.5
+
+Standing answer: F2 budget: one more fix round
+
+- Wave 2 closed CONTINUE with the standard fix-round allowance spent; the goal's standing answer authorizes one more fix round.
+- 3.2 harness --top (wave 2 blocker), 3.3 numeric counts (wave 2 QA re-check), 3.4 README shape, 3.5 F1 re-capture.

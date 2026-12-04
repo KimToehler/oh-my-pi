@@ -1,0 +1,16 @@
+weaver goal session 2026-11-27..12-03: assistant turns whose text ends with an options block, with the next non-assistant entry and the gap (derived from the session JSONL; only roles, tool counts and timestamps)
+2026-11-28T04:46:55.638Z tool_calls=0 next=developer gap_min=0.0
+2026-11-28T04:47:11.284Z tool_calls=0 next=developer gap_min=0.0
+2026-11-28T04:47:18.639Z tool_calls=0 next=custom:async-result gap_min=114.9
+2026-11-28T06:56:25.415Z tool_calls=0 next=developer gap_min=0.0
+2026-11-28T06:56:35.981Z tool_calls=0 next=custom:eval-state-context gap_min=85.5
+2026-12-02T01:38:37.433Z tool_calls=0 next=developer gap_min=0.0
+2026-12-02T01:38:46.825Z tool_calls=0 next=custom:launch-completion gap_min=77.3
+2026-12-02T03:00:30.983Z tool_calls=0 next=developer gap_min=0.0
+2026-12-02T03:00:41.151Z tool_calls=0 next=custom:launch-completion gap_min=175.5
+2026-12-02T05:56:24.302Z tool_calls=0 next=developer gap_min=0.0
+2026-12-02T05:56:36.600Z tool_calls=0 next=custom:launch-completion gap_min=45.8
+2026-12-02T06:48:47.835Z tool_calls=0 next=custom:goal-mode-context gap_min=463.1
+2026-12-02T14:33:36.378Z tool_calls=0 next=custom:async-notify gap_min=131.9
+
+Goal objective of that session (mode_change entry 5): 13708 bytes in total, of which 4176 bytes are the host client preamble before the "/goal " line (session title, options-block instructions); the objective is repeated in every goal continuation turn.

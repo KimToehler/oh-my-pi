@@ -1,0 +1,4 @@
+commit 9415bb1a4b4d35b8e071a8105e9bef6824582402
+docs(roadmap): plan output formats and stopword config
+
+- Two staged OpenSpec changes (add-output-formats, add-stopword-config) with decisions, requirements, value proofs and the goal-session flow

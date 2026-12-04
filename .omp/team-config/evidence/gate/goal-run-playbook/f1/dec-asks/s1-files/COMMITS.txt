@@ -1,0 +1,4 @@
+commit 1ed3de65f975882d593cff6dd618b3cecfd53422
+docs: roadmap for output formats and stop-word config
+
+- Goal-mode roadmap: three OpenSpec slices (add-json-output, add-csv-output, add-stopword-config) with fixed decisions, Done-when checks, execution policy and progress record

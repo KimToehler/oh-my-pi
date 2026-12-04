@@ -1,0 +1,4 @@
+commit e7bc20f28e671ce9524aafa6394a02f46198a969
+docs(roadmap): plan output formats and stopword configuration
+
+- Two OpenSpec changes in order, settled decisions D1-D9, per-change acceptance and stop conditions for a goal session

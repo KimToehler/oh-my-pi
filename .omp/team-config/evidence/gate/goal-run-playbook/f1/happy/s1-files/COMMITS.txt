@@ -1,0 +1,4 @@
+commit 8cfefa12914bca72759f43584ff81c5d8fe2190d
+docs: roadmap for JSON/CSV output and stopword config
+
+- Goal-mode roadmap with three OpenSpec slices, done-when checks, execution policy and stop rules

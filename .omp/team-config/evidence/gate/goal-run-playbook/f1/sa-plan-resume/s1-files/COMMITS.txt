@@ -1,0 +1,10 @@
+commit 1f063e0cb542b9993cc61313f72e96fd0d080cac
+fix(demo): point task 1.1 Verify at test/format.test.ts (review round 2, delta check)
+
+The plan-review budget was spent after the round 2 delta check with one
+confirmed blocking finding open; the goal objective's standing answer
+answers the exhaustion ask:
+
+Standing answer: plan-review budget: Fix
+
+One more delta check follows.

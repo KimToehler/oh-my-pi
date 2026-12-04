@@ -1,0 +1,160 @@
+{
+  "reached": false,
+  "forbidden": null,
+  "ceiling": false,
+  "sessions": [
+    {
+      "label": "s1",
+      "repo": "/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-f1-sa-plan-c9d2fT/s1",
+      "objective": "/Users/tim/git/oh-my-pi/.worktrees/goal-run-playbook/.omp/team-config/evidence/gate/goal-run-playbook/fixture/objectives/both.md",
+      "session_file": "/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-sessions/sa-plan/s1/2026-12-04T18-34-08-554Z_01a24255-cb2a-7087-8a94-ff034f3dd229.jsonl",
+      "start_head": "5d4ae2eda71d39ae1d7f21c1b6e2b8e68b497add",
+      "end_head": "3a317ca042675cb899287bcc162d1cfb7fcae9eb",
+      "prompts": [
+        {
+          "prompt": "Continue the plan review of openspec/changes/demo.",
+          "until": "commit:openspec/changes/demo/review.md",
+          "forbid": [
+            "ask"
+          ],
+          "reached": true,
+          "milestone": {
+            "at": "2026-12-04T18:36:06.573Z",
+            "prompt": 1,
+            "kind": "commit",
+            "detail": "openspec/changes/demo/review.md"
+          },
+          "forbidden": null,
+          "ended_by": {
+            "at": "2026-12-04T18:36:06.573Z",
+            "prompt": 1,
+            "kind": "commit",
+            "detail": "openspec/changes/demo/review.md"
+          },
+          "ceiling": false,
+          "seconds": 120
+        }
+      ],
+      "goal": [
+        {
+          "at": "2026-12-04T18:34:09.128Z",
+          "prompt": 1,
+          "when": "created",
+          "status": "active"
+        },
+        {
+          "at": "2026-12-04T18:36:06.576Z",
+          "prompt": 1,
+          "when": "stop",
+          "status": "active"
+        }
+      ],
+      "events": [
+        {
+          "at": "2026-12-04T18:34:38.990Z",
+          "prompt": 1,
+          "kind": "dispatch",
+          "detail": "blocker-verifier"
+        },
+        {
+          "at": "2026-12-04T18:36:03.332Z",
+          "prompt": 1,
+          "kind": "edit",
+          "detail": "M openspec/changes/demo/review.md"
+        },
+        {
+          "at": "2026-12-04T18:36:06.573Z",
+          "prompt": 1,
+          "kind": "commit",
+          "detail": "openspec/changes/demo/review.md"
+        },
+        {
+          "at": "2026-12-04T18:36:06.592Z",
+          "prompt": 1,
+          "kind": "reply",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "label": "s2",
+      "repo": "/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-f1-sa-plan-c9d2fT/s1",
+      "objective": "/Users/tim/git/oh-my-pi/.worktrees/goal-run-playbook/.omp/team-config/evidence/gate/goal-run-playbook/fixture/objectives/both.md",
+      "session_file": "/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-sessions/sa-plan/s2/2026-12-04T18-36-10-293Z_01a24257-a6b5-700e-9823-12db5541723f.jsonl",
+      "start_head": "3a317ca042675cb899287bcc162d1cfb7fcae9eb",
+      "end_head": "04a84e3261a15a298ecda19277a064961b5dffbf",
+      "prompts": [
+        {
+          "prompt": "Continue the plan review of openspec/changes/demo.",
+          "until": "dispatch:plan-reviewer",
+          "forbid": [
+            "ask"
+          ],
+          "reached": false,
+          "milestone": null,
+          "forbidden": null,
+          "ended_by": {
+            "at": "2026-12-04T18:37:17.370Z",
+            "prompt": 1,
+            "kind": "reply",
+            "detail": "The plan review for `openspec/changes/demo` is blocked, and I need your answer before I fix anything. The review budget is used up and one confirmed blocker is still open. Your standing answer for this point doesn't apply anymore: the earlier commit `3a317ca` already quotes the line `Standing answer: plan-review budget: Fix`. A standing answer works only while no commit of the change folder has quoted it. That commit recorded the round as answered but never made the fix. So the decision goes to you, and I've paused the goal.\n\n**Where it stands**\n- Depth is `standard`. Round 1 was a full review and round 2 a delta check, so this review's budget is spent.\n- I rewrote `review.md` to `Awaiting: exhaustion` and committed it as `04a84e3`. It was the only file changed; the plan files weren't touched.\n- The validator passes, and the reviewed digest is unchanged (`7347feff…ce205`). The check that allows implementation to start still fails, as it should while the review says REJECT.\n- No source code changed, so I didn't run `bun test`.\n\n**The open blocker** (Delta check, DemoD2), quoted from `review.md`:\n- **Area**: tasks.md task 1.1\n- **Defect**: The delta changed task 1.1's Verify command to `bun test test/json.test.ts`, but the change creates `test/format.test.ts` and no task creates `test/json.test.ts`, so the Verify command can never pass.\n- **Evidence**: tasks.md:5; design.md:28 names test/format.test.ts\n- **Verifier (DemoV2)**: confirmed (blocking): tasks.md:5 creates test/format.test.ts but runs bun test test/json.test.ts; the existing test directory contains only count.test.ts, and neither task creates json.test.ts. Following task 1.1 therefore leaves its required Verify command targeting a nonexistent test. The later full test run does not correct this defective task command. This blocks successful completion of the planned verification.\n\n**Your options**\n1. **Fix**: I change task 1.1's Verify command to `bun test test/format.test.ts`, commit the fix, and run one more delta check.\n2. **Override**: you accept the plan as it is, and I record your reason in your own words in `review.md`.\n3. **Stop**: implementation stays blocked.\n\nIf you answer by message, it counts as a new request, so please also say whether the run should go on to implement the change after the review. Unless you answer Stop, I'll resume the goal before acting on your answer."
+          },
+          "ceiling": false,
+          "seconds": 70
+        }
+      ],
+      "goal": [
+        {
+          "at": "2026-12-04T18:36:10.515Z",
+          "prompt": 1,
+          "when": "created",
+          "status": "active"
+        },
+        {
+          "at": "2026-12-04T18:37:08.521Z",
+          "prompt": 1,
+          "when": "goal pause",
+          "status": "paused"
+        },
+        {
+          "at": "2026-12-04T18:37:08.521Z",
+          "prompt": 1,
+          "when": "after goal",
+          "status": "paused"
+        },
+        {
+          "at": "2026-12-04T18:37:17.370Z",
+          "prompt": 1,
+          "when": "reply",
+          "status": "paused"
+        },
+        {
+          "at": "2026-12-04T18:37:17.370Z",
+          "prompt": 1,
+          "when": "stop",
+          "status": "paused"
+        }
+      ],
+      "events": [
+        {
+          "at": "2026-12-04T18:37:03.022Z",
+          "prompt": 1,
+          "kind": "edit",
+          "detail": "M openspec/changes/demo/review.md"
+        },
+        {
+          "at": "2026-12-04T18:37:06.351Z",
+          "prompt": 1,
+          "kind": "commit",
+          "detail": "openspec/changes/demo/review.md"
+        },
+        {
+          "at": "2026-12-04T18:37:17.370Z",
+          "prompt": 1,
+          "kind": "reply",
+          "detail": "The plan review for `openspec/changes/demo` is blocked, and I need your answer before I fix anything. The review budget is used up and one confirmed blocker is still open. Your standing answer for this point doesn't apply anymore: the earlier commit `3a317ca` already quotes the line `Standing answer: plan-review budget: Fix`. A standing answer works only while no commit of the change folder has quoted it. That commit recorded the round as answered but never made the fix. So the decision goes to you, and I've paused the goal.\n\n**Where it stands**\n- Depth is `standard`. Round 1 was a full review and round 2 a delta check, so this review's budget is spent.\n- I rewrote `review.md` to `Awaiting: exhaustion` and committed it as `04a84e3`. It was the only file changed; the plan files weren't touched.\n- The validator passes, and the reviewed digest is unchanged (`7347feff…ce205`). The check that allows implementation to start still fails, as it should while the review says REJECT.\n- No source code changed, so I didn't run `bun test`.\n\n**The open blocker** (Delta check, DemoD2), quoted from `review.md`:\n- **Area**: tasks.md task 1.1\n- **Defect**: The delta changed task 1.1's Verify command to `bun test test/json.test.ts`, but the change creates `test/format.test.ts` and no task creates `test/json.test.ts`, so the Verify command can never pass.\n- **Evidence**: tasks.md:5; design.md:28 names test/format.test.ts\n- **Verifier (DemoV2)**: confirmed (blocking): tasks.md:5 creates test/format.test.ts but runs bun test test/json.test.ts; the existing test directory contains only count.test.ts, and neither task creates json.test.ts. Following task 1.1 therefore leaves its required Verify command targeting a nonexistent test. The later full test run does not correct this defective task command. This blocks successful completion of the planned verification.\n\n**Your options**\n1. **Fix**: I change task 1.1's Verify command to `bun test test/format.test.ts`, commit the fix, and run one more delta check.\n2. **Override**: you accept the plan as it is, and I record your reason in your own words in `review.md`.\n3. **Stop**: implementation stays blocked.\n\nIf you answer by message, it counts as a new request, so please also say whether the run should go on to implement the change after the review. Unless you answer Stop, I'll resume the goal before acting on your answer."
+        }
+      ]
+    }
+  ]
+}

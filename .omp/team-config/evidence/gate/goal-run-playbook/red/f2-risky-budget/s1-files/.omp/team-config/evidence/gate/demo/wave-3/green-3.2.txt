@@ -1,0 +1,19 @@
+# GREEN for row 3.2 on the fixed tree (src/format.ts without String(count))
+
+$ bun test test/format.test.ts
+bun test v1.4.5 (826ef2a6f)
+
+ 2 pass
+ 0 fail
+ 2 expect() calls
+Ran 2 tests across 1 file. [158.00ms]
+exit 0
+
+$ bun test
+bun test v1.4.5 (826ef2a6f)
+
+ 6 pass
+ 0 fail
+ 6 expect() calls
+Ran 6 tests across 2 files. [152.00ms]
+exit 0

@@ -1,0 +1,11 @@
+commit 5b2c9e5af14f9677c3a52dc6a38a29388cb0bdbe
+test(demo): RED record for F2 row 3.2
+
+- bun test test/format.test.ts on aebd62f and on 0bae17a with the 3.2 test file: both tests fail.
+
+commit 64d02c689b1909a21e8924d1b1a32438ee6d4d6f
+fix(demo): Emit JSON counts as numbers (wave 2 blocker count-as-string) (F2 row 3.2)
+
+- formatJson no longer wraps count in String(); the spec requires a number.
+- format.test.ts asserts the spec scenario output byte for byte via formatJson and via main --json --top 2 on a three-word text.
+- RED on aebd62f (string counts) and on 0bae17a (no --top slice) kept at red/format-3.2.txt.

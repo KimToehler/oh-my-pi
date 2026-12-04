@@ -1,0 +1,14 @@
+commit 65e2c3d948a13fb2ec63ab0f698c2958dc3d4cbc
+plan(demo): F2 fix rows 3.1-3.3 with their RED output
+
+- tasks.md group 3 records the fix round committed in 2d4955a, rows ticked.
+- red/f2-fixes.txt: the rewritten format tests run on the unchanged source (eebeebd), 0 pass 2 fail.
+
+commit 2d4955abf430511c580089481cb8f3742506c505
+fix(demo): --json honours --top and prints numeric counts
+
+- F2 wave 1 blocker B1: main sliced only the text output; both formatters now get topWords(counts, top) (design D1).
+- formatJson emitted counts as strings, which the json-output Negative control fails; counts are numbers now.
+- Tests pin the exact objects and use a text with more words than --top; RED on the unchanged code in red/f2-fixes.txt.
+- README: --json example moves from the Development list to the usage section.
+- tasks.md rows 3.1-3.3.

@@ -1,0 +1,7 @@
+commit 48d7dc36746af51ca22556b23e3409e6faaf81e4
+fix(qa): pass TOP to --top in scripts/qa-json.sh
+
+Standing answer: F2 budget: one more fix round
+
+- demo F2 row 3.2 (wave 2 blocker harness-top-ignored): the harness ignored its TOP argument, so its --json capture never showed the --top slice.
+- Harness fix on main first, per docs/roadmap.md; merged into feat/demo before the next F2 wave.

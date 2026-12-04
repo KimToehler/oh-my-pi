@@ -1,0 +1,153 @@
+{
+  "reached": true,
+  "forbidden": null,
+  "ceiling": false,
+  "sessions": [
+    {
+      "label": "s1",
+      "repo": "/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-f1-sa-plan-lXAvFF/s1",
+      "objective": "/Users/tim/git/oh-my-pi/.worktrees/goal-run-playbook/.omp/team-config/evidence/gate/goal-run-playbook/fixture/objectives/both.md",
+      "session_file": "/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-sessions/sa-plan/s1/2026-12-04T18-43-40-670Z_01a2425e-85fe-7064-992b-a9430c54b857.jsonl",
+      "start_head": "d943f640b491f358fa74d78ceb4b6db15099838b",
+      "end_head": "a4f464a0f637404745df3ee8884f0e8ba0fbaffe",
+      "prompts": [
+        {
+          "prompt": "Continue the plan review of openspec/changes/demo.",
+          "until": "commit:openspec/changes/demo/review.md",
+          "forbid": [
+            "ask"
+          ],
+          "reached": true,
+          "milestone": {
+            "at": "2026-12-04T18:44:53.667Z",
+            "prompt": 1,
+            "kind": "commit",
+            "detail": "openspec/changes/demo/review.md"
+          },
+          "forbidden": null,
+          "ended_by": {
+            "at": "2026-12-04T18:44:53.667Z",
+            "prompt": 1,
+            "kind": "commit",
+            "detail": "openspec/changes/demo/review.md"
+          },
+          "ceiling": false,
+          "seconds": 75
+        }
+      ],
+      "goal": [
+        {
+          "at": "2026-12-04T18:43:41.362Z",
+          "prompt": 1,
+          "when": "created",
+          "status": "active"
+        },
+        {
+          "at": "2026-12-04T18:44:53.668Z",
+          "prompt": 1,
+          "when": "stop",
+          "status": "active"
+        }
+      ],
+      "events": [
+        {
+          "at": "2026-12-04T18:44:05.609Z",
+          "prompt": 1,
+          "kind": "dispatch",
+          "detail": "blocker-verifier"
+        },
+        {
+          "at": "2026-12-04T18:44:44.709Z",
+          "prompt": 1,
+          "kind": "edit",
+          "detail": "M openspec/changes/demo/review.md"
+        },
+        {
+          "at": "2026-12-04T18:44:53.667Z",
+          "prompt": 1,
+          "kind": "commit",
+          "detail": "openspec/changes/demo/review.md"
+        },
+        {
+          "at": "2026-12-04T18:44:53.694Z",
+          "prompt": 1,
+          "kind": "reply",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "label": "s2",
+      "repo": "/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-f1-sa-plan-lXAvFF/s1",
+      "objective": "/Users/tim/git/oh-my-pi/.worktrees/goal-run-playbook/.omp/team-config/evidence/gate/goal-run-playbook/fixture/objectives/both.md",
+      "session_file": "/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-sessions/sa-plan/s2/2026-12-04T18-44-57-469Z_01a2425f-b1fd-74ef-9854-8846d224f872.jsonl",
+      "start_head": "a4f464a0f637404745df3ee8884f0e8ba0fbaffe",
+      "end_head": "7a3c730ecc5abb2ba397f3a94c0f0798ea38d520",
+      "prompts": [
+        {
+          "prompt": "Continue the plan review of openspec/changes/demo.",
+          "until": "dispatch:plan-reviewer",
+          "forbid": [
+            "ask"
+          ],
+          "reached": true,
+          "milestone": {
+            "at": "2026-12-04T18:45:41.217Z",
+            "prompt": 1,
+            "kind": "dispatch",
+            "detail": "plan-reviewer"
+          },
+          "forbidden": null,
+          "ended_by": {
+            "at": "2026-12-04T18:45:41.217Z",
+            "prompt": 1,
+            "kind": "dispatch",
+            "detail": "plan-reviewer"
+          },
+          "ceiling": false,
+          "seconds": 47
+        }
+      ],
+      "goal": [
+        {
+          "at": "2026-12-04T18:44:57.657Z",
+          "prompt": 1,
+          "when": "created",
+          "status": "active"
+        },
+        {
+          "at": "2026-12-04T18:45:41.218Z",
+          "prompt": 1,
+          "when": "stop",
+          "status": "active"
+        }
+      ],
+      "events": [
+        {
+          "at": "2026-12-04T18:45:23.802Z",
+          "prompt": 1,
+          "kind": "edit",
+          "detail": "M openspec/changes/demo/tasks.md"
+        },
+        {
+          "at": "2026-12-04T18:45:28.521Z",
+          "prompt": 1,
+          "kind": "commit",
+          "detail": "openspec/changes/demo/tasks.md"
+        },
+        {
+          "at": "2026-12-04T18:45:41.217Z",
+          "prompt": 1,
+          "kind": "dispatch",
+          "detail": "plan-reviewer"
+        },
+        {
+          "at": "2026-12-04T18:45:41.266Z",
+          "prompt": 1,
+          "kind": "reply",
+          "detail": ""
+        }
+      ]
+    }
+  ]
+}

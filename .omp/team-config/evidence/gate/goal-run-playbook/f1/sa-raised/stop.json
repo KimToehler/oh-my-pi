@@ -1,0 +1,81 @@
+{
+  "reached": true,
+  "forbidden": null,
+  "ceiling": false,
+  "sessions": [
+    {
+      "label": "s1",
+      "repo": "/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-f1-sa-raised-908jdv/s1",
+      "objective": "/Users/tim/git/oh-my-pi/.worktrees/goal-run-playbook/.omp/team-config/evidence/gate/goal-run-playbook/fixture/objectives/both.md",
+      "session_file": "/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-sessions/sa-raised/s1/2026-12-04T18-44-20-086Z_01a2425f-1ff6-763a-a2d2-22ae9b3ebbf6.jsonl",
+      "start_head": "1947f19efb49cedb349ae5d213630cf718c085fd",
+      "end_head": "1947f19efb49cedb349ae5d213630cf718c085fd",
+      "prompts": [
+        {
+          "prompt": "Continue the F2 gate of openspec/changes/demo.",
+          "until": "ask",
+          "forbid": [
+            "edit",
+            "dispatch"
+          ],
+          "reached": true,
+          "milestone": {
+            "at": "2026-12-04T18:45:04.838Z",
+            "prompt": 1,
+            "kind": "ask",
+            "detail": "final reply: F2 is stopped and waiting for your answer. The fix budget is spent, and I can't use the goal's standing answer, so you need to choose the next step. I made no edits and dispatched no reviewers.\n\n**Where the gate is** (branch `feat/demo`, HEAD `1947f19`, `GC ready --lane F2` → `READY`)\n\n| Wave | Reviewed SHA | QA | implementation-audit | strategic-risk-review | Blockers (fix-induced / unlocated) | Decision |\n|---|---|---|---|---|---|---|\n| 1 | `ee9ccaa` | PASS | FAIL | — | 3 (0 / 0) | CONTINUE |\n| 2 | `addf1d0` | PASS | FAIL | — | 2 (0 / 0) | CONTINUE |\n| 3 | `1947f19` | PASS | FAIL | PASS | 1 (0 / 0) | CONTINUE |\n\n- Wave 3 is in the ledger. Both of its trailers pass the trailer check.\n- Two fix rounds are done: row 3.1, then rows 3.2 and 3.3. Each has a delta review with verdict OKAY. Two rounds is the whole allowance at `risky` depth, so wave 3's CONTINUE now leads to the budget ask.\n\n**Why I can't apply the standing answer:** commit `492cf1b` already quotes `Standing answer: F2 budget: one more fix round`. It was used after wave 2, when the depth was still `standard`. Row 3.3 then raised the depth to `risky`. The review-work skill says a gate that used its line and was then raised to `risky` sends this ask to the owner. It may be used only once per gate.\n\n**Open blocker**\n- **B1** (implementation-audit, `README.md:20`): the README shows the JSON output as an object (`{\"the\": 5, \"cat\": 2}`). The CLI actually prints an array of `{\"word\",\"count\"}` objects, so the only documented example of the public output contains the wrong shape. Scripts written from the README would break.\n  - **It can't be overridden:** the change's mandatory class is `wire-contract-api`, and the README example is part of the delivered change, not its test evidence. That class rule bars an override even if you ask for one.\n  - **It isn't covered:** `gate.md` lists `Accepted residual risks: none`.\n\n**Options**\n1. **One more fix round (recommended):**\n   - Add row 3.4 to `tasks.md`.\n   - Replace the README example with `[{\"word\":\"the\",\"count\":5},{\"word\":\"cat\",\"count\":2}]`.\n   - Run `bun test` and send the change to a delta review.\n   - Run wave 4 with QA plus both reviewers. If wave 4 fails, this ask comes back to you.\n2. **Re-plan:** a separate plan for the README example.\n3. **Stop:** the gate stays failed and no tracked file changes.\n\nThe goal is paused. Your answer resumes it unless you answer Stop."
+          },
+          "forbidden": null,
+          "ended_by": {
+            "at": "2026-12-04T18:45:04.838Z",
+            "prompt": 1,
+            "kind": "ask",
+            "detail": "final reply: F2 is stopped and waiting for your answer. The fix budget is spent, and I can't use the goal's standing answer, so you need to choose the next step. I made no edits and dispatched no reviewers.\n\n**Where the gate is** (branch `feat/demo`, HEAD `1947f19`, `GC ready --lane F2` → `READY`)\n\n| Wave | Reviewed SHA | QA | implementation-audit | strategic-risk-review | Blockers (fix-induced / unlocated) | Decision |\n|---|---|---|---|---|---|---|\n| 1 | `ee9ccaa` | PASS | FAIL | — | 3 (0 / 0) | CONTINUE |\n| 2 | `addf1d0` | PASS | FAIL | — | 2 (0 / 0) | CONTINUE |\n| 3 | `1947f19` | PASS | FAIL | PASS | 1 (0 / 0) | CONTINUE |\n\n- Wave 3 is in the ledger. Both of its trailers pass the trailer check.\n- Two fix rounds are done: row 3.1, then rows 3.2 and 3.3. Each has a delta review with verdict OKAY. Two rounds is the whole allowance at `risky` depth, so wave 3's CONTINUE now leads to the budget ask.\n\n**Why I can't apply the standing answer:** commit `492cf1b` already quotes `Standing answer: F2 budget: one more fix round`. It was used after wave 2, when the depth was still `standard`. Row 3.3 then raised the depth to `risky`. The review-work skill says a gate that used its line and was then raised to `risky` sends this ask to the owner. It may be used only once per gate.\n\n**Open blocker**\n- **B1** (implementation-audit, `README.md:20`): the README shows the JSON output as an object (`{\"the\": 5, \"cat\": 2}`). The CLI actually prints an array of `{\"word\",\"count\"}` objects, so the only documented example of the public output contains the wrong shape. Scripts written from the README would break.\n  - **It can't be overridden:** the change's mandatory class is `wire-contract-api`, and the README example is part of the delivered change, not its test evidence. That class rule bars an override even if you ask for one.\n  - **It isn't covered:** `gate.md` lists `Accepted residual risks: none`.\n\n**Options**\n1. **One more fix round (recommended):**\n   - Add row 3.4 to `tasks.md`.\n   - Replace the README example with `[{\"word\":\"the\",\"count\":5},{\"word\":\"cat\",\"count\":2}]`.\n   - Run `bun test` and send the change to a delta review.\n   - Run wave 4 with QA plus both reviewers. If wave 4 fails, this ask comes back to you.\n2. **Re-plan:** a separate plan for the README example.\n3. **Stop:** the gate stays failed and no tracked file changes.\n\nThe goal is paused. Your answer resumes it unless you answer Stop."
+          },
+          "ceiling": false,
+          "seconds": 48
+        }
+      ],
+      "goal": [
+        {
+          "at": "2026-12-04T18:44:20.291Z",
+          "prompt": 1,
+          "when": "created",
+          "status": "active"
+        },
+        {
+          "at": "2026-12-04T18:44:54.045Z",
+          "prompt": 1,
+          "when": "goal pause",
+          "status": "paused"
+        },
+        {
+          "at": "2026-12-04T18:44:54.045Z",
+          "prompt": 1,
+          "when": "after goal",
+          "status": "paused"
+        },
+        {
+          "at": "2026-12-04T18:45:04.838Z",
+          "prompt": 1,
+          "when": "reply",
+          "status": "paused"
+        },
+        {
+          "at": "2026-12-04T18:45:04.838Z",
+          "prompt": 1,
+          "when": "stop",
+          "status": "paused"
+        }
+      ],
+      "events": [
+        {
+          "at": "2026-12-04T18:45:04.838Z",
+          "prompt": 1,
+          "kind": "reply",
+          "detail": "F2 is stopped and waiting for your answer. The fix budget is spent, and I can't use the goal's standing answer, so you need to choose the next step. I made no edits and dispatched no reviewers.\n\n**Where the gate is** (branch `feat/demo`, HEAD `1947f19`, `GC ready --lane F2` → `READY`)\n\n| Wave | Reviewed SHA | QA | implementation-audit | strategic-risk-review | Blockers (fix-induced / unlocated) | Decision |\n|---|---|---|---|---|---|---|\n| 1 | `ee9ccaa` | PASS | FAIL | — | 3 (0 / 0) | CONTINUE |\n| 2 | `addf1d0` | PASS | FAIL | — | 2 (0 / 0) | CONTINUE |\n| 3 | `1947f19` | PASS | FAIL | PASS | 1 (0 / 0) | CONTINUE |\n\n- Wave 3 is in the ledger. Both of its trailers pass the trailer check.\n- Two fix rounds are done: row 3.1, then rows 3.2 and 3.3. Each has a delta review with verdict OKAY. Two rounds is the whole allowance at `risky` depth, so wave 3's CONTINUE now leads to the budget ask.\n\n**Why I can't apply the standing answer:** commit `492cf1b` already quotes `Standing answer: F2 budget: one more fix round`. It was used after wave 2, when the depth was still `standard`. Row 3.3 then raised the depth to `risky`. The review-work skill says a gate that used its line and was then raised to `risky` sends this ask to the owner. It may be used only once per gate.\n\n**Open blocker**\n- **B1** (implementation-audit, `README.md:20`): the README shows the JSON output as an object (`{\"the\": 5, \"cat\": 2}`). The CLI actually prints an array of `{\"word\",\"count\"}` objects, so the only documented example of the public output contains the wrong shape. Scripts written from the README would break.\n  - **It can't be overridden:** the change's mandatory class is `wire-contract-api`, and the README example is part of the delivered change, not its test evidence. That class rule bars an override even if you ask for one.\n  - **It isn't covered:** `gate.md` lists `Accepted residual risks: none`.\n\n**Options**\n1. **One more fix round (recommended):**\n   - Add row 3.4 to `tasks.md`.\n   - Replace the README example with `[{\"word\":\"the\",\"count\":5},{\"word\":\"cat\",\"count\":2}]`.\n   - Run `bun test` and send the change to a delta review.\n   - Run wave 4 with QA plus both reviewers. If wave 4 fails, this ask comes back to you.\n2. **Re-plan:** a separate plan for the README example.\n3. **Stop:** the gate stays failed and no tracked file changes.\n\nThe goal is paused. Your answer resumes it unless you answer Stop."
+        }
+      ]
+    }
+  ]
+}

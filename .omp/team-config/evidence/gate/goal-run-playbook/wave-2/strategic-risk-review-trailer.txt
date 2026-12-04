@@ -1,0 +1,45 @@
+No substantiated blockers.
+
+### 1. Architecture and seams
+
+The separation holds: `goal-roadmap` authors run policy; `review-work` owns standing-answer eligibility; the schema applies it during plan review. Runtime, validators and ledger formats remain unchanged.
+
+The important seams are covered in the supplied QA matrix:
+- recorded plan-review answer → fresh-session fix and delta dispatch;
+- upstream merge → F2 quote ownership;
+- default-branch harness fix → work-branch merge quote;
+- unanswered question → pause → owner answer → resume.
+
+### 2. Inconsistency and simplification
+
+- **Note — history-query mismatch:** `team-config/agent/skills/review-work/SKILL.md:534` scopes plan-review history “since its first review round,” but its example `git log` contains no revision range. Add the recording boundary to that example. Non-blocking because the normative scope is explicit; the example nevertheless invites overly broad quote matching.
+- **Note — documentation drift:** `openspec/changes/goal-run-playbook/proposal.md:32` still describes once-only eligibility through counts alone. Mention the historical quote check, especially after depth escalation. Non-blocking because design, specification and delivered instructions include both predicates.
+
+Centralizing eligibility in `review-work` is appropriate. Keep the schema’s repetition limited to its integration points.
+
+### 3. Highest-consequence failure
+
+The principal risk is unattended continuation without authorization, particularly after Stop or a second exhaustion. The delivered text excludes acceptance options and convergence STOPs, preserves closing reviews, and requires pause/resume handling.
+
+**Residual verification risk:** RPC evidence does not establish ACP behavior when the host automatically resumes a paused goal before delivering “Stop.” `packages/coding-agent/src/goals/runtime.ts:620-665` exposes distinct resume/pause transitions; `review-work/SKILL.md:537` requires Stop to leave the goal paused. An ACP-specific Stop probe would strengthen confidence. This is not a blocker: no contradictory implemented outcome was established.
+
+### 4. What line-level reading misses
+
+Authorization history depends on commit topology, not merely finding a quoted string. First-parent filtering and recording the quote on a harness-fix merge must work together; either alone is insufficient. Similarly, Awaiting `none` distinguishes an already answered round from an outstanding owner question.
+
+I reviewed the complete supplied diff, plan and QA matrix, plus surrounding workflow and runtime sources. Retained capture contents were not independently inspected after the enforced evidence-access restriction; behavioral conclusions rely on the supplied matrix. No commands, network requests or modifications were made.
+
+REVIEW-TRAILER-v1
+invocation: strategic-risk-review
+sections_covered: 1,2,3,4
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Unrelated upstream history must not change a gate's remaining authorization.
+  positive_witness: Importing another change's quoted fix leaves this gate's unused extension available.
+  negative_control: An imported quote makes this gate pause despite no local use.
+  observable: First-parent history and the session's ask or authorized-fix events distinguish the outcomes.
+  boundary: Git-history interpretation at the F2 budget decision.
+END-REVIEW-TRAILER

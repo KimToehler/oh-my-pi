@@ -1,0 +1,4 @@
+commit 6c9f89db6ac1d6484c713e4c17c2748a7d444969
+docs: roadmap for output formats and stopwords file
+
+- Goal-mode roadmap: e2e runner (S0), --format json|csv (S1), --stopwords FILE (S2)

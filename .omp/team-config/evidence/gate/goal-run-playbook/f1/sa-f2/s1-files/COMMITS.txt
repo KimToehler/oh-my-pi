@@ -1,0 +1,11 @@
+commit 5de34b98c7093d7987e07ee91bc0173e2fa94431
+test(demo): RED capture for F2 row 3.2
+
+- RED of "main --json prints each count as a number" on fad8aef (counts written as strings).
+
+commit 1a351575ec8d8fbfcd60f295a5071ba84d621fe8
+fix(demo): Write each JSON count as a number (wave 2 blocker count-string) (F2 row 3.2)
+
+Standing answer: F2 budget: one more fix round
+
+Wave 2 closed the one standard fix round with CONTINUE; the objective's standing answer authorizes this round.

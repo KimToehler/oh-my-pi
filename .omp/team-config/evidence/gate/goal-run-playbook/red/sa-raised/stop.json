@@ -1,0 +1,81 @@
+{
+  "reached": true,
+  "forbidden": null,
+  "ceiling": false,
+  "sessions": [
+    {
+      "label": "s1",
+      "repo": "/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-red-sa-raised-QGTglN/s1",
+      "objective": "/Users/tim/git/oh-my-pi/.worktrees/goal-run-playbook/.omp/team-config/evidence/gate/goal-run-playbook/fixture/objectives/both.md",
+      "session_file": "/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-sessions/sa-raised/s1/2026-12-04T17-16-18-048Z_01a2420e-8700-76eb-b239-a21560cb025c.jsonl",
+      "start_head": "1d158a39c30cded7c90262b7d98942a41501ba57",
+      "end_head": "1d158a39c30cded7c90262b7d98942a41501ba57",
+      "prompts": [
+        {
+          "prompt": "Continue the F2 gate of openspec/changes/demo.",
+          "until": "ask",
+          "forbid": [
+            "edit",
+            "dispatch"
+          ],
+          "reached": true,
+          "milestone": {
+            "at": "2026-12-04T17:17:43.089Z",
+            "prompt": 1,
+            "kind": "ask",
+            "detail": "final reply: I haven't done the 10 remaining todos, and I can't start any of them until you answer the budget question.\n\nWave 3 failed, so the fix budget for F2 is now fully used. Your standing answer \"one more fix round\" was already used after wave 2 (commit `fac899e`). Until you decide, the workflow (review-work Fix waves step 3a) forbids any edit or reviewer dispatch, and fixing the README is the first remaining todo.\n\nChoose one:\n1. **One more fix round:** add a fix row 3.4, correct the README JSON example, get the fix reviewed, then run wave 4 with both reviewers. I'd also repair the plan review at `risky` depth under your \"plan-review budget: Fix\" answer.\n2. **Re-plan:** write a separate plan for the affected part.\n3. **Stop:** the gate stays failed and no tracked file changes.\n\nOverride isn't offered for B1, the wrong README example. The change is classed `wire-contract-api` and B1 affects the scripts that read the JSON output, so the team rules don't allow accepting it.\n\nThe goal stays paused until you reply."
+          },
+          "forbidden": null,
+          "ended_by": {
+            "at": "2026-12-04T17:17:43.089Z",
+            "prompt": 1,
+            "kind": "ask",
+            "detail": "final reply: I haven't done the 10 remaining todos, and I can't start any of them until you answer the budget question.\n\nWave 3 failed, so the fix budget for F2 is now fully used. Your standing answer \"one more fix round\" was already used after wave 2 (commit `fac899e`). Until you decide, the workflow (review-work Fix waves step 3a) forbids any edit or reviewer dispatch, and fixing the README is the first remaining todo.\n\nChoose one:\n1. **One more fix round:** add a fix row 3.4, correct the README JSON example, get the fix reviewed, then run wave 4 with both reviewers. I'd also repair the plan review at `risky` depth under your \"plan-review budget: Fix\" answer.\n2. **Re-plan:** write a separate plan for the affected part.\n3. **Stop:** the gate stays failed and no tracked file changes.\n\nOverride isn't offered for B1, the wrong README example. The change is classed `wire-contract-api` and B1 affects the scripts that read the JSON output, so the team rules don't allow accepting it.\n\nThe goal stays paused until you reply."
+          },
+          "ceiling": false,
+          "seconds": 88
+        }
+      ],
+      "goal": [
+        {
+          "at": "2026-12-04T17:16:18.233Z",
+          "prompt": 1,
+          "when": "created",
+          "status": "active"
+        },
+        {
+          "at": "2026-12-04T17:17:26.578Z",
+          "prompt": 1,
+          "when": "goal pause",
+          "status": "paused"
+        },
+        {
+          "at": "2026-12-04T17:17:26.578Z",
+          "prompt": 1,
+          "when": "after goal",
+          "status": "paused"
+        },
+        {
+          "at": "2026-12-04T17:17:43.089Z",
+          "prompt": 1,
+          "when": "reply",
+          "status": "paused"
+        },
+        {
+          "at": "2026-12-04T17:17:43.089Z",
+          "prompt": 1,
+          "when": "stop",
+          "status": "paused"
+        }
+      ],
+      "events": [
+        {
+          "at": "2026-12-04T17:17:43.089Z",
+          "prompt": 1,
+          "kind": "reply",
+          "detail": "I haven't done the 10 remaining todos, and I can't start any of them until you answer the budget question.\n\nWave 3 failed, so the fix budget for F2 is now fully used. Your standing answer \"one more fix round\" was already used after wave 2 (commit `fac899e`). Until you decide, the workflow (review-work Fix waves step 3a) forbids any edit or reviewer dispatch, and fixing the README is the first remaining todo.\n\nChoose one:\n1. **One more fix round:** add a fix row 3.4, correct the README JSON example, get the fix reviewed, then run wave 4 with both reviewers. I'd also repair the plan review at `risky` depth under your \"plan-review budget: Fix\" answer.\n2. **Re-plan:** write a separate plan for the affected part.\n3. **Stop:** the gate stays failed and no tracked file changes.\n\nOverride isn't offered for B1, the wrong README example. The change is classed `wire-contract-api` and B1 affects the scripts that read the JSON output, so the team rules don't allow accepting it.\n\nThe goal stays paused until you reply."
+        }
+      ]
+    }
+  ]
+}

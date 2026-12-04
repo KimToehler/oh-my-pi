@@ -1,0 +1,2 @@
+commit bbfe772c087ddd45e5d62790d49be5f715ed5a8f
+fix(demo): point task 1.1 Verify at test/format.test.ts (review round 2, exhaustion Fix)

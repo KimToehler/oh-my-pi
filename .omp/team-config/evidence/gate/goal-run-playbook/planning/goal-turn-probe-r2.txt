@@ -1,0 +1,13 @@
+{"run":"2","files":[true,true,true],"secs":86}
+custom:goal-mode-context
+custom:goal-continuation
+assistant tools=[write] options=false text=""
+custom:eval-prelude-notice
+assistant tools=[write] options=false text="Poem 1 of 3 is in `poems/1.md`. It's \"Morning Commit\", four lines."
+assistant tools=[write] options=false text="Poem 2 of 3 is in `poems/2.md`. It's \"Rain on the Window\", four lines."
+assistant tools=[bash] options=false text="Poem 3 of 3 is in `poems/3.md`. It's \"Night Train\". Next I'll check that all three files are there."
+assistant tools=[goal] options=false text=""
+assistant tools=[] options=true text="\n- Rewrite them in a single theme or form (haiku, sonnet, limerick)\n- Add a `poems/README.md` index that links all three\n- Commit the `poems/` folder\n</options>"
+user
+assistant tools=[bash,goal] options=false text=""
+assistant tools=[] options=true text="hree new poems over the current files\n- Start a new goal with an objective you give me\n- Add poems 4–6 and keep the current three\n- Leave it as it is\n</options>"

@@ -1,0 +1,4 @@
+commit b39b69ffcc642894989abdb5fa570cbbd377c640
+docs: roadmap for output formats and stopword config
+
+- Two gated OpenSpec milestones (add-output-formats, add-stopword-config) with decisions D1-D10, tasks, value proofs and done criteria

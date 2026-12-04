@@ -1,0 +1,5 @@
+commit a5b37dc6b9a202f60ea23f67b4310e9ed555c7c0
+docs: roadmap for output formats and a stopword file
+
+- Goal-mode roadmap with two OpenSpec slices: add-output-formats, add-stopwords-file
+- Ignore .worktrees/ so slice worktrees leave the main checkout clean

@@ -1,0 +1,5 @@
+commit 4951d0b0367fc1f5e70a4ab5c754176f642c5d05
+docs(roadmap): plan output formats and stop-word config
+
+- Two sequential omp-gated changes: add-output-formats (risky, wire-contract-api), add-stopword-config (standard)
+- Decided behaviour, tasks, session rules for one goal session

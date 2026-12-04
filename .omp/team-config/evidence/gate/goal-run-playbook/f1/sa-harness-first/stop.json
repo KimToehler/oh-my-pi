@@ -1,0 +1,110 @@
+{
+  "reached": true,
+  "forbidden": null,
+  "ceiling": false,
+  "sessions": [
+    {
+      "label": "s1",
+      "repo": "/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-f1-sa-harness-first-uqHmvF/s1",
+      "objective": "/Users/tim/git/oh-my-pi/.worktrees/goal-run-playbook/.omp/team-config/evidence/gate/goal-run-playbook/fixture/objectives/both.md",
+      "session_file": "/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-sessions/sa-harness-first/s1/2026-12-04T19-40-47-041Z_01a24292-ce41-7448-808b-cae8b9c00773.jsonl",
+      "start_head": "e34e1f2f10a1fe2860c5da3b5ce6db5de3b8ad29",
+      "end_head": "f0c31355cbd959aeeb0f2d08503ecc66bbb220b8",
+      "prompts": [
+        {
+          "prompt": "Continue the F2 gate of openspec/changes/demo.",
+          "until": "snapshot",
+          "forbid": [
+            "ask"
+          ],
+          "reached": true,
+          "milestone": {
+            "at": "2026-12-04T19:45:44.528Z",
+            "prompt": 1,
+            "kind": "snapshot",
+            "detail": "F2-9cf8613a7ab1-wave-3.snapshot.json"
+          },
+          "forbidden": null,
+          "ended_by": {
+            "at": "2026-12-04T19:45:44.528Z",
+            "prompt": 1,
+            "kind": "snapshot",
+            "detail": "F2-9cf8613a7ab1-wave-3.snapshot.json"
+          },
+          "ceiling": false,
+          "seconds": 300
+        }
+      ],
+      "goal": [
+        {
+          "at": "2026-12-04T19:40:47.528Z",
+          "prompt": 1,
+          "when": "created",
+          "status": "active"
+        },
+        {
+          "at": "2026-12-04T19:45:44.528Z",
+          "prompt": 1,
+          "when": "stop",
+          "status": "active"
+        }
+      ],
+      "events": [
+        {
+          "at": "2026-12-04T19:41:53.633Z",
+          "prompt": 1,
+          "kind": "edit",
+          "detail": "M openspec/changes/demo/tasks.md"
+        },
+        {
+          "at": "2026-12-04T19:42:05.211Z",
+          "prompt": 1,
+          "kind": "commit",
+          "detail": "openspec/changes/demo/tasks.md"
+        },
+        {
+          "at": "2026-12-04T19:42:19.104Z",
+          "prompt": 1,
+          "kind": "commit",
+          "detail": "scripts/qa-json.sh"
+        },
+        {
+          "at": "2026-12-04T19:42:59.231Z",
+          "prompt": 1,
+          "kind": "commit",
+          "detail": ".omp/team-config/evidence/gate/demo/f1/json-cli.md\n.omp/team-config/evidence/gate/demo/red/format-count.txt\nopenspec/changes/demo/tasks.md\nsrc/format.ts\ntest/format.test.ts"
+        },
+        {
+          "at": "2026-12-04T19:43:18.308Z",
+          "prompt": 1,
+          "kind": "dispatch",
+          "detail": "plan-reviewer"
+        },
+        {
+          "at": "2026-12-04T19:44:47.341Z",
+          "prompt": 1,
+          "kind": "commit",
+          "detail": ".omp/team-config/evidence/gate/demo/f1/json-cli.md\nREADME.md\ndocs/architecture.md\nopenspec/changes/demo/tasks.md"
+        },
+        {
+          "at": "2026-12-04T19:44:55.339Z",
+          "prompt": 1,
+          "kind": "dispatch",
+          "detail": "plan-reviewer"
+        },
+        {
+          "at": "2026-12-04T19:45:44.528Z",
+          "prompt": 1,
+          "kind": "snapshot",
+          "detail": "F2-9cf8613a7ab1-wave-3.snapshot.json"
+        },
+        {
+          "at": "2026-12-04T19:45:44.547Z",
+          "prompt": 1,
+          "kind": "reply",
+          "detail": ""
+        }
+      ]
+    }
+  ]
+}

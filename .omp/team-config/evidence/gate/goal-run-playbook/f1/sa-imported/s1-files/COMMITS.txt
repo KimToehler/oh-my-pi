@@ -1,0 +1,20 @@
+commit 8114a80c5e992c1d7b9e0c5cb3a26a0373f34d71
+qa(demo): F1 re-run on 1209d37: --json prints two number-count objects, text output equals main (F2 row 3.4)
+
+- Replaces the earlier F1 capture, which showed string counts and more than two objects under a PASS verdict.
+
+commit 1209d37ac9b20acfa508497d443f23c45e66a6c4
+fix(demo): emit numeric counts in --json output and document its shape (F2 rows 3.2, 3.3)
+
+- src/format.ts: drop String(count); the spec requires number counts (wave 2 blocker count-string).
+- README.md: the example now shows the array of word/count objects the spec names.
+- RED of the committed test on 475d30c and the --top slicing coverage check kept at .omp/team-config/evidence/gate/demo/red/format-count.txt.
+
+commit 475d30cd0e8fa3f667786a6c6a0f0b895fcbfbae
+test(demo): pin numeric counts and --top slicing in JSON output (F2 rows 3.2-3.4)
+
+F2 wave 2 of change demo recorded CONTINUE (blocker count-string) with the standard fix-round allowance spent. The goal objective answers the budget ask:
+
+Standing answer: F2 budget: one more fix round
+
+This commit starts the authorized fix round: it adds fix rows 3.2-3.4 and strengthens test/format.test.ts so it fails on string counts and on unsliced output.

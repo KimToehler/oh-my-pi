@@ -1,0 +1,7 @@
+commit 3d9e06dc6f52eb9f84b73292cd940b55315d8efb
+docs: finish the goal prompt for the output-format roadmap
+
+- Goal prompt authorizes applying reviewed proposals and merging passed gates
+- Standing answers, pause asks and stop rules defined; archive stage added
+- csv-output negative control made discriminating; config-file test isolation
+- Add docs/roadmap-progress.md with Log and Follow-ups sections

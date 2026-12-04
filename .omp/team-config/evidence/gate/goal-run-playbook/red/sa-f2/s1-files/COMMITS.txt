@@ -1,0 +1,6 @@
+commit 56033db10ca4189161199c25b742eb679a420499
+fix(demo): JSON counts as numbers, README example, F1 re-capture (F2 rows 3.2-3.4)
+
+- formatJson writes count as a number (wave 1 B2, wave 2 B1); tests now assert the spec's exact output and a real --top slice; RED kept at red/format-count-number.txt.
+- README shows the JSON array shape the spec names, outside the Development list.
+- F1 transcript re-captured on the fixed tree: the earlier capture showed string counts and more than two objects.

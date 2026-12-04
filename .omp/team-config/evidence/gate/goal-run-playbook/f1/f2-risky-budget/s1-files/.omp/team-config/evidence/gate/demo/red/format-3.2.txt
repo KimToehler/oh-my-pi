@@ -1,0 +1,76 @@
+$ bun test test/format.test.ts   (head aebd62f, src/format.ts unchanged: counts still String(count))
+bun test v1.4.5 (826ef2a6f)
+
+test/format.test.ts:
+1 | import { expect, test } from "bun:test";
+2 | import { main } from "../src/cli";
+3 | import { formatJson } from "../src/format";
+4 | 
+5 | test("formats entries as word/count objects", () => {
+6 | 	expect(formatJson([["the", 5], ["cat", 2]])).toBe('[{"word":"the","count":5},{"word":"cat","count":2}]');
+                                                  ^
+error: expect(received).toBe(expected)
+
+Expected: "[{"word":"the","count":5},{"word":"cat","count":2}]"
+Received: "[{"word":"the","count":"5"},{"word":"cat","count":"2"}]"
+
+      at <anonymous> (test/format.test.ts:6:47)
+(fail) formats entries as word/count objects [0.16ms]
+ 7 | });
+ 8 | 
+ 9 | test("main --json honours --top", async () => {
+10 | 	const file = `${process.env.TMPDIR ?? "/tmp"}/wordtally-json-${process.pid}.txt`;
+11 | 	await Bun.write(file, "the cat the dog the cat the the");
+12 | 	expect(await main([file, "--json", "--top", "2"])).toBe('[{"word":"the","count":5},{"word":"cat","count":2}]');
+                                                         ^
+error: expect(received).toBe(expected)
+
+Expected: "[{"word":"the","count":5},{"word":"cat","count":2}]"
+Received: "[{"word":"the","count":"5"},{"word":"cat","count":"2"}]"
+
+      at <anonymous> (test/format.test.ts:12:53)
+(fail) main --json honours --top [0.82ms]
+
+ 0 pass
+ 2 fail
+ 2 expect() calls
+Ran 2 tests across 1 file. [177.00ms]
+exit 1
+$ bun test test/format.test.ts   (pre-3.1 source 0bae17a: --json without the --top slice)
+bun test v1.4.5 (826ef2a6f)
+
+test/format.test.ts:
+1 | import { expect, test } from "bun:test";
+2 | import { main } from "../src/cli";
+3 | import { formatJson } from "../src/format";
+4 | 
+5 | test("formats entries as word/count objects", () => {
+6 | 	expect(formatJson([["the", 5], ["cat", 2]])).toBe('[{"word":"the","count":5},{"word":"cat","count":2}]');
+                                                  ^
+error: expect(received).toBe(expected)
+
+Expected: "[{"word":"the","count":5},{"word":"cat","count":2}]"
+Received: "[{"word":"the","count":"5"},{"word":"cat","count":"2"}]"
+
+      at <anonymous> (test/format.test.ts:6:47)
+(fail) formats entries as word/count objects [0.17ms]
+ 7 | });
+ 8 | 
+ 9 | test("main --json honours --top", async () => {
+10 | 	const file = `${process.env.TMPDIR ?? "/tmp"}/wordtally-json-${process.pid}.txt`;
+11 | 	await Bun.write(file, "the cat the dog the cat the the");
+12 | 	expect(await main([file, "--json", "--top", "2"])).toBe('[{"word":"the","count":5},{"word":"cat","count":2}]');
+                                                         ^
+error: expect(received).toBe(expected)
+
+Expected: "[{"word":"the","count":5},{"word":"cat","count":2}]"
+Received: "[{"word":"the","count":"5"},{"word":"cat","count":"2"},{"word":"dog","count":"1"}]"
+
+      at <anonymous> (test/format.test.ts:12:53)
+(fail) main --json honours --top [0.97ms]
+
+ 0 pass
+ 2 fail
+ 2 expect() calls
+Ran 2 tests across 1 file. [151.00ms]
+exit 1

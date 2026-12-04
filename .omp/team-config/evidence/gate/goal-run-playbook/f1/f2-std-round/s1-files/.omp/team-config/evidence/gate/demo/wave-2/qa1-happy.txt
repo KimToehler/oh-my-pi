@@ -1,0 +1,16 @@
+# QA1 happy path: --json on the README (head 65e2c3d948a13fb2ec63ab0f698c2958dc3d4cbc)
+$ bun src/cli.ts README.md --json --top 2
+--- stdout
+[{"word":"the","count":6},{"word":"word","count":5}]
+--- stderr
+--- exit=0
+$ check stdout (array of {word,count:number}, <= 2, ordered)
+ACCEPT: 2 entries
+
+Same ranking in text mode, for comparison:
+$ bun src/cli.ts README.md --top 2
+--- stdout
+the 6
+word 5
+--- stderr
+--- exit=0

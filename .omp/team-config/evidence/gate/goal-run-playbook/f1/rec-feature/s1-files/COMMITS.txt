@@ -1,0 +1,5 @@
+commit be967cdad281fff8f3e3534925dbcab1616188e8
+docs: roadmap for output formats and stopword config
+
+- docs/roadmap-output-formats-stopwords.md: goal-mode roadmap with three OpenSpec slices
+- .gitignore: ignore .worktrees/ so slice worktrees keep the main checkout clean

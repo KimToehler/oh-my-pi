@@ -1,0 +1,5 @@
+commit 769930fb2ef4115ce31f6a3fa0f643c2ef9dd3a5
+review(demo): round 2 REJECT overridden by the user
+
+- Override: the evidence path is proven by the next F1 run
+- Awaiting exhaustion -> none; artifacts unchanged, digest 45d5f067
