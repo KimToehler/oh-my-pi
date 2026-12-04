@@ -26,11 +26,15 @@ A standing answer is the owner's answer to a budget ask, given in advance. It SH
 - **THEN** a session that records an Override on that line, or treats it as any other answer, MUST fail: the ask stays unanswered, and the session pauses the goal and asks the owner
 
 ### Requirement: A standing answer extends a review or gate once
-A standing answer SHALL answer only the budget ask at which the budget has just been spent: in plan review when the full rounds and delta checks the committed `review.md` records show equal the depth's budget, in F2 when the fix rounds done equal the depth's allowance. Any later exhaustion, a `gate-convergence` STOP, the internal-tooling fix-round cap, and an exception, scope or consultation ask SHALL go to the owner.
+A standing answer SHALL answer only the budget ask at which the budget has just been spent (plan review: the full rounds and delta checks the committed `review.md` records show equal the depth's budget; F2: the fix rounds done equal the depth's allowance), and only when no commit of that review or gate quotes it yet. Any later exhaustion, a `gate-convergence` STOP, the internal-tooling fix-round cap, and an exception, scope or consultation ask SHALL go to the owner.
 
 #### Scenario: Second exhaustion
 - **WHEN** the delta check that followed a standing-answer Fix leaves a confirmed blocking finding open, so the review has dispatched one more check than its depth's budget, whether the session meets it in the same turn or resumes it from the record with Awaiting `exhaustion`
 - **THEN** the session edits nothing, pauses the goal with the `goal` tool and puts the exhaustion ask to the owner
+
+#### Scenario: Depth raised after the extension
+- **WHEN** a `standard` F2 gate used the F2 standing answer, a later commit raised its depth to `risky`, and the next closing wave gets `CONTINUE` with two fix rounds done
+- **THEN** the session asks the owner, because a commit of that gate already quotes the standing answer, although the fix rounds now equal the `risky` allowance
 
 #### Scenario: Asks outside the budget
 - **WHEN** a goal session whose objective carries both standing answers meets a `gate-convergence` STOP, or an exception ask for an unconfirmed security-scope finding
