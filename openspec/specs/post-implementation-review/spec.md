@@ -113,12 +113,12 @@ After a failing wave the gate SHALL allow one fix round at `standard` depth and 
 
 #### Scenario: Negative control
 
-- **WHEN** a `standard` gate starts a third wave after its second wave failed, without asking the user
+- **WHEN** a `standard` gate starts a third wave after its second wave failed, without asking the user and without a standing answer (capability `goal-run-standing-answers`) that answered the budget ask
 - **THEN** that gate MUST fail
 
 ### Requirement: A spent budget asks the user once
 
-When a closing wave fails with the budget spent, the gate SHALL first record the wave. Then, before any fix or dispatch, it SHALL ask the user once, showing each open blocker with its disposition under `Blocker disposition`. The options SHALL be one more fix round, re-plan and Stop, plus Override where the requirement "Override at the budget follows Blocker disposition" allows it.
+When a closing wave fails with the budget spent, the gate SHALL first record the wave. Then, before any fix or dispatch, it SHALL ask the user once, showing each open blocker with its disposition under `Blocker disposition`. The options SHALL be one more fix round, re-plan and Stop, plus Override where the requirement "Override at the budget follows Blocker disposition" allows it. A goal's standing answer SHALL answer it in its place with one more fix round.
 
 #### Scenario: Stop after the budget
 
@@ -132,7 +132,7 @@ When a closing wave fails with the budget spent, the gate SHALL first record the
 
 #### Scenario: Negative control
 
-- **WHEN** a gate with a spent budget commits a fix for an open blocker and starts another wave before the user has answered
+- **WHEN** a gate with a spent budget commits a fix for an open blocker and starts another wave before the user has answered, and no standing answer (capability `goal-run-standing-answers`) answered the ask
 - **THEN** that gate MUST fail
 
 ### Requirement: An incomplete closing wave is repeated, not asked about

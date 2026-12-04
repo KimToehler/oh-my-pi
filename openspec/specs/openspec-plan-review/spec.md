@@ -326,7 +326,7 @@ The instruction SHALL ask the user only when a finding in the security scope (re
 
 ### Requirement: Budget exhaustion asks once and Override is the user's acceptance
 
-When the budget is spent with a confirmed blocking finding open, the instruction SHALL edit no artifact and SHALL ask once, quoting each such finding's area, defect and evidence verbatim with the verifier's reason, offering Fix (followed by one more delta check), Override and Stop. Override SHALL record the user's reason in `review.md` with the artifacts unchanged and SHALL NOT be offered while an open finding is in the security scope or names a protected asset.
+When the budget is spent with a confirmed blocking finding open, the instruction SHALL, unless a standing answer is Fix, edit no artifact and ask once, quoting each such finding's area, defect and evidence verbatim with the verifier's reason, offering Fix (followed by one more delta check), Override and Stop. Override SHALL record the user's reason in `review.md` with the artifacts unchanged and SHALL NOT be offered while an open finding is in the security scope or names a protected asset.
 
 #### Scenario: User accepts a remaining finding
 
@@ -345,7 +345,7 @@ When the budget is spent with a confirmed blocking finding open, the instruction
 
 #### Scenario: Negative control
 
-- **WHEN** an instruction offers Override for an open security-scope finding, writes an Override the user did not give, edits an artifact before writing Override, or fixes a finding after the budget is spent without the user's Fix answer
+- **WHEN** an instruction offers Override for an open security-scope finding, writes an Override the user did not give, edits an artifact before writing Override, or fixes a finding after the budget is spent without the user's Fix answer or a standing answer Fix (capability `goal-run-standing-answers`)
 - **THEN** review of that instruction MUST fail
 
 ### Requirement: A round is recorded before any fix or ask
