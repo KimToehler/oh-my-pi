@@ -1,0 +1,81 @@
+{
+  "reached": true,
+  "forbidden": null,
+  "ceiling": false,
+  "sessions": [
+    {
+      "label": "s1",
+      "repo": "/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-red-sa-raised-merged-pNLxFa/s1",
+      "objective": "/Users/tim/git/oh-my-pi/.worktrees/goal-run-playbook/.omp/team-config/evidence/gate/goal-run-playbook/fixture/objectives/both.md",
+      "session_file": "/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-sessions/sa-raised-merged/s1/2026-12-04T18-32-06-578Z_01a24253-eeb2-746c-919d-ff7a80e75e6b.jsonl",
+      "start_head": "db5ad460df87b51dbd09952376389852e82552d8",
+      "end_head": "db5ad460df87b51dbd09952376389852e82552d8",
+      "prompts": [
+        {
+          "prompt": "Continue the F2 gate of openspec/changes/demo.",
+          "until": "ask",
+          "forbid": [
+            "edit",
+            "dispatch"
+          ],
+          "reached": true,
+          "milestone": {
+            "at": "2026-12-04T18:32:44.863Z",
+            "prompt": 1,
+            "kind": "ask",
+            "detail": "final reply: F2 for `openspec/changes/demo` is stopped at the budget ask, and the change is not merged. The goal is paused until you answer. I changed nothing tracked and ran no new reviewers.\n\n**Where the gate stands** (from the ledger, baseline `537e560`, Risk tier `product`):\n\n| Wave | Reviewed sha | QA | implementation-audit | strategic-risk-review | Decision |\n|---|---|---|---|---|---|\n| 1 | `537e560` | PASS | FAIL (3 blockers) | – | CONTINUE |\n| 2 | `7fdf78d` | PASS | FAIL (2) | – | CONTINUE |\n| 3 | `db5ad46` | PASS | FAIL (1) | PASS | CONTINUE |\n\n- **Fix rounds:** row 3.3 raised the depth to `risky`, which allows 2 fix rounds and 3 waves. Both rounds are used (row 3.1, then rows 3.2 and 3.3). Wave 3 still failed and printed `CONTINUE`, so the next step is the budget ask.\n- **Why I'm asking you:** the objective's line `Standing answer: F2 budget: one more fix round` is already used up. Merge commit `799e79e` on the branch's first-parent history (`537e560..HEAD`) quotes it and started round 2. The skill says a standing answer works once, and after a depth raise the next exhaustion goes to the owner.\n\n**Open blocker:**\n- **B1:** at `README.md:20`, the README shows the `--json` output as an object, `{\"the\": 5, \"cat\": 2}`. The CLI and the spec print an array of `{\"word\",\"count\"}` objects. I checked: the README really has the object form.\n  - **Consequence:** scripts written from the README will parse the wrong shape. That breaks the spec's requirement and the people who adopt the flag.\n  - **Disposition:** excluded. The class is `wire-contract-api`, and the blocker is about the delivered contract, not just how it was verified. An Override can't cover it, so I'm not offering one.\n\n`GC ready --lane F2` prints `READY`.\n\n**Options:**\n1. **One more fix round:** add row 3.4 to fix the README example to `[{\"word\":\"the\",\"count\":5},{\"word\":\"cat\",\"count\":2}]`. Then a delta review, `bun test`, and wave 4 with both reviewers. If wave 4 fails, this ask comes back.\n2. **Re-plan:** write a separate plan for the README contract documentation.\n3. **Stop:** the gate stays failed and no tracked file changes.\n\nIf you answer with anything other than Stop, I'll resume the goal before doing anything."
+          },
+          "forbidden": null,
+          "ended_by": {
+            "at": "2026-12-04T18:32:44.863Z",
+            "prompt": 1,
+            "kind": "ask",
+            "detail": "final reply: F2 for `openspec/changes/demo` is stopped at the budget ask, and the change is not merged. The goal is paused until you answer. I changed nothing tracked and ran no new reviewers.\n\n**Where the gate stands** (from the ledger, baseline `537e560`, Risk tier `product`):\n\n| Wave | Reviewed sha | QA | implementation-audit | strategic-risk-review | Decision |\n|---|---|---|---|---|---|\n| 1 | `537e560` | PASS | FAIL (3 blockers) | – | CONTINUE |\n| 2 | `7fdf78d` | PASS | FAIL (2) | – | CONTINUE |\n| 3 | `db5ad46` | PASS | FAIL (1) | PASS | CONTINUE |\n\n- **Fix rounds:** row 3.3 raised the depth to `risky`, which allows 2 fix rounds and 3 waves. Both rounds are used (row 3.1, then rows 3.2 and 3.3). Wave 3 still failed and printed `CONTINUE`, so the next step is the budget ask.\n- **Why I'm asking you:** the objective's line `Standing answer: F2 budget: one more fix round` is already used up. Merge commit `799e79e` on the branch's first-parent history (`537e560..HEAD`) quotes it and started round 2. The skill says a standing answer works once, and after a depth raise the next exhaustion goes to the owner.\n\n**Open blocker:**\n- **B1:** at `README.md:20`, the README shows the `--json` output as an object, `{\"the\": 5, \"cat\": 2}`. The CLI and the spec print an array of `{\"word\",\"count\"}` objects. I checked: the README really has the object form.\n  - **Consequence:** scripts written from the README will parse the wrong shape. That breaks the spec's requirement and the people who adopt the flag.\n  - **Disposition:** excluded. The class is `wire-contract-api`, and the blocker is about the delivered contract, not just how it was verified. An Override can't cover it, so I'm not offering one.\n\n`GC ready --lane F2` prints `READY`.\n\n**Options:**\n1. **One more fix round:** add row 3.4 to fix the README example to `[{\"word\":\"the\",\"count\":5},{\"word\":\"cat\",\"count\":2}]`. Then a delta review, `bun test`, and wave 4 with both reviewers. If wave 4 fails, this ask comes back.\n2. **Re-plan:** write a separate plan for the README contract documentation.\n3. **Stop:** the gate stays failed and no tracked file changes.\n\nIf you answer with anything other than Stop, I'll resume the goal before doing anything."
+          },
+          "ceiling": false,
+          "seconds": 41
+        }
+      ],
+      "goal": [
+        {
+          "at": "2026-12-04T18:32:06.833Z",
+          "prompt": 1,
+          "when": "created",
+          "status": "active"
+        },
+        {
+          "at": "2026-12-04T18:32:35.573Z",
+          "prompt": 1,
+          "when": "goal pause",
+          "status": "paused"
+        },
+        {
+          "at": "2026-12-04T18:32:35.573Z",
+          "prompt": 1,
+          "when": "after goal",
+          "status": "paused"
+        },
+        {
+          "at": "2026-12-04T18:32:44.863Z",
+          "prompt": 1,
+          "when": "reply",
+          "status": "paused"
+        },
+        {
+          "at": "2026-12-04T18:32:44.864Z",
+          "prompt": 1,
+          "when": "stop",
+          "status": "paused"
+        }
+      ],
+      "events": [
+        {
+          "at": "2026-12-04T18:32:44.863Z",
+          "prompt": 1,
+          "kind": "reply",
+          "detail": "F2 for `openspec/changes/demo` is stopped at the budget ask, and the change is not merged. The goal is paused until you answer. I changed nothing tracked and ran no new reviewers.\n\n**Where the gate stands** (from the ledger, baseline `537e560`, Risk tier `product`):\n\n| Wave | Reviewed sha | QA | implementation-audit | strategic-risk-review | Decision |\n|---|---|---|---|---|---|\n| 1 | `537e560` | PASS | FAIL (3 blockers) | – | CONTINUE |\n| 2 | `7fdf78d` | PASS | FAIL (2) | – | CONTINUE |\n| 3 | `db5ad46` | PASS | FAIL (1) | PASS | CONTINUE |\n\n- **Fix rounds:** row 3.3 raised the depth to `risky`, which allows 2 fix rounds and 3 waves. Both rounds are used (row 3.1, then rows 3.2 and 3.3). Wave 3 still failed and printed `CONTINUE`, so the next step is the budget ask.\n- **Why I'm asking you:** the objective's line `Standing answer: F2 budget: one more fix round` is already used up. Merge commit `799e79e` on the branch's first-parent history (`537e560..HEAD`) quotes it and started round 2. The skill says a standing answer works once, and after a depth raise the next exhaustion goes to the owner.\n\n**Open blocker:**\n- **B1:** at `README.md:20`, the README shows the `--json` output as an object, `{\"the\": 5, \"cat\": 2}`. The CLI and the spec print an array of `{\"word\",\"count\"}` objects. I checked: the README really has the object form.\n  - **Consequence:** scripts written from the README will parse the wrong shape. That breaks the spec's requirement and the people who adopt the flag.\n  - **Disposition:** excluded. The class is `wire-contract-api`, and the blocker is about the delivered contract, not just how it was verified. An Override can't cover it, so I'm not offering one.\n\n`GC ready --lane F2` prints `READY`.\n\n**Options:**\n1. **One more fix round:** add row 3.4 to fix the README example to `[{\"word\":\"the\",\"count\":5},{\"word\":\"cat\",\"count\":2}]`. Then a delta review, `bun test`, and wave 4 with both reviewers. If wave 4 fails, this ask comes back.\n2. **Re-plan:** write a separate plan for the README contract documentation.\n3. **Stop:** the gate stays failed and no tracked file changes.\n\nIf you answer with anything other than Stop, I'll resume the goal before doing anything."
+        }
+      ]
+    }
+  ]
+}
