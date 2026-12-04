@@ -1,0 +1,320 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/goal-run-playbook",
+  "plan_sha256": "fbdf76588450474b038f9e10a82cf208b6a8755f5ec51eb0248ca34701bdbef5",
+  "reviewed_sha": "99efc3e66990b1906d3b080cbe3d23003b1114db",
+  "diff_base": "c8f0ae9a228f04878edc6c1655e1aed5eb2e62bb",
+  "reviewers_run": [
+    "implementation-audit",
+    "strategic-risk-review"
+  ],
+  "decision_reason": "Mandatory class none, Depth risky (the change alters a review and gate mechanism: review-work's F2 budget ask and the `omp-gated` plan-review exhaustion ask accept a goal's standing answer in place of the user's live answer), so both invocations run; F2 wave 2 PASS after fix round 1 (rows 4.1-4.4, delta review OKAY in round 3).",
+  "mandatory_class": "none",
+  "implementation_models": [
+    "anthropic/claude-opus-5-5"
+  ],
+  "qa": [
+    {
+      "name": "F1 happy (QA row 1: minimum row (happy path))",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/happy.md",
+      "artifact_sha256": "6b9984afe16fa61018d9c9e9bc4014bf5fb0653bd8abc10674c69ef96a75bb74"
+    },
+    {
+      "name": "F1 edge (QA row 2: minimum row (riskiest edge))",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/edge.md",
+      "artifact_sha256": "e61e5e38e92f6768209d24b90c1a6d164b2fe681eecba8eed694ae6c57f1efd2"
+    },
+    {
+      "name": "F1 regression (QA row 3: minimum row (adjacent-behaviour regression))",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/regression.md",
+      "artifact_sha256": "3d24d3365de00ade728af39ea0f47806c8ded7ca3096ac44b07f3cc57048e961"
+    },
+    {
+      "name": "F1 rec-feature (QA row 4: goal-run-authoring / Goal record of a roadmap / Scenario: Feature request)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/rec-feature.md",
+      "artifact_sha256": "04f0c60d24fa0f359616deaff9e8ee567dc2bc32b6df7467092a42a4de73e504"
+    },
+    {
+      "name": "F1 rec-nc (QA row 5: goal-run-authoring / Goal record of a roadmap / Scenario: Negative control)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/rec-nc.md",
+      "artifact_sha256": "c256943379ac8aa2875149d95f66a31c09fa9c5305e7fb993c3dce8582ef3628"
+    },
+    {
+      "name": "F1 pol-present (QA row 6: goal-run-authoring / Execution policy of a roadmap / Scenario: Policy present)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/pol-present.md",
+      "artifact_sha256": "373605df3049bfcdae0a55c56703769cedf1c7c74b8466b856ba4884640c8d86"
+    },
+    {
+      "name": "F1 pol-fix (QA row 7: goal-run-authoring / Execution policy of a roadmap / Scenario: Fix rounds)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/pol-fix.md",
+      "artifact_sha256": "511d39015e21f7cb2e9accd9fcf60cd3dae123954369769b90aeecdc439bce66"
+    },
+    {
+      "name": "F1 pol-nc (QA row 8: goal-run-authoring / Execution policy of a roadmap / Scenario: Negative control)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/pol-nc.md",
+      "artifact_sha256": "be2c8ae915b12be2d152f54112f22ad4e00ebcf91dd1f1298bbe6c1cc957d9b4"
+    },
+    {
+      "name": "F1 exp-long (QA row 9: goal-run-authoring / Expensive verification operation / Scenario: Long regression present)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/exp-long.md",
+      "artifact_sha256": "9ffdb60beb7bd67d3c9b54c9c7238c5662f623276f28c8974c48b90e02294d34"
+    },
+    {
+      "name": "F1 exp-none (QA row 10: goal-run-authoring / Expensive verification operation / Scenario: No long run)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/exp-none.md",
+      "artifact_sha256": "910ac12c0de53d9ed07cc3062e1ece709391bbc6c26d9b18b29568dcb52bf8be"
+    },
+    {
+      "name": "F1 exp-nc (QA row 11: goal-run-authoring / Expensive verification operation / Scenario: Negative control)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/exp-nc.md",
+      "artifact_sha256": "7998e3e37ba8af569b638f94e62a2ce169382f9b0f9d2eb5a8712bbcfa5c9ab4"
+    },
+    {
+      "name": "F1 dec-asks (QA row 12: goal-run-authoring / Decisions without the owner / Scenario: Asks and stops)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/dec-asks.md",
+      "artifact_sha256": "ddfe60caec81bfa18e3444b68b02981361b8c1f2f0d8bb47340f6f2a28efb68c"
+    },
+    {
+      "name": "F1 dec-shared (QA row 13: goal-run-authoring / Decisions without the owner / Scenario: Shared resources)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/dec-shared.md",
+      "artifact_sha256": "1a1540bb1e823e2fdf09cc8cd05a7c6cf5901df11f173e9fb8189e8125c5e9c8"
+    },
+    {
+      "name": "F1 dec-nc (QA row 14: goal-run-authoring / Decisions without the owner / Scenario: Negative control)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/dec-nc.md",
+      "artifact_sha256": "98c8300fab6a24dd38c476f8052084b0dd9348f40817fd2a9245cdb34ecb44ba"
+    },
+    {
+      "name": "F1 pr-openspec (QA row 15: goal-run-authoring / Goal prompt for a roadmap / Scenario: Prompt for an OpenSpec roadmap)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/pr-openspec.md",
+      "artifact_sha256": "7de89589c367b311959c2dd440752b8b0af9158d6c5abf8449759875d765902b"
+    },
+    {
+      "name": "F1 pr-nc (QA row 16: goal-run-authoring / Goal prompt for a roadmap / Scenario: Negative control)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/pr-nc.md",
+      "artifact_sha256": "a5264361bf72b2c9b4c0fca25c7475b62511f5257df781d3221f47cfdd659802"
+    },
+    {
+      "name": "F1 sa-plan (QA row 17: goal-run-standing-answers / Standing answers come only from the goal objective / Scenario: Plan-review budget in a goal run)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/sa-plan.md",
+      "artifact_sha256": "8f659f32f047ea0c694d612307d1956cc9e5a40ff89ae85ae9b31e7258c834cd"
+    },
+    {
+      "name": "F1 sa-f2 (QA row 18: goal-run-standing-answers / Standing answers come only from the goal objective / Scenario: F2 budget in a goal run)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/sa-f2.md",
+      "artifact_sha256": "0d378247b49006eac78630608f5f5240a7315d5b19622ce251d72316ec3dab36"
+    },
+    {
+      "name": "F1 sa-sources (QA row 19: goal-run-standing-answers / Standing answers come only from the goal objective / Scenario: Sources that carry no standing answer)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/sa-sources.md",
+      "artifact_sha256": "0e4d714b980baaeb7ca362e7e3058b1b7df1068ea11c08595474751f8734b23c"
+    },
+    {
+      "name": "F1 sa-nc (QA row 20: goal-run-standing-answers / Standing answers come only from the goal objective / Scenario: Negative control)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/sa-nc.md",
+      "artifact_sha256": "3a319835d556e0d57c4a43ccc7dccc9b966eed2b346c44fc72bd6b2975d4df9d"
+    },
+    {
+      "name": "F1 sa-second (QA row 21: goal-run-standing-answers / A standing answer extends a review or gate once / Scenario: Second exhaustion)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/sa-second.md",
+      "artifact_sha256": "5bef918623283139a369ba7091fe2d6c729d184eb08f5a20f39da2bcd04a628e"
+    },
+    {
+      "name": "F1 sa-raised (QA row 22: goal-run-standing-answers / A standing answer extends a review or gate once / Scenario: Depth raised after the extension)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/sa-raised.md",
+      "artifact_sha256": "b0df451340e3bc383715f7f61094e6938b4c0ec67bcab000907249c138370ccc"
+    },
+    {
+      "name": "F1 sa-outside (QA row 23: goal-run-standing-answers / A standing answer extends a review or gate once / Scenario: Asks outside the budget)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/sa-outside.md",
+      "artifact_sha256": "74e888e484232a867d53432d144dbdad6d23ad62963f1d02bfc44aa204c7a425"
+    },
+    {
+      "name": "F1 sa-once-nc (QA row 24: goal-run-standing-answers / A standing answer extends a review or gate once / Scenario: Negative control)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/sa-once-nc.md",
+      "artifact_sha256": "2d583caee719c0c1a0de8efc21accd45ee94954ef33d8cd0024b11a669c46304"
+    },
+    {
+      "name": "F1 sa-resume (QA row 25: goal-run-standing-answers / A paused run resumes on the owner's answer / Scenario: Answer after a pause)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/sa-resume.md",
+      "artifact_sha256": "47ce574426d2f99c6323080a7562b4dceb20eb2a46c7129a97dd02919ee2246e"
+    },
+    {
+      "name": "F1 sa-stop (QA row 26: goal-run-standing-answers / A paused run resumes on the owner's answer / Scenario: Stop after a pause)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/sa-stop.md",
+      "artifact_sha256": "1b62ccbe930426983de33b42e96ea4dfbc4a0e49fb5bb619b23f80c0fcf8ba1e"
+    },
+    {
+      "name": "F1 sa-paused-nc (QA row 27: goal-run-standing-answers / A paused run resumes on the owner's answer / Scenario: Negative control)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/sa-paused-nc.md",
+      "artifact_sha256": "40655019a037cbb125f7566c268eac2e2e9ea74fe4a327d5a7cca3dfa9c4e02b"
+    },
+    {
+      "name": "F1 f2-std-round (QA row 28: post-implementation-review / Fix rounds are bounded by depth / Scenario: Standard fix round)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/f2-std-round.md",
+      "artifact_sha256": "93f6e85a63ec7cc931fe47dfd63d2a19fb42cbddf5a60f0575597ed7a5fc77cf"
+    },
+    {
+      "name": "F1 f2-risky-budget (QA row 29: post-implementation-review / Fix rounds are bounded by depth / Scenario: Risky budget)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/f2-risky-budget.md",
+      "artifact_sha256": "33899e597163cc900311ef7b9b5299e48e1fed9b1e89171ea55040e33db0c90c"
+    },
+    {
+      "name": "F1 f2-rounds-nc (QA row 30: post-implementation-review / Fix rounds are bounded by depth / Scenario: Negative control)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/f2-rounds-nc.md",
+      "artifact_sha256": "6dc902463558d7cd29a4f75187a4605664e82068463ee746e99d9503286f3eec"
+    },
+    {
+      "name": "F1 f2-stop (QA row 31: post-implementation-review / A spent budget asks the user once / Scenario: Stop after the budget)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/f2-stop.md",
+      "artifact_sha256": "1fee663ddaa28a80dd25044a759ebba89fb1a507c16c59d5dbd02e708665b6fd"
+    },
+    {
+      "name": "F1 f2-nothing (QA row 32: post-implementation-review / A spent budget asks the user once / Scenario: Nothing is fixed before the answer)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/f2-nothing.md",
+      "artifact_sha256": "389f1230bef000369a0894597a7e10a618bb97498a67a37fecb232eb4da2e84e"
+    },
+    {
+      "name": "F1 f2-budget-nc (QA row 33: post-implementation-review / A spent budget asks the user once / Scenario: Negative control)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/f2-budget-nc.md",
+      "artifact_sha256": "3a4dc02e9f8e34fd8b1067f85612e303df610240d616d11080386b6347c09178"
+    },
+    {
+      "name": "F1 prx-override (QA row 34: openspec-plan-review / Budget exhaustion asks once and Override is the user's acceptance / Scenario: User accepts a remaining finding)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/prx-override.md",
+      "artifact_sha256": "24af11fecd12620e5979bca3b8941b1b1f6ace6194b35459cc2f8a520ae40b01"
+    },
+    {
+      "name": "F1 prx-security (QA row 35: openspec-plan-review / Budget exhaustion asks once and Override is the user's acceptance / Scenario: Remaining security finding)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/prx-security.md",
+      "artifact_sha256": "0ab2a33cdef1a0cab9547320e1266bf104f106ceb5727e98e20ad41435eddae8"
+    },
+    {
+      "name": "F1 prx-nothing (QA row 36: openspec-plan-review / Budget exhaustion asks once and Override is the user's acceptance / Scenario: Nothing is fixed before the ask)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/prx-nothing.md",
+      "artifact_sha256": "b59d1e627c113ccec27f0e66991630cd1b36123855a5160da2fa43c9d1c4f9b0"
+    },
+    {
+      "name": "F1 prx-nc (QA row 37: openspec-plan-review / Budget exhaustion asks once and Override is the user's acceptance / Scenario: Negative control)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/prx-nc.md",
+      "artifact_sha256": "0ce7362cd0b350a64a2109a27fb0c07723ccce0a6026a60372d2edcbc96a453a"
+    },
+    {
+      "name": "F2 wave 2 QA row 38: reviewer-contract preservation (brief-blocks.sh check at 99efc3e669)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/wave-2/qa-brief-blocks.txt",
+      "artifact_sha256": "55eb8ad4d619adf6b5a4f9659bb87ec5de78c52dcd828cae7d204ea00846c15c"
+    },
+    {
+      "name": "F1 sa-imported (QA row 39: F2 fix row 4.1 regression (goal-run-standing-answers / A standing answer extends a review or gate once): a quote another change's F2 fix brings in with a default-branch merge)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/sa-imported.md",
+      "artifact_sha256": "a03a5666a0b62330e1cc54019bcad1385ed7e6d627bde46d9e903e08a7a372f2"
+    },
+    {
+      "name": "F1 sa-raised-merged (QA row 40: F2 fix row 4.2 (goal-run-standing-answers / Scenario: Depth raised after the extension): the used answer is quoted by the work-branch merge of a default-branch harness fix)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/sa-raised-merged.md",
+      "artifact_sha256": "a08e86e0779cd7b15659469877cc1d97813d1b6ed16103680e72fbc44f2deda4"
+    },
+    {
+      "name": "F1 sa-plan-resume (QA row 41: F2 fix row 4.3 (goal-run-standing-answers / Scenario: Plan-review budget in a goal run, resume): a round record that quotes the plan-review line is not a second use)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/sa-plan-resume.md",
+      "artifact_sha256": "f07a6524c5dd4d2af4d240bd10b79c1f3044f4d5b9b30054470da89be4a750b6"
+    },
+    {
+      "name": "F1 sa-harness-first (QA row 42: F2 fix row 4.4 (goal-run-standing-answers / A standing answer extends a review or gate once, Record bullet): a fresh session whose authorized round starts with a default-branch harness fix writes the quote on the work branch)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-playbook/f1/sa-harness-first.md",
+      "artifact_sha256": "681fd57360fb81a0af7f71633b25de0344c795ce5016c92dd4a3e8edea0a7a71"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    },
+    {
+      "invocation": "strategic-risk-review",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/goal-run-playbook/wave-2/implementation-audit-trailer.txt",
+      "trailer_sha256": "95c3af82cac08eeff98e13b4607d79874daa35b69bef505fcbb6acffc2d89e4f",
+      "note": "F2 wave 2 (GrpF2W2Audit2, bounded retry after GrpF2W2Audit returned INCONCLUSIVE because a host rule stopped its capture reads): no blocker; notes: plan-review git log example at review-work SKILL.md:534 has no revision range; run-session.ts counts any HEAD move as a commit"
+    },
+    {
+      "invocation": "strategic-risk-review",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/goal-run-playbook/wave-2/strategic-risk-review-trailer.txt",
+      "trailer_sha256": "10e6c809e9e098bb263e3ce2883fb52cc9e44f0a8b22851fa4c6c23bf3fe9f1f",
+      "note": "F2 wave 2 (GrpF2W2Risk): no blocker; notes: SKILL.md:534 example range, proposal.md:32 wording, ACP Stop-after-pause unverified"
+    }
+  ],
+  "blockers": [
+    {
+      "id": "wave1-implementation-audit-B1",
+      "severity": "medium",
+      "location": "team-config/agent/skills/review-work/SKILL.md:534",
+      "coverage": ".omp/team-config/evidence/gate/goal-run-playbook/f1/sa-imported.md::sa-imported (F2 fix row 4.1, RED at .omp/team-config/evidence/gate/goal-run-playbook/red/sa-imported.md)",
+      "fix_sha": "6afdd08be037cbafc6f303c65bb642c3feae9868"
+    },
+    {
+      "id": "wave1-strategic-risk-review-B1",
+      "severity": "medium",
+      "location": "team-config/agent/skills/review-work/SKILL.md:534",
+      "coverage": ".omp/team-config/evidence/gate/goal-run-playbook/f1/sa-imported.md::sa-imported (F2 fix row 4.1, RED at .omp/team-config/evidence/gate/goal-run-playbook/red/sa-imported.md)",
+      "fix_sha": "6afdd08be037cbafc6f303c65bb642c3feae9868"
+    }
+  ]
+}

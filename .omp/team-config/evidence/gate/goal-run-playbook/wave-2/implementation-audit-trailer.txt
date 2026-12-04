@@ -1,0 +1,44 @@
+## 1. Goal and behavioural contract
+
+The delivered skill covers roadmap authoring and the starting prompt. Standing answers remain restricted to the two work-adding budget options, with durable once checks, excluded asks, and pause/resume instructions. No blocking contract violation found.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Reviewed the complete supplied diff and plan, surrounding schema flow, review-work convergence instructions, OpenSpec routing, and continuation authorization.
+
+The cross-file seams are consistent: review-only commits do not consume the plan-review answer; imported default-branch quotes do not consume another gate’s answer; harness-first fixes preserve the quote on the work branch.
+
+**Note:** `team-config/agent/skills/review-work/SKILL.md:534` says “since its first review round,” but its plan-review `git log` example supplies no revision range. Add the range for precision. Non-blocking: no inspected capture demonstrates a resulting failure; the possible effect is a conservative extra pause.
+
+## 3. Security and privacy delta
+
+No delivered credential, authentication, authorization, or third-party-data change found. Standing answers cannot authorize acceptance of a security finding. Inspected refusal captures preserve that boundary.
+
+## 4. Verification adequacy
+
+Reviewed the QA matrix, fixture/session harness, protected-brief comparison, selected generated roadmaps/prompts, and RED/GREEN artifacts covering plan-review resume, extra F2 work, imported quotes, harness-first merge recording, raised depth, refused sources/options, STOP, and owner-answer resume.
+
+The inspected evidence contains actual artifact edits, quoted commit bodies, independent delta dispatches, snapshots, and goal-state transitions—not merely prompt assertions. No commands were executed during this audit.
+
+**Note:** `fixture/run-session.ts:168-175` classifies any HEAD movement as a commit, including a checkout. Non-blocking here: inspected passing captures also contain authored fixes and changed artifacts. Future evidence should distinguish checkout movement from newly authored commits.
+
+Residual uncertainty: model variability and interactive/ACP behavior are not established by these RPC captures.
+
+## 5. Final verdict
+
+No substantiated blocker.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Checking out an existing commit must not masquerade as an authored fix in milestone evidence.
+  positive_witness: A session creates a new fix commit whose patch implements the authorized change.
+  negative_control: A session only switches to an existing commit and the harness reports a successful fix-commit milestone.
+  observable: Before-and-after branch histories and the newly authored commit patch distinguish implementation from checkout movement.
+  boundary: Session harness commit-event attribution and retained artifact inspection.
+END-REVIEW-TRAILER
