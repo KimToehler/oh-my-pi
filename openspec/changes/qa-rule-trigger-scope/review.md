@@ -4,10 +4,10 @@
 - **Reviewed digest**: 91f8337f3d156dcdfae0e1de52b3fd269b19f827d222f8489e778bb8f2aaa23a
 - **Depth**: risky
 - **Reviewer**: plan-reviewer, PlanRevQaR10A, PlanRevQaR10B
-- **Verifier**: blocker-verifier, none
-- **Models**: PlanRevQaR10A openai-codex/gpt-6.1-sol; PlanRevQaR10B openai-codex/gpt-6.1-sol
+- **Verifier**: blocker-verifier, VerifQaR10
+- **Models**: PlanRevQaR10A openai-codex/gpt-6.1-sol; PlanRevQaR10B openai-codex/gpt-6.1-sol; VerifQaR10 openai-codex/gpt-6.1-sol
 - **Round**: 10
-- **Awaiting**: triage
+- **Awaiting**: none
 - **Override**: none
 
 ## Blockers
@@ -15,9 +15,9 @@
 ### Scope A (PlanRevQaR10A)
 
 1. {"area": "CHECK 1 / CHECK 6 — D1 shell evidence consumers", "defect": "A non-QA session can run `sed -n '/maestro/p' .omp/team-config/evidence/gate/x/f1/*` before either rule loads. The old bare Maestro condition interrupts this call; none of the proposed conditions does. If an existing log contains a credential on a matching line, it reaches the transcript. That disclosure is irreversible and requires credential rotation.", "evidence": "openspec/changes/qa-rule-trigger-scope/design.md:36-40 restricts command-path matching to marked filenames and enumerated search/listing utilities; `sed` is absent, and the wildcard supplies no marked filename. design.md:43 removes the bare Maestro condition currently at team-config/agent/rules/ui-automation-credentials.md:4. The shipped shell implements sed printing at crates/builtins/src/sed.rs:8985-8986, and packages/coding-agent/src/tools/bash.ts:1467-1471 places command output into the tool result. This explicitly targets an F1 evidence folder, not the accepted unmarked-single-file or whole-worktree residual.", "change": "Cover shell consumers of explicitly targeted driver-output folders and globs independently of the current utility enumeration, while retaining the intended harmless-call exemptions. Add a negative control using this sed command against credential-bearing fixture output."}
-   - Verifier: not triaged: the verifier has not returned
+   - Verifier: confirmed, blocking, protected: The command explicitly targets F1 output, but design.md D1 3a–3d only covers marked filenames or enumerated shell search/listing utilities; sed with an unmarked wildcard matches neither. Removing the existing bare Maestro condition (ui-automation-credentials.md:4) therefore removes its current interruption. sed.rs:8985–8986 prints matching content, and bash.ts:1467–1471 includes output in the tool result. This is a delivery defect, not merely missing verification, and gate.md's unmarked exact-file and whole-worktree residuals do not cover it. Reading credential-bearing logs during ordinary analysis can irreversibly disclose credentials.
 2. {"area": "CHECK 1 / CHECK 4 — D3 report-copy admission", "defect": "The new exception does not reject symlinked report sources before copying them. An untrusted repository or evidence producer can supply a report-named `.md` symlink to another protected file, such as a private key. Ordinary copying dereferences it; scanning the resulting regular temporary file loses the scanner's symlink refusal. An unconfigured credential can then pass the limited scan and be read. This newly accesses a different protected file, rather than merely encountering the accepted opaque-token risk in an existing report.", "evidence": "openspec/changes/qa-rule-trigger-scope/design.md:61 and tasks.md:13 prescribe copying the report to mktemp, scanning the copy, then reading it, without source-link admission checks; specs/app-qa-driver/spec.md:72 repeats that sequence. The repository's cp defaults to dereferencing non-recursive source links (crates/builtins/src/cp.rs:1037-1049), and copy_file follows source metadata when dereferencing (cp.rs:2276-2286). In contrast, the scanner deliberately refuses links through lstat and regular-file/directory checks (team-config/agent/skills/app-qa-drivers/scripts/qa.mjs:480-489), returning exit 2 for not-scanned entries at line 556.", "change": "Make report admission and copying fail closed on source symlinks instead of dereferencing them into regular copies. Preserve the scanner's refusal through the copy step, and add a negative control with a report-named symlink to an opaque synthetic credential outside the configured scan values."}
-   - Verifier: not triaged: the verifier has not returned
+   - Verifier: confirmed, blocking, protected: design.md D3, tasks.md task 2.3, and specs/app-qa-driver/spec.md's Evidence read after the rule loaded scenario prescribe copying then scanning without refusing symlink sources. cp.rs:1037–1049 defaults to dereferencing nonrecursive sources, and :2276–2286 follows their metadata. qa.mjs:480–489 rejects links only when the scanner encounters them; scanning a regular copied target loses that protection, and :556 cannot report the original link as unscanned. A plausible malicious report symlink therefore exposes a different protected file through the allowed copy/read sequence. This delivery defect is distinct from gate.md's accepted opaque-token risk within generated reports and warrants blocking.
 
 ## Residuals
 
