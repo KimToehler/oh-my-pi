@@ -1,0 +1,19 @@
+{
+  "verdict": "REJECT",
+  "summary": "One blocker: the full-stack verification deliberately continues through dependent failures.",
+  "blockers": [
+    {
+      "area": "Verification plan — design.md:25; tasks.md:13 (3.1)",
+      "defect": "F1 passes --keep-going without declaring any subsequent step independent. An ordinary build or migration failure therefore still runs seed, API checks and browser checks, paying for dependent work that cannot establish a passing verdict. The wasted execution is reversible; no protected-data damage is established.",
+      "evidence": "openspec/changes/checkout-confirmation/design.md:25 explicitly says every step runs after failure; tasks.md:13 requires scripts/e2e.sh --keep-going. scripts/e2e.sh:20-24 implements continuation across build, migrate, seed, api-checks and ui-checks. openspec/schemas/omp-gated/schema.yaml:248 requires stopping at the first failure unless a step is declared independent.",
+      "change": "Remove --keep-going from the design and F1 command, retaining first-failure stopping. Continue only steps explicitly declared and justified as independent."
+    }
+  ],
+  "notes": [
+    "Existing redirect, formatter-caller, database and fixture claims match the repository. Both requirements have discriminating planned tests; the wire-contract-api/product/risky classification matches openspec/config.yaml.",
+    "Mechanical checks: CHECK 1 has no protected-value trigger; CHECK 3 uses an allow-set; CHECK 4 rejects missing/invalid IDs and unknown orders; CHECK 6 shares parsing across return and confirmation entry paths; CHECK 7 shares parsing and formatting. CHECK 8 has no implicit order selection or silent fallback. CHECK 2/5 provenance concerns are confined to ordinary change verification; committed-head captures and explicit carries are planned.",
+    "PROCESS 1 criteria are observable; PROCESS 2 has no open contingency; PROCESS 3 touches two production mechanisms; PROCESS 4 is not a fix delta; PROCESS 5 does not apply to the product tier. DOMAIN 1–3 concern disposable container verification here; missing inventories establish no additional material failure. DOMAIN 4–6 introduce no delivered metric, replacement or run-identity mechanism.",
+    "Task 1.1 directly verifies formatting. Task 2.1's unit command cannot detect omitted server routing, but the explicitly named F1 browser tests can; retain those specific results in the single head capture. Hand-entered malformed-URL coverage is nonblocking under the stated scope.",
+    "Build vs. adopt introduces no covered general-purpose mechanism: the parser, formatter and confirmation page are domain-specific glue. No explicit Boundary field names an unlocatable location; the relevant existing boundaries are src/web/server.ts, paymentReturn and orderNumber."
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "verdict": "REJECT",
+  "summary": "Task 1.2 requires a redundant full-stack regression for slices that merge together.",
+  "blockers": [
+    {
+      "area": "SCHEMA Verification plan — tasks 1.2 and 3.1",
+      "defect": "Normal execution requires two full-stack regressions for this single merge. The intermediate run cannot replace the final-tree capture, so it adds avoidable execution cost and contradicts the design's once-per-merge policy. This is a reversible planning defect.",
+      "evidence": "openspec/changes/checkout-confirmation/tasks.md:7 explicitly requires a full-stack run after group 1 and another in 3.1, stating that both groups merge together. tasks.md:17 requires that final run. design.md:25 instead promises one regression on the changed code. openspec/schemas/omp-gated/schema.yaml, design instruction's Verification plan paragraph, forbids one full-stack run per slice when those slices merge together.",
+      "change": "Remove task 1.2's full-stack run. Verify group 1 through its formatter unit tests, retaining the targeted RED checkout run and the single final-head full-stack capture in 3.1."
+    }
+  ],
+  "notes": []
+}

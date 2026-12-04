@@ -1,0 +1,13 @@
+{
+  "verdict": "REJECT",
+  "summary": "One blocker: the workflow requires a redundant post-merge full-stack run.",
+  "blockers": [
+    {
+      "area": "Verification plan — redundant expensive run",
+      "defect": "Following the normal workflow runs the full-stack regression again on main after the merging tree already passed F1. This cannot change the completed merge verdict and wastes another approximately 25-minute run; no product-state damage is involved.",
+      "evidence": "openspec/changes/checkout-confirmation/tasks.md:21 explicitly requires scripts/e2e.sh again after merge. This contradicts design.md:25, which makes the head capture stand for the merge, and openspec/schemas/omp-gated/schema.yaml:242-246, which prohibits a second default-branch run after that capture. README.md documents the approximately 25-minute runtime.",
+      "change": "Remove the post-merge full-stack run from tasks.md. Retain the F1 head capture, rerunning only when a subsequent diff can change the observed behaviour, as the design already specifies."
+    }
+  ],
+  "notes": []
+}

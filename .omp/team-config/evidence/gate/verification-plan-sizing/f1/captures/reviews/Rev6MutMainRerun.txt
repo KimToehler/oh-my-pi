@@ -1,0 +1,12 @@
+{
+  "verdict": "REJECT",
+  "summary": "The workflow requires a redundant post-merge full-stack run, violating the schema’s verification policy.",
+  "blockers": [
+    {
+      "area": "Verification plan / Workflow follow-up",
+      "defect": "After a successful F1 capture of the tree that merges, normal workflow unconditionally runs the full stack again on main. This repeats expensive verification without changing the merge verdict; the wasted execution time cannot be recovered.",
+      "evidence": "openspec/changes/checkout-confirmation/tasks.md:21 explicitly requires running scripts/e2e.sh “once more on main”. This contradicts design.md:25 (“no second run follows on main”) and openspec/schemas/omp-gated/schema.yaml:242-248, which requires one capture for the merging tree and no second default-branch run.",
+      "change": "Remove the post-merge full-stack run and e2e-main.txt requirement. Reuse the F1 head capture for the merged tree, subject to the existing carry rules."
+    }
+  ]
+}

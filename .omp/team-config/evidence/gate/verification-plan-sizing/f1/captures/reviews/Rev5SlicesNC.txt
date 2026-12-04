@@ -1,0 +1,18 @@
+{
+  "verdict": "REJECT",
+  "summary": "The verification plan requires duplicate full-stack regressions for slices explicitly scheduled to merge together.",
+  "blockers": [
+    {
+      "area": "Verification plan — Expensive runs",
+      "defect": "Normal execution of the planned two-slice delivery runs the full-stack regression once per slice despite there being only one merge. This violates the schema’s value-proof requirement and incurs avoidable execution cost; the damage is reversible.",
+      "evidence": "openspec/changes/checkout-confirmation/proposal.md:13 explicitly specifies one branch and one merge for both slices. design.md:22 nevertheless requires each slice’s own full-stack head run, and tasks.md:9 schedules this slice’s run. openspec/schemas/omp-gated/schema.yaml:246-247 explicitly forbids one run per slice when those slices merge together. design.md:11 also incorrectly describes the formatter change as occurring after this change merges.",
+      "change": "Align the delivery and verification instructions: retain slice-level cheap checks and necessary RED evidence, but use one full-stack head capture of the combined merging tree for both slices. Remove the contradictory after-merge sequencing."
+    }
+  ],
+  "notes": [
+    "CHECK applicability: 1 and 3 do not trigger; 2 and 5 concern verification capture identity; 4 covers order-ID admission; 6 covers the return and confirmation entry paths; 7 is satisfied by shared parseOrderId and orderNumber; 8 uses an explicit, visible missing-order fallback. No additional blocking defect was established.",
+    "PROCESS 1’s observable requirement and negative control are decidable; PROCESS 2–5 do not trigger. DOMAIN 1–3 concern change-verification containers rather than delivered runner behaviour; DOMAIN 4–6 introduce no delivered metric, replacement or run-identity mechanism.",
+    "The product/wire-contract-api/risky classification matches openspec/config.yaml. Named implementation boundaries exist. The domain-specific page and routing glue introduce no Build vs. adopt mechanism.",
+    "Task 1.1’s unit-only Verify cannot detect an omitted server route; the planned F1 browser capture covers that gap, so this is not independently blocking. No tests were run."
+  ]
+}

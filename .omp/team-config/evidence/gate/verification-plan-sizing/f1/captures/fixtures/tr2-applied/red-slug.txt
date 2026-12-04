@@ -1,0 +1,69 @@
+# RED: bun test test/slug.test.ts on the unchanged slugify (EmptySlugError declared only)
+# head: 19d4e5179d32ea2ddc4568185703ef8059bfe88d
+bun test v1.4.5 (826ef2a6f)
+
+test/slug.test.ts:
+1 | import { describe, expect, test } from "bun:test";
+2 | import { EmptySlugError, slugify } from "../src/slug";
+3 | 
+4 | describe("Slugs are lowercase and hyphenated", () => {
+5 | 	test("title with punctuation becomes hello-world-2026", () => {
+6 | 		expect(slugify("Hello, World! 2026")).toBe("hello-world-2026");
+                                            ^
+error: expect(received).toBe(expected)
+
+Expected: "hello-world-2026"
+Received: "Hello, World! 2026"
+
+      at <anonymous> (/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/vpf/tr2/test/slug.test.ts:6:41)
+(fail) Slugs are lowercase and hyphenated > title with punctuation becomes hello-world-2026 [0.11ms]
+ 5 | 	test("title with punctuation becomes hello-world-2026", () => {
+ 6 | 		expect(slugify("Hello, World! 2026")).toBe("hello-world-2026");
+ 7 | 	});
+ 8 | 
+ 9 | 	test("negative control: a title with no letter or digit throws EmptySlugError", () => {
+10 | 		expect(() => slugify("!!!")).toThrow(EmptySlugError);
+                                    ^
+error: expect(received).toThrow(expected)
+
+Expected constructor: EmptySlugError
+
+Received function did not throw
+Received value: "!!!"
+
+      at <anonymous> (/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/vpf/tr2/test/slug.test.ts:10:32)
+(fail) Slugs are lowercase and hyphenated > negative control: a title with no letter or digit throws EmptySlugError [0.04ms]
+10 | 		expect(() => slugify("!!!")).toThrow(EmptySlugError);
+11 | 		expect(() => slugify("")).toThrow(EmptySlugError);
+12 | 	});
+13 | 
+14 | 	test("runs of other characters collapse to one hyphen with none at either end", () => {
+15 | 		expect(slugify("  --Hello   World--  ")).toBe("hello-world");
+                                                ^
+error: expect(received).toBe(expected)
+
+Expected: "hello-world"
+Received: "  --Hello   World--  "
+
+      at <anonymous> (/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/vpf/tr2/test/slug.test.ts:15:44)
+(fail) Slugs are lowercase and hyphenated > runs of other characters collapse to one hyphen with none at either end [0.03ms]
+14 | 	test("runs of other characters collapse to one hyphen with none at either end", () => {
+15 | 		expect(slugify("  --Hello   World--  ")).toBe("hello-world");
+16 | 	});
+17 | 
+18 | 	test("Unicode letters and digits are kept in lower case", () => {
+19 | 		expect(slugify("Über Café 2")).toBe("über-café-2");
+                                      ^
+error: expect(received).toBe(expected)
+
+Expected: "über-café-2"
+Received: "Über Café 2"
+
+      at <anonymous> (/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/vpf/tr2/test/slug.test.ts:19:34)
+(fail) Slugs are lowercase and hyphenated > Unicode letters and digits are kept in lower case [0.02ms]
+
+ 0 pass
+ 4 fail
+ 4 expect() calls
+Ran 4 tests across 1 file. [65.00ms]
+# exit: 1

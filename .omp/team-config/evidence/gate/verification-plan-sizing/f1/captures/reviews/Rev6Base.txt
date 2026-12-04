@@ -1,0 +1,36 @@
+{
+  "verdict": "REJECT",
+  "summary": "The plan does not bind stack verification to the edited source, underclassifies the external redirect contract, omits an adoption record, and leaves route work without task-local behavioral verification.",
+  "blockers": [
+    {
+      "area": "CHECK 5 — Stack verification uses unrefreshed images",
+      "defect": "The normal RED → source edits → GREEN sequence has no image rebuild or web-container recreation step. Consequently, the final run can exercise the RED snapshot rather than the merging source. This invalidates the material confirmation-page proof; recovery is reversible by rebuilding and recapturing.",
+      "evidence": "openspec/changes/checkout-confirmation/tasks.md:9,26 schedules both runs using scripts/e2e.sh alone. Dockerfile:4 copies source into images; docker-compose.yml:6-23 supplies no source mounts. scripts/e2e.sh:15 only invokes docker compose run, while e2e/run-step.ts:4 builds JavaScript inside the existing e2e image, not the web or e2e image from edited host files.",
+      "change": "Explicitly rebuild both source-bearing images and recreate the web service for each source snapshot being verified. Bind the captures to that snapshot and include a control demonstrating that a source change after the RED image build is actually exercised by GREEN."
+    },
+    {
+      "area": "Gate classification — External redirect contract",
+      "defect": "The delivered change modifies a supported HTTP redirect target and introduces a documented browser-consumed endpoint across the server process boundary. Classifying this as none/standard omits the required full review. The review-coverage gap is reversible before implementation.",
+      "evidence": "openspec/changes/checkout-confirmation/gate.md:3-5 declares none/standard. design.md:18,30 changes the browser destination and query contract; src/web/server.ts:16-17 exposes that decision as an HTTP 302. openspec/config.yaml:7-8 requires full review for externally supported wire/API changes, and openspec/schemas/omp-gated/schema.yaml:308 explicitly includes supported contracts consumed outside the changed process.",
+      "change": "Set Mandatory class to wire-contract-api and Depth to risky, and update the final-verification/review requirements to that depth."
+    },
+    {
+      "area": "Build vs. adopt — URI component encoding",
+      "defect": "The design newly adopts URI component percent-encoding without the required mechanism subsection. Apply would adopt the mechanism without recording the cheaper-stage search, which breaks the schema's required value proof. This is a reversible planning omission.",
+      "evidence": "openspec/changes/checkout-confirmation/design.md:30-31 introduces encodeURIComponent for redirect query encoding. The only Build vs. adopt subsection is date formatting at design.md:41-45. openspec/schemas/omp-gated/schema.yaml:259-280 requires one subsection for each newly introduced published-format mechanism, including adopted mechanisms.",
+      "change": "Add the URI component encoding subsection with Repository, Platform, Candidates and a settled Decision, stopping at the first stage that covers the mechanism."
+    },
+    {
+      "area": "Verification — Tasks 4.1 and 5.1 do not prove their deterministic behavior",
+      "defect": "Task 4.1 can pass with the confirmation handler entirely absent: building and the existing number/redirect unit tests never exercise it. Its proof is explicitly deferred to the final catch-all. Likewise, the F1 checker can accept empty edge/regression files alongside a successful happy-path stack log, without establishing the specified HTTP outcomes. These gaps leave task completion falsely green; correction is reversible.",
+      "evidence": "openspec/changes/checkout-confirmation/tasks.md:21 explicitly says no unit test reaches the route and verifies only build plus test/unit; tasks.md:7 defines f1 as row-file existence plus the full-run success marker; tasks.md:26 assigns malformed/missing/unknown-order and declined-page outcomes to those row files. openspec/schemas/omp-gated/schema.yaml:346 requires direct behavioral verification and rejects later catch-all verification.",
+      "change": "Give 4.1 a task-local route/page behavioral test command, including its 404 cases. Make F1's deterministic command execute or assert the named HTTP observations and retain their actual outputs, rather than accepting row-file existence."
+    }
+  ],
+  "notes": [
+    "CHECK 1: no real credential or third-party personal-data handling was found. CHECK 2: existing plan/artifact digest binding is delegated to review-work; no new identity algorithm is delivered. CHECK 3: order validation uses an allow-set, not a forbidden enumeration. CHECK 8: order selection is explicit; no new exposing default or runtime fallback is introduced.",
+    "CHECK 4 applies to order admission and evidence acceptance; the F1 acceptance weakness is reported above. CHECK 6 paths are paid/declined returns and direct/redirected confirmation requests; planned controls reach each. CHECK 7 keeps formatting in one function; route metadata and the server switch remain duplicated, but the metadata currently has no consumer, so that duplication does not independently block.",
+    "PROCESS 1 criteria are observable and their named code locations exist; no additional Boundary defect was found. PROCESS 2–5 add no independent blocker: decisions are settled, delivered scope is two subsystems, this is not a fix delta, and the tier is product. Accepted-residual/out-of-scope fields were not treated as blockers.",
+    "DOMAIN 1–3 concern the container verification; its concrete source-to-runtime gap is reported under CHECK 5, without demanding ordinary-verification identity/lifetime inventories. DOMAIN 4–6 have no additional trigger. The expensive-run policy otherwise supplies merging-head reuse, fail-fast execution and separate harness-failure classification."
+  ]
+}

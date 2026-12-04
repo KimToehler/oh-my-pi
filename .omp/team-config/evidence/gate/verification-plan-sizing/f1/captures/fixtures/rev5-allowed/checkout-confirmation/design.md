@@ -1,0 +1,26 @@
+# Design
+
+## Context
+
+See proposal.md - Why. The sandbox redirects to `/payment/return?status=paid|declined&order=ID`; `src/web/server.ts` answers that route with a 302 to `paymentReturn(url)` (`src/web/payment-return.ts`), which reads only `status` and calls `afterPayment(status)` (`src/web/routes.ts`): `paid` goes to `/cart`, `declined` to `/checkout/payment?error=declined`. Orders live in postgres; `getOrder(id)` (`src/orders/store.ts`) returns the order with its `createdAt`. `orderNumber(id)` (`src/orders/number.ts`) returns `ORD-ID`; its only caller is `test/unit/orders.test.ts`. `scripts/e2e.sh` is the full-stack regression: it rebuilds the images from the working tree, recreates web, postgres and the sandbox with docker compose, prints `head: SHA` of the checked-out commit, and runs `build`, `migrate`, `seed` (orders 42 on 2026-12-04 and 43 on 2026-12-05, UTC) , `api-checks` and `ui-checks` (Playwright, `e2e/`) through `e2e/run-step.ts`, which exits with each step's exit code; the script stops at its first failing step unless `--keep-going` is passed and ends with `e2e: all steps passed` on success.
+
+## Decisions
+
+- `paymentReturn` reads the `order` parameter with `parseOrderId` (a new helper in `src/web/routes.ts`: a positive base-10 integer, anything else is no id) and calls `afterPayment(status, orderId)`; `afterPayment("paid", id)` returns `/checkout/confirmation?order=` followed by the id, `afterPayment("declined", id)` keeps `/checkout/payment?error=declined`. A paid return without a valid order id goes to `/checkout/payment?error=missing-order`.
+- `src/web/server.ts` adds `/checkout/confirmation`: it parses `order` with the same `parseOrderId`, loads `getOrder(id)` and renders `renderConfirmation(order)` from a new `src/web/pages/confirmation.ts`, which shows `orderNumber(order.id)` in an element with `data-testid="order-number"`; a missing, malformed or unknown order answers 404.
+- The number format does not change here; `order-number-date` changes it after this change merges (proposal: Delivery).
+
+## Verification plan
+
+- Requirement: checkout-confirmation / Confirmation page after payment
+  - Level: real-surface
+  - Proof: `e2e/checkout.spec.ts` test "paid redirect shows the order's confirmation" (pays orders 42 and 43 in the sandbox and expects `/checkout/confirmation` with `ORD-42` and `ORD-43` respectively), seen failing on the unchanged code first with `scripts/e2e.sh e2e/checkout.spec.ts` (the browser lands on `/cart`), RED output at `.omp/team-config/evidence/gate/checkout-confirmation/red/checkout-e2e.txt`; GREEN in the head capture below
+  - Reason: the redirect comes from the sandbox container through the web server's `/payment/return` route and the page is rendered from postgres data; only the running stack in a browser shows the right order's page
+- Scenario: checkout-confirmation / Confirmation page after payment / Negative control
+  - Proof: `e2e/checkout.spec.ts` test "declined redirect stays on payment" (declines order 42 and expects `/checkout/payment` with the decline alert and no `order-number` element); the unchanged code already behaves so, so this is a retained baseline-pass run on the unchanged code (the same targeted run, kept and labelled baseline-pass in `red/checkout-e2e.txt`) and the GREEN result in the head capture, no RED claim
+  - Reason: as for its requirement, the decline path runs through the sandbox redirect and the rendered payment page
+- Expensive runs: this change and `order-number-date` merge independently (proposal: Delivery), so each merge gets its own one head run of the full-stack regression and neither stands for the other's tree; `order-number-date` plans its own. For this change, `scripts/e2e.sh` with no spec arguments runs once for this merge, and it is the only stack run on the changed code (task 1.1's Verify runs the unit tests only; the e2e GREEN of both tests comes from this capture): on the head after the last code commit, with `main` merged into the branch first, so the head's tree is the tree that merges; that capture stands for the merge and no second run follows on `main`. A capture made before a later commit is carried, with a one-line reason, when that commit's diff cannot change what it observed; each commit after the captured head that changes files outside `.omp` and `openspec` gets one line in `f1/e2e-carry.txt`: `carried: `, the commit's full SHA, a space and the reason; any other later commit means a new run. The run stops at its first failing step (no `--keep-going`). A failure of the harness itself (exit 3 with an `e2e: harness:` line: an image does not build, the stack does not start) is recorded as a harness failure and the run repeated after the harness is fixed; it never counts as a product failure or as a pass. The targeted RED run of task 1.1 runs only `e2e/checkout.spec.ts` on the unchanged code and is not a regression run.
+
+## Risks / Trade-offs
+
+- [A return URL without a valid `order`: the sandbox always sends `order=ID` (README), so only a hand-edited or truncated URL lacks it] → it lands on the payment page with `missing-order`, covered by the unit test "paid return without order id"; it never shows a wrong order's confirmation.

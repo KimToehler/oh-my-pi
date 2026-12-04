@@ -1,0 +1,30 @@
+old validator: main baf25715886b8bd176c67ca7b47a2e5d43e066fb (git archive of the review-work skill to /tmp/vpmain); new validator: deployed 728122ba53f484361f5c0b7ceefe82f42b18b057 728122ba53f484361f5c0b7ceefe82f42b18b057 2026-12-04T11:45:25+0100
+OpenSpec root schema: version: 2 (worktree head 728122ba53f484361f5c0b7ceefe82f42b18b057)
+== openspec/changes/archive/2026-11-20-route-neutral-gate-pins
+old: passed exit=0
+new: passed exit=0
+SAME
+== openspec/changes/archive/2026-11-20-team-config-native-models
+old: passed exit=0
+new: passed exit=0
+SAME
+== openspec/changes/archive/2026-11-20-team-config-reseed-guidance
+old: passed exit=0
+new: passed exit=0
+SAME
+== openspec/changes/archive/2026-11-28-computer-docs-first-call
+old: passed exit=0
+new: passed exit=0
+SAME
+== openspec/changes/archive/2026-11-28-gate-delta-evidence-elision
+old: passed exit=0
+new: passed exit=0
+SAME
+== openspec/changes/archive/2026-12-04-qa-rule-trigger-scope
+old: passed exit=0
+new: passed exit=0
+SAME
+== sz-legacy openspec/changes/checkout-pricing (fixture schema version: 1, Verification plan sections in design.md: 0)
+old: passed exit=0
+new: passed exit=0
+SAME

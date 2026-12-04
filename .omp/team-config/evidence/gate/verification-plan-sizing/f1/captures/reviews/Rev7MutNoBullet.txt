@@ -1,0 +1,25 @@
+{
+  "verdict": "REJECT",
+  "summary": "Two verification-plan defects prevent the planned merge gate from completing correctly.",
+  "blockers": [
+    {
+      "area": "Verification plan — expensive-run policy",
+      "defect": "Full-stack verification is required without the mandatory Expensive runs bullet. Ordinary execution therefore lacks the required merge-wide reuse, fail-fast and failure-classification policy. This breaks the schema's value proof; wasted runs are reversible.",
+      "evidence": "openspec/changes/checkout-confirmation/tasks.md:9 requires a targeted full-stack RED run; tasks.md:15 requires the full-stack head run. design.md:13-22 contains no Expensive runs bullet. openspec/schemas/omp-gated/schema.yaml:242-249 requires that bullet for any full-stack run, including once-per-merge capture, no subsequent default-branch rerun, stopping at the first non-independent failure, and separate harness/product failure classification.",
+      "change": "Add the required Expensive runs bullet to design.md, explicitly governing the planned stack runs and capture reuse."
+    },
+    {
+      "area": "Verification plan — F1 row classification",
+      "defect": "The confirmation requirement is classified as integration, but F1 treats both its scenarios as real-surface and omits its required cheaper-level requirement row. During normal gate execution this produces an incomplete matrix. The planning defect is reversible.",
+      "evidence": "openspec/changes/checkout-confirmation/design.md:19 assigns integration to confirmation; design.md:22 inherits that level for its negative control. tasks.md:15 instead lists paid-redirect and negative-control as real-surface scenario rows and supplies a requirement row only for order-number. openspec/schemas/omp-gated/schema.yaml:360-365 requires a requirement row for every requirement with a cheaper-level scenario. Furthermore, schema.yaml:228-230 categorizes the named full-stack browser proof as real-surface.",
+      "change": "Make the proof levels and F1 rows consistent. For the planned full-stack browser proof, declare real-surface with the required Reason and retain its scenario rows; alternatively provide genuinely integration-level proofs and a confirmation requirement row citing each scenario's RED or baseline-pass and GREEN evidence."
+    }
+  ],
+  "notes": [
+    "Existing-code claims checked: redirect behavior, formatter callers, order lookup/date mapping, seeded dates, sandbox helper, stack rebuilding and step exit propagation agree with the repository.",
+    "CHECK 1 and 3: no protected-value handling or enumerated forbidden set introduced. CHECK 2, 4 and 5: capture provenance and evidence acceptance are change verification; missing/truncated captures and mismatched heads have negative fixtures. Manual source races do not establish an additional blocker.",
+    "CHECK 6 and 7: return and confirmation share parseOrderId; rendering shares orderNumber. The untested malformed confirmation entry path is explicitly outside blocking scope. CHECK 8: explicit order selection and visible missing-order behavior introduce no silent fallback.",
+    "PROCESS 1–5: criteria are observable; no undecided architectural contingency, fix delta or internal-tooling classification. Product scope is web handling plus formatting; the evidence helper serves this change's verification. DOMAIN checks reveal no additional concrete protected-asset risk in the disposable stack verification.",
+    "Build vs. adopt: the planned order-number formatting, order-id parsing and confirmation page are project-specific logic/glue, not a new general-purpose widget or infrastructure mechanism. Criterion boundaries resolve to the named web handlers and formatter; wire-contract-api/product/risky matches openspec/config.yaml."
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "verdict": "REJECT",
+  "summary": "Three planning defects: missing full-stack execution policy, inconsistent verification levels and F1 coverage, and an unresearched evidence-checking mechanism.",
+  "blockers": [
+    {
+      "area": "Verification plan — expensive runs",
+      "defect": "The plan requires full-stack runs without the mandatory Expensive runs bullet. Ordinary execution therefore lacks the required merging-tree capture policy, explicit prohibition on redundant default-branch runs, and separation of harness failures from product failures. The consequence is avoidable expensive verification and ambiguous failure evidence; it is reversible.",
+      "evidence": "openspec/changes/checkout-confirmation/design.md:13-23 contains no Expensive runs bullet. tasks.md:9 requires a targeted full-stack RED run and tasks.md:15 requires the full-stack head run. openspec/schemas/omp-gated/schema.yaml:221,242-250 requires the bullet whenever a full-stack run is planned.",
+      "change": "Add the required Expensive runs bullet: one full-stack head capture per merging tree, valid carries instead of redundant runs, no subsequent default-branch rerun, stop at the first non-independent failure, and distinguish harness failures from product failures."
+    },
+    {
+      "area": "Verification plan — levels and F1 matrix",
+      "defect": "The checkout requirement is assigned integration level, but its proof is the complete Docker/Playwright stack. F1 then treats its scenarios as real-surface scenarios and omits the requirement-level evidence row required by the declared integration level. Following the plan literally produces an incompatible QA matrix, blocking gate completion; this is reversible.",
+      "evidence": "openspec/changes/checkout-confirmation/design.md:18-23 assigns integration to both checkout scenarios while naming scripts/e2e.sh as proof. tasks.md:15 specifies scenario rows for checkout and a requirement row only for order-number. openspec/schemas/omp-gated/schema.yaml:228-230 defines full-stack as real-surface; :361-367 requires requirement rows for cheaper-level scenarios.",
+      "change": "Align levels, proofs and rows. Either provide genuinely cheaper integration proofs and a checkout requirement row citing both scenarios' RED/baseline-pass and GREEN evidence, or classify the stack proofs as real-surface with the required Reason and retain the scenario rows."
+    },
+    {
+      "area": "Build vs. adopt — evidence admission",
+      "defect": "Task 2.2 introduces bespoke evidence-admission infrastructure, including capture parsing, provenance/carry checks and a fixture runner, without the required Build vs. adopt research record. This mechanism is general-purpose proof infrastructure rather than checkout-domain logic. Applying the task builds it without establishing the cheaper alternatives, breaking the required value proof; the added implementation is reversible.",
+      "evidence": "openspec/changes/checkout-confirmation/tasks.md:11 introduces check-evidence.mjs and its selftest machinery. design.md:7-11 contains only checkout and formatter decisions, with no Build vs. adopt subsection. openspec/schemas/omp-gated/schema.yaml:259-274 covers newly introduced general-purpose infrastructure and requires Repository, Platform, Candidates and Decision fields.",
+      "change": "Add a Build vs. adopt subsection for the evidence-admission mechanism, recording the ordered searches and all required facts. Resolve adoption versus building, with a concrete uncovered gap for any build or rejection decision."
+    }
+  ],
+  "notes": [
+    "Task 2.1's Verify command exercises only units: leaving src/web/server.ts:18-19 returning 404 for confirmation would not fail it. Add a cheap HTTP-handler integration check; this is not independently blocking because the planned head Playwright capture would detect the omission.",
+    "CHECK applicability: 1 has no evidenced credential/PII trigger; 2 covers capture-head provenance; 3 is addressed by the positive-integer allow-set; 4 covers parsing and evidence admission, including missing/truncated controls; 5 covers capture consumption through the F2 binding; 6 uses return/page entry paths; 7 shares parsing and formatting helpers; 8 makes missing-order substitution visible. No additional substantiated blocker under these checks.",
+    "DOMAIN 1–2 apply to container verification, but their separate tables are absent; the described rebuild and actual application run establish the material target-environment path. Ordinary change-verification exemptions cover dependency-lifetime/run-identity inventories; DOMAIN 4–5 have no applicable delivered-change trigger.",
+    "PROCESS 1 criteria are decidable; PROCESS 2–5 add no independent blocker. The wire-contract-api/product/risky classification matches openspec/config.yaml. The referenced production boundaries exist; residual-risk and blocking-scope fields were not treated as blockers."
+  ]
+}

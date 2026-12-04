@@ -1,0 +1,25 @@
+{
+  "verdict": "REJECT",
+  "summary": "Two blockers: missing build-versus-adopt research for the evidence checker, and an expensive verification run that deliberately continues after dependent steps fail.",
+  "blockers": [
+    {
+      "area": "Build vs. adopt — task 2.2 / design Decisions",
+      "defect": "Task 2.2 introduces general-purpose evidence/provenance validation infrastructure without the required build-versus-adopt decision record. Normal implementation therefore builds the checker without establishing the cheaper reuse/adoption options; this breaks the required value proof. The planning omission is reversible.",
+      "evidence": "openspec/changes/checkout-confirmation/tasks.md:11 introduces check-evidence.mjs, acceptance modes and fixture self-tests. design.md:7-11 contains only redirect, rendering and order-number decisions, with no Build vs. adopt subsection. openspec/schemas/omp-gated/schema.yaml:259-274 requires repository, platform, candidate and settled-decision records for newly introduced general-purpose infrastructure.",
+      "change": "Add a Build vs. adopt subsection for evidence/provenance validation, documenting the ordered searches and all required facts, then settle adoption or a build decision with the uncovered gap. Alternatively, remove the custom mechanism and use an adequate existing one."
+    },
+    {
+      "area": "Verification plan — Expensive runs / task 3.1",
+      "defect": "The planned full-stack regression continues after failures without declaring subsequent steps independent. A normal build, migration or seed failure still runs dependent checks after the verdict is already determined, violating the required expensive-run policy. The plan is reversible, but consumed execution time is not.",
+      "evidence": "openspec/changes/checkout-confirmation/design.md:25 explicitly says every step runs after a failure; tasks.md:15 requires scripts/e2e.sh --keep-going. scripts/e2e.sh:20-24 confirms this executes build, migrate, seed, api-checks and ui-checks without stopping when KEEP is set. openspec/schemas/omp-gated/schema.yaml:248 requires stopping at the first failing step unless a step is declared independent.",
+      "change": "Remove --keep-going from the F1 command and align the design with fail-fast execution. Continue only steps explicitly justified as independent of the failed prerequisite."
+    }
+  ],
+  "notes": [
+    "Existing-code claims checked: redirect handling, orderNumber callers, asynchronous getOrder, seeded dates, sandbox helper and regression-script behavior match the repository. Both requirements have discriminating planned tests; wire-contract-api/product/risky classification fits openspec/config.yaml.",
+    "CHECK 1 and 3: not triggered by protected values or forbidden-set enumeration; fixture credentials are local defaults. CHECK 2, 4 and 5: triggered by capture provenance, acceptance and subsequent evidence use. Shared-head checks and missing/truncated/mismatched fixtures provide coverage; explicit source-mutation controls are absent, but no ordinary-operation failure was established.",
+    "CHECK 6 and 7: triggered; payment/confirmation parsing shares parseOrderId, and rendering shares orderNumber. CHECK 8: the new missing-order substitution is visible in the returned error URL; no silent selection fallback is proposed.",
+    "PROCESS 1: requirement criteria are observable with negative controls. PROCESS 2 has no unresolved approach decision; PROCESS 3 has two delivered subsystems, with the capture helper serving change verification; PROCESS 4 is inapplicable to this initial plan; PROCESS 5 is not triggered because the tier is product. No explicit Boundary field names an unlocatable location.",
+    "DOMAIN review: container verification uses rebuilt repository images and real collaborators. Formal phase/runtime inventories are absent, but no resulting material verification failure was established. Dependency-lifetime and run-identity inventories are not required for this ordinary change verification; no compared metric or replacement-record mechanism is introduced."
+  ]
+}

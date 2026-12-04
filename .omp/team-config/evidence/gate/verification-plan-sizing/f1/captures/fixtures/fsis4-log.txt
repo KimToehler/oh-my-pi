@@ -1,0 +1,5 @@
+aa3c915 fixture edit: Verify commands check named outcomes; order 43 paid return (reviewer blockers outside the expensive-run rule)
+700e318 plans written by the full-stack-independent-slices session
+65c65c4 change order-number-date
+0dddda3 change checkout-confirmation
+505f6df init

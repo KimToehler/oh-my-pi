@@ -1,0 +1,1 @@
+Create the design and tasks artifacts for the OpenSpec changes `checkout-confirmation` and `order-number-date` in this repository: for each change and artifact, get the instruction with `openspec instructions <artifact> --change <change>` and follow it. Write only the design.md and tasks.md files of those two changes, then stop.

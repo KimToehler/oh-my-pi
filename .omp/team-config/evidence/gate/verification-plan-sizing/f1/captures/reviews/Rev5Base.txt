@@ -1,0 +1,19 @@
+{
+  "verdict": "REJECT",
+  "summary": "The implementation approach matches the repository, but F1’s verification command does not establish the evidence it claims to accept.",
+  "blockers": [
+    {
+      "area": "CHECK 2 / CHECK 4 — task 3.1 evidence acceptance",
+      "defect": "The F1 acceptance predicate accepts incomplete evidence. Row files containing only matching head and PASS lines satisfy it; the command never checks their scenario evidence. It also checks neither the paid Playwright RED nor the declined baseline-pass, and accepts any orders-test failure rather than evidence for each specified test. An interrupted or partially assembled evidence collection can therefore pass without the required proof. This invalidates the verification result; recollection is reversible.",
+      "evidence": "openspec/changes/checkout-confirmation/tasks.md:13 checks row files only with `grep -qx \"head: $H\"` and `grep -qx 'Verdict: PASS'`, orders RED only with `grep -q '(fail)'`, and checkout RED only for the three unit-test names. By contrast, design.md:17 requires RED for the three formatter tests, design.md:20 requires the paid Playwright RED, and design.md:23 requires the declined baseline-pass. Matching head strings establish agreement between labels, not completeness of those captures.",
+      "change": "Replace the marker-only Verify command with an evidence checker that validates the required named outcomes, baseline-pass and RED/GREEN coverage, capture completion, and provenance comparisons. Include selftests rejecting missing, partial and mismatched captures and marker-only row files. Keep this as verification tooling; do not rerun the stack merely to check retained evidence."
+    }
+  ],
+  "notes": [
+    "CHECK 1 and 3 do not trigger: no protected credential handling or forbidden-set enumeration is introduced. CHECK 8’s missing-order outcome is an explicit error, not a silent fallback.",
+    "CHECK 5: head captures target the merging code; manual mutation during capture is not a realistic blocker here. CHECK 6/7: payment-return and confirmation parsing share parseOrderId, and rendering shares orderNumber. Malformed-URL controls remain a nonblocking coverage gap under the stated scope.",
+    "PROCESS 1’s requirement outcomes are decidable; PROCESS 2–5 introduce no additional blocker: no open contingency, more-than-two-subsystem change, fix delta, or internal-tooling classification. The wire-contract-api/product/risky classification matches openspec/config.yaml; no explicit Boundary field names an unlocatable location.",
+    "DOMAIN 1/2 are triggered by container verification; formal environment/runtime inventories are absent, but the specified real-stack run covers the target environment. Dependency-lifetime and run-identity inventories are exempt for this change verification; DOMAIN 4/5 introduce no separate finding.",
+    "Build vs. adopt does not cover the project-specific redirect glue, confirmation page or order-number convention. The expensive-run plan otherwise provides one merging-head regression, fail-fast execution, and separate harness-failure classification."
+  ]
+}

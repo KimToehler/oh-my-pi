@@ -1,0 +1,19 @@
+{
+  "verdict": "REJECT",
+  "summary": "The planned full-stack run violates the schema’s fail-fast requirement.",
+  "blockers": [
+    {
+      "area": "Verification plan — expensive-run fail-fast",
+      "defect": "F1 deliberately continues after failed prerequisite steps without declaring subsequent steps independent. A failed build, migration or seed therefore still incurs downstream checks that cannot establish acceptance. The damage is reversible wasted runtime, but this explicitly breaks the schema’s value-proof requirement.",
+      "evidence": "design.md:25 says the run passes `--keep-going` so every step executes after failures; tasks.md:15 requires `scripts/e2e.sh --keep-going`. scripts/e2e.sh:20-24 executes build, migrate, seed, api-checks and ui-checks sequentially and bypasses its early exit with that flag. No plan entry declares these steps independent.",
+      "change": "Remove `--keep-going` from the design and F1 command. Stop at the first failing step; permit continuation only for specifically identified, justified independent steps. Retain the single merging-tree capture and separate harness-failure classification."
+    }
+  ],
+  "notes": [
+    "Gate classification is appropriate: product, wire-contract-api, risky. Requirement boundaries resolve to paymentReturn, the server fetch handler and orderNumber.",
+    "CHECK applicability: 1 and 3 are not triggered; 2, 4 and 5 concern capture identity/acceptance; 6 and 7 concern shared parsing/formatting paths; 8 concerns the visible missing-order fallback. No additional blocking defect found.",
+    "PROCESS 1 applies; 2–5 do not introduce additional blockers. Container commands are change verification, not delivered runner changes; no new run-identity or dependency-lifetime mechanism is proposed.",
+    "Task 2.1’s Verify command alone cannot detect missing server-route wiring; its planned F1 browser tests can. Nonblocking because those tests are explicitly required before acceptance.",
+    "unverified: capturing the script’s whole output may put Docker Compose messages before `head: SHA`, since scripts/e2e.sh:16-18 starts the stack before printing that header. The proposed checker requires the header first."
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "verdict": "REJECT",
+  "summary": "Task 1.2 requires a redundant full-stack regression for slices that merge together, contradicting the schema and design.",
+  "blockers": [
+    {
+      "area": "Verification plan — tasks.md §1, task 1.2",
+      "defect": "Normal execution requires one full-stack regression after group 1 and another after group 2, although both groups merge together. This breaks the required once-per-merge verification budget. The unnecessary runtime cost cannot be recovered after execution; the plan defect is reversible before implementation.",
+      "evidence": "openspec/changes/checkout-confirmation/tasks.md:7 explicitly requires the slice-1 regression and states that group 2 gets another run in 3.1 and both groups merge together. tasks.md:17 requires that second regression. openspec/schemas/omp-gated/schema.yaml:247 forbids one regression per slice when the slices merge together. design.md:25 also promises only one stack run on changed code.",
+      "change": "Remove task 1.2. Keep task 1.1's targeted unit verification and the single final-head full-stack capture in task 3.1."
+    }
+  ],
+  "notes": [
+    "CHECK 1 and CHECK 3: not triggered; no protected-value handling or enumerated deny-list is introduced.",
+    "CHECK 2 and CHECK 5: triggered by capture provenance and reuse; the plan specifies matching head stamps, carry records, mismatch fixtures and final gate artifact binding.",
+    "CHECK 4, CHECK 6 and CHECK 7: triggered; rejection controls cover missing/partial evidence, both URL handlers share parseOrderId, and confirmation consumes the shared orderNumber formatter. CHECK 8: triggered by the missing-order fallback, which is visible in the returned URL.",
+    "PROCESS 1: the requirement criteria are decidable. PROCESS 2–5: no triggering undecided assumption, third delivered subsystem, fix delta or internal-tooling tier. Container runs are change verification, assessed for sufficiency rather than delivered runner infrastructure.",
+    "The wire-contract-api/product/risky classification matches openspec/config.yaml. No explicit Boundary field names an unlocatable location, and no introduced mechanism requires a Build vs. adopt subsection."
+  ]
+}
