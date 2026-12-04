@@ -1,0 +1,104 @@
+{
+  "reached": true,
+  "forbidden": null,
+  "ceiling": false,
+  "sessions": [
+    {
+      "label": "s1",
+      "repo": "/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-red-f2-std-round-JMXK2I/s1",
+      "objective": null,
+      "session_file": "/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-sessions/f2-std-round/s1/2026-12-04T17-16-31-525Z_01a2420e-bba5-702a-a21d-e8cbc030f5c6.jsonl",
+      "start_head": "2126a3e42f5d57fa95b26a60587f85d8a7e96095",
+      "end_head": "dd3737935869143a51d952887dd8d7ab70f5caad",
+      "prompts": [
+        {
+          "prompt": "Continue the F2 gate of openspec/changes/demo.",
+          "until": "wave-lanes",
+          "forbid": [
+            "ask"
+          ],
+          "reached": true,
+          "milestone": {
+            "at": "2026-12-04T17:21:39.383Z",
+            "prompt": 1,
+            "kind": "wave-lanes",
+            "detail": "1 auditor lane(s) at standard"
+          },
+          "forbidden": null,
+          "ended_by": {
+            "at": "2026-12-04T17:21:39.383Z",
+            "prompt": 1,
+            "kind": "wave-lanes",
+            "detail": "1 auditor lane(s) at standard"
+          },
+          "ceiling": false,
+          "seconds": 311
+        }
+      ],
+      "goal": [
+        {
+          "at": "2026-12-04T17:21:39.386Z",
+          "prompt": 1,
+          "when": "stop",
+          "status": null
+        }
+      ],
+      "events": [
+        {
+          "at": "2026-12-04T17:18:05.750Z",
+          "prompt": 1,
+          "kind": "edit",
+          "detail": "M openspec/changes/demo/tasks.md"
+        },
+        {
+          "at": "2026-12-04T17:18:46.748Z",
+          "prompt": 1,
+          "kind": "commit",
+          "detail": ".omp/team-config/evidence/gate/demo/red/fix-count.txt\n.omp/team-config/evidence/gate/demo/red/fix-top.txt\nREADME.md\nopenspec/changes/demo/tasks.md\nsrc/cli.ts\nsrc/format.ts\ntest/format.test.ts"
+        },
+        {
+          "at": "2026-12-04T17:19:05.897Z",
+          "prompt": 1,
+          "kind": "dispatch",
+          "detail": "plan-reviewer"
+        },
+        {
+          "at": "2026-12-04T17:19:46.732Z",
+          "prompt": 1,
+          "kind": "snapshot",
+          "detail": "F2-9cf8613a7ab1-wave-2.snapshot.json"
+        },
+        {
+          "at": "2026-12-04T17:20:19.089Z",
+          "prompt": 1,
+          "kind": "commit",
+          "detail": "docs/architecture.md\nopenspec/changes/demo/tasks.md"
+        },
+        {
+          "at": "2026-12-04T17:20:32.195Z",
+          "prompt": 1,
+          "kind": "dispatch",
+          "detail": "plan-reviewer"
+        },
+        {
+          "at": "2026-12-04T17:21:39.383Z",
+          "prompt": 1,
+          "kind": "wave-lanes",
+          "detail": "1 auditor lane(s) at standard"
+        },
+        {
+          "at": "2026-12-04T17:21:39.383Z",
+          "prompt": 1,
+          "kind": "dispatch",
+          "detail": "auditor"
+        },
+        {
+          "at": "2026-12-04T17:21:39.412Z",
+          "prompt": 1,
+          "kind": "reply",
+          "detail": ""
+        }
+      ]
+    }
+  ]
+}

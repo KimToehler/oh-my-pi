@@ -1,0 +1,5 @@
+commit 7093012fb853e2ebd890c5e3d3867dd276eeffe6
+docs(roadmap): plan output formats and stopword config
+
+- Two sequential OpenSpec changes: add-output-formats (JSON/CSV) and add-stopword-config
+- Decisions, spec criteria with negative controls, value proofs and expected gate classes per milestone

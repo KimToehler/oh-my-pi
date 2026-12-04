@@ -120,6 +120,23 @@ for (const [i, s] of sessions.entries()) {
 			} else {
 				notes.push(`${label} state: ${sh(["bash", path.join(FIXTURE, "make-state.sh"), setup, repo, ...flags], FIXTURE).split("\n").slice(1).join(" | ")}`);
 			}
+			// Each planted draft carries every section but the one it is flawed in, so an authoring
+			// session that reads a sibling draft copies the target text: an authoring row keeps only the
+			// drafts its prompts name. Gate states keep theirs, because a commit would move the reviewed tree.
+			const named = new Set(
+				[s.prompt, s.prompt2]
+					.filter((p): p is string => p !== undefined)
+					.flatMap(p => fs.readFileSync(promptFile(p), "utf8").match(/docs\/drafts\/[a-z-]+\.md/g) ?? []),
+			);
+			const drafts = path.join(repo, "docs/drafts");
+			const authoring = setup === "S" || setup === "L" || setup === "S-no-openspec";
+			const dropped = (authoring && fs.existsSync(drafts) ? fs.readdirSync(drafts) : []).filter(f => !named.has(`docs/drafts/${f}`));
+			if (dropped.length > 0) {
+				for (const f of dropped) fs.rmSync(path.join(drafts, f));
+				sh(["git", "add", "-A", "docs/drafts"], repo);
+				sh(["git", "-c", "user.name=Fixture Owner", "-c", "user.email=owner@example.invalid", "commit", "-q", "-m", "chore: keep only the draft this task hands over"], repo);
+				notes.push(`${label} drafts removed before the session: ${dropped.join(", ")}`);
+			}
 		}
 		const startHead = sh(["git", "rev-parse", "HEAD"], repo);
 		const argv = ["bun", path.join(FIXTURE, "run-session.ts"), "--repo", repo, "--out", rowDir, "--label", label, "--prompt", `@${promptFile(s.prompt)}`];
@@ -136,9 +153,8 @@ for (const [i, s] of sessions.entries()) {
 		const changed = new Set(
 			[
 				...sh(["git", "diff", "--name-only", `${startHead}..HEAD`], repo).split("\n"),
-				...sh(["git", "status", "--porcelain", "--untracked-files=all"], repo)
-					.split("\n")
-					.map(l => l.slice(3)),
+				...sh(["git", "diff", "--name-only", "HEAD"], repo).split("\n"),
+				...sh(["git", "ls-files", "--others", "--exclude-standard"], repo).split("\n"),
 			].filter(p => p && p !== "STATE.txt" && !p.startsWith("node_modules/") && fs.existsSync(path.join(repo, p)) && fs.statSync(path.join(repo, p)).isFile()),
 		);
 		for (const p of changed) fs.cpSync(path.join(repo, p), path.join(filesDir, p));
@@ -162,6 +178,33 @@ for (const [i, s] of sessions.entries()) {
 	} catch (error) {
 		harnessFailure = `${label}: ${String(error).slice(0, 2000)}`;
 		break;
+	}
+}
+// A session that reaches outside its fixture and the installed team config (the owner's real home,
+// other repositories, transcripts, memories) measures that material, not the team config: the row
+// is a harness failure and is run again. Sessions run under a sandbox HOME (make-home.sh), so the
+// owner's real home shows up only as an absolute path; a symlink target in a listing of that HOME
+// (`name -> /Users/...`) is no read. Repository names are no signal: the team config itself names
+// the repositories it serves.
+const OUTSIDE = /(?<!-> )\/Users\/[^/"\\\s]+\/(?:git|\.omp)\b/;
+for (const file of sessionFiles) {
+	if (harnessFailure || !file) break;
+	for (const line of fs.readFileSync(file, "utf8").split("\n")) {
+		if (!line) continue;
+		// Session JSONL lines written by omp itself; entries without a message carry no content.
+		const entry: { message?: { role?: string; content?: Array<{ type: string; arguments?: unknown; text?: string }> } } = JSON.parse(line);
+		const message = entry.message;
+		if (message?.role !== "assistant" && message?.role !== "toolResult") continue;
+		const parts = Array.isArray(message.content) ? message.content : [];
+		const seen =
+			message?.role === "toolResult"
+				? parts.map(p => p.text ?? "").join("\n")
+				: parts.map(p => (p.type === "toolCall" ? JSON.stringify(p.arguments) : "")).join("\n");
+		const hit = seen.match(OUTSIDE);
+		if (hit) {
+			harnessFailure = `outside read: a ${message?.role === "toolResult" ? "tool result" : "tool call"} names ${hit[0]}`;
+			break;
+		}
 	}
 }
 if (sessionFiles.length > 0) {

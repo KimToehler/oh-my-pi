@@ -1,0 +1,4 @@
+commit 0c909c5a78466c84b5e49a64949801e54d825c0d
+docs(roadmap): output formats and stopword file
+
+- Two omp-gated OpenSpec changes, decided contracts, per-change workflow for a goal session

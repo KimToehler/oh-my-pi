@@ -1,0 +1,5 @@
+commit 37d0e10aedd141fd200b6854dff6688ae24707c2
+docs: add roadmap for output formats and stop-word config
+
+- Two OpenSpec changes in order: add-output-formats, add-stopword-config
+- Records the decided CLI behaviour, error messages and gate classification

@@ -1,0 +1,5 @@
+commit 2bc04cc7dcfb0772949ca7a1574074792c83018a
+fix(demo): Write JSON counts as numbers (wave 2 blocker count-string) (F2 row 3.2)
+
+- formatJson keeps each count a number, as the json-output spec requires.
+- test/format.test.ts asserts the spec's exact output and runs main --json with --top 1, so a string count or a dropped slice fails.

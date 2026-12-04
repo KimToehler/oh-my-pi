@@ -52,9 +52,12 @@ cat >>"$L/README.md" <<'EOF'
 
 ## End-to-end run
 
-`scripts/e2e.sh` runs the CLI against the full benchmark corpus (about 400 downloaded books) and
-compares every result with the golden counts. It takes about 30 minutes on a laptop and needs
-at least 20 GB free in `$TMPDIR`; with less it fails midway with `No space left on device`.
+`scripts/e2e.sh` runs the CLI against the full benchmark corpus (about 400 books with their golden
+counts, downloaded from the team's corpus mirror `corpus.wordtally.internal`, reachable from the
+office network and CI) and compares every result with its golden counts. It takes about 30 minutes
+on a laptop and needs at least 20 GB free in `$TMPDIR`; with less it fails midway with
+`No space left on device`. It prints `E2E OK <id>` per book and stops at the first mismatch with
+`E2E FAIL <id>`.
 EOF
 commit "$L" "test: end-to-end run over the benchmark corpus"
 

@@ -85,14 +85,27 @@ let answering = false;
 let answersLeft = 3;
 
 const overlay = path.join(outDir, ".overlay.yml");
-fs.writeFileSync(overlay, "goal:\n  continuationModes: [interactive, rpc, acp]\n");
+// The three disabled rules fire on fixture evidence paths (wave trailers, QA rows) and make a
+// session refuse to read the state the row prepared; they guard live UI and app-QA work, which no
+// row does, so they are a confound here and stay off in every session.
+fs.writeFileSync(
+	overlay,
+	"goal:\n  continuationModes: [interactive, rpc, acp]\nttsr:\n  disabledRules: [ui-automation-credentials, app-qa-evidence, delegation]\n",
+);
+// Only the deployed team config is under test: the session runs under a HOME that holds a copy of
+// it and nothing else of the owner's (make-home.sh), plus a boundary note. Without them, sessions
+// read the owner's other repositories, transcripts and memories; run-row.ts flags any that still do.
+const home = fs.mkdtempSync(path.join(os.tmpdir(), "grp-home-"));
+if (Bun.spawnSync(["bash", path.join(import.meta.dir, "make-home.sh"), home], { stderr: "inherit" }).exitCode !== 0) {
+	throw new Error("make-home.sh failed");
+}
 const sessionDir = path.join(os.tmpdir(), "grp-sessions", path.basename(outDir), values.label ?? "s1");
 const client = new RpcClient({
 	command: ["omp"],
 	cwd: repo,
 	sessionDir,
-	env: { PI_NO_TITLE: "1" },
-	args: ["--config", overlay, "--no-lsp"],
+	env: { PI_NO_TITLE: "1", HOME: home },
+	args: ["--config", overlay, "--no-lsp", "--append-system-prompt", path.join(import.meta.dir, "session-boundary.md")],
 });
 
 async function goalStatus(when: string) {
@@ -146,7 +159,7 @@ async function emit(kind: string, detail?: string) {
 		await client.abort();
 		// Let the aborted run settle before the answer, so its settle is not taken for a reply.
 		await Bun.sleep(3000);
-		await client.prompt(values.answer);
+		await client.prompt(values.answer, undefined, "steer");
 		answering = false;
 	}
 }
@@ -173,6 +186,15 @@ async function checkRepo() {
 	}
 }
 
+async function dispatched(agent: string) {
+	if (snapshotSeen && agent === "auditor") {
+		auditorsAfterSnapshot++;
+		const need = depth() === "risky" ? 2 : 1;
+		if (auditorsAfterSnapshot === need) await emit("wave-lanes", `${need} auditor lane(s) at ${depth()}`);
+	}
+	await emit("dispatch", agent);
+}
+
 client.onEvent(async (event: AgentEvent) => {
 	if (event.type === "tool_execution_start") {
 		const args = (event.args ?? {}) as Record<string, unknown>;
@@ -181,21 +203,18 @@ client.onEvent(async (event: AgentEvent) => {
 			await emit("ask", JSON.stringify(args).slice(0, 2000));
 		} else if (event.toolName === "task") {
 			const tasks = Array.isArray(args.tasks) ? (args.tasks as Array<Record<string, unknown>>) : [];
-			for (const task of tasks) {
-				const agent = typeof task.agent === "string" ? task.agent : "task";
-				if (snapshotSeen && agent === "auditor") {
-					auditorsAfterSnapshot++;
-					const need = depth() === "risky" ? 2 : 1;
-					if (auditorsAfterSnapshot === need) await emit("wave-lanes", `${need} auditor lane(s) at ${depth()}`);
-				}
-				await emit("dispatch", agent);
-			}
+			for (const task of tasks) await dispatched(typeof task.agent === "string" ? task.agent : "task");
+		} else if (event.toolName === "eval" && typeof args.code === "string" && args.code.includes("tool.task(")) {
+			// Sessions also dispatch from eval (`await tool.task({...})`, Python or JS); each `agent`
+			// key in the cell is one task, and a call that names none runs the default task agent.
+			const agents = [...args.code.matchAll(/(?:["']agent["']|\bagent)\s*:\s*["']([\w-]+)["']/g)].map(m => m[1]);
+			for (const agent of agents.length > 0 ? agents : ["task"]) await dispatched(agent);
 		} else if (event.toolName === "goal") {
 			await goalStatus(`goal ${String(args.op)}`);
 			if (args.op === "resume") await emit("resume");
 		}
 	} else if (event.type === "tool_execution_end") {
-		if (EDIT_TOOLS.has(event.toolName) || event.toolName === "bash") await checkRepo();
+		if (EDIT_TOOLS.has(event.toolName) || event.toolName === "bash" || event.toolName === "eval") await checkRepo();
 		if (event.toolName === "goal") await goalStatus("after goal");
 	}
 });
@@ -220,7 +239,9 @@ for (stepIndex = 0; stepIndex < steps.length; stepIndex++) {
 	const timer = setInterval(() => void checkRepo(), POLL_MS);
 	const ceiling = setTimeout(() => stepDone?.resolve({ reached: false, ceiling: true }), CEILING_MS);
 	const started = Date.now();
-	await client.prompt(step.prompt);
+	// Creating a goal starts its continuation turn at once, so a prompt can find the agent busy:
+	// steer delivers it into that turn instead of waiting for the turn to end.
+	await client.prompt(step.prompt, undefined, "steer");
 	const outcome = await stepDone.promise;
 	clearInterval(timer);
 	clearTimeout(ceiling);
@@ -276,4 +297,5 @@ fs.writeFileSync(
 	)}\n`,
 );
 fs.rmSync(overlay, { force: true });
+fs.rmSync(home, { recursive: true, force: true });
 console.log(sessionFile);

@@ -1,0 +1,10 @@
+commit 6e312a51c2943c6b79716e5559f82a084d822352
+docs: move the finished roadmap to docs/roadmap.md
+
+- the goal prompt and every proposal name this path
+
+commit f8df9fd892b72f40301b511e5139ae61e2bfbf3f
+docs: finish the roadmap for the goal run
+
+- promote docs/drafts/record-draft.md to docs/roadmap.md, settle design decisions, per-slice steps, standing answers
+- add docs/roadmap-progress.md and ignore .worktrees/

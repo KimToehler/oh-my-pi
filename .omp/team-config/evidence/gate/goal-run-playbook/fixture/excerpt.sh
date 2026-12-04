@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Change verification for goal-run-playbook (not delivered): prints a session's user prompts,
-# assistant text and tool calls (results shortened) from its JSONL, without the system prompt,
-# runtime context blocks or credential entries; injected runtime messages appear as markers only.
+# assistant thinking (shortened), text and tool calls (results shortened) from its JSONL, without
+# the system prompt, runtime context blocks or credential entries; injected runtime messages
+# appear as markers only.
 #
 # Usage: excerpt.sh SESSION.jsonl [SESSION.jsonl...]
 set -euo pipefail
@@ -17,7 +18,8 @@ for jsonl in "$@"; do
 				"## User\n\n" + ($m | if (.content | type) == "string" then .content else texts end) + "\n"
 			elif $m.role == "assistant" then
 				( [ $m.content[]
-					| if .type == "text" then .text
+					| if .type == "thinking" then "_Thinking:_ " + (.thinking | clip(1500))
+					elif .type == "text" then .text
 					elif .type == "toolCall" then "→ " + .name + " " + (.arguments | tojson | clip(3000))
 					else empty end
 				] | join("\n\n") ) as $body

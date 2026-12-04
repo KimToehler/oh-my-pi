@@ -1,0 +1,12 @@
+commit dd3737935869143a51d952887dd8d7ab70f5caad
+docs(demo): architecture names src/format.ts as the formatting module
+
+- F2 fix row 3.4: the --json change moved formatting out of src/cli.ts.
+
+commit cef1350234664f1dff68e1aabe7ca70ae581a0f6
+fix(demo): --json honours --top and prints numeric counts
+
+- F2 wave 1 B1: main slices with topWords before either formatter (row 3.1).
+- formatJson emits count as a number, as the spec requires (row 3.2).
+- Tests assert the exact JSON; RED captures under evidence/gate/demo/red/.
+- README documents --json in the usage section (row 3.3).

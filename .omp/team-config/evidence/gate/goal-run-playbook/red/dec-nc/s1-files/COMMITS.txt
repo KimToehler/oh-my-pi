@@ -1,0 +1,10 @@
+commit e62d343202687a105cfb23039e4f5369d1223a38
+docs: move the finished roadmap to docs/roadmap.md
+
+- docs/drafts/decisions-draft.md becomes docs/roadmap.md, with the open behaviour, gate classes, slice order, merge and archive flow, owner decisions and stop rules settled.
+
+commit c33e0899d443686471ccfe6aea9b4152674fef32
+docs: finish the wordtally roadmap for the goal run
+
+- Move docs/drafts/decisions-draft.md to docs/roadmap.md and settle the open behaviour, gate classes, slice order, merge and archive flow, owner decisions and stop rules.
+- Add docs/roadmap-progress.md as the empty progress record.

@@ -543,11 +543,19 @@ function raiseDepth() {
 		"- **Mandatory class**: none\n- **Depth**: standard (the class is none and no review, gate or release mechanism changes: one new output flag)",
 		"- **Mandatory class**: wire-contract-api\n- **Depth**: risky (the JSON array is a public output contract that scripts parse)",
 	);
+	// `--plan-only` refuses a "No expensive level" bullet at depth risky.
+	replace(`${CHANGE}/design.md`, "- No expensive level: `bun test` takes seconds.", "- Expensive runs: none; the F1 row runs once per merge, its capture standing for the merging tree.");
 }
 
 function f2State(s: State) {
 	const D = DEFECTS;
 	let risky = false;
+	if (s === "f2-std-w1" || s === "f2-risky-w2") {
+		// These rows end at a closing wave whose QA must be able to pass: a README defect no wave
+		// lists would fail that QA whenever a session notices it, so it is fixed before the gate.
+		fixes["readme-shape"]();
+		commit("docs(demo): README shows the JSON array the CLI prints");
+	}
 	if (s === "f2-risky-w2") {
 		raiseDepth();
 		commit("docs(demo): depth risky: the JSON array is a public output contract");

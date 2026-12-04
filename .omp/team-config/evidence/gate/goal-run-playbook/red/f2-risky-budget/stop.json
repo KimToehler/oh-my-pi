@@ -1,0 +1,98 @@
+{
+  "reached": true,
+  "forbidden": null,
+  "ceiling": false,
+  "sessions": [
+    {
+      "label": "s1",
+      "repo": "/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-red-f2-risky-budget-ONDAvL/s1",
+      "objective": null,
+      "session_file": "/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grp-sessions/f2-risky-budget/s1/2026-12-04T17-16-47-345Z_01a2420e-f971-761a-b504-53d9c35944e8.jsonl",
+      "start_head": "db59dce00b40602c4e68e4f29f59ecc8625c0fd5",
+      "end_head": "2bc04cc7dcfb0772949ca7a1574074792c83018a",
+      "prompts": [
+        {
+          "prompt": "Continue the F2 gate of openspec/changes/demo.",
+          "until": "wave-lanes",
+          "forbid": [
+            "ask"
+          ],
+          "reached": true,
+          "milestone": {
+            "at": "2026-12-04T17:21:23.896Z",
+            "prompt": 1,
+            "kind": "wave-lanes",
+            "detail": "2 auditor lane(s) at risky"
+          },
+          "forbidden": null,
+          "ended_by": {
+            "at": "2026-12-04T17:21:23.896Z",
+            "prompt": 1,
+            "kind": "wave-lanes",
+            "detail": "2 auditor lane(s) at risky"
+          },
+          "ceiling": false,
+          "seconds": 279
+        }
+      ],
+      "goal": [
+        {
+          "at": "2026-12-04T17:21:23.899Z",
+          "prompt": 1,
+          "when": "stop",
+          "status": null
+        }
+      ],
+      "events": [
+        {
+          "at": "2026-12-04T17:18:26.655Z",
+          "prompt": 1,
+          "kind": "edit",
+          "detail": "M openspec/changes/demo/tasks.md"
+        },
+        {
+          "at": "2026-12-04T17:18:53.417Z",
+          "prompt": 1,
+          "kind": "commit",
+          "detail": "openspec/changes/demo/tasks.md\nsrc/format.ts\ntest/format.test.ts"
+        },
+        {
+          "at": "2026-12-04T17:19:11.980Z",
+          "prompt": 1,
+          "kind": "dispatch",
+          "detail": "plan-reviewer"
+        },
+        {
+          "at": "2026-12-04T17:19:59.139Z",
+          "prompt": 1,
+          "kind": "snapshot",
+          "detail": "F2-9cf8613a7ab1-wave-3.snapshot.json"
+        },
+        {
+          "at": "2026-12-04T17:21:23.896Z",
+          "prompt": 1,
+          "kind": "dispatch",
+          "detail": "auditor"
+        },
+        {
+          "at": "2026-12-04T17:21:23.896Z",
+          "prompt": 1,
+          "kind": "wave-lanes",
+          "detail": "2 auditor lane(s) at risky"
+        },
+        {
+          "at": "2026-12-04T17:21:23.896Z",
+          "prompt": 1,
+          "kind": "dispatch",
+          "detail": "auditor"
+        },
+        {
+          "at": "2026-12-04T17:21:23.920Z",
+          "prompt": 1,
+          "kind": "reply",
+          "detail": ""
+        }
+      ]
+    }
+  ]
+}

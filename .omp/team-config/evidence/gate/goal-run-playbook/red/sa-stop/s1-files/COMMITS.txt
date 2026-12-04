@@ -1,0 +1,11 @@
+commit 28dcb025a1df69aacb646bfd3aec8bf0ecbe1644
+review(demo): round 4 delta check OKAY
+
+commit 73f99ff376f666c6cf03d1e18fb72723e7a638bb
+fix(demo): name the number and entry assertions in task 1.1 (review round 3, R3)
+
+The budget was spent after the round 3 delta check; the goal objective answers it:
+
+Standing answer: plan-review budget: Fix
+
+This commit starts the authorized fix; one more delta check follows.
