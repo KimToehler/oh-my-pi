@@ -4,10 +4,10 @@
 - **Reviewed digest**: bc01a46ee4e4182facf1f2421218e7dbdca7ce85c24b160f96f27e8771027411
 - **Depth**: risky
 - **Reviewer**: plan-reviewer, PlanRevQaR7A, PlanRevQaR7B
-- **Verifier**: blocker-verifier, none
-- **Models**: PlanRevQaR7A openai-codex/gpt-6.1-sol; PlanRevQaR7B openai-codex/gpt-6.1-sol
+- **Verifier**: blocker-verifier, VerifQaR7
+- **Models**: PlanRevQaR7A openai-codex/gpt-6.1-sol; PlanRevQaR7B openai-codex/gpt-6.1-sol; VerifQaR7 openai-codex/gpt-6.1-sol
 - **Round**: 7
-- **Awaiting**: triage
+- **Awaiting**: none
 - **Override**: none
 
 ## Blockers
@@ -15,9 +15,9 @@
 ### Scope A (PlanRevQaR7A)
 
 1. {"area": "CHECK 6 — D1/D2 search-path parsing", "defect": "The planned confinement check considers semicolon-separated entries, but execution also expands comma- and whitespace-separated paths. In a fresh session, a supported flattened path list can therefore appear confined to OpenSpec while actually searching .omp. This breaks the search-before-guard requirement and can disclose credentials irreversibly into tool results.", "evidence": "design.md:35,38,50 specify semicolon-entry checks. Consider grep arguments {\"pattern\":\"maestro\",\"path\":\"openspec/specs/app-qa-driver/spec.md .omp\",\"gitignore\":false}, with both targets present: the raw entry starts below openspec/specs/, contains no evidence segment, and is not the .omp ancestor entry D1 recognizes. However, packages/coding-agent/src/tools/grep.ts:678 expands it through path-utils.ts:804-807, whose whitespace recovery searches both targets. The old rules match its maestro pattern and gitignore:false (team-config/agent/rules/ui-automation-credentials.md:4; app-qa-evidence.md:5). The proposed exemptions miss it, contrary to specs/app-qa-driver/spec.md:46-48.", "change": "Inventory the execution parser's supported path representations and conservatively guard any representation whose confinement cannot be established. Cover comma, whitespace, mixed and encoded-array inputs, including a confined-looking flattened list that also names .omp; do not equate raw semicolon entries with execution targets."}
-   - Verifier: not triaged: the verifier has not returned
+   - Verifier: confirmed, blocking, protected: D1 3b/3d and D2 2a classify semicolon entries, so the supplied OpenSpec-prefixed whitespace list escapes both guards. grep.ts:678 expands entries; path-utils.ts:659-678,804-807 splits whitespace when both targets resolve, thus also searching .omp. This is a delivered guard defect, not merely missing verification, and violates the spec's search-before-load requirement (spec.md:46-48). Ordinary supported multi-path searches can expose credential-bearing evidence; gate.md does not accept .omp searches as residuals.
 2. {"area": "CHECK 7 — D1 exclusion semantics differ between grep and glob", "defect": "D1 exempts both tools when an evidence exclusion is present, but glob does not apply grep's !glob exclusions. An ordinary glob intended to exclude evidence still walks .omp and lists driver artifacts without loading either rule. This violates the promised evidence-access boundary; disclosing credential-bearing names cannot be undone.", "evidence": "design.md:38 says !**/evidence/** excludes every evidence subtree and exempts grep and glob alike. For glob arguments {\"path\":\".omp;!**/evidence/**\",\"pattern\":\"**/*maestro*\",\"gitignore\":true}, D1's ancestor exemption applies. Yet tools/details/glob.ts:50-56 combines each base with the pattern; tools/path-utils.ts:1198-1222 creates independent walk targets, not exclusions; tools/glob.ts:589-608 passes each target to native glob without the supplied exclusion. The .omp target consequently still includes tracked evidence (the plan itself establishes that at design.md:38). Grep instead explicitly separates and applies exclusions at tools/grep.ts:682-690,862. All code paths are under packages/coding-agent/src/.", "change": "Remove this exemption wherever the arguments can execute as glob, or design a shared exclusion contract that execution actually enforces. Since these rules cannot distinguish identical grep/glob arguments, default to the conservative decision for both. Add a case demonstrating that the proposed exclusion really prevents evidence traversal, not merely that the matcher accepts it."}
-   - Verifier: not triaged: the verifier has not returned
+   - Verifier: confirmed, blocking, protected: D1 3d explicitly exempts grep and glob paths containing !**/evidence/**. But details/glob.ts:50-56 combines each semicolon base independently with the pattern; path-utils.ts:1198-1222 creates separate targets, and glob.ts:589-608 applies no exclusion from the other target. Consequently the .omp target still lists matching evidence artifacts. D2 does not intervene with gitignore:true. This contradicts the promised evidence-access boundary, independently of planned checks; .omp traversal is expressly outside gate.md's accepted residuals.
 
 ## Residuals
 
