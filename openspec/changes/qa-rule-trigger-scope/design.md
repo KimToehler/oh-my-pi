@@ -81,7 +81,7 @@ Alternative: leave the bodies unchanged. Rejected: the two analysis subagents th
 
 ### Build vs. adopt: streaming JSON prefix parsing
 - Repository: `packages/utils/src/json-parse.ts:316` `parseStreamingJson` parses an incomplete JSON text best-effort, never throwing (`{}` for an unrecoverable buffer, an auto-closed object for a truncated one), and is what the streaming providers (`packages/ai/src/providers/anthropic.ts`, `openai-completions.ts` and others) use to turn a streamed tool-call argument buffer into partial arguments; this is a separate mechanism from complete session JSONL parsing, which `parseSessionContent` covers
-- Platform: `Bun.JSONL.parseChunk` parses complete JSONL records only and `JSON.parse` rejects a prefix, so neither yields partial arguments
+- Platform: not searched, covered above
 - Candidates: not searched; the replay must reproduce the live partial-argument form exactly, which only the parser the live path uses guarantees
 - Decision: adopt `parseStreamingJson` from `@oh-my-pi/pi-utils` for each serialized-argument prefix (D5); the providers' throttled variant `parseStreamingJsonThrottled` only parses an earlier prefix, which the replay's upper form already covers; the replay adds no JSON parsing of its own
 
