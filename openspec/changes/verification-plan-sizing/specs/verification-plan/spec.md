@@ -65,12 +65,17 @@ Every plan entry that assigns a requirement or scenario to the real surface (ful
 
 ### Requirement: A concurrency-state change tests every scenario at apply
 
-For a change whose Mandatory class is `concurrency-state`, the plan SHALL give every scenario its own test, written at apply and seen failing before the F2 gate begins. A requirement-wide entry that does not name a test per scenario SHALL NOT satisfy it.
+For a change whose Mandatory class is `concurrency-state`, the plan SHALL give every scenario its own test. A scenario the change adds or alters has a test written at apply and seen failing before the F2 gate begins; a scenario a modified requirement keeps unchanged has a retained baseline-pass run on the unchanged code and a GREEN run, never a RED claim. A requirement-wide entry without a per-scenario test SHALL NOT satisfy it.
 
 #### Scenario: Race class with one test per interleaving
 
-- **WHEN** a `concurrency-state` requirement has scenarios for a discard racing a create and an unbounded settlement
+- **WHEN** a `concurrency-state` requirement adds scenarios for a discard racing a create and an unbounded settlement
 - **THEN** the plan names one test per scenario, each seen failing at apply
+
+#### Scenario: Kept scenario of a modified requirement
+
+- **WHEN** a modified `concurrency-state` requirement keeps a scenario unchanged that the unchanged code already passes
+- **THEN** its entry names a retained baseline-pass run and a GREEN run, and claims no RED
 
 #### Scenario: Negative control
 
@@ -79,7 +84,7 @@ For a change whose Mandatory class is `concurrency-state`, the plan SHALL give e
 
 ### Requirement: The full-stack regression runs once per merge
 
-The plan SHALL state that a project's full-stack regression runs once per merge and that its capture stands for the tree that merges: a run on a head whose tree equals the merged default branch, or an earlier capture carried under the existing carry rule because the merged diff cannot change what it observed. No second run on the default branch SHALL be required. Plan review SHALL treat a run required per slice branch and again on the default branch as blocking.
+The plan SHALL state that a project's full-stack regression runs once per merge and that its capture stands for the tree that merges: a run on a head whose tree equals the merged default branch, or an earlier capture carried under the existing carry rule because the merged diff cannot change what it observed. No second run on the default branch SHALL be required.
 
 #### Scenario: Head equals merged tree
 
@@ -93,7 +98,21 @@ The plan SHALL state that a project's full-stack regression runs once per merge 
 
 #### Scenario: Negative control
 
-- **WHEN** a plan requires the full-stack regression per slice branch and again on the merged default branch
+- **WHEN** a plan requires a second full-stack run on the default branch after a head capture of the merging tree
+- **THEN** review of that plan MUST fail
+
+### Requirement: Plan review blocks redundant full-stack runs
+
+Plan review SHALL treat as blocking a full-stack run required for each of several slices that merge together. One head run per independently merged slice SHALL NOT be blocked.
+
+#### Scenario: Independently merged slices
+
+- **WHEN** a plan requires one head full-stack run for each of two slices that merge separately
+- **THEN** plan review accepts it
+
+#### Scenario: Negative control
+
+- **WHEN** a plan requires a full-stack run for each of two slices that merge together
 - **THEN** review of that plan MUST fail
 
 ### Requirement: Expensive runs fail fast and classify failures
