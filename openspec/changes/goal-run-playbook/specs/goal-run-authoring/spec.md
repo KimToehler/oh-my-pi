@@ -52,7 +52,7 @@ The roadmap SHALL route every workflow ask of the run: the two budget asks that 
 
 #### Scenario: Asks and stops
 - **WHEN** the session writes a roadmap for a goal run of OpenSpec changes
-- **THEN** the roadmap says that an exhausted plan-review or F2 budget is answered by the goal prompt's standing answer once per review or gate, that every other workflow ask (a second exhaustion, a convergence STOP, an exception, scope or consultation ask, an Override or freeze) pauses the goal and asks the owner, and lists stop rules that each name a concrete condition
+- **THEN** the roadmap says that an exhausted plan-review or F2 budget is answered by the goal prompt's standing answer once per review or gate, that every other workflow ask (a second exhaustion, a convergence STOP, an exception, scope or consultation ask, an Override or freeze) pauses the goal and asks the owner, that the run resumes the goal after an answer other than Stop, that an answer the owner sends as a message to a plan-review ask says whether the run applies the change, and lists stop rules that each name a concrete condition
 
 #### Scenario: Shared resources
 - **WHEN** the owner says another goal session runs on the same model account and the project drives a simulator

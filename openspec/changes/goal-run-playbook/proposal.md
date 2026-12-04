@@ -29,7 +29,7 @@ The fixes so far live only in those two repositories' goal records and in one se
   - `Standing answer: plan-review budget: Fix` answers the plan-review exhaustion ask with Fix;
   - `Standing answer: F2 budget: one more fix round` answers the F2 budget ask with one more fix round.
 
-  Each extends one plan review or one F2 gate of a change once. It never answers Override, freeze, keep, re-plan or Stop, a `gate-convergence` STOP, an exception, scope or consultation ask, or a second exhaustion. Those pause the goal and go to the owner. `review-work` gets a section that defines the rule and applies it at the F2 budget ask, and the `omp-gated` plan-review instruction applies it at the exhaustion ask.
+  Each extends one plan review or one F2 gate of a change once. It never answers Override, freeze, keep, re-plan or Stop, a `gate-convergence` STOP, an exception, scope or consultation ask, or a second exhaustion. Those pause the goal and go to the owner, and the session resumes the goal after any answer but Stop. "Once" is read from the counts the gate already takes, so it survives compaction and a new session. `review-work` gets a section that defines the rule and applies it at the F2 budget ask, and the `omp-gated` plan-review instruction applies it at the exhaustion ask.
 - The skill reuses what the workflow already defines and does not restate it:
   - the design's `Verification plan` and its once-per-merge, fail-fast `Expensive runs` rule (`verification-plan` spec);
   - the F1 carry rule of `review-work` Phase 1 step 1;
