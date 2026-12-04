@@ -232,9 +232,10 @@ artifacts:
       cheaper. A Proof that covers behaviour the change alters names a test seen failing before
       the code it covers, its RED output kept under the change's evidence directory at the path
       its task names; a Proof that covers behaviour the change preserves (the unchanged code
-      already passes it, which for an existing test you see by running it on the unchanged code
-      before the plan calls it preserved) names a retained baseline-pass run on the unchanged
-      code, labelled baseline-pass, and the GREEN run on the head, never a RED claim. Under Mandatory class
+      already passes it) names a retained baseline-pass run on the unchanged code, labelled
+      baseline-pass, and the GREEN run on the head, never a RED claim. Before an entry calls an
+      existing test preserved, run that test now on the unchanged code and see it pass: a test
+      nobody ran is not known to pass, and that run is the baseline-pass run. Under Mandatory class
       `concurrency-state`, every scenario gets its own `Scenario:` entry with its own test: one
       per interleaving the change adds or alters, seen failing at apply, and baseline-pass plus
       GREEN for a scenario a modified requirement keeps; a requirement-wide entry does not cover
