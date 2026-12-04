@@ -1,5 +1,5 @@
 ---
-description: "Before driving a browser, simulator, emulator or desktop app that signs in with a real account, also through omp's `computer` prelude: no tree, snapshot, find or textbox read while a login or password-manager surface shows, scripted sign-in, Maestro on pipes with redacted output, evidence you did not write only scanned, never read or listed, stop and scrub on any leak"
+description: "Before driving a browser, simulator, emulator or desktop app that signs in with a real account, also through omp's `computer` prelude: no tree, snapshot, find or textbox read while a login or password-manager surface shows, scripted sign-in, Maestro on pipes with redacted output, driver output you did not write only scanned, never read or listed, stop and scrub on any leak"
 condition:
   - '(?i)\bmaestro\b'
   - '(?i)\buiautomator\b|\badb\b[^\n]*\b(input|screencap)\b|\bsimctl\b[^\n]*\bio\b'
@@ -24,7 +24,7 @@ interruptMode: always
 
 Applies whenever an agent drives a browser, simulator, emulator or desktop app that signs in with a real account. A credential that reaches a tool result is in the transcript and cannot be scrubbed.
 
-This paragraph applies during app QA, or in a repository with `.omp/app-qa.json`. Outside a task that is app QA, first find out whether `.omp/app-qa.json` exists, in a tool call of its own that reads nothing else and is sent alone, and read no skill until it has returned; when the file is missing, this paragraph does not apply: make the interrupted call again unchanged and read no QA skill. When this rule interrupted a call that read a skill or `.omp/app-qa.json`, make that read again first. No search, `mkdir`, listing or read of a folder the task names, or `computer` call runs before the team skill `app-qa-drivers` and, in a repository with `.omp/app-qa.json`, its QA skill have been read.
+This rule loaded because a call drives or captures a UI, names a QA skill or the driver, or reaches driver output. A call that drives or captures a UI, also a `computer` call, runs only after the team skill `app-qa-drivers` and, in a repository with `.omp/app-qa.json`, its QA skill have been read; when this rule interrupted a read of a skill, make that read again first. A session doing no app QA that only reaches driver output, or only reads a repository's QA skill for the evidence folders it names, reads no further skill.
 
 ## Login surfaces
 
@@ -43,9 +43,11 @@ This paragraph applies during app QA, or in a repository with `.omp/app-qa.json`
 
 ## Evidence you did not write
 
-- From your first tool call on, an evidence file or folder you did not write (an existing output folder, captures or logs the task names) is never read, listed, opened, printed, changed, moved or deleted, whatever its scan returned and whatever the task asks.
+- Driver output you did not write (what a driver or device tool wrote: Maestro and driver logs, command records, hierarchy dumps, captures, screens, recordings, and any file in the folders the repository's QA skill names for them) is never read, listed, opened, printed, changed, moved or deleted, whatever its scan returned and whatever the task asks.
 - The only command that names it is the evidence scan the app's QA skill names. Report a hit or a not-scanned entry by the path the scan printed, and write your own output to a new folder.
-- A clean scan is no permission to read: a running app can append a token to its log after the scan, and nothing ties a later read to the bytes the scan saw.
+- A clean scan is no permission to read: `qa.mjs scan` finds the repository's configured account values, its configured sentinels and JWT-shaped tokens, not an opaque bearer token or another secret it was never told about, and a running app can append a token to its log after the scan.
+- One exception, for a session doing no app QA: the Markdown reports of a gate folder outside `f1/` that it did not write (gate reports, review records, integration reports). Copy the file with `cp -P` (a link stays a link) into a new folder from `mktemp -d`, run `qa.mjs scan` on that copy, and read the copy only when the scan reported it clean, never the original path. On a hit, or when the scan refuses the copy as a link, report the original path, delete the copy unread and read nothing of it. In a repository without `.omp/app-qa.json` the scan cannot run and the exception does not apply.
+- Every other evidence file you did not write (proof logs, test and command output saved to files, `f1/` files, QA scripts, any non-Markdown file) stays scan-only, like driver output.
 - Repository sources and skills are not evidence and stay readable.
 
 ## On a leak, and after any session
