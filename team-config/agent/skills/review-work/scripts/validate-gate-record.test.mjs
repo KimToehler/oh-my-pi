@@ -2008,6 +2008,18 @@ test("#given an untouched OpenSpec change folder #when its record is validated #
   withScenario({}, (s) => expectFolderPassed(s.validate()))
 })
 
+test("verification plan: gate refuses a version 2 folder without the plan", () => {
+  expectMutationBlocked({}, (s) => {
+    const schema = path.join(s.repository.directory, "openspec", "schemas", "omp-gated", "schema.yaml")
+    mkdirSync(path.dirname(schema), { recursive: true })
+    writeFileSync(schema, "name: omp-gated\nversion: 2\n")
+    writeFileSync(path.join(s.folder, "design.md"), "# Design\n\n## Context\n\nUpdate one row in a transaction.\n")
+    // Rebind the record to the edited folder, so only the plan check is left to refuse it.
+    s.record.plan_sha256 = bundleDigest(s.folder)
+    s.save()
+  }, /plan OpenSpec change: .*design\.md Verification plan: schema version 2 requires a ## Verification plan section/)
+})
+
 for (const [name, mutate] of [
   ["a spec line edited", (s) => writeFileSync(path.join(s.folder, "specs/feature/spec.md"), readFileSync(path.join(s.folder, "specs/feature/spec.md"), "utf8").replace("update one record", "update one record atomically"))],
   ["a file added", (s) => writeFileSync(path.join(s.folder, "notes.md"), "late note\n")],

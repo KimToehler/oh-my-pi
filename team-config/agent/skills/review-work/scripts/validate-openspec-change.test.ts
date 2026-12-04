@@ -7,9 +7,9 @@ const SCRIPT = path.join(import.meta.dir, "validate-openspec-change.mjs");
 const PROPOSAL_TEMPLATE = path.join(import.meta.dir, "..", "openspec", "schemas", "omp-gated", "templates", "proposal.md");
 const roots: string[] = [];
 
-async function fixture(): Promise<string> {
-	const root = await fs.mkdtemp(path.join(os.tmpdir(), "openspec-change-"));
-	roots.push(root);
+async function fixture(at?: string): Promise<string> {
+	const root = at ?? (await fs.mkdtemp(path.join(os.tmpdir(), "openspec-change-")));
+	if (at === undefined) roots.push(root);
 	await fs.mkdir(path.join(root, "specs", "feature"), { recursive: true });
 	await Bun.write(
 		path.join(root, "proposal.md"),
@@ -1209,4 +1209,208 @@ The system SHALL export records in batches.
 			expect(refused.stderr).toContain("unsupported JTD form optionalProperties");
 		});
 	});
+});
+
+describe("validate-openspec-change design.md verification plan", () => {
+	const scenarioBlock = (name: string) =>
+		`#### Scenario: ${name}\n- **WHEN** ${name.toLowerCase()} is attempted\n- **THEN** the outcome is recorded\n\n`;
+	const requirement = (name: string, scenarios: string[]) =>
+		`### Requirement: ${name}\nThe system SHALL handle ${name.toLowerCase()}.\n\n${scenarios.map(scenarioBlock).join("")}#### Scenario: Negative control\n- **WHEN** the input is invalid\n- **THEN** the operation MUST fail\n\n`;
+	const spec = (section: string, ...requirements: string[]) => `# Spec Delta\n\n## ${section} Requirements\n\n${requirements.join("")}`;
+	const gate = (mandatory: string, depth?: string) =>
+		`# Gate\n\n- **Mandatory class**: ${mandatory}\n${depth === undefined ? "" : `- **Depth**: ${depth}\n`}- **Risk tier**: product\n- **Author's risk assessment**: a wrong update overwrites a record, so the update path is covered by requirements\n- **Whole-diff review**: not needed (one module)\n- **Accepted residual risks**: none (all specified paths are covered)\n- **Out of scope for blocking**: none (the change is self-contained)\n`;
+	const entry = (kind: string, id: string, fields: string[]) => `- ${kind}: ${id}\n${fields.map(field => `  - ${field}\n`).join("")}`;
+	const unit = (id: string, proof = "`test/update.test.ts` safe update, RED output at `red/update.txt`") =>
+		entry("Requirement", id, ["Level: unit", `Proof: ${proof}`]);
+	const plan = (...entries: string[]) => `## Verification plan\n\n${entries.join("")}`;
+	const VALID = plan(unit("feature / Safe update"));
+	const EXPENSIVE = "- Expensive runs: the device run happens once per merge and stops at its first failing step; a harness failure is classified apart from a product failure\n";
+
+	type PlanChange = { version?: number | null; design?: string | null; gate?: string; specs?: Record<string, string> };
+
+	/** A change folder at ROOT/openspec/changes/demo beside ROOT/openspec/schemas/omp-gated/schema.yaml of `version` (none when null). */
+	async function planChange({ version = 2, design = null, gate: gateText, specs }: PlanChange = {}): Promise<string> {
+		const root = await fs.mkdtemp(path.join(os.tmpdir(), "openspec-plan-"));
+		roots.push(root);
+		const change = await fixture(path.join(root, "openspec", "changes", "demo"));
+		if (version !== null)
+			await Bun.write(
+				path.join(root, "openspec", "schemas", "omp-gated", "schema.yaml"),
+				`name: omp-gated\nversion: ${version}\ndescription: fixture schema\n`,
+			);
+		if (design !== null) await Bun.write(path.join(change, "design.md"), `# Design\n\n## Context\n\nUpdate one row in a transaction.\n\n${design}`);
+		if (gateText !== undefined) await Bun.write(path.join(change, "gate.md"), gateText);
+		if (specs !== undefined) {
+			await fs.rm(path.join(change, "specs"), { recursive: true });
+			for (const [capability, text] of Object.entries(specs)) await Bun.write(path.join(change, "specs", capability, "spec.md"), text);
+		}
+		return change;
+	}
+
+	function refused(change: string, ...diagnostics: string[]): void {
+		const result = run(change);
+		expect(result.exitCode).toBe(1);
+		expect(result.stdout).toBe("");
+		for (const diagnostic of diagnostics) expect(result.stderr).toContain(diagnostic);
+	}
+
+	function accepted(change: string): void {
+		expect(run(change)).toEqual({ exitCode: 0, stdout: "passed\n", stderr: "" });
+	}
+
+	const TWO_REQUIREMENTS = { feature: spec("ADDED", requirement("Safe update", ["Successful update"]), requirement("Audit trail", ["Audit entry written"])) };
+	const EQUAL_NAMES = {
+		feature: spec("ADDED", requirement("Safe update", ["Successful update"])),
+		billing: spec("ADDED", requirement("Safe update", ["Successful update"])),
+	};
+	const RACE = {
+		feature: spec("MODIFIED", requirement("Safe update", ["Discard racing a create", "Unbounded settlement", "Successful update"])),
+	};
+
+	// Refusals: each is seen failing on the unchanged validator, which never reads design.md.
+	it("verification plan: missing section", async () => {
+		refused(await planChange({ design: "## Decisions\n\nUpdate in place.\n" }), "design.md Verification plan: schema version 2 requires a ## Verification plan section");
+	});
+	it("verification plan: requirement unnamed", async () => {
+		refused(await planChange({ design: VALID, specs: TWO_REQUIREMENTS }), "requirement feature / Audit trail has no Requirement: entry");
+	});
+	it("verification plan: entry without proof", async () => {
+		refused(await planChange({ design: plan(entry("Requirement", "feature / Safe update", ["Level: unit"])) }), "Requirement: feature / Safe update: Proof missing");
+	});
+	it("verification plan: invalid level", async () => {
+		refused(
+			await planChange({ design: plan(entry("Requirement", "feature / Safe update", ["Level: e2e", "Proof: `test/update.test.ts`"])) }),
+			"Requirement: feature / Safe update: Level must be unit, integration or real-surface, got e2e",
+		);
+	});
+	it("verification plan: real-surface without reason", async () => {
+		const design = plan(entry("Requirement", "feature / Safe update", ["Level: real-surface", "Proof: F1 row `f1/update.md`"]), EXPENSIVE);
+		refused(await planChange({ design }), "Requirement: feature / Safe update: a real-surface level needs a Reason");
+	});
+	it("verification plan: placeholder reason", async () => {
+		const design = plan(entry("Requirement", "feature / Safe update", ["Level: real-surface", "Proof: F1 row `f1/update.md`", "Reason: <why a cheaper level cannot show it>"]), EXPENSIVE);
+		refused(await planChange({ design }), "Requirement: feature / Safe update: a real-surface level needs a Reason");
+	});
+	it("verification plan: real-surface without Expensive runs", async () => {
+		const design = plan(entry("Requirement", "feature / Safe update", ["Level: real-surface", "Proof: F1 row `f1/update.md`", "Reason: only the device renders the focus ring"]));
+		refused(await planChange({ design }), "a real-surface entry needs an Expensive runs bullet");
+	});
+	it("verification plan: scenario of another requirement", async () => {
+		const design = plan(
+			unit("feature / Safe update"),
+			unit("feature / Audit trail"),
+			entry("Scenario", "feature / Safe update / Audit entry written", ["Proof: `test/audit.test.ts` audit entry"]),
+		);
+		refused(await planChange({ design, specs: TWO_REQUIREMENTS }), "Scenario: feature / Safe update / Audit entry written names no scenario of that requirement");
+	});
+	it("verification plan: concurrency-state shared entry refused", async () => {
+		refused(
+			await planChange({ design: VALID, gate: gate("concurrency-state"), specs: RACE }),
+			"concurrency-state: scenario feature / Safe update / Discard racing a create has no Scenario: entry with a Proof",
+		);
+	});
+	it("verification plan: No expensive level refused for risky", async () => {
+		const design = plan("- No expensive level: every requirement is shown by the unit tests named in tasks.md\n");
+		refused(await planChange({ design, gate: gate("none", "risky (it changes the update path)") }), "No expensive level is refused for a risky change");
+	});
+	it("verification plan: version 2 refuses", async () => {
+		refused(await planChange(), "design.md: required under schema version 2");
+	});
+	it("verification plan: version 1 with a malformed section refuses", async () => {
+		refused(await planChange({ version: 1, design: VALID, specs: TWO_REQUIREMENTS }), "requirement feature / Audit trail has no Requirement: entry");
+	});
+	it("verification plan: comment example is not an entry", async () => {
+		const design = `## Verification plan\n\n<!--\n${unit("feature / Safe update")}-->\n`;
+		refused(await planChange({ design }), "requirement feature / Safe update has no Requirement: entry");
+	});
+	it("verification plan: same names in two capabilities one entry refused", async () => {
+		const design = plan(entry("Requirement", "Safe update", ["Level: unit", "Proof: `test/update.test.ts` and `test/billing.test.ts`"]));
+		refused(
+			await planChange({ design, specs: EQUAL_NAMES }),
+			"requirement billing / Safe update has no Requirement: entry",
+			"requirement feature / Safe update has no Requirement: entry",
+		);
+	});
+	it("verification plan: duplicate entry refused", async () => {
+		const design = plan(unit("feature / Safe update"), unit("feature / Safe update", "`test/other.test.ts` other update"));
+		refused(await planChange({ design }), "ambiguous: duplicate entry Requirement: feature / Safe update");
+	});
+	it("verification plan: conflicting Level fields refused", async () => {
+		const design = plan(entry("Requirement", "feature / Safe update", ["Level: unit", "Level: integration", "Proof: `test/update.test.ts`"]));
+		refused(await planChange({ design }), "ambiguous: Requirement: feature / Safe update holds 2 Level fields");
+	});
+	it("verification plan: conflicting Proof fields refused", async () => {
+		const design = plan(entry("Requirement", "feature / Safe update", ["Level: unit", "Proof: `test/update.test.ts`", "Proof: `test/other.test.ts`"]));
+		refused(await planChange({ design }), "ambiguous: Requirement: feature / Safe update holds 2 Proof fields");
+	});
+	it("verification plan: --digest refuses version 2 without plan", async () => {
+		const result = run("--digest", await planChange({ design: "## Decisions\n\nUpdate in place.\n" }));
+		expect(result.exitCode).toBe(1);
+		expect(result.stdout).toBe("");
+		expect(result.stderr).toContain("design.md Verification plan: schema version 2 requires a ## Verification plan section");
+	});
+	it("verification plan: --reviewed refuses version 2 without plan", async () => {
+		// The review record is valid for these bytes under version 1, so only the plan check can refuse it.
+		const change = await planChange({ version: 1, design: "## Decisions\n\nUpdate in place.\n" });
+		await writeReview(change);
+		expect(run("--reviewed", change).exitCode).toBe(0);
+		await Bun.write(path.join(change, "..", "..", "schemas", "omp-gated", "schema.yaml"), "name: omp-gated\nversion: 2\n");
+		const result = run("--reviewed", change);
+		expect(result.exitCode).toBe(1);
+		expect(result.stderr).toContain("design.md Verification plan: schema version 2 requires a ## Verification plan section");
+		expect(result.stderr).not.toContain("review.md");
+	});
+
+	async function writeReview(change: string): Promise<void> {
+		const digest = run("--digest", change);
+		expect(digest.exitCode).toBe(0);
+		await Bun.write(
+			path.join(change, "review.md"),
+			`# Review\n\n- **Verdict**: OKAY\n- **Reviewed digest**: ${digest.stdout.trim()}\n- **Reviewer**: plan-reviewer, OpenSpecReview\n- **Round**: 1\n- **Override**: none\n\n## Blockers\n\nnone\n`,
+		);
+	}
+
+	// Acceptances: behaviour the unchanged validator already has; a baseline-pass run, never a RED claim.
+	it("verification plan: complete plan accepted", async () => {
+		const design = plan(
+			unit("feature / Safe update"),
+			entry("Scenario", "feature / Safe update / Successful update", ["Level: real-surface", "Proof: F1 row `f1/update.md`", "Reason: only the device shows the saved state after a restart"]),
+			EXPENSIVE,
+		);
+		accepted(await planChange({ design }));
+	});
+	it("verification plan: No expensive level accepted for standard", async () => {
+		accepted(await planChange({ design: plan("- No expensive level: every requirement is shown by the unit tests named in tasks.md\n") }));
+	});
+	it("verification plan: concurrency-state per-scenario entries accepted", async () => {
+		const design = plan(
+			unit("feature / Safe update", "`test/update.test.ts` (per scenario below)"),
+			entry("Scenario", "feature / Safe update / Discard racing a create", ["Proof: `test/race.test.ts` discard racing a create, RED output at `red/race.txt`"]),
+			entry("Scenario", "feature / Safe update / Unbounded settlement", ["Proof: `test/race.test.ts` unbounded settlement, RED output at `red/race.txt`"]),
+			entry("Scenario", "feature / Safe update / Successful update", ["Proof: baseline-pass run on the unchanged code in `red/baseline-pass.txt`, then the GREEN run on the head"]),
+			entry("Scenario", "feature / Safe update / Negative control", ["Proof: `test/update.test.ts` invalid record, RED output at `red/update.txt`"]),
+		);
+		accepted(await planChange({ design, gate: gate("concurrency-state"), specs: RACE }));
+	});
+	it("verification plan: one entry per capability accepted", async () => {
+		const design = plan(unit("feature / Safe update"), unit("billing / Safe update", "`test/billing.test.ts` safe update, RED output at `red/billing.txt`"));
+		accepted(await planChange({ design, specs: EQUAL_NAMES }));
+	});
+	it("verification plan: version 1 passes", async () => {
+		accepted(await planChange({ version: 1, design: "## Decisions\n\nUpdate in place.\n" }));
+	});
+	it("verification plan: no schema file passes", async () => {
+		accepted(await planChange({ version: null }));
+	});
+	for (const [label, version, design] of [
+		["valid plan", 2, VALID],
+		["version 1", 1, "## Decisions\n\nUpdate in place.\n"],
+	] as const) {
+		it(`verification plan: --digest and --reviewed ${label} control`, async () => {
+			const change = await planChange({ version, design });
+			await writeReview(change);
+			const result = run("--reviewed", change);
+			expect(result).toEqual({ exitCode: 0, stdout: "reviewed: OKAY in round 1\n", stderr: "" });
+		});
+	}
 });

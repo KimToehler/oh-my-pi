@@ -1,0 +1,46 @@
+# RED: gate refusal test on the unchanged scripts (validate-gate-record.mjs and validate-openspec-change.mjs at HEAD)
+# head: 6f1cee7a782ed23862c81496515b63d48a54690a (scripts unchanged; only the test files differ from HEAD)
+# git diff --stat HEAD:
+#    .../scripts/validate-gate-record.test.mjs          |  12 ++
+#    .../scripts/validate-openspec-change.test.ts       | 210 ++++++++++++++++++++-
+#    2 files changed, 219 insertions(+), 3 deletions(-)
+# command: env -u CLAUDECODE -u AGENT bun test team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs -t 'verification plan:'
+
+bun test v1.4.5 (826ef2a6f)
+
+team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:
+1981 | 
+1982 | const planOnlyFolder = ({ repository, folder }) => spawnSync(process.execPath, [validator, "--plan-only", "--plan", folder, "--repo", repository.directory], { encoding: "utf8" })
+1983 | const checkFolder = ({ folder }) => spawnSync(process.execPath, [checker, folder], { encoding: "utf8" })
+1984 | 
+1985 | function expectFolderBlocked(result, pattern) {
+1986 |   assert.equal(result.status, 1, `expected a block, got exit ${result.status}: ${result.stdout}${result.stderr}`)
+                ^
+AssertionError: expected a block, got exit 0: passed
+
+
+0 !== 1
+
+ generatedMessage: false,
+     actual: 0,
+   expected: 1,
+   operator: "strictEqual",
+       diff: "simple",
+       code: "ERR_ASSERTION"
+
+      at expectFolderBlocked (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:1986:10)
+      at /Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:2003:5
+      at withScenario (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:1964:12)
+      at expectMutationBlocked (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:2000:3)
+      at /Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:2012:3
+      at run (node:async_hooks:144:29)
+      at node:test:1445:26
+      at executeTestNode (node:test:1448:45)
+      at node:test:1591:20
+(fail) verification plan: gate refuses a version 2 folder without the plan [388.41ms]
+
+ 0 pass
+ 313 filtered out
+ 1 fail
+Ran 1 test across 1 file. [595.00ms]
+exit=1

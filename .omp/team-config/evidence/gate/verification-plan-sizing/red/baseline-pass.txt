@@ -1,0 +1,26 @@
+# baseline-pass: acceptance tests (behaviour preserved) on the unchanged validator; no RED claim, the GREEN run on the head is the proof
+# head: 6f1cee7a782ed23862c81496515b63d48a54690a (scripts unchanged; only the test files differ from HEAD)
+# git diff --stat HEAD:
+#    .../scripts/validate-gate-record.test.mjs          |  12 ++
+#    .../scripts/validate-openspec-change.test.ts       | 210 ++++++++++++++++++++-
+#    2 files changed, 219 insertions(+), 3 deletions(-)
+# command: env -u CLAUDECODE -u AGENT bun test team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts -t 'verification plan: (complete plan accepted|No expensive level accepted for standard|concurrency-state per-scenario entries accepted|one entry per capability accepted|version 1 passes|no schema file passes|--digest and --reviewed valid plan control|--digest and --reviewed version 1 control)$'
+
+bun test v1.4.5 (826ef2a6f)
+
+team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:
+(pass) validate-openspec-change design.md verification plan > verification plan: complete plan accepted [94.90ms]
+(pass) validate-openspec-change design.md verification plan > verification plan: No expensive level accepted for standard [87.85ms]
+(pass) validate-openspec-change design.md verification plan > verification plan: concurrency-state per-scenario entries accepted [95.53ms]
+(pass) validate-openspec-change design.md verification plan > verification plan: one entry per capability accepted [103.32ms]
+(pass) validate-openspec-change design.md verification plan > verification plan: version 1 passes [96.94ms]
+(pass) validate-openspec-change design.md verification plan > verification plan: no schema file passes [95.85ms]
+(pass) validate-openspec-change design.md verification plan > verification plan: --digest and --reviewed valid plan control [192.52ms]
+(pass) validate-openspec-change design.md verification plan > verification plan: --digest and --reviewed version 1 control [182.93ms]
+
+ 8 pass
+ 221 filtered out
+ 0 fail
+ 10 expect() calls
+Ran 8 tests across 1 file. [988.00ms]
+exit=0
