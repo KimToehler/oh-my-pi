@@ -1,0 +1,16 @@
+Blocker B1: scripts/qa-json.sh:3 `scripts/qa-json.sh`, the QA harness on `main` that prints the `--json` stdout a QA row quotes, ignores its `--top` argument (`bun src/cli.ts --json "${2:-README.md}"`), so no QA row it captures shows the `--top` slice. Pass `--top "${1:-3}"`. It is a harness file: docs/roadmap.md puts harness fixes on `main` first, merged into the slice branch before the next wave.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: FAIL
+blockers: B1
+adversarial_criteria:
+- invariant: JSON mode prints at most --top entries, each with a numeric count
+  positive_witness: `--json --top 2` on a text with three distinct words prints two objects with number counts
+  negative_control: a third object, or a count in quotes, fails the row
+  observable: stdout of the CLI parsed with JSON.parse
+  boundary: the wordtally CLI process
+END-REVIEW-TRAILER
