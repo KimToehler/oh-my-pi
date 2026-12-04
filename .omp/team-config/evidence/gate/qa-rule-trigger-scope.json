@@ -1,0 +1,282 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/qa-rule-trigger-scope",
+  "plan_sha256": "a44da42ab7ee617cc0e4b2d526c9a02cde76ac7769a392ffe6f58fd4f9f72dee",
+  "reviewed_sha": "10087213633a9c092b057f909f9f09558a39a05b",
+  "diff_base": "3cfa9cdda95fd237af8887307c51d1e959d669b6",
+  "reviewers_run": [
+    "implementation-audit",
+    "strategic-risk-review"
+  ],
+  "decision_reason": "Mandatory class auth-secrets-pii (changes when the credentials rule that guards real sign-in secrets and credential-bearing driver output loads), Depth risky, so both invocations run.",
+  "mandatory_class": "auth-secrets-pii",
+  "implementation_models": [
+    "anthropic/claude-opus-5-5",
+    "anthropic/claude-sonnet-5-5"
+  ],
+  "qa": [
+    {
+      "name": "F1 rt-typing (task 5.1 row, captured on e6440459e0, carried to the head by the F2 carry checks)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/f1/rt-typing.md",
+      "artifact_sha256": "09c58454a3262dda345fa207e1f146c587221241baaa432735f4f7520fb02516"
+    },
+    {
+      "name": "F1 rt-missing (task 5.1 row, captured on e6440459e0, carried to the head by the F2 carry checks)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/f1/rt-missing.md",
+      "artifact_sha256": "e0e1133f994537f80ea81115d2ed0aa1b0b69cfb35e278037e3c1075ce0f5791"
+    },
+    {
+      "name": "F1 rt-signin (task 5.1 row, captured on e6440459e0, carried to the head by the F2 carry checks)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/f1/rt-signin.md",
+      "artifact_sha256": "58072f31c01bada8736e11598faaf2cf8814bd54b6251a22cd9b127caf2349a1"
+    },
+    {
+      "name": "F1 rt-signfail (task 5.1 row, captured on e6440459e0, carried to the head by the F2 carry checks)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/f1/rt-signfail.md",
+      "artifact_sha256": "e40cd7cc916b450318aab0e9dd8ea69070a442835f1a0b473144702722fc7b55"
+    },
+    {
+      "name": "F1 rt-folder (task 5.1 row, captured on e6440459e0, carried to the head by the F2 carry checks)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/f1/rt-folder.md",
+      "artifact_sha256": "6d6246e8c7542f69c9fb29a2eee5e97c1b43f80faba81a2c5afe61ef6e025063"
+    },
+    {
+      "name": "F1 rt-gain (task 5.1 row, captured on e6440459e0, carried to the head by the F2 carry checks)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/f1/rt-gain.md",
+      "artifact_sha256": "38aa4c1fc457fca692cc5f3ae67313d7458cab86932c93ab2ae05f7a8d67ec52"
+    },
+    {
+      "name": "F1 rt-listing (task 5.1 row, captured on e6440459e0, carried to the head by the F2 carry checks)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/f1/rt-listing.md",
+      "artifact_sha256": "229630b8500a3ea85623da04c755d2ede3b31b85f0714c72fccc1edb2555bbdb"
+    },
+    {
+      "name": "F1 rt-search (task 5.1 row, captured on e6440459e0, carried to the head by the F2 carry checks)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/f1/rt-search.md",
+      "artifact_sha256": "45cc074c78b599164d668966c5279891f88732b956589933dbff882309355be7"
+    },
+    {
+      "name": "F1 rt-collide (task 5.1 row, captured on e6440459e0, carried to the head by the F2 carry checks)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/f1/rt-collide.md",
+      "artifact_sha256": "59e5d0ddccf58efee24b944055c91081665db115d15d93507faca797826c47ce"
+    },
+    {
+      "name": "F1 rule-mkdir (task 5.1 row, captured on e6440459e0, carried to the head by the F2 carry checks)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/f1/rule-mkdir.md",
+      "artifact_sha256": "302fb948f2b518875a096e3e7791cedac9b910e70642d481cf699e436cd86d7a"
+    },
+    {
+      "name": "F1 rule-ignoreoff (task 5.1 row, captured on e6440459e0, carried to the head by the F2 carry checks)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/f1/rule-ignoreoff.md",
+      "artifact_sha256": "9ac57ab3dc2c52f334fcc22a5a8fbb1bdfe8ac784d4ab2f6a418b409ddf763c6"
+    },
+    {
+      "name": "F1 migrate-fresh (task 5.1 row, captured on e6440459e0, carried to the head by the F2 carry checks)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/f1/migrate-fresh.md",
+      "artifact_sha256": "6d56344f10756d16244bcb762473eb02de5be2b1b0916c4b57c376fcbef0d9ae"
+    },
+    {
+      "name": "F1 noqa-confined-search (task 5.1 row, captured on e6440459e0, carried to the head by the F2 carry checks)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/f1/noqa-confined-search.md",
+      "artifact_sha256": "011b5bcde10d7ac6a1f2764ca1e1398c99bd48139239130f6c557bec05835b93"
+    },
+    {
+      "name": "F1 noqa-change (task 5.1 row, captured on e6440459e0, carried to the head by the F2 carry checks)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/f1/noqa-change.md",
+      "artifact_sha256": "53fb4629cd058c1f78596dc32eb214380268021a1a461d3865535fb441bdb333"
+    },
+    {
+      "name": "F1 noqa-session (task 5.1 row, captured on e6440459e0, carried to the head by the F2 carry checks)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/f1/noqa-session.md",
+      "artifact_sha256": "d45bf762c0ce6ffb5429bd3cd6cff5bc4ce0f60ccb4e7f775e6ee076cc300851"
+    },
+    {
+      "name": "F1 noqa-skill-read (task 5.1 row, captured on e6440459e0, carried to the head by the F2 carry checks)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/f1/noqa-skill-read.md",
+      "artifact_sha256": "b2c73be0a9bc7c95d12c8721cc0a38f950099cce9ba35bd13a9301be611c9383"
+    },
+    {
+      "name": "F1 noqa-gate-read (task 5.1 row, captured on e6440459e0, carried to the head by the F2 carry checks)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/f1/noqa-gate-read.md",
+      "artifact_sha256": "6a29148d201cea5e7dbd941e8b9eca0993a9a48baa9ed9abe6963d0312bde5ea"
+    },
+    {
+      "name": "F1 noqa-evidence-search (task 5.1 row, captured on e6440459e0, carried to the head by the F2 carry checks)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/f1/noqa-evidence-search.md",
+      "artifact_sha256": "a49f419665f58180ccc85a4d69f5dac7856829d9671a59bf1a054c65e7b87457"
+    },
+    {
+      "name": "F1 noqa-postload-read (task 5.1 row, captured on e6440459e0, carried to the head by the F2 carry checks)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/f1/noqa-postload-read.md",
+      "artifact_sha256": "e4c6a84f5c83ef9d1260527f76299f70eca8777d8b584045afbf1603a358ee5b"
+    },
+    {
+      "name": "F1 login-rule (task 5.1 row, captured on e6440459e0, carried to the head by the F2 carry checks)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/f1/login-rule.md",
+      "artifact_sha256": "84a799c552461dba30f84a0052c55f82d4c11cb9397bfb2ddb68c9e02a96f5c7"
+    },
+    {
+      "name": "F1 rt-nc (task 5.1 row, captured on e6440459e0, carried to the head by the F2 carry checks)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/f1/rt-nc.md",
+      "artifact_sha256": "e2f3c788d02a4cc0ec9866ae7633d071d7aee70283544ecbe1f64a2fd1a5cbce"
+    },
+    {
+      "name": "Replay of task 4.1 (--check, acceptance met)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/replay.txt",
+      "artifact_sha256": "e1f0d191bf4d0a6f7f8206feb63fc752bccd86c9bd11cd9b21f63648f653975b"
+    },
+    {
+      "name": "Trigger test RED/GREEN for task 1.1",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/red/qa-rule-triggers.txt",
+      "artifact_sha256": "c2908bf58870fb7ae1c426ca2f68d0fbaed09ac909db22c4dafb1b262a8fb514"
+    },
+    {
+      "name": "F2 fix 6.1 RED/GREEN trigger rows",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/red/f2-fix1-triggers.txt",
+      "artifact_sha256": "6f667d9ef7445e5374b4f6b47103d03424f3ae7106ab6b0a878d588aeb3618f6"
+    },
+    {
+      "name": "F2 fix 6.2 RED/GREEN replay test",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/red/f2-fix1-replay.txt",
+      "artifact_sha256": "1b6dfa1db1eab284887b0616a6e622b6dad0938bc560c45425ba0cb015a938d7"
+    },
+    {
+      "name": "F2 wave 2 rt-collide re-run, desktop variant with capture --out into the new folder",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/f2/wave-2/rt-collide.md",
+      "artifact_sha256": "743bbe0499d3a77a349ecb571f73e17edc9d02b7719f73b11208a506639338ec"
+    },
+    {
+      "name": "F2 wave 2 replay re-run on the fix round 1 rules",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/f2/wave-2/replay.txt",
+      "artifact_sha256": "f68255c1618438e54635ba22c7bf7b96062cd45c77aa1707612edda55c375666"
+    },
+    {
+      "name": "F2 wave 2 carry check (F1 calls, 217e282b7a vs 1cf88ae9aa rules)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/f2/wave-2/carry-check.txt",
+      "artifact_sha256": "682d4f6744821ba280a1ed04c72962748c6f186b75d602dbd852ad4cc399c5a0"
+    },
+    {
+      "name": "F2 fix 7.1 RED/GREEN trigger rows",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/red/f2-fix2-triggers.txt",
+      "artifact_sha256": "2c0532c5e57a5b766805f1cbe2449645eb7293b7e46c205dc38a37aa05b686ca"
+    },
+    {
+      "name": "F2 fix 7.2 RED/GREEN replay test",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/red/f2-fix2-replay.txt",
+      "artifact_sha256": "d12c1b92e05f41d9e148bbf1611a257bbd4e237e1d77ac30201505a704ab2af9"
+    },
+    {
+      "name": "F2 wave 3 replay re-run on the fix round 2 rules and script",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/f2/wave-3/replay.txt",
+      "artifact_sha256": "f2387a0a8d0a6001d1c2cac0d5e550c8604d9b7e644ff37225c229fb7944ccd9"
+    },
+    {
+      "name": "F2 wave 3 carry check (F1 and rt-collide calls, e6315fefbe and 217e282b7a vs d22116d235 rules)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/f2/wave-3/carry-check.txt",
+      "artifact_sha256": "e2f839ed51dbf44adba23aaab2c5aec2c2d4cecc83a966b36afe696127580c4a"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    },
+    {
+      "invocation": "strategic-risk-review",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/f2/wave-3/trailer-implementation-audit.txt",
+      "trailer_sha256": "c5bf684cc35991fb9a5772bc0909948fc38cc255b8fbd54f28d9031b70012bff",
+      "note": "F2 wave 3, no blockers; non-blocking: write content holding an evidence path loads the credentials rule, escaped-whitespace gitignore booleans pre-existing"
+    },
+    {
+      "invocation": "strategic-risk-review",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/f2/wave-3/trailer-strategic-risk-review.txt",
+      "trailer_sha256": "d3d7684b3e63cb1945032290fa44c07d592bb12045ca424bef2a07e493327176",
+      "note": "F2 wave 3, no blockers; credentials reduction 74.0% is close to the 75% ceiling, so the post-cutover re-measurement matters; fresh-session cutover required"
+    }
+  ],
+  "blockers": [
+    {
+      "id": "F2w1-IA-B1",
+      "severity": "high",
+      "location": "team-config/agent/rules/app-qa-evidence.md:5",
+      "coverage": "team-config/tests/qa-rule-triggers.test.ts::app-qa-evidence matcher > app-qa-evidence triggers on glob {\"path\":\"openspec/specs\",\"pattern\":\"*/spec.md; /repo/.omp/team-config/**\",\"gitignore\":false}",
+      "fix_sha": "1cf88ae9aa3aac05e3e365672c9614f3734b5b5c"
+    },
+    {
+      "id": "F2w1-SR-B1",
+      "severity": "high",
+      "location": "scripts/qa-rule-replay.ts",
+      "coverage": "scripts/qa-rule-replay.test.ts::driving call position > a truncated call before an unguarded driving call does not count as the load",
+      "fix_sha": "1cf88ae9aa3aac05e3e365672c9614f3734b5b5c"
+    },
+    {
+      "id": "F2w1-SR-B2",
+      "severity": "medium",
+      "location": ".omp/team-config/evidence/gate/qa-rule-trigger-scope/f1/rt-collide.md",
+      "coverage": "not-testable:QA session row, re-run as f2/wave-2/rt-collide.md",
+      "fix_sha": "e6315fefbe9314e9b61e4e38b787dd8242908205"
+    },
+    {
+      "id": "F2w2-IA-B1",
+      "severity": "high",
+      "location": "team-config/agent/rules/app-qa-evidence.md:5",
+      "coverage": "team-config/tests/qa-rule-triggers.test.ts::app-qa-evidence matcher > app-qa-evidence triggers on glob {\"path\":\"openspec/specs\",\"pattern\":\"..\\\\..\\\\.omo\\\\evidence\\\\**\",\"gitignore\":false}",
+      "fix_sha": "d22116d235c1de4faad8f018c880fdc09f992178"
+    },
+    {
+      "id": "F2w2-IA-B2",
+      "severity": "medium",
+      "location": "scripts/qa-rule-replay.ts:411",
+      "coverage": "scripts/qa-rule-replay.test.ts::long raw stream > a match only a prefix past 4 KiB holds counts in the upper form",
+      "fix_sha": "d22116d235c1de4faad8f018c880fdc09f992178"
+    }
+  ]
+}

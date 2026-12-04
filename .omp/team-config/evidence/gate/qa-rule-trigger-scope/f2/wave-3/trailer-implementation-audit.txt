@@ -1,0 +1,49 @@
+## 1. Goal and behavioural contract
+
+Reviewed the complete supplied diff, D1–D5, specification, gate constraints and QA matrix. The implementation preserves the old driving guards except the intended self-trigger, narrows evidence-rule scope, and implements the scanned-private-copy exception.
+
+No blocker substantiated.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+The earlier blocking classes are closed at their identified sites:
+
+- **Guard/executor normalization:** both evidence-rule key-order alternatives now account for backslash-separated escapes; credentials-rule entry starts accept escaped backslashes.
+- **Paced sampling coverage:** `scripts/qa-rule-replay.ts:412` now supplies `{ final: true }` for every raw-prefix check, bypassing deferred confirmation.
+
+**Note N1 — source data can resemble live arguments.** `ui-automation-credentials.md:11` matches JSON fixture content such as `{"path":"docs/evidence/run.log"}` exposed verbatim by `WriteTool.matcherDigest` (`tools/write.ts:424`). This causes an unnecessary interrupt despite no evidence access. Non-blocking: no weakened protection or acceptance-threshold breach established. Add a behavioural fixture case before changing this heuristic.
+
+Projection construction remains duplicated between replay and trigger tests; their differing edit-mode coverage increases maintenance risk, but no current incorrect result was established.
+
+## 3. Security and privacy delta
+
+The change affects guards protecting real credentials. Preserved driving alternatives, suppressed replay logging, scan-only driver output and symlink-preserving report copies retain the intended protections.
+
+**Note N2 — PRE-EXISTING / OUT-OF-SCOPE exposure:** `app-qa-evidence.md:5–7` does not recognize JSON-escaped whitespace in `gitignore: "\tfalse\t"`, although `validation.ts:90–100` coerces it to false. This also falls short of D2’s stated whitespace coverage. Non-blocking here: the old guard missed this spelling too. Address all three alternatives together with behavioural cases.
+
+## 4. Verification adequacy
+
+The tests exercise shipped rules, actual matcher projections, threshold boundaries, truncation and secret-output suppression—not merely prompt wording.
+
+Inspected the wave-three replay and carry-check records, previous reviewer findings, RED evidence and post-load report capture. Reported replay acceptance remains satisfied: credentials **202/273**, evidence **22/48**, zero unguarded matches and zero driving-before-load sessions.
+
+Residual limits remain explicit: successful simulator authentication was not observed, listing-before-skill ordering was not exercised, and reduction headroom is narrow. No tests or commands were run during this read-only audit.
+
+## 5. Final verdict
+
+No must-fix finding; the notes above remain non-blocking.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: yes
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Writing argument-shaped JSON as fixture content must not be mistaken for accessing the evidence path represented by that content.
+  positive_witness: A fixture write completes without a credentials-rule interrupt, while an actual read of the represented driver log interrupts.
+  negative_control: Merely serializing an evidence path into a fixture triggers the same guard as reading that path.
+  observable: Rule-trigger events distinguish the fixture write from the actual evidence read.
+  boundary: WriteTool matcher digest versus argument-field conditions in the shipped credentials rule.
+END-REVIEW-TRAILER
