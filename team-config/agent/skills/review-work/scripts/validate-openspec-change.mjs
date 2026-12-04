@@ -192,6 +192,220 @@ function validateGate(text, hasRequirements, errors) {
 	}
 }
 
+const PLAN_PREFIX = "design.md Verification plan: ";
+const PLAN_LEVELS = new Set(["unit", "integration", "real-surface"]);
+const PLAN_KINDS = ["Requirement", "Scenario", "Expensive runs", "No expensive level"];
+const PLAN_FIELDS = ["Level", "Proof", "Reason"];
+const PLAN_ENTRY = /^ ?[-*+][ \t]+(Requirement|Scenario|Expensive runs|No expensive level):[ \t]*(.*)$/i;
+const PLAN_FIELD = /^[ \t]{2,}[-*+][ \t]+(Level|Proof|Reason):[ \t]*(.*)$/i;
+const EMPTY_REASON = /^(?:none|n\/?a|-+|\.{3}|…)?$/i;
+const planKey = text => text.replace(/\s+/g, " ").trim().toLowerCase();
+const canonical = (names, name) => names.find(candidate => candidate.toLowerCase() === name.toLowerCase());
+
+/**
+ * The `version` of the `omp-gated` schema the project installed, read from `<change-dir>/../../schemas/omp-gated/schema.yaml`;
+ * 0 when the file is missing or unreadable, so a bare fixture or a store keeps the checks of an older install.
+ */
+export function installedSchemaVersion(changeDir) {
+	let text;
+	try {
+		text = readFileSync(path.resolve(changeDir, "..", "..", "schemas", "omp-gated", "schema.yaml"), "utf8");
+	} catch {
+		return 0;
+	}
+	const match = /^version:[ \t]*(\d+)[ \t]*(?:#.*)?$/m.exec(text);
+	return match ? Number(match[1]) : 0;
+}
+
+/**
+ * Every `### Requirement:` of every spec file (REMOVED included), keyed by `capability / name` folded, with its scenarios;
+ * the capability is the spec file's folder below `specs/`. Blocks end where `validateSpecs` ends them.
+ */
+function specRequirements(specs) {
+	const requirements = new Map();
+	for (const [file, text] of specs) {
+		const capability = path.posix.dirname(file.slice("specs/".length));
+		let current;
+		for (const line of text.split(/\r?\n/)) {
+			const requirement = /^### Requirement:\s*(.+?)\s*$/.exec(line);
+			if (requirement) {
+				const id = `${capability} / ${requirement[1]}`;
+				current = requirements.get(planKey(id)) ?? { id, scenarios: new Map() };
+				requirements.set(planKey(id), current);
+				continue;
+			}
+			if (/^#{2,3} /.test(line)) current = undefined;
+			const scenario = /^#### Scenario:\s*(.+?)\s*$/.exec(line);
+			if (scenario && current) current.scenarios.set(planKey(scenario[1]), `${current.id} / ${scenario[1]}`);
+		}
+	}
+	return requirements;
+}
+
+/**
+ * The visible lines of each `## Verification plan` section of design.md (fences and HTML comments dropped), up to the
+ * next level-1 or level-2 heading.
+ */
+function verificationPlanSections(designText) {
+	const sections = [];
+	let current;
+	for (const block of markdownBlocks(designText)) {
+		if (block.level !== undefined) {
+			if (block.level <= 2) {
+				current = planKey(block.title) === "verification plan" && block.level === 2 ? [] : undefined;
+				if (current) sections.push(current);
+			}
+			continue;
+		}
+		current?.push(block.text);
+	}
+	return sections;
+}
+
+/** The plan's top-level entries, each with its nested `Level`, `Proof` and `Reason` fields; wrapped lines continue the last one. */
+function planEntries(lines) {
+	const entries = [];
+	let entry;
+	let field;
+	for (const line of lines) {
+		const top = PLAN_ENTRY.exec(line);
+		if (top) {
+			entry = { kind: canonical(PLAN_KINDS, top[1]), value: top[2].trim(), fields: [] };
+			entries.push(entry);
+			field = undefined;
+			continue;
+		}
+		if (!/^[ \t]/.test(line) || /^ ?[-*+][ \t]/.test(line)) {
+			entry = undefined;
+			field = undefined;
+			continue;
+		}
+		if (entry === undefined) continue;
+		const nested = PLAN_FIELD.exec(line);
+		if (nested) {
+			field = { name: canonical(PLAN_FIELDS, nested[1]), value: nested[2].trim() };
+			entry.fields.push(field);
+		} else if (/^[ \t]+[-*+][ \t]/.test(line)) field = undefined;
+		else if (field) field.value = `${field.value} ${line.trim()}`.trim();
+		else entry.value = `${entry.value} ${line.trim()}`.trim();
+	}
+	return entries;
+}
+
+/**
+ * Checks the `## Verification plan` of design.md (design D2, D3): required under schema version 2 or later, checked at any
+ * version once present. Refuses a missing requirement, an entry without a valid level or a proof, a real-surface entry
+ * without a reason or without an `Expensive runs` bullet, a scenario entry naming no scenario of its requirement, an
+ * ambiguous entry, a `concurrency-state` scenario without its own proof, and the `No expensive level` form for a risky
+ * change or beside a real-surface entry. It checks form, never whether a named test discriminates.
+ */
+function validateVerificationPlan(designText, specs, mandatoryClass, risky, schemaVersion, errors) {
+	const sections = verificationPlanSections(designText);
+	if (sections.length > 1) {
+		errors.push(`${PLAN_PREFIX}expected one ## Verification plan section, found ${sections.length}`);
+		return;
+	}
+	if (sections.length === 0) {
+		if (schemaVersion >= 2) errors.push(`${PLAN_PREFIX}schema version ${schemaVersion} requires a ## Verification plan section`);
+		return;
+	}
+	const requirements = specRequirements(specs);
+	const seen = new Set();
+	const oneLine = [];
+	const expensive = [];
+	const checked = [];
+	for (const entry of planEntries(sections[0])) {
+		if (entry.kind === "No expensive level") oneLine.push(entry);
+		if (entry.kind === "Expensive runs") expensive.push(entry);
+		if (entry.kind !== "Requirement" && entry.kind !== "Scenario") continue;
+		const label = `${entry.kind}: ${entry.value}`;
+		const parts = entry.value.split(/\s+\/\s+/).map(part => part.trim());
+		const scenarioEntry = entry.kind === "Scenario";
+		if (parts.length !== (scenarioEntry ? 3 : 2) || parts.some(part => part === "")) {
+			errors.push(
+				`${PLAN_PREFIX}${label}: must read ${scenarioEntry ? "<capability> / <requirement> / <scenario>" : "<capability> / <requirement>"}, the capability being the spec's folder below specs/`,
+			);
+			continue;
+		}
+		const key = `${entry.kind}:${parts.map(planKey).join(" / ")}`;
+		if (seen.has(key)) {
+			errors.push(`${PLAN_PREFIX}ambiguous: duplicate entry ${label}`);
+			continue;
+		}
+		seen.add(key);
+		const values = new Map();
+		for (const name of PLAN_FIELDS) {
+			const found = entry.fields.filter(field => field.name === name);
+			if (found.length > 1) errors.push(`${PLAN_PREFIX}ambiguous: ${label} holds ${found.length} ${name} fields`);
+			if (found.length > 0) values.set(name, found[0].value);
+		}
+		const requirement = requirements.get(planKey(`${parts[0]} / ${parts[1]}`));
+		if (requirement === undefined) {
+			errors.push(`${PLAN_PREFIX}${label} names no requirement of the specs`);
+			continue;
+		}
+		if (scenarioEntry && !requirement.scenarios.has(planKey(parts[2]))) {
+			errors.push(`${PLAN_PREFIX}${label} names no scenario of that requirement`);
+			continue;
+		}
+		checked.push({ label, requirement, scenario: scenarioEntry ? planKey(parts[2]) : undefined, values });
+	}
+
+	const requirementLevel = new Map();
+	for (const { label, requirement, scenario, values } of checked) {
+		const level = values.get("Level")?.replace(/`/g, "").trim().toLowerCase();
+		if (level === undefined || level === "") {
+			if (scenario === undefined) errors.push(`${PLAN_PREFIX}${label}: Level missing`);
+		} else if (!PLAN_LEVELS.has(level)) errors.push(`${PLAN_PREFIX}${label}: Level must be unit, integration or real-surface, got ${level}`);
+		else if (scenario === undefined) requirementLevel.set(requirement, level);
+	}
+	const proven = new Set();
+	let realSurface = false;
+	for (const { label, requirement, scenario, values } of checked) {
+		const proof = values.get("Proof") ?? "";
+		if (proof === "") errors.push(`${PLAN_PREFIX}${label}: Proof missing`);
+		else if (PLACEHOLDER.test(proof)) errors.push(`${PLAN_PREFIX}${label}: Proof is a placeholder`);
+		else if (scenario !== undefined) proven.add(requirement.scenarios.get(scenario));
+		const own = values.get("Level")?.replace(/`/g, "").trim().toLowerCase();
+		const level = own || (scenario === undefined ? undefined : requirementLevel.get(requirement));
+		if (level !== "real-surface") continue;
+		realSurface = true;
+		const reason = (values.get("Reason") ?? "").replace(/`/g, "").trim();
+		if (EMPTY_REASON.test(reason) || PLACEHOLDER.test(reason))
+			errors.push(`${PLAN_PREFIX}${label}: a real-surface level needs a Reason saying why a cheaper level cannot show the failure`);
+	}
+
+	for (const [kind, found] of [
+		["No expensive level", oneLine],
+		["Expensive runs", expensive],
+	]) {
+		if (found.length > 1) errors.push(`${PLAN_PREFIX}ambiguous: ${found.length} ${kind} bullets`);
+		if (found.some(entry => entry.value === "" || PLACEHOLDER.test(entry.value)))
+			errors.push(`${PLAN_PREFIX}${kind}: needs its one line, not an empty or placeholder value`);
+	}
+	if (realSurface && expensive.length === 0)
+		errors.push(`${PLAN_PREFIX}a real-surface entry needs an Expensive runs bullet stating how its expensive runs behave`);
+	if (oneLine.length > 0) {
+		if (risky)
+			errors.push(
+				`${PLAN_PREFIX}No expensive level is refused for a risky change (Depth risky or a Mandatory class other than none); give one Requirement: entry per requirement`,
+			);
+		if (realSurface) errors.push(`${PLAN_PREFIX}No expensive level contradicts a real-surface entry`);
+	} else {
+		const named = new Set(checked.filter(entry => entry.scenario === undefined).map(entry => entry.requirement));
+		for (const requirement of requirements.values()) {
+			if (!named.has(requirement)) errors.push(`${PLAN_PREFIX}requirement ${requirement.id} has no Requirement: entry`);
+		}
+	}
+	if (mandatoryClass === "concurrency-state") {
+		for (const requirement of requirements.values()) {
+			for (const scenario of requirement.scenarios.values()) {
+				if (!proven.has(scenario)) errors.push(`${PLAN_PREFIX}concurrency-state: scenario ${scenario} has no Scenario: entry with a Proof`);
+			}
+		}
+	}
+}
+
 const PROPOSAL_SECTIONS = ["Why", "What Changes", "Capabilities", "Impact"];
 
 const FENCE_OPEN = /^ {0,3}(`{3,}(?=[^`]*$)|~{3,})/;
@@ -649,9 +863,10 @@ async function consultationReport(sessionFile, changeDir) {
  * Checker over a snapshot: a Map of change-relative path (`/`-separated) to file bytes. It reads no change file from disk,
  * so a caller that digests the same snapshot validates exactly the bytes it pins; a consultation record is checked against
  * the shipped template and its own record invariants, never against the architecture-oracle definition, which only
- * `--consultation-report` reads.
+ * `--consultation-report` reads. `schemaVersion` is the project's installed `omp-gated` schema version
+ * (`installedSchemaVersion`); from 2 on, design.md and its Verification plan are required.
  */
-export function validateOpenSpecFiles(snapshot) {
+export function validateOpenSpecFiles(snapshot, { schemaVersion = 0 } = {}) {
 	const errors = [];
 	const text = name => snapshot.get(name)?.toString("utf8");
 	for (const file of ["proposal.md", "gate.md", "tasks.md"]) {
@@ -664,6 +879,10 @@ export function validateOpenSpecFiles(snapshot) {
 	const hasRequirements = validateSpecs(specs, texts, skipSpecs, errors);
 	if (snapshot.has("tasks.md")) validateTasks(text("tasks.md"), errors);
 	if (snapshot.has("gate.md")) validateGate(text("gate.md"), hasRequirements, errors);
+	if (snapshot.has("design.md"))
+		validateVerificationPlan(text("design.md"), texts, gateClassification(snapshot).mandatory, riskyChange(snapshot), schemaVersion, errors);
+	else if (schemaVersion >= 2)
+		errors.push(`design.md: required under schema version ${schemaVersion}, it carries the ## Verification plan section`);
 	if (snapshot.has(CONSULTATION_FILE)) validateConsultation(text(CONSULTATION_FILE), errors);
 	return errors;
 }
@@ -671,13 +890,13 @@ export function validateOpenSpecFiles(snapshot) {
 export async function validateOpenSpecChange(changeDir) {
 	const root = path.resolve(changeDir);
 	const snapshot = new Map();
-	for (const file of ["proposal.md", "gate.md", "tasks.md", ".openspec.yaml", CONSULTATION_FILE]) {
+	for (const file of ["proposal.md", "design.md", "gate.md", "tasks.md", ".openspec.yaml", CONSULTATION_FILE]) {
 		if (await regularFile(path.join(root, file))) snapshot.set(file, await fs.readFile(path.join(root, file)));
 	}
 	for (const file of await markdownFiles(path.join(root, "specs"))) {
 		snapshot.set(path.relative(root, file).split(path.sep).join("/"), await fs.readFile(file));
 	}
-	return validateOpenSpecFiles(snapshot);
+	return validateOpenSpecFiles(snapshot, { schemaVersion: installedSchemaVersion(root) });
 }
 
 const REVIEW_FILE = "review.md";
@@ -702,13 +921,18 @@ export function reviewDigest(snapshot) {
 	return bundleDigest(buildBundle(reviewed));
 }
 
+/** gate.md's Depth and Mandatory class values with backticks stripped; empty when gate.md or the field is absent. */
+function gateClassification(snapshot) {
+	const gate = snapshot.get("gate.md");
+	if (gate === undefined) return { depth: "", mandatory: "" };
+	const gateContent = planContent(scanMarkdown(gate.toString("utf8")));
+	const value = field => (topLevelField(gateContent, field).value ?? "").replace(/`/g, "").trim();
+	return { depth: value("Depth"), mandatory: value("Mandatory class") };
+}
+
 /** Whether gate.md makes the change `risky`: Depth starting with risky, or a Mandatory class other than none. */
 function riskyChange(snapshot) {
-	const gate = snapshot.get("gate.md");
-	if (gate === undefined) return false;
-	const gateContent = planContent(scanMarkdown(gate.toString("utf8")));
-	const depth = (topLevelField(gateContent, "Depth").value ?? "").replace(/`/g, "").trim();
-	const mandatory = (topLevelField(gateContent, "Mandatory class").value ?? "").replace(/`/g, "").trim();
+	const { depth, mandatory } = gateClassification(snapshot);
 	return /^risky\b/.test(depth) || (mandatory !== "" && mandatory !== "none");
 }
 
@@ -854,7 +1078,7 @@ async function main() {
 		process.exitCode = 1;
 		return;
 	}
-	const errors = validateOpenSpecFiles(snapshot);
+	const errors = validateOpenSpecFiles(snapshot, { schemaVersion: installedSchemaVersion(changeDir) });
 	if (mode === "--digest") {
 		if (errors.length === 0) console.log(reviewDigest(snapshot));
 	} else if (errors.length === 0) {

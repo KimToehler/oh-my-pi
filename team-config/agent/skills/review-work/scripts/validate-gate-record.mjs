@@ -9,7 +9,7 @@ import { MAX_ARTIFACT_BYTES, RECORD_SCHEMA } from "./gate-layout.mjs"
 import { bareModelName } from "./model-name.mjs"
 import { abortRuleDefects, CRITERIA_HEADER_PATTERN, criteriaShapeDefect, mergeGateSection, planContent, readRiskTier, scanMarkdown, topLevelField } from "./plan-contract.mjs"
 import { checkTrailer, REQUIRED_SECTIONS, TrailerError, UNRESOLVED_MODEL } from "./trailer.mjs"
-import { validateOpenSpecFiles } from "./validate-openspec-change.mjs"
+import { installedSchemaVersion, validateOpenSpecFiles } from "./validate-openspec-change.mjs"
 
 class GateError extends Error {}
 
@@ -526,7 +526,7 @@ function parseGateClassification(gateContent) {
 function loadFolderPlan(repo, planPath) {
   assertInsideRepo(repo, planPath, "plan")
   const snapshot = takeSnapshot(planPath)
-  const errors = validateOpenSpecFiles(snapshot)
+  const errors = validateOpenSpecFiles(snapshot, { schemaVersion: installedSchemaVersion(planPath) })
   if (errors.length > 0) block("plan OpenSpec change", errors.join("; "))
   const gateContent = planContent(scanMarkdown(snapshot.get("gate.md").toString("utf8")))
   const bundle = buildBundle(snapshot)
