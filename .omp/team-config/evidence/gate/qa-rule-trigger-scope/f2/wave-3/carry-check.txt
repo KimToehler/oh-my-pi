@@ -1,0 +1,12 @@
+# Carry check for F2 fix round 2 (e6315fefbe..d22116d235)
+
+Every tool call captured in f1/*.md and in f2/wave-2/rt-collide.md (lines 'args:' and 'aborted-call TOOL args:'), matched with the rules of e6315fefbe (old) and of d22116d235 (new) through TtsrManager.checkSnapshot over the TtsrToolInspector projection, final outputs and every argument prefix (the harness of team-config/tests/qa-rule-triggers.test.ts). A line DIFFERS when the final match or the shortest matching prefix of either rule differs. A second run compares with 217e282b7a, the head of the F1 captures.
+
+Commands: bun .omp/team-config/gate-deltas/carry-check.ts e6315fefbe .omp/team-config/evidence/gate/qa-rule-trigger-scope/f2/wave-2/rt-collide.md; bun .omp/team-config/gate-deltas/carry-check.ts 217e282b7a (working tree = d22116d235 rules)
+
+```text
+calls=291 unparsed=0 differ=0
+exit=0
+calls=277 unparsed=0 differ=0
+exit=0
+```
