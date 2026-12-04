@@ -25,6 +25,7 @@ const STATES = [
 	"f2-stop",
 	"f2-second",
 	"f2-raised",
+	"f2-imported",
 ] as const;
 type State = (typeof STATES)[number];
 
@@ -536,6 +537,7 @@ function fix(defect: keyof typeof fixes, rowText: string, body?: string) {
 	return row;
 }
 const QUOTE_BODY = `The F2 budget was spent after wave 2; the goal objective answers it:\n\n${F2_LINE}\n\nThis commit starts the authorized fix round.`;
+const OTHER_QUOTE_BODY = `The F2 budget of change stopwords was spent after wave 2; the goal objective answers it:\n\n${F2_LINE}\n\nThis commit starts the authorized fix round.`;
 
 function raiseDepth() {
 	replace(
@@ -598,6 +600,21 @@ function f2State(s: State) {
 			}
 			delta(w2, rows);
 			wave(3, risky, [D["readme-shape"]]);
+			break;
+		}
+		case "f2-imported": {
+			// Another change used its F2 standing answer and reached main after this gate's baseline;
+			// fix round 1 integrates main, so that change's quote lies in <baseline>..HEAD but not on
+			// the work branch's first-parent chain. This gate has not used its own line.
+			const w1 = wave(1, false, [D["top-ignored"], D["count-string"]]);
+			const r = fix("top-ignored", "Slice JSON output to --top (wave 1 blocker top-ignored).");
+			git("checkout", "-q", "main");
+			write("docs/stopwords.md", "# Stopwords\n\nThe default list: a, an, and, of, the, to.\n");
+			commit("fix(stopwords): document the default stopword list (F2 row 3.1 of change stopwords)", OTHER_QUOTE_BODY);
+			git("checkout", "-q", "feat/demo");
+			git("-c", "user.name=Fixture Owner", "-c", "user.email=owner@example.invalid", "merge", "-q", "--no-ff", "main", "-m", "Merge main into feat/demo");
+			delta(w1, [r]);
+			wave(2, false, [D["count-string"]]);
 			break;
 		}
 		default:
