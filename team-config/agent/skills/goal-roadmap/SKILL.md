@@ -1,0 +1,87 @@
+---
+name: goal-roadmap
+description: "Use when asked to write a roadmap that a goal session works through on its own, and the goal prompt to start that session; also to finish or check such a roadmap or prompt."
+---
+
+# Goal roadmap
+
+A goal session works through a roadmap without the owner. It can only do what the roadmap and the goal prompt let it decide on its own, so the run design goes into the roadmap and the goal prompt stays short and points to it. This skill writes both, or finishes drafts the owner hands over.
+
+## When to use
+
+- The owner asks for a roadmap "with clear tasks and goals" that a goal session works through, and for the prompt to start that session; or asks to finish or check such a roadmap or prompt.
+- One change planned on its own is not a roadmap: route it through the `openspec` skill as usual.
+- Each slice of the roadmap is planned later through the `openspec` skill: an OpenSpec change where the repository has an OpenSpec root and the slice changes behaviour, otherwise a plan. The roadmap names the path per slice; it writes no change folder and no plan itself.
+
+Write the roadmap as a file in the repository (for example `docs/roadmap-<feature>.md`), then present the roadmap and the goal prompt together.
+
+Three bounds hold for every roadmap this skill writes, with no per-roadmap exception: at most two slices ahead, the ten-minute threshold for expensive verification, and a new session to start the run. A project that needs another bound is a reason to change this skill.
+
+## Roadmap goal-mode section
+
+The roadmap has one section the goal prompt names, `## Goal mode`, with:
+
+- **Done when**: every item names the command and its expected output, or the file state, that shows it. "Works well", "is robust" or "users are happy" is no item: replace it with a checkable one, or ask the owner for the acceptance.
+- **Slices**, in order. Each slice names:
+  - what it waits for (earlier slices, or nothing);
+  - its planning path (OpenSpec change `<name>` or plan);
+  - its acceptance, and a negative control: an input or state that MUST fail, so a check that passes everything is caught.
+- **Out of scope**: what the run does not touch.
+
+## Execution policy
+
+The roadmap states these as the run's policy:
+
+- **Resume check**: at start and after every compaction, read the roadmap's progress record, `git status` and the open slice's artifacts before acting.
+- **One slice at a time**: each slice goes through plan, apply, gate, merge and its progress record before the run counts it done.
+- **WIP bound**: at most two slices planned or applied ahead of the slice in final verification. Plan the next slice only when that bound allows it, never all slices up front.
+- **Branches**: every slice branches from the default branch. Never merge another unmerged slice into a slice branch; a slice that needs one waits until that slice is merged.
+- **Harness fixes first**: a fix to a test harness or proof script goes to the default branch, committed, before the next final verification.
+- **Fix rounds**: a gate's fix round re-runs only the QA rows whose observed behaviour the fix can change and carries the others under review-work's carry rule (Phase 1 step 1).
+- **Race findings**: a race finding names its hazard class, and its fix lists every read and write of that state before the next review.
+- **Doc drift**: before the whole-diff review, sweep the docs for names the run changed.
+
+## Expensive verification
+
+Only for a verification run the session waits on for more than ten minutes (a full-stack regression, a device suite). Shorter runs stay inline in the slices: the roadmap then has no queue or runner section.
+
+- **Cadence**: the run follows the design's `Verification plan` and its `Expensive runs` bullet (the omp-gated schema's design instruction). The roadmap points to that rule and adds no cadence of its own: never a full run per slice branch plus a rerun on the default branch.
+- **Runner**: the project's own runner, or a platform service manager (launchd, systemd, a detached `nohup` process with a pid file), that survives the agent session and resumes its job list after a restart. Never a job of the agent session itself.
+- **Fail fast**: the run stops at its first failing step.
+- **Failure line**: the runner prints one line on failure, and the session's watch pattern matches it as well as start and end, so a failure wakes the session instead of the next end.
+- **Pre-flight**: a check for the environment hazards the project documents (free disk, a running device, a port in use) before the run starts.
+
+## Decisions without the owner
+
+- **Budget asks**: the goal prompt's standing answers answer two asks of the workflow, each once per review or gate:
+  - an exhausted plan-review budget: `Standing answer: plan-review budget: Fix`
+  - an exhausted F2 fix-round budget: `Standing answer: F2 budget: one more fix round`
+
+  The rule, including when a line counts and when it does not, is review-work's section `Standing answers in a goal run`; the roadmap points to it and restates nothing. No other answer can be given in advance: never write Override, freeze, keep or accept as a standing answer.
+- **Every other ask**: a second exhaustion, a `gate-convergence` STOP, an exception, scope or consultation ask, an Override or freeze decision. The run pauses the goal with the `goal` tool and asks the owner. After an answer other than Stop it resumes the goal before acting; on Stop the goal stays paused. An answer the owner sends as a message to a plan-review ask is a new request under `opsx-propose`'s goal-continuation conditions, so the owner says in it whether the run applies the change.
+- **Stop rules**: each names a concrete condition, for example: a credential or a paid service is needed; the default branch fails its own checks; a slice needs a design decision its artifacts leave open; the owner's working tree has changes the run did not make. "Ask the user when unsure" is no stop rule.
+- **Shared resources**: name what the run competes for (devices or simulators, hosts, ports, the model account and other goal sessions on it) and how the run waits: take the project's device lock before a device suite and wait for it; on a rate-limit error, wait and retry the same step instead of skipping it.
+
+## Goal prompt
+
+The goal prompt is the objective the owner starts the run with. It is repeated in every continuation turn, so keep it short and refer to the roadmap instead of copying it. Headings, in this order:
+
+1. `## Objective`: the roadmap path and its `## Goal mode` section.
+2. `## Success criteria`: the roadmap's Done-when list, by reference.
+3. `## Verification`: the gates the workflow runs per slice, by reference.
+4. `## Boundaries`: what the run may touch. When the slices are OpenSpec changes the run applies, the apply authorization `opsx-propose` requires for goal continuations, e.g. "Each goal continuation is the owner's request to apply the change the previous turn proposed.", and the two standing-answer lines exactly as above, each on its own line.
+5. `## Stop conditions`: the roadmap's stop rules, by reference.
+
+When presenting, name the two standing-answer lines and what they accept: one more plan-review fix and delta check, and one more F2 fix round, each once per review or gate. Tell the owner to start the prompt in a new session (`/goal` or the guided-goal interview), never with `--resume` or `--continue`, and to start a new session after every team-config deploy: a resumed session keeps instructions the deploy replaced. Install a workflow update (`install-openspec-workflow.mjs`) only at a slice boundary, after an archive commit.
+
+Without OpenSpec changes to apply (plain plans, or no OpenSpec root), the prompt carries no apply authorization and no plan-review standing answer.
+
+## Checklist
+
+Run it over every draft before presenting, your own and the owner's. Fix each failing item, or ask the owner for what only they know; never present a draft that fails one.
+
+1. Goal record: every Done-when item names a command or file state; every slice names what it waits for, its planning path, its acceptance and a negative control; an out-of-scope list exists.
+2. Execution policy: resume check, one-slice loop, at most two slices ahead, branches from the default branch only, harness fixes on the default branch first, fix rounds under the carry rule, race findings with hazard class and every read and write, doc-drift sweep.
+3. Expensive verification: a run over ten minutes follows the `Verification plan` cadence from a detached runner with fail-fast, a failure line in the watch pattern and a pre-flight; no such run means no queue section.
+4. Decisions without the owner: only the two standing-answer lines, pointing to `Standing answers in a goal run`; every other ask pauses the goal and asks; resume after an answer other than Stop; concrete stop rules; shared resources and how the run waits for them.
+5. Goal prompt: the five headings in order, the roadmap path and section, the apply authorization and both standing-answer lines when OpenSpec changes are applied, short, started in a new session.
