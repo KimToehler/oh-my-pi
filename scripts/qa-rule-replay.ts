@@ -705,7 +705,8 @@ async function main(): Promise<void> {
 			let oldVerdict: Verdict = { lower: new Set(), upper: new Set() };
 			let newVerdict: Verdict;
 			if (isTruncated) {
-				// Lost content cannot be bounded: a new-rule load, no old-rule load.
+				// Lost content cannot be bounded: a new-rule load, no old-rule load, in the reduction counts only. It never
+				// proves the credentials rule loaded before a driving call (below).
 				newVerdict = { lower: new Set(RULE_NAMES), upper: new Set(RULE_NAMES) };
 			} else {
 				[oldVerdict, newVerdict] = evaluateMemo(call);
@@ -725,7 +726,7 @@ async function main(): Promise<void> {
 			} else {
 				for (const rule of newVerdict.lower) note(rule, "new lower", session.file);
 				for (const rule of newVerdict.upper) note(rule, "new upper", session.file);
-				if (newVerdict.lower.has(CRED)) newCredLoad = Math.min(newCredLoad, call.index);
+				if (newVerdict.lower.has(CRED) && !isTruncated) newCredLoad = Math.min(newCredLoad, call.index);
 			}
 			if (oldVerdict.lower.has(CRED)) oldCredLoad = Math.min(oldCredLoad, call.index);
 		}

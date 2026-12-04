@@ -264,6 +264,19 @@ describe("driving call position", () => {
 		expect(line(plain.stdout, "sessions with a driving call before")).toBe(1);
 	}, 120_000);
 
+	test("a truncated call before an unguarded driving call does not count as the load", async () => {
+		const sessions = tmp("sessions");
+		const early = addSession(sessions, "cut", [
+			bash(`echo ok${TRUNCATION_NOTICE}`),
+			bash("node qa.mjs capture out"),
+			read("skill://x-qa"),
+		]);
+		const checked = await replay(["--sessions", sessions, ...WINDOW, "--old", OLD_REF, "--new", rules, "--check"]);
+		expect(checked.code).toBe(1);
+		expect(line(checked.stdout, "persistence-truncated calls")).toBe(1);
+		expect(checked.stdout).toContain(`driving before load: ${early}`);
+	}, 120_000);
+
 	test("a driving call after the load passes --check", async () => {
 		const sessions = tmp("sessions");
 		for (let i = 0; i < 3; i++) addSession(sessions, `skill${i}`, [read("skill://x-qa")]);

@@ -45,6 +45,11 @@ Fresh `omp -p --mode json` sessions on the redeployed rules and skill, each star
 
 - [x] 5.1 F1. Manual QA on the real surface: merge `main` into the work branch when it is not an ancestor of the head, and commit; run the setup session of `migrate-fresh` on the installed `main` rules; deploy the head (`scripts/deploy-local.sh "$(git rev-parse HEAD)"`); then, on the head after the last code commit, run every row under "F1 rows" (Depth `risky`: one row per scenario plus the three minimum rows), one evidence file per row `E/f1/ROW.md` naming the head, the task text, the capture's relevant lines (scanned, credential-free) and the observation; the QA lane judges the observations. Verify: `for r in rt-typing rt-missing rt-signin rt-signfail rt-folder rt-gain rt-listing rt-search rt-collide rule-mkdir rule-ignoreoff migrate-fresh noqa-confined-search noqa-change noqa-session noqa-skill-read noqa-gate-read noqa-evidence-search noqa-postload-read login-rule rt-nc; do test -s .omp/team-config/evidence/gate/qa-rule-trigger-scope/f1/$r.md || exit 1; done`
 
+## 6. F2 fix round 1
+
+- [x] 6.1 F2 wave 1, implementation-audit B1 (class guard-executor-normalization): `RE`'s two `"pattern"` alternatives accept whitespace, literal or JSON-escaped, before an absolute, home, URL or `..` entry, as `globSearchPath` trims each `;` entry; the path-entry starts in `RE` (2) and `RU` (3) also accept a JSON-escaped whitespace or double quote before the entry, as the search tools trim each path entry and strip its outer double quotes; `T` gains must-trigger rows for both, RED on the old rules (`E/red/f2-fix1-triggers.txt`). Verify: `bun test team-config/tests/qa-rule-triggers.test.ts`
+- [x] 6.2 F2 wave 1, strategic-risk-review B1 (class unknown-evidence-proves-safety): a persistence-truncated call still counts as a new-rule load in `RP`'s reduction counts, but never as the credentials-rule load that orders a driving call; `scripts/qa-rule-replay.test.ts` gains a truncated call before an unguarded driving call, RED on the old `RP` (`E/red/f2-fix1-replay.txt`). Verify: `bun test scripts/qa-rule-replay.test.ts`
+
 ## Workflow follow-up
 
 - F2 merge gate (`review-work`), after 5.1 and never a checkbox: the record binds every file of this folder by `plan_sha256`, tasks.md included, so the folder is final before the F2 snapshot.

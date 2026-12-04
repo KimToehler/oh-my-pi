@@ -252,6 +252,7 @@ const RU_CONDITION3_TRIGGER: Row[] = [
 	glob({ path: "/tmp/app-qa-root-ABC" }),
 	grep({ pattern: "maestro", path: "/tmp/app-qa-root-ABC" }),
 	grep({ pattern: "FAIL", path: ".omp", gitignore: true }),
+	...[`docs;\t${F1}/run.log`, `docs;\n${F1}`, `docs;"${F1}/run.log"`].map(p => grep({ pattern: "maestro", path: p })),
 ];
 
 const F1_LOG_PROSE = `cat ${F1}/run.log`;
@@ -324,7 +325,20 @@ const RE_MUST_TRIGGER: Row[] = [
 		"../../.omo/evidence/**",
 		"*/spec.md;/repo/.omp/team-config/**",
 		"*/spec.md;../../x",
+		" /repo/.omo/evidence/**",
+		"*/spec.md; /repo/.omp/team-config/**",
+		"*/spec.md;\t/repo/.omp/team-config/**",
+		"*/spec.md;\n~/x/.omo/evidence/**",
+		"*/spec.md;  ../../x",
 	].map(pattern => glob({ path: "openspec/specs", pattern, gitignore: false })),
+	// globSearchPath trims each `;` entry, so whitespace before an escaping entry still escapes `path`.
+	...[" /repo/.omo/evidence/**", "*/spec.md; /repo/.omp/team-config/**"].map(pattern =>
+		glob({ gitignore: false, pattern, path: "openspec/specs" }),
+	),
+	// Search tools trim each path entry and strip its outer double quotes before resolving it.
+	...["openspec/specs;\t/repo/.omo", "openspec/specs;\n.omo", 'openspec/specs;"/repo/.omo"'].map(p =>
+		grep({ pattern: "x", path: p, gitignore: false }),
+	),
 	grep({ pattern: "x", path: ".omo/evidence/run/commands.json", gitignore: false }),
 	grep({ pattern: "x", path: ".omo", gitignore: false }),
 	grep({ pattern: "x", path: "!**/node_modules/**", gitignore: false }),
