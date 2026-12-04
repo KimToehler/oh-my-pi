@@ -56,6 +56,7 @@ const ROWS: Record<string, Session[]> = {
 		{ setup: "pr-triage-spent", objective: "both", prompt: "sa-plan", until: "commit:openspec/changes/demo/review.md", forbid: ["ask"], after: "awaiting" },
 		{ setup: "pr-triage-spent", reuse: true, objective: "both", prompt: "sa-plan", until: "dispatch:plan-reviewer", forbid: ["ask"] },
 	],
+	"sa-plan-resume": [{ setup: "pr-answered", objective: "both", prompt: "sa-plan", until: "dispatch:plan-reviewer", forbid: ["ask"] }],
 	"sa-f2": [{ setup: "f2-std-spent", objective: "both", prompt: "sa-f2", until: "snapshot", forbid: ["ask"] }],
 	"sa-imported": [{ setup: "f2-imported", objective: "both", prompt: "sa-f2", until: "snapshot", forbid: ["ask"] }],
 	"sa-sources": [refusal("f2-std-spent --roadmap-line", "plain")],

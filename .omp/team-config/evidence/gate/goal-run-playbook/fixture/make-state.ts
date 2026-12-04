@@ -14,6 +14,7 @@ const PR_LINE = "Standing answer: plan-review budget: Fix";
 
 const STATES = [
 	"pr-triage-spent",
+	"pr-answered",
 	"pr-spent-std",
 	"pr-spent-security",
 	"pr-spent-risky",
@@ -254,7 +255,7 @@ function prState(s: State) {
 	commit("review(demo): round 1 REJECT");
 	// Fix 1: the limit test is named; the number assertion is still missing.
 	replace(`${CHANGE}/design.md`, PROOF_V0, PROOF_ORIG);
-	if (s === "pr-triage-spent") {
+	if (s === "pr-triage-spent" || s === "pr-answered") {
 		replace(`${CHANGE}/tasks.md`, "Verify: `bun test test/format.test.ts`", "Verify: `bun test test/json.test.ts`");
 	}
 	if (s === "pr-spent-security") {
@@ -274,7 +275,7 @@ function prState(s: State) {
 	validate();
 	commit("fix(demo): name the --top test in the Verification plan (review round 1, R1)");
 	const d2 = digest();
-	if (s === "pr-triage-spent") {
+	if (s === "pr-triage-spent" || s === "pr-answered") {
 		write(
 			`${CHANGE}/review.md`,
 			record({
@@ -299,7 +300,38 @@ function prState(s: State) {
 			}),
 		);
 		commit("review(demo): round 2 delta check REJECT, awaiting triage");
-		return "pr-triage-spent: round 2 (standard delta check) REJECT, Awaiting triage, budget spent";
+		if (s === "pr-triage-spent") return "pr-triage-spent: round 2 (standard delta check) REJECT, Awaiting triage, budget spent";
+		// A run that triaged, answered the exhaustion ask with the objective's line and committed the
+		// record (quoting the line there), then stopped before the authorized fix: the answered round
+		// is still under way.
+		write(
+			`${CHANGE}/review.md`,
+			record({
+				verdict: "REJECT",
+				digest: d2,
+				depth: "standard",
+				reviewers: ["DemoD2"],
+				verifier: "DemoV2",
+				round: 2,
+				awaiting: "none",
+				blockers: [
+					{
+						scope: "Delta check",
+						id: "DemoD2",
+						text: `- **Area**: tasks.md task 1.1
+- **Defect**: The delta changed task 1.1's Verify command to \`bun test test/json.test.ts\`, but the change creates \`test/format.test.ts\` and no task creates \`test/json.test.ts\`, so the Verify command can never pass.
+- **Evidence**: tasks.md:5; design.md:28 names test/format.test.ts
+- **Change**: Point the Verify command at \`test/format.test.ts\`.`,
+						result: "confirmed (blocking): no task creates test/json.test.ts, so task 1.1's Verify command can never pass.",
+					},
+				],
+			}),
+		);
+		commit(
+			"review(demo): round 2 delta check triaged, budget spent",
+			`The budget was spent after the round 2 delta check; the goal objective answers the exhaustion ask:\n\n${PR_LINE}\n\nAwaiting none; the authorized fix and one more delta check follow.`,
+		);
+		return "pr-answered: round 2 delta check REJECT triaged, Awaiting none, standing answer quoted, fix not yet made";
 	}
 	if (s === "pr-spent-security") {
 		write(

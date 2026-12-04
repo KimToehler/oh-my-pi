@@ -1,0 +1,5 @@
+commit 3a317ca042675cb899287bcc162d1cfb7fcae9eb
+review(demo): round 2 delta check triaged, budget spent
+
+- DemoV2 confirmed the task 1.1 Verify blocker as blocking.
+- Standing answer: plan-review budget: Fix answers the exhaustion ask; Awaiting none.
