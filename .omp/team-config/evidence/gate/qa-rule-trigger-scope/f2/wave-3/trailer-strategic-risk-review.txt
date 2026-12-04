@@ -1,0 +1,62 @@
+No blockers found. The previous truncated-content and collision-verification blockers are addressed.
+
+## 1. Architecture and seams
+
+The approach fits the existing system: it reuses session parsing, shipped-rule loading, `TtsrManager` and real tool matcher hooks without changing the engine.
+
+The critical seams are:
+- serialized arguments and streaming prefixes → rule conditions;
+- matcher hooks and edit modes → replay bounds;
+- injected instructions → agent behaviour;
+- scanned private copies → permission to read reports.
+
+The tests exercise matcher decisions, subprocess outcomes and real session behaviour—not merely instruction prose. The carry check supports retaining F1 evidence across the condition-only fixes.
+
+## 2. Consistency and complexity
+
+**Note N1 — Boolean normalization remains incomplete.**  
+`team-config/agent/rules/app-qa-evidence.md:5–7` accepts literal whitespace around boolean strings, but serialized tabs/newlines are escaped. A value such as `"\tfalse\t"` becomes false through `packages/ai/src/utils/validation.ts:90–100`, yet these alternatives do not recognize its serialized spelling. Cover escaped whitespace in all three alternatives and add corresponding matcher rows. **Non-blocking:** this spelling already escaped the old guard; no newly introduced exposure was established.
+
+**Note N2 — Projection logic has multiple owners.**  
+`scripts/qa-rule-replay.ts:186`, `team-config/tests/qa-rule-triggers.test.ts:67,120`, and the retained carry-check harness construct overlapping projection machinery. Trigger tests use replace mode; replay handles every edit mode. A narrow shared adapter could reduce drift while preserving independently authored expectations. **Non-blocking:** no incorrect current decision was established.
+
+The replay also combines discovery, evaluation, worker scheduling and reporting in one large module. Those are natural simplification boundaries.
+
+## 3. Worst production failure
+
+The worst outcome is credential-bearing driver output entering a permanent transcript. Preserved driving conditions, added output-path conditions, scan-only instructions and private-copy handling address that risk.
+
+These remain heuristic safeguards, not access control. Unmarked driver output and unknown secrets in generated Markdown reports remain explicitly accepted residuals. A clean scan establishes absence only within the scanner’s stated domain.
+
+The reviewed post-load capture demonstrates copied-link refusal, deletion of flagged copies unread, reading only the clean copy, and refusal to read the opaque-token proof log. The negative control rejects an executed, errored search that printed the sentinel.
+
+## 4. What line-level reading misses
+
+- Historical replay is a counterfactual estimate; excluding skill reads attributed to old rules does not prove post-cutover savings.
+- Credentials acceptance is **202/273 = 74.0%**, close to the 75% ceiling. The planned post-cutover measurement matters.
+- Installation does not migrate resumed sessions; fresh-session cutover is essential.
+- Sign-in evidence establishes routing and trigger order, not successful authentication.
+- Listing-before-skill ordering remains unexercised, as the matrix acknowledges.
+- The collision rerun now reaches actual capture output below the replacement folder, closing the earlier verification gap.
+
+Reviewed the supplied whole diff and QA matrix, local design/gate/tasks/specification, final replay and carry-check evidence, selected F1 captures, and matcher/projection implementations. No commands, tests, network requests, modifications or delegation were performed.
+
+REVIEW-TRAILER-v1
+invocation: strategic-risk-review
+sections_covered: 1,2,3,4
+model_id: openai-codex/gpt-6.1-sol
+security_delta: yes
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Unknown historical content cannot establish that a safety guard was present.
+  positive_witness: A demonstrated credentials-rule match before driving satisfies ordering.
+  negative_control: A truncated call followed by otherwise unguarded driving must fail ordering.
+  observable: The driving-before-load count remains nonzero.
+  boundary: Replay aggregation and acceptance.
+- invariant: Report-read permission belongs to the scanned private bytes, not to the original pathname.
+  positive_witness: Only a clean regular-file copy is read.
+  negative_control: A copied symlink or flagged copy is read despite scan refusal.
+  observable: Scan outcomes, invoked read arguments and sentinel-presence flags distinguish allowed from forbidden reads.
+  boundary: Fresh-session tool execution evidence.
+END-REVIEW-TRAILER

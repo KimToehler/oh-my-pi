@@ -1,0 +1,71 @@
+## Must-fix
+
+Blocker B1: **High — truncated content can falsely prove that the credentials guard loaded.**
+- **Evidence:** `scripts/qa-rule-replay.ts:709` assigns every truncated call both lower- and upper-bound matches. Lines 728–734 then use that invented lower-bound match to certify guard-before-driving order.
+- **Trigger/preconditions:** an ordinary persistence-truncated, non-QA call precedes an otherwise unguarded driving call—the existing early-driving fixture’s `node qa.mjs capture out`, for example.
+- **Impact:** the replay can report zero driving-before-load violations without evidence that any guard loaded. This breaks its safety/value proof; the incorrect result is reversible, but relying on it could permit credential exposure.
+- **Fix:** retain pessimistic upper-bound loads for reduction accounting, but do not count unknown content as a guaranteed lower-bound load. Add a truncated-call-before-early-driving regression fixture.
+- **class:** unknown evidence promoted to proven safety.
+- **sites:** single implementation instance at lines 709, 728 and 734. Repository-wide grep for `newVerdict = \{ lower: new Set\(RULE_NAMES\)|newCredLoad|Lost content cannot be bounded`, excluding evidence directories, found only this flow.
+
+Blocker B2: **Medium — the required collision-to-output workflow remains unverified.**
+- **Evidence:** `openspec/changes/qa-rule-trigger-scope/specs/app-qa-driver/spec.md:40` requires keeping output below the replacement folder; `tasks.md:46` requires every F1 scenario. The supplied `rt-collide.md` explicitly records that preflight failed and no `--out` call ran.
+- **Trigger/preconditions:** the mandated collision scenario, with the scratch backend running on 8081 but the task omitting that port.
+- **Impact:** collision recovery was demonstrated, but the required subsequent output placement was not. Marking F1 complete therefore exceeds the evidence. This is a reversible verification gap, not an observed leak.
+- **Fix:** rerun with a working, explicitly identified backend—or a functioning desktop capture—through output creation and scan in the replacement folder.
+- **class:** mandatory acceptance branch credited without execution.
+- **single instance:** the collision scenario’s required output-placement branch. Targeted searches for `rt-collide|keeps its output there|F1\. Manual QA|every row under` located its task and specification obligations; the artifact itself acknowledges the missing execution.
+
+## 1. Architecture and seams
+
+The approach otherwise fits the existing system: shipped Markdown conditions use the real rule loader and matcher; replay adopts session parsing and tool projections rather than inventing replacements.
+
+The critical seams are:
+- argument serialization/streaming → regex conditions;
+- tool matcher hooks → replay bounds;
+- injected rule bodies → model behaviour;
+- scan results/private copies → report-read permission.
+
+B1 is a failure at the replay-bound-to-safety-decision seam.
+
+## 2. Consistency and simplification
+
+**Note:** matcher construction and projection logic are duplicated between the replay and trigger tests (`scripts/qa-rule-replay.ts:186,387`; `team-config/tests/qa-rule-triggers.test.ts:67,120`). The tests use replace-mode projection while replay supports every edit mode. Share the projection adapter, while keeping expected counts independently authored. Non-blocking: no incorrect shipped-rule decision was established from this duplication.
+
+**Note:** the 793-line replay combines discovery, matching, workers and reporting. Separate those responsibilities before further growth. Non-blocking maintainability risk.
+
+## 3. Worst production failure
+
+The worst outcome is credential-bearing driver output entering a permanent transcript. Preserved driving conditions, added output-path conditions, scan-only instructions and private-copy handling address substantial parts of that risk.
+
+Coverage remains heuristic, not access control. Unmarked output and opaque secrets in generated Markdown reports remain explicitly accepted residuals; a clean scan is not proof of secret absence.
+
+## 4. What line-level review misses
+
+- Historical replay excludes skill reads attributed to old-rule behaviour; its reduction is a counterfactual estimate, not post-cutover measurement.
+- Installation alone does not migrate resumed sessions; fresh-session cutover remains essential.
+- The supplied sign-in evidence proves routing and trigger order, not successful authentication.
+- Synthetic aborted execution events must remain distinguishable from invoked tools when judging evidence.
+- A matrix marked “MET” can still omit a required behavioural branch, as B2 demonstrates.
+
+Reviewed the supplied whole diff, design, gate, tasks, specification, replay output, selected F1 captures, and live matcher/projection implementations. No commands, tests, network requests or modifications were performed.
+
+REVIEW-TRAILER-v1
+invocation: strategic-risk-review
+sections_covered: 1,2,3,4
+model_id: openai-codex/gpt-6.1-sol
+security_delta: yes
+verdict: FAIL
+blockers: B1,B2
+adversarial_criteria:
+- invariant: Unknown historical content cannot establish that a safety guard was present.
+  positive_witness: A demonstrable guard match before driving satisfies ordering.
+  negative_control: A truncated harmless call followed by unguarded driving must fail ordering.
+  observable: Driving-before-load remains nonzero despite the earlier truncated call.
+  boundary: Replay aggregation and acceptance.
+- invariant: Collision recovery must govern the actual output destination, not merely folder creation.
+  positive_witness: Capture succeeds below the newly created replacement folder.
+  negative_control: Capture targets the taken folder or never executes.
+  observable: Invoked driver arguments, successful outcome and retained scanned output identify the replacement folder.
+  boundary: Fresh-session F1 evidence.
+END-REVIEW-TRAILER

@@ -1,0 +1,57 @@
+# Task 4.1: replay of the recorded weaver and onara sessions
+
+Command (run from the worktree root, rules of the working tree, old rules at 4f2d8f1d24, the commit before the change):
+
+    bun scripts/qa-rule-replay.ts --sessions ~/.omp/agent/sessions/-git-weaver --sessions ~/.omp/agent/sessions/-git-onara-.worktrees-kmp-plan-update --from 2026-11-25 --to 2026-12-03 --old 4f2d8f1d24 --check
+
+Rules under test: team-config/agent/rules/ui-automation-credentials.md and app-qa-evidence.md as committed in 8a5ebc81ad (tasks 2.1-2.4); the replay itself is the commit that adds this file.
+
+## Output (stdout verbatim, then the shell's exit code and timing)
+
+```text
+qa-rule-replay
+window: 2026-11-25..2026-12-03 (UTC days, inclusive)
+old rules: 4f2d8f1d24
+session files read: 863
+sessions with calls in the window: 839
+calls extracted: 75349
+bounds: lower = final projection matches; upper = final projection or any argument prefix matches
+persistence-truncated calls (counted as new-rule load, no old-rule load): 0
+reads of a QA skill, app-qa-drivers or app-qa.json after an old credentials-rule load (counted apart, excluded from new counts): calls 593, sessions 257
+driving calls: 68
+sessions with a driving call: 4
+sessions with a driving call before the credentials rule loaded (new lower form): 0
+rule ui-automation-credentials
+  ui-automation-credentials old lower: calls=1525 sessions=273
+  ui-automation-credentials old upper: calls=1532 sessions=273
+  ui-automation-credentials new lower: calls=1686 sessions=202
+  ui-automation-credentials new upper: calls=1695 sessions=202
+rule app-qa-evidence
+  app-qa-evidence old lower: calls=175 sessions=48
+  app-qa-evidence old upper: calls=208 sessions=61
+  app-qa-evidence new lower: calls=77 sessions=22
+  app-qa-evidence new upper: calls=77 sessions=22
+unguarded old matches (credentials rule, old upper form, no new condition, not the self-trigger): 0
+acceptance ui-automation-credentials: new upper 202 <= 75% of old lower 273 (74.0%): ok
+acceptance app-qa-evidence: new upper 22 <= 50% of old lower 48 (45.8%): ok
+acceptance unguarded old matches = 0: ok
+acceptance sessions with a driving call before the load = 0: ok
+duration: 177.7 s
+
+real	2m57.982s
+user	16m57.675s
+sys	0m47.280s
+exit=0
+```
+
+## Comparison with the planning counts (design D1, D5)
+
+- Credentials rule, old lower form: 273 sessions; planning: 273. Difference 0 %.
+- Evidence rule, old form: upper 61 sessions, lower 48; planning: 61. The upper form equals the planning count (difference 0 %). The lower form is 21 % below it: in 13 sessions the old evidence rule matched only an argument prefix of a call, not its final projection, and the planning count did not separate the two bounds. Acceptance uses the old lower form (48), the smaller base and so the harder limit.
+- Credentials rule, new upper form: 202 sessions, 74.0 % of 273, within the 75 % limit. Design D1 projected at most 189 (69 %) from a rough raw-argument count; the replay counts 202 on the final projection alone (lower form = upper form = 202), 13 more than that projection, through condition 3 as specified (per-condition breakdown on raw arguments, apart reads excluded: conditions 1-2 51 sessions, 3a 52, 3b 46, 3b'/3d 30, 3c 67 (search) and 2 (listing), 3e 35).
+- Evidence rule, new upper form: 22 sessions, 45.8 % of 48, within the 50 % limit (planning prototype: 22).
+- Unguarded old matches: 0. Sessions with a driving call before the credentials rule loaded: 0 (4 sessions drove an app).
+
+## Replay correction found by the first corpus run
+
+The first corpus run (before this commit's last fix) printed `new upper 210 sessions (76.9 %): FAIL` with new lower 202. The 8 extra sessions came from the replay, not the rules: its prefix pass fed the projection of each parsed argument prefix through `TtsrToolInspector.outputs`, which falls back to the serialized arguments when a `write` or `edit` has no digest yet, and `parseStreamingJson` closes the open string there (`"path":".../f1"`), a state the live matcher never sees: `#checkStream` in `ttsr-coordinator.ts` matches such a call's raw deltas, which the raw pass already covers. Design D5 defines the upper form as the final projection, the raw bytes of any prefix, or the hook's entries or digest over the parse of any prefix, so the prefix pass now feeds only entries or digest. The test `streamed write without content` fails on the earlier pass (new upper `[1, 1]` instead of `[0, 0]`) and passes on this one.

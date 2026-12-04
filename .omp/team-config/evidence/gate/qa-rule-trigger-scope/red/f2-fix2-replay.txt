@@ -1,0 +1,30 @@
+# Task 7.2 RED: the long-raw-stream fixture of scripts/qa-rule-replay.test.ts on scripts/qa-rule-replay.ts of e6315fefbe
+
+Command: bun test scripts/qa-rule-replay.test.ts -t "past 4 KiB", with scripts/qa-rule-replay.ts as committed in e6315fefbe. The failing assertion is line 263, `counts(run.stdout, CRED, "new upper")` expected [1, 1].
+
+```text
+- Expected  - 2
++ Received  + 2
+(fail) long raw stream > a match only a prefix past 4 KiB holds counts in the upper form [350.63ms]
+ 0 pass
+ 1 fail
+
++   0,
+  ]
+- Expected  - 2
++ Received  + 2
+      at <anonymous> (scripts/qa-rule-replay.test.ts:263:49)
+(fail) long raw stream > a match only a prefix past 4 KiB holds counts in the upper form [304.56ms]
+ 0 pass
+ 17 filtered out
+ 1 fail
+ 3 expect() calls
+Ran 1 test across 1 file. [456.00ms]
+```
+
+GREEN with the 7.2 script (whole file):
+
+```text
+ 18 pass
+ 0 fail
+```

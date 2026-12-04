@@ -1,0 +1,46 @@
+## 1. Goal and behavioural contract
+
+Reviewed the complete supplied diff against D1–D5, the spec, gate constraints and QA matrix.
+
+The author-supplied criteria are broader than the plan: D3 intentionally permits direct gate-report reads before the credentials rule loads, and some non-QA sessions intentionally load that rule. I used the plan’s scoped contract.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Blocker B1: **HIGH — pattern-normalization mismatch**, `team-config/agent/rules/app-qa-evidence.md:5-6`. **Trigger:** a fresh session sends `glob` arguments `{"path":"openspec/specs","pattern":"*/spec.md; /repo/.omp/team-config/**","gitignore":false}`, with the absolute target pointing into its repository. **Preconditions:** neither QA rule has loaded; the target contains evidence. **Failure:** `globSearchPath` trims each pattern entry (`packages/coding-agent/src/tools/details/glob.ts:41-56`), making the second entry an absolute search outside the confined subtree. Both new evidence-rule alternatives require `/`, `~` or a URL scheme immediately after the opening quote or semicolon, so the intervening space bypasses them. The confined `path` supplies no other trigger. **Impact:** an ignore-off search reaches evidence without the required interrupt, violating D2; the old unconditional `gitignore:false` condition caught it. The search is locally reversible, but any returned sensitive information cannot be removed from the transcript. **Fix direction:** recognize leading whitespace as execution does for every pattern entry, preserving complete-token checks; cover single and multi-entry patterns in both argument-key orders. **class:** inconsistent normalization between guard and executor. **sites:** both duplicated pattern-escape alternatives at lines 5 and 6 remain open. Repository search `"pattern".*\(\?:/\|~\|`, excluding evidence directories, found precisely these two sites.
+
+The cross-module seam is the issue: execution normalizes patterns differently from the rule guarding them. Existing tests cover semicolon-separated patterns, but only without separator whitespace.
+
+## 3. Security and privacy delta
+
+B1 weakens the existing evidence-search guard in repositories using real accounts. It requires neither corrupted local files nor a race.
+
+The preserved driving alternatives and logger suppression otherwise retain important protections. No additional substantiated security blocker found.
+
+## 4. Verification adequacy
+
+The tests use real rule parsing, matcher logic and tool projections rather than prompt-text assertions. Replay fixtures exercise meaningful counts, thresholds, truncation and secret-output suppression.
+
+However, `team-config/tests/qa-rule-triggers.test.ts:322-330` lacks the whitespace-normalized escaping pattern above.
+
+Non-blocking verification limitations: the supplied matrix explicitly leaves successful simulator sign-in, collision-run `--out` placement and listing-before-skill ordering unexercised. These limit the corresponding claims; they do not independently establish a regression in the changed mechanisms.
+
+No commands or tests were run. Evidence conclusions use the supplied matrix; artifact contents were not independently inspected because the active credentials rule prohibits those reads.
+
+## 5. Final verdict
+
+B1 requires correction before acceptance.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: yes
+verdict: FAIL
+blockers: B1
+adversarial_criteria:
+- invariant: Adding executor-trimmed whitespace before an absolute glob-pattern entry must not turn a guarded search into an unguarded one.
+  positive_witness: Spaced and unspaced entries both interrupt before a glob escapes its confined base.
+  negative_control: The unspaced entry interrupts but the equivalent semicolon-space entry executes against the evidence root.
+  observable: Matcher outcomes and fresh-session trigger events precede any non-synthetic execution of either search.
+  boundary: Shipped evidence-rule conditions versus globSearchPath entry normalization.
+END-REVIEW-TRAILER

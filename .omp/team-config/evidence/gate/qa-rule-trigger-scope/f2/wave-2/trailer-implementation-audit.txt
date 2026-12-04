@@ -1,0 +1,46 @@
+## 1. Goal and behavioural contract
+
+Reviewed the complete supplied diff against D1–D5, the specification, gate constraints and QA matrix. The narrowed triggers largely follow the design, but two implementation defects undermine confinement and the replay’s conservative measurement guarantee.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Blocker B1: **HIGH — guard/executor separator-normalization mismatch**, `team-config/agent/rules/app-qa-evidence.md:5-6`. **Trigger:** a fresh session sends `glob` arguments `{"path":"openspec/specs","pattern":"..\\..\\.omo\\evidence\\**","gitignore":false}` before either rule loads. **Preconditions:** the normal OpenSpec base and evidence folder exist. **Static failure:** the escape alternatives recognize `..` followed by `/`, but not a backslash; the base path consequently appears confined. Execution joins the pattern to that base and converts backslashes to slashes (`packages/coding-agent/src/tools/details/glob.ts:41-56`, `tools/glob.ts:249`), reaching `.omo/evidence/**`. The path-only variant `openspec/specs\\..\\..\\.omo` also exploits the confinement e…
+
+The important cross-module seam is not regex syntax alone: confinement must survive the executor’s subsequent path transformations.
+
+**Note N1:** `ui-automation-credentials.md:11` can also interpret source data as live arguments. Writing a JSON fixture containing `{"path":"docs/evidence/run.log"}` matches through `WriteTool.matcherDigest` (`tools/write.ts:424`), although no evidence is read. Non-blocking: this creates an extra interrupt, not weaker protection; no threshold failure was established.
+
+## 3. Security and privacy delta
+
+B1 weakens an existing evidence-search guard in repositories using real credentials. It requires ordinary supported path input, not corrupted files or a race.
+
+The preserved driving alternatives, logger suppression and private-copy report procedure otherwise retain substantial protections.
+
+**Note N2 — PRE-EXISTING / OUT-OF-SCOPE security gap:** strings such as a tab-surrounded `"false"` are coerced to false by `packages/ai/src/utils/validation.ts:89`, but JSON serializes those tabs as escapes that the rule’s `"\s*…\s*"` alternatives do not recognize. This also falls short of D2’s newly stated whitespace coverage. Non-blocking here: the old rule did not guard that spelling either.
+
+## 4. Verification adequacy
+
+Blocker B2: **MEDIUM — paced checks invalidate the advertised upper bound**, `scripts/qa-rule-replay.ts:409-412`. **Trigger:** a long bash/eval call has a transient prefix match—for example, a command exceeding 4 KiB that names `docs/evidence/events.jsonl`; its prefix ending in `.json` matches the new output-extension condition, whereas the completed filename does not. **Preconditions:** the transient match falls between the manager’s confirming scans. **Static failure:** feeding one character per `checkDelta` does not force evaluation of every prefix. Its default is `final:false`; non-exact conditions defer confirmation after 4096 characters until roughly 25% growth (`packages/coding-agent/src/export/ttsr.ts:455-484,515-521,800-813`). A different live delta…
+
+The tests otherwise exercise real loaders, matcher projections, thresholds, truncation and secret-output suppression—not merely prompt prose. The wave-two source excludes truncated calls from ordering proof, and its collision artifact demonstrates actual replacement-folder output.
+
+Independently inspected the supplied wave-two replay, collision and carry-check artifacts, the post-load report capture, and matcher/executor implementations. No commands, tests, network requests or modifications were performed. The two counterexamples above are static analyses, not claimed executed reproductions.
+
+## 5. Final verdict
+
+Both blockers require correction before acceptance.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: yes
+verdict: FAIL
+blockers: B1,B2
+adversarial_criteria:
+- invariant: Replacing forward slashes with executor-supported backslashes must not turn an escaping glob into an exempt confined search.
+  positive_witness: Both separator spellings trigger before a parent-relative pattern reaches the evidence root.
+  negative_control: The forward-slash spelling interrupts while its backslash equivalent executes outside the OpenSpec base.
+  observable: Rule decisions and non-synthetic execution events distinguish the equivalent searches.
+  boundary: Shipped confinement conditions versus glob path joining and separator normalization.
+END-REVIEW-TRAILER
