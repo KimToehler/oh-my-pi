@@ -1,0 +1,56 @@
+## 1. Goal and behavioural contract
+
+The implementation follows the requested cutover and verification-sizing approach. All three production validation paths pass the installed schema version into the shared check. The supplied diff does not alter the installer, project proof harnesses, or fix/merge re-run scoping.
+
+No blocking finding substantiated.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Reviewed the complete supplied diff, including the validator/schema/F1 seams and fixture migrations.
+
+- Requirement coverage, scenario inheritance, duplicate detection, real-surface reasons, and concurrency-state coverage share one validator rather than separate CLI and gate implementations.
+- The two-pass level resolution correctly supports scenario entries appearing before their requirement entry.
+- Legacy folders without a plan retain the old checks; sections present under older schemas are still validated.
+
+**Note — delimiter ambiguity:** `team-config/agent/skills/review-work/scripts/validate-openspec-change.mjs:322` splits every whitespace-surrounded `/`. Consequently, an exact requirement name such as `Audit / logging` cannot be represented: its requirement entry has three parts and is rejected. Consider resolving identifiers against known capability/requirement names or documenting the delimiter restriction. **Non-blocking:** no current repository instance was found with the search `^#{3,4} (Requirement|Scenario): .* / ` under `openspec/`; this is a locally reversible naming variant.
+
+## 3. Security and privacy delta
+
+No substantive security delta identified. The delivered change does not modify authentication, authorisation, real credentials, third-party personal data, or access to protected assets.
+
+The documented fail-open treatment of a missing schema remains a local configuration boundary, not a newly demonstrated security exploit.
+
+## 4. Verification adequacy
+
+Reviewed the changed tests, supplied RED/baseline-pass evidence, QA rows, and selected underlying captures, including:
+
+- Planner-generated unit, real-surface, concurrency, and preserved-behaviour plans.
+- The preserved test’s successful baseline tool interaction.
+- Actual reviewer acceptance and targeted refusal replies.
+- The carry fixture’s absence of an expensive-run invocation.
+- The recorded GREEN output: **1,324 passing tests, zero failures**.
+
+The tests exercise real CLI and gate behaviour, including rebinding the gate record so the missing-plan check—not an unrelated digest mismatch—causes refusal.
+
+Residuals: model-review variance is recorded; actual product-stack execution was deliberately outside several planning rows. The supplied matrix’s shorthand cells require opening its artifacts, but those artifacts provide the relevant observations.
+
+I ran no tests or commands. The ordering criterion below was checked by tracing the two-pass implementation, not by executing an additional fixture.
+
+## 5. Final
+
+Verdict recorded below.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Moving a scenario entry before its requirement entry must not change its inherited level or bypass its Reason check.
+  positive_witness: A scenario preceding a real-surface requirement inherits that level and passes with its own concrete Reason and the expensive-run policy.
+  negative_control: The same reordered scenario without its Reason is accepted because its requirement has not yet been encountered.
+  observable: Validator exit status and the scenario-specific missing-Reason diagnostic remain identical before and after reordering.
+  boundary: Shared verification-plan validator used by the CLI and F2 folder-plan loader.
+END-REVIEW-TRAILER
