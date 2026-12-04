@@ -1,26 +1,21 @@
 # Review
 
 - **Verdict**: REJECT
-- **Reviewed digest**: 6f1a552aa958e0c9982f41a1ecf050d8e4b940ed8c494dce66cb0a28db8e6de1
+- **Reviewed digest**: 5d37de2c823831ac3af3b69bc0ae64558cf121be2bb767fcac3023d6ed1d3e4b
 - **Depth**: risky
-- **Reviewer**: plan-reviewer, PlanRevVpsR5A, PlanRevVpsR5B
-- **Verifier**: blocker-verifier, VerifVpsR5
-- **Models**: PlanRevVpsR5A openai-codex/gpt-6.1-sol; PlanRevVpsR5B openai-codex/gpt-6.1-sol; VerifVpsR5 openai-codex/gpt-6.1-sol
-- **Round**: 5
-- **Awaiting**: none
+- **Reviewer**: plan-reviewer, PlanRevVpsR6A, PlanRevVpsR6B
+- **Verifier**: blocker-verifier, none
+- **Models**: PlanRevVpsR6A openai-codex/gpt-6.1-sol; PlanRevVpsR6B openai-codex/gpt-6.1-sol
+- **Round**: 6
+- **Awaiting**: triage
 - **Override**: none
 
 ## Blockers
 
-### Scope A (PlanRevVpsR5A)
+### Scope B (PlanRevVpsR6B)
 
-1. {"area": "CHECK 4 — F1 row-selection predicate", "defect": "Normal mixed-level plans do not have one decidable negative-control rule. Scenario overrides determine the general row formula, but the explicit negative-control policy and failure criterion use the parent requirement's level. For a real-surface requirement whose Negative control overrides to unit, the formula produces a cheaper-level requirement row while the negative-control policy still requires a real-surface row. The inverse override disagrees in the other direction. An orchestrator can therefore follow the design yet produce a matrix another stated rule rejects. This is a reversible workflow defect affecting the delivered gate.", "evidence": "openspec/changes/verification-plan-sizing/design.md:43 permits Scenario entries to override their requirement; :74 sizes rows using the scenario override or inherited level; :76 says negative controls stay real-surface only when the requirement is assigned real-surface. openspec/changes/verification-plan-sizing/specs/post-implementation-review/spec.md:7 requires rows according to scenario assignments, whereas :26 makes a missing negative-control row fail according to the requirement's assignment.", "change": "Define negative-control sizing using the effective scenario level, including overrides, and use that definition consistently in D4, the modified requirement and its Negative control, and the delivered skill/template instructions. Alternatively, explicitly prohibit negative-control level overrides and validate that restriction."}
-   - Verifier: confirmed, blocking: D2 (design.md:43) permits scenario-level overrides without excluding negative controls. D4 (:74) selects real-surface rows by effective scenario level, but its explicit negative-control policy (:76) selects by requirement level; spec.md:7 and :26 repeat this inconsistency. A real-surface requirement with a unit negative-control override therefore legitimately omits a surface row under one rule yet fails under the other. This is a delivered-contract contradiction, not merely missing verification, and ordinary mixed-level plans trigger a gate failure. gate.md does not accept or exclude this defect.
-
-### Scope B (PlanRevVpsR5B)
-
-2. {"area": "Verification — tasks 2.3 and 3.1, preserved-scenario evidence", "defect": "The fresh-session sizing fixture does not require any preserved cheaper-level scenario. Its negative controls likewise specify only a missing RED or GREEN citation, not missing baseline-pass evidence. Consequently, instructions that incorrectly demand RED for preserved behaviour can pass all specified checks. Trigger: an ordinary modified requirement retains an already-passing scenario; F1 then stalls or demands an invalid RED claim. The resulting gate failure is reversible, but breaks the stated evidence contract.", "evidence": "openspec/changes/verification-plan-sizing/specs/post-implementation-review/spec.md:14-27 requires baseline-pass evidence for preserved scenarios. design.md:131 and tasks.md:20 specify two real-surface and six cheaper-level scenarios without requiring a preserved scenario, and only three broken matrices, including one missing 'RED or GREEN' citation. The separate preserved-planner.md row proves plan authoring, not F1 matrix construction. Task 2.3's Verify at tasks.md:15 checks only generic phrases and unchanged Fix waves text.", "change": "Require sizing-risky.md to include both changed and preserved cheaper-level scenarios. Retain the matrix and artifacts showing RED plus head GREEN for changed behaviour, and baseline-pass plus head GREEN without a RED demand for preserved behaviour. Exercise separate missing-RED, missing-baseline-pass and missing-GREEN mutations; judge the session's observed decisions directly."}
-   - Verifier: confirmed, blocking: The preserved-behaviour contract exists in spec.md:7, :17 and :26, but design.md:131 and tasks.md:20 require only an eight-scenario sizing fixture with unspecified change/preservation status and a missing-RED-or-GREEN mutation. Neither requires F1 to construct a cheaper-level row for preserved behaviour or reject missing baseline-pass evidence. Task 2.3's Verify checks generic text only. Task 3.1's preserved-planner session proves plan authoring; its preserved validator acceptance evidence proves a different workflow, not the delivered F1 sizing instruction. Thus an F1 instruction that always demands RED can pass the specified sizing checks yet stall an ordinary preserved scenario. The missing real-session proof concerns material changed behaviour and is not an accepted residual or blocking exclusion.
+1. {"area": "Verification — task 2.1 / F1", "defect": "The new task-authoring instruction requiring named, retained RED output has no real-session proof. A normal planner could generate test-first tasks without RED paths while every planned check passes. Reduced F1 would then lack the evidence it requires; this is recoverable, but breaks the verification contract.", "evidence": "tasks.md:13 checks only that schema.yaml and templates/tasks.md contain 'RED output'; its named sessions exercise design authoring. tasks.md:20 never requires inspection of generated test-first tasks or their RED retention. Task 1.1 (tasks.md:7) supplies its own explicit output paths, so its captures cannot demonstrate that the delivered instruction produces those paths. specs/verification-plan/spec.md:11 requires failing output retained at a path the task names.", "change": "Extend a fresh-session fixture to generate test-first tasks from the delivered tasks instruction/template, inspect their named RED paths, and apply one small disposable test-first change. Retain the generated task, observed failing run and saved RED output, then its GREEN run; use those outputs directly as evidence."}
+   - Verifier: not triaged: the verifier has not returned
 
 ## Residuals
 
@@ -28,3 +23,4 @@
 - Round 2 (PlanRevVpsR2A, PlanRevVpsR2B; triage VerifVpsR2): four findings confirmed blocking (requirement identity without capability; RED contract against baseline-pass evidence, two findings; version-2 refusal through --digest and --reviewed untested) fixed in 38d48f18ad; budget spent, the user answered the exhaustion ask with Fix (2026-12-04) and approved further rounds.
 - Round 3 (PlanRevVpsR3A, PlanRevVpsR3B; triage VerifVpsR3): two findings confirmed blocking (no planner session proves baseline-pass citation for preserved behaviour; conflicting Proof fields untested) fixed in d8883854f2.
 - Round 4 (PlanRevVpsR4A, PlanRevVpsR4B; triage VerifVpsR4): two findings confirmed blocking (concurrency-state RED demand against kept scenarios; reviewer rule blocking one head run per independently merged slice) fixed in bdc37213d5.
+- Round 5 (PlanRevVpsR5A, PlanRevVpsR5B; triage VerifVpsR5): two findings confirmed blocking (negative-control sizing by requirement versus scenario level; F1 sizing fixture without a preserved scenario) fixed in a9420b96fe.
