@@ -29,7 +29,7 @@
 
 ### A4-driving-and-driver-output-patterns-narrower-than-promised
 
-- **Disposition**: adopted: design.md D1 condition 1 lets option tokens and argv-list separators stand between `maestro` and its subcommand and covers adb screencap in argv lists; condition 3 adds a `.maestro/` segment and `maestro.log` anywhere; D5 names the test rows, not the replay, as the guard for driving forms; tasks.md 1.1 adds `maestro --device X test`, the eval argv-list Maestro and adb rows and a `~/.maestro/tests/…/maestro.log` read (replayed prototype: credentials rule in 12 sessions instead of 273 after setting apart the reads the old rule caused).
+- **Disposition**: adopted: since plan-review round 14 met more simply, design.md D1 condition 1 keeps the old unanchored `maestro` and adb alternatives, which match `maestro` with any options or argv list and adb screencap anywhere; condition 3 adds a `.maestro/` segment and `maestro.log` anywhere; D5 names the test rows, not the replay, as the guard for driving forms; tasks.md 1.1 adds `maestro --device X test`, the eval argv-list Maestro and adb rows and a `~/.maestro/tests/…/maestro.log` read (replayed: conditions 1 and 2 load the credentials rule in 45 sessions instead of 273 after setting apart the reads the old rule caused).
 
 ### A5-shared-driver-subcommand-list-redundant
 
