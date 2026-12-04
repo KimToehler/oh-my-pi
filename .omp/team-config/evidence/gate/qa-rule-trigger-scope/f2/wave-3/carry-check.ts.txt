@@ -1,0 +1,126 @@
+/**
+ * Carry check for F2 fix rounds: every tool call captured in the F1 evidence files (and in the extra capture files
+ * named after OLD_REF), matched against the rules of OLD_REF and of the working tree, final projection and every
+ * argument prefix. Prints each call whose decision differs. Run from the worktree root:
+ * bun .omp/team-config/gate-deltas/carry-check.ts OLD_REF [CAPTURE.md...]
+ */
+import * as fs from "node:fs";
+import * as path from "node:path";
+import type { AssistantMessage, ToolCall } from "@oh-my-pi/pi-ai";
+import { parseStreamingJson } from "@oh-my-pi/pi-utils";
+import type { Rule } from "../../../packages/coding-agent/src/capability/rule";
+import { Settings } from "../../../packages/coding-agent/src/config/settings";
+import { buildRuleFromMarkdown, createSourceMeta } from "../../../packages/coding-agent/src/discovery/helpers";
+import { EditTool } from "../../../packages/coding-agent/src/edit";
+import { TtsrManager } from "../../../packages/coding-agent/src/export/ttsr";
+import { TtsrToolInspector } from "../../../packages/coding-agent/src/session/ttsr-outputs";
+import type { ToolSession } from "../../../packages/coding-agent/src/tools";
+import { WriteTool } from "../../../packages/coding-agent/src/tools/write";
+
+const OLD_REF = process.argv[2];
+if (!OLD_REF) throw new Error("usage: carry-check.ts OLD_REF");
+const NAMES = ["ui-automation-credentials", "app-qa-evidence"];
+const F1 = ".omp/team-config/evidence/gate/qa-rule-trigger-scope/f1";
+const FILES = [...fs.readdirSync(F1).sort().map(file => path.join(F1, file)), ...process.argv.slice(3)];
+
+function rule(name: string, text: string): Rule {
+	const p = `team-config/agent/rules/${name}.md`;
+	return buildRuleFromMarkdown(name, text, p, createSourceMeta("ttsr-cli", p, "project"), { ruleName: name });
+}
+const oldRules = NAMES.map(n => {
+	const r = Bun.spawnSync(["git", "show", `${OLD_REF}:team-config/agent/rules/${n}.md`]);
+	if (r.exitCode !== 0) throw new Error(`git show ${n}`);
+	return rule(n, r.stdout.toString());
+});
+const newRules = NAMES.map(n => rule(n, fs.readFileSync(`team-config/agent/rules/${n}.md`, "utf8")));
+
+const session: ToolSession = {
+	cwd: "/repo",
+	hasUI: false,
+	enableLsp: false,
+	getSessionFile: () => null,
+	getSessionSpawns: () => "*",
+	getArtifactsDir: () => null,
+	getSessionId: () => null,
+	settings: Settings.isolated(),
+};
+const tools = [new EditTool(session, "replace"), new WriteTool(session)];
+const inspector = new TtsrToolInspector(
+	() => tools,
+	() => session.cwd,
+);
+
+function hits(r: Rule, outputs: { content: string; toolName: string }[]): boolean {
+	const m = new TtsrManager({
+		enabled: true,
+		contextMode: "discard",
+		interruptMode: "always",
+		repeatMode: "once",
+		repeatGap: 10,
+		builtinRules: true,
+		disabledRules: [],
+	});
+	if (!m.addRule(r)) return false;
+	return outputs.some(o => m.checkSnapshot(o.content, { source: "tool", toolName: o.toolName }).length > 0);
+}
+const call = (name: string, args: Record<string, unknown>): ToolCall => ({
+	type: "toolCall",
+	id: "c",
+	name,
+	arguments: args,
+});
+function finalOutputs(name: string, args: Record<string, unknown>) {
+	const msg = { role: "assistant", content: [call(name, args)] } as AssistantMessage;
+	return inspector.outputs(msg).map(o => ({ content: o.content, toolName: name }));
+}
+function prefixOutputs(name: string, prefix: string) {
+	const c = call(name, parseStreamingJson(prefix));
+	const entries = inspector.entries(c);
+	if (entries) return entries.map(e => ({ content: e.digest, toolName: name }));
+	return [{ content: inspector.digest(c) ?? prefix, toolName: name }];
+}
+/** Decision vector: per rule, final match and first matching prefix length. */
+function decide(rules: Rule[], name: string, json: string): string {
+	const args = JSON.parse(json) as Record<string, unknown>;
+	return rules
+		.map(r => {
+			const fin = hits(r, finalOutputs(name, args));
+			let first = -1;
+			for (let end = 1; end < json.length && first < 0; end++) {
+				if (hits(r, prefixOutputs(name, json.slice(0, end)))) first = end;
+			}
+			return `${r.name}:${fin ? "final" : "-"}/${first}`;
+		})
+		.join(" ");
+}
+
+let calls = 0;
+let unparsed = 0;
+let differ = 0;
+for (const file of FILES) {
+	const lines = fs.readFileSync(file, "utf8").split("\n");
+	let tool = "";
+	for (const line of lines) {
+		const start = /^EVENT tool_execution_start #\d+ (\S+)/.exec(line);
+		if (start) tool = start[1];
+		const aborted = /^ {2}aborted-call (\S+) args: (.*)$/.exec(line);
+		const plain = /^ {2}args: (.*)$/.exec(line);
+		const name = aborted ? aborted[1] : tool;
+		const json = aborted ? aborted[2] : plain?.[1];
+		if (json === undefined || !name) continue;
+		calls++;
+		try {
+			JSON.parse(json);
+		} catch {
+			unparsed++;
+			continue;
+		}
+		const before = decide(oldRules, name, json);
+		const after = decide(newRules, name, json);
+		if (before !== after) {
+			differ++;
+			console.log(`DIFFERS ${file} ${name} old[${before}] new[${after}] ${json.slice(0, 160)}`);
+		}
+	}
+}
+console.log(`calls=${calls} unparsed=${unparsed} differ=${differ}`);
