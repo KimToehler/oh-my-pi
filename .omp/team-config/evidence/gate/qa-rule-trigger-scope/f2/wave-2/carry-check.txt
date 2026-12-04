@@ -1,0 +1,10 @@
+# Carry check for F2 fix round 1 (217e282b7a..1cf88ae9aa)
+
+Every tool call captured in f1/*.md (lines 'args:' and 'aborted-call TOOL args:'), matched with the rules of 217e282b7a (old) and of 1cf88ae9aa (new) through TtsrManager.checkSnapshot over the TtsrToolInspector projection, final outputs and every argument prefix (the harness of team-config/tests/qa-rule-triggers.test.ts). A line DIFFERS when the final match or the shortest matching prefix of either rule differs.
+
+Command: bun .omp/team-config/gate-deltas/carry-check.ts 217e282b7a (working tree = 1cf88ae9aa rules)
+
+```text
+calls=277 unparsed=0 differ=0
+exit=0
+```
