@@ -288,8 +288,11 @@ on another model or effort does not count: it gets one fresh retry and is then r
 lane is folded into F2, whose reviewers read the whole diff; `integration-review` stays available on demand. Fix rounds are
 bounded by depth (1 for `standard`, 2 for `risky`), each ending in a closing wave that re-runs QA and, when it passes, every
 reviewer lane; when a closing wave still fails, the gate asks you once whether to fix once more, re-plan, Stop or, for
-eligible blockers only, Override. F1 runs one QA row per requirement plus three minimum rows at `standard` and one row per
-scenario at `risky`; after a fix or a merge of the default branch only the rows its diff can change are re-run, and the
+eligible blockers only, Override. F1 runs one QA row per requirement plus three minimum rows at `standard`. At `risky` it
+reads the design's `Verification plan`: the three minimum rows, one row per scenario the plan assigns to the real surface,
+and one requirement row per requirement with a cheaper-level scenario, whose artifact cites that scenario's RED output or
+baseline-pass run and its GREEN run on the head; a plan-mode plan, or a change without a validator-accepted plan, keeps one
+row per scenario. After a fix or a merge of the default branch only the rows its diff can change are re-run, and the
 carried rows with their reasons go to the reviewers.
 
 A gate whose F2 baseline predates the deploy finishes under the text it started with. Running sessions restart after
@@ -315,9 +318,15 @@ Markdown specs; a change without requirements (`skip_specs`, rename-only) must c
 block in `gate.md` (the template ends with a commented example), because the gate takes its review criteria from the
 requirements otherwise. Once `skip_specs` appears there, the whole file must be flat top-level `key: value` lines with plain values and
 no repeated key, and `skip_specs` must be exactly `true` or `false`; anything else is rejected. A rename-only delta needs no
-scenarios. OpenSpec's own strict validator does not enforce project rules from
-`openspec/config.yaml`. `DO_NOT_TRACK=1` or `OPENSPEC_TELEMETRY=0` is the environment equivalent of the persisted
-telemetry setting.
+scenarios. From `omp-gated` schema version 2 on, `design.md` is required and its `## Verification plan` must name every
+requirement with its cheapest level (`unit`, `integration` or `real-surface`) and the test that proves it, a real-surface
+entry needs a reason and an `Expensive runs` bullet, a `concurrency-state` change needs an entry per scenario, and the
+one-line `No expensive level` form is for `standard` changes only; a plan that is present is checked under any version,
+and the F2 gate enforces the same check when it reads the change folder. The cutover is the project's installed schema:
+this repository follows it through the `openspec/schemas/omp-gated` symlink, and another project gets schema version 2 only
+when it re-runs `install-openspec-workflow.mjs`, which belongs at a roadmap-item boundary with no change in flight. OpenSpec's
+own strict validator does not enforce project rules from `openspec/config.yaml`. `DO_NOT_TRACK=1` or `OPENSPEC_TELEMETRY=0`
+is the environment equivalent of the persisted telemetry setting.
 
 ### Bumping OpenSpec
 

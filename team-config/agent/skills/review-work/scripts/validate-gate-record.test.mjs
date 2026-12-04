@@ -1845,6 +1845,25 @@ function gateText({ cls, tier, whole, assessment, extra, example }) {
   return `${text.trimEnd()}\n${extra}`
 }
 
+// A valid Verification plan for the fixture's specs: one unit entry per requirement and, so a
+// concurrency-state fixture passes too, one entry per scenario.
+function planFor(specs) {
+  const entries = []
+  for (const [rel, text] of Object.entries(specs)) {
+    let requirement
+    for (const line of text.split("\n")) {
+      const named = /^### Requirement:\s*(.+?)\s*$/.exec(line)?.[1]
+      if (named !== undefined) {
+        requirement = `${path.posix.dirname(rel)} / ${named}`
+        entries.push(`- Requirement: ${requirement}\n  - Level: unit\n  - Proof: \`test/update.test.ts\`, RED output at \`red/update.txt\`\n`)
+      }
+      const scenario = /^#### Scenario:\s*(.+?)\s*$/.exec(line)?.[1]
+      if (scenario !== undefined && requirement !== undefined) entries.push(`- Scenario: ${requirement} / ${scenario}\n  - Proof: \`test/update.test.ts\` ${scenario}\n`)
+    }
+  }
+  return entries.join("")
+}
+
 function writeFolder(folder, { cls, tier, whole, assessment, specs, skipSpecs, gateExtra, example }) {
   mkdirSync(folder, { recursive: true })
   const write = (rel, text) => {
@@ -1859,7 +1878,7 @@ function writeFolder(folder, { cls, tier, whole, assessment, specs, skipSpecs, g
     [/- `<existing-capability-path>`:[^\n]*\n/, ""],
     [/<!-- Affected code[^]*?-->/, "The update endpoint and its tests."],
   ]))
-  write("design.md", template("design.md").replace(/<!--[^]*?-->/g, "Fixture text for the design section."))
+  write("design.md", fillTemplate(template("design.md"), [[/## Verification plan\n[^]*?(?=\n## )/, `## Verification plan\n\n${planFor(specs)}`]]).replace(/<!--[^]*?-->/g, "Fixture text for the design section."))
   write("tasks.md", fillTemplate(template("tasks.md").replace(/<!-- Task Group Name -->/g, "Update").replace(/<!-- Task description --> Verify: `<deterministic command>`/g, () => {
     tasks += 1
     return `Implement step ${tasks}. Verify: \`bun test step-${tasks}.test.ts\``

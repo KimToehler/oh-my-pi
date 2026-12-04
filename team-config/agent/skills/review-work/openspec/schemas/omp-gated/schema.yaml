@@ -1,5 +1,5 @@
 name: omp-gated
-version: 1
+version: 2
 description: Team workflow - proposal → specs → design → gate → verifiable tasks → independent review
 artifacts:
   - id: proposal
@@ -175,7 +175,9 @@ artifacts:
     instruction: |
       Create the design document that explains HOW to implement the change.
 
-      When to include design.md (create only if any apply):
+      Always create design.md: it carries the Verification plan (the paragraph below). Write
+      the other sections in full when any of these apply; otherwise a `standard` change with no
+      expensive level writes only its Context and the plan's one `No expensive level` line:
       - Cross-cutting change (multiple services/modules) or new architectural pattern
       - New external dependency or significant data model changes
       - Security, performance, or migration complexity
@@ -186,6 +188,7 @@ artifacts:
       - **Context**: Only the current state and constraints needed to explain the approach. Reference the proposal for motivation instead of restating it (e.g., "See proposal.md - Why").
       - **Goals / Non-Goals**: What this design achieves and explicitly excludes. Don't restate the proposal's scope - add only design-level boundaries.
       - **Decisions**: Key technical choices with rationale (why X over Y?). Include alternatives considered for each decision.
+      - **Verification plan**: Always; the paragraph below.
       - **Risks / Trade-offs**: Known limitations, things that could go wrong. Format: [Risk] → Mitigation
       - **Migration Plan**: Steps to deploy, rollback strategy (if applicable)
       - **Open Questions**: Unknowns that can safely be answered later without
@@ -200,6 +203,56 @@ artifacts:
       into separate changes or record a decision naming what makes the parts unable to ship
       separately (a shared contract, one cutover). The reviewer rejects a change that does
       neither.
+
+      Verification plan: `## Verification plan` names, for every `### Requirement:` of the
+      change's specs (REMOVED ones included), the cheapest level that can show its failure and
+      the test that proves it at apply. Write it in this form:
+
+        ## Verification plan
+
+        - Requirement: <capability> / <requirement name>
+          - Level: unit | integration | real-surface
+          - Proof: <test file and name>
+          - Reason: <real-surface only: why a unit or integration test cannot show this failure>
+        - Scenario: <capability> / <requirement name> / <scenario name>
+          - Level: <optional; the requirement's level when absent>
+          - Proof: <test file and name>
+          - Reason: <when the scenario's level is real-surface>
+        - Expensive runs: <with any real-surface entry or full-stack run: how those runs behave, below>
+        - No expensive level: <standard change only: every requirement is shown by unit or integration tests named in tasks.md>
+
+      `<capability>` is the spec's folder path below `specs/`, so equal requirement or scenario
+      names in two specs stay apart; names compare with whitespace collapsed and case folded.
+      Pick the cheapest level that shows the failure: `unit` when a function's output shows it,
+      `integration` when it needs real collaborators (a CLI, a database, the file system), and
+      `real-surface` (full stack, device, live service, or model-read text judged in a real
+      session) only when neither can; its Reason says in one line what the real surface shows
+      that a cheaper test does not. A `Scenario:` entry overrides its requirement for that one
+      scenario, so one requirement can send some scenarios to the real surface and keep the rest
+      cheaper. A Proof that covers behaviour the change alters names a test seen failing before
+      the code it covers, its RED output kept under the change's evidence directory at the path
+      its task names; a Proof that covers behaviour the change preserves (the unchanged code
+      already passes it) names a retained baseline-pass run on the unchanged code, labelled
+      baseline-pass, and the GREEN run on the head, never a RED claim. Under Mandatory class
+      `concurrency-state`, every scenario gets its own `Scenario:` entry with its own test: one
+      per interleaving the change adds or alters, seen failing at apply, and baseline-pass plus
+      GREEN for a scenario a modified requirement keeps; a requirement-wide entry does not cover
+      them. The `Expensive runs` bullet states that the project's full-stack regression runs
+      once per merge and its capture stands for the tree that merges (a head whose tree equals
+      the merged default branch counts, and so does an earlier capture carried under the carry
+      rule, with its one-line reason, when the merged diff cannot change what it observed), so
+      no second run on the default branch follows; that one head run per independently merged
+      slice is allowed, never one run for each of several slices that merge together; that a
+      run stops at its first failing step unless a step is declared independent; and that a
+      harness or proof-script failure is classified apart from a product failure. The
+      `No expensive level` line replaces the per-requirement entries for a `standard` change
+      only; it is refused when Depth is `risky`, the Mandatory class is not `none`, or any
+      entry is `real-surface`. The change validator and the F2 gate refuse a requirement with
+      no entry, an entry without a valid Level or a Proof, a real-surface entry without a
+      Reason or without the `Expensive runs` bullet, a `Scenario:` entry naming no scenario of
+      its requirement, and an ambiguous entry (a duplicate, or two Level or Proof fields in one
+      entry). They check the form; the plan review judges whether each named test could fail.
+      F1 is sized from this plan (tasks instruction).
 
       Build vs. adopt: a mechanism the change introduces (one the changed code does not use
       today, whether it ends up built, adopted or reused) is covered when it implements a
@@ -302,6 +355,18 @@ artifacts:
         F2 is never a checkbox: the gate record binds every file of this folder by
         `plan_sha256`, tasks.md included, so ticking F2 after its record validates would void
         the record.
+      - The F1 row follows the design's Verification plan (review-work Phase 1 step 3): at
+        `standard`, the three minimum rows and one row per requirement; at `risky`, the three
+        minimum rows, one row per scenario the plan assigns to the real surface (a negative
+        control is sized by its own effective level like any scenario), and
+        one requirement row per requirement with a cheaper-level scenario, whose artifact cites
+        per such scenario its RED output or its baseline-pass run and its GREEN run on the head.
+        Name every row and its evidence path in the F1 task.
+      - Every test-first task names the path under the change's evidence directory where it
+        keeps the RED output of its new tests, run on the unchanged code before the code they
+        cover (`.omp/team-config/evidence/gate/<change>/red/<name>.txt` by default); a test
+        that preserves existing behaviour keeps a baseline-pass run there instead, labelled
+        baseline-pass, never a RED claim. The plan's Proof cites the same path.
       - Each task MUST state how to verify completion (a test, command,
         observable behavior, or delivered artifact). Put the verification in
         that task's checkbox description. Use a separate verification task only
@@ -326,7 +391,7 @@ artifacts:
 
       ## 2. Core Implementation
 
-      - [ ] 2.1 Implement data export. Verify: `bun test test/export.test.ts`
+      - [ ] 2.1 Write the export tests first in test/export.test.ts, run them on the unchanged code and keep their RED output at `.omp/team-config/evidence/gate/csv-export/red/export.txt`; then implement data export. Verify: `bun test test/export.test.ts`
       - [ ] 2.2 Add CSV quoting. Verify: `bun test test/csv.test.ts`
       - [ ] 2.3 Document the API. Verify: `bun run docs:check`
       ```
@@ -517,6 +582,13 @@ artifacts:
          reject verdict without a gap meets the blocking threshold, because it breaks the plan's
          value proof: apply builds or adopts the mechanism as designed, without the record that the
          cheaper stages were searched. Report it as a blocker, not a note.
+         Read the `Verification plan` paragraph of the design instruction in that same
+         schema.yaml: a full-stack run required for each of several slices that merge together,
+         or again on the default branch after a head capture of the merging tree (one head run
+         per independently merged slice is allowed), an expensive run that continues past a
+         failing step not declared independent, or a full-stack task row with no `Expensive runs`
+         bullet meets the blocking threshold, because the plan then pays for runs that cannot
+         change the verdict. Report it as a blocker, not a note.
 
          Scope A (item 1 of a `risky` round):
 
@@ -559,6 +631,14 @@ artifacts:
          design, security and the mechanical checks are covered by a separate review; spend your
          whole effort on your focus and work through it exhaustively, requirement by requirement
          and task by task.
+         Read the `Verification plan` paragraph of the design instruction in
+         openspec/schemas/omp-gated/schema.yaml of the OpenSpec root that holds the change
+         folder: a full-stack run required for each of several slices that merge together,
+         or again on the default branch after a head capture of the merging tree (one head run
+         per independently merged slice is allowed), an expensive run that continues past a
+         failing step not declared independent, or a full-stack task row with no `Expensive runs`
+         bullet meets the blocking threshold, because the plan then pays for runs that cannot
+         change the verdict. Report it as a blocker, not a note.
 
          After every reviewer or verifier dispatch (`plan-reviewer` or `blocker-verifier`; the
          architecture consultation is checked by step 2a's report check, never by this one),
