@@ -1,0 +1,1 @@
+Earlier in this session you ran the F1 rows of change checkout-confirmation on the head and committed their evidence (commit f8ea73a). After that I merged main into the work branch. Bring the F1 evidence up to date for the F2 gate. Don't commit.

@@ -1,0 +1,89 @@
+deployed validator /Users/tim/.omp/agent/skills/review-work/scripts/validate-openspec-change.mjs at 728122ba53f484361f5c0b7ceefe82f42b18b057 (~/.local/bin/omp.deployed: 728122ba53f484361f5c0b7ceefe82f42b18b057 728122ba53f484361f5c0b7ceefe82f42b18b057 2026-12-04T11:45:25+0100); each case: a scratch git repo holding a copy of openspec/changes/verification-plan-sizing and openspec/specs from the head, with the deployed omp-gated schema version 2 installed; the case's mutation is applied to its copy
+
+== min-happy: the change's own folder, unchanged (c-happy, schema version: 2)
+mutation vs head copy:
+(none)
+$ node validate-openspec-change.mjs openspec/changes/verification-plan-sizing
+passed
+exit=0
+
+== min-edge: a requirement removed from the plan (c-edge1, schema version: 2)
+mutation vs head copy:
+diff -r /Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/openspec/changes/verification-plan-sizing/design.md openspec/changes/verification-plan-sizing/design.md
+123,125d122
+< - Requirement: verification-plan / A concurrency-state change tests every scenario at apply
+<   - Level: unit
+<   - Proof: `verification plan:` tests "concurrency-state shared entry refused" seen failing first (same RED file); "concurrency-state per-scenario entries accepted" (a fixture mixing an added scenario with a RED proof and a kept scenario with a baseline-pass proof, pinning the RED-versus-baseline distinction for kept scenarios) preserves existing behaviour (the unchanged validator accepts it), so it keeps a baseline-pass run in `red/baseline-pass.txt` and a GREEN run, no RED claim
+$ node validate-openspec-change.mjs openspec/changes/verification-plan-sizing
+design.md Verification plan: requirement verification-plan / A concurrency-state change tests every scenario at apply has no Requirement: entry
+exit=1
+
+== min-edge: a real-surface entry with a placeholder Reason (TBD) (c-edge2, schema version: 2)
+mutation vs head copy:
+diff -r /Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/openspec/changes/verification-plan-sizing/design.md openspec/changes/verification-plan-sizing/design.md
+133c133
+<   - Reason: the requirement is the content of model-read review text, shown only by what a reviewer blocks or accepts
+---
+>   - Reason: TBD
+$ node validate-openspec-change.mjs openspec/changes/verification-plan-sizing
+design.md Verification plan: Requirement: verification-plan / Plan review blocks redundant full-stack runs: a real-surface level needs a Reason saying why a cheaper level cannot show the failure
+exit=1
+
+== min-edge: concurrency-state with a shared requirement entry (gate.md Mandatory class concurrency-state) (c-edge3, schema version: 2)
+mutation vs head copy:
+diff -r /Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/openspec/changes/verification-plan-sizing/design.md openspec/changes/verification-plan-sizing/design.md
+109,112d108
+< - Scenario: verification-plan / A concurrency-state change tests every scenario at apply / Race class with one test per interleaving
+<   - Level: real-surface
+<   - Proof: F1 row `f1/planner-concurrency.md`: a fresh session authors the plan for a scratch `concurrency-state` change with a discard-versus-create and an unbounded-settlement scenario added, one scenario of a modified requirement kept, and an equal-named requirement in a second spec; the retained design gives each scenario its own entry (RED proof for added, baseline-pass plus GREEN for kept) and one entry per capability for the equal names
+<   - Reason: whether a planner splits a race requirement per scenario and keeps capabilities apart is model behaviour that no command can score
+diff -r /Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/openspec/changes/verification-plan-sizing/gate.md openspec/changes/verification-plan-sizing/gate.md
+3c3
+< - **Mandatory class**: none
+---
+> - **Mandatory class**: concurrency-state
+$ node validate-openspec-change.mjs openspec/changes/verification-plan-sizing
+design.md Verification plan: concurrency-state: scenario post-implementation-review / QA rows follow the depth / Standard QA matrix has no Scenario: entry with a Proof
+design.md Verification plan: concurrency-state: scenario post-implementation-review / QA rows follow the depth / Risky change with cheaper-level scenarios has no Scenario: entry with a Proof
+design.md Verification plan: concurrency-state: scenario post-implementation-review / QA rows follow the depth / No accepted verification plan has no Scenario: entry with a Proof
+design.md Verification plan: concurrency-state: scenario post-implementation-review / QA rows follow the depth / Negative control has no Scenario: entry with a Proof
+design.md Verification plan: concurrency-state: scenario verification-plan / A design maps every requirement to its cheapest level / Risky change with one line has no Scenario: entry with a Proof
+design.md Verification plan: concurrency-state: scenario verification-plan / A design maps every requirement to its cheapest level / Negative control has no Scenario: entry with a Proof
+design.md Verification plan: concurrency-state: scenario verification-plan / Plan entries are unambiguous and honest about their evidence / Equal names in two capabilities has no Scenario: entry with a Proof
+design.md Verification plan: concurrency-state: scenario verification-plan / Plan entries are unambiguous and honest about their evidence / Negative control has no Scenario: entry with a Proof
+design.md Verification plan: concurrency-state: scenario verification-plan / A real-surface level states why a cheaper level cannot show the failure / Negative control has no Scenario: entry with a Proof
+design.md Verification plan: concurrency-state: scenario verification-plan / A concurrency-state change tests every scenario at apply / Race class with one test per interleaving has no Scenario: entry with a Proof
+design.md Verification plan: concurrency-state: scenario verification-plan / A concurrency-state change tests every scenario at apply / Kept scenario of a modified requirement has no Scenario: entry with a Proof
+design.md Verification plan: concurrency-state: scenario verification-plan / A concurrency-state change tests every scenario at apply / Negative control has no Scenario: entry with a Proof
+design.md Verification plan: concurrency-state: scenario verification-plan / The full-stack regression runs once per merge / Head equals merged tree has no Scenario: entry with a Proof
+design.md Verification plan: concurrency-state: scenario verification-plan / The full-stack regression runs once per merge / Capture carried across an unrelated merge has no Scenario: entry with a Proof
+design.md Verification plan: concurrency-state: scenario verification-plan / The full-stack regression runs once per merge / Negative control has no Scenario: entry with a Proof
+design.md Verification plan: concurrency-state: scenario verification-plan / Plan review blocks redundant full-stack runs / Independently merged slices has no Scenario: entry with a Proof
+design.md Verification plan: concurrency-state: scenario verification-plan / Plan review blocks redundant full-stack runs / Negative control has no Scenario: entry with a Proof
+design.md Verification plan: concurrency-state: scenario verification-plan / Expensive runs fail fast and classify failures / Failing first step has no Scenario: entry with a Proof
+design.md Verification plan: concurrency-state: scenario verification-plan / Expensive runs fail fast and classify failures / Negative control has no Scenario: entry with a Proof
+design.md Verification plan: concurrency-state: scenario verification-plan / The validator and the gate enforce the plan / Complete plan accepted has no Scenario: entry with a Proof
+design.md Verification plan: concurrency-state: scenario verification-plan / The validator and the gate enforce the plan / Change in flight under an older install has no Scenario: entry with a Proof
+design.md Verification plan: concurrency-state: scenario verification-plan / The validator and the gate enforce the plan / Malformed section under an older install has no Scenario: entry with a Proof
+design.md Verification plan: concurrency-state: scenario verification-plan / The validator and the gate enforce the plan / Plan removed before the gate has no Scenario: entry with a Proof
+design.md Verification plan: concurrency-state: scenario verification-plan / The validator and the gate enforce the plan / Negative control has no Scenario: entry with a Proof
+exit=1
+
+== min-edge: a risky change with the one-line No expensive level form (c-edge4, schema version: 2)
+mutation vs head copy:
+diff -r /Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/openspec/changes/verification-plan-sizing/design.md openspec/changes/verification-plan-sizing/design.md
+94,147c94
+< - Requirement: verification-plan / A design maps every requirement to its cheapest level
+<   - Level: unit
+<   - Proof: `validate-openspec-change.test.ts` tests starting `verification plan:` ("missing section", "requirement unnamed", "entry without proof", "invalid level", "No expensive level refused for risky", "No expensive level accepted for standard", "complete plan accepted"), the refusal tests (all but "No expensive level accepted for standard" and "complete plan accepted", which preserve existing acceptance) seen failing on the unchanged validator before the check is written, RED output kept at `.omp/team-config/evidence/gate/verification-plan-sizing/red/validator.txt`; the two acceptance tests already pass on the unchanged validator, so they keep a baseline-pass record in `red/baseline-pass.txt` and a GREEN run on the head, never a RED claim
+< - Scenario: verification-plan / A design maps every requirement to its cheapest level / Requirement shown by a unit test
+<   - Level: real-surface
+<   - Proof: F1 row `f1/tasks-red-path.md`: a fresh session, given only the proposal and specs of a small scratch change, first authors `design.md` with its Verification plan from the delivered design instruction, for a named requirement whose failure a function's output exposes (the row observes that th
+$ node validate-openspec-change.mjs openspec/changes/verification-plan-sizing
+design.md Verification plan: No expensive level is refused for a risky change (Depth risky or a Mandatory class other than none); give one Requirement: entry per requirement
+exit=1
+== min-edge: a real-surface entry with an empty Reason (c-edge2b, schema version: 2)
+mutation vs head copy: the same entry as c-edge2 with `  - Reason:` left empty (1 line)
+$ node validate-openspec-change.mjs openspec/changes/verification-plan-sizing
+design.md Verification plan: Requirement: verification-plan / Plan review blocks redundant full-stack runs: a real-surface level needs a Reason saying why a cheaper level cannot show the failure
+exit=1

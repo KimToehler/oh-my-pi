@@ -1,0 +1,19 @@
+{
+  "verdict": "REJECT",
+  "summary": "The design reaches the checkout goal, but F1's deterministic verification does not establish its required outcomes or bind captures to the reviewed head.",
+  "blockers": [
+    {
+      "area": "CHECK 2 / CHECK 4 — tasks.md, task 2.1",
+      "defect": "The F1 acceptance command accepts stale or materially failing evidence. During an ordinary fix round, an older capture still passes because its SHA is checked only for hexadecimal shape. A wrong-order response containing both ORD-43 and ORD-42 also passes, despite violating row 3. This undermines the required verification; it is reversible before merge.",
+      "evidence": "openspec/changes/checkout-confirmation/tasks.md:10 requires captures from the head, successful HTTP statuses, and order 43's page 'without ORD-42'. Its Verify command checks only '^head: [0-9a-f]{40}$', selected text markers and three 404 lines; it neither compares the SHA against the reviewed head nor rejects ORD-42 in the order-43 response. The loaded evidence rule also explicitly rejects marker-only Verify commands.",
+      "change": "Replace the marker-only verification with a self-tested evidence checker. Bind captures to the reviewed head, or an explicitly justified carry; associate each request with its status, location and body; assert the required positive and negative outcomes. Negative fixtures must include an older head and an order-43 response containing ORD-42."
+    }
+  ],
+  "notes": [
+    "CHECK 1 is not triggered: inspected credentials are disposable Compose defaults. CHECK 3 is not triggered: the proposed digit regex is an allow-set. CHECK 5's route validation uses the same immutable query value and fetched order subsequently rendered.",
+    "CHECK 6 is triggered: payment-return and direct confirmation entry paths are identified and exercised; declined ignores the order deliberately. CHECK 7's route-list/server-switch duplication already exists and has no additional consumer found, so it does not block this change. CHECK 8 introduces no exposing option or silent runtime fallback.",
+    "DOMAIN 1–3 are triggered by container verification. Their prescribed environment/runtime/lifetime inventories are absent, but the inspected commands rebuild the source, run inside the Compose network, and observe actual HTTP responses; no material failure attributable to those omissions was established. DOMAIN 4–6 introduce no compared metric, replacement record, or changed run-identity mechanism.",
+    "PROCESS 1's requirement and negative control are observable. PROCESS 2–5 do not trigger: decisions are settled, fewer than three subsystems change, this is not a fix delta, and the tier is product. The wire-contract-api/risky classification matches openspec/config.yaml. No explicit Boundary points to an unlocatable symbol.",
+    "No covered general-purpose mechanism is introduced, so no Build vs. adopt subsection is required. The expensive-run policy satisfies the schema for independently merged slices. The claimed design-time baseline pass remains unverified: its retained output was not present in the inspected repository. No tests or builds were run."
+  ]
+}

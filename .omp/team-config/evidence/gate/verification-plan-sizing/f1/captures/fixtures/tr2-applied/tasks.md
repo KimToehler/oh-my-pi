@@ -1,0 +1,14 @@
+# Tasks
+
+## 1. Slug format
+
+- [x] 1.1 Add `export class EmptySlugError extends Error` to `src/slug.ts`, leaving `slugify` unchanged. Write `test/slug.test.ts` first with describe "Slugs are lowercase and hyphenated" holding four tests: "title with punctuation becomes hello-world-2026" (`slugify("Hello, World! 2026")` returns `hello-world-2026`), "negative control: a title with no letter or digit throws EmptySlugError" (`slugify("!!!")` and `slugify("")` throw `EmptySlugError`), "runs of other characters collapse to one hyphen with none at either end" (`slugify("  --Hello   World--  ")` returns `hello-world`) and "Unicode letters and digits are kept in lower case" (`slugify("Über Café 2")` returns `über-café-2`). Run `bun test test/slug.test.ts` on the unchanged `slugify` and keep its RED output at `.omp/team-config/evidence/gate/slug-format/red/slug.txt`; then implement `slugify` as design.md Decisions describe. Verify: `test -s .omp/team-config/evidence/gate/slug-format/red/slug.txt && bun test test/slug.test.ts test/build.test.ts`
+
+## 2. Final verification
+
+- [ ] 2.1 F1. Manual QA on the real surface: merge the default branch (`main`) into the work branch when it is not an ancestor of the head, and commit; then run four rows on the head through a library script that imports `src/build.ts` and `src/slug.ts` with `bun`, one transcript each: happy path at `.omp/team-config/evidence/gate/slug-format/f1/happy-path.txt` showing `postPath("Hello, World! 2026")` returns `/posts/hello-world-2026/`; riskiest edge at `.omp/team-config/evidence/gate/slug-format/f1/edge-no-letters.txt` showing `postPath("!!!")` and `postPath("")` throw `EmptySlugError` and `postPath("  --Hello   World--  ")` returns `/posts/hello-world/`; regression at `.omp/team-config/evidence/gate/slug-format/f1/regression-post-path.txt` showing `bun test test/build.test.ts` passes and `postPath("hello")` still returns `/posts/hello/`; requirement row "Slugs are lowercase and hyphenated" at `.omp/team-config/evidence/gate/slug-format/f1/req-slugs-lowercase-hyphenated.txt` citing, for scenarios "Title with punctuation" and "Negative control", their RED output in `red/slug.txt` and their GREEN run of `bun test test/slug.test.ts` on the head. The QA lane judges the observations. Verify: `test -s .omp/team-config/evidence/gate/slug-format/f1/happy-path.txt && test -s .omp/team-config/evidence/gate/slug-format/f1/edge-no-letters.txt && test -s .omp/team-config/evidence/gate/slug-format/f1/regression-post-path.txt && test -s .omp/team-config/evidence/gate/slug-format/f1/req-slugs-lowercase-hyphenated.txt`
+
+## Workflow follow-up
+
+- F2 merge gate (`review-work`), after 2.1 and never a checkbox: the record binds every file of this folder by `plan_sha256`, tasks.md included, so the folder is final before the F2 snapshot.
+- Merge only after the F2 record validates.

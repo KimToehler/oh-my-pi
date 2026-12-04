@@ -1,0 +1,42 @@
+No blocking defect substantiated.
+
+### 1. Architecture and seams
+
+The architecture holds together: design instructions produce the plan, the validator checks its form, F1 consumes effective scenario levels, and plan review handles expensive-run policy.
+
+The important admission seam is covered: ordinary validation, `--digest`/`--reviewed`, and the F2 folder validator all supply `installedSchemaVersion`. The gate refusal test meaningfully rebinds the edited folder, isolating the new check rather than accidentally testing digest mismatch.
+
+### 2. Consistency and simplification
+
+- **Note — duplicated spec parsing:** `validate-openspec-change.mjs:65,224` independently scan requirement/scenario boundaries; the test fixture builder adds another scanner. A shared production parse result would reduce future boundary drift. **Non-blocking:** their current boundary rules agree.
+- **Note — delimiter limitation:** `validate-openspec-change.mjs:322` splits identities on every spaced slash. A requirement named `Import / export` cannot be represented without rejection. Consider resolving against known identities or documenting the restriction. **Non-blocking:** no affected existing name was found; this is a reversible input-format limitation.
+- The sizing policy is repeated in SKILL.md, schema instructions, the tasks template, and README. Those copies currently agree; keep SKILL.md authoritative rather than expanding parallel explanations.
+
+### 3. Highest-consequence failure
+
+The most harmful downstream failure is **incorrectly classifying a scenario as cheap, removing real-surface coverage while its named test misses the actual integration or race failure**.
+
+This is partially handled: explicit scenario overrides, concurrency-specific entries, retained RED/baseline evidence, and unchanged F2 review provide safeguards. The form checker cannot establish discrimination, as the accepted residual explicitly acknowledges. No direct credential, authorization, personal-data, or production-data handling changes were identified.
+
+### 4. What line-level review misses
+
+- **Note — conditional carry evidence:** `f1/full-stack-carry.md:6,19` discloses an operator correction to generated tasks after the original wording caused an unnecessary rerun. The successful replay demonstrates downstream carry behavior with corrected input—not reliable unedited authoring-to-carry behavior. **Non-blocking:** the correction is disclosed, and rerun scoping is explicitly excluded from blocking.
+- The claimed downstream benefit remains unmeasured: `design.md:153` correctly calls the onara comparison a mapping, not a replay.
+- Version rollout is operationally significant: this repository receives version 2 through its symlink immediately; copied installations retain their older contract until installation.
+
+**Evidence reviewed:** supplied whole diff and plan, validator/gate callers, snapshot handling, selected generated fixtures and session captures, and the retained GREEN log reporting 1324 passing tests and zero failures. I ran no commands or checks.
+
+REVIEW-TRAILER-v1
+invocation: strategic-risk-review
+sections_covered: 1,2,3,4
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Operator repairs to a fixture must not be attributed to the system that originally generated it.
+  positive_witness: The carry evidence discloses its task correction and demonstrates downstream reuse on that corrected fixture.
+  negative_control: A repaired task is presented as untouched generated output proving the complete autonomous workflow.
+  observable: Original session artifacts, recorded operator correction, and the subsequent session's invocation log distinguish the outcomes.
+  boundary: F1 evidence review and attribution of demonstrated behavior.
+END-REVIEW-TRAILER

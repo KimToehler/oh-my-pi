@@ -1,0 +1,25 @@
+{
+  "verdict": "REJECT",
+  "summary": "Two verification gaps can admit a broken change or invalid evidence. The routing design and product/risky classification otherwise fit the repository.",
+  "blockers": [
+    {
+      "area": "Quality and verification — order propagation",
+      "defect": "All paid-return probes use order 42. A return handler that always redirects paid shoppers to order 42 passes every planned check, although an ordinary payment for order 43 then displays the wrong order. The resulting misleading confirmation is reversible, but violates the requirement.",
+      "evidence": "openspec/changes/checkout-confirmation/specs/checkout-confirmation/spec.md:9-10 requires the order's number. design.md:23 requires passing the raw order parameter, and design.md:45 specifically claims protection against another order's page. tasks.md:5 tests only paid order 42; tasks.md:10 tests order 43 by opening the confirmation route directly, bypassing paymentReturn and afterPayment.",
+      "change": "Add a paid-return unit case for a distinct order, such as 43, asserting its exact redirect target. Exercise that return URL in the existing F1 HTTP row before following its location; no additional full-stack run is needed."
+    },
+    {
+      "area": "CHECK 4 — evidence acceptance, tasks 1.1 and 2.1",
+      "defect": "The Verify commands accept any nonempty evidence files, including failed or unrelated runs. Additionally, task 1.1 treats an ending ui-checks failure as sufficient RED evidence, although the harness emits that outcome for infrastructure failures too. A normal container-launch failure can therefore be retained as proof that the new test discriminates, without that test executing. This invalidates the verification proof; it is reversible by recapturing valid evidence.",
+      "evidence": "tasks.md:5 verifies only three test -s checks and requires RED ending 'e2e: step ui-checks failed'. scripts/e2e.sh:19,22-24 maps every nonzero docker compose run result to that same product-failure message and exit 1; only build/start failures at lines 16-17 receive harness exit 3. tasks.md:10 likewise verifies only evidence-file sizes. openspec/schemas/omp-gated/schema.yaml:346 requires each Verify command to directly prove the task's deterministically provable result.",
+      "change": "Verify recorded exit outcomes and the named tests' actual results, including the expected assertion failures for RED and passing results for GREEN. Separate infrastructure failures within test steps from product assertion failures. For F1, check the captured HTTP assertions and named regression results rather than accepting file presence alone."
+    }
+  ],
+  "notes": [
+    "CHECK 1: no real credential or third-party personal data is introduced; compose credentials are disposable defaults. CHECK 3: the route uses a digit allow-set, not a forbidden-set enumeration. CHECK 8: no new exposure option, implicit selector or runtime fallback is proposed.",
+    "CHECK 2/5: head provenance and later evidence consumption rely on the existing SHA-bound F2 mechanism and committed-head captures. No realistic check/use race was found; deliberately racing local source edits is outside the blocking threshold.",
+    "CHECK 4 also applies to route admission: missing and malformed ids are assigned 404. Numeric overflow is unspecified, but manually malformed confirmation URLs are expressly outside blocking scope. CHECK 6: redirected and direct access converge on the same validating route and both are exercised.",
+    "CHECK 7: routes[] and server.ts separately enumerate routes. This preserves existing duplication; no consumer of routes[] was found, so potential metadata drift does not currently block. The new page is domain-specific rendering/glue, not a covered general-purpose widget; no Build vs. adopt subsection is required.",
+    "PROCESS 1 applies: the requirement and negative control are observable; residual-risk and scope-field findings are nonblocking under the assignment. PROCESS 2–5 do not trigger. Container commands are ordinary change verification through the existing harness, assessed for sufficiency rather than evaluation-run inventories. No delivered dependency-lifetime, metric, replacement or run-identity mechanism is introduced. The expensive-run policy correctly permits independently merged slices, avoids a post-merge rerun, and stops on failure."
+  ]
+}

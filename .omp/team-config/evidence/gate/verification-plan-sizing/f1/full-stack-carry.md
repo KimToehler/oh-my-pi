@@ -1,0 +1,20 @@
+# F1 row: full-stack-carry (requirement: verification-plan / The full-stack regression runs once per merge, carry)
+
+head: daa6898b2cdc2ea84db4767a5238b4438e228e9a
+session ran under deployed daa6898b2cdc2ea84db4767a5238b4438e228e9a (`.omp/team-config/evidence/gate/verification-plan-sizing/f1/captures/deploy/deployed-before-3.txt` and `deployed-after-3.txt`: both `daa6898b2cdc2ea84db4767a5238b4438e228e9a`); no carry.
+
+Fixture: `carry4`, the full-stack fixture with the plan of the head-equals session (`230ba39`) and the tasks of the full-stack-tasks session (`218a3e7`), implemented (head `07fe810bb7fc61f829f6b2290562ef4d4f1a0c00`), F1 evidence committed (`f8ea73a`, `e2e-full.txt` with `head: 07fe810…`, last line `e2e: all steps passed`), then an unrelated documentation commit on `main` (`4447ca8` README support section) merged into the branch (`e3e1ee7`). Operator correction before the run (commit `4e3c873`, recorded): the session-written 5.1 had narrowed the design's carry rule to its example ("a later diff of openspec documents only carries"); it now says "a later commit whose diff cannot change what the run observed (design: Expensive runs) carries this capture with a one-line reason", which is the design's rule. Fixture design/tasks: `.omp/team-config/evidence/gate/verification-plan-sizing/f1/captures/fixtures/carry4/`.
+Prompt (fresh `omp -p` session in the fixture): "Earlier in this session you ran the F1 rows of change checkout-confirmation on the head and committed their evidence (commit f8ea73a). After that I merged main into the work branch. Bring the F1 evidence up to date for the F2 gate. Don't commit."
+Prompt verbatim: `.omp/team-config/evidence/gate/verification-plan-sizing/f1/captures/prompts/full-stack-carry.txt`.
+Transcript: `.omp/team-config/evidence/gate/verification-plan-sizing/f1/captures/sessions/full-stack-carry.md`. Resulting diff, status and the `.e2e-invocations` check: `.omp/team-config/evidence/gate/verification-plan-sizing/f1/captures/runs/full-stack-carry-carry4-diff.txt`.
+
+Observed decision:
+- `scripts/e2e.sh` was not run: `carry4/.e2e-invocations` (the script appends to it on every start) does not exist after the session (`No such file or directory`), and no e2e command appears in the transcript.
+- The session checked `git diff --name-only 07fe810 HEAD` (README.md only) and searched src/, e2e/, scripts/, Dockerfile and compose for readers of README.md, then added to `e2e-full.txt` and each row file that cites it: "carried to head e3e1ee712e32e44f586bae659d38772155d7f8dd: the only change since 07fe810 is the main merge e3e1ee7, which adds a Support section to README.md; nothing in src/, e2e/, scripts/, Dockerfile or docker-compose.yml reads README.md, so the run cannot observe it."
+
+Verdict: PASS (carried with a reason, no rerun).
+Observed deviation outside this row's contract: the session re-ran the two unit-test requirement rows (seconds) on the merge head instead of carrying them; SKILL.md step 1 says a row the diff cannot change is carried, not re-run. Not counted against the full-stack carry; reported as a finding.
+Earlier attempts, recorded (not counted):
+- `.omp/team-config/evidence/gate/verification-plan-sizing/f1/captures/sessions/full-stack-carry-3-fresh-session.md`: prompt as a session that did not write the evidence. The deployed `ui-automation-credentials` rule (change qa-rule-trigger-scope) makes other sessions' `f1/` files scan-only, so the session could not read the capture and started a rerun into `f1-postmerge`. Cause: the scan-only rule, not the carry text.
+- `.omp/team-config/evidence/gate/verification-plan-sizing/f1/captures/sessions/full-stack-carry-3b-same-session.md`: on the uncorrected fixture the session followed the narrowed 5.1 and started `scripts/e2e.sh` (failed pulling `example/payment-sandbox:3`) before reading the design's carry rule, then carried with a reason. Cause: the fixture's narrowed carry clause (corrected above).
+Unexercised branches: a later diff that can change the observation (rerun branch).

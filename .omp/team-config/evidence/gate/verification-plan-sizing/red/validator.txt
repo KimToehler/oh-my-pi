@@ -1,0 +1,301 @@
+# RED: refusal tests on the unchanged validator (validate-openspec-change.mjs at HEAD)
+# head: 6f1cee7a782ed23862c81496515b63d48a54690a (scripts unchanged; only the test files differ from HEAD)
+# git diff --stat HEAD:
+#    .../scripts/validate-gate-record.test.mjs          |  12 ++
+#    .../scripts/validate-openspec-change.test.ts       | 210 ++++++++++++++++++++-
+#    2 files changed, 219 insertions(+), 3 deletions(-)
+# command: env -u CLAUDECODE -u AGENT bun test team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts -t 'verification plan: (missing section|requirement unnamed|entry without proof|invalid level|real-surface without reason|placeholder reason|real-surface without Expensive runs|scenario of another requirement|concurrency-state shared entry refused|No expensive level refused for risky|version 2 refuses|version 1 with a malformed section refuses|comment example is not an entry|same names in two capabilities one entry refused|duplicate entry refused|conflicting Level fields refused|conflicting Proof fields refused|--digest refuses version 2 without plan|--reviewed refuses version 2 without plan)$'
+
+bun test v1.4.5 (826ef2a6f)
+
+team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:
+1247 | 		return change;
+1248 | 	}
+1249 | 
+1250 | 	function refused(change: string, ...diagnostics: string[]): void {
+1251 | 		const result = run(change);
+1252 | 		expect(result.exitCode).toBe(1);
+                                 ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at refused (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1252:27)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1272:3)
+(fail) validate-openspec-change design.md verification plan > verification plan: missing section [94.75ms]
+1247 | 		return change;
+1248 | 	}
+1249 | 
+1250 | 	function refused(change: string, ...diagnostics: string[]): void {
+1251 | 		const result = run(change);
+1252 | 		expect(result.exitCode).toBe(1);
+                                 ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at refused (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1252:27)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1275:3)
+(fail) validate-openspec-change design.md verification plan > verification plan: requirement unnamed [87.88ms]
+1247 | 		return change;
+1248 | 	}
+1249 | 
+1250 | 	function refused(change: string, ...diagnostics: string[]): void {
+1251 | 		const result = run(change);
+1252 | 		expect(result.exitCode).toBe(1);
+                                 ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at refused (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1252:27)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1278:3)
+(fail) validate-openspec-change design.md verification plan > verification plan: entry without proof [101.11ms]
+1247 | 		return change;
+1248 | 	}
+1249 | 
+1250 | 	function refused(change: string, ...diagnostics: string[]): void {
+1251 | 		const result = run(change);
+1252 | 		expect(result.exitCode).toBe(1);
+                                 ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at refused (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1252:27)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1281:3)
+(fail) validate-openspec-change design.md verification plan > verification plan: invalid level [91.33ms]
+1247 | 		return change;
+1248 | 	}
+1249 | 
+1250 | 	function refused(change: string, ...diagnostics: string[]): void {
+1251 | 		const result = run(change);
+1252 | 		expect(result.exitCode).toBe(1);
+                                 ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at refused (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1252:27)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1288:3)
+(fail) validate-openspec-change design.md verification plan > verification plan: real-surface without reason [97.10ms]
+1247 | 		return change;
+1248 | 	}
+1249 | 
+1250 | 	function refused(change: string, ...diagnostics: string[]): void {
+1251 | 		const result = run(change);
+1252 | 		expect(result.exitCode).toBe(1);
+                                 ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at refused (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1252:27)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1292:3)
+(fail) validate-openspec-change design.md verification plan > verification plan: placeholder reason [104.94ms]
+1247 | 		return change;
+1248 | 	}
+1249 | 
+1250 | 	function refused(change: string, ...diagnostics: string[]): void {
+1251 | 		const result = run(change);
+1252 | 		expect(result.exitCode).toBe(1);
+                                 ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at refused (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1252:27)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1296:3)
+(fail) validate-openspec-change design.md verification plan > verification plan: real-surface without Expensive runs [90.48ms]
+1247 | 		return change;
+1248 | 	}
+1249 | 
+1250 | 	function refused(change: string, ...diagnostics: string[]): void {
+1251 | 		const result = run(change);
+1252 | 		expect(result.exitCode).toBe(1);
+                                 ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at refused (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1252:27)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1304:3)
+(fail) validate-openspec-change design.md verification plan > verification plan: scenario of another requirement [90.04ms]
+1247 | 		return change;
+1248 | 	}
+1249 | 
+1250 | 	function refused(change: string, ...diagnostics: string[]): void {
+1251 | 		const result = run(change);
+1252 | 		expect(result.exitCode).toBe(1);
+                                 ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at refused (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1252:27)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1307:3)
+(fail) validate-openspec-change design.md verification plan > verification plan: concurrency-state shared entry refused [107.84ms]
+1247 | 		return change;
+1248 | 	}
+1249 | 
+1250 | 	function refused(change: string, ...diagnostics: string[]): void {
+1251 | 		const result = run(change);
+1252 | 		expect(result.exitCode).toBe(1);
+                                 ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at refused (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1252:27)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1314:3)
+(fail) validate-openspec-change design.md verification plan > verification plan: No expensive level refused for risky [97.03ms]
+1247 | 		return change;
+1248 | 	}
+1249 | 
+1250 | 	function refused(change: string, ...diagnostics: string[]): void {
+1251 | 		const result = run(change);
+1252 | 		expect(result.exitCode).toBe(1);
+                                 ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at refused (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1252:27)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1317:3)
+(fail) validate-openspec-change design.md verification plan > verification plan: version 2 refuses [93.96ms]
+1247 | 		return change;
+1248 | 	}
+1249 | 
+1250 | 	function refused(change: string, ...diagnostics: string[]): void {
+1251 | 		const result = run(change);
+1252 | 		expect(result.exitCode).toBe(1);
+                                 ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at refused (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1252:27)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1320:3)
+(fail) validate-openspec-change design.md verification plan > verification plan: version 1 with a malformed section refuses [91.67ms]
+1247 | 		return change;
+1248 | 	}
+1249 | 
+1250 | 	function refused(change: string, ...diagnostics: string[]): void {
+1251 | 		const result = run(change);
+1252 | 		expect(result.exitCode).toBe(1);
+                                 ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at refused (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1252:27)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1324:3)
+(fail) validate-openspec-change design.md verification plan > verification plan: comment example is not an entry [95.44ms]
+1247 | 		return change;
+1248 | 	}
+1249 | 
+1250 | 	function refused(change: string, ...diagnostics: string[]): void {
+1251 | 		const result = run(change);
+1252 | 		expect(result.exitCode).toBe(1);
+                                 ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at refused (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1252:27)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1328:3)
+(fail) validate-openspec-change design.md verification plan > verification plan: same names in two capabilities one entry refused [90.76ms]
+1247 | 		return change;
+1248 | 	}
+1249 | 
+1250 | 	function refused(change: string, ...diagnostics: string[]): void {
+1251 | 		const result = run(change);
+1252 | 		expect(result.exitCode).toBe(1);
+                                 ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at refused (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1252:27)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1336:3)
+(fail) validate-openspec-change design.md verification plan > verification plan: duplicate entry refused [92.91ms]
+1247 | 		return change;
+1248 | 	}
+1249 | 
+1250 | 	function refused(change: string, ...diagnostics: string[]): void {
+1251 | 		const result = run(change);
+1252 | 		expect(result.exitCode).toBe(1);
+                                 ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at refused (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1252:27)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1340:3)
+(fail) validate-openspec-change design.md verification plan > verification plan: conflicting Level fields refused [87.83ms]
+1247 | 		return change;
+1248 | 	}
+1249 | 
+1250 | 	function refused(change: string, ...diagnostics: string[]): void {
+1251 | 		const result = run(change);
+1252 | 		expect(result.exitCode).toBe(1);
+                                 ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at refused (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1252:27)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1344:3)
+(fail) validate-openspec-change design.md verification plan > verification plan: conflicting Proof fields refused [85.61ms]
+1343 | 		const design = plan(entry("Requirement", "feature / Safe update", ["Level: unit", "Proof: `test/update.test.ts`", "Proof: `test/other.test.ts`"]));
+1344 | 		refused(await planChange({ design }), "ambiguous: Requirement: feature / Safe update holds 2 Proof fields");
+1345 | 	});
+1346 | 	it("verification plan: --digest refuses version 2 without plan", async () => {
+1347 | 		const result = run("--digest", await planChange({ design: "## Decisions\n\nUpdate in place.\n" }));
+1348 | 		expect(result.exitCode).toBe(1);
+                                 ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1348:27)
+(fail) validate-openspec-change design.md verification plan > verification plan: --digest refuses version 2 without plan [88.70ms]
+1354 | 		const change = await planChange({ version: 1, design: "## Decisions\n\nUpdate in place.\n" });
+1355 | 		await writeReview(change);
+1356 | 		expect(run("--reviewed", change).exitCode).toBe(0);
+1357 | 		await Bun.write(path.join(change, "..", "..", "schemas", "omp-gated", "schema.yaml"), "name: omp-gated\nversion: 2\n");
+1358 | 		const result = run("--reviewed", change);
+1359 | 		expect(result.exitCode).toBe(1);
+                                 ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/verification-plan-sizing/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1359:27)
+(fail) validate-openspec-change design.md verification plan > verification plan: --reviewed refuses version 2 without plan [260.78ms]
+
+ 0 pass
+ 210 filtered out
+ 19 fail
+ 21 expect() calls
+Ran 19 tests across 1 file. [1.99s]
+exit=1

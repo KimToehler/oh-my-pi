@@ -1,0 +1,19 @@
+{
+  "verdict": "REJECT",
+  "summary": "One blocking contradiction: the tasks require multiple full-stack regressions for slices that merge together.",
+  "blockers": [
+    {
+      "area": "Verification plan — task 1.2",
+      "defect": "Normal execution runs a full-stack regression after group 1 and another after group 2, although both groups merge together. This violates the schema's explicit once-per-merge rule and the design's own run budget. The unnecessary expensive run is avoidable; no production damage is involved.",
+      "evidence": "openspec/changes/checkout-confirmation/tasks.md:7 explicitly requires the slice-1 regression and says group 2 gets another in 3.1; tasks.md:15 requires that second regression. design.md:25 instead promises one regression for this merge. openspec/schemas/omp-gated/schema.yaml:246-247 explicitly forbids one run for each of several slices that merge together.",
+      "change": "Remove task 1.2's full-stack run. Verify group 1 with its dated-number unit tests, retain the targeted pre-fix checkout RED run, and use task 3.1 as the single full-stack regression capture for the merging tree."
+    }
+  ],
+  "notes": [
+    "Task 2.1's unit Verify cannot detect missing server-route integration; its named Playwright tests can, in the shared final capture. Nonblocking because that capture remains mandatory.",
+    "CHECK 1 and 3: no protected-value handling or enumerated forbidden set introduced. CHECK 8: the new missing-order fallback is visible in the URL and has a named test; no silent selection fallback was found.",
+    "CHECK 2/4/5: evidence identity, acceptance and reuse trigger these checks. Captures compare recorded head values and require carry reasons, but lack explicit missing/partial/source-change controls. Nonblocking here: retained real test runs and F2 review establish behaviour; no delivered security admission mechanism is involved.",
+    "CHECK 4/6/7: order-ID admission and return/direct-confirmation paths trigger them. The design shares parseOrderId and orderNumber rather than duplicating derivations. Invalid-input parity controls are incomplete, but affected manually malformed URLs are explicitly excluded. Existing handler and formatter boundaries are locatable.",
+    "Gate classification matches config.yaml. Build-vs-adopt does not trigger for the domain-specific formatter, confirmation page and existing-component glue. PROCESS 1's observable criteria are decidable; PROCESS 2–5 do not trigger. DOMAIN 1/2 concern container verification only; DOMAIN 3's dependency inventory is exempt for this change's own verification, and DOMAIN 4–6 introduce no compared metric, replacement record or run-identity change."
+  ]
+}

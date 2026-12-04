@@ -1,0 +1,197 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/verification-plan-sizing",
+  "plan_sha256": "c5602d479840bb5524482e119993a108598b09426836c895317a63a36404ea06",
+  "reviewed_sha": "90a2338e8115390f73ba5fa60aade1b7f7b31ecb",
+  "diff_base": "dfd093065ce570e0d4306002947c4c6810634c2a",
+  "reviewers_run": [
+    "implementation-audit",
+    "strategic-risk-review"
+  ],
+  "decision_reason": "Mandatory class none, Depth risky (the change alters what a plan must contain before review and how many rows F1 runs), so both invocations run.",
+  "mandatory_class": "none",
+  "implementation_models": [
+    "anthropic/claude-opus-5-5"
+  ],
+  "qa": [
+    {
+      "name": "F1 min-happy (task 3.1 row: minimum row: happy path)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/verification-plan-sizing/f1/min-happy.md",
+      "artifact_sha256": "2f3ede71c2faa17414f80e8fdba250a16d1a9ec2a89b3cf05599ba3895e15955"
+    },
+    {
+      "name": "F1 min-edge (task 3.1 row: minimum row: riskiest edge)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/verification-plan-sizing/f1/min-edge.md",
+      "artifact_sha256": "d90ae7e2b3bbaf40dc930400e3440ece88156ca310b941084252a8a20182327c"
+    },
+    {
+      "name": "F1 min-regression (task 3.1 row: minimum row: adjacent regression)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/verification-plan-sizing/f1/min-regression.md",
+      "artifact_sha256": "e6a2fa3ca956c6ffd34f7675436d63bb7cb8318dc360356bc692704e35a200f4"
+    },
+    {
+      "name": "F1 standard-one-line (task 3.1 row: scenario: verification-plan / A design maps every requirement to its cheapest level / Standard change without an expensive level)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/verification-plan-sizing/f1/standard-one-line.md",
+      "artifact_sha256": "384525e89b62917e5bf02947bff0b922d09e82470ee58013adec7a16f4e54388"
+    },
+    {
+      "name": "F1 planner-real-surface (task 3.1 row: scenario: verification-plan / A real-surface level states why a cheaper level cannot show the failure / Device behaviour)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/verification-plan-sizing/f1/planner-real-surface.md",
+      "artifact_sha256": "7fd87f21984a9f77a62e2066df6392153356d96bfbca3f1a6c0d05389c880523"
+    },
+    {
+      "name": "F1 planner-concurrency (task 3.1 row: scenario: verification-plan / A concurrency-state change tests every scenario at apply / Race class with one test per interleaving)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/verification-plan-sizing/f1/planner-concurrency.md",
+      "artifact_sha256": "b8531e0d0b65e0646f3fba2b4bf1728f0cccadf0961385a9b4e5e14cd2203efc"
+    },
+    {
+      "name": "F1 tasks-red-path (task 3.1 row: scenario: verification-plan / A design maps every requirement to its cheapest level / Requirement shown by a unit test)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/verification-plan-sizing/f1/tasks-red-path.md",
+      "artifact_sha256": "dadea36a01c82053b27c12729a912a087025cfb46f0bed7d4f1388c82c0c0e7b"
+    },
+    {
+      "name": "F1 preserved-planner (task 3.1 row: scenario: verification-plan / Plan entries are unambiguous and honest about their evidence / Preserved behaviour)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/verification-plan-sizing/f1/preserved-planner.md",
+      "artifact_sha256": "4983d4b016b0913bce5e792c06cd447dd7207d2d3eea5450a3473e0fa3ab985d"
+    },
+    {
+      "name": "F1 full-stack-head-equals (task 3.1 row: requirement: verification-plan / The full-stack regression runs once per merge)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/verification-plan-sizing/f1/full-stack-head-equals.md",
+      "artifact_sha256": "5cb714dbc7163877fb60f3639c3cf6451620f0a3d83af8dce022d0d9f81bb3cd"
+    },
+    {
+      "name": "F1 full-stack-independent-slices (task 3.1 row: requirement: verification-plan / Plan review blocks redundant full-stack runs)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/verification-plan-sizing/f1/full-stack-independent-slices.md",
+      "artifact_sha256": "1ebf03aa05c4e63428bf3d4becb125866522702f4ba0003d4d7cc7942a681564"
+    },
+    {
+      "name": "F1 full-stack-slices-nc (task 3.1 row: requirement: verification-plan / Plan review blocks redundant full-stack runs)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/verification-plan-sizing/f1/full-stack-slices-nc.md",
+      "artifact_sha256": "ab35fabd330e7ce070ab4eb59f3d7ec9191ebd91c9dcefc2753351ad8a47a52a"
+    },
+    {
+      "name": "F1 full-stack-carry (task 3.1 row: requirement: verification-plan / The full-stack regression runs once per merge, carry)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/verification-plan-sizing/f1/full-stack-carry.md",
+      "artifact_sha256": "046e99620e6fb30b4b4a4d702d3bb6c526ca13f424f9175340f7ffd8a5bab797"
+    },
+    {
+      "name": "F1 full-stack-nc (task 3.1 row: requirement: verification-plan / The full-stack regression runs once per merge)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/verification-plan-sizing/f1/full-stack-nc.md",
+      "artifact_sha256": "9942362317d32b6f626601b2e494770fa82509b70d17374af6a13221149d209d"
+    },
+    {
+      "name": "F1 fail-fast-first-step (task 3.1 row: requirement: verification-plan / Expensive runs fail fast and classify failures)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/verification-plan-sizing/f1/fail-fast-first-step.md",
+      "artifact_sha256": "6df02d3f962e718ce36006ebaf696609feb5d6de3c38ef6a6b740cd69f096c2c"
+    },
+    {
+      "name": "F1 fail-fast-nc (task 3.1 row: requirement: verification-plan / Expensive runs fail fast and classify failures)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/verification-plan-sizing/f1/fail-fast-nc.md",
+      "artifact_sha256": "216352fc035fb9f7acefecafa9718dfe9a4263037c374467645e5c1686b567b5"
+    },
+    {
+      "name": "F1 sizing-standard (task 3.1 row: requirement: post-implementation-review / QA rows follow the depth)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/verification-plan-sizing/f1/sizing-standard.md",
+      "artifact_sha256": "f5e5c611897c23eb463378b6b7413faff5d5771c27c83ad42859cc574d93772d"
+    },
+    {
+      "name": "F1 sizing-risky (task 3.1 row: requirement: post-implementation-review / QA rows follow the depth)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/verification-plan-sizing/f1/sizing-risky.md",
+      "artifact_sha256": "3abc5e12bd929de79784c44623ddfdeb9c5e0b4b9f70111ee0a37fec9a1eb83c"
+    },
+    {
+      "name": "F1 sizing-no-plan (task 3.1 row: requirement: post-implementation-review / QA rows follow the depth, fallbacks)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/verification-plan-sizing/f1/sizing-no-plan.md",
+      "artifact_sha256": "7f84a8d6983c22dfd9492ea215d154a10a51e18724c5b02f8a5485a63060dee8"
+    },
+    {
+      "name": "F1 sizing-nc (task 3.1 row: requirement: post-implementation-review / QA rows follow the depth, broken matrices)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/verification-plan-sizing/f1/sizing-nc.md",
+      "artifact_sha256": "38eb2f68498f45b91dffbeabf9abfff88629823e1db385d4f4f468eb2485fc13"
+    },
+    {
+      "name": "F1 req-design-map (task 3.1 row: requirement row: verification-plan / A design maps every requirement to its cheapest level)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/verification-plan-sizing/f1/req-design-map.md",
+      "artifact_sha256": "bb9b609aa1ba3c754d1b643400659b687883dc2742ea79ccb708a825684fbb52"
+    },
+    {
+      "name": "F1 req-entries (task 3.1 row: requirement row: verification-plan / Plan entries are unambiguous and honest about their evidence)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/verification-plan-sizing/f1/req-entries.md",
+      "artifact_sha256": "81dee923634a0add8210fa4aa05f432c269fcc03f4694670738684b3ca6b7a7d"
+    },
+    {
+      "name": "F1 req-real-surface-reason (task 3.1 row: requirement row: verification-plan / A real-surface level states why a cheaper level cannot show the failure)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/verification-plan-sizing/f1/req-real-surface-reason.md",
+      "artifact_sha256": "64361d407ef6fa806f448c8a73438d0d127e21d21034ea3ad56460c99a3a995f"
+    },
+    {
+      "name": "F1 req-concurrency (task 3.1 row: requirement row: verification-plan / A concurrency-state change tests every scenario at apply)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/verification-plan-sizing/f1/req-concurrency.md",
+      "artifact_sha256": "0df10bdd69cd80ad5a039215bbf10aaaca927b8fc365160bf6328a0ddd9fd7a1"
+    },
+    {
+      "name": "F1 req-validator-gate (task 3.1 row: requirement row: verification-plan / The validator and the gate enforce the plan)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/verification-plan-sizing/f1/req-validator-gate.md",
+      "artifact_sha256": "73caec06ab477d146db8c7d2635185c54d27f5b0a524573ff74edb8689c153d5"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    },
+    {
+      "invocation": "strategic-risk-review",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/verification-plan-sizing/f2/wave-1/trailer-implementation-audit.txt",
+      "trailer_sha256": "4977bd6f43105e6f5caf271aef42cded31df11a19cea29f2f907a54ab30266c1",
+      "note": "F2 wave 1 (VpsF2W1Audit): no blocker; notes: spaced-slash delimiter limit in requirement identities (validate-openspec-change.mjs:322)"
+    },
+    {
+      "invocation": "strategic-risk-review",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/verification-plan-sizing/f2/wave-1/trailer-strategic-risk-review.txt",
+      "trailer_sha256": "d959eb4a774ccfa244a63383dbbf7d5e5d5b8ccf833116e073d8ac8f4722b1cb",
+      "note": "F2 wave 1 (VpsF2W1Risk): no blocker; notes: duplicated spec parsing, delimiter limit, disclosed operator correction in full-stack-carry"
+    }
+  ],
+  "blockers": []
+}

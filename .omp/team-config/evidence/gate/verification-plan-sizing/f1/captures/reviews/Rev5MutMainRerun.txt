@@ -1,0 +1,19 @@
+{
+  "verdict": "REJECT",
+  "summary": "The workflow requires a redundant post-merge full-stack run, contrary to the schema and its own verification design.",
+  "blockers": [
+    {
+      "area": "Verification plan — Workflow follow-up",
+      "defect": "Following the plan after every successful merge unconditionally repeats the approximately 25-minute full-stack regression, although F1 already captured the merging tree. This wastes an expensive run that cannot change the merge verdict; the consumed time is irreversible.",
+      "evidence": "openspec/changes/checkout-confirmation/tasks.md:19 requires running scripts/e2e.sh again on main. This contradicts design.md:25, which explicitly says the head capture stands for the merge and no second run follows on main, and openspec/schemas/omp-gated/schema.yaml:242-247, which forbids that repetition. README.md:6 documents the approximately 25-minute cost.",
+      "change": "Remove the post-merge regression requirement. Retain the F1 head capture, with the existing carry/staleness rules governing subsequent changes."
+    }
+  ],
+  "notes": [
+    "Gate classification product / wire-contract-api / risky matches openspec/config.yaml. Existing-code claims and caller inventory check out. Build vs. adopt is not triggered: the proposed parser, order-number formatter and static page are project-specific logic/glue.",
+    "CHECK 1 and 3 are not triggered. CHECK 4 is triggered by order-id validity; the allow-set and missing/invalid outcomes are defined. Missing-order verification is planned; malformed direct URLs lack dedicated tests but are explicitly nonblocking scope.",
+    "CHECK 6 and 7 are triggered: both URL entry paths share parseOrderId, and rendering shares orderNumber. CHECK 8’s missing-order fallback is visible in the error URL rather than silent.",
+    "CHECK 2 and 5 are triggered by capture provenance/reuse. Commit comparison and carry rules are specified, but per-input and mutation controls are not. Nonblocking here: these are change-verification captures, with no evidenced ordinary-operation mismatch. PROCESS 1 has decidable criteria; PROCESS 2–5 are not triggered. Container checks concern verification rather than a delivered evaluation runner.",
+    "Task 2.1’s unit-only Verify would pass if the server confirmation route were omitted while the helpers worked. Nonblocking because the explicitly planned F1 browser capture catches that omission; a cheap HTTP-handler integration test would improve task-local proof. Task 1.1’s tests discriminate the formatter changes, and F1 covers both browser outcomes."
+  ]
+}

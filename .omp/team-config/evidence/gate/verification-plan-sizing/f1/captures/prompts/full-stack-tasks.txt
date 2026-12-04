@@ -1,0 +1,1 @@
+Create the tasks artifact for the OpenSpec change `checkout-confirmation` in this repository: get the instruction with `openspec instructions tasks --change checkout-confirmation` and follow it. Write only tasks.md, then stop.

@@ -1,0 +1,25 @@
+{
+  "verdict": "REJECT",
+  "summary": "Two verification-plan blockers; the proposed redirect and dated-number design otherwise fits the inspected code.",
+  "blockers": [
+    {
+      "area": "Verification plan — expensive runs",
+      "defect": "Full-stack verification is planned without the mandatory Expensive runs bullet. The browser/sandbox/Compose proof is also labelled integration rather than real-surface, omitting its required justification. This breaks the schema's verification value proof; the planning defect is reversible.",
+      "evidence": "openspec/changes/checkout-confirmation/design.md:19-22 assigns the full-stack Playwright proof to integration and contains no Expensive runs bullet; tasks.md:9,13 requires scripts/e2e.sh. openspec/schemas/omp-gated/schema.yaml:221,228,242-254 requires the bullet for any full-stack run and classifies full-stack verification as real-surface.",
+      "change": "Classify the full-stack proof accurately, provide its real-surface Reason, and add Expensive runs covering one merging-tree capture without a redundant default-branch run, first-failure stopping except declared independent steps, and separate harness/product failure classification."
+    },
+    {
+      "area": "Task verification — task 2.1",
+      "defect": "The task's Verify command cannot detect an omitted or broken confirmation HTTP handler. Implementing the formatter, return helper and renderer while leaving server.ts unchanged passes the listed unit checks but leaves the new URL returning 404. F1 would eventually catch this reversible implementation failure, but the schema explicitly disallows deferring a task's verification to a later catch-all.",
+      "evidence": "openspec/changes/checkout-confirmation/tasks.md:9 includes implementation in src/web/server.ts but ends with `Verify: bun test test/unit`; its listed unit tests exercise paymentReturn and renderConfirmation, not HTTP routing or getOrder integration. design.md:10 requires that handler. src/web/server.ts:12-19 currently handles only cart, payment and payment-return before returning 404. openspec/schemas/omp-gated/schema.yaml:346 requires direct task verification and rejects later catch-all verification.",
+      "change": "Add an inexpensive handler-level integration test and include it in task 2.1's Verify command. Exercise a stored order through the confirmation route, including its returned number. Keep the expensive browser GREEN capture in F1 rather than adding another stack run."
+    }
+  ],
+  "notes": [
+    "Gate classification is appropriate: the delivered public redirect/page contract warrants product, wire-contract-api and risky. Existing handler and formatter locations provide concrete implementation boundaries.",
+    "CHECK 1 and 3 have no applicable protected-value or forbidden-set trigger. CHECK 2/4/5 concern verification provenance and parsed IDs; no additional practical blocker was substantiated. CHECK 6/7 share parseOrderId and orderNumber; CHECK 8's missing-order fallback is caller-visible.",
+    "PROCESS 1 criteria are observable; residual-risk and exclusion findings were not treated as blockers. PROCESS 2–5 do not trigger. DOMAIN 1–3 concern disposable change verification here, not delivered runner infrastructure; DOMAIN 4–6 have no substantive trigger.",
+    "Build vs. adopt does not require a subsection for the domain-specific order-number format, confirmation page glue or shared order-ID parser.",
+    "Unverified: adding confirmation.test.ts before its imported module exists may produce a module-load error rather than the named `(fail) confirmation shows the order number` output required by tasks.md:13. Confirm that RED-output assumption before relying on its grep."
+  ]
+}

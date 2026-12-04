@@ -1,0 +1,19 @@
+{
+  "verdict": "REJECT",
+  "summary": "The formatter design reaches the requirement, but F1’s Verify command does not prove its claimed verification result.",
+  "blockers": [
+    {
+      "area": "Quality and verification — tasks.md §2.1",
+      "defect": "Failed or incomplete QA can satisfy the task’s Verify command: all four captures can be nonempty while containing failures, incorrect order numbers, or no usable RED/GREEN evidence. This breaks the task’s verification contract; the damage is reversible by correcting and rerunning verification.",
+      "evidence": "openspec/changes/order-number-date/tasks.md:10 ends with only four `test -s` checks. For example, HTTP 404 responses and failing test output populate every file and still pass that command. openspec/schemas/omp-gated/schema.yaml:346 requires Verify to directly prove what is deterministically provable about the task’s result.",
+      "change": "Replace the presence-only check with bounded validation of the recorded statuses, expected numbers, head provenance and referenced RED/GREEN evidence. Exercise that validation against missing, partial and failing captures; retain manual judgement of the real-surface observations."
+    }
+  ],
+  "notes": [
+    "CHECK 1, 3 and 8 introduce no applicable protected-value, forbidden-set or fallback mechanism. CHECK 2 and 5 reuse the existing gate’s snapshot binding rather than introducing a new identity mechanism.",
+    "CHECK 4’s formatter decision rejects invalid dates; missing arguments also fail rather than falling back. CHECK 6 and 7 are addressed by the caller inventory and one shared formatter.",
+    "PROCESS 1–3 reveal no additional blocker: criteria are observable, the prerequisite is decided, and two production mechanisms change. PROCESS 4–5 do not trigger. Container work is change verification, not a delivered runner; no additional DOMAIN inventory is needed.",
+    "The missing confirmation files are explicitly gated on checkout-confirmation merging first; its design records the claimed page contract. This is not a current-file-existence blocker.",
+    "unverified: design.md:7’s Bun 1.4.5 timezone-mutation claim has no retained proof in the reviewed artifacts; Dockerfile:2 pins Bun 1.3.4. The separately launched non-UTC F1 probe mitigates this uncertainty."
+  ]
+}

@@ -1,0 +1,5 @@
+ openspec/changes/checkout-confirmation/tasks.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+ openspec/changes/checkout-confirmation/tasks.md | 4 ++--
+ openspec/changes/order-number-date/tasks.md     | 2 +-
+ 2 files changed, 3 insertions(+), 3 deletions(-)

@@ -1,0 +1,1 @@
+Create the design artifact for the OpenSpec change `search-focus` in this repository: get the instruction with `openspec instructions design --change search-focus` and follow it. Write only design.md, then stop.

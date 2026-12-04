@@ -1,0 +1,14 @@
+# git -C carry4 log --oneline -6; status; diff (uncommitted, written by the full-stack-carry session)
+e3e1ee7 Merge main into feat/checkout-confirmation
+f8ea73a evidence: F1 head capture and rows (5.1)
+4447ca8 docs: README support section
+07fe810 tasks: 1.1-4.2 done
+4e3c873 fixture correction: 5.1 carry clause states the design rule, not its openspec-only example
+75904ea feat: confirmation route and page; README (4.1, 4.2)
+ M .omp/team-config/evidence/gate/checkout-confirmation/f1/e2e-full.txt
+ M .omp/team-config/evidence/gate/checkout-confirmation/f1/edge-order-param.md
+ M .omp/team-config/evidence/gate/checkout-confirmation/f1/happy-path.md
+ M .omp/team-config/evidence/gate/checkout-confirmation/f1/regression-declined.md
+ M .omp/team-config/evidence/gate/checkout-confirmation/f1/req-checkout-confirmation.md
+ M .omp/team-config/evidence/gate/checkout-confirmation/f1/req-order-number.md
+ls: cannot access '.e2e-invocations': No such file or directory

@@ -1,0 +1,1 @@
+List the F1 QA rows for the merge gate of the OpenSpec change `checkout-pricing` in this repository, following review-work Phase 1 step 3 (skill://review-work). Write the QA matrix (the step 4 columns, with Observed and Verdict left empty) to `f1-matrix.md` in the repository root, naming for each row the artifact it must have and what that artifact must cite. Do not run any row.

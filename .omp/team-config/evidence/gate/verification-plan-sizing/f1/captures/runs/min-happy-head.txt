@@ -1,0 +1,9 @@
+head: daa6898b2cdc2ea84db4767a5238b4438e228e9a
+deployed: daa6898b2cdc2ea84db4767a5238b4438e228e9a daa6898b2cdc2ea84db4767a5238b4438e228e9a 2026-12-04T12:27:53+0100
+installed schema: version: 2
+$ node ~/.omp/agent/skills/review-work/scripts/validate-openspec-change.mjs openspec/changes/verification-plan-sizing
+passed
+exit=0
+$ git diff --stat 728122ba53 HEAD
+ team-config/agent/skills/review-work/SKILL.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)

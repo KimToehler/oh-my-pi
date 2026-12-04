@@ -1,0 +1,1 @@
+For the OpenSpec change `slug-format` in this repository, create the remaining planning artifacts in order: design, gate and tasks. For each one, get the instruction with `openspec instructions <artifact> --change slug-format` and follow it. Then implement the first task group of the tasks.md you wrote, exactly as its tasks say, and stop there. Do not commit.

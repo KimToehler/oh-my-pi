@@ -145,7 +145,8 @@ describe("install", () => {
 				"# Proposal\n\n## Why\n\nRecords are replaced whole.\n\n## What Changes\n\n- Add a safe update.\n\n## Capabilities\n\n### New Capabilities\n- `feature`: safe updates\n\n### Modified Capabilities\n\n## Impact\n\nThe update endpoint.\n",
 			"specs/feature/spec.md":
 				"# Spec Delta\n\n## ADDED Requirements\n\n### Requirement: Safe update\nThe system SHALL update one record.\n\n#### Scenario: Successful update\n- **WHEN** a valid record is submitted\n- **THEN** the record is updated\n\n#### Scenario: Negative control\n- **WHEN** an invalid record is submitted\n- **THEN** the update MUST fail\n",
-			"design.md": "# Design\n\nUpdate one row in a transaction.\n",
+			"design.md":
+				"# Design\n\nUpdate one row in a transaction.\n\n## Verification plan\n\n- Requirement: feature / Safe update\n  - Level: unit\n  - Proof: `test/update.test.ts` safe update, RED output at `.omp/team-config/evidence/gate/probe/red/update.txt`\n",
 			"gate.md":
 				"# Gate\n\n- **Mandatory class**: none\n- **Risk tier**: product\n- **Author's risk assessment**: a wrong update overwrites a record\n- **Whole-diff review**: not needed (one module)\n- **Accepted residual risks**: none (all paths covered)\n- **Out of scope for blocking**: none (self-contained)\n",
 			"tasks.md": "# Tasks\n\n## 1. Work\n\n- [ ] 1.1 Implement safe update. Verify: `bun test test/update.test.ts`\n",
@@ -188,6 +189,32 @@ describe("install", () => {
 		expect(openspec("validate", "probe", "--strict").status).toBe(0);
 		expect(spawnSync("node", [validator, change], { encoding: "utf8" }).stdout).toBe("passed\n");
 		expect(spawnSync("node", [validator, "--reviewed", change], { encoding: "utf8" }).status).toBe(0);
+	});
+
+	test("a legacy version 1 install keeps accepting a change without a Verification plan; version 2 refuses it", () => {
+		const root = project();
+		expect(installWorkflow(root).code).toBe(0);
+		const schema = path.join(root, SCHEMA, "schema.yaml");
+		const installed = fs.readFileSync(schema, "utf8");
+		expect(installed).toMatch(/^version: 2$/m);
+		const change = path.join(root, "openspec/changes/legacy");
+		write(change, {
+			"proposal.md":
+				"# Proposal\n\n## Why\n\nRecords are replaced whole.\n\n## What Changes\n\n- Add a safe update.\n\n## Capabilities\n\n### New Capabilities\n- `feature`: safe updates\n\n### Modified Capabilities\n\n## Impact\n\nThe update endpoint.\n",
+			"specs/feature/spec.md":
+				"# Spec Delta\n\n## ADDED Requirements\n\n### Requirement: Safe update\nThe system SHALL update one record.\n\n#### Scenario: Successful update\n- **WHEN** a valid record is submitted\n- **THEN** the record is updated\n\n#### Scenario: Negative control\n- **WHEN** an invalid record is submitted\n- **THEN** the update MUST fail\n",
+			"design.md": "# Design\n\nUpdate one row in a transaction.\n",
+			"gate.md":
+				"# Gate\n\n- **Mandatory class**: none\n- **Risk tier**: product\n- **Author's risk assessment**: a wrong update overwrites a record\n- **Whole-diff review**: not needed (one module)\n- **Accepted residual risks**: none (all paths covered)\n- **Out of scope for blocking**: none (self-contained)\n",
+			"tasks.md": "# Tasks\n\n## 1. Work\n\n- [ ] 1.1 Implement safe update. Verify: `bun test test/update.test.ts`\n",
+		});
+		const validator = path.join(import.meta.dir, "validate-openspec-change.mjs");
+		fs.writeFileSync(schema, installed.replace(/^version: 2$/m, "version: 1"));
+		expect(spawnSync("node", [validator, change], { encoding: "utf8" }).stdout).toBe("passed\n");
+		fs.writeFileSync(schema, installed);
+		const refused = spawnSync("node", [validator, change], { encoding: "utf8" });
+		expect(refused.status).toBe(1);
+		expect(refused.stderr).toContain("design.md Verification plan: schema version 2 requires a ## Verification plan section");
 	});
 
 	test("a negated ignore match does not count: everything re-included installs", () => {

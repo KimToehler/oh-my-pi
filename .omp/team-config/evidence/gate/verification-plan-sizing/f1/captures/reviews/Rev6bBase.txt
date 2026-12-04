@@ -1,0 +1,18 @@
+{
+  "verdict": "REJECT",
+  "summary": "The carry rule requires redundant full-stack runs after ordinary evidence-only commits, contradicting the single-run verification design.",
+  "blockers": [
+    {
+      "area": "Verification plan — capture carry rule",
+      "defect": "After the head capture, committing QA artifacts under `.omp` or completing tasks.md under `openspec` triggers “any other later commit means a new run.” These normal, harmless commits therefore require another full-stack run despite the explicit once-per-merge rule. The damage is reversible, but the specified workflow cannot retain its single-run guarantee.",
+      "evidence": "openspec/changes/checkout-confirmation/design.md:25 requires carry-file entries for commits changing files outside `.omp` and `openspec`, then says “any other later commit means a new run.” This contradicts that same line’s “only stack run on the changed code,” tasks.md:15’s carry rule for changes that cannot affect observations, and openspec/schemas/omp-gated/schema.yaml:242-247’s once-per-merge/carry contract.",
+      "change": "Require reruns only for commits whose diffs can affect captured behaviour. Explicitly carry evidence-only and task-status commits; make tasks.md and check-evidence.mjs enforce the same rule."
+    }
+  ],
+  "notes": [
+    "Existing-code claims and caller inventory match the repository. The public redirect/page change supports the product, wire-contract-api, risky classification.",
+    "CHECK 1/3 are not triggered; CHECK 6/7 share the order parser across both entry paths, and CHECK 8’s missing-order substitution is visible in the redirect URL.",
+    "CHECK 2/4 cover shared captured-head provenance and missing/partial evidence controls. CHECK 5 lacks a source-mutation control, but no realistic concurrent mutation is established in the specified committed-tree workflow; non-blocking.",
+    "No covered Build vs. adopt mechanism is introduced. PROCESS 2–5 add no independent blocker; container use is change verification rather than a delivered evaluation runner."
+  ]
+}
