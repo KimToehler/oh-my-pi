@@ -5770,6 +5770,7 @@ async function runSubprocessOnThisThread(options: ExecutorOptions): Promise<Sing
 				? SessionManager.open(sessionFile, undefined, undefined, {
 						initialCwd: effectiveCwd,
 						parentSession: options.sessionFile ?? undefined,
+						forkTrigger: "task",
 						suppressBreadcrumb: true,
 					})
 				: Promise.resolve(SessionManager.inMemory(effectiveCwd));

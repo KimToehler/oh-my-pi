@@ -126,6 +126,7 @@ import type { ForeignSessionInfo, ForeignSessionSource, ForeignSessionStore } fr
 import {
 	findSessionContinuation,
 	type PickerListing,
+	readFamilyTree,
 	readSessionInfo,
 	resolveExplicitSessionId,
 	resolveResumeTarget,
@@ -249,6 +250,7 @@ async function loadSessionPicker(init?: { foreign?: boolean }): Promise<SessionP
 						renameSession: (session: SessionInfo, title: string) =>
 							SessionManager.renameSessionTitle(session.path, title, { cwd: session.cwd }),
 						setSessionPinned: (session: SessionInfo, pinned: boolean) => setSessionPinned(session.id, pinned),
+						loadFamilyTree: paths => readFamilyTree(paths, storage),
 					}),
 			loadAllSessions: () => SessionManager.listAllForPicker(storage),
 		});
@@ -1337,6 +1339,7 @@ export async function createSessionManager(
 		if (!isPath && !match) throw sessionNotFound(forkSource);
 		try {
 			return await SessionManager.forkFrom(match?.session.path ?? forkSource, cwd, sessionDir, undefined, {
+				trigger: "fork",
 				repairInterruptedTail: true,
 				sessionId,
 			});

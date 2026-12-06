@@ -91,6 +91,7 @@ import { INTERRUPTED_TURN_ERROR } from "../../session/exit-diagnostics";
 import { cfgCycleOrder } from "../../config/model-settings";
 import { modelsAreEqual } from "@oh-my-pi/pi-catalog/models";
 import { shortenPath } from "../../utils/render-utils";
+import { requestUsageReports } from "../../slash-commands/helpers/usage-report";
 import { BlobStore, resolveImageDataSync } from "../../session/blob-store";
 import { relocateHeadlessSession } from "../../session/headless-relocation";
 import { isSilentAbort, USER_INTERRUPT_LABEL } from "../../session/messages";
@@ -1845,7 +1846,7 @@ export class AcpAgent implements Agent {
 				if (!target) {
 					return { reports: [] };
 				}
-				const reports = await target.fetchUsageReports();
+				const reports = await requestUsageReports(target);
 				return { reports: reports ?? [] };
 			}
 			case "_omp/extensions": {
