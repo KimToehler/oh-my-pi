@@ -44,6 +44,7 @@ export type GoalHostSession = Pick<
 	| "promptCustomMessage"
 	| "waitForIdle"
 	| "isStreaming"
+	| "isRunActive"
 	| "isDisposed"
 	| "isSessionTransitioning"
 	| "hasAdmittedSubmission"
@@ -609,8 +610,11 @@ export class GoalHostController {
 			}
 			this.#continuationScheduled = false;
 			const session = this.#session;
+			// An open run counts even while it is paused on background jobs or subagents and nothing streams: it still
+			// ends with its own agent_end, which counts the turn off and schedules the next continuation.
 			const idle =
 				!session.isStreaming &&
+				!session.isRunActive &&
 				!session.hasAdmittedSubmission &&
 				session.queuedMessageCount === 0 &&
 				!session.isSessionTransitioning;

@@ -124,6 +124,136 @@ describe("ACP agent", () => {
 		await harness.agent.dispose();
 	});
 
+	/** Opens one `session/new` on a fresh harness; `setup` runs before the session is created. */
+	async function openNewSession(options: Parameters<typeof createHarness>[0] = {}, setup?: () => void) {
+		const harness = await createHarness(options);
+		setup?.();
+		const { sessionId } = await harness.agent.newSession({ cwd: harness.cwdA, mcpServers: [] });
+		return { harness, sessionId, session: harness.findSession(sessionId)! };
+	}
+
+	/** The current values of the named config options, in order. */
+	function configValues(options: ReadonlyArray<{ id: string }> | null | undefined, ...ids: string[]): unknown[] {
+		return ids.map(
+			id => (options?.find(option => option.id === id) as { currentValue?: unknown } | undefined)?.currentValue,
+		);
+	}
+
+	/** Config options carried by the latest `config_option_update` for `sessionId`. */
+	function lastConfigUpdate(harness: AgentHarness, sessionId: string): ReadonlyArray<{ id: string }> {
+		const update = harness.updates
+			.filter(n => n.sessionId === sessionId && n.update.sessionUpdate === "config_option_update")
+			.at(-1)?.update;
+		if (update?.sessionUpdate !== "config_option_update") throw new Error("expected a config_option_update");
+		return update.configOptions;
+	}
+
+	const MODEL_A = `${TEST_MODELS[0]!.provider}/${TEST_MODELS[0]!.id}`;
+	const MODEL_B = `${TEST_MODELS[1]!.provider}/${TEST_MODELS[1]!.id}`;
+	const enablePlanRole = (planModel: string) => () => {
+		cfgPlanEnabled.set(Settings.instance, true);
+		Settings.instance.setModelRole("plan", planModel);
+	};
+
+	it("keeps an unprompted session/new out of session/list and deletes it on close", async () => {
+		const { harness, sessionId, session } = await openNewSession();
+		const sessionFile = session.sessionManager.getSessionFile()!;
+		expect(fs.existsSync(sessionFile)).toBe(true);
+
+		const listed = await harness.agent.listSessions({ cwd: harness.cwdA });
+		expect(listed.sessions.map(info => info.sessionId)).not.toContain(sessionId);
+
+		await harness.agent.closeSession({ sessionId });
+		expect(fs.existsSync(sessionFile)).toBe(false);
+	});
+
+	it("keeps an unprompted session/new loadable after the connection ends", async () => {
+		const { harness, session } = await openNewSession();
+		const sessionFile = session.sessionManager.getSessionFile()!;
+
+		await harness.agent.dispose();
+		expect(fs.existsSync(sessionFile)).toBe(true);
+	});
+
+	it("lists and keeps a session/new once it holds a conversation", async () => {
+		const { harness, sessionId, session } = await openNewSession();
+		session.sessionManager.appendMessage({ role: "user", content: "hi", timestamp: Date.now() });
+		session.sessionManager.appendMessage(makeAssistantMessage("hello"));
+		await session.sessionManager.flush();
+		const sessionFile = session.sessionManager.getSessionFile()!;
+
+		await harness.agent.closeSession({ sessionId });
+		expect(fs.existsSync(sessionFile)).toBe(true);
+		const listed = await harness.agent.listSessions({ cwd: harness.cwdA });
+		expect(listed.sessions.map(info => info.sessionId)).toContain(sessionId);
+	});
+
+	it("reports the configured plan model and restores the active model and effort on Default", async () => {
+		const { harness, sessionId } = await openNewSession({}, enablePlanRole(`${MODEL_B}:high`));
+		await harness.agent.setSessionConfigOption({ sessionId, configId: "thinking", value: "low" });
+		const entered = await harness.agent.setSessionConfigOption({ sessionId, configId: "mode", value: "plan" });
+		expect(configValues(entered.configOptions, "mode", "model", "thinking")).toEqual(["plan", MODEL_B, "high"]);
+		expect(configValues(lastConfigUpdate(harness, sessionId), "model", "thinking")).toEqual([MODEL_B, "high"]);
+
+		await harness.agent.setSessionMode({ sessionId, modeId: "plan" });
+		await harness.agent.setSessionMode({ sessionId, modeId: "default" });
+		expect(configValues(lastConfigUpdate(harness, sessionId), "mode", "model", "thinking")).toEqual([
+			"default",
+			MODEL_A,
+			"low",
+		]);
+	});
+
+	it("defers the plan model switch until the current ACP turn ends", async () => {
+		const { harness, sessionId, session } = await openNewSession({}, enablePlanRole(`${MODEL_B}:high`));
+		const idle = Promise.withResolvers<void>();
+		session.waitForIdleBlocker = () => idle.promise;
+		const prompt = session.prompt.bind(session);
+		let promptModel: string | undefined;
+		session.prompt = async (text, options) => {
+			promptModel = session.model?.id;
+			return prompt(text, options);
+		};
+		session.isStreaming = true;
+		try {
+			const entered = await harness.agent.setSessionConfigOption({ sessionId, configId: "mode", value: "plan" });
+			expect(configValues(entered.configOptions, "mode", "model")).toEqual(["plan", MODEL_A]);
+			session.isStreaming = false;
+			let settled = false;
+			const nextTurn = harness.agent
+				.prompt({ sessionId, prompt: [{ type: "text", text: "Draft a plan" }] })
+				.finally(() => {
+					settled = true;
+				});
+			await eventLoopTurns(5);
+			expect(settled).toBe(false);
+			idle.resolve();
+			expect((await nextTurn).stopReason).toBe("end_turn");
+		} finally {
+			session.isStreaming = false;
+			idle.resolve();
+		}
+		// The next turn ran on the plan model, not the one active before the switch.
+		expect(promptModel).toBe(TEST_MODELS[1]!.id);
+		expect(configValues(lastConfigUpdate(harness, sessionId), "model", "thinking")).toEqual([MODEL_B, "high"]);
+	});
+
+	it("restores the pre-plan effort when a plain approval exits plan mode", async () => {
+		const { harness, sessionId, session } = await openNewSession(APPROVING_CLIENT, enablePlanRole(`${MODEL_A}:high`));
+		await harness.agent.setSessionMode({ sessionId, modeId: "plan" });
+		expect(session.thinkingLevel).toBe("high");
+		const localOptions = {
+			getArtifactsDir: () => session.sessionManager.getArtifactsDir(),
+			getSessionId: () => session.sessionManager.getSessionId(),
+		};
+		cleanupRoots.push(resolveLocalUrlToPath("local://", localOptions));
+		await Bun.write(resolveLocalUrlToPath("local://restore-plan.md", localOptions), "# Restore\n\nSteps.");
+
+		await proposePlan(session, "restore");
+		expect(session.planModeState).toBeUndefined();
+		expect(configValues(lastConfigUpdate(harness, sessionId), "mode", "thinking")).toEqual(["default", "off"]);
+	});
+
 	it("supports multiple live ACP sessions with model and lifecycle handlers", async () => {
 		const harness = await createHarness();
 		const first = await harness.agent.newSession({ cwd: harness.cwdA, mcpServers: [] });
@@ -6369,6 +6499,8 @@ describe("ACP agent", () => {
 
 		it("reopens a persisted active goal paused in default mode and resumes it only after selection", async () => {
 			const { harness, sessionId, session } = await goalHarness();
+			// A goal arrives with the user's message; a session holding only mode entries is dropped on close.
+			session.sessionManager.appendMessage({ role: "user", content: "Persisted objective", timestamp: Date.now() });
 			await session.goalRuntime.createGoal({ objective: "Persisted objective" });
 			await session.sessionManager.flush();
 			await harness.agent.closeSession({ sessionId });
@@ -6452,6 +6584,7 @@ describe("ACP agent", () => {
 
 		async function reopenPausedGoal() {
 			const { harness, sessionId, session } = await goalHarness();
+			session.sessionManager.appendMessage({ role: "user", content: "Persisted objective", timestamp: Date.now() });
 			await session.goalRuntime.createGoal({ objective: "Persisted objective" });
 			await session.sessionManager.flush();
 			await harness.agent.closeSession({ sessionId });

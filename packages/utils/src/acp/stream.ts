@@ -1,3 +1,4 @@
+import { stringifyJsonLine } from "../json";
 import { type OutboundFrame, UNPARSEABLE_FRAME } from "./transport";
 
 /**
@@ -18,7 +19,7 @@ export function ndJsonStream(output: WritableStream<Uint8Array>, input: Readable
 		async write(message) {
 			const writer = output.getWriter();
 			try {
-				await writer.write(encoder.encode(`${JSON.stringify(message)}\n`));
+				await writer.write(encoder.encode(`${stringifyJsonLine(message)}\n`));
 			} finally {
 				writer.releaseLock();
 			}

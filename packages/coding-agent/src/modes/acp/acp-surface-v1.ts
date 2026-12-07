@@ -167,6 +167,8 @@ export class AcpSurfaceV1 implements AcpSurface<AcpWireV1> {
 					await previousTurn.promise.catch(() => undefined);
 					await previousTurn.work.cleanup;
 				}
+				// A plan-mode model switch still in flight: the prompt runs on the model it settles on.
+				if (record.planModelSync) await record.planModelSync;
 				// A cancelled prompt resolves (and is evicted) before its goal admission finishes; this
 				// prompt's own admission queues behind it on the actor's lane, so nothing waits here.
 				this.#host.throwIfRecordClosed(record);

@@ -11,6 +11,7 @@ import {
 	prompt,
 	untilAborted,
 } from "@oh-my-pi/pi-utils";
+import { routedModelsAreEqual } from "@oh-my-pi/pi-catalog/models";
 import {
 	type Agent,
 	type AgentV2,
@@ -79,6 +80,7 @@ import {
 	planProposalSupersededResult,
 	type ResolvedApprovedPlan,
 } from "../../plan-mode/approved-plan";
+import { resolvePlanModelTransition } from "../../plan-mode/model-transition";
 import { autosaveApprovedPlan } from "../../plan-mode/plan-autosave";
 import {
 	type AgentSession,
@@ -91,12 +93,13 @@ import { INTERRUPTED_TURN_ERROR } from "../../session/exit-diagnostics";
 import { cfgCycleOrder } from "../../config/model-settings";
 import { modelsAreEqual } from "@oh-my-pi/pi-catalog/models";
 import { shortenPath } from "../../utils/render-utils";
+import { computeSessionContextBreakdownWithSavings } from "../../session/context-usage-runtime";
 import { requestUsageReports } from "../../slash-commands/helpers/usage-report";
 import { BlobStore, resolveImageDataSync } from "../../session/blob-store";
 import { relocateHeadlessSession } from "../../session/headless-relocation";
 import { isSilentAbort, USER_INTERRUPT_LABEL } from "../../session/messages";
 import { createSkillPromptMessage } from "../skill-command";
-import type { SessionInfo as StoredSessionInfo } from "../../session/session-listing";
+import { isEmptySession, type SessionInfo as StoredSessionInfo } from "../../session/session-listing";
 import { SessionManager } from "../../session/session-manager";
 import { resolveResumeLocation } from "../../session/session-resume-location";
 import type { SessionRelocationResult } from "../../session/session-move";
@@ -1193,7 +1196,10 @@ export class AcpAgent implements Agent {
 		for (const record of this.#sessions.values()) {
 			await record.session.sessionManager.flush();
 		}
-		const sessions = await this.#listStoredSessions(params.cwd ?? undefined);
+		// An unprompted session/new stub is not history; load by id still finds it.
+		const sessions = (await this.#listStoredSessions(params.cwd ?? undefined)).filter(
+			session => !isEmptySession(session),
+		);
 		const offset = this.#parseCursor(params.cursor ?? undefined);
 		const paged = sessions.slice(offset, offset + SESSION_PAGE_SIZE);
 		const nextOffset = offset + paged.length;
@@ -1226,10 +1232,16 @@ export class AcpAgent implements Agent {
 
 	async closeSession(params: CloseSessionRequest): Promise<CloseSessionResponse> {
 		const record = this.#sessions.get(params.sessionId);
-		if (record) await this.#closeManagedSession(params.sessionId, record);
-		// A repeated close answers once the running one is done, so its response cannot overtake the session's last
-		// updates; a close still pending (deleted session) starts now.
-		else await this.#closing.get(params.sessionId)?.start();
+		if (record) {
+			// The client discarded this thread: a never-prompted stub goes with it. Connection
+			// teardown keeps it, since clients restore their last open thread id on restart.
+			record.session.sessionManager.dropOnCloseIfEmpty();
+			await this.#closeManagedSession(params.sessionId, record);
+		} else {
+			// A repeated close answers once the running one is done, so its response cannot overtake the session's
+			// last updates; a close still pending (deleted session) starts now.
+			await this.#closing.get(params.sessionId)?.start();
+		}
 		return {};
 	}
 
@@ -2344,6 +2356,8 @@ export class AcpAgent implements Agent {
 			mcpManager: undefined,
 			mcpRefreshChain: undefined,
 			pendingMcpStartupChunks: [],
+			prePlanModel: undefined,
+			planModelSync: undefined,
 			promptTurn: undefined,
 			foreground: undefined,
 			cancelLatched: false,
@@ -3085,7 +3099,7 @@ export class AcpAgent implements Agent {
 					throw new Error(`Unsupported ACP mode: ${modeId}`);
 				}
 			},
-			installPlan: () => {
+			installPlan: async () => {
 				const previous = session.getPlanModeState();
 				session.setPlanModeState({
 					enabled: true,
@@ -3101,12 +3115,67 @@ export class AcpAgent implements Agent {
 					(plan, owns) => this.#handleAcpPlanProposal(record, plan, owns),
 					() => record.goal.reservePlanProposal(),
 				);
+				if (!previous?.enabled) await this.#syncPlanModel(record);
 			},
-			clearPlan: () => {
+			clearPlan: async () => {
 				session.setPlanProposalHandler?.(null);
 				session.setPlanModeState(undefined);
+				await this.#syncPlanModel(record);
 			},
 		};
+	}
+
+	#syncPlanModel(record: ManagedSessionRecord): Promise<void> | undefined {
+		const { session } = record;
+		if (!record.planModelSync && !record.prePlanModel && !session.settings.getModelRole("plan")) return;
+
+		// Approval can run inside the current turn. Wait for idle without blocking
+		// the tool result, and reconcile the latest mode rather than a stale switch.
+		const deferred = session.isStreaming;
+		const sync = Promise.resolve(record.planModelSync)
+			.then(async () => {
+				if (record.closedError) return;
+				if (session.isStreaming) await session.waitForIdle();
+				if (record.closedError) return;
+				await this.#applyPlanModel(record);
+				if (deferred && !record.lifetimeUpdatesReady && !record.closedError) {
+					await this.#pushConfigOptionUpdate(record);
+				}
+			})
+			.catch(error => {
+				logger.warn("Failed to reconcile ACP plan model", { acpSessionId: record.protocolSessionId, error });
+			})
+			.finally(() => {
+				if (record.planModelSync === sync) record.planModelSync = undefined;
+			});
+		record.planModelSync = sync;
+		return deferred ? undefined : sync;
+	}
+
+	async #applyPlanModel(record: ManagedSessionRecord): Promise<void> {
+		const { session } = record;
+		if (session.getPlanModeState()?.enabled) {
+			const current = session.model;
+			const resolved = session.resolveRoleModelWithThinking("plan");
+			if (!resolved.model) return;
+			if (current) {
+				record.prePlanModel ??= { model: current, thinkingLevel: session.configuredThinkingLevel() };
+			}
+			const transition = resolvePlanModelTransition(current, resolved, false);
+			if (transition.kind === "thinking") {
+				session.setThinkingLevel(transition.thinkingLevel);
+			} else if (transition.kind === "apply") {
+				await session.setModelTemporary(transition.model, transition.thinkingLevel);
+			}
+		} else if (record.prePlanModel) {
+			const { model, thinkingLevel } = record.prePlanModel;
+			if (routedModelsAreEqual(session.model, model)) {
+				session.setThinkingLevel(thinkingLevel);
+			} else {
+				await session.setModelTemporary(model, thinkingLevel);
+			}
+			record.prePlanModel = undefined;
+		}
 	}
 
 	/**
@@ -3197,6 +3266,10 @@ export class AcpAgent implements Agent {
 			});
 			autosaveFailed = true;
 		}
+		// A chosen implementation tier replaces the pre-plan model; otherwise leaving plan mode restores it,
+		// deferred until the approving turn ends.
+		if (choice.executionModel) record.prePlanModel = undefined;
+		else await this.#syncPlanModel(record);
 		let modelNote = "";
 		const executionModel = choice.executionModel;
 		if (executionModel && !this.#isActiveRoleModel(session, executionModel)) {
@@ -3666,6 +3739,7 @@ export class AcpAgent implements Agent {
 				getSystemPrompt: () => record.session.systemPrompt,
 				getSkills: () => record.session.skills,
 				setSkillHidden: (name, hidden) => record.session.setSkillHidden(name, hidden),
+				getContextBreakdown: () => computeSessionContextBreakdownWithSavings(record.session),
 				runEphemeralTurn: args => record.session.runEphemeralTurn(args),
 				compact: instructionsOrOptions => runExtensionCompact(record.session, instructionsOrOptions),
 			},

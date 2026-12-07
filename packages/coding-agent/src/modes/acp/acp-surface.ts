@@ -8,6 +8,7 @@
  * A surface never reaches into `AcpAgent` privates: it receives the session
  * record and an {@link AcpSurfaceHost} of explicit core operations.
  */
+import type { Model } from "@oh-my-pi/pi-ai";
 import type {
 	AgentSideConnection,
 	AuthMethod,
@@ -37,6 +38,7 @@ import type {
 	ClientBridgePermissionOutcome,
 	ClientBridgePermissionToolCall,
 } from "../../session/client-bridge";
+import type { ConfiguredThinkingLevel } from "../../utils/render-utils";
 import type { AcpEventMapperOptions } from "./acp-event-mapper";
 import type { AcpGoalActor } from "./acp-goal";
 import type { ForegroundOrigin, ForegroundWork, PromptTurnState } from "./acp-foreground";
@@ -95,6 +97,10 @@ export type ManagedSessionRecord = {
 	// clients (Zed) cannot drop them as notifications for an unknown session.
 	// `oauthCapable` marks http/sse servers, the only ones `/mcp reauth` can repair.
 	pendingMcpStartupChunks: Array<{ name: string; message: string; oauthCapable: boolean }>;
+	/** Model and thinking level in use before plan mode applied the `plan` role model; restored on leaving it. */
+	prePlanModel: { model: Model; thinkingLevel: ConfiguredThinkingLevel | undefined } | undefined;
+	/** Pending plan-model switch or restore; a prompt that starts a run waits for it. */
+	planModelSync: Promise<void> | undefined;
 	// Cancellation carriers for client prompts accepted on the wire whose turn
 	// slot does not exist yet (queued behind another prompt or still inside the
 	// dispatch window). Marked by cancel(); consumed at slot creation so a stop

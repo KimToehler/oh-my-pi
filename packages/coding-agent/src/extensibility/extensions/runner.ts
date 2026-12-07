@@ -77,6 +77,7 @@ import type {
 	BeforeSubagentSpawnEvent,
 	BeforeSubagentSpawnEventResult,
 	CompactOptions,
+	ContextBreakdown,
 	ContextEvent,
 	ContextEventResult,
 	ContextUsage,
@@ -667,6 +668,7 @@ export class ExtensionRunner {
 		return this.#getSkillsFn().map(readonlySkillCopy);
 	}
 	#setSkillHiddenFn: ExtensionContextActions["setSkillHidden"] = async () => {};
+	#getContextBreakdownFn: () => Promise<ContextBreakdown | undefined> = async () => undefined;
 	#runEphemeralTurnFn?: ExtensionContextActions["runEphemeralTurn"];
 	#startLiveFn?: ExtensionContextActions["startLive"];
 	#ephemeralTurnBlocker = new AsyncLocalStorage<string | undefined>();
@@ -1074,6 +1076,7 @@ export class ExtensionRunner {
 		this.#getSystemPromptFn = contextActions.getSystemPrompt;
 		this.#getSkillsFn = contextActions.getSkills;
 		this.#setSkillHiddenFn = contextActions.setSkillHidden;
+		this.#getContextBreakdownFn = contextActions.getContextBreakdown ?? (async () => undefined);
 		this.#runEphemeralTurnFn = contextActions.runEphemeralTurn;
 		this.#startLiveFn = contextActions.startLive;
 
@@ -2190,6 +2193,7 @@ export class ExtensionRunner {
 			ui: delegation?.extensionPath ? this.#uiForPath(delegation.extensionPath) : this.#uiContext,
 			mode: this.#mode,
 			getContextUsage: () => this.#getContextUsageFn(),
+			getContextBreakdown: () => this.#getContextBreakdownFn(),
 			compact: instructionsOrOptions => this.#compactFn(instructionsOrOptions),
 			getAsyncJobSnapshot: () => this.#asyncJobs?.getSnapshot() ?? null,
 			cancelAsyncJob: id => this.#asyncJobs?.cancel(id) ?? false,

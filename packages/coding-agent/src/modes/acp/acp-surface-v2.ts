@@ -156,6 +156,9 @@ export class AcpSurfaceV2 implements AcpSurface<AcpWireV2> {
 		record.promptQueue = { promise: slot.promise, release: slot.resolve };
 		try {
 			await previous;
+			// A prompt that starts a run waits for a plan-mode model switch still in flight; a steer into open
+			// foreground work does not, since the switch itself waits for that work to end.
+			if (record.planModelSync && !record.foreground) await record.planModelSync;
 			this.#host.throwIfRecordClosed(record);
 			return await this.#submit(record, params, slot.resolve);
 		} finally {

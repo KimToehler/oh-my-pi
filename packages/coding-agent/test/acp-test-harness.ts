@@ -5,6 +5,7 @@ import * as path from "node:path";
 import type { AuthStorage, Model } from "@oh-my-pi/pi-ai";
 import { buildModel } from "@oh-my-pi/pi-catalog/build";
 import { resetSettingsForTest, Settings } from "@oh-my-pi/pi-coding-agent/config/settings";
+import { type ResolvedModelRoleValue, resolveModelRoleValue } from "@oh-my-pi/pi-coding-agent/config/model-resolver";
 import type { ModelRegistry } from "@oh-my-pi/pi-coding-agent/config/model-registry";
 import type { ExtensionUIContext } from "@oh-my-pi/pi-coding-agent/extensibility/extensions";
 import { ExtensionRuntime } from "@oh-my-pi/pi-coding-agent/extensibility/extensions/loader";
@@ -46,6 +47,7 @@ import { SessionManager } from "@oh-my-pi/pi-coding-agent/session/session-manage
 import type { SessionRelocator } from "@oh-my-pi/pi-coding-agent/session/session-move";
 import type { ClientBridge } from "@oh-my-pi/pi-coding-agent/session/client-bridge";
 import type { ToolSession } from "@oh-my-pi/pi-coding-agent/tools";
+import type { ConfiguredThinkingLevel } from "@oh-my-pi/pi-coding-agent/utils/render-utils";
 import { getConfigRootDir, setAgentDir } from "@oh-my-pi/pi-utils";
 import type {
 	AgentSideConnection,
@@ -284,6 +286,14 @@ export class FakeAgentSession {
 		return ["low", "medium", "high"];
 	}
 
+	configuredThinkingLevel(): ConfiguredThinkingLevel | undefined {
+		return this.thinkingLevel as ConfiguredThinkingLevel | undefined;
+	}
+
+	resolveRoleModelWithThinking(role: string): ResolvedModelRoleValue {
+		return resolveModelRoleValue(this.settings.getModelRole(role), this.models);
+	}
+
 	setThinkingLevel(level: string | undefined): void {
 		const isChanging = this.thinkingLevel !== level;
 		this.thinkingLevel = level;
@@ -327,6 +337,11 @@ export class FakeAgentSession {
 				listener({ type: "model_changed" } as AgentSessionEvent);
 			}
 		}
+	}
+
+	async setModelTemporary(model: Model, thinkingLevel?: ConfiguredThinkingLevel): Promise<void> {
+		await this.setModel(model);
+		if (thinkingLevel !== undefined) this.setThinkingLevel(thinkingLevel);
 	}
 
 	subscribe(listener: (event: AgentSessionEvent) => void): () => void {

@@ -66,13 +66,16 @@ export interface AcpGoalActorOptions {
 	onReconciled: () => Promise<void>;
 }
 
-/** One client-initiated mode transition. The plan hooks are synchronous session mutators run on the lane. */
+/**
+ * One client-initiated mode transition. The plan hooks run on the lane: each mutates the plan state
+ * synchronously, then awaits the plan-role model switch (or its restore) the state change implies.
+ */
 export interface AcpModeTransition {
 	modeId: string;
 	/** Throws for a mode the session does not offer; runs before the transition is reserved. */
 	assertAvailable(): void;
-	installPlan(): void;
-	clearPlan(): void;
+	installPlan(): Promise<void>;
+	clearPlan(): Promise<void>;
 }
 
 export interface AcpPromptAdmission {
@@ -446,9 +449,9 @@ export class AcpGoalActor {
 			if (!this.#gateOwns(stamp)) return;
 		}
 		if (transition.modeId === ACP_PLAN_MODE_ID) {
-			transition.installPlan();
+			await transition.installPlan();
 		} else {
-			transition.clearPlan();
+			await transition.clearPlan();
 			if (transition.modeId === ACP_GOAL_MODE_ID) this.#select();
 		}
 		// Plan mode decides whether `propose` presents top-level while `bash` does not carry it

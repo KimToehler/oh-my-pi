@@ -2552,8 +2552,10 @@ type SessionState struct {
 	SteeringMode   QueueMode                 `json:"steeringMode"`
 	FollowUpMode   QueueMode                 `json:"followUpMode"`
 	InterruptMode  InterruptMode             `json:"interruptMode"`
-	SessionFile    *string                   `json:"sessionFile,omitempty"`
-	SessionName    *string                   `json:"sessionName,omitempty"`
+	// Texts that, submitted alone, are omp's continue shortcut: clients send `resume` instead of a prompt. Absent from hosts that predate it, where they are `.` and `c`.
+	ContinueShortcuts []string `json:"continueShortcuts,omitempty"`
+	SessionFile       *string  `json:"sessionFile,omitempty"`
+	SessionName       *string  `json:"sessionName,omitempty"`
 	// Working directory of the session; changes when the agent moves the session.
 	Cwd                   *string `json:"cwd,omitempty"`
 	AutoCompactionEnabled bool    `json:"autoCompactionEnabled"`
@@ -2601,6 +2603,7 @@ func (v *SessionState) decodeFrom(raw map[string]json.RawMessage) error {
 	d.defaulted("steeringMode", &out.SteeringMode, `"one-at-a-time"`)
 	d.defaulted("followUpMode", &out.FollowUpMode, `"one-at-a-time"`)
 	d.defaulted("interruptMode", &out.InterruptMode, `"immediate"`)
+	d.optional("continueShortcuts", &out.ContinueShortcuts)
 	d.optional("sessionFile", &out.SessionFile)
 	d.optional("sessionName", &out.SessionName)
 	d.optional("cwd", &out.Cwd)
