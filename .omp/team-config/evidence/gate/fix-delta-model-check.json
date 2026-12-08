@@ -1,0 +1,69 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/fix-delta-model-check",
+  "plan_sha256": "47253a28454ce7e936f94ee6dfbb12008329dc9174eec87e2924ff64d77cd3fc",
+  "reviewed_sha": "58cebe0c1c4886ac179c12c9aeb66cf3bd75f8a4",
+  "diff_base": "18247086154aa2d872af160d7ff2bee05f52c4c5",
+  "reviewers_run": [
+    "implementation-audit"
+  ],
+  "decision_reason": "Depth standard from gate.md; QA 5/5 rows PASS (F1 rows carried from the deployed head 0e2e0550ec, team-config suite) and the implementation audit returned PASS with no blockers in F2 wave 1, on openai-codex/gpt-6.1-sol at high after one retry: the first dispatch returned INCONCLUSIVE because a session rule kept it from opening the f1/ evidence, so the retry carried the artifacts inline.",
+  "mandatory_class": "none",
+  "implementation_models": [
+    "anthropic/claude-opus-5-5"
+  ],
+  "qa": [
+    {
+      "name": "QA1 happy path: delta review on the member's own pin counts and is recorded",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/fix-delta-model-check/f1/happy-delta-on-pin.md",
+      "artifact_sha256": "76ba2895ff279f91d31423e813f4969547a0fc46d900e758bd1dab8d7285243d"
+    },
+    {
+      "name": "QA2 riskiest edge: near-miss sessions (router route counts both ways, mid-run switch and lower effort refused)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/fix-delta-model-check/f1/edge-near-miss-sessions.md",
+      "artifact_sha256": "3471af678fbc9c1081eec1bd8c58a927ca396485841ca0654e30439f2b640187"
+    },
+    {
+      "name": "QA3 regression: counted REJECT recorded round 1, amended range re-reviewed on the pin and recorded",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/fix-delta-model-check/f1/regression-delta-reject.md",
+      "artifact_sha256": "8760ceca8badba52028fd10ce809cd8b40dadf29cd213c137a1f03e2f4c8cea6"
+    },
+    {
+      "name": "QA4 requirement: on the pin, parent-model fallback with substituted retry, no assignment, same model, pre-change control on main",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/fix-delta-model-check/f1/req-fix-delta-pin.md",
+      "artifact_sha256": "aae2bd46bf3ed1df3698fc2f8aa74a7d00915da9b28f47483f4eb562056bd05b"
+    },
+    {
+      "name": "QA5 team-config suite: 1372 pass, 0 fail",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/fix-delta-model-check/wave-1/qa-team-config-suite.md",
+      "artifact_sha256": "c1679c1d32743b9ec91197a99807066b5603b6d448e3b5724fa49b9dd5a4a56c"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/fix-delta-model-check/wave-1/trailer-implementation-audit.md",
+      "trailer_sha256": "868161d93d439031a41f5849e29523ef145f25c87434c413117b66f9baf963f3",
+      "note": "no blockers; note N1 (refused-then-counted retry and effort-free pins have no F1 capture) is non-blocking"
+    }
+  ],
+  "blockers": []
+}
