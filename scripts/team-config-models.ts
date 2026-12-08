@@ -3,6 +3,8 @@
  *
  * - `checkShippedSelectors` checks every model selector the team config ships (seed `config.yml` and
  *   `agent/agents/*.md`) against the bundled catalog; the installer refuses to install when it finds any.
+ * - `checkGatePins` resolves the gate agents' pins in an installed agent dir with the shipped resolver and returns a
+ *   warning per pin that does not resolve; warnings never fail the install.
  */
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
@@ -15,6 +17,10 @@ import {
 	parseThinkingSuffix,
 } from "@oh-my-pi/pi-coding-agent/config/model-selector";
 import { isEnoent, parseFrontmatter } from "@oh-my-pi/pi-utils";
+import { PinError, resolvePin } from "../team-config/agent/skills/review-work/scripts/reviewer-pin.mjs";
+
+/** The agents whose pins the merge gate compares against what ran. */
+export const GATE_AGENTS = ["plan-reviewer", "blocker-verifier", "architecture-oracle", "auditor"] as const;
 
 const SEED_FILE = "seed/config.yml";
 const AGENTS_DIR = "agent/agents";
@@ -175,4 +181,47 @@ export async function checkShippedSelectors(repoDir: string): Promise<string[]> 
 		problems.push(...checkValue(`${AGENTS_DIR}/${name}`, "model", frontmatter.model, roles));
 	}
 	return problems;
+}
+
+/**
+ * Warning lines for the gate pins that do not resolve in the installed agent dir `agentDir`, each `<agent>: <reason>`.
+ * Judged by that dir's `config.yml` (`modelRoles`, `task.agentModelOverrides`) and `agents/` only, with the shipped
+ * resolver in this process: no other file of the dir is opened and no process is started.
+ */
+export async function checkGatePins(agentDir: string): Promise<string[]> {
+	const configPath = path.join(agentDir, "config.yml");
+	let text: string | undefined;
+	try {
+		text = await Bun.file(configPath).text();
+	} catch (err) {
+		if (!isEnoent(err)) return [`cannot read ${configPath}, so the gate pins were not checked: ${errorMessage(err)}`];
+	}
+	let config: Record<string, unknown> = {};
+	if (text !== undefined) {
+		let parsed: unknown;
+		try {
+			parsed = Bun.YAML.parse(text);
+		} catch (err) {
+			return [`${configPath} does not parse, so the gate pins were not checked: ${errorMessage(err)}`];
+		}
+		if (isPlainObject(parsed)) config = parsed;
+		else if (parsed !== null && parsed !== undefined)
+			return [`${configPath} is not a mapping, so the gate pins were not checked`];
+	}
+	const task = isPlainObject(config.task) ? config.task : {};
+	const settings: Record<string, unknown> = {
+		modelRoles: config.modelRoles,
+		"task.agentModelOverrides": task.agentModelOverrides,
+	};
+	const source = { readSetting: (key: string) => settings[key], agentsDir: path.join(agentDir, "agents") };
+	const warnings: string[] = [];
+	for (const agent of GATE_AGENTS) {
+		try {
+			resolvePin(agent, source);
+		} catch (err) {
+			if (!(err instanceof PinError)) throw err;
+			warnings.push(`${agent}: ${err.message}`);
+		}
+	}
+	return warnings;
 }

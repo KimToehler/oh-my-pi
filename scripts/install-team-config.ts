@@ -18,6 +18,9 @@
  *   updates the default agent dir and every `~/.omp/profiles/<name>/agent` that already holds a
  *   team-config manifest: they all run the one deployed omp binary, so a profile left on older
  *   team config can break against it. Profiles never installed into stay untouched.
+ *   A shipped model selector that does not resolve refuses the whole run before any target is touched.
+ *   After each target, a gate pin that does not resolve under that target's own config.yml and agents/
+ *   prints a `warning:` line; warnings never fail the install.
  */
 import type { Stats } from "node:fs";
 import * as fs from "node:fs/promises";
@@ -30,7 +33,7 @@ import {
 	normalizeProfileName,
 	resolveEquivalentPath,
 } from "@oh-my-pi/pi-utils";
-import { checkShippedSelectors } from "./team-config-models";
+import { checkGatePins, checkShippedSelectors } from "./team-config-models";
 
 const MANIFEST_NAME = ".team-config-manifest.json";
 const SKIPPED_NAMES = new Set([".DS_Store", "__pycache__", ".pytest_cache"]);
@@ -696,12 +699,12 @@ export interface RunInstallOptions {
 	onTarget?: (target: TargetReport) => void;
 }
 
-/** Install the team config into every target in order. */
+/** Install the team config into every target in order, then check each target's gate pins against its own configuration. */
 export async function runInstall(options: RunInstallOptions): Promise<TargetReport[]> {
 	const reports: TargetReport[] = [];
 	for (const agentDir of options.targets) {
 		const report = await installTeamConfig({ repoDir: options.repoDir, agentDir, timestamp: options.timestamp });
-		const target: TargetReport = { agentDir, report, warnings: [] };
+		const target: TargetReport = { agentDir, report, warnings: await checkGatePins(agentDir) };
 		reports.push(target);
 		options.onTarget?.(target);
 	}
