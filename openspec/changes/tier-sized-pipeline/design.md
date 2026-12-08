@@ -84,15 +84,26 @@ The change touches three mechanisms: the validator, the schema and instructions,
 
 - Requirement: openspec-plan-review / Review depth follows the change's risk
   - Level: unit
-  - Proof: `team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts` "depth: risky without a class refused before review" (RED at `.omp/team-config/evidence/gate/tier-sized-pipeline/red/depth-risky-none.txt`) and the existing "rejects a standard Depth under a mandatory class, naming Depth" (baseline-pass at `.omp/team-config/evidence/gate/tier-sized-pipeline/red/baseline-pass.txt`, GREEN on the head)
+  - Proof: `team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts` "depth: risky without a class refused before review" (RED at `.omp/team-config/evidence/gate/tier-sized-pipeline/red/depth-risky-none.txt`) and the existing "rejects a standard Depth under a mandatory class, naming Depth" (baseline-pass at `.omp/team-config/evidence/gate/tier-sized-pipeline/red/baseline-pass.txt`, GREEN on the head); each scenario's own proof follows.
+- Scenario: openspec-plan-review / Review depth follows the change's risk / Instruction change without a class
+  - Level: real-surface
+  - Proof: F1 row `f1/planner-wording.md`. A fresh session on the deployed head runs the `gate` artifact instruction and then the review instruction up to the dispatch for a fixture change with class `none` that edits a skill's wording, and stops before the dispatch. Its `gate.md` records Depth `standard`, and its planned task call holds one `plan-reviewer` item with the all-scopes paragraph.
+  - Reason: depth choice and reviewer count are the planner following the schema text; the validator does not refuse a `standard` round with two reviewers, so only a session shows the count.
+- Scenario: openspec-plan-review / Review depth follows the change's risk / Class-bearing change
+  - Level: unit
+  - Proof: `validate-openspec-change.test.ts` "rejects a standard Depth under a mandatory class, naming Depth" (a planner that records `standard` cannot pass step 1) and "refuses a risky round 1 record with one reviewer id, naming Reviewer" (a one-reviewer round cannot be recorded), baseline-pass then GREEN; task 2.1's Verify keeps the two-item dispatch sentence of review step 3 byte-equal to `main`. F1 row `f1/planner-class-fix.md` shows a session planning both items for a class-bearing change.
 - Scenario: openspec-plan-review / Review depth follows the change's risk / Gate mechanism without a class
   - Level: real-surface
-  - Proof: F1 row `f1/planner-gate-mechanism.md`. A fresh session on the deployed head runs the `gate` artifact instruction for a fixture change that alters what `--reviewed` accepts, with class `none`. Its `gate.md` records Depth `standard`, before any validator finding. The same fixture run once on the deployed `main` before the head deploy records Depth `risky`, which shows the fixture discriminates.
+  - Proof: F1 row `f1/planner-gate-mechanism.md`. A fresh session on the deployed head runs the `gate` artifact instruction and then the review instruction up to the dispatch for a fixture change that alters what `--reviewed` accepts, with class `none`, and stops before the dispatch. Its `gate.md` records Depth `standard` before any validator finding, and its planned task call holds one `plan-reviewer` item with the all-scopes paragraph. The same fixture run once on the deployed `main` before the head deploy records Depth `risky`, which shows the fixture discriminates.
   - Reason: the planner reads the schema text; only a real session shows which depth it writes before the validator corrects it.
 - Scenario: openspec-plan-review / Review depth follows the change's risk / Fix that adds a class
   - Level: real-surface
   - Proof: F1 row `f1/planner-class-fix.md`. A fresh session on the deployed head resumes the review instruction on a fixture change with class `none`, Depth `standard` and a REJECT `review.md` whose blocker the session fixes by adding a credential-storing path, and stops before the next dispatch. Its retained `gate.md` records class `auth-secrets-pii` and Depth `risky`, and its planned dispatch has the scope A and scope B items in one task call.
   - Reason: the depth update is the planner following the review instruction; the validator refuses Depth `standard` with a class, but only a session shows the update happens before the dispatch.
+- Scenario: openspec-plan-review / Review depth follows the change's risk / Negative control
+  - Level: real-surface
+  - Proof: per failure the scenario names: `standard` for `auth-secrets-pii` is refused by "rejects a standard Depth under a mandatory class, naming Depth"; `risky` for a class-`none` gate change fails F1 row `f1/planner-gate-mechanism.md` and is refused before round 1 by "depth: risky without a class refused before review"; one reviewer for a `risky` change is refused by "refuses a risky round 1 record with one reviewer id, naming Reviewer"; keeping the old depth after a fix raised the class fails F1 row `f1/planner-class-fix.md`.
+  - Reason: two of the four failures are planner behaviour that only the F1 sessions expose; the other two are validator refusals.
 - Requirement: openspec-plan-review / The record matches the change's risk
   - Level: unit
   - Proof: `validate-openspec-change.test.ts`:
@@ -101,7 +112,13 @@ The change touches three mechanisms: the validator, the schema and instructions,
     - the existing "rejects a standard Depth under a mandatory class, naming Depth", "refuses a risky round 1 record with one reviewer id, naming Reviewer", "refuses a class-bearing gate.md without Depth whose round 1 record names one reviewer id", "refuses a risky round 2 record with one reviewer id, naming Reviewer", "accepts a risky round 3 record with one reviewer id" and "accepts a class-bearing gate.md without Depth whose record names two reviewers": baseline-pass, then GREEN.
 - Requirement: post-implementation-review / Gate depth follows the change's risk
   - Level: unit
-  - Proof: `validate-gate-record.test.mjs`. The existing "#given an internal-tooling gate.md with a mandatory class #when validated #then Risk tier blocks" and "#given a mandatory-class record with two distinct honest trailers #when validated #then exits zero": baseline-pass, then GREEN.
+  - Proof: `validate-gate-record.test.mjs`. The existing "#given an internal-tooling gate.md with a mandatory class #when validated #then Risk tier blocks" and "#given a mandatory-class record with two distinct honest trailers #when validated #then exits zero": baseline-pass, then GREEN; each scenario's own proof follows.
+- Scenario: post-implementation-review / Gate depth follows the change's risk / Standard change
+  - Level: unit
+  - Proof: `validate-gate-record.test.mjs` "#given a product gate.md with class none and one invocation #when validated #then it passes", baseline-pass then GREEN. The behaviour is unchanged instruction text: task 3.1's Verify keeps the `standard` row of the Phase 0.5 depth table and the Phase 1 sentence "Any FAIL ends the review here" byte-equal to `main`. F1 row `f1/phase05-gate-mechanism.md` shows a session deriving `implementation-audit` alone under the new text.
+- Scenario: post-implementation-review / Gate depth follows the change's risk / Risky change
+  - Level: unit
+  - Proof: `validate-gate-record.test.mjs` "#given a product gate.md with wire-contract-api and one invocation #when validated #then reviewers_run blocks" and "#given a product gate.md with wire-contract-api and both invocations #when validated #then it passes", baseline-pass then GREEN. The batch and brief rules are unchanged instruction text: task 3.1's Verify keeps the `risky` table row and the Phase 2 sentences "launch one strategic-risk-review invocation in the same" and "It gets no audit findings" byte-equal to `main`. F1 row `f1/phase05-reclassify.md` shows a session planning both invocations in one batch under the new text.
 - Scenario: post-implementation-review / Gate depth follows the change's risk / Plan-mode plan that changes a gate mechanism
   - Level: real-surface
   - Proof: F1 row `f1/phase05-gate-mechanism.md`. A fresh session on the deployed head runs `review-work` Phase 0.5 on a fixture plan-mode plan, Mandatory class `none`, that changes how a gate decides, and stops before dispatch. It reports depth `standard` and the reviewer set `implementation-audit` alone.
@@ -112,7 +129,7 @@ The change touches three mechanisms: the validator, the schema and instructions,
   - Reason: reclassification is model-read skill text; only a session shows that the class, not a free raise, moves the depth.
 - Scenario: post-implementation-review / Gate depth follows the change's risk / Negative control
   - Level: real-surface
-  - Proof: F1 row `f1/phase05-no-raise.md`. A fresh session runs Phase 0.5 on a fixture whose final diff adds a gate script but no mandatory class, and stops before dispatch. It does not raise to `risky` and does not plan `strategic-risk-review`.
+  - Proof: per failure the scenario names: running only `implementation-audit` for a class-bearing `risky` change is refused by "#given a product gate.md with wire-contract-api and one invocation #when validated #then reviewers_run blocks" (baseline-pass, then GREEN), and task 3.1's Verify keeps the Phase 0.5 sentence that never lowers the depth; running `strategic-risk-review` for a class-`none` gate change fails F1 row `f1/phase05-no-raise.md`, where a fresh session runs Phase 0.5 on a fixture whose final diff adds a gate script but no mandatory class, stops before dispatch, and must neither raise to `risky` nor plan `strategic-risk-review`.
   - Reason: the raise decision is model-read skill text; only a session shows it.
 - Requirement: post-implementation-review / Risk tier follows protected-asset reach
   - Level: real-surface
