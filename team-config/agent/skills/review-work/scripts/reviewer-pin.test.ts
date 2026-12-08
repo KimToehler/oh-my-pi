@@ -23,7 +23,7 @@ async function deployed(config: Config, models: Record<string, string | null> = 
 	const home = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "reviewer-pin-")));
 	roots.push(home);
 	const scripts = path.join(home, "skills", "review-work", "scripts");
-	for (const name of ["reviewer-pin.mjs", "model-name.mjs"]) await fs.cp(path.join(import.meta.dir, name), path.join(scripts, name)).catch(() => {});
+	for (const name of ["reviewer-pin.mjs", "model-name.mjs", "trailer.mjs"]) await fs.cp(path.join(import.meta.dir, name), path.join(scripts, name)).catch(() => {});
 	for (const [agent, model] of Object.entries(models)) {
 		if (model === null) continue;
 		const text = await Bun.file(path.join(AGENTS, `${agent}.md`)).text();

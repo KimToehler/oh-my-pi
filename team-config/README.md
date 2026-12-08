@@ -70,8 +70,9 @@ task:
 
 `architecture-oracle` needs no entry: its definition is already `anthropic/claude-fable-5-2:high`. Fable reviews a plan or
 diff that Opus wrote as `same-provider`, which the review records under `Warnings` without blocking. Without access to
-Fable, set `review` to `anthropic/claude-opus-5-5:high`; reviews of Opus-written work then carry `same-model` warnings.
-The `review` role also drives the generic `reviewer` agent, so this changes that agent's model too.
+Fable, set `review` to `anthropic/claude-opus-5-5:high` and add `architecture-oracle: "@review"` under
+`agentModelOverrides`, since its definition stays on Fable; reviews of Opus-written work then carry `same-model`
+warnings. The `review` role also drives the generic `reviewer` agent, so this changes that agent's model too.
 
 ## What lands where
 
@@ -489,7 +490,4 @@ The files under `agent/commands/opsx-*.md` are generated from OpenSpec 1.15.0 (M
 - The proposal still describes once-only eligibility through counts alone, without the historical quote check that design, spec and the delivered instructions add. `openspec/changes/archive/2026-12-04-goal-run-playbook/proposal.md:32`. Source: `goal-run-playbook` `.omp/team-config/evidence/gate/goal-run-playbook/wave-2/strategic-risk-review-trailer.txt`, Note — documentation drift
 - No evidence shows what an ACP host does when it auto-resumes a paused goal before delivering "Stop", while `review-work` requires Stop to leave the goal paused; an ACP-specific Stop probe would settle it. `packages/coding-agent/src/goals/runtime.ts:620`. Source: `goal-run-playbook` `.omp/team-config/evidence/gate/goal-run-playbook/wave-2/strategic-risk-review-trailer.txt`, Residual verification risk
 - The grandfathering test for Depth `risky` with Mandatory class `none` already in review checks plain validation with a deliberately invalid review digest, so a successful schema-version-3 `--reviewed` admission of such a change is not tested directly; only the existing reviewer-count tests cover it. `team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1429`. Source: `tier-sized-pipeline` `.omp/team-config/evidence/tier-sized-pipeline/f2/wave-2-implementation-audit-trailer.md`, note 1
-- `validate-gate-record.mjs` keeps its own copy of the model-vendor rule that `model-name.mjs` now exports as `modelVendor`; import it there so F2's independence label and the plan review's warnings cannot drift apart. `team-config/agent/skills/review-work/scripts/model-name.mjs`. Source: `member-reviewer-models`.
 - Slice 0b: deploy-time verification of the pins. `scripts/deploy-local.sh` could run `reviewer-pin.mjs` for every gate agent and report a missing assignment at install, before the first review stops on it. Source: `member-reviewer-models`.
-- The Claude-only block's fallback without Fable switches only `review` to Opus, but `architecture-oracle` stays pinned to `anthropic/claude-fable-5-2` by its definition, so a member without Fable still cannot get a consultation counted until the block also names an `architecture-oracle` override. `team-config/README.md:71`. Source: `member-reviewer-models` `.omp/team-config/evidence/gate/member-reviewer-models/f2/trailer-implementation-audit.txt`, Note — incomplete fallback documentation
-- `independence()` returns `same-model` before it checks for an unresolved author model, while the unchanged F2 derivation in `validate-gate-record.mjs` labels the same pair `unprovable`, so the plan review and F2 can warn differently for one reviewer/author pair. Both stay non-blocking warnings. `team-config/agent/skills/review-work/scripts/model-name.mjs:44`. Source: `member-reviewer-models` `.omp/team-config/evidence/gate/member-reviewer-models/f2/trailer-implementation-audit.txt`, Note — uncertainty precedence

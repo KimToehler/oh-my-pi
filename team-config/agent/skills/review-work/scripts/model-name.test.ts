@@ -52,6 +52,10 @@ describe("model-name --independence", () => {
 		expect(await label("anthropic/claude-fable-5-2")).toBe("unprovable\n");
 	});
 
+	it("unprovable for an unresolved model, even beside a same-model author", async () => {
+		expect(await label("anthropic/claude-opus-5-5", "anthropic/claude-opus-5-5", "unresolved")).toBe("unprovable\n");
+	});
+
 	it("--independence CLI prints the label, and exits 2 without a review model", async () => {
 		expect(await run("--independence", "openai-codex/gpt-6.1-sol", "anthropic/claude-opus-5-5")).toEqual({ exitCode: 0, stdout: "cross-provider\n" });
 		expect(await run("--independence")).toEqual({ exitCode: 2, stdout: "" });

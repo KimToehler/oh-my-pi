@@ -1167,7 +1167,7 @@ The system SHALL export records in batches.
 		const home = await fs.mkdtemp(path.join(os.tmpdir(), "consultation-skill-"));
 		roots.push(home);
 		const scripts = path.join(home, "skills", "review-work", "scripts");
-		for (const name of ["validate-openspec-change.mjs", "folder-plan.mjs", "plan-contract.mjs", "model-name.mjs", "reviewer-pin.mjs"])
+		for (const name of ["validate-openspec-change.mjs", "folder-plan.mjs", "plan-contract.mjs", "model-name.mjs", "reviewer-pin.mjs", "trailer.mjs"])
 			await fs.cp(path.join(import.meta.dir, name), path.join(scripts, name));
 		const template = path.join(home, "skills", "review-work", "openspec", "schemas", "omp-gated", "templates", "consultation.md");
 		await fs.cp(CONSULTATION_TEMPLATE, template);

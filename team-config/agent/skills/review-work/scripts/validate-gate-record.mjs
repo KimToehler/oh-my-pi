@@ -6,7 +6,7 @@ import path from "node:path"
 import { parseArgs } from "node:util"
 import { buildBundle, bundleDigest, FolderPlanError, snapshotFolder } from "./folder-plan.mjs"
 import { MAX_ARTIFACT_BYTES, RECORD_SCHEMA } from "./gate-layout.mjs"
-import { bareModelName } from "./model-name.mjs"
+import { independence } from "./model-name.mjs"
 import { abortRuleDefects, CRITERIA_HEADER_PATTERN, criteriaShapeDefect, mergeGateSection, planContent, readRiskTier, scanMarkdown, topLevelField } from "./plan-contract.mjs"
 import { checkTrailer, REQUIRED_SECTIONS, TrailerError, UNRESOLVED_MODEL } from "./trailer.mjs"
 import { installedSchemaVersion, validateOpenSpecFiles } from "./validate-openspec-change.mjs"
@@ -159,44 +159,6 @@ function invocationSet(entries, field) {
     result.add(entry.invocation)
   }
   return result
-}
-
-// Error correlation follows the weights, not the route. `anthropic/claude-opus-5`,
-// `openrouter/anthropic/claude-opus-5`, `github-copilot/claude-opus-5` and `router/cc/claude-opus-5`
-// are one model behind four prefixes, so the vendor is read from the model NAME and the routing
-// prefix is discarded. This table duplicates `model-family-detectors.ts` on purpose: the validator
-// ships standalone into each harness's skills directory and may not import from the workspace.
-const MODEL_VENDORS = [
-  [/^claude-/, "anthropic"],
-  [/^gpt-/, "openai"],
-  [/^o[0-9]/, "openai"],
-  [/^gemini-/, "google"],
-  [/^glm-/, "zai"],
-  [/^kimi-/, "moonshot"],
-  [/^deepseek-/, "deepseek"],
-  [/^grok-/, "xai"],
-  [/^qwen/, "alibaba"],
-  [/^minimax-/i, "minimax"],
-  [/^mimo-/, "xiaomi"],
-]
-
-function modelVendor(modelID) {
-  const bare = bareModelName(modelID)
-  return (MODEL_VENDORS.find(([pattern]) => pattern.test(bare)) ?? [null, null])[1]
-}
-
-// Returns the label the record must carry, or null when nothing can be proven.
-function deriveIndependence(implementationModels, reviewModel) {
-  if (reviewModel === UNRESOLVED_MODEL || implementationModels.includes(UNRESOLVED_MODEL)) return null
-  const reviewBare = bareModelName(reviewModel)
-  if (implementationModels.some((model) => bareModelName(model) === reviewBare)) return "same-model"
-  const reviewVendor = modelVendor(reviewModel)
-  // An unrecognized name is usually a roster alias such as `<project>/auditor` rather than a model
-  // ID, and an alias cannot substantiate an independence claim.
-  if (reviewVendor === null) return null
-  const vendors = implementationModels.map(modelVendor)
-  if (vendors.some((vendor) => vendor === null)) return null
-  return vendors.includes(reviewVendor) ? "same-provider" : "cross-provider"
 }
 
 // Evidence must survive for the next reader, and "not ignored" does not mean "will survive": a file
@@ -675,7 +637,7 @@ function validateRecord(record, context) {
     // Independence is derived, never accepted as asserted. `same-provider` is a legitimate result,
     // not a lesser one: a reviewer sharing the implementer's vendor still reads the diff with a
     // purpose-built contract. The label records which kind of review happened, and blocks nothing.
-    const derived = deriveIndependence(implementationModels, resolution.model) ?? "unprovable"
+    const derived = independence(resolution.model, implementationModels)
     if (resolution.independence !== derived) {
       block(`resolution.${index}.independence`, `records ${resolution.independence} but model ${resolution.model} against implementation_models yields ${derived}`)
     }

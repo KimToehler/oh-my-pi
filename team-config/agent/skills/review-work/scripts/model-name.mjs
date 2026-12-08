@@ -3,6 +3,7 @@
 // F2 instructions run this file on the provider/model lists they read from session files.
 import * as fs from "node:fs/promises"
 import { pathToFileURL } from "node:url"
+import { UNRESOLVED_MODEL } from "./trailer.mjs"
 
 // `openrouter/anthropic/claude-opus-5:thinking` -> `claude-opus-5`. The provider prefix is the route,
 // not the model, and the variant suffix is a reasoning-effort knob on one model, so keeping either
@@ -12,7 +13,7 @@ export function bareModelName(modelID) {
 }
 
 // Error correlation follows the weights, not the route, so the vendor is read from the model NAME and
-// the routing prefix is discarded. `validate-gate-record.mjs` still keeps its own copy of this table.
+// the routing prefix is discarded.
 const MODEL_VENDORS = [
   [/^claude-/, "anthropic"],
   [/^gpt-/, "openai"],
@@ -35,11 +36,13 @@ export function modelVendor(modelID) {
 
 /**
  * How independent a reviewer on `reviewModel` is from authors on `authorModels`: `same-model`, `same-provider`,
- * `cross-provider`, or `unprovable` when there is no author or a model matches no vendor family (a roster alias such
- * as `<project>/auditor` cannot substantiate an independence claim).
+ * `cross-provider`, or `unprovable` when there is no author, a model is `unresolved`, or a model matches no vendor
+ * family (a roster alias such as `<project>/auditor` cannot substantiate an independence claim). Both the plan-review
+ * warnings and the F2 record check (`validate-gate-record.mjs`) use this one rule.
  */
 export function independence(reviewModel, authorModels) {
   if (authorModels.length === 0) return "unprovable"
+  if (reviewModel === UNRESOLVED_MODEL || authorModels.includes(UNRESOLVED_MODEL)) return "unprovable"
   const reviewBare = bareModelName(reviewModel)
   if (authorModels.some((model) => bareModelName(model) === reviewBare)) return "same-model"
   const reviewVendor = modelVendor(reviewModel)
