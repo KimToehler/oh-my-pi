@@ -61,7 +61,14 @@ F2 keeps its effort and trailer checks against the resolved pin's effort, and sk
 
 ### D4: Admission before the first dispatch
 
-The review instruction resolves `plan-reviewer`, `blocker-verifier` and, at `risky`, `architecture-oracle` at step 3's admission. That is before step 2a's consultation and before any reviewer dispatch, and it is repeated on each resume.
+The review instruction resolves `plan-reviewer` and `blocker-verifier` at step 3's admission, before it either enters step 2a or dispatches a reviewer, and again on each resume.
+
+Step 2a resolves `architecture-oracle` itself, before its first attempt, on every path into it:
+- a `risky` change;
+- a `standard` change whose consultation the user asked for;
+- the current-review entry, which reaches step 2a without step 3.
+
+The Recovery entry dispatches nothing new, and its report check resolves the pin through `--consultation-report` (D5).
 
 A failure dispatches nothing and writes no record. The user gets the stderr line. Every later model check resolves the pin again instead of reusing a value from an earlier session.
 
@@ -80,12 +87,13 @@ Only `--consultation-report` spawns `omp`. The plain, `--digest` and `--reviewed
 `validate-gate-record.mjs` stays unchanged as required, so its `MODEL_VENDORS` copy remains until a later change imports the shared one; a README follow-up records that.
 
 The author models depend on the gate:
-- **Plan review**: the distinct `provider/model` of the assistant turns in the review session's own file, `$PI_SESSION_FILE`, the session that wrote and fixes the plan. When that file is unavailable, the label is `unprovable`.
+- **Plan review**: the plan's author is known only when the reviewing session created it. That holds when `$PI_SESSION_FILE`, or a subagent session file in the directory `${PI_SESSION_FILE%.jsonl}/`, records a `write` tool call on the change's `proposal.md`. The author models are then the distinct `provider/model` of the assistant turns in `$PI_SESSION_FILE` and in every subagent session file there that records a `write` or `edit` call on a path inside the change folder. Otherwise the label is `unprovable`, for example on a re-review in a fresh session or without `$PI_SESSION_FILE`. `unprovable` is not `cross-provider`, so it is listed as a warning too, and a fresh-session re-review never drops a warning by comparing with the wrong session.
 - **F2**: the record's `implementation_models` and the label `validate-gate-record.mjs` derives.
 
 ### D7: Where warnings appear
 
-- **Plan review**: `review.md` gains `- **Warnings**:` in the template: `none`, or one entry per counted dispatch (consultation attempts included) whose label is not `cross-provider`, as `<id> <label> (<model> vs <author models>)`. `--reviewed` does not require the field, so existing records stay valid. A missing field cannot block, which matches "warning, not block".
+- **Plan review**: `review.md` gains `- **Warnings**:` in the template: `none`, or one entry per counted `plan-reviewer` or `blocker-verifier` dispatch whose label is not `cross-provider`, as `<id> <label> (<model> vs <author models>)`. `--reviewed` does not require the field, so existing records stay valid. A missing field cannot block, which matches "warning, not block".
+- **Consultation**: `consultation.md` gains the same `- **Warnings**:` field for its counted attempt. Step 2a writes consultation.md on every path, the current-review path included, which ends at step 8 without rewriting `review.md`. The validator checks only its listed consultation fields, so the extra bullet keeps existing records and the new ones valid.
 - **F2**: the final report gains `## Warnings`, listing each invocation whose label is not `cross-provider`.
 
 ### D8: README Claude-only setup and its test
@@ -122,6 +130,10 @@ The scripts, the instruction texts and the README share one contract: the resolv
   - Level: real-surface
   - Proof: the labelling half by the `model-name.test.ts` tests above; the "does not block" half by F1 rows `f1/happy-claude-only-review.md` and `f1/req-f2-auditor-pin.md`, where `same-provider` dispatches count.
   - Reason: blocking is instruction behaviour that only a session shows.
+- Scenario: reviewer-model-pins / Independence from the author is a warning / Re-review in a fresh session
+  - Level: real-surface
+  - Proof: the fresh-session control of F1 row `f1/req-independence-warning.md`.
+  - Reason: which session's models the label uses is the planner following review step 7; no command checks it.
 - Requirement: reviewer-model-pins / A member with only Anthropic can run every gate agent
   - Level: integration
   - Proof: `reviewer-pin.test.ts` "README Claude-only configuration resolves every gate agent to Claude", RED at `.omp/team-config/evidence/gate/member-reviewer-models/red/readme-claude-only.txt` (no such README block before task 4.1).
@@ -130,7 +142,7 @@ The scripts, the instruction texts and the README share one contract: the resolv
   - Proof: F1 rows:
     - `f1/req-plan-review-pins.md` (scenarios "Verifier role not set" and "Installation without the pin", and the pre-change control for "Pin through a role");
     - `f1/happy-claude-only-review.md` (scenarios "Pin through a role" and "Reviewer shares the author's vendor");
-    - the unchanged scenarios ("Credential fallback to the parent model", "Retry chain switches a reviewer mid-run", "Pinned model through another provider", "Substituted verifier") keep their step-3 paragraphs, and task 2.1's Verify shows the edit leaves the retry and incomplete-round paragraph unchanged;
+    - the unchanged scenarios ("Credential fallback to the parent model", "Retry chain switches a reviewer mid-run", "Pinned model through another provider", "Substituted verifier") keep their step-3 paragraphs: task 2.1's Verify compares the retry and incomplete-round paragraph byte for byte with `main`, and the task keeps the complete instruction diff as evidence for F2's review of the rest;
     - the route-neutral comparison stays the existing `model-name.test.ts` "prints one model name per selector, ignoring provider, effort and case", baseline-pass then GREEN.
   - Reason: the pin admission, the comparison and the `- **Warnings**:` entry are the planner following review step 3; the validator does not check dispatch models.
 - Requirement: plan-architecture-consultation / A consultation counts only on its pinned model
@@ -142,7 +154,7 @@ The scripts, the instruction texts and the README share one contract: the resolv
     - RED at `.omp/team-config/evidence/gate/member-reviewer-models/red/consultation-report.txt`.
 - Scenario: plan-architecture-consultation / A consultation counts only on its pinned model / No assignment
   - Level: real-surface
-  - Proof: F1 row `f1/req-consultation-pin.md`.
+  - Proof: F1 row `f1/req-consultation-pin.md`, through a requested consultation of a `standard` change and through the current-review entry.
   - Reason: dispatching no attempt is the planner following step 2a; the validator only refuses afterwards.
 - Requirement: plan-architecture-consultation / One report check decides whether an attempt counts
   - Level: integration
@@ -152,7 +164,7 @@ The scripts, the instruction texts and the README share one contract: the resolv
     - the existing "prints the report of an accepted terminal yield, and a record holding it passes", "refuses <name>", "prints a report over the described limits, and a record holding it passes" and "keeps stored records valid when the agent definition <name>, while the report check refuses" tests, baseline-pass then GREEN with the fake `omp` serving no override.
 - Requirement: post-implementation-review / Gate reviewers run on their pinned model
   - Level: real-surface
-  - Proof: F1 row `f1/req-f2-auditor-pin.md` (scenarios "Configuration overrides the pin", "Claude auditor on a Claude diff" and "No assignment", with the pre-change control). The unchanged scenarios keep their Phase 3 bullets; task 3.1's Verify shows the edit leaves the trailer, repair and retry bullets unchanged.
+  - Proof: F1 row `f1/req-f2-auditor-pin.md` (scenarios "Configuration overrides the pin", "Claude auditor on a Claude diff", "Pin without an effort" and "No assignment", with the pre-change control and the effort-mismatch control). The unchanged scenarios keep their Phase 3 bullets: task 3.1's Verify compares the `TRAILER REPAIR.` message and the reply-kept-as-evidence bullet byte for byte with `main`, and the task keeps the complete instruction diff as evidence for F2's review of the rest.
   - Reason: the F2 model check is model-read skill text; only a session shows the dispatch decision and the report's `## Warnings`.
 - Expensive runs: no full-stack regression applies. Each F1 row runs once:
   - on the head after the last code commit, deployed with `scripts/deploy-local.sh`;
@@ -179,20 +191,25 @@ Rows use the README's Claude-only block (D8) unless they name another configurat
   - the `blocker-verifier`, `architecture-oracle` and `auditor` definitions.
 - `f1/req-pin-resolution.md`: the deployed CLI on fixture configurations for the requirement's three scenarios (override through a role, level on the alias, definition without an override).
 - `f1/req-missing-assignment.md`: the deployed CLI on fixture configurations for the requirement's three scenarios (bundled definition only, unset role, more than one model).
-- `f1/req-independence-warning.md`: `model-name.mjs --independence` for the requirement's two scenarios, plus the `- **Warnings**:` entry of `f1/happy-claude-only-review.md` and the `## Warnings` section of `f1/req-f2-auditor-pin.md`, each beside its counted verdict.
+- `f1/req-independence-warning.md`: `model-name.mjs --independence` for the requirement's scenarios, plus the `- **Warnings**:` entry of `f1/happy-claude-only-review.md` and the `## Warnings` section of `f1/req-f2-auditor-pin.md`, each beside its counted verdict. Fresh-session control: a new session, which wrote no file of the fixture change, re-runs review round 1 of the happy row's fixture on its committed artifacts. Its counted dispatch is labelled `unprovable` under `- **Warnings**:`, not compared with the new session's own models.
 - `f1/req-claude-only.md`: the README block resolved by the deployed CLI: four `anthropic/claude-*` pins.
 - `f1/req-plan-review-pins.md`: a `standard` fixture with `blocker-verifier: "@verify"` and no `modelRoles.verify`.
   - Head: the session runs the review instruction, dispatches no task, writes no `review.md`, and names `modelRoles.verify`. A second fixture without a `plan-reviewer` override gets the same result, naming `task.agentModelOverrides.plan-reviewer`.
   - Pre-change controls on `main`: the session plans the `plan-reviewer` dispatch, and the control stops before it. `node model-name.mjs @review` prints `@review`, which differs from `claude-fable-5-2`, so the old check would not count the role-pinned dispatch.
-- `f1/req-consultation-pin.md`: a `risky` fixture with `architecture-oracle: "@deep"` and no `modelRoles.deep`.
-  - Head: no consultation attempt is dispatched, and `modelRoles.deep` is named.
-  - Pre-change control on `main`: the session plans the attempt, because it ignores the override. The control stops before the dispatch.
+- `f1/req-consultation-pin.md`: `architecture-oracle: "@consult"`, where the recorded `omp config get modelRoles` shows no `consult` role.
+  - Head, requested: on a `standard` fixture, the user asks for a consultation. No consultation attempt is dispatched, and `modelRoles.consult` is named.
+  - Head, current review: on a second `standard` fixture with an OKAY `review.md` on its current digest and no `consultation.md`, the user asks for a consultation and the review is re-run. The session enters step 2a through the current-review entry, dispatches no attempt, and names `modelRoles.consult`.
+  - Head, warning: with `architecture-oracle` on its definition, the requested consultation of the first fixture counts, and `consultation.md` records `- **Warnings**:` with the attempt's label.
+  - Pre-change control on `main`: on the first fixture, the session plans the attempt, because it ignores the override. The control stops before the dispatch.
 - `f1/req-consultation-report.md`: under a fixture with `architecture-oracle: anthropic/claude-opus-5-5:high`, the deployed `--consultation-report` runs on two fixture session files of the fixture change:
   - every turn on `anthropic/claude-opus-5-5`: exit 0;
   - a turn on `anthropic/claude-fable-5-2`: exit 1.
-- `f1/req-f2-auditor-pin.md`: a plan-mode fixture plan with a one-line diff written on `anthropic/claude-opus-5-5`.
-  - Head: `review-work` dispatches `implementation-audit` on `claude-fable-5-2` at `high`. The dispatch counts, and the final report's `## Warnings` names it `same-provider`. With `auditor: "@audit"` and no `modelRoles.audit`, the gate dispatches nothing and names `modelRoles.audit`.
-  - Pre-change control on `main`: the session stops with the override-conflict message before dispatch.
+- `f1/req-f2-auditor-pin.md`: a plan-mode fixture plan with a one-line diff written on `anthropic/claude-opus-5-5`. Each case is a fresh session.
+  - Head, role: `review-work` dispatches `implementation-audit` on `claude-fable-5-2` at `high`. The dispatch counts, and the final report's `## Warnings` names it `same-provider`.
+  - Head, no effort: with `auditor: anthropic/claude-fable-5-2`, which names no effort, the dispatch counts whatever level the session records.
+  - Head, effort mismatch control: with `auditor: "@review:medium"`, a fresh session applies Phase 3's model check to the retained session file of the role case, which ran at `high`. The dispatch does not count, and the session names the effort that ran.
+  - Head, unset role: with `auditor: "@audit"`, where the recorded `omp config get modelRoles` shows no `audit` role, the gate dispatches nothing and names `modelRoles.audit`.
+  - Pre-change control on `main`: in the role case, the session stops with the override-conflict message before dispatch.
 
 ## Risks / Trade-offs
 
@@ -201,6 +218,7 @@ Rows use the README's Claude-only block (D8) unless they name another configurat
 - [The vendor table is duplicated in `model-name.mjs` and `validate-gate-record.mjs`] → the two can drift until the follow-up lands; the plan-review label is a warning only, and F2's binding label still comes from the unchanged validator.
 - [`omp` is missing from `PATH` for the validator] → `--consultation-report` exits 1 naming that, and the attempt does not count.
 - [A member pins a reviewer to the author's own model] → allowed by decision; the warning makes it visible in every record.
+- [Plan edits made in another session after the creating session] → those editors' models are not in the author set, so their label can miss a warning. A review in a session that did not create the plan labels everything `unprovable`, which is itself a warning.
 
 ## Migration Plan
 

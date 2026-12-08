@@ -11,7 +11,7 @@ The plan review, the architecture consultation and the F2 merge gate read their 
 - **BREAKING** for F2: an `auditor` override no longer stops the gate as a conflict with the definition. The override is the pin, and the effort check uses its effort.
 - **BREAKING** for the consultation: `--consultation-report` compares against the resolved pin, so an override counts instead of being refused.
 - No assignment (no override, no definition model, an `@role` that `modelRoles` does not set, or a value naming more than one model): nothing is dispatched, and the user is told which setting is missing. The plan review resolves every agent it may dispatch before its first dispatch, not after a run that cannot count.
-- When a reviewer, verifier or consultant runs on the same model or the same model vendor as the author, the report carries a warning instead of a block. The report is the `review.md` `- **Warnings**:` line for the plan review and its consultation, and the F2 final report's `## Warnings` section. `validate-gate-record.mjs` stays unchanged, including its independence labels.
+- When a reviewer, verifier or consultant runs on the same model or the same model vendor as the author, or the author is unknown, the report carries a warning instead of a block. The report is the `review.md` `- **Warnings**:` line for the plan review, the `consultation.md` `- **Warnings**:` line for its consultation, and the F2 final report's `## Warnings` section. `validate-gate-record.mjs` stays unchanged, including its independence labels.
 - `team-config/README.md` documents the setup for a member signed in only to Anthropic: the overrides and roles to set, and the warnings to expect.
 - Out of scope: deploy-time verification that the configured pins resolve to an available model (Slice 0b); the F2 fix-delta `plan-reviewer`'s missing model check (existing follow-up).
 
@@ -32,7 +32,7 @@ The plan review, the architecture consultation and the F2 merge gate read their 
   - `model-name.mjs` gains the vendor rule and an independence mode;
   - in `validate-openspec-change.mjs`, the consultation report check takes its model from `reviewer-pin.mjs`;
   - `validate-gate-record.mjs` is unchanged.
-- `team-config/agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml`: the review artifact's model check, consultation counting and pre-dispatch admission. The review template gains `- **Warnings**:`.
+- `team-config/agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml`: the review artifact's model check, consultation counting and pre-dispatch admission. The review and consultation templates gain `- **Warnings**:`.
 - `team-config/agent/skills/review-work/SKILL.md`: the F2 model check and the final report's `## Warnings`.
 - `team-config/README.md`: the Claude-only setup under "New machine", plus the plan-review, consultation and F2 descriptions.
 - Members must reinstall the team config for the new script and texts (`bun scripts/install-team-config.ts`). Existing `config.yml` files keep working: the seed overrides already name concrete models.

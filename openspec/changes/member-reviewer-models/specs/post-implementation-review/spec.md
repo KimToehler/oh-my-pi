@@ -36,6 +36,11 @@ The check SHALL run after the dispatch and again after any trailer repair answer
 - **WHEN** `task.agentModelOverrides.auditor` is `@review`, `modelRoles.review` is `anthropic/claude-opus-5-5:high`, and `auditor.md` names `openai-codex/gpt-6.1-sol:high`
 - **THEN** the gate dispatches, and a dispatch counts only when every turn ran on `claude-opus-5-5` at effort `high`
 
+#### Scenario: Pin without an effort
+
+- **WHEN** `task.agentModelOverrides.auditor` is `anthropic/claude-fable-5-2`, which names no effort, and every turn of an `implementation-audit` dispatch ran on `anthropic/claude-fable-5-2` with a matching trailer
+- **THEN** the dispatch counts at whatever effort its session records
+
 #### Scenario: No assignment
 
 - **WHEN** the configuration has no override for `auditor` and `auditor.md` names no model, or the override names a role the configuration does not set

@@ -4,7 +4,7 @@
 
 ### Requirement: A dispatch counts only on its pinned model
 
-Before a review's first dispatch, and before each resumed or repeated round, the instruction SHALL resolve the pin of `plan-reviewer`, of `blocker-verifier` and, at depth `risky`, of `architecture-oracle`, as requirement "A gate agent's pin comes from the member's configuration" defines. When any resolution fails, it SHALL dispatch nothing, write no record, and tell the user which setting the resolution named.
+Before a review's first dispatch, and before each resumed or repeated round, the instruction SHALL resolve the pin of `plan-reviewer` and of `blocker-verifier`, as requirement "A gate agent's pin comes from the member's configuration" defines, before it enters the architecture consultation or dispatches a reviewer. The consultation resolves the `architecture-oracle` pin on its own entry, as requirement "A consultation counts only on its pinned model" defines. When any resolution fails, it SHALL dispatch nothing, write no record, and tell the user which setting the resolution named.
 
 After every dispatch the instruction SHALL read the `provider/model` of every turn in the dispatch's session file and record them per dispatch under `- **Models**:` in `review.md`. It SHALL compare each turn's model name with the pin's model name, as the last `/` segment without its effort suffix; the provider SHALL NOT take part in the comparison. A dispatch with any turn on another model name SHALL count as one without a structured result. The pin SHALL be resolved again from the configuration for every check, never remembered from an earlier session. Each counted dispatch's independence label from the author's models SHALL be recorded under `- **Warnings**:` when it is not `cross-provider`.
 
