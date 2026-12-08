@@ -53,7 +53,7 @@ describe("session move", () => {
 	const registered: string[] = [];
 
 	beforeAll(async () => {
-		tempDir = TempDir.createSync("@pi-session-move-");
+		tempDir = TempDir.createSync("pi-session-move-");
 		authStorage = await AuthStorage.create(path.join(tempDir.path(), "testauth.db"));
 		authStorage.keys.setRuntime("anthropic", "anthropic-test-key");
 		modelRegistry = new ModelRegistry(authStorage, path.join(tempDir.path(), "models.yml"));

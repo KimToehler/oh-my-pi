@@ -100,7 +100,7 @@ let modelRegistry: ModelRegistry;
 let originalAgentDir: string;
 
 beforeAll(async () => {
-	root = TempDir.createSync("@pi-acp-permission-");
+	root = TempDir.createSync("pi-acp-permission-");
 	authStorage = await AuthStorage.create(path.join(root.path(), "auth.db"));
 	modelRegistry = new ModelRegistry(authStorage);
 });

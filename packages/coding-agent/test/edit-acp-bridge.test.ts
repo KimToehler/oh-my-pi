@@ -52,7 +52,7 @@ let tmp: TempDir;
 
 beforeEach(async () => {
 	resetSettingsForTest();
-	tmp = TempDir.createSync("@omp-acp-edit-");
+	tmp = TempDir.createSync("omp-acp-edit-");
 	await Settings.init({ inMemory: true, cwd: tmp.path() });
 });
 
@@ -87,7 +87,7 @@ describe("EditTool ACP write routing", () => {
 	});
 
 	it("edits paths outside the workspace directly when the ACP client rejects external paths", async () => {
-		const externalDir = TempDir.createSync("@omp-acp-edit-external-");
+		const externalDir = TempDir.createSync("omp-acp-edit-external-");
 		try {
 			const target = externalDir.join("replace.txt");
 			await Bun.write(target, "old content\n");

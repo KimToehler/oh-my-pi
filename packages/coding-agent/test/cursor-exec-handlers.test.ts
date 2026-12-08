@@ -145,7 +145,7 @@ describe("Cursor bridge cancellation", () => {
 					? proposal.run(signal)
 					: { content: [{ type: "text", text: "ran" }] },
 		};
-		using tempDir = TempDir.createSync("@pi-cursor-proposal-final-");
+		using tempDir = TempDir.createSync("pi-cursor-proposal-final-");
 		const victim = tempDir.join("keep.txt");
 		await Bun.write(victim, "kept");
 		const started: string[] = [];
@@ -212,7 +212,7 @@ describe("Cursor bridge cancellation", () => {
 	});
 
 	it("aborts a primary-session bridged tool when the session aborts its turn", async () => {
-		using tempDir = TempDir.createSync("@pi-cursor-bridge-cancel-");
+		using tempDir = TempDir.createSync("pi-cursor-bridge-cancel-");
 		const probe = createProbe();
 		// The session builds its bridge on the first request dispatched to Cursor,
 		// so the request goes out on `cursor-agent`, answered by a stand-in transport.
@@ -274,7 +274,7 @@ describe("Cursor bridge cancellation", () => {
 	});
 
 	it("aborts an advisor's bridged tool when the advisor run aborts", async () => {
-		using tempDir = TempDir.createSync("@pi-cursor-bridge-cancel-advisor-");
+		using tempDir = TempDir.createSync("pi-cursor-bridge-cancel-advisor-");
 		const probe = createProbe();
 		const authStorage = createInMemoryAuthStorage();
 		disposables.push({ dispose: () => authStorage.close() });

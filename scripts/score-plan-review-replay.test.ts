@@ -20,7 +20,7 @@ function sha(text: string): string {
 }
 
 async function setup(data: Dataset, files: Record<string, string> = {}, sources: readonly Source[] = data.sources) {
-	const tmp = await TempDir.create("@plan-replay-");
+	const tmp = await TempDir.create("plan-replay-");
 	dirs.push(tmp);
 	const dir = tmp.path();
 	for (const [name, content] of Object.entries(files)) await Bun.write(path.join(dir, name), content);

@@ -532,7 +532,7 @@ describe("subagent answering models with an advisor", () => {
 	let authStorage: AuthStorage | undefined;
 
 	beforeAll(() => {
-		tempDir = TempDir.createSync("@pi-answering-models-advisor-");
+		tempDir = TempDir.createSync("pi-answering-models-advisor-");
 	});
 
 	afterEach(() => {

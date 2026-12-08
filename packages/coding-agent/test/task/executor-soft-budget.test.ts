@@ -142,7 +142,7 @@ describe("runSubprocess soft request budget", () => {
 	};
 	beforeEach(() => {
 		resetGlobals();
-		tempDir = TempDir.createSync("@pi-soft-budget-");
+		tempDir = TempDir.createSync("pi-soft-budget-");
 	});
 	afterEach(() => {
 		vi.restoreAllMocks();
@@ -590,7 +590,7 @@ describe("runSubprocess soft compaction budget", () => {
 		AgentRegistry.resetGlobalForTests();
 		AgentLifecycleManager.resetGlobalForTests();
 		AsyncJobManager.resetForTests();
-		tempDir = TempDir.createSync("@pi-compaction-budget-");
+		tempDir = TempDir.createSync("pi-compaction-budget-");
 	});
 	afterEach(() => {
 		vi.restoreAllMocks();
@@ -944,7 +944,7 @@ describe("task.agentSoftRequestBudget", () => {
 	});
 
 	it("lets a higher settings layer clear a lower layer's entry with null", async () => {
-		using tempDir = TempDir.createSync("@pi-agent-budget-");
+		using tempDir = TempDir.createSync("pi-agent-budget-");
 		const agentDir = path.join(tempDir.path(), "agent");
 		const overlay = path.join(tempDir.path(), "overlay.yml");
 		await Bun.write(

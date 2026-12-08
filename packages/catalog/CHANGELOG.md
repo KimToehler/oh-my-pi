@@ -5,6 +5,14 @@
 ### Fixed
 
 - GLM-5.3 and GLM-5.4 on the Zhipu coding plan now stream tool calls and support the full 131,072-token output limit, matching GLM-5.2 ([#21390](https://github.com/can1357/oh-my-pi/pull/21390) by [@abilliontokens](https://github.com/abilliontokens)).
+## [19.4.9] - 2026-12-08
+
+### Fixed
+
+- Fixed Gemini models on OpenRouter losing text that accompanies structured tool results.
+- Fixed Claude models on OpenRouter showing spurious “reasoning unavailable” messages or repeating reasoning across tool-call turns.
+- Fixed Antigravity CLI plan usage showing $0 instead of the equivalent pay-as-you-go cost based on model API list prices.
+
 ## [19.4.8] - 2026-12-07
 
 ### Fixed

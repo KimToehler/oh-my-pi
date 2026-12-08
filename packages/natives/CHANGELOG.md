@@ -5,7 +5,12 @@
 ### Fixed
 
 - Fixed `lsFiles(others=true, excludeStandard=false)` on a worktree whose untracked list overflows the subprocess capture returning ignored directories as single entries and nested repositories without their trailing `/`; it now matches `git ls-files --others`
-- Fixed the commit helper skipping `pre-commit`, `commit-msg`, and other hooks when `core.hooksPath` starts with `~/` ([#22113](https://github.com/can1357/oh-my-pi/issues/22113)).
+
+## [19.4.9] - 2026-12-08
+
+### Fixed
+
+- Fixed the commit helper so it runs `pre-commit`, `commit-msg`, and other Git hooks when `core.hooksPath` starts with `~/` ([#22113](https://github.com/can1357/oh-my-pi/issues/22113)).
 
 ## [19.4.8] - 2026-12-07
 

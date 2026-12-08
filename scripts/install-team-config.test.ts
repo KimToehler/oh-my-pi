@@ -11,7 +11,7 @@ afterEach(async () => {
 });
 
 async function setup(files: Record<string, string>) {
-	const tmp = await TempDir.create("@team-config-");
+	const tmp = await TempDir.create("team-config-");
 	dirs.push(tmp);
 	const repoDir = path.join(tmp.path(), "repo");
 	const agentDir = path.join(tmp.path(), "agent");
@@ -747,7 +747,7 @@ describe("installTeamConfig", () => {
 
 describe("teamConfigTargets", () => {
 	test("adds the default agent dir and only profiles that already carry the team config, each once", async () => {
-		const tmp = await TempDir.create("@team-config-targets-");
+		const tmp = await TempDir.create("team-config-targets-");
 		dirs.push(tmp);
 		const root = tmp.path();
 		const manifest = (dir: string) => Bun.write(path.join(root, dir, ".team-config-manifest.json"), "{}");
@@ -834,7 +834,7 @@ async function nonBuiltInSelectors(agentDir: string, repoDir: string): Promise<s
 
 describe("team config providers", () => {
 	test("seed and agent definitions name only built-in providers", async () => {
-		const tmp = await TempDir.create("@team-config-providers-");
+		const tmp = await TempDir.create("team-config-providers-");
 		dirs.push(tmp);
 		const repoDir = path.join(import.meta.dir, "..");
 		const agentDir = tmp.path();

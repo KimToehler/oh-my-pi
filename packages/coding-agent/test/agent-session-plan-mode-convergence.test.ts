@@ -273,8 +273,8 @@ describe("AgentSession.submitPlanProposal", () => {
 	let session: AgentSession | undefined;
 
 	beforeEach(async () => {
-		tempDir = TempDir.createSync("@pi-plan-submit-");
-		authDir = TempDir.createSync("@pi-plan-submit-auth-");
+		tempDir = TempDir.createSync("pi-plan-submit-");
+		authDir = TempDir.createSync("pi-plan-submit-auth-");
 		authStorage = await AuthStorage.create(authDir.join("auth.db"));
 	});
 

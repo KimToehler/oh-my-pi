@@ -141,7 +141,7 @@ describe("approval prompts through a host dialog", () => {
 	let modelRegistry: ModelRegistry;
 
 	beforeAll(async () => {
-		root = TempDir.createSync("@pi-approval-dialog-");
+		root = TempDir.createSync("pi-approval-dialog-");
 		authStorage = await AuthStorage.create(path.join(root.path(), "auth.db"));
 		modelRegistry = new ModelRegistry(authStorage);
 	});

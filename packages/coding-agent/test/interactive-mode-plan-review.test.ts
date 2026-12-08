@@ -196,7 +196,7 @@ describe("InteractiveMode plan review rendering", () => {
 	beforeAll(async () => {
 		initTheme();
 		resetSettingsForTest();
-		sharedTempDir = TempDir.createSync("@pi-plan-review-shared-");
+		sharedTempDir = TempDir.createSync("pi-plan-review-shared-");
 		await Settings.init({ inMemory: true, cwd: sharedTempDir.path() });
 		authStorage = await AuthStorage.create(path.join(sharedTempDir.path(), "testauth.db"));
 		authStorage.keys.setRuntime("anthropic", "test-key");
@@ -216,7 +216,7 @@ describe("InteractiveMode plan review rendering", () => {
 	}
 
 	beforeEach(async () => {
-		tempDir = TempDir.createSync("@pi-plan-review-");
+		tempDir = TempDir.createSync("pi-plan-review-");
 		const model = modelRegistry.find("anthropic", SONNET_ID);
 		if (!model) throw new Error("Expected claude-sonnet-4-5 to exist in registry");
 		session = new AgentSession({
@@ -1605,7 +1605,7 @@ describe("InteractiveMode reviewed-plan byte binding (T5-m)", () => {
 	beforeAll(async () => {
 		initTheme();
 		resetSettingsForTest();
-		sharedTempDir = TempDir.createSync("@pi-plan-review-binding-shared-");
+		sharedTempDir = TempDir.createSync("pi-plan-review-binding-shared-");
 		await Settings.init({ inMemory: true, cwd: sharedTempDir.path() });
 	});
 
@@ -1614,7 +1614,7 @@ describe("InteractiveMode reviewed-plan byte binding (T5-m)", () => {
 	});
 
 	beforeEach(async () => {
-		tempDir = TempDir.createSync("@pi-plan-review-binding-");
+		tempDir = TempDir.createSync("pi-plan-review-binding-");
 		authStorage = await AuthStorage.create(path.join(tempDir.path(), "auth.db"));
 		authStorage.keys.setRuntime("anthropic", "test-key");
 		authStorage.keys.setRuntime("openai", "test-key");

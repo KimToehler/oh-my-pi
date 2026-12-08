@@ -7127,24 +7127,28 @@ describe("ACP agent MCP server configuration (late-connecting servers)", () => {
 			refresh: "fresh-refresh",
 			expires: Date.now() + 3_600_000,
 		});
+		const url = `http://127.0.0.1:${server.port}/mcp`;
+		const refreshGate = Promise.withResolvers<void>();
 		try {
 			const harness = await createHarness({ authStorage });
+			// Start reauth after the initial unauthenticated connection has failed,
+			// even when the MCP host takes longer than the default startup window.
+			cfgMcpStartupTimeoutMs.set(Settings.instance, 0);
 			const created = await harness.agent.newSession({
 				cwd: harness.cwdA,
-				mcpServers: [{ name: "expired", type: "http", url: `http://127.0.0.1:${server.port}/mcp`, headers: [] }],
+				mcpServers: [{ name: "expired", type: "http", url, headers: [] }],
 			});
 			expectAcpStructure(zNewSessionResponse, created);
 			const session = harness.findSession(created.sessionId)!;
 
-			// Gate non-empty refreshes so the completion order is observable:
-			// with the fix, the reauth prompt cannot settle while the
-			// (enqueued) refresh is still in flight.
-			const refreshGate = Promise.withResolvers<void>();
+			// Gate non-empty refreshes so the reauth prompt cannot settle while the refresh is in flight.
+			const refreshStarted = Promise.withResolvers<void>();
 			const events: string[] = [];
 			session.refreshMCPTools = async (tools: Array<{ name: string }>) => {
 				const names = tools.map(tool => tool.name);
 				if (names.length === 0) return;
 				events.push(`refresh:start:${names.join(",")}`);
+				if (names.includes("mcp__expired_recovered_tool")) refreshStarted.resolve();
 				await refreshGate.promise;
 				events.push("refresh:done");
 			};
@@ -7160,13 +7164,14 @@ describe("ACP agent MCP server configuration (late-connecting servers)", () => {
 					return response;
 				});
 
-			// Wait for the recovered tool's refresh to start, then let pending
-			// work settle: the prompt must still be pending — the hook is
-			// holding it on the gated refresh chain.
-			await pollUntil(() => events.some(event => event.includes("mcp__expired_recovered_tool")));
+			await Promise.race([
+				refreshStarted.promise,
+				reauth.then(() => {
+					throw new Error(`Reauth completed before binding recovered tools: ${events.join(", ")}`);
+				}),
+			]);
 			await Bun.sleep(25);
 			expect(reauthSettled).toBe(false);
-			expect(events.some(event => event.includes("mcp__expired_recovered_tool"))).toBe(true);
 
 			refreshGate.resolve();
 			const response = await reauth;
@@ -7175,10 +7180,11 @@ describe("ACP agent MCP server configuration (late-connecting servers)", () => {
 			// The refresh completed before the prompt resolved.
 			expect(events.indexOf("refresh:done")).toBeLessThan(events.indexOf("prompt:done"));
 			// And the reauth truly reconnected the server through the manager.
-			expect(
-				authStorage.credentials.get(oauthFlowModule.mcpOAuthCredentialId(`http://127.0.0.1:${server.port}/mcp`)),
-			).toMatchObject({ access: "fresh-access" });
+			expect(authStorage.credentials.get(oauthFlowModule.mcpOAuthCredentialId(url))).toMatchObject({
+				access: "fresh-access",
+			});
 		} finally {
+			refreshGate.resolve();
 			loginSpy.mockRestore();
 			await server.stop(true);
 			database.close();

@@ -103,7 +103,7 @@ describe("plan review through the real agent loop, per approval installer", () =
 	const originalAgentDir = process.env.PI_CODING_AGENT_DIR;
 
 	beforeEach(async () => {
-		tempDir = TempDir.createSync("@pi-plan-review-dispatch-");
+		tempDir = TempDir.createSync("pi-plan-review-dispatch-");
 		authStorage = await AuthStorage.create(tempDir.join("auth.db"));
 		authStorage.keys.setRuntime("anthropic", "test-key");
 		authStorage.keys.setRuntime("openai", "test-key");

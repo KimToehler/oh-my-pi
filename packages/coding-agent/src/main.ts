@@ -2214,7 +2214,9 @@ export async function runRootCommand(
 				allowSessionModelFallback: isInteractive,
 				settingsApproval: isInteractive,
 				tuiTranscript: isInteractive,
+				printMode: !isInteractive && !isProtocolMode,
 				autoTitle: isInteractive,
+				showsTitle: isProtocolMode,
 				deferHintCompression: isInteractive,
 				// TUI and RPC install a session relocator (`session_move`) before the first prompt.
 				sessionRelocation: declaresSessionRelocation({ isInteractive, mode }),

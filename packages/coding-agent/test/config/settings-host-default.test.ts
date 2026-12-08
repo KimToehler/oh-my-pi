@@ -8,7 +8,7 @@ import { TempDir } from "@oh-my-pi/pi-utils";
 describe("settings host default", () => {
 	let tempDir: TempDir;
 	beforeEach(() => {
-		tempDir = TempDir.createSync("@pi-settings-host-default-");
+		tempDir = TempDir.createSync("pi-settings-host-default-");
 	});
 	afterEach(async () => {
 		await tempDir.remove();
