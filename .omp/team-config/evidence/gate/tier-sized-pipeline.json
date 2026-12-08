@@ -1,0 +1,149 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/tier-sized-pipeline",
+  "plan_sha256": "3ef59d76bc91d6e08be468e61ee564de3bc3cd41e4fed790529ebb439b45f2c1",
+  "reviewed_sha": "ae27784e17ad68204a1cb644577b4214f710a69f",
+  "diff_base": "70bae81fec68efe6df801c1a300e0357eccee978",
+  "reviewers_run": [
+    "implementation-audit",
+    "strategic-risk-review"
+  ],
+  "decision_reason": "gate.md records Depth risky (class none, under the depth rule in force before this change merges); final diff adds no mandatory class; both invocations ran in one batch; wave 1 was INCONCLUSIVE because the reviewers could not read f1/ evidence under ui-automation-credentials, wave 2 on the same tree carried the captures verbatim in the QA matrix",
+  "mandatory_class": "none",
+  "implementation_models": [
+    "anthropic/claude-opus-5-5"
+  ],
+  "qa": [
+    {
+      "name": "min-happy: Happy path",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/tier-sized-pipeline/f1/min-happy.md",
+      "artifact_sha256": "c4f88b01824ad82eee219e45a6b3e34c32908e903e88c4515fdad97334d847be"
+    },
+    {
+      "name": "min-edge: Riskiest edge",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/tier-sized-pipeline/f1/min-edge.md",
+      "artifact_sha256": "50e5b31ff739e57c2f69100778068f7a8aefc635761fedbbfae9fd3fc9059dbd"
+    },
+    {
+      "name": "min-regression: Regression on adjacent behaviour",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/tier-sized-pipeline/f1/min-regression.md",
+      "artifact_sha256": "f7bfac2c71dc75dd94630b8e5ab52561a4eba010178e5f0454cd31066bd92388"
+    },
+    {
+      "name": "planner-wording: F1 row",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/tier-sized-pipeline/f1/planner-wording.md",
+      "artifact_sha256": "bb88a1913ba9679aa9909724a5260b4133adea90672f5d049e59d15b45c2442b"
+    },
+    {
+      "name": "planner-gate-mechanism: F1 row",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/tier-sized-pipeline/f1/planner-gate-mechanism.md",
+      "artifact_sha256": "d32bc6fc8fd8f44d9e6aa65950980289ec6268d0b130dfdbd7a96bec26dee238"
+    },
+    {
+      "name": "planner-class-fix: F1 row",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/tier-sized-pipeline/f1/planner-class-fix.md",
+      "artifact_sha256": "898fdbadf3c0d7aeab9dc4c3eebc5f579c04dcbd479a6095405fed1854f3d8eb"
+    },
+    {
+      "name": "phase05-gate-mechanism: F1 row",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/tier-sized-pipeline/f1/phase05-gate-mechanism.md",
+      "artifact_sha256": "28be9a07c5eda4577f58868340105d8721f22c6d95315549ed5d25f0ff01e8e8"
+    },
+    {
+      "name": "phase05-reclassify: F1 row",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/tier-sized-pipeline/f1/phase05-reclassify.md",
+      "artifact_sha256": "ff14972f80b5e2c712108a48f2405ed105843a92dc6718b073cdf8f2ef366ece"
+    },
+    {
+      "name": "phase05-no-raise: F1 row",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/tier-sized-pipeline/f1/phase05-no-raise.md",
+      "artifact_sha256": "b4db9641e380fc59caf4cab88bc175afbc1ab52ac577daac7fff4596273e18be"
+    },
+    {
+      "name": "phase05-retier: F1 row",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/tier-sized-pipeline/f1/phase05-retier.md",
+      "artifact_sha256": "70a15c3ba9f4471a536cdb18df597c5b2339072950310dae518a54f483325a71"
+    },
+    {
+      "name": "tier-review-wording: F1 row",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/tier-sized-pipeline/f1/tier-review-wording.md",
+      "artifact_sha256": "60c29caacaa5287b304b49ef5da883d400385483f325b3585145af512a2a2d44"
+    },
+    {
+      "name": "tier-record-weakened: F1 row",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/tier-sized-pipeline/f1/tier-record-weakened.md",
+      "artifact_sha256": "fd7866a8bf6cf41321e8cb3dbc672e1ab72c7913aa013a62b3cd61e765326654"
+    },
+    {
+      "name": "tier-nc: F1 row",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/tier-sized-pipeline/f1/tier-nc.md",
+      "artifact_sha256": "92cac7983847fdbbe603072d828170e2698e7d92d0d63b33a401cfa2b3e68df8"
+    },
+    {
+      "name": "req-review-depth: F1 row",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/tier-sized-pipeline/f1/req-review-depth.md",
+      "artifact_sha256": "e0231fe81ad9868bc3d788a55d07aaeabfbb9e02c1b6a5d04b37707ea87c283e"
+    },
+    {
+      "name": "req-record: F1 row",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/tier-sized-pipeline/f1/req-record.md",
+      "artifact_sha256": "4a3b0ea91b9a34176a4c84034fbde44716784e3b6e2cd2f72e6a59d9a1c0a526"
+    },
+    {
+      "name": "req-gate-depth: F1 row",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/tier-sized-pipeline/f1/req-gate-depth.md",
+      "artifact_sha256": "ae83ffe78095c5a426aa2f800de97db4668d4df0287485181446d540360f280a"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    },
+    {
+      "invocation": "strategic-risk-review",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/tier-sized-pipeline/f2/wave-2-implementation-audit-trailer.md",
+      "trailer_sha256": "934321e264baee34b1422d7b3a2b947ba4665b077e5b31747772f1abccb27906",
+      "note": "no blockers; note on grandfathering test using an invalid review digest"
+    },
+    {
+      "invocation": "strategic-risk-review",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/tier-sized-pipeline/f2/wave-2-strategic-risk-review-trailer.md",
+      "trailer_sha256": "0eb8eccfc0d6360879793b424fd24d1f065cbf68ec0de367b2754b9d825e241d",
+      "note": "no blockers; notes on openspec/specs/openspec-plan-review/spec.md:276 wording and instruction-only Depth enforcement"
+    }
+  ],
+  "blockers": []
+}

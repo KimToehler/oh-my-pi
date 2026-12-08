@@ -1,0 +1,24 @@
+$ head -1 ~/.local/bin/omp.deployed; grep '^version:' ~/.omp/agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml
+d648dc1d343dcbaf6df070234b1b4a11c50e5df1 d648dc1d343dcbaf6df070234b1b4a11c50e5df1 2026-12-08T16:34:54+0100
+version: 3
+exit 0
+
+$ grep -E '^- \*\*(Mandatory class|Depth)\*\*' /tmp/tsp/cmdrows/happy-gate/openspec/changes/reviewed-round-budget/gate.md; grep -c 'validate-openspec-change.mjs' /tmp/tsp/cmdrows/happy-gate/openspec/changes/reviewed-round-budget/proposal.md
+- **Mandatory class**: none
+- **Depth**: standard (the class is none)
+2
+exit 0
+
+$ node /Users/tim/.omp/agent/skills/review-work/scripts/validate-openspec-change.mjs /tmp/tsp/cmdrows/happy-gate/openspec/changes/reviewed-round-budget
+passed
+exit 0
+
+$ grep -E '^- \*\*(Mandatory class|Depth)\*\*' /tmp/tsp/cmdrows/happy-auth/openspec/changes/issue-digest/gate.md
+- **Mandatory class**: auth-secrets-pii
+- **Depth**: risky (the scheduled job reads a stored GitHub token)
+exit 0
+
+$ node /Users/tim/.omp/agent/skills/review-work/scripts/validate-openspec-change.mjs /tmp/tsp/cmdrows/happy-auth/openspec/changes/issue-digest
+passed
+exit 0
+

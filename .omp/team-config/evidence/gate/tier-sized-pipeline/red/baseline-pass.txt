@@ -1,0 +1,11 @@
+baseline-pass
+commit: 379b36480ed33a647ea2e0d6111828be30da13b0
+command: bun test team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs -t '(^| )(rejects a standard Depth under a mandatory class, naming Depth|refuses a risky round 1 record with one reviewer id, naming Reviewer|refuses a class-bearing gate.md without Depth whose round 1 record names one reviewer id|refuses a risky round 2 record with one reviewer id, naming Reviewer|accepts a risky round 3 record with one reviewer id|accepts a class-bearing gate.md without Depth whose record names two reviewers|#given an internal-tooling gate.md with a mandatory class #when validated #then Risk tier blocks|#given a mandatory-class record with two distinct honest trailers #when validated #then exits zero|#given a product gate.md with class none and one invocation #when validated #then it passes|#given a product gate.md with wire-contract-api and one invocation #when validated #then reviewers_run blocks|#given a product gate.md with wire-contract-api and both invocations #when validated #then it passes)$'
+bun test v1.4.5 (826ef2a6f)
+
+ 11 pass
+ 532 filtered out
+ 0 fail
+ 21 expect() calls
+Ran 11 tests across 2 files. [2.16s]
+exit: 0

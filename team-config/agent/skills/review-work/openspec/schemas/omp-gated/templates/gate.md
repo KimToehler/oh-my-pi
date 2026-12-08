@@ -1,7 +1,7 @@
 # Gate
 
 - **Mandatory class**: none
-- **Depth**: standard (<reason: the class is none and no review, gate or release mechanism changes>)
+- **Depth**: standard (<reason: the class is none>)
 - **Risk tier**: product
 - **Author's risk assessment**: <what could break, and how badly>
 - **Whole-diff review**: not needed (whole-diff surface reviewed in F2)

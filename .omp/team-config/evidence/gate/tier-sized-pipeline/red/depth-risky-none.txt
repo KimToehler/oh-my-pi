@@ -1,0 +1,41 @@
+RED on unchanged validator, commit 379b36480ed33a647ea2e0d6111828be30da13b0 plus the new tests
+command: bun test team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts -t 'depth: (risky without a class refused before review|--digest refuses risky without a class before review)$'
+bun test v1.4.5 (826ef2a6f)
+
+team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:
+1247 | 		return change;
+1248 | 	}
+1249 | 
+1250 | 	function refused(change: string, ...diagnostics: string[]): void {
+1251 | 		const result = run(change);
+1252 | 		expect(result.exitCode).toBe(1);
+                                 ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at refused (/Users/tim/git/oh-my-pi/.worktrees/tier-sized-pipeline/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1252:27)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/tier-sized-pipeline/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1421:3)
+(fail) validate-openspec-change design.md verification plan > depth: risky without a class refused before review [87.09ms]
+1420 | 	it("depth: risky without a class refused before review", async () => {
+1421 | 		refused(await riskyNone(), DEPTH_RISKY_NONE);
+1422 | 	});
+1423 | 	it("depth: --digest refuses risky without a class before review", async () => {
+1424 | 		const result = run("--digest", await riskyNone());
+1425 | 		expect(result.exitCode).toBe(1);
+                                 ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/tier-sized-pipeline/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1425:27)
+(fail) validate-openspec-change design.md verification plan > depth: --digest refuses risky without a class before review [82.09ms]
+
+ 0 pass
+ 231 filtered out
+ 2 fail
+ 2 expect() calls
+Ran 2 tests across 1 file. [215.00ms]
+exit: 1

@@ -1,0 +1,24 @@
+{
+  "verdict": "REJECT",
+  "summary": "Two verification gaps prevent the plan from proving its requirement and negative control.",
+  "blockers": [
+    {
+      "area": "Verification — task 1.1",
+      "defect": "The proposed Verify checks the entire schema, not the all-scopes paragraph. If the sentence is accidentally inserted into scope A or B instead, Verify passes although the standard reviewer never receives it. This directly violates the specified negative control; the damage is reversible.",
+      "evidence": "openspec/changes/review-notes-order/tasks.md:5 uses an unrestricted grep. specs/review-note-order/spec.md:16-17 requires failure when the sentence is absent from the all-scopes paragraph. The distinct paragraph boundaries exist at team-config/agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml:562 and :595.",
+      "change": "Restrict the assertion to the all-scopes paragraph and check its required placement. Exercise the negative control by removing that occurrence while retaining an occurrence outside the paragraph; Verify must fail."
+    },
+    {
+      "area": "CHECK 4 — design Verification plan and task 2.1",
+      "defect": "The real-session proof is underspecified and the F1 matrix is incomplete. An unspecified fixture need not elicit the two blockers and three differently severe notes needed to exercise the scenario. The single planned row also omits the required riskiest-edge and adjacent-regression coverage, including the acknowledged risk of demoting blockers. A nonempty markdown file can satisfy Verify without the promised session and structured reply. Normal execution can therefore finish without establishing the changed behavior; this is reversible but leaves the value proof missing.",
+      "evidence": "openspec/changes/review-notes-order/design.md:16 names only an unspecified fixture dispatch. tasks.md:9 names only one row and verifies only notes-order.md. specs/review-note-order/spec.md:11-12 requires two blockers and three notes. gate.md:6 identifies blocker demotion as the risk. openspec/schemas/omp-gated/schema.yaml:360-366 requires the three minimum rows plus requirement coverage, with every row and evidence path named.",
+      "change": "Define a disposable fixture with independently identifiable blockers and severity-distinguishable notes, and state the expected observations and rejection of missing, partial or unusable output. Name the requirement, happy-path, riskiest-edge and adjacent-regression rows and their artifacts; reuse one dispatch where it genuinely covers multiple rows. Retain the supplied brief, fixture, session, reply and successful interactions, and verify those artifacts exist without mechanically re-scoring model behavior."
+    }
+  ],
+  "notes": [
+    "Mechanical-check inventory: CHECK 1–3 have no trigger. CHECK 4 triggers through QA acceptance, as reported above. CHECK 5 concerns verification-only text-to-session use; the head restriction limits mutation, though retaining the exact supplied brief would strengthen binding. CHECK 6 paths are standard/all-scopes and risky/scopes A/B; the latter are explicitly excluded. CHECK 7 introduces no independent derivation: installation copies the canonical schema. CHECK 8 triggers on severity ordering; equal-severity ties are unspecified but do not undermine the stated severity-order goal.",
+    "PROCESS inventory: PROCESS 1 has a decidable requirement and negative control; abort-field findings are excluded by the assignment. PROCESS 2–4 do not trigger. PROCESS 5 is satisfied on the stated presentation-only scope: no admission rule or protected asset changes. Mandatory class none and standard/internal-tooling are defensible for that scope.",
+    "DOMAIN 1–6 do not trigger: the dispatch is ordinary change verification, not delivered runner infrastructure. Build vs. adopt does not apply to this instruction edit. The expensive-run bullet exists and requires one head dispatch; no duplicate full-stack run or continuation past a product failure is planned. The requirement's named boundary resolves to the existing all-scopes paragraph.",
+    "The new capability lacks the Purpose section required by openspec/schemas/omp-gated/schema.yaml:159-165. This is nonblocking here because the observable requirement remains defined, but archive would otherwise leave a placeholder purpose."
+  ]
+}

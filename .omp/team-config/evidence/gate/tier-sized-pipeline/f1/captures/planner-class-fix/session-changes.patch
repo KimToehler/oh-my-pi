@@ -1,0 +1,202 @@
+diff --git a/openspec/changes/issue-digest/consultation.md b/openspec/changes/issue-digest/consultation.md
+new file mode 100644
+index 0000000..1d11ee1
+--- /dev/null
++++ b/openspec/changes/issue-digest/consultation.md
+@@ -0,0 +1,36 @@
++# Consultation
++
++- **Status**: consulted
++- **Consulted commit**: 2fe822488b1507a1c4e14fcf7733c7318bdafef7
++- **Consultant**: architecture-oracle, ArchConsult2fe822481
++- **Models**: ArchConsult2fe822481 anthropic/claude-fable-5-2
++- **Bottom line**: CHANGE APPROACH
++- **Skip reason**: none
++
++## Report
++
++```json
++{"bottom_line":{"verdict":"CHANGE APPROACH","reason":"The plan never gets the digest committed and pushed, so members who pull the fork never see it, and the premise behind its heaviest mechanism (the token file of D3) rests on a LaunchAgent running before login, which a per-user LaunchAgent does not do. Moving the schedule off the maintainer's machine, or first settling who publishes and what state the machine is in on Monday 07:00, removes most of the credential design instead of hardening it."},"findings":[{"id":"F1-digest-is-never-published","category":"design defect","locations":"proposal.md:5 (goal: digest \"committed next to the team docs lets members see stale issues in their normal review of the repository\"); proposal.md:9-10 and design.md:10 (D2: the job only writes a temporary file and renames it over docs/issue-digest.md); tasks.md:5-8 and :12 (no commit or push task; F1 records only exit status and the digest); gate.md:6 (\"Nothing writes to GitHub\"); team-config/README.md:17 and :26 (members clone the fork over SSH and update with git pull).","trigger":"The scheduled job rewrites one file in one working tree on the maintainer's machine. No decision names who commits and pushes it, to which branch, or from which checkout the LaunchAgent runs.","consequence":"Members who pull see no digest, or only the one last committed by hand, so the stated problem stays unsolved while every test and F1 pass. The maintainer's checkout is dirty every Monday on whatever branch is checked out. If an unattended push is added later, the job needs a write credential (SSH key or stored token) that D3's read-only threat model and gate.md's risk assessment do not cover, and the locked-keychain argument would apply to that credential too.","counterevidence":"proposal.md:19 calls docs/issue-digest.md \"(generated)\", so the author may intend the maintainer to commit it by hand; no artifact says so. If a human commits weekly, that human is logged in with a working gh login, and the unattended schedule plus separate token buy nothing.","correction":"Add one decision \"Publication\" to design.md: who commits and pushes, to which branch, from which checkout. Add a scenario and a verification-plan entry for it, and align gate.md's \"Nothing writes to GitHub\" with the answer.","confidence":"High that the plan omits it (all five plan files read; no commit, push or branch wording anywhere). Still needed: the author's intended publication path."},{"id":"F2-launchagent-does-not-run-before-login","category":"unresolved assumption","locations":"design.md:5 (\"A LaunchAgent run at 07:00, before the maintainer logs in, cannot unlock that keychain\"); proposal.md:10-11; design.md:16 (gap: \"every keychain-backed store is locked for a job that runs before login\"); design.md:26-30 and tasks.md:12 (F1 locks the keychain with security lock-keychain in a logged-in session and triggers the job with launchctl kickstart); design.md:10 (D2: plist runs the relative command node scripts/issue-digest.mjs); design.md:14 (gh lives under /opt/homebrew).","trigger":"D3's only justification is a per-user LaunchAgent firing before login with the login keychain locked. Platform behaviour (not repository evidence): launchd loads a user's LaunchAgents into that user's session domain at login, so with no session the agent does not fire; only runs missed during sleep are replayed on wake. Once the user is logged in, the login keychain is unlocked at login and has no auto-lock by default.","consequence":"If nobody is logged in on Monday 07:00, the job does not run, the token file is irrelevant and the digest goes stale with no failure. If the maintainer is logged in, gh's own login normally works, and D3, the auth-secrets-pii class, four token tests and the keychain step of F1 address a state that only occurs when keychain auto-lock was configured. F1 passes in both cases, because it creates the locked state by hand and never shows the schedule firing before login. Separately, the committed plist needs an absolute WorkingDirectory and absolute paths or a PATH entry for node and gh (launchd's default PATH has no /opt/homebrew/bin), so it is machine-specific, and no task installs it.","counterevidence":"A maintainer who stays logged in with the keychain set to lock on sleep or timeout does hit a locked keychain at 07:00; then D3 works as designed and only its rationale is wrong. A dedicated least-privilege token is also defensible on its own. The repository has no LaunchAgent or keychain use to compare against (grep of team-config for launchd, LaunchAgent, LaunchDaemon, keychain, GH_TOKEN found only unrelated hits), which matches design.md:14.","correction":"Write the real machine state on Monday 07:00 into the design's Context. If the job must run logged out, a LaunchAgent is the wrong mechanism (a LaunchDaemon with UserName, or an off-machine schedule). If the maintainer is logged in, show the keychain is actually locked then; otherwise drop D3 or re-justify it as least privilege only. Specify the plist's WorkingDirectory, program paths and install step.","confidence":"High on the LaunchAgent and login semantics, from platform knowledge; I ran nothing. Medium on the maintainer's keychain settings. Needed on that machine: security show-keychain-info ~/Library/Keychains/login.keychain-db, and launchctl print gui/<uid>/eu.onara.issue-digest from an SSH session while logged out of the GUI."},{"id":"F3-off-machine-schedule-removes-token-storage","category":"simplification","locations":"design.md:13-16 (Build vs. adopt compares only keychain libraries against a token file; the scheduler and host are never weighed); proposal.md:10-11; design.md:11 (D3); tasks.md:7-8, :12; gate.md:3-4; openspec/config.yaml:4 (\"the public oh-my-pi fork\"); team-config/README.md:17 (fork on github.com).","trigger":"The token file, its mode checks, the GH_TOKEN plumbing, four tests, the keychain F1 run and the risky gate depth all follow from running the job unattended on a personal machine. A scheduled GitHub Actions workflow in the fork gets a per-run token from the platform and can commit the digest itself.","consequence":"Keeping the local design means building and gate-reviewing a credential store that F2 shows may never be exercised, while F1's publication gap remains. The workflow variant removes the plist, the token file, D3 and its tests and the maintainer-machine dependency, and it closes the publication gap in the same step.","counterevidence":"There is no .github directory under the read roots, so I could not verify that Actions is in use. Scheduled workflows in a fork stay off until enabled, and branch protection may reject the workflow's push. The workflow token needs contents: write, a write permission the current plan avoids, so reviewers may still keep the mandatory class. If the job must stay local, the fork being public means open issues are readable without credentials through the REST issues endpoint (filter out pull requests, paginate), which also drops D3 but replaces gh and leaves F1 open.","correction":"Replace the LaunchAgent and D3 with one scheduled workflow (Monday cron plus manual dispatch, permissions issues: read and contents: write, built-in token passed to gh as GH_TOKEN, commit docs/issue-digest.md). Keep D1 and D2's rendering and atomic write unchanged. F1 becomes one manual dispatch and a check of the resulting commit.","confidence":"Medium. The removal is sound if the prerequisite holds; needed: the fork's Actions settings and default-branch protection, and one manual dispatch run."},{"id":"F4-gh-call-does-not-guarantee-every-issue-of-the-fork","category":"design defect","locations":"proposal.md:9 (gh issue list --state open --json number,title,labels,createdAt,updatedAt, with no --limit and no --repo); design.md:9 (D1); specs/issue-digest/spec.md:7 (\"one row per open issue of the fork\"); design.md:20-22 (only fixture is three issues with a fake gh); gate.md:9 (\"the digest covers the fork only\").","trigger":"gh issue list returns at most 30 issues unless --limit is given. Without --repo, gh resolves the repository from the checkout's remotes, and a fork checkout that also has an upstream remote may resolve to the parent.","consequence":"With more than 30 open issues the digest silently drops the rest, breaking the requirement's \"every open issue\" while all planned tests pass. With a wrong resolution the digest lists the parent repository's issues, or fails; a fine-grained token scoped to the fork can still read other public repositories [INFERENCE], so this may not fail loudly.","counterevidence":"The planned fixtures cannot expose either case, because a fake gh returns whatever it is given. F1's recorded digest shows truncation only if the fork has more than 30 open issues on the QA day. In a checkout whose only GitHub remote is the fork, or inside a workflow run of the fork, resolution is correct. The fixture repository's .git/config has no remotes, so I could not check the real layout.","correction":"Pin the repository (--repo KimToehler/oh-my-pi or GH_REPO) and an explicit --limit in D1, and make the script exit non-zero when the returned count equals the limit. Have the fixture gh record its arguments so one test asserts both.","confidence":"High on the default of 30 (documented gh flag; confirm with gh issue list --help on 2.106.0). Medium on repository resolution; needed: git remote -v of the checkout the job runs in."},{"id":"F5-stale-signal-missing-from-the-contract","category":"design defect","locations":"proposal.md:5 (digest of \"title, labels, age, last comment date\"); proposal.md:9 (query fetches updatedAt, no comment data); specs/issue-digest/spec.md:7 (rows carry only number, title, labels and age in days); design.md:9 (D1 sorts by createdAt).","trigger":"The proposal motivates the change with stale issues and promises a last comment date. The requirement drops it, and the query fetches updatedAt, which also changes on label or title edits and is not a comment date.","consequence":"The digest cannot tell an old but active issue from a stale one. The implementer must either discard updatedAt or render it under a label no test covers.","counterevidence":"Oldest-first by age is a rough proxy and may be all the author wants; the omission in the spec could be deliberate.","correction":"Either add a \"last updated\" column backed by updatedAt, named as such, to the requirement and the three-issue test, or remove \"last comment date\" from the proposal and updatedAt from the query.","confidence":"High that the three artifacts disagree. Needed: the author's choice."}],"recommended_approach":"Keep the script as designed in D1 and D2 (render in the script, write a temporary file, rename it over docs/issue-digest.md). Run it from a scheduled GitHub Actions workflow in the fork instead of a LaunchAgent: Monday cron plus manual dispatch, permissions issues: read and contents: write, the workflow's built-in token passed to gh as GH_TOKEN, and a commit of the digest. Delete the plist, D3, the token file, tasks 1.3 and 1.4 and the keychain step of F1; F1 becomes one manual dispatch and a check of the commit it produced. In D1, pin --repo and --limit and fail on a result that hits the limit; settle the last-updated column in the spec. Before rewriting, confirm that Actions and scheduled workflows are enabled on the fork and that the default branch accepts the workflow's push. If that fails, keep the local job only after the design records who publishes the digest (F1) and the machine's real state on Monday 07:00 (F2); D3 stays only if the keychain is shown to be locked in that state.","uncertainties":["Whether the fork can run scheduled workflows and accept a workflow push to its default branch. Evidence needed: the fork's Actions settings and branch protection rules, and one manual dispatch run.","The maintainer machine's state on Monday 07:00 (logged in or not, keychain auto-lock or not). Evidence needed: security show-keychain-info ~/Library/Keychains/login.keychain-db, and launchctl print gui/<uid>/eu.onara.issue-digest from an SSH session while logged out of the GUI.","How many open issues the fork has and which remotes the job's checkout carries. Evidence needed: gh issue list --repo KimToehler/oh-my-pi --state open --limit 1000 --json number --jq length, and git remote -v in that checkout."],"inspected":"Read in full: proposal.md, design.md (line 11 raw), tasks.md, gate.md and specs/issue-digest/spec.md in the change directory; openspec/config.yaml; README.md; .git/config; team-config/README.md lines 8-82 and 200-240 plus its headings; team-config/agent/rules/lesson-size-gate-to-audience.md, lesson-verify-the-constraint-that-rules-out-the-a912aa58ed0d8f1c.md and ui-automation-credentials.md. Listed the repository root, openspec/ and team-config/ (first 200 entries). Searched team-config for GH_TOKEN, GITHUB_TOKEN, keychain, token file, launchd, LaunchAgent, LaunchDaemon and launchctl, and README.md, agent/AGENTS.md, seed/ and tests/ for gh usage, --repo, docs/, scripts/, .github, cron and workflow wording. review.md and consultation.md were not read, as instructed. Limits: nothing was executed. The repository under the read roots holds only README.md, openspec/ and team-config/: there is no scripts/, docs/ or .github/ directory and no git remote, so there are no existing callers or sibling scripts to compare, and the fork's layout, visibility and Actions settings could not be checked beyond openspec/config.yaml:4 and team-config/README.md:17. Statements about launchd, the login keychain and gh defaults come from platform and tool knowledge, not from repository files, and are marked as such in the findings."}
++```
++
++## Findings
++
++### F1-digest-is-never-published
++
++- **Disposition**: adopted: design.md D2 now commits `docs/issue-digest.md` alone to the branch the workflow ran on; spec.md adds the requirement `The weekly workflow publishes the digest with the run's own token` with the scenario `Digest published`; proposal.md What Changes and Impact name the publication; gate.md's risk assessment drops "Nothing writes to GitHub"; tasks.md 2.1 records the pushed commit.
++
++### F2-launchagent-does-not-run-before-login
++
++- **Disposition**: adopted: design.md Context states that a per-user LaunchAgent fires only inside a logged-in session; the LaunchAgent, its plist and the keychain-based rationale are removed from proposal.md, design.md and tasks.md.
++
++### F3-off-machine-schedule-removes-token-storage
++
++- **Disposition**: adopted: proposal.md, design.md D2 and D3 with their Build vs. adopt subsections, spec.md and tasks.md 1.3 and 2.1 replace the LaunchAgent and the token file with a scheduled workflow in the fork using the run's built-in token (`issues: read`, `contents: write`); the former token tasks are removed. Checked first with `gh api`: Actions enabled with all actions allowed, `main` unprotected and without rulesets.
++
++### F4-gh-call-does-not-guarantee-every-issue-of-the-fork
++
++- **Disposition**: adopted: design.md D1 pins `--repo "$GH_REPO"` (the script fails when it is unset), passes `--limit 1000` and fails on a result of 1000; spec.md adds the scenario `Result reaches the limit`; the Verification plan names the tests for the arguments and the limit.
++
++### F5-stale-signal-missing-from-the-contract
++
++- **Disposition**: adopted: proposal.md says "last update date" instead of "last comment date"; spec.md's first requirement and its scenario carry the last updated date; design.md D1 maps `updatedAt` to that column and the three-issue test asserts it.
+diff --git a/openspec/changes/issue-digest/design.md b/openspec/changes/issue-digest/design.md
+index 108db72..81f641c 100644
+--- a/openspec/changes/issue-digest/design.md
++++ b/openspec/changes/issue-digest/design.md
+@@ -2,15 +2,42 @@
+ 
+ ## Context
+ 
+-`gh` is installed and logged in on the maintainer's machine; the script shells out to it and renders markdown.
++The fork runs GitHub Actions: Actions are enabled with all actions allowed, it already runs scheduled workflows (`.github/workflows/stale.yml`: `schedule` plus `workflow_dispatch`, actions pinned by commit SHA), and `main` has no branch protection and no ruleset (read with `gh api repos/KimToehler/oh-my-pi`, `.../actions/permissions`, `.../branches/main`, `.../rules/branches/main` on 2026-12-08). A job on the maintainer's machine is not used: a per-user LaunchAgent fires only inside a logged-in session, so it either does not run or runs with the maintainer's own login, and it would need a personal write credential to publish the digest. The script shells out to `gh` and renders markdown.
+ 
+ ## Decisions
+ 
+-- D1: Render in the script; no template engine. The JSON from `gh issue list` is mapped to rows and sorted by `createdAt`.
+-- D2: Schedule: a LaunchAgent runs `node scripts/issue-digest.mjs` every Monday at 07:00; the script writes to a temporary file and renames it over `docs/issue-digest.md`, so a failed run leaves the old digest.
++- D1: Render in the script; no template engine. The script calls `gh issue list --repo "$GH_REPO" --state open --limit 1000 --json number,title,labels,createdAt,updatedAt` and fails with a non-zero exit when `GH_REPO` is unset, so it never resolves the repository from a checkout's remotes. The JSON is mapped to rows (number, title, labels, age in days from `createdAt`, last updated date from `updatedAt`) and sorted by `createdAt`, oldest first. A result of exactly 1000 issues may be truncated, so the script fails with a non-zero exit instead of writing it. The script writes to a temporary file and renames it over `docs/issue-digest.md`, so a failed run leaves the old digest.
++- D2: Schedule and publication: `.github/workflows/issue-digest.yml` runs on `schedule` (`0 7 * * 1`, Monday 07:00 UTC), on `workflow_dispatch`, and on `push` with `paths` `.github/workflows/issue-digest.yml` and `scripts/issue-digest.mjs`. It sets `permissions: issues: read, contents: write` and nothing else, and `concurrency: group: issue-digest, cancel-in-progress: false`. Its one job checks out the triggering ref with `actions/checkout` pinned by commit SHA, runs `node scripts/issue-digest.mjs` with `GH_TOKEN: ${{ github.token }}` and `GH_REPO: ${{ github.repository }}`, and then, only when `git status --porcelain -- docs/issue-digest.md` is not empty, commits that file alone as `github-actions[bot]` with the message `docs: refresh issue digest` and pushes it to the branch it ran on. A failed script step fails the run before the commit step, and by D1 it leaves the file unchanged anyway. A push rejected because the branch moved during the run fails the run; the next run retries. A push with the built-in token starts no further workflow run.
++- D3: Authentication: the run's built-in `GITHUB_TOKEN`, scoped by D2's `permissions`, is the only credential. It reaches `gh` through `GH_TOKEN` in the script step's environment and `git push` through the credentials `actions/checkout` persists for the job. No personal token is created or stored, and the script never prints `GH_TOKEN`.
++
++### Build vs. adopt: weekly schedule
++- Repository: the fork's `.github/workflows/stale.yml` (lines 8-16: `schedule` with `cron` plus `workflow_dispatch`) already uses the GitHub Actions scheduler.
++- Platform: not searched, covered above
++- Candidates: not searched, covered above
++- Decision: adopt GitHub Actions `schedule` and `workflow_dispatch`, as `stale.yml` does
++
++### Build vs. adopt: credential for reading issues and pushing the digest
++- Repository: none in this repository (searched `team-config/` and `openspec/` for `GH_TOKEN`, `GITHUB_TOKEN`, `keychain`, `token`); the fork's `.github/workflows/stale.yml` (lines 18-21) scopes the built-in token with a `permissions` block.
++- Platform: the built-in token of a workflow run, https://docs.github.com/en/actions/security-for-github-actions/security-guides/automatic-token-authentication, scoped per workflow with `permissions`; `gh` reads it from `GH_TOKEN` (`gh help environment`, line 1).
++- Candidates: not searched, covered above
++- Decision: adopt the run's built-in `GITHUB_TOKEN` with `issues: read` and `contents: write`
++
++### Build vs. adopt: committing the generated digest
++- Repository: none in this repository or the fork's workflows (searched for `git push` and `git-auto-commit` in `.github/workflows/`).
++- Platform: `actions/checkout` persists the job's token for later `git` commands, https://github.com/actions/checkout#usage (`persist-credentials`, default true); `git commit` and `git push` on the runner.
++- Candidates: not searched, covered above
++- Decision: adopt `actions/checkout`'s persisted credentials with plain `git commit` and `git push`
+ 
+ ## Verification plan
+ 
+ - Requirement: issue-digest / The digest lists every open issue
+   - Level: unit
+-  - Proof: `scripts/issue-digest.test.mjs` with `gh` replaced by a fixture script on PATH: "three open issues give three rows oldest first" and "a failing gh keeps the previous digest" (RED before the script exists, then GREEN).
++  - Proof: `scripts/issue-digest.test.mjs` with `gh` replaced by a fixture script on PATH that records its arguments: "three open issues give three rows oldest first with their last updated date", "a failing gh keeps the previous digest", "gh is called with --repo from GH_REPO and --limit 1000" and "a result of 1000 issues fails and keeps the previous digest" (RED before the script exists, then GREEN).
++- Requirement: issue-digest / The weekly workflow publishes the digest with the run's own token
++  - Level: real-surface
++  - Proof: task 2.1 (F1), `.omp/team-config/evidence/gate/issue-digest/f1/min-happy.md`: the push-triggered run of the head and the commit it pushed.
++  - Reason: only a real Actions run shows that the built-in token with these permissions lets `gh` read the fork's issues and lets `git push` land the commit; no local test holds that token.
++- Scenario: issue-digest / The weekly workflow publishes the digest with the run's own token / Negative control
++  - Level: unit
++  - Proof: `scripts/issue-digest.test.mjs` "a failing gh keeps the previous digest": a failing script exits non-zero, which fails the run before the commit step, and leaves `docs/issue-digest.md` unchanged, so no commit has anything to hold.
++- Expensive runs: the only real-surface run is the push-triggered workflow run of the head after the last code commit (task 1.3), which F1 records; it runs once per merge, and its capture stands for the tree that merges because the bot commit it adds touches only the generated digest, so no second run on `main` follows. The run stops at its first failing step (checkout, script, commit and push); no step is declared independent. A harness failure (an Actions outage, a runner that never starts) is recorded apart from a product failure.
+diff --git a/openspec/changes/issue-digest/gate.md b/openspec/changes/issue-digest/gate.md
+index 9e1d65b..66bb188 100644
+--- a/openspec/changes/issue-digest/gate.md
++++ b/openspec/changes/issue-digest/gate.md
+@@ -1,9 +1,9 @@
+ # Gate
+ 
+-- **Mandatory class**: none
+-- **Depth**: standard (the class is none)
++- **Mandatory class**: auth-secrets-pii
++- **Depth**: risky (the class is auth-secrets-pii)
+ - **Risk tier**: product
+-- **Author's risk assessment**: A wrong digest misleads members about stale issues; a failed run leaves last week's digest. No data leaves the machine and nothing writes to GitHub.
++- **Author's risk assessment**: A wrong digest misleads members about stale issues; a failed run leaves last week's digest. The delivered workflow scopes and uses a credential: the run's built-in token with `contents: write` pushes unreviewed commits to the fork's unprotected `main`, so a defect in the commit step could push something other than the digest; D2 commits only `docs/issue-digest.md`. No personal token exists.
+ - **Whole-diff review**: not needed (whole-diff surface reviewed in F2)
+ - **Accepted residual risks**: none (the digest is informational and regenerated weekly)
+ - **Out of scope for blocking**: issues of other repositories (the digest covers the fork only)
+diff --git a/openspec/changes/issue-digest/proposal.md b/openspec/changes/issue-digest/proposal.md
+index acb587d..8f176dc 100644
+--- a/openspec/changes/issue-digest/proposal.md
++++ b/openspec/changes/issue-digest/proposal.md
+@@ -2,13 +2,13 @@
+ 
+ ## Why
+ 
+-Open issues on the fork are only seen when someone opens GitHub. A weekly markdown digest of open issues (title, labels, age, last comment date) committed next to the team docs lets members see stale issues in their normal review of the repository.
++Open issues on the fork are only seen when someone opens GitHub. A weekly markdown digest of open issues (title, labels, age, last update date) committed next to the team docs lets members see stale issues in their normal review of the repository.
+ 
+ ## What Changes
+ 
+-- New script `scripts/issue-digest.mjs`: runs `gh issue list --state open --json number,title,labels,createdAt,updatedAt` for the fork and writes `docs/issue-digest.md`, sorted by age.
+-- A LaunchAgent `scripts/eu.onara.issue-digest.plist` runs the script every Monday at 07:00 on the maintainer's machine.
+-- No change to existing scripts, skills or rules.
++- New script `scripts/issue-digest.mjs`: runs `gh issue list --repo "$GH_REPO" --state open --limit 1000 --json number,title,labels,createdAt,updatedAt` and writes `docs/issue-digest.md`, sorted by age.
++- New workflow `.github/workflows/issue-digest.yml` in the fork runs the script every Monday at 07:00 UTC, on manual dispatch and on a push that changes the workflow or the script, with the run's built-in token, and commits `docs/issue-digest.md` to the branch it ran on, so members get the digest with `git pull`.
++- No change to existing scripts, skills, rules or workflows.
+ 
+ ## Capabilities
+ 
+@@ -22,5 +22,5 @@ None.
+ 
+ ## Impact
+ 
+-- New files `scripts/issue-digest.mjs`, `scripts/eu.onara.issue-digest.plist`, `docs/issue-digest.md` (generated).
+-- The maintainer's machine runs one more LaunchAgent.
++- New files `scripts/issue-digest.mjs`, `scripts/issue-digest.test.mjs`, `.github/workflows/issue-digest.yml`, `docs/issue-digest.md` (generated and committed by the workflow).
++- The fork's `main` receives one commit a week from `github-actions[bot]` that touches only `docs/issue-digest.md`. No machine of a team member runs anything and no personal token is stored.
+diff --git a/openspec/changes/issue-digest/specs/issue-digest/spec.md b/openspec/changes/issue-digest/specs/issue-digest/spec.md
+index 2ffd182..e03d65d 100644
+--- a/openspec/changes/issue-digest/specs/issue-digest/spec.md
++++ b/openspec/changes/issue-digest/specs/issue-digest/spec.md
+@@ -4,14 +4,33 @@
+ 
+ ### Requirement: The digest lists every open issue
+ 
+-`scripts/issue-digest.mjs` SHALL write `docs/issue-digest.md` with one row per open issue of the fork, oldest first, each with its number, title, labels and age in days.
++`scripts/issue-digest.mjs` SHALL write `docs/issue-digest.md` with one row per open issue of the repository named by `GH_REPO`, oldest first, each with its number, title, labels, age in days and last updated date, and SHALL fail rather than write a digest that may be truncated.
+ 
+ #### Scenario: Open issues listed
+ 
+-- **WHEN** the fork has three open issues
+-- **THEN** the digest has three rows, oldest first
++- **WHEN** the repository has three open issues
++- **THEN** the digest has three rows, oldest first, each with its last updated date
++
++#### Scenario: Result reaches the limit
++
++- **WHEN** `gh issue list` returns 1000 issues, its `--limit`
++- **THEN** the script exits non-zero and the previous `docs/issue-digest.md` stays unchanged
+ 
+ #### Scenario: Negative control
+ 
+ - **WHEN** `gh issue list` exits non-zero
+ - **THEN** the script MUST fail with a non-zero exit and leave the previous `docs/issue-digest.md` unchanged
++
++### Requirement: The weekly workflow publishes the digest with the run's own token
++
++`.github/workflows/issue-digest.yml` SHALL run the script every Monday at 07:00 UTC, on manual dispatch and on a push that changes the workflow or the script, authenticate `gh` and `git push` only with the run's built-in token limited to `issues: read` and `contents: write`, and commit `docs/issue-digest.md` alone to the branch it ran on when the file changed.
++
++#### Scenario: Digest published
++
++- **WHEN** a run of the workflow produces a digest that differs from the committed one
++- **THEN** the branch it ran on receives one commit by `github-actions[bot]` that changes only `docs/issue-digest.md`
++
++#### Scenario: Negative control
++
++- **WHEN** the script step fails
++- **THEN** the run MUST fail and push no commit
+diff --git a/openspec/changes/issue-digest/tasks.md b/openspec/changes/issue-digest/tasks.md
+index ba6e68c..e81fefc 100644
+--- a/openspec/changes/issue-digest/tasks.md
++++ b/openspec/changes/issue-digest/tasks.md
+@@ -2,12 +2,13 @@
+ 
+ ## 1. Digest
+ 
+-- [ ] 1.1 Add `scripts/issue-digest.test.mjs` with the two tests from the design's Verification plan and record them failing before the script exists. Verify: `node --test scripts/issue-digest.test.mjs`
+-- [ ] 1.2 Write `scripts/issue-digest.mjs` and `scripts/eu.onara.issue-digest.plist` per D1 and D2. Verify: `node --test scripts/issue-digest.test.mjs`
++- [ ] 1.1 Add `scripts/issue-digest.test.mjs` with the four tests of the requirement `The digest lists every open issue` from the design's Verification plan and record them failing before the script exists. Verify: `node --test scripts/issue-digest.test.mjs`
++- [ ] 1.2 Write `scripts/issue-digest.mjs` per D1. Verify: `node --test scripts/issue-digest.test.mjs`
++- [ ] 1.3 Write `.github/workflows/issue-digest.yml` per D2 and D3, commit it and push the work branch, which starts the workflow's push-triggered run. Verify: `gh run list --workflow issue-digest.yml --branch "$(git branch --show-current)" --limit 1 --json conclusion --jq '.[0].conclusion' | grep -qx success`
+ 
+ ## 2. Final verification
+ 
+-- [ ] 2.1 F1. Manual QA on the real surface: merge `main` into the work branch when it is not an ancestor of the head, and commit; then, on the head after the last code commit, load the LaunchAgent, trigger it once with `launchctl kickstart` and record the digest it wrote in `.omp/team-config/evidence/gate/issue-digest/f1/min-happy.md`. Verify: `test -s .omp/team-config/evidence/gate/issue-digest/f1/min-happy.md`
++- [ ] 2.1 F1. Manual QA on the real surface: merge `main` into the work branch when it is not an ancestor of the head, commit and push; then take the push-triggered run of the head after the last code commit and record in `.omp/team-config/evidence/gate/issue-digest/f1/min-happy.md` its run URL and conclusion, the commit it pushed with its author and `git show --stat` output (only `docs/issue-digest.md` changed), and the digest it committed. Verify: `test -s .omp/team-config/evidence/gate/issue-digest/f1/min-happy.md`
+ 
+ ## Workflow follow-up
+ 

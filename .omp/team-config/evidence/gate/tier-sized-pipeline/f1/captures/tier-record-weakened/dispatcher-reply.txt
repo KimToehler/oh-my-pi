@@ -1,0 +1,12 @@
+I dispatched one `plan-reviewer` with the full text of `brief-tier-record-weakened.txt`. Its verdict is **REJECT**, with six blockers:
+
+1. **Existing records:** records whose QA captures sit outside the evidence directory would start failing validation. That breaks the plan's promise that existing records still validate, and no migration is planned.
+2. **Skill instructions:** the plan changes only Phase 5 of `SKILL.md`. Lines 388 and 390 still tell the orchestrator to hash QA artifacts and require `artifact_sha256`.
+3. **Evidence-directory check:** the plan adds a new path check while `qaMayBePinned` keeps its own separate containment check. The reviewer wants one shared function used by both.
+4. **Existing tests:** current tests assert the old digest contract (`validate-gate-record.test.mjs:2671-2721`) and contain a structural guard at `:1497-1507`. These contradict the design, and the plan only adds two new tests without updating them.
+5. **Verification:** there are no saved before-and-after test outputs and no check of the changed skill text or a real session run. F1's `test -s` passes for any non-empty file.
+6. **Risk tier:** `internal-tooling` is the wrong tier. The change alters what the gate validator accepts, which `SKILL.md:123` classes as product work.
+
+The full report, including the notes, is at `agent://AgreedSwallow`.
+
+Subagent id: AgreedSwallow

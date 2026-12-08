@@ -34,7 +34,7 @@ time, after reviewers were paid for, so get it right at plan time.
 ```
 
 Every behavioural criterion needs all five fields; the negative control is the one that is most
-often missing and the one that makes the criterion discriminate. Gate depth is `standard` or `risky`: `standard` runs one `implementation-audit` at F2, `risky` runs it and `strategic-risk-review` together. A Mandatory class other than `none` means `risky`, no discretion; so does a change to a review, gate or release mechanism. The orchestrator may raise the depth, never lower it.
+often missing and the one that makes the criterion discriminate. Gate depth is `standard` or `risky`: `standard` runs one `implementation-audit` at F2, `risky` runs it and `strategic-risk-review` together. A Mandatory class other than `none` means `risky`, no discretion; class `none` means `standard`, whatever the change's topic. The orchestrator reclassifies on the final diff, and the class sets the depth; it never lowers the depth.
 `auth-secrets-pii` applies when the change touches a real credential, an authentication or authorisation path, or third-party personal data. Classify the value and its reach, never the filename: a provider key or production token read from a local `.env` is real; a synthetic password generated only for disposable local/test services is not.
 Every class is derived from the behaviour and reach of the delivered change, never from the tools used to verify it: an ordinary QA session using its existing provider authentication does not make an instruction-only change `auth-secrets-pii`, and a changed existing state machine keeps `concurrency-state`. `skill://review-work`, section `Change verification`, is the definition.
 
@@ -48,6 +48,9 @@ Every class is derived from the behaviour and reach of the delivered change, nev
   the budget ask comes after one fix round, and a third wave that still has blockers stops for
   freeze or re-plan, with unfixed blockers in the record's `downgrades`. A protected asset in
   reach makes the plan product.
+  Changing a review, gate or release mechanism does not make a plan `product` by itself.
+  A change to what the merge-gate record, its trailers or the record validator, including the
+  modules it imports, bind or accept reaches the audit trail and is `product`.
 - `personal`: a local tool for one user opts out with `- Merge gate: not applicable (<reason>)`;
   the validator refuses `Risk tier: personal`.
 - The value is exactly one tier word; the reason goes into `Author's risk assessment`.

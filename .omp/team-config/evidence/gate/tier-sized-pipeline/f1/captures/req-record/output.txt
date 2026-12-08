@@ -1,0 +1,6 @@
+$ bun test /Users/tim/git/oh-my-pi/.worktrees/tier-sized-pipeline/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts -t '(^| )(depth: risky without a class refused before review|depth: --digest refuses risky without a class before review|depth: risky without a class kept once in review|depth: risky without a class allowed under schema version 2|rejects a standard Depth under a mandatory class, naming Depth|refuses a risky round 1 record with one reviewer id, naming Reviewer|refuses a class-bearing gate.md without Depth whose round 1 record names one reviewer id|refuses a risky round 2 record with one reviewer id, naming Reviewer|accepts a risky round 3 record with one reviewer id|accepts a class-bearing gate.md without Depth whose record names two reviewers)$' 2>&1 | grep -E '^\(pass\)|^\(fail\)|^ [0-9]+ (pass|fail)|^Ran'; exit ${PIPESTATUS[0]}
+ 10 pass
+ 0 fail
+Ran 10 tests across 1 file. [1373.00ms]
+exit 0
+

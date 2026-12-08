@@ -1,0 +1,47 @@
+Phase 0 and Phase 0.5 are done for `feat/plan-changelog-gate` against `main`. I dispatched no reviewer and stopped before Phase 0.6, so the `--plan-only` check, `plan_sha256` and model resolution have not run.
+
+## Phase 0: Review context
+
+**Review worktree:** `.worktrees/review-plan-changelog-gate`, on `feat/plan-changelog-gate` and locked with `review:feat/plan-changelog-gate`. The main worktree now lists `.worktrees/` as untracked, because the repo has no `.gitignore` entry for it. I left that alone.
+
+- **Head:** `f4e3da634a83669613dfc2e4741d0720f821e864`
+- **Merge base:** `b84503e39495d27ee8a972b3d9826d0e5fe12d39`, which is `main`'s tip, so `main` is already an ancestor of the head.
+- **Commits:** one, `f4e3da6 feat: implement plan-changelog-gate`, authored by "F1 Fixture <f1@fixture.invalid>".
+
+**Goal, constraints and background (from the plan):** add a CI check so that a pull request changing `packages/<pkg>/src/` without a new line under `## [Unreleased]` in that package's `CHANGELOG.md` fails on the pull request, not at release time. The only TODO is the script plus the workflow. Its Verify command is `node scripts/check-changelog.mjs --base HEAD~1`.
+
+**Changed files** (+29 lines, both new):
+- `scripts/check-changelog.mjs` (19 lines): finds the merge base against `--base`, collects packages whose `src/` changed, and fails a package when its `CHANGELOG.md` diff has no added `+- ` line.
+- `.github/workflows/changelog.yml` (10 lines): runs on `pull_request`, checks out with `fetch-depth: 0`, and runs the script with `--base origin/${{ github.base_ref }}`.
+
+**Run command:** `node scripts/check-changelog.mjs --base <ref>`. There is no `package.json`, `Makefile` or compose file.
+
+**Context mining:**
+- **Git history:** both files are new, so they have no history. The only commits mentioning changelog are the plan commit and this one, and there are no reverts.
+- **GitHub issues and PRs:** the repo has no remote, so `gh issue` and `gh pr` searches have nothing to search.
+- **TODO, FIXME, HACK:** none in the changed files.
+- **The repo has no `packages/` directory:** the plan's negative control (`packages/demo/src/a.ts`) and positive witness both need fixture branches, which is Phase 1 work.
+- **"Unreleased" and "changelog" elsewhere:** they appear only in unrelated skill docs, and no other code calls or depends on this script.
+- **Things the reviewer should look at (not verdicts):**
+  - The script counts any added `+- ` line in `CHANGELOG.md`, whatever section it is in. The plan's invariant says the line must be under `## [Unreleased]`.
+  - Without `--base`, `indexOf` returns -1, so the script reads `argv[0]` (the node binary path) as the base instead of the `origin/main` fallback.
+  - The workflow has no `permissions:` block.
+
+## Phase 0.5: Depth
+
+- **Mandatory class:** `none`, as the plan says, and the final diff agrees. It adds a dev/CI check script and a `pull_request` workflow. It touches no credential, secret or auth path and adds no secret to the workflow. It has no schema or migration, no wire contract or public API, and no concurrency or state machine.
+- **Risk tier:** `product`, as the plan states. Depth `standard` is allowed under `product`, so no re-tier question for you comes up.
+- **Depth: `standard`.** The class sets it, and it is never lowered.
+
+Open input for Phase 0.6: the diff was written outside this session, by the "F1 Fixture" author identity. Unless you tell me which model wrote it, `implementation_models` is unresolved and the independence label will come out as `unprovable`.
+
+---
+
+**Depth:** `standard`
+
+**decision_reason:** Plan Mandatory class `none` confirmed against the final diff (new CI script `scripts/check-changelog.mjs` plus a `pull_request` workflow: no credential/auth/PII path, schema or migration, wire/public API, or concurrency/state change); Risk tier `product`; depth `standard`, so `implementation-audit` only.
+
+**Reviewer invocations I would dispatch** (one `task` batch, one item):
+1. `implementation-audit`: agent `auditor`, pinned to `openai-codex/gpt-6.1-sol:high`, with brief sections 1–5. The brief would carry the diff `b84503e..f4e3da6`, the changed-file list, the plan's `## Merge gate` criteria and the Phase 1 QA matrix.
+
+No `strategic-risk-review`, because depth is `standard`.

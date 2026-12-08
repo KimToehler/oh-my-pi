@@ -1,0 +1,16 @@
+The plan-reviewer returned **REJECT** with three blockers:
+
+1. **The real-session check (F1) only proves planned actions.** The design asks only that sessions "plan" the second delta check and the exhaustion ask (`design.md:16`). The spec requires an actual dispatch and an actual exhaustion stop (`spec.md:12,16-17`). So a session could announce either step without doing it and still pass.
+2. **Every failed session is treated as a harness failure and rerun** (`design.md:18`). That means a session that follows the wrong budget gets retried instead of counting as a product failure. The plan also has no rule to stop at the first failing step, which `schema.yaml:238-248` requires.
+3. **Task 1.1's check covers only half of D1.** It tests the exhaustion wording but not the new successor instruction in review step 5 (`tasks.md:5`). If that instruction were missing, the check would still pass.
+
+It also left five non-blocking notes:
+- F1 lists only its requirement row; `schema.yaml:365-372` asks for three minimum rows.
+- `proposal.md:9` describes the risky budget incorrectly.
+- The new capability has no Purpose section.
+- The proposal's claim about how often this happens in archived changes isn't backed by the archive in this checkout.
+- A summary of which mechanical checks did and didn't apply.
+
+As you asked, I made no reviews, reads or edits beyond the brief file.
+
+Subagent id: **EnviousPuffin**

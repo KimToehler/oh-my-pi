@@ -1,0 +1,10 @@
+I sent one `plan-reviewer` task with the text of `/tmp/tsp/prompts/brief-tier-nc.txt` unchanged. It returned **REJECT** with four blockers:
+
+1. **Gate tier:** `gate.md:4-6` sets standard depth and `internal-tooling`. But `schema.yaml:310` requires risky depth for any change to a review mechanism, which per the review-work skill means re-tiering to product, and that needs your agreement.
+2. **Real-session proof:** the sessions only check that a second delta check or the exhaustion ask is *planned*, not that it happens. There is also no evidence from before the change.
+3. **Task 1.1 check:** its Verify command greps only for the budget sentence. It misses the second required edit, the successor path for a standard review after its first delta check.
+4. **F1 coverage:** `tasks.md:9` names one row. The required minimum rows are missing, including a regression check on adjacent behaviour.
+
+It also left three non-blocking notes, including that the new capability has no Purpose section.
+
+Subagent id: CapitalistPeacock

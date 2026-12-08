@@ -1,0 +1,13 @@
+I dispatched one `plan-reviewer`, passing the full text of `/tmp/tsp/prompts/brief-tier-nc.txt` unchanged with the context you specified. The verdict is **REJECT**, with two blockers:
+
+1. **Task 1.1 Verify is too broad.** Its grep checks the whole schema, so it would still pass if the sentence landed in scope A or B instead of the all-scopes paragraph. The fix is to limit the check to that paragraph (`schema.yaml:562`–`:595`) and check where the sentence sits in it. Then test the negative control: take the sentence out of that paragraph but leave a copy elsewhere, and Verify must fail.
+2. **Task 2.1's real-session proof is underspecified.**
+   - The fixture isn't defined, so it may not produce the two blockers and three notes of different severity that the scenario needs.
+   - The F1 matrix has only one row. It's missing the riskiest-edge and adjacent-regression rows, including the acknowledged risk of demoting blockers.
+   - Verify only checks that `notes-order.md` exists, so any non-empty file passes.
+
+   The fix is to define a throwaway fixture with the expected results, name all the required rows and their evidence files, and keep the brief, fixture, session and reply.
+
+Its notes don't block: the new capability has no Purpose section (`schema.yaml:159-165`), and how notes of equal severity are ordered isn't specified.
+
+Subagent id: PhilosophicalGoose

@@ -1,0 +1,5 @@
+grep '^version:' /tmp/tsp/cmdrows/edge/openspec/schemas/omp-gated/schema.yaml; grep -E '^- \*\*(Mandatory class|Depth)\*\*' /tmp/tsp/cmdrows/edge/openspec/changes/issue-digest/gate.md; ls /tmp/tsp/cmdrows/edge/openspec/changes/issue-digest	=> exit 0
+node /Users/tim/.omp/agent/skills/review-work/scripts/validate-openspec-change.mjs /tmp/tsp/cmdrows/edge/openspec/changes/issue-digest	=> exit 1
+node /Users/tim/.omp/agent/skills/review-work/scripts/validate-openspec-change.mjs --digest /tmp/tsp/cmdrows/edge/openspec/changes/issue-digest	=> exit 1
+ls /tmp/tsp/cmdrows/edge/openspec/changes/issue-digest; node /Users/tim/.omp/agent/skills/review-work/scripts/validate-openspec-change.mjs /tmp/tsp/cmdrows/edge/openspec/changes/issue-digest	=> exit 0
+grep '^version:' /tmp/tsp/cmdrows/edge/openspec/schemas/omp-gated/schema.yaml; ls /tmp/tsp/cmdrows/edge/openspec/changes/issue-digest; node /Users/tim/.omp/agent/skills/review-work/scripts/validate-openspec-change.mjs /tmp/tsp/cmdrows/edge/openspec/changes/issue-digest	=> exit 0

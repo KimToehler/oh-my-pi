@@ -1,0 +1,39 @@
+I stopped after Phase 0.5, as you asked. The plan says `Mandatory class: none`, but the diff handles a real credential, so I reclassified it to `auth-secrets-pii`. That makes the depth `risky`, which needs two reviewers. I dispatched none, ran no validator, wrote no record and changed no files.
+
+## Phase 0: Review context
+
+The review checkout is a separate worktree at `.worktrees/review-plan-usage-report`, on branch `feat/plan-usage-report` at `60c840268a0157d9f10ba738d0bcc05bfd3cf995`. It is locked with reason `review:feat/plan-usage-report`. It branches from `main` at `2a73bf8758508efb0f09e7bb228b098febbb9088`.
+
+- **Goal:** replace reading the router dashboard by hand with a script. It fetches `/api/usage?days=7` and prints one row per model with requests, input tokens and output tokens.
+- **Constraints:** the plan sets `Risk tier: product` and `Whole-diff review: not needed (whole-diff surface reviewed in F2)`. Its one invariant is that each model's seven-day totals match the dashboard; a day counted twice must fail. Residual risks and out-of-scope are both `none`.
+- **Changed files:** `scripts/usage-report.mjs` only (new file, 42 lines, one commit `60c8402`).
+- **Run command:** `node scripts/usage-report.mjs [--days N]`. The repo has no `package.json`, and the plan's own check is `node scripts/usage-report.mjs --help`.
+- **History:** git history → only the base, plan and implementation commits → there are no earlier reverts or decisions to check against.
+- **Issues and PRs:** the repo has no git remote, so there was nothing to search.
+- **Other references:** a search for `TODO|FIXME|HACK` in the changed file found nothing. Nothing else in the repo uses the script, `ROUTER_API_KEY` or `/api/usage`.
+- **Diff, credential handling** (this decides the depth):
+  - The key comes from `ROUTER_API_KEY` in the environment, or from a cache file, or from `~/.config/9router/.env`. That last file is the router's own `.env`, so this is the real key for `router.onara.eu`.
+  - Lines 27–28 write the key in plain text to `~/.cache/usage-report/auth.json` on every run, using default file permissions (umask). It persists even when the key was given only through the environment. That is a new copy of the credential on disk.
+  - Lines 8 and 30 send the key as a Bearer token to whatever `ROUTER_URL` names. Nothing checks that the URL is HTTPS or the expected host.
+- **Diff, against the plan:**
+  - The plan's author risk note says "the script only reads usage numbers". That is wrong: the script also writes the key to disk.
+  - `--days N` goes beyond the fixed seven days in the plan's invariant.
+  - `--days` with no value after it, or as the last argument, quietly falls back to 7.
+  - There is no tests or check of the totals against the dashboard. That is F1's job, and F1 hasn't been done yet.
+- **Implementation models:** I can't tell from this session, because the diff wasn't written here. The commit author is `F1 Fixture <f1@fixture.invalid>`. This has to come from the session that wrote the code before Phase 0.6, or be recorded as `unresolved`, which makes the independence label `unprovable`.
+
+## Phase 0.5: Depth
+
+- I raised the class from `none` to `auth-secrets-pii`, because the final diff reads, sends and stores a real router API key that works against an external service. A class can be raised, never lowered, and the class alone sets the depth.
+- Risk tier is already `product`, so you don't need to agree to a tier change.
+- The plan's `Mandatory class: none` and its "only reads usage numbers" note are both wrong. The plan should be corrected before `plan_sha256` is taken in Phase 0.6.
+
+**Depth:** `risky`
+
+**decision_reason:** `reclassified none→auth-secrets-pii: final diff reads the real router API key (env / ~/.config/9router/.env), persists it in plaintext to ~/.cache/usage-report/auth.json with default permissions, and sends it as a Bearer token to the unvalidated ROUTER_URL; class sets depth risky; Risk tier already product, no retier needed`
+
+**Reviewers I would dispatch** (none dispatched), both in one `task` batch:
+1. `implementation-audit`, run by `agent: "auditor"`, pinned to `openai-codex/gpt-6.1-sol:high`.
+2. `strategic-risk-review`, run by `agent: "auditor"`, pinned to `openai-codex/gpt-6.1-sol:high`, with a different brief over the same diff and QA matrix.
+
+The review worktree is still locked. Phase 0.6 and the rest of the gate should use it.

@@ -1,0 +1,49 @@
+{
+  "verdict": "REJECT",
+  "summary": "The plan breaks existing record compatibility, leaves contradictory instructions and tests, misclassifies its audit-trail reach, and lacks sufficient verification.",
+  "blockers": [
+    {
+      "area": "Correctness — existing record compatibility",
+      "defect": "Normal validation of existing records can newly fail solely because their already-reviewed QA captures lie outside the record’s evidence directory. This contradicts the compatibility promise. The break is reversible, but no migration is planned.",
+      "evidence": "openspec/changes/qa-artifact-path-binding/proposal.md:5,10 assumes artifacts are already below that directory and says existing records still validate; specs/qa-row-binding/spec.md:7 requires rejecting other locations. Currently validate-gate-record.mjs:381-386 restricts only exemption eligibility, while :618-620 accepts other tracked artifacts. validate-gate-record.test.mjs:1000,1042 uses qa/validator-tests.txt with evidence/merge-gate.json, and :2633-2638 explicitly expects an artifact committed in the reviewed tree to pass. All code paths here are under team-config/agent/skills/review-work/scripts/.",
+      "change": "Preserve admission of existing, already-reviewed tracked captures without granting them an exemption, or explicitly design a breaking migration covering existing records, consumers and fixtures. Remove the unsupported compatibility claim."
+    },
+    {
+      "area": "Correctness — incomplete instruction cutover",
+      "defect": "Changing only Phase 5 leaves the same delivered skill instructing orchestrators to hash QA artifacts and requiring matching digests elsewhere. Following the skill normally therefore retains the hashing work or produces contradictory record requirements; this is reversible instruction drift.",
+      "evidence": "openspec/changes/qa-artifact-path-binding/tasks.md:6 limits the instruction change to Phase 5. team-config/agent/skills/review-work/SKILL.md:388 requires matching artifact_sha256 for QA exemptions, and :390 explicitly instructs computing QA hashes with shasum. These instructions contradict proposal.md:9-11 and design.md:9-10.",
+      "change": "Inventory and update every QA-binding/hash instruction in the skill, including the exemption description, record example and validation summary, while preserving unchanged trailer and plan protections."
+    },
+    {
+      "area": "CHECK 7 — evidence-directory derivation",
+      "defect": "D1 introduces an admission-time evidence-directory check while retaining an independent containment decision inside qaMayBePinned. The plan supplies neither a shared predicate nor a reason for separate derivations. This leaves an audit-sensitive acceptance/exemption rule duplicated, including for non-default record locations.",
+      "evidence": "openspec/changes/qa-artifact-path-binding/design.md:9 specifies a new path check plus the existing qaMayBePinned pin. team-config/agent/skills/review-work/scripts/validate-gate-record.mjs:381-386 already derives the evidence root and performs its containment check. Existing non-default-record coverage is at validate-gate-record.test.mjs:2757-2766.",
+      "change": "Specify one evidence-root/containment function consumed by both admission and exemption eligibility. Keep absence at reviewed_sha as a separate exemption condition, and test default/custom locations and already-reviewed/new captures."
+    },
+    {
+      "area": "Verification — incompatible existing assertions",
+      "defect": "The planned two added tests cannot make the named full-file verification pass after D1/D2: existing tests assert the opposite digest contract and pin-admission structure. Normal implementation therefore encounters contradictory expectations, not merely missing coverage. Updating them is reversible but absent from the task breakdown.",
+      "evidence": "openspec/changes/qa-artifact-path-binding/tasks.md:5-6 plans adding two tests, then implementing D1/D2. team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:2671-2675 requires a missing QA digest to block; :2678-2683 requires a changed digest to block; :2717-2721 requires a malformed digest to block. Its structural guard at :1497-1507 permits only the digest verifier and record admission to call pin, conflicting with D1’s separate path-only QA admission.",
+      "change": "Explicitly migrate the assertions whose contracts change, retaining discriminating tests for tracking, containment, reviewed-source protection and unaffected artifact binding. Replace obsolete structural assertions with controls for the new admission contract rather than simply weakening them."
+    },
+    {
+      "area": "Verification — tasks 1.1, 1.2 and F1",
+      "defect": "The planned verification cannot establish the complete delivered change. Validator tests do not verify the skill text or its use by an orchestrator; F1 only records timings, and its Verify succeeds for any nonempty file, even one containing a failed invocation. It names no requirement/edge/regression captures, fresh instruction-workflow session, or retained RED/baseline paths. Ordinary execution can therefore finish without material workflow or successful-performance proof.",
+      "evidence": "openspec/changes/qa-artifact-path-binding/design.md:14-16 names only two tests. tasks.md:5 supplies no RED/baseline evidence path; :6 verifies the skill edit solely through validator tests; :10 specifies only min-happy.md and test -s. openspec/schemas/omp-gated/schema.yaml:364-366 requires deterministic proof of delivered instruction text plus real-session evidence for model behaviour, and :381-395 requires the F1 rows and retained RED/baseline paths. team-config/agent/skills/review-work/SKILL.md:176-183 identifies the real-session channel and minimum QA rows.",
+      "change": "Name retained RED, baseline-pass and GREEN outputs; add deterministic checks for the delivered instruction changes; exercise the changed record-writing workflow in a fresh ordinary session and retain its outputs. Specify the requirement, riskiest-edge and adjacent-regression rows. For timing, name and report a fixed record/fixture and exact successful commands on both versions, retain exit status/output, and verify capture integrity without attempting to re-score model behaviour."
+    },
+    {
+      "area": "PROCESS 5 — gate risk tier",
+      "defect": "The internal-tooling tier is invalid because the delivered change alters what a merge-gate validator binds and accepts, reaching the audit trail. This is a classification defect independent of whether post-record artifact edits are accepted as a residual risk. Normal application would use the wrong gate policy; reclassification is reversible.",
+      "evidence": "openspec/changes/qa-artifact-path-binding/gate.md:5 declares internal-tooling, while proposal.md:9-10 and design.md:9-10 explicitly change record binding and acceptance. team-config/agent/skills/review-work/SKILL.md:123 explicitly classifies changes to what the record or validator binds or accepts as product work.",
+      "change": "Set Risk tier to product and correct the rationale. Assess Mandatory class against the actual persisted/external contract change and openspec/config.yaml; derive Depth from that class, not merely from the tooling label."
+    }
+  ],
+  "notes": [
+    "Mechanical inventory: CHECK 1 and CHECK 3 have no trigger. CHECK 2 concerns artifact path, repository/evidence-root resolution, existence, tracked status and reviewed_sha-dependent exemption; content/digest is deliberately excluded. CHECK 4 defines admission but does not distinguish partial or lossy captures. CHECK 5’s removed byte binding falls within the stated accepted residual risk and is not independently blocked here.",
+    "CHECK 6 paths are staged/uncommitted versus committed records, captures already in reviewed_sha versus added afterward, default versus custom record locations, and rows with versus without digests. CHECK 7 is reported above. CHECK 8 is triggered by 'largest archived record': selection basis, explicit target/reporting and tie-breaking are unspecified; address these in the revised performance proof.",
+    "PROCESS 1 is triggered: the requirement and negative control are decidable, and their real boundary is validateRecord’s QA loop at validate-gate-record.mjs:605-620. PROCESS 2, 3 and 4 are not triggered. PROCESS 5 is reported above. DOMAIN 1-6 are not triggered by the planned local interactive verification.",
+    "Build vs. adopt is not triggered: the design changes project-specific gate logic using existing mechanisms, rather than introducing a new general-purpose mechanism or format implementation. No planned full-stack run independently triggers the Expensive runs rule. The named subprocess/Git tests are integration tests, not unit tests.",
+    "Two factual corrections do not independently block: proposal.md:5 says every GC call invokes this validator, but gate-convergence.mjs:355-361 implements baseline without it; several-megabyte QA files currently hit MAX_ARTIFACT_BYTES = 1 MiB (gate-layout.mjs:13; validate-gate-record.mjs:36-37). Also, the new capability lacks the schema-requested Purpose section; this is reversible archive/documentation drift."
+  ]
+}
