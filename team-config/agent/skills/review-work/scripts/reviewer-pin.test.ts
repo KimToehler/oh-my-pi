@@ -2,6 +2,7 @@ import * as fs from "node:fs/promises";
 import * as os from "node:os";
 import * as path from "node:path";
 import { afterEach, describe, expect, it } from "bun:test";
+import { PinError, resolvePin } from "./reviewer-pin.mjs";
 
 const NODE = Bun.which("node") ?? "node";
 const AGENTS = path.join(import.meta.dir, "..", "..", "..", "agents");
@@ -173,5 +174,50 @@ describe("reviewer-pin", () => {
 		const agents = ["plan-reviewer", "blocker-verifier", "architecture-oracle", "auditor"];
 		for (const agent of agents) await fs.cp(path.join(AGENTS, `${agent}.md`), path.join(home, "agents", `${agent}.md`)).catch(() => {});
 		for (const agent of agents) expect({ agent, pin: resolved(pin(agent)).pin }).toEqual({ agent, pin: expect.stringMatching(/^anthropic\/claude-/) });
+	});
+
+	it("resolvePin with a source reads only that source", async () => {
+		const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "reviewer-pin-source-")));
+		roots.push(root);
+		const marker = path.join(root, "omp-ran");
+		const bin = path.join(root, "bin");
+		await Bun.write(path.join(bin, "omp"), `#!/bin/sh\necho "$@" >> '${marker}'\nexit 70\n`);
+		await fs.chmod(path.join(bin, "omp"), 0o755);
+		const agentsDir = path.join(root, "agents");
+		const definition = await Bun.file(path.join(AGENTS, "architecture-oracle.md")).text();
+		await Bun.write(path.join(agentsDir, "architecture-oracle.md"), definition.replace(/^model:.*$/m, "model: anthropic/claude-fable-5-2:high"));
+		const settings: Record<string, unknown> = {
+			"task.agentModelOverrides": { auditor: "@review", "blocker-verifier": "@verify" },
+			modelRoles: { review: "anthropic/claude-opus-5-5:high" },
+		};
+		const source = { readSetting: (key: string) => settings[key], agentsDir };
+		const savedPath = process.env.PATH;
+		process.env.PATH = bin;
+		let unset: unknown;
+		try {
+			expect(resolvePin("auditor", source)).toEqual({
+				agent: "auditor",
+				pin: "anthropic/claude-opus-5-5:high",
+				model: "claude-opus-5-5",
+				effort: "high",
+				source: ["task.agentModelOverrides.auditor", "modelRoles.review"],
+			});
+			expect(resolvePin("architecture-oracle", source)).toMatchObject({
+				pin: "anthropic/claude-fable-5-2:high",
+				source: [path.join(agentsDir, "architecture-oracle.md")],
+			});
+			try {
+				resolvePin("blocker-verifier", source);
+			} catch (error) {
+				unset = error;
+			}
+		} finally {
+			if (savedPath === undefined) delete process.env.PATH;
+			else process.env.PATH = savedPath;
+		}
+		expect(await fs.exists(marker)).toBe(false);
+		expect(unset).toBeInstanceOf(PinError);
+		const { pin } = await deployed({ overrides: settings["task.agentModelOverrides"] as Record<string, unknown>, roles: settings.modelRoles as Record<string, unknown> });
+		expect(pin("blocker-verifier").stderr).toBe(`reviewer-pin: blocker-verifier: ${(unset as Error).message}\n`);
 	});
 });

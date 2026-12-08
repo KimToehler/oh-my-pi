@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import { getSupportedEfforts } from "@oh-my-pi/pi-catalog/model-thinking";
@@ -1001,5 +1001,133 @@ describe("shipped model selectors", () => {
 		const message = await refusal(() => runInstall({ repoDir: t.repoDir, targets, timestamp: "t1" }));
 		expect(message).toContain(`agent/agents/a.md model: ${UNKNOWN}:high: unknown model`);
 		expect(await Promise.all(targets.map(snapshot))).toEqual(before);
+	});
+});
+
+const GATE_DEFINITIONS = {
+	"agent/agents/blocker-verifier.md": "---\nname: blocker-verifier\nmodel: openai-codex/gpt-6.1-sol:medium\n---\nbody\n",
+	"agent/agents/architecture-oracle.md": "---\nname: architecture-oracle\nmodel: anthropic/claude-fable-5-2:high\n---\nbody\n",
+	"agent/agents/auditor.md": "---\nname: auditor\nmodel: openai-codex/gpt-6.1-sol:high\n---\nbody\n",
+};
+/** Resolves every gate pin: plan-reviewer through a role, the others through their definitions. */
+const GATE_SEED = 'modelRoles:\n  review: openai-codex/gpt-6.1-terra:high\ntask:\n  agentModelOverrides:\n    plan-reviewer: "@review"\n';
+
+describe("gate pin warnings", () => {
+	// Any `omp` the check starts writes the marker and fails, so a process start shows in the marker and in the warnings.
+	let marker = "";
+	let savedPath: string | undefined;
+	beforeEach(async () => {
+		const tmp = await TempDir.create("team-config-fake-omp-");
+		dirs.push(tmp);
+		marker = path.join(tmp.path(), "omp-ran");
+		const bin = path.join(tmp.path(), "bin");
+		await Bun.write(path.join(bin, "omp"), `#!/bin/sh\necho "$@" >> '${marker}'\nexit 70\n`);
+		await fs.chmod(path.join(bin, "omp"), 0o755);
+		savedPath = process.env.PATH;
+		process.env.PATH = `${bin}${path.delimiter}${savedPath ?? ""}`;
+	});
+	afterEach(() => {
+		if (savedPath === undefined) delete process.env.PATH;
+		else process.env.PATH = savedPath;
+	});
+
+	const gateSetup = () => setup({ "seed/config.yml": GATE_SEED, ...GATE_DEFINITIONS });
+
+	test("no warning when every pin resolves", async () => {
+		const t = await gateSetup();
+		const [target] = await runInstall({ repoDir: t.repoDir, targets: [t.agentDir], timestamp: "t1" });
+		expect(target.report.seeded).toEqual(["config.yml"]);
+		expect(target.warnings).toEqual([]);
+		expect(await fs.exists(marker)).toBe(false);
+	});
+
+	test("warns naming the unset role and still installs", async () => {
+		const t = await gateSetup();
+		await Bun.write(
+			t.agent("config.yml"),
+			'task:\n  agentModelOverrides:\n    plan-reviewer: openai-codex/gpt-6.1-sol:high\n    auditor: "@audit"\n',
+		);
+		const [target] = await runInstall({ repoDir: t.repoDir, targets: [t.agentDir], timestamp: "t1" });
+		expect(target.report.added).toContain("agents/auditor.md");
+		expect(target.warnings).toHaveLength(1);
+		expect(target.warnings[0]).toStartWith("auditor: ");
+		expect(target.warnings[0]).toContain("modelRoles.audit");
+	});
+
+	test("judges each target by its own configuration", async () => {
+		const t = await gateSetup();
+		const profileDir = path.join(path.dirname(t.agentDir), "profiles", "p", "agent");
+		await Bun.write(path.join(profileDir, "config.yml"), 'task:\n  agentModelOverrides:\n    plan-reviewer: "@review"\n');
+		const [primary, profile] = await runInstall({ repoDir: t.repoDir, targets: [t.agentDir, profileDir], timestamp: "t1" });
+		expect(primary.warnings).toEqual([]);
+		expect(profile.warnings).toHaveLength(1);
+		expect(profile.warnings[0]).toStartWith("plan-reviewer: ");
+		expect(profile.warnings[0]).toContain("modelRoles.review");
+	});
+
+	test("reads neither .env nor agent.db and starts no process", async () => {
+		const t = await gateSetup();
+		const twin = path.join(path.dirname(t.agentDir), "twin");
+		const secrets = { ".env": "OMP_TEST_SENTINEL=dotenv\n", "agent.db": "not a database\n" };
+		for (const dir of [t.agentDir, twin]) {
+			for (const [name, content] of Object.entries(secrets)) {
+				await Bun.write(path.join(dir, name), content);
+				await fs.chmod(path.join(dir, name), 0o000);
+			}
+		}
+		const [target] = await runInstall({ repoDir: t.repoDir, targets: [t.agentDir], timestamp: "t1" });
+		await installTeamConfig({ repoDir: t.repoDir, agentDir: twin, timestamp: "t1" });
+		expect(target.warnings).toEqual([]);
+		expect(await fs.exists(marker)).toBe(false);
+		const list = async (dir: string) => (await fs.readdir(dir, { recursive: true })).sort();
+		expect(await list(t.agentDir)).toEqual(await list(twin));
+		for (const [name, content] of Object.entries(secrets)) {
+			const file = path.join(t.agentDir, name);
+			expect((await fs.stat(file)).mode & 0o777).toBe(0);
+			await fs.chmod(file, 0o600);
+			expect(await Bun.file(file).text()).toBe(content);
+		}
+	});
+
+	test("one warning per target when config.yml does not parse", async () => {
+		const t = await gateSetup();
+		await Bun.write(t.agent("config.yml"), "modelRoles: [unclosed\n");
+		const [target] = await runInstall({ repoDir: t.repoDir, targets: [t.agentDir], timestamp: "t1" });
+		expect(target.report.added).toContain("agents/auditor.md");
+		expect(target.warnings).toHaveLength(1);
+		expect(target.warnings[0]).toContain("config.yml");
+		expect(target.warnings[0]).toContain("not checked");
+	});
+
+	test("--with-profiles warns only for the profile's unset role", async () => {
+		const tmp = await TempDir.create("team-config-cli-");
+		dirs.push(tmp);
+		const home = tmp.path();
+		const repoDir = path.join(import.meta.dir, "..");
+		const defaultDir = path.join(home, ".omp", "agent");
+		const profileDir = path.join(home, ".omp", "profiles", "p", "agent");
+		await installTeamConfig({ repoDir, agentDir: profileDir, timestamp: "t0" });
+		const seed = Bun.YAML.parse(await Bun.file(path.join(profileDir, "config.yml")).text()) as {
+			modelRoles?: Record<string, string>;
+			task?: { agentModelOverrides?: Record<string, string> };
+		};
+		expect(seed.modelRoles?.audit).toBeUndefined();
+		seed.task = { ...seed.task, agentModelOverrides: { ...seed.task?.agentModelOverrides, auditor: "@audit" } };
+		await Bun.write(path.join(profileDir, "config.yml"), JSON.stringify(seed));
+		const result = Bun.spawnSync([process.execPath, path.join(import.meta.dir, "install-team-config.ts"), "--with-profiles"], {
+			cwd: home,
+			env: { HOME: home, PATH: "/usr/bin:/bin" },
+		});
+		const stdout = result.stdout.toString();
+		expect({ exitCode: result.exitCode, stderr: result.stderr.toString() }).toEqual({ exitCode: 0, stderr: "" });
+		const blocks = stdout.split(/^(?=Team config → )/m);
+		const blockOf = (dir: string) => blocks.find(block => block.startsWith(`Team config → ${dir}\n`)) ?? "";
+		expect(blockOf(defaultDir)).not.toContain("warning:");
+		const warnings = blockOf(profileDir).split("\n").filter(line => line.startsWith("  warning: "));
+		expect(warnings).toHaveLength(1);
+		expect(warnings[0]).toStartWith("  warning: auditor: ");
+		expect(warnings[0]).toContain("modelRoles.audit");
+		expect(stdout).not.toContain("omp config get");
+		expect(stdout).not.toContain("not on PATH");
 	});
 });
