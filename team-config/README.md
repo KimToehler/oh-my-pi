@@ -33,6 +33,11 @@ review is pinned to; without a pin for the agent it dispatches, a plan review st
 to add the entry instead of reviewing on whatever model the runtime picks. Open `risky` OpenSpec changes need a
 `consultation.md` before `--reviewed` passes again: re-run their review, which records the consultation, or a skip you
 approve, without a round unless an adopted finding edits the plan.
+Every deploy also checks models. A model selector the team config ships that names a model the bundled catalog does not
+know, an effort that model does not support, or a role the seed does not set stops the install before any file
+changes. After each agent dir is synced, every gate pin that does not resolve under that dir's own `config.yml` and
+`agents/` prints a `warning:` line naming the setting to add; the deploy still completes, but the gate stops at that
+agent until you add the setting.
 A `~/.omp/agent/config.yml` seeded before the team config switched to the built-in providers still names models through
 the router providers that an earlier seed defined in `~/.omp/agent/models.yml`. If you do not use that router, move both
 files aside and re-run `scripts/deploy-local.sh`, which seeds a fresh `config.yml`, then copy back your own settings; or
@@ -95,6 +100,13 @@ a `.team-config-manifest.json`, after `~/.omp/agent`. A profile without one stay
 `env -u OMP_PROFILE -u PI_PROFILE PI_CODING_AGENT_DIR=~/.omp/profiles/<name>/agent bun scripts/install-team-config.ts`
 and later deploys keep it current. An agent dir outside `~/.omp` (a custom `PI_CODING_AGENT_DIR`) needs that command
 after every deploy.
+
+Before it touches any agent dir, the installer checks every model selector in `seed/config.yml` (`modelRoles`,
+`task.agentModelOverrides`, the keys and entries of `retry.fallbackChains`) and in the `model` lines of
+`agent/agents/*.md` against the bundled catalog. One that does not resolve refuses the whole deploy with every target
+left untouched, and the error names the file, setting, selector and reason. After each target it prints one `warning:`
+line per gate pin that does not resolve (`plan-reviewer`, `blocker-verifier`, `architecture-oracle`, `auditor`), judged
+only by that dir's `config.yml` and `agents/` without starting `omp`; warnings never fail the deploy.
 
 `OMP_SKIP_TEAM_CONFIG=1 scripts/deploy-local.sh` installs only the binary.
 
