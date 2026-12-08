@@ -38,7 +38,7 @@ The installer SHALL check every model selector the team config ships: the seed's
 - **THEN** an install that writes or creates any file, or exits zero, MUST fail the requirement
 
 ### Requirement: Install warns about gate pins that do not resolve
-After installing an agent directory, the installer SHALL resolve the pins of `plan-reviewer`, `blocker-verifier`, `architecture-oracle` and `auditor` with that directory's installed resolver and that directory's configuration only, and SHALL print one warning per pin that does not resolve, naming the setting the resolver names. Warnings SHALL NOT fail the install. A deploy SHALL check with the binary it is about to publish.
+After installing an agent directory, the installer SHALL resolve the pins of `plan-reviewer`, `blocker-verifier`, `architecture-oracle` and `auditor` with the shipped resolver, from that directory's `config.yml` and agent definitions only, without starting a process, and SHALL print one warning per pin that does not resolve, naming the setting the resolver names. Warnings SHALL NOT fail the install.
 
 #### Scenario: Every pin resolves
 - **WHEN** every gate agent's pin resolves in that directory's configuration
@@ -52,17 +52,17 @@ After installing an agent directory, the installer SHALL resolve the pins of `pl
 - **WHEN** a deploy with `--with-profiles` installs a default agent directory whose configuration resolves every gate agent and a profile agent directory whose configuration leaves `auditor` on an unset role
 - **THEN** only the profile's section of the output warns, and it names the profile's setting
 
-#### Scenario: No dotenv value or credential store reaches the check
+#### Scenario: Only configuration and definitions are read
 - **WHEN** the default and the profile agent directories each have a `.env` and an `agent.db`, and a deploy with `--with-profiles` runs
-- **THEN** each pin check runs without any variable from those `.env` files, without `OMP_PROFILE` or `PI_PROFILE`, reads neither `agent.db`, and leaves both directories with the files the install alone would leave
+- **THEN** the pin checks open neither file, start no process, and leave both directories with the files the install alone would leave
 
-#### Scenario: No omp to resolve with
-- **WHEN** the installer runs without `--omp` and no `omp` is on `PATH`
-- **THEN** the install completes and prints, per directory, one warning that the pins were not checked
+#### Scenario: Configuration that does not parse
+- **WHEN** an agent directory's `config.yml` is not valid YAML after the install
+- **THEN** the install completes and prints, for that directory, one warning that the pins were not checked
 
-#### Scenario: Deploy before the first binary
-- **WHEN** `scripts/deploy-local.sh` runs on a machine with no `omp` on `PATH`
-- **THEN** the pins resolve through the staged binary, and no warning says that `omp` is missing
+#### Scenario: No omp on the machine
+- **WHEN** the installer runs, as on a first deploy, with no `omp` on `PATH`
+- **THEN** the pins resolve as with one, and no warning mentions `omp`
 
 #### Scenario: Negative control
 - **WHEN** a gate agent's pin names a role the directory's configuration does not set

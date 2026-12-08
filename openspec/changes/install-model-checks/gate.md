@@ -7,9 +7,9 @@
   1. **A check too strict.** A valid shipped selector is refused, so every deploy stops before the sync with the live binary kept; recoverable by a fix or by `OMP_SKIP_TEAM_CONFIG=1`.
   2. **A check too loose.** A bad shipped selector still reaches members, which is today's behaviour.
   3. **A partial write.** The check runs after a first write, so a refused install leaves an agent directory half changed; the design places it before planning and the profile scenario pins it.
-  4. **Misleading pin warnings.** Warnings judged against the wrong directory, profile, environment or binary send members to fix settings that are fine, or miss real gaps; they never block.
+  4. **Misleading pin warnings.** Warnings judged against the wrong directory or profile, or against settings that differ from what `omp config get` reports, send members to fix settings that are fine, or miss real gaps; they never block.
 
-  Severity is a stopped deploy or a wrong warning, recoverable by revert and redeploy. Tier `internal-tooling`: dev and deploy tooling for the team's own machines; it reads configuration and the bundled catalog and spawns `reviewer-pin.mjs` (which runs `omp config get` only) against a temporary home whose agent directory holds just the target's `modelRoles` and `task.agentModelOverrides`, in an allowlisted environment (design D6). The child therefore loads no real `.env`, carries no credential in its environment, opens no real `agent.db` and writes nothing into the target; the change never calls `omp models ls`, and reaches no production data, tenant, money or audit history. Class `none`: no credential handling, no persisted schema, no external contract, no concurrent state.
+  Severity is a stopped deploy or a wrong warning, recoverable by revert and redeploy. Tier `internal-tooling`: dev and deploy tooling for the team's own machines. It reads the bundled catalog and, per agent directory, only `config.yml` and the agent definitions, in its own process with the shipped `reviewer-pin.mjs` resolver (design D5, D6). It starts no process, opens no `.env` or `agent.db`, writes nothing beyond what the install already writes, never calls `omp models ls`, and reaches no production data, tenant, money or audit history. Class `none`: no credential handling, no persisted schema, no external contract, no concurrent state.
 - **Whole-diff review**: not needed (whole-diff surface reviewed in F2)
 - **Accepted residual risks**:
   1. **Unlisted settings.** A selector-valued seed setting added later and not in design D4 is not checked until D4 grows.
@@ -17,7 +17,7 @@
   3. **Gate agents only.** A member's own selectors outside the four gate pins are not checked at install.
   4. **Reachability not checked.** A gate pin that resolves to a model the member has no credentials for is not warned at install (scope answer A, plan review round 1); it shows at its first dispatch, as today.
 - **Out of scope for blocking**:
-  - `reviewer-pin.mjs` and `validate-gate-record.mjs`, which this change only calls;
+  - `reviewer-pin.mjs`'s CLI and resolution rule, which this change keeps (it only adds the optional source parameter), and `validate-gate-record.mjs`, which it does not touch;
   - runtime model resolution and selector parsing;
   - `enabledModels`, `modelProviderOrder` and `compaction.modelThresholds`, already covered by the "team config providers" test;
   - project-level agent definitions under `.omp/agents/`.
