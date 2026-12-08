@@ -52,9 +52,9 @@ After installing an agent directory, the installer SHALL resolve the pins of `pl
 - **WHEN** a deploy with `--with-profiles` installs a default agent directory whose configuration resolves every gate agent and a profile agent directory whose configuration leaves `auditor` on an unset role
 - **THEN** only the profile's section of the output warns, and it names the profile's setting
 
-#### Scenario: Primary directory's environment stays out
-- **WHEN** the default agent directory's `.env` sets a variable the profile's does not, and a deploy with `--with-profiles` runs
-- **THEN** the profile's pin check runs without that variable, and without `OMP_PROFILE` or `PI_PROFILE`
+#### Scenario: No dotenv value or credential store reaches the check
+- **WHEN** the default and the profile agent directories each have a `.env` and an `agent.db`, and a deploy with `--with-profiles` runs
+- **THEN** each pin check runs without any variable from those `.env` files, without `OMP_PROFILE` or `PI_PROFILE`, reads neither `agent.db`, and leaves both directories with the files the install alone would leave
 
 #### Scenario: No omp to resolve with
 - **WHEN** the installer runs without `--omp` and no `omp` is on `PATH`
