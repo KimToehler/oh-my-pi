@@ -60,7 +60,12 @@ A gated plan SHALL have no separate F3 lane. At `standard` depth the `implementa
 
 ### Requirement: Gate reviewers run on their pinned model
 
-Both F2 invocations SHALL dispatch the `auditor` agent. Its pin SHALL be the model and effort in its definition. A dispatch SHALL count only when every assistant turn in its session file ran on the pin's model name, the last `/` segment of its `provider/model`, at the pinned effort, through any provider, all turns on one `provider/model`, and its trailer `model_id` equals that exact `provider/model`. The check SHALL run after the dispatch and again after any trailer repair answer, before that trailer is accepted. Otherwise the invocation SHALL be INCONCLUSIVE and get the one bounded fresh retry.
+Both F2 invocations SHALL dispatch the `auditor` agent. Its pin SHALL be resolved from the member's configuration before any dispatch, as requirement "A gate agent's pin comes from the member's configuration" defines. A dispatch SHALL count only when:
+- every assistant turn in its session file ran on the pin's model name, the last `/` segment of its `provider/model`, through any provider, all turns on one `provider/model`;
+- it ran at the pin's effort, when the pin names one;
+- its trailer `model_id` equals that exact `provider/model`.
+
+The check SHALL run after the dispatch and again after any trailer repair answer, before that trailer is accepted. Otherwise the invocation SHALL be INCONCLUSIVE and get the one bounded fresh retry. A `same-model`, `same-provider` or `unprovable` independence label SHALL be listed under the final report's `## Warnings` and SHALL NOT block.
 
 #### Scenario: Fallback model
 
@@ -84,8 +89,23 @@ Both F2 invocations SHALL dispatch the `auditor` agent. Its pin SHALL be the mod
 
 #### Scenario: Configuration overrides the pin
 
-- **WHEN** `task.agentModelOverrides.auditor` names a model name or effort other than the `auditor` definition's, or the definition names no model
-- **THEN** the gate dispatches nothing, and tells the user which setting conflicts with the pin or that the pin is missing
+- **WHEN** `task.agentModelOverrides.auditor` is `@review`, `modelRoles.review` is `anthropic/claude-opus-5-5:high`, and `auditor.md` names `openai-codex/gpt-6.1-sol:high`
+- **THEN** the gate dispatches, and a dispatch counts only when every turn ran on `claude-opus-5-5` at effort `high`
+
+#### Scenario: Pin without an effort
+
+- **WHEN** `task.agentModelOverrides.auditor` is `anthropic/claude-fable-5-2`, which names no effort, and every turn of an `implementation-audit` dispatch ran on `anthropic/claude-fable-5-2` with a matching trailer
+- **THEN** the dispatch counts at whatever effort its session records
+
+#### Scenario: No assignment
+
+- **WHEN** the configuration has no override for `auditor` and `auditor.md` names no model, or the override names a role the configuration does not set
+- **THEN** the gate dispatches nothing, and tells the user which setting the resolution named
+
+#### Scenario: Claude auditor on a Claude diff
+
+- **WHEN** a counted `implementation-audit` dispatch ran on `anthropic/claude-opus-5-5` and the diff's `implementation_models` hold `anthropic/claude-opus-5-5`
+- **THEN** the invocation's verdict stands, the record carries `same-model` as before, and the final report's `## Warnings` names that invocation with `same-model`
 
 #### Scenario: Retry also substituted
 
@@ -99,7 +119,7 @@ Both F2 invocations SHALL dispatch the `auditor` agent. Its pin SHALL be the mod
 
 #### Scenario: Negative control
 
-- **WHEN** a gate record carries a PASS verdict for an invocation whose trailer names a model other than the `auditor` pin or a route its session did not run on, or the gate stops on an `auditor` override that differs from the definition only in its provider
+- **WHEN** a gate record carries a PASS verdict for an invocation whose trailer names a model other than the resolved `auditor` pin or a route its session did not run on, the gate stops on an `auditor` override instead of using it as the pin, dispatches while the pin does not resolve, or blocks on a `same-model` or `same-provider` label
 - **THEN** that gate MUST fail
 
 ### Requirement: Fix rounds are bounded by depth
