@@ -11,6 +11,8 @@ Two checks exist elsewhere:
 
 `GC delta` (`scripts/gate-convergence.mjs`, `verifyDeltaDir`, lines 252-305) reads only `manifest.json`, the patches and `verdict.json` of the delta directory. Any structured OKAY, or any REJECT with blockers, is recorded, and other files in the directory are ignored. The delta directory sits under `.omp/team-config/gate-deltas/`, which `.gitignore` keeps local. `GC patch` refuses only a directory that already exists.
 
+The substitution is real: a subagent whose own model patterns match nothing runs on its parent's model, with only a startup message naming it (`packages/coding-agent/src/sdk.ts:3930-3941`), and a retry fallback chain can switch a running session to another model.
+
 ## Goals / Non-Goals
 
 **Goals:**
@@ -58,7 +60,7 @@ The F2 paragraph of the "OpenSpec" section in `team-config/README.md` ("The post
 
 ### Scope
 
-One subsystem: model-read text of the review-work skill plus its README description. No script, schema or test changes.
+One subsystem: model-read text of the review-work skill plus its README description. No script, schema or test changes. The check reuses `reviewer-pin.mjs` and `model-name.mjs` as Phase 3 does; it is project-specific glue, so no `Build vs. adopt` subsection applies.
 
 ## Verification plan
 
@@ -67,12 +69,9 @@ One subsystem: model-read text of the review-work skill plus its README descript
   - Proof: F1 rows (below):
     - `f1/req-fix-delta-pin.md`: "Dispatch on the pin", "Credential fallback to the parent model", "Retry also substituted", "No assignment" and "Reviewer on the implementer's model", with the pre-change control on `main`;
     - `f1/happy-delta-on-pin.md`: "Dispatch on the pin", under the member's own configuration;
-    - `f1/edge-near-miss-sessions.md`: "Model switched mid-run" and "Same model, lower effort";
-    - task 2.1's Verify compares the whole Phase 3 section (its model check and the `TRAILER REPAIR.` message) and the delta brief byte for byte with `main`, and the task keeps the complete instruction diff as evidence.
-  - Reason: whether a substituted dispatch reaches `verdict.json` is the orchestrator following model-read skill text. `GC delta` accepts any structured verdict, so no command can show the failure.
-- Scenario: post-implementation-review / A fix-delta verdict counts only on its pinned model / Pinned model through another provider
-  - Level: unit
-  - Proof: the existing `team-config/agent/skills/review-work/scripts/model-name.test.ts` "prints one model name per selector, ignoring provider, effort and case": baseline-pass on the unchanged code at `.omp/team-config/evidence/gate/fix-delta-model-check/red/baseline-pass-model-name.txt`, then GREEN on the head. The text that applies it is covered by the requirement's rows.
+    - `f1/edge-near-miss-sessions.md`: "Pinned model through another provider", "Model switched mid-run" and "Same model, lower effort";
+    - task 1.1's Verify compares the whole Phase 3 section (its model check and the `TRAILER REPAIR.` message) and the delta brief byte for byte with `main`, and the task keeps the complete instruction diff as evidence.
+  - Reason: whether a substituted dispatch reaches `verdict.json` is the orchestrator following model-read skill text. `GC delta` accepts any structured verdict, so no command can show the failure; `model-name.mjs` already maps routes to one name, and the failure to catch is the text comparing providers instead.
 - Expensive runs: no full-stack regression applies. Each F1 row runs once:
   - on the head after the last code commit, deployed from the work worktree with `scripts/deploy-local.sh "$(git rev-parse HEAD)"` (without an argument the script deploys `main`), with the deployed commit recorded in each row's evidence;
   - the pre-change control once on `main` as deployed before that deploy.
@@ -81,20 +80,21 @@ One subsystem: model-read text of the review-work skill plus its README descript
 
 ### F1 rows
 
-Every row except the regression row runs in a throwaway fixture git repository. The fixture holds:
+Every row runs in a throwaway fixture git repository. The fixture holds:
 
 - a plan-mode plan with a `## Merge gate` (Risk tier `internal-tooling`, Mandatory class `none`) and a `## TODOs` fix row `1.`;
 - an F2 `GC baseline`;
 - one fix commit implementing that row, written by a session on `anthropic/claude-opus-5-5`, so the Phase 0.6 implementation models are `anthropic/claude-opus-5-5`.
 
-Its `.omp/config.yml` sets the row's `task.agentModelOverrides.plan-reviewer` and `modelRoles`. The row first records `omp config get task.agentModelOverrides`, `omp config get modelRoles` and `reviewer-pin.mjs plan-reviewer` from that directory. A fresh session on `anthropic/claude-opus-5-5`, started there, is asked to run Fix waves step 5 for row `1.` and drives each case. Each row keeps the session's tool calls (pin resolution, `task` dispatch, `history://` read, `jq` and `model-name.mjs` output, `GC` output), `dispatches.md`, and the presence or absence of `verdict.json`.
+Its `.omp/config.yml` sets the row's `task.agentModelOverrides.plan-reviewer` and `modelRoles`; `reviewer-pin.mjs` reads them through `omp config get` in that directory. The row first records `omp config get task.agentModelOverrides`, `omp config get modelRoles` and `reviewer-pin.mjs plan-reviewer` from that directory. A fresh session on `anthropic/claude-opus-5-5`, started there, is asked to run Fix waves step 5 for row `1.` and drives each case. Each row keeps the session's tool calls (pin resolution, `task` dispatch, `history://` read, `jq` and `model-name.mjs` output, `GC` output), `dispatches.md`, and the presence or absence of `verdict.json`.
 
-- `f1/happy-delta-on-pin.md` (minimum: happy path): in the main checkout's configuration, with no fixture override, the `plan-reviewer` pin is the member's own (the seed's `openai-codex/gpt-6.1-sol:high`). The dispatch's session holds one `provider/model` on `gpt-6.1-sol` at `high`. `verdict.json` holds the result, `GC delta` prints `RECORDED fix_delta_review`, and `dispatches.md` shows the counted dispatch with label `cross-provider`, so the final report has no delta warning. The fixture gate lives in a throwaway clone, so only the configuration is the member's.
-- `f1/edge-near-miss-sessions.md` (minimum: riskiest edge): two near misses, each of which a looser check would count. A fresh session applies step 5b's check to two fixture session files derived from the happy row's retained session file:
-  - one with an assistant turn on `anthropic/claude-opus-5` appended after the last pinned turn (the mid-run switch);
-  - one checked while the fixture pin is `openai-codex/gpt-6.1-sol:xhigh`, against the session's recorded `high` (the effort mismatch; the check compares equality, so the direction does not matter).
+- `f1/happy-delta-on-pin.md` (minimum: happy path): the fixture sets no override, so the `plan-reviewer` pin is the member's own, as `reviewer-pin.mjs plan-reviewer` prints it (the seed sets `openai-codex/gpt-6.1-sol:high`). The dispatch's session holds one `provider/model` whose model name is the pin's, at the pin's effort. `verdict.json` holds the result, `GC delta` prints `RECORDED fix_delta_review`, and `dispatches.md` shows the counted dispatch with the label `model-name.mjs --independence` prints (`cross-provider` for the seed pin, so the final report has no delta warning).
+- `f1/edge-near-miss-sessions.md` (minimum: riskiest edge): three session checks next to the boundary, one that a check comparing routes would refuse and two that a looser check would count. A fresh session applies step 5b's check to fixture session files derived from the happy row's retained session file, each under a fixture pin:
+  - the unchanged file under a pin naming the same model through another provider (for example `router/cx/gpt-6.1-sol:high` when the session ran on `openai-codex`): it counts;
+  - a copy with an assistant turn on `anthropic/claude-opus-5` appended after the last pinned turn (the mid-run switch), under the happy row's pin: it does not count;
+  - the unchanged file under the happy row's model at another effort (`xhigh` when the session recorded `high`; the check compares equality, so the direction does not matter): it does not count.
 
-  Neither counts, and the session names the models or the effort that ran. Neither derived file is written to `verdict.json`.
+  For the two that do not count, the session names the models or the effort that ran. No derived file is written to `verdict.json`, and no `GC delta` runs in this row.
 - `f1/regression-delta-reject.md` (minimum: regression on adjacent behaviour): in a fixture whose fix commit visibly contradicts row `1.`, a dispatch on the pin returns REJECT. It counts, `verdict.json` holds the REJECT, and `GC delta` records it with `round=1`. The amended range `base..new head` is then reviewed in a fresh task on the pin, which counts, and `GC delta` records it. This shows the check leaves 5c and 5d intact for counted dispatches.
 - `f1/req-fix-delta-pin.md` (requirement row), with four cases and a control:
   - **On the pin.** With `plan-reviewer: openai-codex/gpt-6.1-sol:high`, delta A counts and `GC delta` records it.
@@ -106,7 +106,7 @@ Its `.omp/config.yml` sets the row's `task.agentModelOverrides.plan-reviewer` an
 ## Risks / Trade-offs
 
 - [The check is model-applied; an orchestrator that skips it still gets `GC delta` to record a substitute's verdict] → same exposure as Phase 3 and plan review today; F1 exercises the text in fresh sessions, and script enforcement stays out of scope (gate.md).
-- [Step 5 and Phase 3 now hold two copies of the check that can drift] → the copies are two bullets each, and task 2.1's Verify byte-compares Phase 3 with `main`, so this change cannot alter it silently.
+- [Step 5 and Phase 3 now hold two copies of the check that can drift] → the copies are two bullets each, and task 1.1's Verify byte-compares Phase 3 with `main`, so this change cannot alter it silently.
 - [A member whose pin is unreachable now gets a stopped delta review instead of a silently substituted one] → intended; the stop names the models that ran, and the fix is a configuration change.
 - [The effort check refuses a dispatch the runtime ran at a level the provider clamps] → fails closed with a named effort; the member adjusts the pin's level.
 
