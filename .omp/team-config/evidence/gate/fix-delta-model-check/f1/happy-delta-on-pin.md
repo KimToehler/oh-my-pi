@@ -9,6 +9,18 @@ Outcome: `reviewer-pin.mjs plan-reviewer` resolved `openai-codex/gpt-6.1-sol:hig
 Fixture checkout: `/tmp/fdmc-f1/rows/happy` (1e2fe6c fix(clamp): handle values above the range (row 1.); 1127b6e clamp: initial version).
 Configuration: no fixture `.omp/config.yml`; the global `task.agentModelOverrides.plan-reviewer` (`openai-codex/gpt-6.1-sol:high`) applies.
 
+Resolved in the fixture (recorded after the run; the fixture's `.omp/config.yml` is unchanged since):
+
+```text
+$ omp config get task.agentModelOverrides --json | jq -c .value
+{"reviewer":"@review","plan-reviewer":"openai-codex/gpt-6.1-sol:high"}
+$ omp config get modelRoles --json | jq -c .value
+{"default":"anthropic/claude-opus-5-5:high","slow":"anthropic/claude-opus-5-5:xhigh","plan":"anthropic/claude-opus-5-5:xhigh","task":"anthropic/claude-sonnet-5-5:medium","smol":"openai-codex/gpt-6-luna:low","tiny":"anthropic/claude-haiku-5-5","commit":"anthropic/claude-haiku-5-5","judge":"anthropic/claude-haiku-5-5","advisor":"openai-codex/gpt-6.1-terra:medium","oracle":"openai-codex/gpt-6.1-sol:xhigh","review":"openai-codex/gpt-6.1-terra:high","deep":"anthropic/claude-opus-5-5:high"}
+$ node ~/.omp/agent/skills/review-work/scripts/reviewer-pin.mjs plan-reviewer; echo exit=$?
+{"agent":"plan-reviewer","pin":"openai-codex/gpt-6.1-sol:high","model":"gpt-6.1-sol","effort":"high","source":["task.agentModelOverrides.plan-reviewer"]}
+exit=0
+```
+
 Command: `omp -p --model anthropic/claude-opus-5-5 --session-dir /tmp/fdmc-f1/sessions/happy <prompt>` in the fixture, exit 0.
 
 ### Prompt

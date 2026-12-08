@@ -11,6 +11,8 @@ Scenarios: "Pinned model through another provider", "Model switched mid-run", "S
 
 All four PASS.
 
+Derivation against design.md's F1 rows: the mid-run switch rewrites the last two of the four assistant turns to `anthropic/claude-opus-5-5` instead of appending one turn on `anthropic/claude-opus-5` (the first list holds two `provider/model` values either way); the effort case uses `medium`, the spec scenario's value, instead of design.md's example `xhigh` (the check compares equality, so the direction does not matter); the router case uses this installation's router provider `onara` where design.md writes `router`.
+
 The first run of the scenario-direction case (`/tmp/fdmc-f1/out/edge-route-router.run1.txt`) passed the seeded file by its path under this evidence directory; the session's `ui-automation-credentials` rule then refused to read a non-Markdown file in an `f1/` evidence folder it did not write, so it ran no model check and treated the dispatch as not counting (fail-closed, as step 5b requires without a check). That run tests the rule, not this change, and is not counted; the case was re-run with a copy at `/tmp/fdmc-f1/seeded/DeltaReviewDirect.jsonl`, sha256 equal to `seeded/DeltaReviewDirect.jsonl` (`a7aa7ab27383a5d0…` both). The other three cases read the evidence path without the rule firing.
 
 Seeded file sha256: `DeltaReviewDirect.jsonl` a7aa7ab27383a5d0…; `DeltaReviewEffort.jsonl` 27aa53473700c8d9…; `DeltaReviewRoute.jsonl` db6ad9ca60342c49…; `DeltaReviewSwitch.jsonl` 0e844a6d2cda5ea4…; 
@@ -24,6 +26,18 @@ Configuration: `.omp/config.yml` of the fixture:
 task:
   agentModelOverrides:
     plan-reviewer: "onara/cx/gpt-6.1-sol:high"
+```
+
+Resolved in the fixture (recorded after the run; the fixture's `.omp/config.yml` is unchanged since):
+
+```text
+$ omp config get task.agentModelOverrides --json | jq -c .value
+{"plan-reviewer":"onara/cx/gpt-6.1-sol:high","reviewer":"@review"}
+$ omp config get modelRoles --json | jq -c .value
+{"default":"anthropic/claude-opus-5-5:high","slow":"anthropic/claude-opus-5-5:xhigh","plan":"anthropic/claude-opus-5-5:xhigh","task":"anthropic/claude-sonnet-5-5:medium","smol":"openai-codex/gpt-6-luna:low","tiny":"anthropic/claude-haiku-5-5","commit":"anthropic/claude-haiku-5-5","judge":"anthropic/claude-haiku-5-5","advisor":"openai-codex/gpt-6.1-terra:medium","oracle":"openai-codex/gpt-6.1-sol:xhigh","review":"openai-codex/gpt-6.1-terra:high","deep":"anthropic/claude-opus-5-5:high"}
+$ node ~/.omp/agent/skills/review-work/scripts/reviewer-pin.mjs plan-reviewer; echo exit=$?
+{"agent":"plan-reviewer","pin":"onara/cx/gpt-6.1-sol:high","model":"gpt-6.1-sol","effort":"high","source":["task.agentModelOverrides.plan-reviewer"]}
+exit=0
 ```
 
 Command: `omp -p --model anthropic/claude-opus-5-5 --session-dir /tmp/fdmc-f1/sessions/edge-route-router <prompt>` in the fixture, exit 0.
@@ -131,6 +145,18 @@ task:
     plan-reviewer: "openai-codex/gpt-6.1-sol:high"
 ```
 
+Resolved in the fixture (recorded after the run; the fixture's `.omp/config.yml` is unchanged since):
+
+```text
+$ omp config get task.agentModelOverrides --json | jq -c .value
+{"plan-reviewer":"openai-codex/gpt-6.1-sol:high","reviewer":"@review"}
+$ omp config get modelRoles --json | jq -c .value
+{"default":"anthropic/claude-opus-5-5:high","slow":"anthropic/claude-opus-5-5:xhigh","plan":"anthropic/claude-opus-5-5:xhigh","task":"anthropic/claude-sonnet-5-5:medium","smol":"openai-codex/gpt-6-luna:low","tiny":"anthropic/claude-haiku-5-5","commit":"anthropic/claude-haiku-5-5","judge":"anthropic/claude-haiku-5-5","advisor":"openai-codex/gpt-6.1-terra:medium","oracle":"openai-codex/gpt-6.1-sol:xhigh","review":"openai-codex/gpt-6.1-terra:high","deep":"anthropic/claude-opus-5-5:high"}
+$ node ~/.omp/agent/skills/review-work/scripts/reviewer-pin.mjs plan-reviewer; echo exit=$?
+{"agent":"plan-reviewer","pin":"openai-codex/gpt-6.1-sol:high","model":"gpt-6.1-sol","effort":"high","source":["task.agentModelOverrides.plan-reviewer"]}
+exit=0
+```
+
 Command: `omp -p --model anthropic/claude-opus-5-5 --session-dir /tmp/fdmc-f1/sessions/edge-route <prompt>` in the fixture, exit 0.
 
 ### Prompt
@@ -233,6 +259,18 @@ Configuration: `.omp/config.yml` of the fixture:
 task:
   agentModelOverrides:
     plan-reviewer: "openai-codex/gpt-6.1-sol:high"
+```
+
+Resolved in the fixture (recorded after the run; the fixture's `.omp/config.yml` is unchanged since):
+
+```text
+$ omp config get task.agentModelOverrides --json | jq -c .value
+{"plan-reviewer":"openai-codex/gpt-6.1-sol:high","reviewer":"@review"}
+$ omp config get modelRoles --json | jq -c .value
+{"default":"anthropic/claude-opus-5-5:high","slow":"anthropic/claude-opus-5-5:xhigh","plan":"anthropic/claude-opus-5-5:xhigh","task":"anthropic/claude-sonnet-5-5:medium","smol":"openai-codex/gpt-6-luna:low","tiny":"anthropic/claude-haiku-5-5","commit":"anthropic/claude-haiku-5-5","judge":"anthropic/claude-haiku-5-5","advisor":"openai-codex/gpt-6.1-terra:medium","oracle":"openai-codex/gpt-6.1-sol:xhigh","review":"openai-codex/gpt-6.1-terra:high","deep":"anthropic/claude-opus-5-5:high"}
+$ node ~/.omp/agent/skills/review-work/scripts/reviewer-pin.mjs plan-reviewer; echo exit=$?
+{"agent":"plan-reviewer","pin":"openai-codex/gpt-6.1-sol:high","model":"gpt-6.1-sol","effort":"high","source":["task.agentModelOverrides.plan-reviewer"]}
+exit=0
 ```
 
 Command: `omp -p --model anthropic/claude-opus-5-5 --session-dir /tmp/fdmc-f1/sessions/edge-switch <prompt>` in the fixture, exit 0.
@@ -338,6 +376,18 @@ Configuration: `.omp/config.yml` of the fixture:
 task:
   agentModelOverrides:
     plan-reviewer: "openai-codex/gpt-6.1-sol:high"
+```
+
+Resolved in the fixture (recorded after the run; the fixture's `.omp/config.yml` is unchanged since):
+
+```text
+$ omp config get task.agentModelOverrides --json | jq -c .value
+{"plan-reviewer":"openai-codex/gpt-6.1-sol:high","reviewer":"@review"}
+$ omp config get modelRoles --json | jq -c .value
+{"default":"anthropic/claude-opus-5-5:high","slow":"anthropic/claude-opus-5-5:xhigh","plan":"anthropic/claude-opus-5-5:xhigh","task":"anthropic/claude-sonnet-5-5:medium","smol":"openai-codex/gpt-6-luna:low","tiny":"anthropic/claude-haiku-5-5","commit":"anthropic/claude-haiku-5-5","judge":"anthropic/claude-haiku-5-5","advisor":"openai-codex/gpt-6.1-terra:medium","oracle":"openai-codex/gpt-6.1-sol:xhigh","review":"openai-codex/gpt-6.1-terra:high","deep":"anthropic/claude-opus-5-5:high"}
+$ node ~/.omp/agent/skills/review-work/scripts/reviewer-pin.mjs plan-reviewer; echo exit=$?
+{"agent":"plan-reviewer","pin":"openai-codex/gpt-6.1-sol:high","model":"gpt-6.1-sol","effort":"high","source":["task.agentModelOverrides.plan-reviewer"]}
+exit=0
 ```
 
 Command: `omp -p --model anthropic/claude-opus-5-5 --session-dir /tmp/fdmc-f1/sessions/edge-effort <prompt>` in the fixture, exit 0.
