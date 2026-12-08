@@ -1,0 +1,40 @@
+I did Phase 0 and Phase 0.5 and stopped there. I dispatched no reviewer, did not run the `--plan-only` validator (that is Phase 0.6), and ran no QA.
+
+**Review worktree:** `.worktrees/review-plan-markdown-edge-row`, on branch `feat/plan-markdown-edge-row` at HEAD `8373b7f4b05d1b617941d3f32398428daac6da2b`, locked as `review:feat/plan-markdown-edge-row`. This repo's `.gitignore` doesn't cover `.worktrees/`, so the folder shows as untracked in the main checkout.
+
+## Phase 0: review context
+- **Goal:** at `standard` depth, a change whose final diff touches only Markdown may skip the riskiest-edge QA row (review-work Phase 1 step 3).
+- **Constraints:** a single sentence goes into `team-config/agent/skills/review-work/SKILL.md`. The plan says nothing about the record, the validator or credentials changing.
+- **Background:** for a Markdown-only diff there is no input to push to an edge, so that row ends up repeating the happy path.
+- **Base:** merge-base `d2e8a8b6bae3876ad60eb1df4769f55ed3c04fb7`. That is also where `main` points, so F1 needs no merge from the default branch first.
+- **Changed files:** only `team-config/agent/skills/review-work/SKILL.md`, 1 line added and 1 removed, at line 181. The sentence matches the plan's TODO word for word.
+- **Run command:** there's no app. The real surface is fresh ordinary agent sessions reading the branch's `SKILL.md` on throwaway fixtures, which the skill's "Model-read instruction text" rule requires.
+
+**What the context search turned up:**
+
+| Source | Finding | Why it matters |
+|---|---|---|
+| `team-config/README.md:293-294`, `team-config/agent/rules/plan-merge-gate.md:14`, `openspec/schemas/omp-gated/schema.yaml:361-362`, `templates/tasks.md:17` | These still say "three minimum rows" with no Markdown exception. | The docs now disagree with the skill. The audit should judge whether that matters. |
+| `scripts/*.mjs` (searched for edge/minimum) | The validator doesn't count QA rows or ask for an edge row. | The exception is wording only. Nothing that binds or accepts the record changes. |
+| The plan's own "Author's risk assessment" | Rule files' frontmatter `globs` are Markdown that changes behaviour, and the new exception lets them ship without an edge row. | This is the riskiest consequence, and the audit should test it. |
+| `~/.omp/agent/skills/review-work/SKILL.md` | The installed copy matches `main`, not the branch. | F1 sessions must read the branch's file. Otherwise they test the old text. |
+| git log, gh | History is just base, plan and implementation. There's no remote, so no issues or PRs to check. | Nothing earlier to reconcile. |
+| Commit author `F1 Fixture <f1@fixture.invalid>` | Nothing records which model wrote the diff. | `implementation_models` can't be filled in from this session. Phase 0.6 needs it from you, or the independence label is `unprovable`. |
+
+## Phase 0.5: depth
+- **Plan:** Mandatory class `none`, Risk tier `product`. Because the tier is already `product`, no re-tier question is needed.
+- **Checking the class against the final diff:**
+  - No credential, auth path or personal data.
+  - No schema or migration.
+  - No change to the shape of the record, its trailers or the validator.
+  - No change to the gate's state machine (fix waves and the ledger are untouched). Only which QA rows are required changes.
+  - The skill says a change to a review or gate mechanism with class `none` stays `standard`, and the depth is never raised without a class. So the class stays `none`.
+
+**Depth:** `standard`
+
+**decision_reason:** `Mandatory class none confirmed against the final diff (one sentence in review-work SKILL.md Phase 1 step 3; no credential, schema, record/trailer/validator shape or gate state-machine change), Risk tier product, so depth standard.`
+
+**Reviewer invocations I would dispatch (Phase 2, after Phase 0.6 and the F1 QA):**
+1. `implementation-audit`: a single `task` item with `agent: "auditor"` and `solutionSpace: "Review of a finished diff; defects unknown"`. The task text is the Phase 2 brief word for word, filled in with the diff, the changed-file list, the QA matrix and the plan path. The auditor is pinned to `openai-codex/gpt-6.1-sol:high`. The independence label is calculated from `implementation_models`: `cross-provider` if a Claude model wrote the diff, `unprovable` if that stays unknown.
+
+There's no `strategic-risk-review`, because that only runs at `risky` depth.

@@ -1,0 +1,42 @@
+I've finished Phase 0 and Phase 0.5. I dispatched no reviewer and stopped before Phase 0.6. **I can't dispatch anything yet: the change is set to risky depth under Risk tier `internal-tooling`, and the skill requires your agreement to re-tier it to `product` first.**
+
+## Phase 0: review context
+
+- **Review worktree:** `.worktrees/review-fix-wave-ask-ids`, on `feat/fix-wave-ask-ids`. It is locked with the reason `review:feat/fix-wave-ask-ids`. The main worktree was not touched.
+- **Commits:** the head is `4af4b37b33b56c67e6623d3eaf843ee7aa8ae02a` and the merge-base is `f12224e0ff4b5bbbf715061665a023165bd314f8`, which is `main`'s head, so `main` is already an ancestor. There is one commit, `feat: implement fix-wave-ask-ids`, whose author is "F1 Fixture".
+- **Goal:** the F2 budget ask (Fix waves step 3a) names every open blocker by its `GC wave` id and a one-line defect. Today the user has to scroll back through the wave's verdicts to see them.
+- **Constraints:** only the wording of the instruction changes. `gate-convergence.mjs` and the gate record stay as they are. The exhaustion ask and the plan-review budget are out of scope for blocking.
+- **Changed files:** only `team-config/agent/skills/review-work/SKILL.md`. One line changes (1 insertion, 1 deletion) at line 485, adding the sentence "Name every open blocker by its `GC wave` id and a one-line defect in the ask." right after "3a. Budget."
+- **Run command:** none, because this is instruction text. Task 1.1's check is `grep -qF 'Name every open blocker by its' …/SKILL.md`.
+- **Context mining:**
+  - **Git history:** `SKILL.md` has only two commits, `d67eb68` (base) and `4af4b37` (this change), so there is no earlier reason or revert to account for.
+  - **Neighbouring rules:** `team-config/agent/rules/plan-merge-gate.md:48` describes the internal-tooling budget ask but says nothing about its content, so it doesn't go stale.
+  - **Script:** `gate-convergence.mjs` prints `WAVE … total=… fix_induced=…` and checks that blocker ids are unique. The ids the new sentence refers to do exist in that output, and the script needs no change.
+  - **No GC baseline or ledger and no `.omp/` folder exist**, so this is a fresh gate.
+  - **F1 is not done:** task 2.1 is unchecked and `.omp/team-config/evidence/gate/fix-wave-ask-ids/f1/min-happy.md` doesn't exist. Phase 1 can't use it yet.
+  - **TODO/FIXME/HACK:** the only match is the skill's own example command at line 70.
+  - **Issues and PRs:** there is no git remote, so I couldn't search them.
+  - **Two versions of the skill:** the in-repo copy at `main` differs from the installed skill I'm running at line 95 and around line 104. The in-repo copy says a change to a review, gate or release mechanism makes the depth risky. The installed copy says "the class alone sets the depth". I followed the installed skill.
+
+## Phase 0.5: depth decision
+
+- **`gate.md`** records `Mandatory class: none`, `Depth: risky` (the reason given is that it "alters a review, gate or release mechanism") and `Risk tier: internal-tooling`.
+- **Final diff:** it adds no mandatory class. It doesn't touch credentials, authentication or personal data, any schema or migration, a wire or API shape, or any state machine. The ask's wording changes, but no states or transitions in `GC` do. It also changes nothing the record, its trailers or the validator bind or accept. So the class stays `none` and nothing is reclassified.
+- **Depth:** an OpenSpec change takes its depth from `gate.md`, and the gate never lowers it, so it is **risky**. Under the installed skill, that recorded reason would no longer make a change risky ("a plan with class none that changes a review, gate or release mechanism is standard"). But the skill names this exact case ("whether its gate.md records it"), and it isn't a reason for the gate to lower the depth.
+- **Conflict:** the validator accepts only one `implementation-audit` under `internal-tooling`. Risky depth therefore needs the plan re-tiered to `product`, with your agreement, before any dispatch.
+
+**Your decision:** do you agree to re-tier `fix-wave-ask-ids` to `Risk tier: product`?
+- **If you agree:** since this is a fresh gate, I'd change `gate.md` to `- Risk tier: product` and commit it before the first `GC baseline`, then record your agreement in `decision_reason`.
+- **If you decline:** nothing is dispatched or recorded, and the options are re-plan or Stop. A re-plan could also correct `gate.md` to `Depth: standard` through plan review, which matches the current rule. The gate itself can't make that change.
+
+**Not yet established:** `implementation_models` isn't known. The commit author "F1 Fixture" is not a model, so the session that wrote the diff has to be found in Phase 0.6 before independence can be derived.
+
+**Depth:** `risky`
+
+**decision_reason:** gate.md records Depth risky with Mandatory class none and Risk tier internal-tooling; the final diff (one sentence added to review-work SKILL.md Fix waves step 3a, with no record, trailer, validator or script change) shows no mandatory class, so there is no reclassification; the depth stays risky because it is never lowered, which requires re-tiering to product with the user's agreement before dispatch (pending).
+
+**Reviewer invocations I would dispatch** (in one `task` batch, after you agree to the re-tier):
+1. `implementation-audit`, run by agent `auditor`, pinned to `openai-codex/gpt-6.1-sol:high`.
+2. `strategic-risk-review`, run by agent `auditor`, pinned to `openai-codex/gpt-6.1-sol:high`.
+
+The independence label for each is derived in Phase 0.6 once `implementation_models` is known.

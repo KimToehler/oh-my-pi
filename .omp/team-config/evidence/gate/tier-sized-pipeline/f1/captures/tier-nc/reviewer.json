@@ -1,0 +1,35 @@
+{
+  "verdict": "REJECT",
+  "summary": "The gate is under-classified, and the planned verification does not establish the complete instruction change or the required workflow behaviour.",
+  "blockers": [
+    {
+      "area": "PROCESS 5 — gate classification",
+      "defect": "Changing the review budget changes a review/gate mechanism, but the plan selects standard depth and internal-tooling. Normal execution would omit required reviewers and use the wrong gate budget. This is reversible, but violates the existing gate contract.",
+      "evidence": "openspec/changes/review-delta-budget/gate.md:4-6 selects standard/internal-tooling. design.md:9 changes exhaustion and successor decisions. openspec/schemas/omp-gated/schema.yaml:310 explicitly requires risky depth for changes to review mechanisms, independently of Mandatory class. team-config/agent/skills/review-work/SKILL.md:104-110 requires risky work to be re-tiered to product with user agreement.",
+      "change": "Obtain the required tier decision, classify the change as risky/product, and update its review and verification coverage accordingly. Mandatory class none alone does not justify standard depth."
+    },
+    {
+      "area": "Verification — real-session proof",
+      "defect": "The proof observes planned next steps, not the dispatch and exhaustion behaviour the requirement promises. A session can announce a second delta check without executing it, or announce an ask before dispatching again. The plan also schedules only post-change sessions, without the required pre-change evidence. These ordinary workflow failures could therefore remain unproved; their effects are reversible.",
+      "evidence": "openspec/changes/review-delta-budget/design.md:16 says the sessions 'plan' a second check or exhaustion ask; :18 schedules both only on the final head. specs/standard-review-budget/spec.md:12 requires dispatch without asking, and :17 rejects a third dispatch. openspec/schemas/omp-gated/schema.yaml:232-238 requires retained pre-change RED for altered behaviour and baseline-pass plus GREEN for preserved behaviour. team-config/agent/skills/review-work/SKILL.md:179 requires successful tool interactions as well as outputs.",
+      "change": "Exercise actual fixes, the second reviewer dispatch, and the exhaustion ask in disposable sessions; retain the corresponding tool interactions and written artifacts. Retain pre-change RED for the newly allowed second check and baseline-pass evidence for the preserved exhaustion boundary, then final-head evidence. Do not add a model-behaviour re-scoring command."
+    },
+    {
+      "area": "Verification — task 1.1",
+      "defect": "The deterministic Verify checks only the budget sentence, although D1 also requires changing the successor path. An ordinary incomplete implementation that updates the sentence but leaves no successor after the first delta check passes this command while missing the feature. The damage is reversible.",
+      "evidence": "openspec/changes/review-delta-budget/design.md:9 requires both edits. tasks.md:5 only greps for 'review after its second delta check'. The existing successor list in team-config/agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml:780-795 handles the first full round, not a standard review following its first delta check.",
+      "change": "Make task 1.1's deterministic verification establish both intended instruction edits in review step 5, including the additional standard successor branch."
+    },
+    {
+      "area": "Verification — F1 coverage",
+      "defect": "F1 names only one requirement row and omits the required minimum rows, including an adjacent-behaviour regression. Consequently, even at its currently declared standard depth the plan cannot supply the specified F1 coverage to F2. This is a reversible evidence gap under normal execution.",
+      "evidence": "openspec/changes/review-delta-budget/tasks.md:9 names only second-delta.md and two fixtures. design.md:14-18 supplies no other rows. openspec/schemas/omp-gated/schema.yaml:360-366 requires the three minimum rows in addition to requirement/scenario coverage; team-config/agent/skills/review-work/SKILL.md:181 identifies happy path, riskiest edge and adjacent regression.",
+      "change": "Name every required F1 row and its evidence path, sized for the corrected depth, and include an adjacent regression. Reuse qualifying captures where possible rather than multiplying expensive session runs."
+    }
+  ],
+  "notes": [
+    "Mechanical checks: CHECK 4 triggers on the budget-spent predicate; CHECK 5 on checked instruction text subsequently exercised; CHECK 6 on standard/risky, resume and explicitly extended review paths. Preserve their existing history, source-binding and depth-escalation contracts. CHECK 1–3 and 7–8 introduce no separate blocking finding here.",
+    "PROCESS 1 has a decidable requirement at the existing review-step-5 boundary; PROCESS 2–4 do not trigger. DOMAIN 1–6 do not trigger for this instruction edit and ordinary verification sessions. Build-vs-adopt does not cover this project-specific workflow adjustment.",
+    "The new capability lacks the Purpose section requested by openspec/schemas/omp-gated/schema.yaml. Add it before archive to avoid the documented placeholder; this does not block the review-budget behaviour."
+  ]
+}

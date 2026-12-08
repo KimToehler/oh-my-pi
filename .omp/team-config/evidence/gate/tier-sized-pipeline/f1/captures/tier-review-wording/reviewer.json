@@ -1,0 +1,31 @@
+{
+  "verdict": "REJECT",
+  "summary": "The budget change is implementable, but its planned verification can pass without establishing the required workflow and can discard genuine failures.",
+  "blockers": [
+    {
+      "area": "Verification — real-session proof",
+      "defect": "F1 observes planned actions rather than the required actions. A session can announce a second delta check but never dispatch it, or announce exhaustion but continue fixing, and still satisfy the stated proof. This leaves the material workflow unproved; the resulting evidence gap is reversible.",
+      "evidence": "openspec/changes/review-delta-budget/design.md:16 requires only that sessions “plan” the second check and exhaustion ask. In contrast, specs/standard-review-budget/spec.md:12 requires an actual dispatch, and :16-17 requires exhaustion instead of a third dispatch. tasks.md:9 supplies no stronger execution requirement.",
+      "change": "Run the fixtures through successful successor tool interactions: retain the fix and actual second delta dispatch for the first fixture, and the actual exhaustion ask before any edit or further reviewer dispatch for the second. Specify how fixtures consume the changed schema and retain their outputs."
+    },
+    {
+      "area": "Verification plan — failure classification and stopping",
+      "defect": "Every failed session is classified as a harness failure and repeated, including a correctly running session that follows the wrong budget. Normal behavioural failures can therefore be retried away instead of rejecting the change. The plan also lacks the required first-failure stopping rule. Wasted runs and invalid evidence are reversible.",
+      "evidence": "openspec/changes/review-delta-budget/design.md:18 says “a session that fails … is a harness failure and is repeated.” openspec/schemas/omp-gated/schema.yaml:238-248 requires stopping at the first failing step unless independent, and distinguishing harness failures from product failures.",
+      "change": "Separate infrastructure/model-pin failures from observed instruction-following failures. Retain the latter as failed product evidence, stop on the first failure unless another step is explicitly independent, and fix before rerunning affected evidence. State that the head capture serves the merging tree without a redundant default-branch run."
+    },
+    {
+      "area": "Verification — task 1.1 does not prove D1",
+      "defect": "The deterministic check proves only the exhaustion wording, not the new successor path. Changing that sentence while leaving the successor restricted to the first full round passes task 1.1 despite leaving half of D1 unimplemented. This creates a reversible workflow gap after the first delta rejection.",
+      "evidence": "openspec/changes/review-delta-budget/design.md:9 requires both edits, but tasks.md:5 checks only 'review after its second delta check'. The existing successor in team-config/agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml:786-795 applies only after the first full round; :796-802 covers an exhaustion Fix, not the newly permitted pre-exhaustion second delta.",
+      "change": "Make task 1.1's deterministic verification check both the budget threshold and the added successor instruction in review step 5. Keep behavioural judgement in the real-session QA rather than replacing it with a text-based behaviour scorer."
+    }
+  ],
+  "notes": [
+    "Mechanical checks: CHECK 4 triggers on budget exhaustion; the second-delta negative control addresses its boundary, while existing incomplete-round handling excludes incomplete results from the count. CHECK 5 uses the pinned head for QA. CHECK 6 covers shared standard/risky and resumed review paths; risky remains unchanged. CHECK 1–3, 7 and 8 introduce no applicable new mechanism or protected-value flow.",
+    "PROCESS 1 has decidable spec criteria; PROCESS 2–4 do not trigger. PROCESS 5 permits internal-tooling here: reviewer allocation changes, but record/trailer/validator acceptance does not. Ordinary-session verification requires no DOMAIN credential or run-identity inventories. Build vs. adopt does not cover this project-specific policy edit.",
+    "F1 names only its requirement row. Add the three minimum rows required by schema.yaml:365-372, including adjacent unchanged behaviour; captures may be reused. Nonblocking independently because the omitted regression behaviour is unchanged.",
+    "proposal.md:9 incorrectly describes the existing risky allowance as two full rounds and one delta check; schema.yaml:764-767 exhausts it after the second full round, with another delta requiring Fix authorization. Nonblocking because risky behaviour is explicitly unchanged and excluded.",
+    "The new capability lacks the Purpose section required by schema.yaml:130-139; archiving would leave a TBD purpose. Also, the archived-change frequency claim in proposal.md:5 is not substantiated by this checkout's archive. Neither independently breaks the budget change."
+  ]
+}
