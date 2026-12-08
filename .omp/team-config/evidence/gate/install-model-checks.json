@@ -1,0 +1,69 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/install-model-checks",
+  "plan_sha256": "51f26abb0d4793ec65502779204452b53b0f1e3a888606d1e2639f7c128fa402",
+  "reviewed_sha": "259d99b31504dc867ce4bad18a46936928a5cb22",
+  "diff_base": "2cab664af842d2f70304ef89e1dc879166566ca5",
+  "reviewers_run": [
+    "implementation-audit"
+  ],
+  "decision_reason": "QA 5/5 rows PASS and the implementation audit returned PASS with no blockers in F2 wave 1",
+  "mandatory_class": "none",
+  "implementation_models": [
+    "anthropic/claude-opus-5-5"
+  ],
+  "qa": [
+    {
+      "name": "happy path: real deploy of the branch, warnings equal hand-run pin failures",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/install-model-checks/f1/happy-deploy.md",
+      "artifact_sha256": "818d5d4bbc59f46ab2ec4e847ab49eac18e74290134cd09582c1b3be26b982f4"
+    },
+    {
+      "name": "riskiest edge: bad shipped seed with --with-profiles leaves every dir untouched",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/install-model-checks/f1/edge-profiles-abort.md",
+      "artifact_sha256": "7a01ff4a22a285fdc46d38aaaaafa239fd6250e85dfad9866afa276778d7e493"
+    },
+    {
+      "name": "regression: install reports and bytes equal main's installer",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/install-model-checks/f1/regression-install.md",
+      "artifact_sha256": "69e6b10aeedd0debde1b7500e05ca7ac6aac293e3bd856486726d5066c50d9b7"
+    },
+    {
+      "name": "requirement: shipped model selectors are checked before any change",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/install-model-checks/f1/req-shipped-selectors.md",
+      "artifact_sha256": "e4e2f3b22b3bbf89795eb2bc4e933d7144ced38bcf5957edcab6b07a47d90707"
+    },
+    {
+      "name": "requirement: install warns about gate pins that do not resolve",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/install-model-checks/f1/req-gate-pin-warnings.md",
+      "artifact_sha256": "7e2978b1db42a031b75dbd140e76ebfcfafac59cc116c1a6777f366ae5fa417c"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/install-model-checks/wave-1/implementation-audit-trailer.md",
+      "trailer_sha256": "1ca52ca1b70b9553655ee03051bab5660d8a4a83c0684fc71520538e9e7264d0",
+      "note": "no blockers; notes N1 (empty role values pass) and N2 (pre-existing .env read) are non-blocking"
+    }
+  ],
+  "blockers": []
+}

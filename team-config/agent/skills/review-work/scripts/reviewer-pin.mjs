@@ -67,8 +67,11 @@ function levelOf(selector) {
 	return colon === -1 ? null : selector.slice(colon + 1);
 }
 
-/** Expands `value`, read from `setting`, to one model selector; `source` collects every setting read. */
-function expand(value, setting, source, visited) {
+/**
+ * Expands `value`, read from `setting`, to one model selector through the roles `readSetting` reports; `source`
+ * collects every setting read.
+ */
+function expand(value, setting, source, visited, readSetting) {
 	if (Array.isArray(value) || typeof value !== "string" || value.split(",").filter(part => part.trim()).length !== 1)
 		throw new PinError(`${setting} must name exactly one model, not ${JSON.stringify(value)}; set ${setting} to one model selector`);
 	const selector = value.trim();
@@ -77,23 +80,29 @@ function expand(value, setting, source, visited) {
 	const [, role, level] = alias;
 	const roleSetting = `${ROLES}.${role}`;
 	if (visited.has(role)) throw new PinError(`${setting} is ${selector}, so the roles form a cycle through ${roleSetting}; fix ${setting}`);
-	const roles = configValue(ROLES);
+	const roles = readSetting(ROLES);
 	const roleValue = roles && typeof roles === "object" ? roles[role] : undefined;
 	if (roleValue === undefined || roleValue === null || roleValue === "")
 		throw new PinError(`${roleSetting} is not set, but ${setting} is ${selector}; set ${roleSetting}`);
 	source.push(roleSetting);
-	const inner = expand(roleValue, roleSetting, source, new Set([...visited, role]));
+	const inner = expand(roleValue, roleSetting, source, new Set([...visited, role]), readSetting);
 	return level === undefined ? inner : withLevel(inner, level);
 }
 
+/** The running member's configuration: `omp config get` here, and the agent directory this skill is installed into. */
+const MEMBER = { readSetting: configValue, agentsDir: AGENT_DIR };
+
 /**
- * The pin of `agent` from the member's configuration: `{ agent, pin, model, effort, source }`, where `model` is the
+ * The pin of `agent` from a configuration: `{ agent, pin, model, effort, source }`, where `model` is the
  * route-neutral name and `effort` the level suffix or null. Throws `PinError` naming the setting to add or fix.
+ * `from` defaults to the running member's configuration; a given `from` is the only thing read (no `omp`, no cache).
+ * @param {string} agent
+ * @param {{ readSetting: (key: string) => unknown, agentsDir: string }} [from]
  */
-export function resolvePin(agent) {
-	const overrides = configValue(OVERRIDES);
+export function resolvePin(agent, from = MEMBER) {
+	const overrides = from.readSetting(OVERRIDES);
 	const override = overrides && typeof overrides === "object" ? overrides[agent] : undefined;
-	const definition = path.join(AGENT_DIR, `${agent}.md`);
+	const definition = path.join(from.agentsDir, `${agent}.md`);
 	let value;
 	let setting;
 	if (override !== undefined && override !== null && override !== "") {
@@ -106,7 +115,7 @@ export function resolvePin(agent) {
 			throw new PinError(`${agent} has no model: neither ${OVERRIDES}.${agent} nor a model line in ${definition}; set ${OVERRIDES}.${agent}`);
 	}
 	const source = [setting];
-	const pin = expand(value, setting, source, new Set());
+	const pin = expand(value, setting, source, new Set(), from.readSetting);
 	return { agent, pin, model: bareModelName(pin), effort: levelOf(pin), source };
 }
 

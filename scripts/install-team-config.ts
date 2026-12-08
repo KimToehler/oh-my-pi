@@ -18,6 +18,9 @@
  *   updates the default agent dir and every `~/.omp/profiles/<name>/agent` that already holds a
  *   team-config manifest: they all run the one deployed omp binary, so a profile left on older
  *   team config can break against it. Profiles never installed into stay untouched.
+ *   A shipped model selector that does not resolve refuses the whole run before any target is touched.
+ *   After each target, a gate pin that does not resolve under that target's own config.yml and agents/
+ *   prints a `warning:` line; warnings never fail the install.
  */
 import type { Stats } from "node:fs";
 import * as fs from "node:fs/promises";
@@ -30,6 +33,7 @@ import {
 	normalizeProfileName,
 	resolveEquivalentPath,
 } from "@oh-my-pi/pi-utils";
+import { checkGatePins, checkShippedSelectors } from "./team-config-models";
 
 const MANIFEST_NAME = ".team-config-manifest.json";
 const SKIPPED_NAMES = new Set([".DS_Store", "__pycache__", ".pytest_cache"]);
@@ -420,6 +424,14 @@ export async function installTeamConfig(options: InstallOptions): Promise<Instal
 	const managedRoot = path.join(options.repoDir, "team-config", "agent");
 	const seedRoot = path.join(options.repoDir, "team-config", "seed");
 
+	// Phase 0: a shipped model selector that names no bundled model, an unsupported effort or an unset role refuses the
+	// whole install before anything is read from or written to the agent dir.
+	const problems = await checkShippedSelectors(options.repoDir);
+	if (problems.length > 0)
+		throw new Error(
+			`The team config ships model selectors that do not resolve, so nothing was installed:\n${problems.map(problem => `  ${problem}`).join("\n")}`,
+		);
+
 	// Phase 1: enumerate and read every source exactly once, then plan every mutation. Nothing is written here.
 	// The in-memory bytes are what gets hashed AND what phase 2 writes, so the manifest always describes installed content.
 	const managedFiles = await listFiles(managedRoot);
@@ -670,24 +682,57 @@ export async function teamConfigTargets(primary: string, configRoot: string): Pr
 	return targets;
 }
 
+export interface TargetReport {
+	agentDir: string;
+	report: InstallReport;
+	/** Gate pins that do not resolve in this agent dir; never fail the install. */
+	warnings: string[];
+}
+
+export interface RunInstallOptions {
+	/** Repo checkout containing `team-config/`. */
+	repoDir: string;
+	/** Agent dirs, installed in this order; the first failure stops the run and leaves later dirs untouched. */
+	targets: string[];
+	timestamp: string;
+	/** Called after each target, so a caller can report it before a later target fails. */
+	onTarget?: (target: TargetReport) => void;
+}
+
+/** Install the team config into every target in order, then check each target's gate pins against its own configuration. */
+export async function runInstall(options: RunInstallOptions): Promise<TargetReport[]> {
+	const reports: TargetReport[] = [];
+	for (const agentDir of options.targets) {
+		const report = await installTeamConfig({ repoDir: options.repoDir, agentDir, timestamp: options.timestamp });
+		const target: TargetReport = { agentDir, report, warnings: await checkGatePins(agentDir) };
+		reports.push(target);
+		options.onTarget?.(target);
+	}
+	return reports;
+}
+
 if (import.meta.main) {
 	const primary = getAgentDir();
-	const agentDirs = process.argv.includes("--with-profiles")
+	const targets = process.argv.includes("--with-profiles")
 		? await teamConfigTargets(primary, getBaseConfigRoot())
 		: [primary];
-	const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
-	for (const agentDir of agentDirs) {
-		const report = await installTeamConfig({ repoDir: path.resolve(import.meta.dir, ".."), agentDir, timestamp });
-		const list = (label: string, items: string[]) => {
-			if (items.length > 0) console.log(`  ${label} (${items.length}): ${items.join(", ")}`);
-		};
-		console.log(`Team config → ${agentDir}`);
-		list("added", report.added);
-		list("updated", report.updated);
-		list("removed", report.removed);
-		list("seeded", report.seeded);
-		if (report.backupDir)
-			console.log(`  previous content of ${report.backedUp.length} file(s) saved in ${report.backupDir}`);
-		for (const notice of report.notices) console.log(`  notice: ${notice}`);
-	}
+	await runInstall({
+		repoDir: path.resolve(import.meta.dir, ".."),
+		targets,
+		timestamp: new Date().toISOString().replace(/[:.]/g, "-"),
+		onTarget: ({ agentDir, report, warnings }) => {
+			const list = (label: string, items: string[]) => {
+				if (items.length > 0) console.log(`  ${label} (${items.length}): ${items.join(", ")}`);
+			};
+			console.log(`Team config → ${agentDir}`);
+			list("added", report.added);
+			list("updated", report.updated);
+			list("removed", report.removed);
+			list("seeded", report.seeded);
+			if (report.backupDir)
+				console.log(`  previous content of ${report.backedUp.length} file(s) saved in ${report.backupDir}`);
+			for (const notice of report.notices) console.log(`  notice: ${notice}`);
+			for (const warning of warnings) console.log(`  warning: ${warning}`);
+		},
+	});
 }

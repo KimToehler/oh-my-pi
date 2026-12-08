@@ -1,0 +1,28 @@
+# RED: committed tests at 9888df3194, installer without the shipped-selector check
+$ bun test scripts/install-team-config.test.ts -t "shipped model selectors"
+error: install succeeded
+(fail) shipped model selectors > refuses an unknown model in every selector source: a modelRoles value [6.15ms]
+error: install succeeded
+(fail) shipped model selectors > refuses an unknown model in every selector source: a task.agentModelOverrides value [1.91ms]
+error: install succeeded
+(fail) shipped model selectors > refuses an unknown model in every selector source: a retry.fallbackChains key [1.87ms]
+error: install succeeded
+(fail) shipped model selectors > refuses an unknown model in every selector source: a retry.fallbackChains entry [1.78ms]
+error: install succeeded
+(fail) shipped model selectors > refuses an unknown model in every selector source: an agent model string [2.64ms]
+error: install succeeded
+(fail) shipped model selectors > refuses an unknown model in every selector source: a comma-list agent model [2.49ms]
+error: install succeeded
+(fail) shipped model selectors > refuses an unknown model in every selector source: a YAML-list agent model [2.35ms]
+error: install succeeded
+(fail) shipped model selectors > refuses an effort the model does not support, naming the supported efforts [3.46ms]
+error: install succeeded
+(fail) shipped model selectors > refuses an unset role and a role cycle [1.63ms]
+error: install succeeded
+(fail) shipped model selectors > refuses a selector without a provider [2.26ms]
+error: install succeeded
+(fail) shipped model selectors > names every failing selector in one error [2.87ms]
+error: install succeeded
+(fail) shipped model selectors > a failing check with profiles leaves every target byte-identical [11.97ms]
+ 0 pass
+ 12 fail
