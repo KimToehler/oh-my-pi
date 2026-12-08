@@ -2,15 +2,15 @@
 
 ## Why
 
-The team config ships model selectors in `team-config/seed/config.yml` and in the `model:` lines of `team-config/agent/agents/*.md`, and nothing checks them. A typo, a model that left the catalog, an effort the model does not offer, or an `@role` the seed does not set reaches every member on the next deploy, and shows up only when a session or a review runs on it. Since `member-reviewer-models` (Slice 0a), each member's own configuration decides the four gate agents' models. A missing assignment or a model the member cannot reach then stops the first plan review or F2 that needs it, long after the deploy that could have said so. This is Slice 0b.
+The team config ships model selectors in `team-config/seed/config.yml` and in the `model:` lines of `team-config/agent/agents/*.md`, and nothing checks them. A typo, a model that left the catalog, an effort the model does not offer, or an `@role` the seed does not set reaches every member on the next deploy, and shows up only when a session or a review runs on it. Since `member-reviewer-models` (Slice 0a), each member's own configuration decides the four gate agents' models. A missing assignment then stops the first plan review or F2 that needs it, long after the deploy that could have said so. This is Slice 0b.
 
 ## What Changes
 
 - Before it changes anything, `scripts/install-team-config.ts` checks every model selector the team config ships: in the seed, the values of `modelRoles` and `task.agentModelOverrides` and the keys and entries of `retry.fallbackChains`; in each `team-config/agent/agents/*.md`, its `model`. Each must be `provider/model[:effort]` naming a model in the bundled model catalog, with an effort that model supports. Each `@role[:effort]` must name a role the seed's `modelRoles` sets, without a cycle. Any failure aborts the install before the first write, also before any profile's agent directory is touched, and lists every offending file, setting and selector with its reason. `scripts/deploy-local.sh` then stops without replacing the binary, as it does today for a failed sync.
-- After each agent directory is installed, the installer resolves the pins of `plan-reviewer`, `blocker-verifier`, `architecture-oracle` and `auditor` with that directory's own `reviewer-pin.mjs` and that directory's configuration. It warns for each pin that does not resolve, repeating the setting `reviewer-pin.mjs` names, and for each resolved pin whose model `omp models ls` does not list for that directory. Warnings never fail the install.
-- The pin check uses the `omp` binary the deploy is about to publish: `scripts/deploy-local.sh` passes its staged binary to the installer, so a first deploy without an `omp` on `PATH`, or a catalog change in the new binary, does not produce false warnings. A standalone install uses the `omp` on `PATH`.
+- After each agent directory is installed, the installer resolves the pins of `plan-reviewer`, `blocker-verifier`, `architecture-oracle` and `auditor` with that directory's own `reviewer-pin.mjs` and that directory's configuration only, in a child environment of process basics plus the target directory, so values the installer loaded from the default directory's `.env` never reach a profile. It warns for each pin that does not resolve, repeating the setting `reviewer-pin.mjs` names. Warnings never fail the install.
+- The pin check uses the `omp` binary the deploy is about to publish: `scripts/deploy-local.sh` passes its staged binary to the installer, so a first deploy without an `omp` on `PATH` does not produce false warnings. A standalone install uses the `omp` on `PATH`.
 - `team-config/README.md` describes the install check and the pin warnings.
-- Out of scope: checking a member's own `config.yml` selectors beyond the four gate pins; `enabledModels`, `modelProviderOrder` and `compaction.modelThresholds`, which hold patterns and provider names, not selectors; agent definitions outside `team-config/agent/agents/`.
+- Out of scope: whether a resolved pin's model is reachable with the member's credentials (that needs `omp models ls`, which opens the credential store and can refresh tokens; decided in plan review round 1); checking a member's own `config.yml` selectors beyond the four gate pins; `enabledModels`, `modelProviderOrder` and `compaction.modelThresholds`, which hold patterns and provider names, not selectors; agent definitions outside `team-config/agent/agents/`.
 
 ## Capabilities
 
@@ -18,7 +18,7 @@ The team config ships model selectors in `team-config/seed/config.yml` and in th
 None.
 
 ### Modified Capabilities
-- `team-config-install`: adds "Shipped model selectors are checked before any change" and "Install warns about gate pins that cannot run".
+- `team-config-install`: adds "Shipped model selectors are checked before any change" and "Install warns about gate pins that do not resolve".
 
 The Claude-only fallback for `architecture-oracle` (`reviewer-model-pins`) is already on `main` (`2cab664af8`); this change does not touch it.
 

@@ -37,33 +37,33 @@ The installer SHALL check every model selector the team config ships: the seed's
 - **WHEN** the seed names a model the bundled catalog does not have, or an `@role` the seed does not set, and the installer runs
 - **THEN** an install that writes or creates any file, or exits zero, MUST fail the requirement
 
-### Requirement: Install warns about gate pins that cannot run
-After installing an agent directory, the installer SHALL resolve the pins of `plan-reviewer`, `blocker-verifier`, `architecture-oracle` and `auditor` with that directory's installed resolver and configuration. It SHALL print one warning per pin that does not resolve, naming the setting the resolver names, and per resolved pin whose model `omp models ls` does not list for that directory. Warnings SHALL NOT fail the install. A deploy SHALL check with the binary it is about to publish.
+### Requirement: Install warns about gate pins that do not resolve
+After installing an agent directory, the installer SHALL resolve the pins of `plan-reviewer`, `blocker-verifier`, `architecture-oracle` and `auditor` with that directory's installed resolver and that directory's configuration only, and SHALL print one warning per pin that does not resolve, naming the setting the resolver names. Warnings SHALL NOT fail the install. A deploy SHALL check with the binary it is about to publish.
 
-#### Scenario: Every pin usable
-- **WHEN** every gate agent resolves and `omp models ls` for that directory lists each pin's model
+#### Scenario: Every pin resolves
+- **WHEN** every gate agent's pin resolves in that directory's configuration
 - **THEN** the install prints no pin warning
 
 #### Scenario: Role not set
 - **WHEN** the agent directory's configuration sets `task.agentModelOverrides.auditor: "@audit"` and no `modelRoles.audit`
 - **THEN** the install completes with exit code zero and prints a warning for `auditor` that names `modelRoles.audit`
 
-#### Scenario: Model not listed
-- **WHEN** `plan-reviewer` resolves to `openai-codex/gpt-6.1-sol:high` and `omp models ls` for that directory lists no `openai-codex` model
-- **THEN** the install completes and prints a warning for `plan-reviewer` naming that pin and that `omp models ls` does not list it
-
 #### Scenario: Each directory on its own configuration
-- **WHEN** a deploy with `--with-profiles` installs a default agent directory whose configuration gives every gate agent a listed model and a profile agent directory whose configuration leaves `auditor` on an unset role
+- **WHEN** a deploy with `--with-profiles` installs a default agent directory whose configuration resolves every gate agent and a profile agent directory whose configuration leaves `auditor` on an unset role
 - **THEN** only the profile's section of the output warns, and it names the profile's setting
 
-#### Scenario: Models cannot be listed
-- **WHEN** `omp models ls` fails or does not finish in time
-- **THEN** the install completes, prints one warning that availability was not checked for that directory, and still prints the resolution warnings
+#### Scenario: Primary directory's environment stays out
+- **WHEN** the default agent directory's `.env` sets a variable the profile's does not, and a deploy with `--with-profiles` runs
+- **THEN** the profile's pin check runs without that variable, and without `OMP_PROFILE` or `PI_PROFILE`
+
+#### Scenario: No omp to resolve with
+- **WHEN** the installer runs without `--omp` and no `omp` is on `PATH`
+- **THEN** the install completes and prints, per directory, one warning that the pins were not checked
 
 #### Scenario: Deploy before the first binary
 - **WHEN** `scripts/deploy-local.sh` runs on a machine with no `omp` on `PATH`
 - **THEN** the pins resolve through the staged binary, and no warning says that `omp` is missing
 
 #### Scenario: Negative control
-- **WHEN** a gate agent's pin names an unset role or a model `omp models ls` does not list for that directory
+- **WHEN** a gate agent's pin names a role the directory's configuration does not set
 - **THEN** an install that prints no warning for that agent, or fails because of it, MUST fail the requirement
