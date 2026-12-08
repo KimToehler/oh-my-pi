@@ -5,6 +5,7 @@ import * as path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { buildBundle, bundleDigest, FolderPlanError, snapshotFolder } from "./folder-plan.mjs";
 import { bareModelName } from "./model-name.mjs";
+import { PinError, resolvePin } from "./reviewer-pin.mjs";
 import {
 	abortRuleDefects,
 	planContent,
@@ -533,8 +534,9 @@ function parseSkipSpecs(text, errors) {
 const CONSULTATION_FILE = "consultation.md";
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 // The consultation contract has one source per part, read where the installation keeps it: the slot texts in the shipped
-// template beside this script's schema, the model and the report schema in the architecture-oracle definition three
-// directories above this script (`team-config/agent/agents/` in the repository, `~/.omp/agent/agents/` when deployed).
+// template beside this script's schema, the report schema in the architecture-oracle definition three directories above
+// this script (`team-config/agent/agents/` in the repository, `~/.omp/agent/agents/` when deployed), and the model from the
+// member's resolved pin (`reviewer-pin.mjs`: the override, else that definition's `model:`).
 const CONSULTATION_TEMPLATE = path.join(SCRIPT_DIR, "..", "openspec", "schemas", "omp-gated", "templates", CONSULTATION_FILE);
 const ORACLE_DEFINITION = path.join(SCRIPT_DIR, "..", "..", "..", "agents", "architecture-oracle.md");
 const CONSULTATION_FIELDS = ["Status", "Consulted commit", "Consultant", "Models", "Bottom line", "Skip reason"];
@@ -607,16 +609,16 @@ function loadConsultationSlots() {
 }
 
 /**
- * The oracle's model (without its thinking suffix) and output schema from its definition, whose `output` is the last
- * frontmatter key, written as one JSON object. Only the report check reads it; a stored record is never re-checked
- * against it (design D9). `{ error }` when the definition is missing, unreadable or outside the supported schema subset.
+ * The oracle's output schema from its definition, whose `output` is the last frontmatter key, written as one JSON object.
+ * Only the report check reads it; a stored record is never re-checked against it (design D9). The model comes from the
+ * member's resolved pin, not from here. `{ error }` when the definition is missing, unreadable or outside the supported
+ * schema subset.
  */
 function loadOracleContract() {
 	if (oracleContract !== undefined) return oracleContract;
 	const definition = readSource(ORACLE_DEFINITION);
 	if (definition.error) return (oracleContract = { error: definition.error });
 	const front = definition.text.split(/^---[ \t]*$/m)[1] ?? "";
-	const model = /^model:[ \t]*(\S+)[ \t]*$/m.exec(front)?.[1]?.replace(/:[^:/]+$/, "");
 	const outputAt = front.search(/^output:/m);
 	let schema;
 	try {
@@ -624,14 +626,14 @@ function loadOracleContract() {
 	} catch {
 		schema = undefined;
 	}
-	if (!model || schema === undefined)
+	if (schema === undefined)
 		return (oracleContract = {
-			error: `${CONSULTATION_FILE}: ${ORACLE_DEFINITION} needs a model line and output as its last frontmatter key, written as one JSON object`,
+			error: `${CONSULTATION_FILE}: ${ORACLE_DEFINITION} needs output as its last frontmatter key, written as one JSON object`,
 		});
 	const defects = jtdSubsetDefects(schema, "report");
 	if (defects.length > 0)
 		return (oracleContract = { error: `${CONSULTATION_FILE}: the output schema of ${ORACLE_DEFINITION}: ${defects.join("; ")}` });
-	return (oracleContract = { model, schema });
+	return (oracleContract = { schema });
 }
 
 function readSource(file) {
@@ -794,14 +796,21 @@ function validateConsultation(text, errors) {
 
 /**
  * The report check of one consultation attempt: the session file's brief names `changeDir`, every assistant turn ran on
- * the oracle definition's model, and the final `yield` ended the run (accepted, not an incremental section) with `data`
- * that `checkReport` accepts. A string `data` is decoded with `JSON.parse` first, as the runtime decodes a JSON-encoded
- * payload before it delivers it (`packages/coding-agent/src/tools/yield.ts`, lossless recovery), while the session file
- * keeps the string the model sent. Returns `{ report }` or `{ error }`.
+ * the member's resolved `architecture-oracle` pin (`reviewer-pin.mjs`), and the final `yield` ended the run (accepted,
+ * not an incremental section) with `data` that `checkReport` accepts. A string `data` is decoded with `JSON.parse` first,
+ * as the runtime decodes a JSON-encoded payload before it delivers it (`packages/coding-agent/src/tools/yield.ts`,
+ * lossless recovery), while the session file keeps the string the model sent. Returns `{ report }` or `{ error }`.
  */
 async function consultationReport(sessionFile, changeDir) {
 	const contract = loadOracleContract();
 	if (contract.error) return { error: contract.error };
+	let pin;
+	try {
+		pin = resolvePin("architecture-oracle");
+	} catch (error) {
+		if (!(error instanceof PinError)) throw error;
+		return { error: error.message };
+	}
 	let text;
 	try {
 		text = await fs.readFile(sessionFile, "utf8");
@@ -834,10 +843,9 @@ async function consultationReport(sessionFile, changeDir) {
 	const turns = messages.filter(message => message.role === "assistant");
 	if (turns.length === 0) return { error: "the session file has no assistant turn" };
 	// The pin names a model, not a route: the same model through another provider counts (design D1).
-	const pinned = bareModelName(contract.model);
 	for (const [index, turn] of turns.entries()) {
 		const ran = `${turn.provider}/${turn.model}`;
-		if (bareModelName(ran) !== pinned) return { error: `assistant turn ${index + 1} ran on ${ran}, expected ${contract.model} from ${ORACLE_DEFINITION}` };
+		if (bareModelName(ran) !== pin.model) return { error: `assistant turn ${index + 1} ran on ${ran}, expected ${pin.pin} from ${pin.source.join(" -> ")}` };
 	}
 	const last = turns
 		.flatMap(turn => (Array.isArray(turn.content) ? turn.content : []))
