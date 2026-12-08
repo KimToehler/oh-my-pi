@@ -167,7 +167,7 @@ The scripts, the instruction texts and the README share one contract: the resolv
   - Proof: F1 row `f1/req-f2-auditor-pin.md` (scenarios "Configuration overrides the pin", "Claude auditor on a Claude diff", "Pin without an effort" and "No assignment", with the pre-change control and the effort-mismatch control). The unchanged scenarios keep their Phase 3 bullets: task 3.1's Verify compares the `TRAILER REPAIR.` message and the reply-kept-as-evidence bullet byte for byte with `main`, and the task keeps the complete instruction diff as evidence for F2's review of the rest.
   - Reason: the F2 model check is model-read skill text; only a session shows the dispatch decision and the report's `## Warnings`.
 - Expensive runs: no full-stack regression applies. Each F1 row runs once:
-  - on the head after the last code commit, deployed with `scripts/deploy-local.sh`;
+  - on the head after the last code commit, deployed from the work worktree with `scripts/deploy-local.sh "$(git rev-parse HEAD)"` (without an argument the script deploys `main`), with the deployed commit recorded in each row's evidence;
   - each pre-change control once on `main` as deployed before that deploy.
 
   A row's capture stands for the tree that merges under the carry rule, with no second run on `main`. A row stops at its first failing step. A fixture or harness failure is recorded as such, apart from a product failure.
