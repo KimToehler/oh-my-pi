@@ -21,6 +21,11 @@ The F2 gate SHALL take its depth from the change's `gate.md` `Depth` bullet. For
 - **WHEN** a plan-mode plan with Mandatory class `none` changes how a review gate decides
 - **THEN** Phase 0.5 derives `standard` and exactly one `implementation-audit` runs
 
+#### Scenario: Final diff shows a mandatory class
+
+- **WHEN** a plan-mode plan of Risk tier `product` and Mandatory class `none` has a final diff that reads and stores a credential
+- **THEN** Phase 0.5 reclassifies it to `auth-secrets-pii`, records why in `decision_reason`, derives `risky`, and plans `implementation-audit` and `strategic-risk-review` in one `task` batch
+
 #### Scenario: Internal-tooling plan at risky depth
 
 - **WHEN** a plan with Risk tier `internal-tooling` has Depth `risky` in its `gate.md`, or is reclassified to a Mandatory class other than `none`

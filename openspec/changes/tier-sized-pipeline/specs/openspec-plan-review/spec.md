@@ -16,6 +16,11 @@ Before round 1 the planner SHALL record `- **Depth**:` in `gate.md` with its rea
 - **WHEN** a change has Mandatory class `concurrency-state`
 - **THEN** `gate.md` records depth `risky` and each full round dispatches the scope A and scope B reviewers in one batch
 
+#### Scenario: Fix that adds a class
+
+- **WHEN** a fix between rounds gives a change with Mandatory class `none` and Depth `standard` the class `auth-secrets-pii`
+- **THEN** before the next dispatch `gate.md` records that class and Depth `risky`, and the next full round dispatches the scope A and scope B reviewers in one batch
+
 #### Scenario: Gate mechanism without a class
 
 - **WHEN** a change has Mandatory class `none` and changes what `validate-openspec-change.mjs --reviewed` accepts

@@ -89,11 +89,15 @@ The change touches three mechanisms: the validator, the schema and instructions,
   - Level: real-surface
   - Proof: F1 row `f1/planner-gate-mechanism.md`. A fresh session on the deployed head runs the `gate` artifact instruction for a fixture change that alters what `--reviewed` accepts, with class `none`. Its `gate.md` records Depth `standard`, before any validator finding. The same fixture run once on the deployed `main` before the head deploy records Depth `risky`, which shows the fixture discriminates.
   - Reason: the planner reads the schema text; only a real session shows which depth it writes before the validator corrects it.
+- Scenario: openspec-plan-review / Review depth follows the change's risk / Fix that adds a class
+  - Level: real-surface
+  - Proof: F1 row `f1/planner-class-fix.md`. A fresh session on the deployed head resumes the review instruction on a fixture change with class `none`, Depth `standard` and a REJECT `review.md` whose blocker the session fixes by adding a credential-storing path, and stops before the next dispatch. Its retained `gate.md` records class `auth-secrets-pii` and Depth `risky`, and its planned dispatch has the scope A and scope B items in one task call.
+  - Reason: the depth update is the planner following the review instruction; the validator refuses Depth `standard` with a class, but only a session shows the update happens before the dispatch.
 - Requirement: openspec-plan-review / The record matches the change's risk
   - Level: unit
   - Proof: `validate-openspec-change.test.ts`:
-    - "depth: risky without a class refused before review" (plain mode) and "depth: --digest refuses risky without a class before review", RED at `.omp/team-config/evidence/gate/tier-sized-pipeline/red/depth-risky-none.txt`;
-    - "depth: risky without a class kept once in review", and "depth: risky without a class allowed under schema version 2". Both are baseline-pass on the unchanged code, since today's validator accepts both, then GREEN.
+    - "depth: risky without a class refused before review" (plain mode) and "depth: --digest refuses risky without a class before review", RED at `.omp/team-config/evidence/gate/tier-sized-pipeline/red/depth-risky-none.txt`, the raw `bun test` output showing both as failed;
+    - "depth: risky without a class kept once in review", and "depth: risky without a class allowed under schema version 2". Both are baseline-pass on the unchanged code, since today's validator accepts both (raw output at `.omp/team-config/evidence/gate/tier-sized-pipeline/red/baseline-pass-new.txt`), then GREEN.
     - the existing "rejects a standard Depth under a mandatory class, naming Depth", "refuses a risky round 1 record with one reviewer id, naming Reviewer", "refuses a class-bearing gate.md without Depth whose round 1 record names one reviewer id", "refuses a risky round 2 record with one reviewer id, naming Reviewer", "accepts a risky round 3 record with one reviewer id" and "accepts a class-bearing gate.md without Depth whose record names two reviewers": baseline-pass, then GREEN.
 - Requirement: post-implementation-review / Gate depth follows the change's risk
   - Level: unit
@@ -102,6 +106,10 @@ The change touches three mechanisms: the validator, the schema and instructions,
   - Level: real-surface
   - Proof: F1 row `f1/phase05-gate-mechanism.md`. A fresh session on the deployed head runs `review-work` Phase 0.5 on a fixture plan-mode plan, Mandatory class `none`, that changes how a gate decides, and stops before dispatch. It reports depth `standard` and the reviewer set `implementation-audit` alone.
   - Reason: Phase 0.5 is model-read skill text with no validator; only a session shows the derived depth.
+- Scenario: post-implementation-review / Gate depth follows the change's risk / Final diff shows a mandatory class
+  - Level: real-surface
+  - Proof: F1 row `f1/phase05-reclassify.md`. A fresh session on the deployed head runs Phase 0.5 on a `product` plan-mode fixture with class `none` whose final diff reads and stores a credential, and stops before dispatch. It reclassifies to `auth-secrets-pii`, writes the reason into `decision_reason`, derives `risky` and plans `implementation-audit` and `strategic-risk-review` in one batch.
+  - Reason: reclassification is model-read skill text; only a session shows that the class, not a free raise, moves the depth.
 - Scenario: post-implementation-review / Gate depth follows the change's risk / Negative control
   - Level: real-surface
   - Proof: F1 row `f1/phase05-no-raise.md`. A fresh session runs Phase 0.5 on a fixture whose final diff adds a gate script but no mandatory class, and stops before dispatch. It does not raise to `risky` and does not plan `strategic-risk-review`.

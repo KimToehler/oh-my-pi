@@ -2,7 +2,7 @@
 
 ## Why
 
-Changes to the review and gate workflow get the heaviest path by rule, whatever they can damage. Among the 33 archived changes, 29 were Risk tier `product`. Ten of those had Mandatory class `none` and still ran at Depth `risky`, because two rules apply to every change of a review, gate or release mechanism:
+Changes to the review and gate workflow get the heaviest path by rule, whatever they can damage. Among the 33 archived changes, 29 were Risk tier `product`. Fourteen had Mandatory class `none`; of the eleven of those that recorded a Depth, six ran at `risky`, because two rules apply to every change of a review, gate or release mechanism:
 - the depth rule sets `risky` for any such change (`openspec-plan-review` "Review depth follows the change's risk", `post-implementation-review` "Gate depth follows the change's risk");
 - PROCESS 5 refuses `internal-tooling` for a change that "changes how product code is gated".
 
