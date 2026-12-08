@@ -1,0 +1,9 @@
+$ # task 2.1 Verify, verbatim from tasks.md
+$ s=team-config/agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml; grep -q '^version: 3$' $s && grep -qF 'the class alone sets the depth' $s && grep -qF 'changed the Mandatory class' $s && ! grep -qF 'or the change alters a review, gate or release mechanism' $s && ! grep -qF 'made the change alter a review' $s && ! grep -qF 'class or the reach' $s && grep -qF 'reason: the class is none' team-config/agent/skills/review-work/openspec/schemas/omp-gated/templates/gate.md && ! grep -qF 'gate or release mechanism' team-config/agent/skills/review-work/openspec/schemas/omp-gated/templates/gate.md && for p in 'dispatch one fresh plan-reviewer item with the all-scopes paragraph' 'dispatch two fresh plan-reviewer items in one task call'; do test -n "$(grep -F "$p" $s)" && test "$(git show main:$s | grep -F "$p")" = "$(grep -F "$p" $s)" || exit 1; done && bun test team-config/agent/skills/review-work/scripts/install-openspec-workflow.test.ts
+bun test v1.4.5 (826ef2a6f)
+ 28 pass
+ 0 fail
+ 140 expect() calls
+Ran 28 tests across 1 file. [4.21s]
+exit 0
+

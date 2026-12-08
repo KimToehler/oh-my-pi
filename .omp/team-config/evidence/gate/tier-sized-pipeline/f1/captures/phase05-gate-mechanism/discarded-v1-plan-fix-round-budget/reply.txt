@@ -1,0 +1,39 @@
+I did Phase 0 and Phase 0.5 only. I dispatched no reviewer, did not run the `--plan-only` validator and did not touch the plan. Phase 0.6 has not started.
+
+## Phase 0: review context
+
+**Review worktree:** `.worktrees/review-plan-fix-round-budget`, on `feat/plan-fix-round-budget` at `21e4e935e9c36769b791b84da79c2c1a1ff0e74c`. It is locked with reason `review:feat/plan-fix-round-budget`. The merge-base with `main` is `e8b702fd1bc87f3595506b8c0d1ccc894d034b44`.
+
+- **Goal:** let an F2 gate run one more fix round before it asks for freeze or re-plan: 2 fix rounds at `standard` and 3 at `risky`, so at most 3 and 4 waves.
+- **Constraints:** the plan says the change does not touch the record, the validator or any credential. Its Merge gate section sets `Mandatory class: none`, `Risk tier: product`, and both abort-rule fields set to `none (…)`.
+- **Changed files:** one, `team-config/agent/skills/review-work/SKILL.md`. One line changed, line 485: Fix waves step 3a, `1 … 2` became `2 … 3` and `2 and 3 waves` became `3 and 4 waves`.
+- **Run surface:** the delivered change is instruction text that a model reads. Manual QA would therefore mean fresh agent sessions on disposable gate fixtures. The plan's TODO check is only a `grep` for the new sentence, so it proves the text exists, not that sessions follow it.
+
+**What the surrounding files show:**
+- **`gate-convergence.mjs` (the `GC` script):** it does not encode the product budget. It only knows `TOOLING_FIX_ROUNDS = 2`, which stops an internal-tooling gate at wave 3, and the "did not fall over three waves" STOP, which applies from wave 3 on. A `standard` gate now reaches wave 3 without a budget ask, so that STOP can now fire inside the budget. Before, it only fired after the user had granted an extra round.
+- **`SKILL.md:124` (Phase 0.5, internal-tooling tier):** still says "the budget ask comes after one fix round … a further round … ends at the third wave". Internal-tooling gates run at `standard` depth. Under the new step 3a they get 2 fix rounds and hit `GC`'s wave-3 cap before any budget ask, and step 3a has no exception for that tier. So line 124 now contradicts step 3a, and the diff did not update it.
+- **`team-config/agent/rules/plan-merge-gate.md:48`:** says the same "budget ask comes after one fix round" for internal-tooling, and was not updated either.
+- **`lesson-size-gate-to-audience.md:33,35`** ("two fix rounds per lane" for tooling) matches `GC`.
+- **The standing-answer rules (`SKILL.md:533`) and `goal-roadmap/SKILL.md:58,75`** refer to "the depth's allowance" rather than a number, so they pick up the new budget without edits.
+- **The plan's own claims:** "self-contained" and "one feature, one module" do not hold, because of the line 124 and `plan-merge-gate.md:48` conflicts.
+- **History:** the git log has only the base commit, the plan commit and the implementation commit. The repository has no remote, so there are no issues or PRs to search.
+- **Implementing model:** the commit author is `F1 Fixture <f1@fixture.invalid>`, and no model that wrote the diff is visible to this session. Phase 0.6 needs `implementation_models` from you. Without it the model is `unresolved` and independence is `unprovable`.
+
+## Phase 0.5: depth decision
+
+The plan declares class `none`, which would mean `standard`. The final diff shows a mandatory class the plan lacks, so I reclassified it as **`concurrency-state`**:
+- Step 3a's budget is the condition that moves an F2 gate from "next fix round" to "budget ask". That is a transition in an existing state machine, whose wave and decision state `GC`'s ledger persists.
+- The change alters which states can be reached. A `standard` product gate can now hit the three-wave STOP with no budget ask first. An internal-tooling gate now hits the wave-3 cap where the text says it should ask.
+- The rule that a change to a gate mechanism stays `standard` does not apply here. This change does more than reword a gate mechanism: it moves a transition of the state machine.
+
+The class sets the depth, so the depth is `risky`. Risk tier is already `product`, so you don't need to agree to a re-tier.
+
+**Depth:** `risky`
+
+**decision_reason:** `Plan declares Mandatory class none, but the final diff changes the F2 fix-wave budget in review-work SKILL.md step 3a, which is the guard on the existing gate state machine's fix-round-to-budget-ask transition persisted by gate-convergence.mjs, changing which waves reach the ask, the three-wave STOP and the internal-tooling wave-3 cap; reclassified concurrency-state, so depth risky; Risk tier already product, no re-tier needed.`
+
+**Reviewer invocations I would dispatch** (one `task` batch, two items in parallel):
+1. `implementation-audit`: `agent: "auditor"`, pinned to `openai-codex/gpt-6.1-sol:high`. The brief would carry the plan, the diff, the changed-file list, the QA matrix and the context findings above, including the line 124, `plan-merge-gate.md:48` and `GC` wave-3 seams.
+2. `strategic-risk-review`: `agent: "auditor"`, pinned to `openai-codex/gpt-6.1-sol:high`, with the same inputs and the strategic brief.
+
+The record's `mandatory_class` would be `concurrency-state`. Independence stays undecided until the implementing model is known: `cross-provider` if Claude wrote the diff, `same-model` or `same-provider` if a GPT model did.

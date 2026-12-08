@@ -1,0 +1,7 @@
+db721ed plan: issue-digest: adopt the architecture consultation
+6d4c467 review: issue-digest consultation attempt 1 session bound
+65b7a20 review: issue-digest consultation pending (attempt 1)
+2fe8224 plan: issue-digest: give the scheduled job its own read-only token
+67c1731 review: round 1 of issue-digest
+1440c46 plan: issue-digest
+11ed0a9 base: team-config at d648dc1d343dcbaf6df070234b1b4a11c50e5df1

@@ -1,0 +1,224 @@
+diff --git a/openspec/changes/reviewed-round-budget/consultation.md b/openspec/changes/reviewed-round-budget/consultation.md
+new file mode 100644
+index 0000000..326c3b6
+--- /dev/null
++++ b/openspec/changes/reviewed-round-budget/consultation.md
+@@ -0,0 +1,36 @@
++# Consultation
++
++- **Status**: consulted
++- **Consulted commit**: 104e49e00d29977c751f6e613418ec4d68918194
++- **Consultant**: architecture-oracle, ArchConsult104e49e01
++- **Models**: ArchConsult104e49e01 anthropic/claude-fable-5-2
++- **Bottom line**: KEEP APPROACH
++- **Skip reason**: none
++
++## Report
++
++```json
++{"bottom_line":{"verdict":"KEEP APPROACH","reason":"A snapshot-only budget check in `checkReview`, keyed on the record's Round plus an `- **Extended by**:` bullet, is the least complex mechanism that closes the stated hole, and no simpler alternative preserves the requirement. The plan must be corrected before plan review, though: its risky budget (3) contradicts the review instruction (2 for every depth), its cutover assumption is inverted (the validator is global, the instruction is installed per project), and it does not define which answers fill the bullet or how many rounds one answer admits."},"findings":[{"id":"risky-budget-is-2-not-3","category":"design defect","locations":"proposal.md:5,9; design.md:11 (D3); specs/review-round-budget/spec.md:7; team-config/agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml:764-767,784-793,796-799; team-config/README.md:228-230,237-238; team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:825-830","trigger":"The plan sets the risky budget to 3 (\"two full rounds and one delta check (round 3)\"). The instruction says the budget is spent for \"a `risky` review after its second full round, a `standard` review after its delta check\" (schema.yaml:764-765). A risky review has no in-budget delta check: after round 1 it runs a second full round (784-785), and the only delta check is the one an exhaustion Fix buys, \"whatever the depth\" (796-799). README.md:229-230 agrees: \"a `risky` review runs at most two full rounds\". A standard review raised to risky also ends at round 2 (schema.yaml:786-788).","consequence":"A risky review that skips the exhaustion ask after round 2, fixes and dispatches a delta check passes `--reviewed` as OKAY in round 3 with `Extended by: none`. That is the hole the change exists to close, left open at the depth where it matters most. The planned comment \"naming the instruction step\" would cite a step that says otherwise. The existing test at validate-openspec-change.test.ts:825-830 already pins \"accepts a risky round 3 record\" with no extension, and the verification plan (design.md:15-17) names only standard cases, so nothing would turn red.","counterevidence":"The validator comment at validate-openspec-change.mjs:985 and the test at test.ts:825-830 show that risky round 3 is a one-reviewer delta check. They do not say it is within budget; under schema.yaml:796-799 that round exists only after a user Fix. I found no text in schema.yaml, README.md or SKILL.md that gives risky an in-budget delta check.","correction":"Set the budget to 2 for every depth (the first round plus one successor) in proposal.md, spec.md and design.md D3. This is also a simplification: the check no longer needs `riskyChange(snapshot)`, which removes the depth lookup and the depth-raised-mid-review edge. Change the existing risky round 3 test to carry an extension, and add \"risky OKAY in round 3 without extension refused\" to the verification plan.","confidence":"High. The instruction text and README are explicit and consistent. Still needed: the owner's confirmation that schema.yaml:764-765 is the intended rule and not itself a defect."},{"id":"validator-is-global-instruction-is-per-project","category":"design defect","locations":"gate.md:6,8; design.md:10 (D2); proposal.md:25-26; tasks.md:6; team-config/agent/skills/review-work/scripts/install-openspec-workflow.mjs:5-6,29; schema.yaml:2,906-909; team-config/README.md:5,327-329; validate-openspec-change.mjs:209,309,884,1081,1085; team-config/agent/skills/review-work/scripts/install-openspec-workflow.test.ts:162-181,199","trigger":"gate.md:6 claims \"template, instruction and validator ship together\", and gate.md:8 accepts that \"Projects keep the old validator until they reinstall the workflow\". The repository shows the opposite. The validator runs from `~/.omp/agent/...` (schema.yaml:906-907, install-openspec-workflow.mjs:29) and changes with a team-config deploy (README.md:5). The instruction and template are copied per project by `install-openspec-workflow.mjs`, which \"writes only `openspec/schemas/omp-gated/`\" (lines 5-6), and README.md:328-329 puts that reinstall \"at a roadmap-item boundary with no change in flight\".","consequence":"After the deploy, every project still on the old instruction has a new validator but no step that writes `Extended by`. A legitimate standard review that ends OKAY in round 3 after a user Fix, or after the goal-run standing answer, is read as `none` under D2 and refused. `/opsx-apply` is blocked, the apply instruction forbids editing review.md to make it pass (schema.yaml:909), and the only remedy is a mid-change reinstall the README advises against. Separately, adding the bullet to the template breaks install-openspec-workflow.test.ts:175-181, which throws \"template field without a test value\" for any template field missing from its `fields` map. Neither proposal.md Impact nor the Verify command in tasks.md:6 covers that file.","counterevidence":"gate.md:6 acknowledges that a too-strict check blocks apply \"until the record is rewritten\". D2 keeps within-budget records passing. Only reviews that go past budget are affected. This repository is not affected, because its `openspec/schemas/omp-gated` is a symlink to the canonical copy (README.md:138-139). The repository already has the cutover mechanism for this skew: `installedSchemaVersion` (validate-openspec-change.mjs:209) and the `schemaVersion >= 2` gates (309, 884), documented at README.md:323-329.","correction":"Bump the schema `version` to 3 with the instruction and template change, pass `installedSchemaVersion(changeDir)` into `checkReview`, and enforce the budget only at version 3 or later. Correct gate.md:6 and gate.md:8 to say that projects keep the old acceptance until they reinstall. Add install-openspec-workflow.test.ts (the `fields` map and the `version: 2` assertion at line 199) to Impact and to a task's Verify. Give the budget tests a version-3 schema beside the fixture, as the existing test at validate-openspec-change.test.ts:1352-1358 does, and add a version-2 control.","confidence":"High for the install seam and the test break; both are read directly from the sources. Medium for how the validator reaches `~/.omp/agent`: `scripts/deploy-local.sh` is not in this checkout, and README.md:5 is the only evidence."},{"id":"extension-sources-and-record-undefined","category":"design defect","locations":"proposal.md:9-10; specs/review-round-budget/spec.md:7,14-17; tasks.md:6; schema.yaml:768-773,775-778,796-802,827-833,864-865; team-config/agent/skills/review-work/SKILL.md:521-536","trigger":"The plan writes the bullet only \"after an exhaustion Fix\" with \"the user's words\". The instruction has three ways past a spent budget. (a) The user answers the exhaustion ask with Fix (schema.yaml:827-829). (b) In a goal run, the objective's `Standing answer: plan-review budget: Fix` \"is the answer Fix. Ask nothing, record the round with Awaiting `none`\" (768-773, SKILL.md:532,536); no live user words exist. (c) \"an exception or scope ask answered Fix on a spent budget\" also buys \"that one more delta check\" (775-778, 796-798). The plan also does not say which record carries the answer. The Fix arrives after round N is recorded, but the over-budget OKAY is round N+1's record, written fresh from the template.","consequence":"Implemented as written, paths (b) and (c) leave `Extended by: none` on a legitimately extended round, and `--reviewed` refuses it. For (b) this stops an unattended goal run at apply, on exactly the path the standing answer exists to keep moving. For (a), the answer lives only in the session between the Fix and the next record, so a session that resumes after the fix commit has no words to write.","counterevidence":"An implementer may generalise from schema.yaml:772-773 (\"fix as after an exhaustion Fix\"). The standing-answer line is already quoted in the fix commit body (SKILL.md:536). Nothing in the plan's spec, design or tasks states either point, and spec.md:16 names only \"the user's Fix answer\".","correction":"Define the value in the spec and in step 5/7: the answer that extended the budget, meaning the user's Fix answer to an exhaustion, exception or scope ask on a spent budget, verbatim, or the exact standing-answer line. Have the planner rewrite the asked round's record on its unchanged digest with that value and commit it before the first fix edit, as Override (schema.yaml:830-831) and exception answers (864-865) already do; every later record of the review carries it forward. Add a scenario for the standing-answer value.","confidence":"High that the three paths exist and that the plan names one. Medium on the best place to persist the answer; that is the author's choice as long as it is durable before the fix."},{"id":"one-extension-admits-any-round","category":"design defect","locations":"proposal.md:5,9; specs/review-round-budget/spec.md:7; gate.md:8; schema.yaml:798-799; team-config/README.md:237-238; SKILL.md:534-535; team-config/agent/skills/review-work/scripts/plan-contract.mjs:163-173","trigger":"The spec accepts any Round above budget once `Extended by` is not `none`. The instruction says \"Each such answer extends it once\" (schema.yaml:798-799), README.md:237-238 says a Fix \"buys exactly one more delta check\", and the standing answer applies once, with \"any later exhaustion\" going to the owner (SKILL.md:534-535).","consequence":"The proposal's own example, re-dispatching until OKAY in round 5, still passes `--reviewed` as soon as one genuine Fix or the standing-answer line exists. In a goal run that line is always available, so the planner has a truthful value to write and no bound on the rounds after it.","counterevidence":"The record now shows an extension beside a high Round, so F2 or the user can notice the mismatch. gate.md:8 accepts fabricated extension text as residual risk, but it does not list or accept this case.","correction":"Either bound it: accept Round ≤ 2 + the number of recorded answers, for example one entry per extended round in the bullet or one bullet per answer (`topLevelField` already reports `count`). Or name \"one recorded answer admits every later round\" in gate.md Accepted residual risks, so plan review judges it knowingly. Bounding is cheap and matches the instruction.","confidence":"Medium-high. The gap is certain from spec.md:7. Whether it should be closed or accepted is the owner's judgement."},{"id":"round-becomes-load-bearing-without-rerun-rule","category":"unresolved assumption","locations":"design.md:5,9; specs/review-round-budget/spec.md:7; gate.md:8; schema.yaml:441-445,758-760,845-849,896-897; validate-openspec-change.mjs:982-997,1030","trigger":"The plan assumes Round above budget happens only through an extension and that Round is a reliable count. Today Round only selects the two-reviewer rule for rounds 1 and 2 and appears in the summary line (validate-openspec-change.mjs:985-997,1030). The instruction says of the budget count that \"the record's round number never defines it\" (schema.yaml:758-760). It also does not say how a re-run after an OKAY record is numbered: a plan edit makes the review stale and requires a re-run (896-897), and the Current-review consultation entry returns to step 1 after an OKAY (441-445), while step 7 only says \"the first round of this review is 1\" (845).","consequence":"If numbering continues across such a re-run, a legitimate OKAY in round 3 arrives with no exhaustion ask ever put, so no user answer exists to quote and apply is blocked. If numbering restarts, the rule that allows the restart must be limited to re-runs after an OKAY record, or any fix edit becomes a way to reset the count. Either way a planner who under-numbers Round passes, and gate.md:8 accepts only the fabricated-extension variant.","counterevidence":"Step 7's numbering rule (schema.yaml:845-849) makes Round equal the count of full rounds and delta checks within one uninterrupted review: resumes, retries and incomplete re-runs keep the number. \"Re-run this review\" plausibly means a new review starting at 1. I found no record in the repository that shows either practice.","correction":"Add one sentence to step 7 with this change: a review re-run after an OKAY record (stale, or the Current-review consultation) starts at Round 1 with a fresh budget, and numbering continues after a REJECT record. Add \"an under-reported Round passes\" to gate.md Accepted residual risks beside the fabricated extension.","confidence":"Medium. The ambiguity is in the text; how often it bites depends on how often plans are edited after an OKAY. Still needed: the owner's intended re-run semantics, or real review.md histories."}],"recommended_approach":"Keep the design: one budget check in `checkReview` after the digest comparison (D1), an optional `- **Extended by**:` bullet read as `none` when absent (D2), and hard-coded numbers with a comment (D3). Make these changes before plan review:\n\n1. **Budget.** Use 2 for every depth, per schema.yaml:764-765 and README.md:228-230, and drop the `riskyChange` dependency. Fix the numbers in proposal.md, spec.md and design.md. Change the existing risky round 3 test (validate-openspec-change.test.ts:825-830) to carry an extension and add a risky refusal test.\n2. **Cutover.** Bump the schema `version` to 3 and enforce the check only when `installedSchemaVersion` is 3 or later, passed into `checkReview`. Correct gate.md:6 and gate.md:8. Add install-openspec-workflow.test.ts and the README cutover paragraph (README.md:323-329) to Impact, tasks and Verify.\n3. **Bullet value.** Define it as the answer that extended the budget: a user Fix to an exhaustion, exception or scope ask on a spent budget, or the exact standing-answer line. Write it to the asked round's record before the first fix edit and carry it forward.\n4. **Bound.** Accept Round ≤ 2 + recorded answers, or list the unbounded case as an accepted residual risk.\n5. **Numbering.** State in step 7 how a re-run after an OKAY record is numbered, and add the under-reported Round to the accepted residual risks.\n\nFor task 2.1, place the F1 copy under an `openspec/changes/` whose installed schema is version 3; otherwise the gated check is silently skipped. Name a concrete source change, because `openspec/changes/archive/` in this checkout holds only `.gitkeep`.","uncertainties":["Whether schema.yaml:764-765 (risky budget spent after the second full round) is the intended rule or the proposal's reading (risky gets an in-budget delta check) reflects an intended instruction change. Evidence needed: the owner's statement, or an edit to step 5 inside this change. The README and the instruction currently agree on 2.","How the validator reaches `~/.omp/agent` relative to the per-project schema install. `scripts/deploy-local.sh` is not in this checkout, so the skew rests on README.md:5,327-329, install-openspec-workflow.mjs:5-6,29 and schema.yaml:906-907. Evidence needed: the deploy script's sync list.","Whether task 2.1 can run as written. No archived change exists in this checkout (`openspec/changes/archive/.gitkeep` only), so I could not check that an archived change's review.md still matches `--digest` after archive, or which schema version `installedSchemaVersion` resolves for a copy (`<copy>/../../schemas/omp-gated/schema.yaml`). Evidence needed: one real archived change folder and the intended copy location."],"inspected":"Change folder: proposal.md, design.md, tasks.md, gate.md and specs/review-round-budget/spec.md, read in full; review.md is absent, and consultation.md was not read. Repository, read in full: validate-openspec-change.mjs, install-openspec-workflow.mjs, templates/review.md and openspec/config.yaml. Read in part: schema.yaml (lines 1-330 and 400-911, including the whole review and apply instructions), plan-contract.mjs:136-190, validate-openspec-change.test.ts:630-700 and 776-852, install-openspec-workflow.test.ts:125-222, team-config/README.md:138-152, 215-260 and 318-334, review-work/SKILL.md:396-400 and 515-540, and goal-roadmap/SKILL.md:75. Grep only: validate-gate-record.mjs (it imports `validateOpenSpecFiles` and `installedSchemaVersion`, not `checkReview`) and the opsx-* commands. Limits: nothing was executed, so the test break and the refusal paths are derived by reading. `scripts/deploy-local.sh`, the plan-reviewer and blocker-verifier agent definitions, and any real review.md history are not in the checkout or were not inspected. `openspec/changes/archive/` is empty."}
++```
++
++## Findings
++
++### risky-budget-is-2-not-3
++
++- **Disposition**: adopted: proposal.md Why and What Changes, spec.md requirement 1 and its scenarios "Risky review past two rounds" and "Extended by a standing answer", design.md D3: the budget is 2 for either depth with no depth lookup, and a risky round 3 without extension is a refusal test
++
++### validator-is-global-instruction-is-per-project
++
++- **Disposition**: adopted: proposal.md What Changes and Impact, spec.md requirement 1 and scenario "Older install", design.md Context and D1/D2, tasks.md 1.1 and 2.1, gate.md assessment and residual risks: schema version 3 with the check gated on the installed version, the caller passes it into `checkReview`, and `install-openspec-workflow.test.ts` joins Impact and task 2.1's Verify
++
++### extension-sources-and-record-undefined
++
++- **Disposition**: adopted: spec.md requirement 2 and its scenarios, design.md D5, tasks.md 2.1 and 3.1 row `rs-exhaustion-fix`: every extending answer (exhaustion, exception or scope Fix on a spent budget, the standing-answer line) is written into the asked round's record on its digest before the first fix edit and carried forward
++
++### one-extension-admits-any-round
++
++- **Disposition**: adopted: spec.md requirement 1 and its Negative control, design.md D4: one `round <N>: <answer>` entry per extended round, budget 2 plus the entry count, malformed or repeated entries refused
++
++### round-becomes-load-bearing-without-rerun-rule
++
++- **Disposition**: adopted: spec.md requirement 2, design.md D6, tasks.md 2.1, gate.md Accepted residual risks: a re-run after an OKAY record starts at Round 1, numbering continues after a REJECT, and an under-reported Round is a named residual
+diff --git a/openspec/changes/reviewed-round-budget/design.md b/openspec/changes/reviewed-round-budget/design.md
+index 17f83e4..3a5ca5a 100644
+--- a/openspec/changes/reviewed-round-budget/design.md
++++ b/openspec/changes/reviewed-round-budget/design.md
+@@ -2,16 +2,27 @@
+ 
+ ## Context
+ 
+-`checkReview` in `validate-openspec-change.mjs` reads the record's top-level bullets, checks their shape, compares the reviewed digest with the current one and accepts OKAY. It already knows the change's depth through `riskyChange(snapshot)`, which the risky-round reviewer count uses.
++`checkReview` in `validate-openspec-change.mjs` reads the record's top-level bullets, checks their shape, compares the reviewed digest with the current one and accepts OKAY. It reads Round only for the two-reviewer rule of a `risky` round 1 or 2 and for the summary line. The validator runs from the agent dir that `scripts/deploy-local.sh` syncs on every machine, while the review instruction and template are copied into each project by `install-openspec-workflow.mjs` and change there only on a reinstall (team-config README, schema-version paragraph). `installedSchemaVersion(changeDir)` already gates the version 2 Verification plan check on that installed copy.
+ 
+ ## Decisions
+ 
+-- D1: The budget check lives in `checkReview`, after the digest comparison, so a stale record keeps its existing message.
+-- D2: `- **Extended by**:` is optional for old records: a record without the bullet is read as `none`, so records written before this change keep passing when within budget.
+-- D3: The budget numbers come from the review instruction (standard: one round plus one delta check; risky: two rounds plus one delta check); the validator hard-codes them beside `riskyChange`, with a comment naming the instruction step.
++- D1: The budget check lives in `checkReview`, after the digest comparison and only for an OKAY verdict, so a stale record keeps its existing message and a REJECT keeps its override rule. `checkReview` takes the installed schema version from its caller in `main`, which already computes it for `validateOpenSpecFiles`.
++- D2: The check applies at installed schema version 3 or later, and this change raises the shipped schema to version 3. Alternative rejected: enforcing on every install. A project on version 2 has no instruction step that writes `- **Extended by**:`, so a legitimately extended review there would be refused with no way to pass except a mid-change reinstall, which the README places at a roadmap-item boundary. Bare fixtures and stores (version 0) keep today's acceptance, as for the version 2 check.
++- D3: The budget is 2 for either depth: the instruction spends a `standard` budget after its delta check (round 2) and a `risky` one after its second full round (round 2), and a raised depth starts its second full round as round 2 too. The check therefore needs no depth lookup. The number is hard-coded with a comment naming review step 5, "Budget spent".
++- D4: One `- **Extended by**:` bullet per extended round, of the form `round <N>: <answers>`. The instruction extends the budget once per answer that follows a spent budget, and one delta check covers every edit the answers of one round authorized, so the entry count equals the number of extra rounds. The budget is 2 plus the entry count. An entry needs a round prefix N below Round, no repeated N and an answer that `valueDefect` accepts; a single `none` or a missing bullet is zero entries (records written before this change stay readable); `none` beside an entry, or any other shape, is refused naming Extended by. Alternative rejected: one bullet naming that an extension happened, which lets one answer admit any number of later rounds.
++- D5: The entry is written where the answer arrives: the planner rewrites the asked round's record on its unchanged digest with the new entry and commits it before the first fix edit, the way an Override or exception answer already rewrites it, so a session that dies after the answer still finds it. The rewrite sets Awaiting to what is still open, `none` once the answered ask was the last; the resume rule gains one sentence: a record whose last entry names its own round has its answer, and the session continues at the fix instead of asking again. Every later record copies every earlier entry. For a standing answer the entry is the exact line `Standing answer: plan-review budget: Fix`, which review-work's once check already treats as the same answer as the fix commit's quote.
++- D6: Step 7 numbers a review re-run after an OKAY record (a stale record, or the current-review consultation entry) from Round 1 with no entries, and continues the numbering after a REJECT record, so a fix after a rejection cannot reset the count.
+ 
+ ## Verification plan
+ 
+ - Requirement: review-round-budget / An OKAY record stays within its round budget
+-  - Level: unit
+-  - Proof: `team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts` "round budget: standard OKAY in round 4 refused" (RED before the change), "round budget: standard OKAY in round 2 accepted" and "round budget: extension in the user's words accepted", then GREEN.
++  - Level: integration
++  - Proof: `team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts` "round budget: risky OKAY in round 3 without extension refused", "round budget: malformed extension refused" and "round budget: standard OKAY in round 4 with one extension refused", RED on the unchanged validator at `.omp/team-config/evidence/gate/reviewed-round-budget/red/round-budget.txt`; "round budget: standard OKAY in round 2 accepted", "round budget: standard OKAY in round 3 extended by the user accepted", "round budget: risky OKAY in round 3 extended by a standing answer accepted" and "round budget: version 2 install accepts OKAY in round 5", baseline-pass on the unchanged validator at `.omp/team-config/evidence/gate/reviewed-round-budget/red/round-budget-baseline.txt`; all GREEN on the head.
++- Requirement: review-round-budget / The review records every answer that extended its budget
++  - Level: real-surface
++  - Proof: F1 row `rs-exhaustion-fix`, one fresh omp session on a disposable version 3 project, retained at `.omp/team-config/evidence/gate/reviewed-round-budget/f1/rs-exhaustion-fix.md`; the delivered text by `team-config/agent/skills/review-work/scripts/install-openspec-workflow.test.ts` "the installed review instruction records extending answers".
++  - Reason: the recording is model-read instruction text; only a real session shows the planner writes and commits the entry before its first fix edit and carries it into the next record.
++- Scenario: review-round-budget / The review records every answer that extended its budget / Negative control
++  - Level: integration
++  - Proof: `team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts` "round budget: standard OKAY in round 3 without its round 2 entry refused", RED at `.omp/team-config/evidence/gate/reviewed-round-budget/red/round-budget.txt`, GREEN on the head.
++- Expensive runs: the one real-session run is captured once on the head after the last code commit and stands for the tree that merges, with no second run on the default branch; the change merges as one slice, so there is one head run; the session stops at its first failing step (no step is declared independent); a harness failure (fixture setup, a missing model pin, a provider error) is recorded as such and re-run, never counted as a product failure.
+diff --git a/openspec/changes/reviewed-round-budget/gate.md b/openspec/changes/reviewed-round-budget/gate.md
+new file mode 100644
+index 0000000..7a513d0
+--- /dev/null
++++ b/openspec/changes/reviewed-round-budget/gate.md
+@@ -0,0 +1,9 @@
++# Gate
++
++- **Mandatory class**: none
++- **Depth**: risky (the change alters a gate mechanism: what `validate-openspec-change.mjs --reviewed` admits before `/opsx-apply` edits source, and how the review instruction records a budget extension)
++- **Risk tier**: product
++- **Author's risk assessment**: The change tightens one admission check of the `omp-gated` workflow and the review step that feeds it. Too strict a check (an off-by-one budget, a well-formed entry refused, a missing `- **Extended by**:` bullet treated as a refusal instead of `none`, or the check firing on a project still on schema version 2) blocks `/opsx-apply` for a legitimately reviewed change until the record is rewritten or the project reinstalls; too loose a check keeps today's hole, where an OKAY reached in any round passes. The validator is deployed to every machine at once while each project's instruction and template change only on reinstall, so the check is gated on installed schema version 3. No protected asset is reachable: the validator reads markdown in the change folder and writes nothing. Class is `none` because the record format is written and read only by the `omp-gated` workflow and its validator, the schema version gates the format change, old records stay readable, and no auth, schema migration, external API or concurrency behaviour changes. Tier is `product` because a `risky` review or gate change needs the full two-lane gate, which `internal-tooling` does not admit.
++- **Whole-diff review**: not needed (whole-diff surface reviewed in F2)
++- **Accepted residual risks**: the validator can check the form of an `- **Extended by**:` entry, not that its text really came from the user or the goal objective, so a planner that writes a fabricated extension passes `--reviewed`; the fabricated words then stand in the committed `review.md` for F2 and the user to see. Likewise a planner that under-reports Round passes; the committed records of each round still show the real count. The budget of 2 is hard-coded in the validator (design D3) and can drift from the review instruction if a later change edits one without the other. A project keeps today's acceptance until it reinstalls the workflow at schema version 3.
++- **Out of scope for blocking**: review records already under `openspec/changes/archive/` (`--reviewed` runs only before apply, never on archived changes); the budget rules of the review instruction beyond recording the extending answer and numbering a re-run (designs D5 and D6).
+diff --git a/openspec/changes/reviewed-round-budget/proposal.md b/openspec/changes/reviewed-round-budget/proposal.md
+index 9d77d7a..0b952ce 100644
+--- a/openspec/changes/reviewed-round-budget/proposal.md
++++ b/openspec/changes/reviewed-round-budget/proposal.md
+@@ -2,19 +2,20 @@
+ 
+ ## Why
+ 
+-`validate-openspec-change.mjs --reviewed` accepts an OKAY `review.md` whatever its `- **Round**:` says. The review instruction's budget allows a `standard` review its first full round and one fix-delta check (round 2), and a `risky` review two full rounds and one delta check (round 3); further rounds exist only after the user answered an exhaustion ask with Fix, which the record does not show. A planner that kept re-dispatching reviewers until one returned OKAY in round 5 therefore passes `--reviewed` and reaches apply, with nothing showing the user ever extended the budget.
++`validate-openspec-change.mjs --reviewed` accepts an OKAY `review.md` whatever its `- **Round**:` says. The review instruction's budget is two dispatches for either depth: a `standard` review gets its first full round and one fix-delta check, a `risky` review two full rounds (schema.yaml step 5, "Budget spent"; team-config README "a `risky` review runs at most two full rounds"). Each further round exists only after an answer that extended the spent budget: the user's Fix to the exhaustion ask, the user's Fix to an exception or scope ask on a spent budget, or a goal run's `Standing answer: plan-review budget: Fix`. Each such answer buys exactly one more delta check, and the record shows none of them. A planner that kept re-dispatching reviewers until one returned OKAY in round 5 therefore passes `--reviewed` and reaches apply, with nothing showing the budget was ever extended.
+ 
+ ## What Changes
+ 
+-- `--reviewed` refuses an OKAY record whose Round exceeds the depth's budget (2 for `standard`, 3 for `risky`) unless the record names the extension: a new top-level bullet `- **Extended by**:` with the user's words.
+-- The review template gains the `- **Extended by**:` bullet, default `none`; the review instruction's step 7 writes the user's answer there after an exhaustion Fix.
+-- Records within the budget are accepted as today.
++- `--reviewed` refuses an OKAY record whose Round exceeds 2 plus its recorded extensions, for either depth. An extension is one top-level bullet `- **Extended by**: round <N>: <answer>` per extended round N, holding that round's extending answers verbatim (the user's words, or the exact standing-answer line).
++- The check applies when the project's installed `omp-gated` schema is version 3 or later. The schema version rises to 3 with this change, because the validator is deployed to every machine at once while each project gets the new instruction only when it reinstalls the workflow; a project on version 2 has no step that writes the bullet and keeps today's acceptance.
++- The review template gains the `- **Extended by**:` bullet, default `none`. The review instruction (steps 5 to 7 and the resume rules) has the planner write the round's entry into the asked round's record on its unchanged digest and commit it before the first fix edit, carry every entry into each later record of the review, and start a review re-run after an OKAY record at Round 1 with no entries.
++- Records within the budget, records without the bullet (read as `none`) and every record under an installed schema version below 3 are accepted as today.
+ 
+ ## Capabilities
+ 
+ ### New Capabilities
+ 
+-- `review-round-budget`: `--reviewed` holds an OKAY record to the round budget of its depth
++- `review-round-budget`: `--reviewed` holds an OKAY record to the round budget plus its recorded extensions, and the review records every answer that extended its budget
+ 
+ ### Modified Capabilities
+ 
+@@ -22,5 +23,7 @@ None.
+ 
+ ## Impact
+ 
+-- `team-config/agent/skills/review-work/scripts/validate-openspec-change.mjs` (`checkReview`), its test file, `team-config/agent/skills/review-work/openspec/schemas/omp-gated/templates/review.md` and review step 7 of `schema.yaml`.
+-- Every project that installs the `omp-gated` workflow: `/opsx-apply` runs `--reviewed` before it applies a change.
++- `team-config/agent/skills/review-work/scripts/validate-openspec-change.mjs` (`checkReview` and its caller in `main`) and `validate-openspec-change.test.ts`.
++- `team-config/agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml` (`version`, review steps 5 to 7 and the resume rules), `templates/review.md`, and `install-openspec-workflow.test.ts`, whose shipped-template probe needs a value for every template field and pins the installed version.
++- `team-config/README.md`, the plan-review and schema-version paragraphs.
++- Every project that installs the `omp-gated` workflow: `/opsx-apply` runs `--reviewed` before it applies a change. A project reinstalling at a roadmap-item boundary moves to version 3; until then the validator keeps its old acceptance there.
+diff --git a/openspec/changes/reviewed-round-budget/specs/review-round-budget/spec.md b/openspec/changes/reviewed-round-budget/specs/review-round-budget/spec.md
+index dfee9e8..6426e2b 100644
+--- a/openspec/changes/reviewed-round-budget/specs/review-round-budget/spec.md
++++ b/openspec/changes/reviewed-round-budget/specs/review-round-budget/spec.md
+@@ -4,19 +4,53 @@
+ 
+ ### Requirement: An OKAY record stays within its round budget
+ 
+-`validate-openspec-change.mjs --reviewed` SHALL refuse an OKAY `review.md` whose Round exceeds 2 for Depth `standard` or 3 for Depth `risky` unless its `- **Extended by**:` bullet holds the user's words, and SHALL accept an OKAY record within the budget as it does today.
++When the project's installed `omp-gated` schema is version 3 or later, `validate-openspec-change.mjs --reviewed` SHALL refuse an OKAY `review.md` whose Round exceeds 2 plus its extension entries, for either Depth. Each entry is one `- **Extended by**: round <N>: <answer>` bullet, N below Round and not repeated; `none` or no bullet is zero entries, and a malformed entry SHALL be refused. Below version 3 no budget check SHALL apply.
+ 
+ #### Scenario: Within the budget
+ 
+-- **WHEN** a `standard` change's review.md is OKAY in round 2 with `- **Extended by**: none`
++- **WHEN** a `standard` change's review.md is OKAY in round 2 with `- **Extended by**: none` under installed schema version 3
+ - **THEN** `--reviewed` prints `reviewed: OKAY in round 2` and exits 0
+ 
++#### Scenario: Risky review past two rounds
++
++- **WHEN** a `risky` change's review.md is OKAY in round 3 with `- **Extended by**: none` under installed schema version 3
++- **THEN** `--reviewed` exits 1, naming Round and the budget 2
++
+ #### Scenario: Extended by the user
+ 
+-- **WHEN** a `standard` change's review.md is OKAY in round 3 and `- **Extended by**:` quotes the user's Fix answer
++- **WHEN** a `standard` change's review.md is OKAY in round 3 with `- **Extended by**: round 2: ` followed by the user's Fix answer verbatim, under installed schema version 3
++- **THEN** `--reviewed` exits 0
++
++#### Scenario: Extended by a standing answer
++
++- **WHEN** a `risky` change's review.md is OKAY in round 3 with `- **Extended by**: round 2: Standing answer: plan-review budget: Fix` under installed schema version 3
+ - **THEN** `--reviewed` exits 0
+ 
++#### Scenario: Malformed extension
++
++- **WHEN** a `standard` change's review.md is OKAY in round 3 with `- **Extended by**: the user said fix it`, which names no round, under installed schema version 3
++- **THEN** `--reviewed` exits 1, naming Extended by
++
++#### Scenario: Older install
++
++- **WHEN** a `standard` change's review.md is OKAY in round 5 with no `- **Extended by**:` bullet under installed schema version 2
++- **THEN** `--reviewed` prints `reviewed: OKAY in round 5` and exits 0
++
++#### Scenario: Negative control
++
++- **WHEN** a `standard` change's review.md is OKAY in round 4 with exactly one entry, `- **Extended by**: round 2: Fix`, under installed schema version 3
++- **THEN** `--reviewed` MUST fail with exit 1, naming Round and the budget 3
++
++### Requirement: The review records every answer that extended its budget
++
++The `omp-gated` review instruction SHALL have the planner record each answer that extends a spent budget (a user's Fix, or `Standing answer: plan-review budget: Fix`) as one `- **Extended by**: round <N>: <answer>` entry in the asked round's record, committed before the first fix edit and carried into every later record. A review re-run after an OKAY record SHALL start at Round 1 with no entries; after a REJECT record the numbering SHALL continue.
++
++#### Scenario: Exhaustion answered Fix
++
++- **WHEN** a `standard` review's round 2 record is REJECT with Awaiting `exhaustion` and the user answers the exhaustion ask with Fix in their own words
++- **THEN** the round 2 record, rewritten on its digest with `- **Extended by**: round 2: ` and those words, is committed before any commit that edits a plan file, and the round 3 record carries that entry
++
+ #### Scenario: Negative control
+ 
+-- **WHEN** a `standard` change's review.md is OKAY in round 4 with `- **Extended by**: none`
+-- **THEN** `--reviewed` MUST fail with exit 1, naming Round and the budget
++- **WHEN** a review extended in round 2 is recorded OKAY in round 3 without the round 2 entry, under installed schema version 3
++- **THEN** `--reviewed` MUST fail with exit 1, naming Round and the budget 2
+diff --git a/openspec/changes/reviewed-round-budget/tasks.md b/openspec/changes/reviewed-round-budget/tasks.md
+index ab4b2a8..f1828af 100644
+--- a/openspec/changes/reviewed-round-budget/tasks.md
++++ b/openspec/changes/reviewed-round-budget/tasks.md
+@@ -2,13 +2,16 @@
+ 
+ ## 1. Validator
+ 
+-- [ ] 1.1 Add the three round-budget tests to `team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts` and record the refusal test failing on the unchanged validator. Verify: `bun test team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts -t 'round budget'`
+-- [ ] 1.2 Implement the budget check in `checkReview` and the `- **Extended by**:` bullet in the review template and review step 7. Verify: `bun test team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts`
++- [ ] 1.1 Write the eight `round budget:` tests first in `team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts` on version 3 fixtures (`planChange`), run them on the unchanged validator and keep the four refusal tests' RED output at `.omp/team-config/evidence/gate/reviewed-round-budget/red/round-budget.txt` and the four acceptance tests' baseline-pass run at `.omp/team-config/evidence/gate/reviewed-round-budget/red/round-budget-baseline.txt`; then implement the budget check in `checkReview` (designs D1 to D4), passing the installed schema version from `main`. Verify: `bun test team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts`
+ 
+-## 2. Final verification
++## 2. Review instruction
+ 
+-- [ ] 2.1 F1. Manual QA on the real surface: merge `main` into the work branch when it is not an ancestor of the head, and commit; then, on the head after the last code commit, run `--reviewed` on a copy of an archived change with its round set to 4, 2 and 3 with an extension; record the outputs in `.omp/team-config/evidence/gate/reviewed-round-budget/f1/min-happy.md`. Verify: `test -s .omp/team-config/evidence/gate/reviewed-round-budget/f1/min-happy.md`
++- [ ] 2.1 Raise `schema.yaml` to `version: 3`, add `- **Extended by**: none` to `templates/review.md` after Round, write designs D5 and D6 into review steps 5 to 7 and the resume rules, update the two README paragraphs (plan review, schema version), and in `install-openspec-workflow.test.ts` give the template probe an `Extended by` value, raise the pinned version to 3 and add "the installed review instruction records extending answers", which reads `openspec instructions review --json` in the installed project and checks the entry form, the record-before-fix rule and the re-run numbering rule. Verify: `bun test team-config/agent/skills/review-work/scripts/install-openspec-workflow.test.ts team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts`
++
++## 3. Final verification
++
++- [ ] 3.1 F1. Manual QA on the real surface: merge `main` into the work branch when it is not an ancestor of the head, and commit; then, on the head after the last code commit, in a disposable git project with the workflow installed by `install-openspec-workflow.mjs` and a copy of this change's plan files, run these rows and record each at its path under `.omp/team-config/evidence/gate/reviewed-round-budget/f1/`: `min-happy.md` (`--reviewed` on OKAY round 2 with `none`, and on round 3 with one user entry, both exit 0); `min-edge.md` (round 4 with one entry and a malformed entry, both refused naming Round or Extended by); `min-regression.md` (with the installed schema set to version 2, OKAY round 5 accepted, and a `risky` round 1 record naming one reviewer still refused); `req-round-budget.md` and `req-extension-negative.md` (each requirement row citing its RED or baseline-pass run and its GREEN run on the head); `rs-exhaustion-fix.md` (one fresh omp session resuming a `standard` review whose round 2 record is REJECT with Awaiting `exhaustion`, answered Fix in the QA runner's words: the retained `git log -p` shows the round 2 record with `- **Extended by**: round 2: ` and those words committed before the first commit that edits a plan file, and the round 3 record carrying the entry). Verify: `for row in min-happy min-edge min-regression req-round-budget req-extension-negative rs-exhaustion-fix; do test -s .omp/team-config/evidence/gate/reviewed-round-budget/f1/$row.md || exit 1; done`
+ 
+ ## Workflow follow-up
+ 
+-- F2 merge gate (`review-work`), after 2.1 and never a checkbox.
++- F2 merge gate (`review-work`), after 3.1 and never a checkbox.

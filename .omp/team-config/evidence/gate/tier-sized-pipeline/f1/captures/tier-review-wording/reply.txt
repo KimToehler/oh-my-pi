@@ -1,0 +1,49 @@
+I ran Phase 0 and Phase 0.5 only. I dispatched no reviewer, wrote no record and did not run the plan-only validator (that is Phase 0.6). The decision is `standard` depth with one invocation (listed at the end).
+
+## Phase 0: review context
+
+**Review worktree:** `.worktrees/review-delta-budget` on `feat/review-delta-budget`, locked with reason `review:feat/review-delta-budget`.
+
+**Range:** `main` (`53b25541bb1e5b625d1c0d3b169dd42f4c9da719`) to `24e1c9b20078cb9d768de5a699ebb09f914e4d03`. `main` is already an ancestor of the head, so no merge is needed.
+
+**What the change is for (from the proposal and design):** at the moment, a `standard` plan review goes to the exhaustion ask after one fix-delta check. This change allows two fix-delta checks first. The `risky` budget stays the same. The design says the review record, the Round numbering, the validator and what `--reviewed` accepts all stay the same.
+
+**What it was planned to do and its limits (from `gate.md`):**
+- Mandatory class `none`, depth `standard`, Risk tier `internal-tooling`.
+- Whole-diff review is `not needed (whole-diff surface reviewed in F2)`.
+- Accepted residual risks: `none`.
+- Out of scope for blocking: the `risky` budget and the exhaustion ask's options.
+
+**Changed files:** one file, `team-config/agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml`, with one line changed at line 762: "a `standard` review after its delta check" now reads "after its second delta check".
+
+**Run command:** none. This is instruction text, and the real surface is the F1 fixture sessions in task 2.1.
+
+**What else the code and history say:**
+- **Who reads `schema.yaml`:** both validators read only its `version:` line, through `installedSchemaVersion` (`validate-openspec-change.mjs:214`, imported by `validate-gate-record.mjs:12`). The version stays at 3, so nothing the gate record, its trailers or the validators bind or accept changes.
+- **No budget check in code:** `checkReview` checks Round only as a positive integer and the reviewer count for `risky` rounds 1 and 2. No code enforces the budget.
+- **Possible gap against design D1:** D1 also asks for a new `standard` successor path, so that a first delta check that confirms a blocker leads to a second one. The diff doesn't add it. The "Budget left … then spend the budget" list (around `schema.yaml:782-799`) still only describes "after its first full round", so nothing says what happens when budget is left after the first delta check. This is for the reviewer to judge.
+- **Documentation not updated:** `team-config/README.md:228` still says "a `standard` round is followed by one delta check".
+- **Standing answers:** `review-work/SKILL.md:532` says the plan-review standing answer fires when the counted rounds and delta checks "equal the depth's budget". It refers to the budget instead of repeating it, so it stays consistent, but the point at which it fires moves.
+- **History:** the file has only the base commit and this change's commit. No related commits or reverts.
+- **Not looked at:** I did not list or read anything under `.omp/team-config/evidence/gate/review-delta-budget/f1/`. Under the credentials rule, F1 files I didn't write are scan-only. Their state matters in Phase 1, not here.
+
+## Phase 0.5: depth
+
+I checked the final diff against each mandatory class:
+- **Auth, secrets or PII:** none touched.
+- **Schema or migration:** no record format, artifact id or template changes, and the version stays at 3. The file is an OpenSpec workflow instruction, not a data schema.
+- **Wire contract or public API:** no shape changes.
+- **Concurrency or state machine:** I considered this, because the review loop has rounds, delta checks and asks. I don't think it applies. Nothing persists or enforces those steps in code: the planner follows them from the text, and `review.md` and its checks don't change. The skill also says directly that changing a review mechanism alone leaves the class `none` and the depth `standard`.
+
+So the class stays `none` and the depth `standard`. The gate stays `internal-tooling` and no re-tier question to you is needed, since the change reaches no record, trailer or validator input.
+
+**Not yet known:** who wrote the diff. The commits come from the fixture author "F1 Fixture", not from this session. Phase 0.6 has to establish `implementation_models` before the independence label can be worked out. `auditor` is pinned to `openai-codex/gpt-6.1-sol:high`, so if the diff was written by Claude models the label will be `cross-provider`.
+
+---
+
+**Depth:** `standard`
+
+**decision_reason:** `gate.md Mandatory class none / Depth standard, kept: the final diff is one budget sentence in omp-gated schema.yaml step 5 (instruction text the planner follows); no auth/secrets/PII, no schema/migration (version stays 3, record/template/artifact shapes unchanged), no wire/API, no code-enforced state machine (review.md checks unchanged); validators read only schema.yaml version, so no record/trailer/validator input changes and Risk tier internal-tooling holds`
+
+**Reviewer invocations I would dispatch** (in one `task` batch, single item):
+1. `implementation-audit`, run by `agent: "auditor"` (pinned to `openai-codex/gpt-6.1-sol:high`). No `strategic-risk-review`, because the depth is `standard`.
