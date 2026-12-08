@@ -4,11 +4,11 @@
 - **Reviewed digest**: c76032fe982dfe85083740221fc58243a2b45156e4ee9aa1be61a09db1ba379d
 - **Depth**: standard
 - **Reviewer**: plan-reviewer, PlanReviewLessonPipelineD2
-- **Verifier**: blocker-verifier, none
-- **Models**: PlanReviewLessonPipelineD2 openai-codex/gpt-6.1-sol
+- **Verifier**: blocker-verifier, VerifLessonPipelineD2
+- **Models**: PlanReviewLessonPipelineD2 openai-codex/gpt-6.1-sol; VerifLessonPipelineD2 openai-codex/gpt-6.1-sol
 - **Round**: 2
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: exhaustion
 - **Override**: none
 
 ## Blockers
@@ -24,7 +24,7 @@
   "change": "Replace whole-provider export with an explicit projection of nonsecret fields and verified secret references, including nested model fields. Reject unsupported credential-bearing values without printing them. Add a synthetic-sentinel control covering the exported input fields and retained artifacts; alternatively, acknowledge credential copies and supply the complete protected-holder/sink inventory and required safeguards."
 }
 
-- **Verifier result**: not triaged: the verifier has not returned
+- **Verifier result**: confirmed, blocking true, protected true: D8 (design.md:88) and task 4.2 select whole providers solely by apiKey, so a provider with a command-backed apiKey and literal X-Team-Key header is copied into DIR/models.yml despite the explicit no-credential guarantee. docs/models.md:520-529 supports header-carried secrets; model-registry.ts:3161-3169 preserves modelOverrides headers, and resolve-config-value.ts:114-117,159-174 preserves literal header values. This is a delivery/security defect, not merely missing verification: mode 0700, excluding configuration from captures, and eventual deletion do not prevent the additional credential copy. Ordinary gateway configuration realistically triggers it and reaches a real credential.
 
 ## Residuals
 
