@@ -162,4 +162,16 @@ describe("reviewer-pin", () => {
 		await fs.mkdir(empty);
 		refused(runPin(path.join(home, "skills", "review-work", "scripts", "reviewer-pin.mjs"), empty, "auditor"), "omp");
 	});
+
+	it("README Claude-only configuration resolves every gate agent to Claude", async () => {
+		const readme = await Bun.file(README).text();
+		const section = readme.split(/^#+ Members signed in only to Anthropic$/m)[1];
+		const block = section && /^```yaml\n([\s\S]*?)^```$/m.exec(section)?.[1];
+		if (!block) throw new Error('README has no yaml block under "Members signed in only to Anthropic"');
+		const doc = Bun.YAML.parse(block) as { modelRoles?: Record<string, unknown>; task?: { agentModelOverrides?: Record<string, unknown> } };
+		const { home, pin } = await deployed({ overrides: doc.task?.agentModelOverrides, roles: doc.modelRoles });
+		const agents = ["plan-reviewer", "blocker-verifier", "architecture-oracle", "auditor"];
+		for (const agent of agents) await fs.cp(path.join(AGENTS, `${agent}.md`), path.join(home, "agents", `${agent}.md`)).catch(() => {});
+		for (const agent of agents) expect({ agent, pin: resolved(pin(agent)).pin }).toEqual({ agent, pin: expect.stringMatching(/^anthropic\/claude-/) });
+	});
 });

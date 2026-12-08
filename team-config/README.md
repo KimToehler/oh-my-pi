@@ -21,7 +21,9 @@ omp
 
 - `scripts/deploy-local.sh` builds omp, installs `~/.local/bin/omp` and syncs this config; `~/.local/bin` must be on `PATH`.
 - In omp, sign in with /login to Anthropic and to OpenAI Codex. The seeded model roles, fallback chains and gate pins
-  use these two providers; without both sign-ins the gate reviewers cannot run on their pinned models.
+  use these two providers; without both sign-ins the gate reviewers cannot run on the team's pins. Signed in to
+  Anthropic alone, add the block under [Members signed in only to Anthropic](#members-signed-in-only-to-anthropic) and
+  the gate runs entirely on Claude.
 
 Update later with `git pull && scripts/deploy-local.sh`. Restart running omp sessions
 (including IntelliJ ACP) afterwards. `seed/config.yml` is copied only when it is missing, so a
@@ -49,6 +51,27 @@ through another provider sets `task.agentModelOverrides` in `~/.omp/agent/config
 model and effort, for example `plan-reviewer: <provider>/gpt-6.1-sol:high`. Prefer this provider-prefixed form: a bare
 override such as `gpt-6.1-sol:high` resolves to any authenticated provider carrying that exact id, API-key providers
 from the environment included, at that provider's price and without a configured fallback chain.
+
+### Members signed in only to Anthropic
+
+Every gate agent runs on the pin your own configuration gives it: `task.agentModelOverrides.<agent>`, else the `model`
+of its definition, with an `@role` value resolved through your `modelRoles`. The team definitions put `plan-reviewer`,
+`blocker-verifier` and `auditor` on `openai-codex`; without that sign-in, merge this into `~/.omp/agent/config.yml`:
+
+```yaml
+modelRoles:
+  review: anthropic/claude-fable-5-2:high
+task:
+  agentModelOverrides:
+    plan-reviewer: "@review"
+    blocker-verifier: "@review:medium"
+    auditor: "@review"
+```
+
+`architecture-oracle` needs no entry: its definition is already `anthropic/claude-fable-5-2:high`. Fable reviews a plan or
+diff that Opus wrote as `same-provider`, which the review records under `Warnings` without blocking. Without access to
+Fable, set `review` to `anthropic/claude-opus-5-5:high`; reviews of Opus-written work then carry `same-model` warnings.
+The `review` role also drives the generic `reviewer` agent, so this changes that agent's model too.
 
 ## What lands where
 
@@ -466,3 +489,5 @@ The files under `agent/commands/opsx-*.md` are generated from OpenSpec 1.15.0 (M
 - The proposal still describes once-only eligibility through counts alone, without the historical quote check that design, spec and the delivered instructions add. `openspec/changes/archive/2026-12-04-goal-run-playbook/proposal.md:32`. Source: `goal-run-playbook` `.omp/team-config/evidence/gate/goal-run-playbook/wave-2/strategic-risk-review-trailer.txt`, Note — documentation drift
 - No evidence shows what an ACP host does when it auto-resumes a paused goal before delivering "Stop", while `review-work` requires Stop to leave the goal paused; an ACP-specific Stop probe would settle it. `packages/coding-agent/src/goals/runtime.ts:620`. Source: `goal-run-playbook` `.omp/team-config/evidence/gate/goal-run-playbook/wave-2/strategic-risk-review-trailer.txt`, Residual verification risk
 - The grandfathering test for Depth `risky` with Mandatory class `none` already in review checks plain validation with a deliberately invalid review digest, so a successful schema-version-3 `--reviewed` admission of such a change is not tested directly; only the existing reviewer-count tests cover it. `team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1429`. Source: `tier-sized-pipeline` `.omp/team-config/evidence/tier-sized-pipeline/f2/wave-2-implementation-audit-trailer.md`, note 1
+- `validate-gate-record.mjs` keeps its own copy of the model-vendor rule that `model-name.mjs` now exports as `modelVendor`; import it there so F2's independence label and the plan review's warnings cannot drift apart. `team-config/agent/skills/review-work/scripts/model-name.mjs`. Source: `member-reviewer-models`.
+- Slice 0b: deploy-time verification of the pins. `scripts/deploy-local.sh` could run `reviewer-pin.mjs` for every gate agent and report a missing assignment at install, before the first review stops on it. Source: `member-reviewer-models`.
