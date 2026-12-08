@@ -219,9 +219,12 @@ The last artifact `/opsx-propose` creates is `review.md`. The review's depth com
 change carries a mandatory class, `standard` otherwise; the class alone sets it, whatever the change's topic. A `standard`
 round dispatches one `plan-reviewer` over the whole change folder with every scope; a `risky` round dispatches two in
 one batch, scope A (correctness, architecture, security, the mechanical checks) and scope B (verification and tests).
-Both run as `openai-codex/gpt-6.1-sol:high`, pinned in the team seed, and the planner adds no focus of its own to the fixed
-brief. Every finding the round returns then goes, verbatim and numbered, to one read-only `blocker-verifier`
-(`openai-codex/gpt-6.1-sol:medium`), which checks each against the repository and returns `confirmed`, `refuted` or
+Each runs on your own pin for `plan-reviewer`: your `task.agentModelOverrides.plan-reviewer`, else the `model` of the
+agent's definition in your agent directory, with an `@role` value resolved through your `modelRoles`
+(`review-work/scripts/reviewer-pin.mjs` resolves it; the team seed pins `openai-codex/gpt-6.1-sol:high`). The planner
+adds no focus of its own to the fixed brief. Every finding the round returns then goes, verbatim and numbered, to one
+read-only `blocker-verifier` on your pin for that agent (the team definition says `openai-codex/gpt-6.1-sol:medium`),
+which checks each against the repository and returns `confirmed`, `refuted` or
 `undecided` with a reason. Confirmed blocking findings are fixed; a finding that is refuted, below the threshold or
 left undecided without a blocking consequence is recorded under `## Residuals` with the verifier's reason and never
 reviewed again, while a finding awaiting one of the asks below stays under `## Blockers` until you answer. The budget
@@ -238,7 +241,11 @@ security-scope or protected-asset finding is open. A Fix answer given after the 
 delta check over the edits it names. The record is written and committed before any fix or ask, and a round whose
 reviewers delivered blockers is recorded REJECT with Awaiting `triage` before the verifier is dispatched, so a session
 that dies during triage leaves no earlier OKAY current and an interrupted session
-resumes from `review.md` alone. Each dispatch is checked against its pinned model and the record's `Models` line names
+resumes from `review.md` alone. Before the first dispatch both pins are resolved; when either agent has no model (no
+override, no definition, a role you do not set, a list or a role cycle), nothing is dispatched and you are told which
+setting to add or fix. A dispatch on the plan author's model or vendor still counts: `review.md` and `consultation.md`
+list it under `Warnings` as `same-model` or `same-provider`, and as `unprovable` when the reviewing session did not
+create the change. Each dispatch is checked against its resolved pin and the record's `Models` line names
 what every dispatch ran on: a reviewer or verifier that ran on another model, returned no structured result or failed
 is retried once, and a retry without a result counts the same. A verifier that fails twice leaves the round REJECT
 with Awaiting `triage`; a reviewer that fails twice while another reviewer delivered blockers leaves it REJECT with
@@ -251,11 +258,12 @@ login. F2, its delta reviews and an on-demand `integration-review` keep review-w
 Before every `plan-reviewer` dispatch of a `risky` change, a full round or a delta check, while the folder holds no
 record, the review runs one architecture consultation (a `standard` change gets one only when you ask). The planner commits the
 change folder and a `pending` `consultation.md` naming the attempt, then dispatches one fresh `architecture-oracle`
-item with a fixed brief: a read-only agent (`read, grep, glob`) pinned in its definition to
-`anthropic/claude-fable-5-2:high`, a second model family next to the Sol reviewers, at about $4-8 per consultation at
-list price. An attempt counts only when `validate-openspec-change.mjs --consultation-report <session file> <change dir>`
-accepts its session file: the brief names this change, every turn ran on the definition's model through any provider (an
-override naming another model never counts), and the final `yield` delivered a report matching the agent's output schema. A failed
+item with a fixed brief: a read-only agent (`read, grep, glob`) on your pin for `architecture-oracle`, resolved the same
+way before the first attempt; its definition says `anthropic/claude-fable-5-2:high`, a second model family next to the
+Sol reviewers, at about $4-8 per consultation at list price. An attempt counts only when
+`validate-openspec-change.mjs --consultation-report <session file> <change dir>` accepts its session file: the brief
+names this change, every turn ran on that pin's model through any provider, and the final `yield` delivered a report
+matching the agent's output schema. A failed
 attempt gets one retry; after two, you choose between skipping with your reason and stopping. After a Stop you can ask
 the agent to consult again, for example once the model entry is fixed, which allows two more attempts. The counted report is
 copied into `consultation.md` by the report command, never retyped, and the planner marks every finding

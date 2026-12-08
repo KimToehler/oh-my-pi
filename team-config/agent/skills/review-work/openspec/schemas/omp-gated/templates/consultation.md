@@ -6,6 +6,7 @@
 - **Models**: <one entry per attempt, "<subagent id> <provider/model>", further models appended, "(no report)" after an attempt that did not count, "<subagent id> dispatched" with its session file once known for an attempt not yet resolved; none when skipped before any dispatch>
 - **Bottom line**: <the report's verdict; none when pending or skipped>
 - **Skip reason**: <none, or the user's reason in their words>
+- **Warnings**: <none, or the counted attempt when its independence label is not cross-provider: "<subagent id> <label> (<provider/model> vs <author models, or none>)">
 
 ## Report
 
