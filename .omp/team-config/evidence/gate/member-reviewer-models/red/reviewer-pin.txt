@@ -1,0 +1,323 @@
+bun test v1.4.5 (826ef2a6f)
+
+team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts:
+50 | 	const result = Bun.spawnSync([NODE, script, ...args], { env: { PATH: bin } });
+51 | 	return { exitCode: result.exitCode, stdout: result.stdout.toString(), stderr: result.stderr.toString() };
+52 | }
+53 | 
+54 | function resolved(result: Run): Record<string, unknown> {
+55 | 	expect(result.stderr).toBe("");
+                            ^
+error: expect(received).toBe(expected)
+
+- ""
++ "node:internal/modules/cjs/loader:1607
++   throw err;
++   ^
++ 
++ Error: Cannot find module '/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/reviewer-pin-0yjhJy/skills/review-work/scripts/reviewer-pin.mjs'
++     at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
++     at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
++     at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
++     at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
++     at Module._load (node:internal/modules/cjs/loader:1370:5)
++     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
++     at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)
++     at node:internal/main/run_main_module:33:47 {
++   code: 'MODULE_NOT_FOUND',
++   requireStack: []
++ }
++ 
++ Node.js v26.14.0
++ "
+
+- Expected  - 1
++ Received  + 19
+
+      at resolved (/Users/tim/git/oh-my-pi/.worktrees/member-reviewer-models/team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts:55:24)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/member-reviewer-models/team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts:72:10)
+(fail) reviewer-pin > override through a role [216.76ms]
+50 | 	const result = Bun.spawnSync([NODE, script, ...args], { env: { PATH: bin } });
+51 | 	return { exitCode: result.exitCode, stdout: result.stdout.toString(), stderr: result.stderr.toString() };
+52 | }
+53 | 
+54 | function resolved(result: Run): Record<string, unknown> {
+55 | 	expect(result.stderr).toBe("");
+                            ^
+error: expect(received).toBe(expected)
+
+- ""
++ "node:internal/modules/cjs/loader:1607
++   throw err;
++   ^
++ 
++ Error: Cannot find module '/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/reviewer-pin-01rs2S/skills/review-work/scripts/reviewer-pin.mjs'
++     at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
++     at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
++     at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
++     at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
++     at Module._load (node:internal/modules/cjs/loader:1370:5)
++     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
++     at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)
++     at node:internal/main/run_main_module:33:47 {
++   code: 'MODULE_NOT_FOUND',
++   requireStack: []
++ }
++ 
++ Node.js v26.14.0
++ "
+
+- Expected  - 1
++ Received  + 19
+
+      at resolved (/Users/tim/git/oh-my-pi/.worktrees/member-reviewer-models/team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts:55:24)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/member-reviewer-models/team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts:83:10)
+(fail) reviewer-pin > level on the alias [194.14ms]
+50 | 	const result = Bun.spawnSync([NODE, script, ...args], { env: { PATH: bin } });
+51 | 	return { exitCode: result.exitCode, stdout: result.stdout.toString(), stderr: result.stderr.toString() };
+52 | }
+53 | 
+54 | function resolved(result: Run): Record<string, unknown> {
+55 | 	expect(result.stderr).toBe("");
+                            ^
+error: expect(received).toBe(expected)
+
+- ""
++ "node:internal/modules/cjs/loader:1607
++   throw err;
++   ^
++ 
++ Error: Cannot find module '/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/reviewer-pin-DAxc35/skills/review-work/scripts/reviewer-pin.mjs'
++     at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
++     at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
++     at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
++     at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
++     at Module._load (node:internal/modules/cjs/loader:1370:5)
++     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
++     at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)
++     at node:internal/main/run_main_module:33:47 {
++   code: 'MODULE_NOT_FOUND',
++   requireStack: []
++ }
++ 
++ Node.js v26.14.0
++ "
+
+- Expected  - 1
++ Received  + 19
+
+      at resolved (/Users/tim/git/oh-my-pi/.worktrees/member-reviewer-models/team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts:55:24)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/member-reviewer-models/team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts:91:10)
+(fail) reviewer-pin > level on the outer alias of a nested role [271.41ms]
+50 | 	const result = Bun.spawnSync([NODE, script, ...args], { env: { PATH: bin } });
+51 | 	return { exitCode: result.exitCode, stdout: result.stdout.toString(), stderr: result.stderr.toString() };
+52 | }
+53 | 
+54 | function resolved(result: Run): Record<string, unknown> {
+55 | 	expect(result.stderr).toBe("");
+                            ^
+error: expect(received).toBe(expected)
+
+- ""
++ "node:internal/modules/cjs/loader:1607
++   throw err;
++   ^
++ 
++ Error: Cannot find module '/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/reviewer-pin-zGAcnI/skills/review-work/scripts/reviewer-pin.mjs'
++     at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
++     at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
++     at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
++     at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
++     at Module._load (node:internal/modules/cjs/loader:1370:5)
++     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
++     at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)
++     at node:internal/main/run_main_module:33:47 {
++   code: 'MODULE_NOT_FOUND',
++   requireStack: []
++ }
++ 
++ Node.js v26.14.0
++ "
+
+- Expected  - 1
++ Received  + 19
+
+      at resolved (/Users/tim/git/oh-my-pi/.worktrees/member-reviewer-models/team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts:55:24)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/member-reviewer-models/team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts:102:10)
+(fail) reviewer-pin > definition without an override [276.44ms]
+50 | 	const result = Bun.spawnSync([NODE, script, ...args], { env: { PATH: bin } });
+51 | 	return { exitCode: result.exitCode, stdout: result.stdout.toString(), stderr: result.stderr.toString() };
+52 | }
+53 | 
+54 | function resolved(result: Run): Record<string, unknown> {
+55 | 	expect(result.stderr).toBe("");
+                            ^
+error: expect(received).toBe(expected)
+
+- ""
++ "node:internal/modules/cjs/loader:1607
++   throw err;
++   ^
++ 
++ Error: Cannot find module '/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/reviewer-pin-7lwUdA/skills/review-work/scripts/reviewer-pin.mjs'
++     at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
++     at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
++     at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
++     at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
++     at Module._load (node:internal/modules/cjs/loader:1370:5)
++     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
++     at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)
++     at node:internal/main/run_main_module:33:47 {
++   code: 'MODULE_NOT_FOUND',
++   requireStack: []
++ }
++ 
++ Node.js v26.14.0
++ "
+
+- Expected  - 1
++ Received  + 19
+
+      at resolved (/Users/tim/git/oh-my-pi/.worktrees/member-reviewer-models/team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts:55:24)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/member-reviewer-models/team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts:113:10)
+(fail) reviewer-pin > override wins over the definition [361.05ms]
+58 | }
+59 | 
+60 | function refused(result: Run, ...names: string[]): void {
+61 | 	expect(result.stdout).toBe("");
+62 | 	expect(result.exitCode).toBe(1);
+63 | 	for (const name of names) expect(result.stderr).toContain(name);
+                                                      ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "task.agentModelOverrides.plan-reviewer"
+Received: "node:internal/modules/cjs/loader:1607\n  throw err;\n  ^\n\nError: Cannot find module '/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/reviewer-pin-u6fYZf/skills/review-work/scripts/reviewer-pin.mjs'\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)\n    at Module._load (node:internal/modules/cjs/loader:1370:5)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)\n    at node:internal/main/run_main_module:33:47 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v26.14.0\n"
+
+      at refused (/Users/tim/git/oh-my-pi/.worktrees/member-reviewer-models/team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts:63:50)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/member-reviewer-models/team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts:118:3)
+(fail) reviewer-pin > no override and no definition names the override [254.52ms]
+58 | }
+59 | 
+60 | function refused(result: Run, ...names: string[]): void {
+61 | 	expect(result.stdout).toBe("");
+62 | 	expect(result.exitCode).toBe(1);
+63 | 	for (const name of names) expect(result.stderr).toContain(name);
+                                                      ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "modelRoles.verify"
+Received: "node:internal/modules/cjs/loader:1607\n  throw err;\n  ^\n\nError: Cannot find module '/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/reviewer-pin-FYiLcT/skills/review-work/scripts/reviewer-pin.mjs'\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)\n    at Module._load (node:internal/modules/cjs/loader:1370:5)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)\n    at node:internal/main/run_main_module:33:47 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v26.14.0\n"
+
+      at refused (/Users/tim/git/oh-my-pi/.worktrees/member-reviewer-models/team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts:63:50)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/member-reviewer-models/team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts:123:3)
+(fail) reviewer-pin > unset role names modelRoles [299.33ms]
+58 | }
+59 | 
+60 | function refused(result: Run, ...names: string[]): void {
+61 | 	expect(result.stdout).toBe("");
+62 | 	expect(result.exitCode).toBe(1);
+63 | 	for (const name of names) expect(result.stderr).toContain(name);
+                                                      ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "modelRoles.audit"
+Received: "node:internal/modules/cjs/loader:1607\n  throw err;\n  ^\n\nError: Cannot find module '/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/reviewer-pin-dThJ1h/skills/review-work/scripts/reviewer-pin.mjs'\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)\n    at Module._load (node:internal/modules/cjs/loader:1370:5)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)\n    at node:internal/main/run_main_module:33:47 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v26.14.0\n"
+
+      at refused (/Users/tim/git/oh-my-pi/.worktrees/member-reviewer-models/team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts:63:50)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/member-reviewer-models/team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts:128:3)
+(fail) reviewer-pin > unset role in a definition names modelRoles, with no roles configured at all [244.22ms]
+58 | }
+59 | 
+60 | function refused(result: Run, ...names: string[]): void {
+61 | 	expect(result.stdout).toBe("");
+62 | 	expect(result.exitCode).toBe(1);
+63 | 	for (const name of names) expect(result.stderr).toContain(name);
+                                                      ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "task.agentModelOverrides.auditor"
+Received: "node:internal/modules/cjs/loader:1607\n  throw err;\n  ^\n\nError: Cannot find module '/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/reviewer-pin-iTtc6s/skills/review-work/scripts/reviewer-pin.mjs'\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)\n    at Module._load (node:internal/modules/cjs/loader:1370:5)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)\n    at node:internal/main/run_main_module:33:47 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v26.14.0\n"
+
+      at refused (/Users/tim/git/oh-my-pi/.worktrees/member-reviewer-models/team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts:63:50)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/member-reviewer-models/team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts:137:4)
+(fail) reviewer-pin > list names the override: an array [217.06ms]
+58 | }
+59 | 
+60 | function refused(result: Run, ...names: string[]): void {
+61 | 	expect(result.stdout).toBe("");
+62 | 	expect(result.exitCode).toBe(1);
+63 | 	for (const name of names) expect(result.stderr).toContain(name);
+                                                      ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "task.agentModelOverrides.auditor"
+Received: "node:internal/modules/cjs/loader:1607\n  throw err;\n  ^\n\nError: Cannot find module '/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/reviewer-pin-njqVdC/skills/review-work/scripts/reviewer-pin.mjs'\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)\n    at Module._load (node:internal/modules/cjs/loader:1370:5)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)\n    at node:internal/main/run_main_module:33:47 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v26.14.0\n"
+
+      at refused (/Users/tim/git/oh-my-pi/.worktrees/member-reviewer-models/team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts:63:50)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/member-reviewer-models/team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts:137:4)
+(fail) reviewer-pin > list names the override: a comma list [197.28ms]
+58 | }
+59 | 
+60 | function refused(result: Run, ...names: string[]): void {
+61 | 	expect(result.stdout).toBe("");
+62 | 	expect(result.exitCode).toBe(1);
+63 | 	for (const name of names) expect(result.stderr).toContain(name);
+                                                      ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "modelRoles.review"
+Received: "node:internal/modules/cjs/loader:1607\n  throw err;\n  ^\n\nError: Cannot find module '/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/reviewer-pin-zKckaf/skills/review-work/scripts/reviewer-pin.mjs'\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)\n    at Module._load (node:internal/modules/cjs/loader:1370:5)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)\n    at node:internal/main/run_main_module:33:47 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v26.14.0\n"
+
+      at refused (/Users/tim/git/oh-my-pi/.worktrees/member-reviewer-models/team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts:63:50)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/member-reviewer-models/team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts:143:3)
+(fail) reviewer-pin > list in a role names the role [165.20ms]
+58 | }
+59 | 
+60 | function refused(result: Run, ...names: string[]): void {
+61 | 	expect(result.stdout).toBe("");
+62 | 	expect(result.exitCode).toBe(1);
+63 | 	for (const name of names) expect(result.stderr).toContain(name);
+                                                      ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "modelRoles.deep"
+Received: "node:internal/modules/cjs/loader:1607\n  throw err;\n  ^\n\nError: Cannot find module '/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/reviewer-pin-T7nOCs/skills/review-work/scripts/reviewer-pin.mjs'\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)\n    at Module._load (node:internal/modules/cjs/loader:1370:5)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)\n    at node:internal/main/run_main_module:33:47 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v26.14.0\n"
+
+      at refused (/Users/tim/git/oh-my-pi/.worktrees/member-reviewer-models/team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts:63:50)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/member-reviewer-models/team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts:148:3)
+(fail) reviewer-pin > role cycle names the setting [226.56ms]
+58 | }
+59 | 
+60 | function refused(result: Run, ...names: string[]): void {
+61 | 	expect(result.stdout).toBe("");
+62 | 	expect(result.exitCode).toBe(1);
+63 | 	for (const name of names) expect(result.stderr).toContain(name);
+                                                      ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "modelRoles.verify"
+Received: "node:internal/modules/cjs/loader:1607\n  throw err;\n  ^\n\nError: Cannot find module '/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/reviewer-pin-erGPxO/skills/review-work/scripts/reviewer-pin.mjs'\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)\n    at Module._load (node:internal/modules/cjs/loader:1370:5)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)\n    at node:internal/main/run_main_module:33:47 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v26.14.0\n"
+
+      at refused (/Users/tim/git/oh-my-pi/.worktrees/member-reviewer-models/team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts:63:50)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/member-reviewer-models/team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts:154:3)
+(fail) reviewer-pin > CLI exits 1 with the setting on stderr [242.01ms]
+58 | }
+59 | 
+60 | function refused(result: Run, ...names: string[]): void {
+61 | 	expect(result.stdout).toBe("");
+62 | 	expect(result.exitCode).toBe(1);
+63 | 	for (const name of names) expect(result.stderr).toContain(name);
+                                                      ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "omp"
+Received: "node:internal/modules/cjs/loader:1607\n  throw err;\n  ^\n\nError: Cannot find module '/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/reviewer-pin-ujAXKZ/skills/review-work/scripts/reviewer-pin.mjs'\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)\n    at Module._load (node:internal/modules/cjs/loader:1370:5)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:173:5)\n    at node:internal/main/run_main_module:33:47 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v26.14.0\n"
+
+      at refused (/Users/tim/git/oh-my-pi/.worktrees/member-reviewer-models/team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts:63:50)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/member-reviewer-models/team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts:163:3)
+(fail) reviewer-pin > CLI exits 1 naming omp when it is not on PATH [287.53ms]
+
+ 0 pass
+ 14 fail
+ 32 expect() calls
+Ran 14 tests across 1 file. [3.59s]
