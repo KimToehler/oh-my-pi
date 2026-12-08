@@ -1,0 +1,91 @@
+bun test v1.4.5 (826ef2a6f)
+
+team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:
+1247 | 			return exec(SCRIPT, ompFirst(await fakeOmp(home, config)), ["--consultation-report", file, root]);
+1248 | 		}
+1249 | 
+1250 | 		it("consultation-report accepts the override's model", async () => {
+1251 | 			const config = { overrides: { "architecture-oracle": "openai-codex/gpt-6.1-sol:high" } };
+1252 | 			expect(await report(config, "openai-codex/gpt-6.1-sol")).toEqual({ exitCode: 0, stdout: `${JSON.stringify(ACCEPTED)}\n`, stderr: "" });
+                                                                   ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "exitCode": 0,
+-   "stderr": "",
+-   "stdout": 
+- "{"bottom_line":{"verdict":"CHANGE APPROACH","reason":"The update races. A row lock fixes it."},"findings":[{"id":"F1","category":"design defect","locations":"design.md:3","trigger":"two sessions update the same row","consequence":"one update is lost","counterevidence":"","correction":"lock the row inside the transaction","confidence":"high; a concurrent update test would confirm it"}],"recommended_approach":"Keep the endpoint and lock the row.","uncertainties":["Whether the ORM issues SELECT FOR UPDATE; its query log settles it."],"inspected":"proposal.md, design.md, tasks.md, gate.md, specs/feature/spec.md"}
++   "exitCode": 1,
++   "stderr": 
++ "consultation report: assistant turn 1 ran on openai-codex/gpt-6.1-sol, expected anthropic/claude-fable-5-2 from /Users/tim/git/oh-my-pi/.worktrees/member-reviewer-models/team-config/agent/agents/architecture-oracle.md
+  "
+  ,
++   "stdout": "",
+  }
+
+- Expected  - 4
++ Received  + 4
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/member-reviewer-models/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1252:61)
+(fail) validate-openspec-change review record > consultation pin > consultation-report accepts the override's model [91.22ms]
+1251 | 			const config = { overrides: { "architecture-oracle": "openai-codex/gpt-6.1-sol:high" } };
+1252 | 			expect(await report(config, "openai-codex/gpt-6.1-sol")).toEqual({ exitCode: 0, stdout: `${JSON.stringify(ACCEPTED)}\n`, stderr: "" });
+1253 | 		});
+1254 | 		it("consultation-report accepts a role-resolved pin and refuses the definition's model under that override", async () => {
+1255 | 			const config = { overrides: { "architecture-oracle": "@consult" }, roles: { consult: "router/cc/claude-opus-5-5:high" } };
+1256 | 			expect(await report(config, "anthropic/claude-opus-5-5")).toEqual({ exitCode: 0, stdout: `${JSON.stringify(ACCEPTED)}\n`, stderr: "" });
+                                                                    ^
+error: expect(received).toEqual(expected)
+
+  {
+-   "exitCode": 0,
+-   "stderr": "",
+-   "stdout": 
+- "{"bottom_line":{"verdict":"CHANGE APPROACH","reason":"The update races. A row lock fixes it."},"findings":[{"id":"F1","category":"design defect","locations":"design.md:3","trigger":"two sessions update the same row","consequence":"one update is lost","counterevidence":"","correction":"lock the row inside the transaction","confidence":"high; a concurrent update test would confirm it"}],"recommended_approach":"Keep the endpoint and lock the row.","uncertainties":["Whether the ORM issues SELECT FOR UPDATE; its query log settles it."],"inspected":"proposal.md, design.md, tasks.md, gate.md, specs/feature/spec.md"}
++   "exitCode": 1,
++   "stderr": 
++ "consultation report: assistant turn 1 ran on anthropic/claude-opus-5-5, expected anthropic/claude-fable-5-2 from /Users/tim/git/oh-my-pi/.worktrees/member-reviewer-models/team-config/agent/agents/architecture-oracle.md
+  "
+  ,
++   "stdout": "",
+  }
+
+- Expected  - 4
++ Received  + 4
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/member-reviewer-models/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1256:62)
+(fail) validate-openspec-change review record > consultation pin > consultation-report accepts a role-resolved pin and refuses the definition's model under that override [93.42ms]
+1263 | 			const copy = await skillCopy();
+1264 | 			await edit(copy.definition, (await Bun.file(copy.definition).text()).match(/^model:.*\n/m)?.[0] ?? "model:", "");
+1265 | 			const root = await changeFixture();
+1266 | 			const refused = runCopy(copy.script, "--consultation-report", await attempt(root, root, [{ yield: { id: "y1", data: ACCEPTED } }]), root);
+1267 | 			expect(refused.exitCode).toBe(1);
+1268 | 			expect(refused.stderr).toContain("task.agentModelOverrides.architecture-oracle");
+                                 ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "task.agentModelOverrides.architecture-oracle"
+Received: "consultation report: consultation.md: /private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/consultation-skill-nqYYKD/agents/architecture-oracle.md needs a model line and output as its last frontmatter key, written as one JSON object\n"
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/member-reviewer-models/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1268:27)
+(fail) validate-openspec-change review record > consultation pin > consultation-report names the missing override when the pin does not resolve [94.36ms]
+1271 | 			const root = await changeFixture();
+1272 | 			const file = await attempt(root, root, [{ yield: { id: "y1", data: ACCEPTED } }]);
+1273 | 			const empty = path.join(root, "no-omp");
+1274 | 			await fs.mkdir(empty);
+1275 | 			const refused = exec(SCRIPT, empty, ["--consultation-report", file, root]);
+1276 | 			expect(refused.exitCode).toBe(1);
+                                   ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/member-reviewer-models/team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1276:29)
+(fail) validate-openspec-change review record > consultation pin > consultation-report exits 1 when omp is not on PATH [88.73ms]
+
+ 0 pass
+ 233 filtered out
+ 4 fail
+ 6 expect() calls
+Ran 4 tests across 1 file. [412.00ms]

@@ -1,0 +1,177 @@
+import * as fs from "node:fs/promises";
+import * as os from "node:os";
+import * as path from "node:path";
+import { afterEach, describe, expect, it } from "bun:test";
+
+const NODE = Bun.which("node") ?? "node";
+const AGENTS = path.join(import.meta.dir, "..", "..", "..", "agents");
+const README = path.join(import.meta.dir, "..", "..", "..", "..", "README.md");
+const roots: string[] = [];
+
+afterEach(async () => {
+	await Promise.all(roots.splice(0).map(root => fs.rm(root, { recursive: true, force: true })));
+});
+
+type Config = { overrides?: Record<string, unknown>; roles?: Record<string, unknown> };
+type Run = { exitCode: number; stdout: string; stderr: string };
+
+/**
+ * A deployed layout in a temporary home: the scripts at `skills/review-work/scripts/`, the team's definitions copied to
+ * `agents/` with the given `model:` lines (`null` drops the file), and a fake `omp` on `PATH` serving `config`.
+ */
+async function deployed(config: Config, models: Record<string, string | null> = {}): Promise<{ home: string; pin: (agent?: string) => Run }> {
+	const home = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "reviewer-pin-")));
+	roots.push(home);
+	const scripts = path.join(home, "skills", "review-work", "scripts");
+	for (const name of ["reviewer-pin.mjs", "model-name.mjs"]) await fs.cp(path.join(import.meta.dir, name), path.join(scripts, name)).catch(() => {});
+	for (const [agent, model] of Object.entries(models)) {
+		if (model === null) continue;
+		const text = await Bun.file(path.join(AGENTS, `${agent}.md`)).text();
+		await Bun.write(path.join(home, "agents", `${agent}.md`), text.replace(/^model:.*$/m, `model: ${model}`));
+	}
+	const bin = await fakeOmp(home, config);
+	return { home, pin: (...args) => runPin(path.join(scripts, "reviewer-pin.mjs"), bin, ...args.filter(arg => arg !== undefined)) };
+}
+
+/** A `bin` directory whose `omp config get <key> --json` prints `{ key, value }` as the real CLI does. */
+async function fakeOmp(home: string, config: Config): Promise<string> {
+	const bin = path.join(home, "bin");
+	const settings: Record<string, unknown> = { "task.agentModelOverrides": config.overrides, modelRoles: config.roles };
+	for (const [key, value] of Object.entries(settings)) await Bun.write(path.join(home, `${key}.json`), JSON.stringify({ key, value, type: "record" }));
+	await Bun.write(
+		path.join(bin, "omp"),
+		`#!/bin/sh\n[ "$1" = config ] && [ "$2" = get ] && [ "$4" = --json ] || exit 64\nexec /bin/cat "${home}/$3.json"\n`,
+	);
+	await fs.chmod(path.join(bin, "omp"), 0o755);
+	return bin;
+}
+
+function runPin(script: string, bin: string, ...args: string[]): Run {
+	const result = Bun.spawnSync([NODE, script, ...args], { env: { PATH: bin } });
+	return { exitCode: result.exitCode, stdout: result.stdout.toString(), stderr: result.stderr.toString() };
+}
+
+function resolved(result: Run): Record<string, unknown> {
+	expect(result.stderr).toBe("");
+	expect(result.exitCode).toBe(0);
+	return JSON.parse(result.stdout);
+}
+
+function refused(result: Run, ...names: string[]): void {
+	expect(result.stdout).toBe("");
+	expect(result.exitCode).toBe(1);
+	for (const name of names) expect(result.stderr).toContain(name);
+}
+
+describe("reviewer-pin", () => {
+	it("override through a role", async () => {
+		const { pin } = await deployed(
+			{ overrides: { auditor: "@review" }, roles: { review: "anthropic/claude-opus-5-5:high" } },
+			{ auditor: "openai-codex/gpt-6.1-sol:high" },
+		);
+		expect(resolved(pin("auditor"))).toEqual({
+			agent: "auditor",
+			pin: "anthropic/claude-opus-5-5:high",
+			model: "claude-opus-5-5",
+			effort: "high",
+			source: ["task.agentModelOverrides.auditor", "modelRoles.review"],
+		});
+	});
+
+	it("level on the alias", async () => {
+		const { pin } = await deployed({ overrides: { "blocker-verifier": "@review:medium" }, roles: { review: "anthropic/claude-opus-5-5:high" } });
+		expect(resolved(pin("blocker-verifier"))).toMatchObject({ pin: "anthropic/claude-opus-5-5:medium", model: "claude-opus-5-5", effort: "medium" });
+	});
+
+	it("level on the outer alias of a nested role", async () => {
+		const { pin } = await deployed({
+			overrides: { "blocker-verifier": "@review:medium" },
+			roles: { review: "@deep", deep: "router/cc/claude-fable-5-2:high" },
+		});
+		expect(resolved(pin("blocker-verifier"))).toMatchObject({
+			pin: "router/cc/claude-fable-5-2:medium",
+			source: ["task.agentModelOverrides.blocker-verifier", "modelRoles.review", "modelRoles.deep"],
+		});
+	});
+
+	it("definition without an override", async () => {
+		const { home, pin } = await deployed(
+			{ overrides: { auditor: "@review" }, roles: { review: "anthropic/claude-opus-5-5:high" } },
+			{ "architecture-oracle": "anthropic/claude-fable-5-2:high" },
+		);
+		expect(resolved(pin("architecture-oracle"))).toEqual({
+			agent: "architecture-oracle",
+			pin: "anthropic/claude-fable-5-2:high",
+			model: "claude-fable-5-2",
+			effort: "high",
+			source: [path.join(home, "agents", "architecture-oracle.md")],
+		});
+	});
+
+	it("override wins over the definition", async () => {
+		const { pin } = await deployed({ overrides: { auditor: "anthropic/claude-fable-5-2" } }, { auditor: "openai-codex/gpt-6.1-sol:high" });
+		expect(resolved(pin("auditor"))).toMatchObject({ pin: "anthropic/claude-fable-5-2", model: "claude-fable-5-2", effort: null, source: ["task.agentModelOverrides.auditor"] });
+	});
+
+	it("no override and no definition names the override", async () => {
+		const { pin } = await deployed({ overrides: { auditor: "@review" }, roles: { review: "anthropic/claude-opus-5-5:high" } }, { "plan-reviewer": null });
+		refused(pin("plan-reviewer"), "task.agentModelOverrides.plan-reviewer");
+	});
+
+	it("unset role names modelRoles", async () => {
+		const { pin } = await deployed({ overrides: { "blocker-verifier": "@verify" }, roles: { review: "anthropic/claude-opus-5-5:high" } }, { "blocker-verifier": "openai-codex/gpt-6.1-sol:medium" });
+		refused(pin("blocker-verifier"), "modelRoles.verify");
+	});
+
+	it("unset role in a definition names modelRoles, with no roles configured at all", async () => {
+		const { pin } = await deployed({}, { auditor: "@audit" });
+		refused(pin("auditor"), "modelRoles.audit");
+	});
+
+	for (const [shape, value] of [
+		["an array", ["anthropic/claude-opus-5-5", "openai-codex/gpt-6.1-sol"]],
+		["a comma list", "anthropic/claude-opus-5-5, openai-codex/gpt-6.1-sol"],
+	] as const) {
+		it(`list names the override: ${shape}`, async () => {
+			const { pin } = await deployed({ overrides: { auditor: value } }, { auditor: "openai-codex/gpt-6.1-sol:high" });
+			refused(pin("auditor"), "task.agentModelOverrides.auditor");
+		});
+	}
+
+	it("list in a role names the role", async () => {
+		const { pin } = await deployed({ overrides: { auditor: "@review" }, roles: { review: "anthropic/claude-opus-5-5,openai-codex/gpt-6.1-sol" } });
+		refused(pin("auditor"), "modelRoles.review");
+	});
+
+	it("role cycle names the setting", async () => {
+		const { pin } = await deployed({ overrides: { auditor: "@review" }, roles: { review: "@deep", deep: "@review" } });
+		refused(pin("auditor"), "modelRoles.deep", "cycle");
+	});
+
+	it("CLI exits 1 with the setting on stderr", async () => {
+		const { pin } = await deployed({ overrides: { "blocker-verifier": "@verify" } });
+		const result = pin("blocker-verifier");
+		refused(result, "modelRoles.verify");
+		expect(result.stderr.trimEnd().split("\n")).toHaveLength(1);
+		expect(pin()).toMatchObject({ exitCode: 2, stdout: "" });
+	});
+
+	it("CLI exits 1 naming omp when it is not on PATH", async () => {
+		const { home } = await deployed({});
+		const empty = path.join(home, "empty");
+		await fs.mkdir(empty);
+		refused(runPin(path.join(home, "skills", "review-work", "scripts", "reviewer-pin.mjs"), empty, "auditor"), "omp");
+	});
+
+	it("README Claude-only configuration resolves every gate agent to Claude", async () => {
+		const readme = await Bun.file(README).text();
+		const section = readme.split(/^#+ Members signed in only to Anthropic$/m)[1];
+		const block = section && /^```yaml\n([\s\S]*?)^```$/m.exec(section)?.[1];
+		if (!block) throw new Error('README has no yaml block under "Members signed in only to Anthropic"');
+		const doc = Bun.YAML.parse(block) as { modelRoles?: Record<string, unknown>; task?: { agentModelOverrides?: Record<string, unknown> } };
+		const { home, pin } = await deployed({ overrides: doc.task?.agentModelOverrides, roles: doc.modelRoles });
+		const agents = ["plan-reviewer", "blocker-verifier", "architecture-oracle", "auditor"];
+		for (const agent of agents) await fs.cp(path.join(AGENTS, `${agent}.md`), path.join(home, "agents", `${agent}.md`)).catch(() => {});
+		for (const agent of agents) expect({ agent, pin: resolved(pin(agent)).pin }).toEqual({ agent, pin: expect.stringMatching(/^anthropic\/claude-/) });
+	});
+});

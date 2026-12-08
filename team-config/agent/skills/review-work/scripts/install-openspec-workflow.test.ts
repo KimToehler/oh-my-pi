@@ -167,6 +167,7 @@ describe("install", () => {
 			Verifier: "blocker-verifier, none",
 			Models: "ProbeRev probe/model-a",
 			Round: "1",
+			Warnings: "ProbeRev same-provider (probe/model-a vs probe/model-b)",
 			Awaiting: "none",
 			Override: "none",
 		};

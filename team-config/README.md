@@ -21,7 +21,9 @@ omp
 
 - `scripts/deploy-local.sh` builds omp, installs `~/.local/bin/omp` and syncs this config; `~/.local/bin` must be on `PATH`.
 - In omp, sign in with /login to Anthropic and to OpenAI Codex. The seeded model roles, fallback chains and gate pins
-  use these two providers; without both sign-ins the gate reviewers cannot run on their pinned models.
+  use these two providers; without both sign-ins the gate reviewers cannot run on the team's pins. Signed in to
+  Anthropic alone, add the block under [Members signed in only to Anthropic](#members-signed-in-only-to-anthropic) and
+  the gate runs entirely on Claude.
 
 Update later with `git pull && scripts/deploy-local.sh`. Restart running omp sessions
 (including IntelliJ ACP) afterwards. `seed/config.yml` is copied only when it is missing, so a
@@ -49,6 +51,27 @@ through another provider sets `task.agentModelOverrides` in `~/.omp/agent/config
 model and effort, for example `plan-reviewer: <provider>/gpt-6.1-sol:high`. Prefer this provider-prefixed form: a bare
 override such as `gpt-6.1-sol:high` resolves to any authenticated provider carrying that exact id, API-key providers
 from the environment included, at that provider's price and without a configured fallback chain.
+
+### Members signed in only to Anthropic
+
+Every gate agent runs on the pin your own configuration gives it: `task.agentModelOverrides.<agent>`, else the `model`
+of its definition, with an `@role` value resolved through your `modelRoles`. The team definitions put `plan-reviewer`,
+`blocker-verifier` and `auditor` on `openai-codex`; without that sign-in, merge this into `~/.omp/agent/config.yml`:
+
+```yaml
+modelRoles:
+  review: anthropic/claude-fable-5-2:high
+task:
+  agentModelOverrides:
+    plan-reviewer: "@review"
+    blocker-verifier: "@review:medium"
+    auditor: "@review"
+```
+
+`architecture-oracle` needs no entry: its definition is already `anthropic/claude-fable-5-2:high`. Fable reviews a plan or
+diff that Opus wrote as `same-provider`, which the review records under `Warnings` without blocking. Without access to
+Fable, set `review` to `anthropic/claude-opus-5-5:high`; reviews of Opus-written work then carry `same-model` warnings.
+The `review` role also drives the generic `reviewer` agent, so this changes that agent's model too.
 
 ## What lands where
 
@@ -219,9 +242,12 @@ The last artifact `/opsx-propose` creates is `review.md`. The review's depth com
 change carries a mandatory class, `standard` otherwise; the class alone sets it, whatever the change's topic. A `standard`
 round dispatches one `plan-reviewer` over the whole change folder with every scope; a `risky` round dispatches two in
 one batch, scope A (correctness, architecture, security, the mechanical checks) and scope B (verification and tests).
-Both run as `openai-codex/gpt-6.1-sol:high`, pinned in the team seed, and the planner adds no focus of its own to the fixed
-brief. Every finding the round returns then goes, verbatim and numbered, to one read-only `blocker-verifier`
-(`openai-codex/gpt-6.1-sol:medium`), which checks each against the repository and returns `confirmed`, `refuted` or
+Each runs on your own pin for `plan-reviewer`: your `task.agentModelOverrides.plan-reviewer`, else the `model` of the
+agent's definition in your agent directory, with an `@role` value resolved through your `modelRoles`
+(`review-work/scripts/reviewer-pin.mjs` resolves it; the team seed pins `openai-codex/gpt-6.1-sol:high`). The planner
+adds no focus of its own to the fixed brief. Every finding the round returns then goes, verbatim and numbered, to one
+read-only `blocker-verifier` on your pin for that agent (the team definition says `openai-codex/gpt-6.1-sol:medium`),
+which checks each against the repository and returns `confirmed`, `refuted` or
 `undecided` with a reason. Confirmed blocking findings are fixed; a finding that is refuted, below the threshold or
 left undecided without a blocking consequence is recorded under `## Residuals` with the verifier's reason and never
 reviewed again, while a finding awaiting one of the asks below stays under `## Blockers` until you answer. The budget
@@ -238,7 +264,11 @@ security-scope or protected-asset finding is open. A Fix answer given after the 
 delta check over the edits it names. The record is written and committed before any fix or ask, and a round whose
 reviewers delivered blockers is recorded REJECT with Awaiting `triage` before the verifier is dispatched, so a session
 that dies during triage leaves no earlier OKAY current and an interrupted session
-resumes from `review.md` alone. Each dispatch is checked against its pinned model and the record's `Models` line names
+resumes from `review.md` alone. Before the first dispatch both pins are resolved; when either agent has no model (no
+override, no definition, a role you do not set, a list or a role cycle), nothing is dispatched and you are told which
+setting to add or fix. A dispatch on the plan author's model or vendor still counts: `review.md` and `consultation.md`
+list it under `Warnings` as `same-model` or `same-provider`, and as `unprovable` when the reviewing session did not
+create the change. Each dispatch is checked against its resolved pin and the record's `Models` line names
 what every dispatch ran on: a reviewer or verifier that ran on another model, returned no structured result or failed
 is retried once, and a retry without a result counts the same. A verifier that fails twice leaves the round REJECT
 with Awaiting `triage`; a reviewer that fails twice while another reviewer delivered blockers leaves it REJECT with
@@ -251,11 +281,12 @@ login. F2, its delta reviews and an on-demand `integration-review` keep review-w
 Before every `plan-reviewer` dispatch of a `risky` change, a full round or a delta check, while the folder holds no
 record, the review runs one architecture consultation (a `standard` change gets one only when you ask). The planner commits the
 change folder and a `pending` `consultation.md` naming the attempt, then dispatches one fresh `architecture-oracle`
-item with a fixed brief: a read-only agent (`read, grep, glob`) pinned in its definition to
-`anthropic/claude-fable-5-2:high`, a second model family next to the Sol reviewers, at about $4-8 per consultation at
-list price. An attempt counts only when `validate-openspec-change.mjs --consultation-report <session file> <change dir>`
-accepts its session file: the brief names this change, every turn ran on the definition's model through any provider (an
-override naming another model never counts), and the final `yield` delivered a report matching the agent's output schema. A failed
+item with a fixed brief: a read-only agent (`read, grep, glob`) on your pin for `architecture-oracle`, resolved the same
+way before the first attempt; its definition says `anthropic/claude-fable-5-2:high`, a second model family next to the
+Sol reviewers, at about $4-8 per consultation at list price. An attempt counts only when
+`validate-openspec-change.mjs --consultation-report <session file> <change dir>` accepts its session file: the brief
+names this change, every turn ran on that pin's model through any provider, and the final `yield` delivered a report
+matching the agent's output schema. A failed
 attempt gets one retry; after two, you choose between skipping with your reason and stopping. After a Stop you can ask
 the agent to consult again, for example once the model entry is fixed, which allows two more attempts. The counted report is
 copied into `consultation.md` by the report command, never retyped, and the planner marks every finding
@@ -284,9 +315,13 @@ checks are prompt-level: they stop an agent that follows the commands, not one t
 The post-implementation gate is proportional, like the plan review. Its depth comes from `gate.md` `Depth` (a plan-mode plan
 derives it from its class alone; the orchestrator reclassifies on the final diff when it shows a mandatory class the plan
 lacks, the class then sets the depth, and the depth is never lowered). A `standard` gate dispatches one `implementation-audit` at F2; a `risky` gate dispatches it and
-`strategic-risk-review` together in one batch. Both lanes run on `auditor`, pinned in `auditor.md` to
-`openai-codex/gpt-6.1-sol:high`; the gate checks the pin before dispatch and each session file after it, and a dispatch that ran
-on another model or effort does not count: it gets one fresh retry and is then recorded INCONCLUSIVE. The former F3 whole-diff
+`strategic-risk-review` together in one batch. Both lanes run on `auditor`, on your pin for it: your
+`task.agentModelOverrides.auditor`, else the model of `auditor.md` (the team definition says
+`openai-codex/gpt-6.1-sol:high`), with an `@role` value resolved through your `modelRoles`. The gate resolves that pin before
+dispatch and stops naming the setting to add when there is none, then checks each session file after the dispatch; a
+dispatch that ran on another model, or on another effort when the pin names one, does not count: it gets one fresh retry
+and is then recorded INCONCLUSIVE. An invocation on the diff author's model or vendor still counts and is listed under the
+final report's `## Warnings`. The former F3 whole-diff
 lane is folded into F2, whose reviewers read the whole diff; `integration-review` stays available on demand. Fix rounds are
 bounded by depth (1 for `standard`, 2 for `risky`), each ending in a closing wave that re-runs QA and, when it passes, every
 reviewer lane; when a closing wave still fails, the gate asks you once whether to fix once more, re-plan, Stop or, for
@@ -454,3 +489,5 @@ The files under `agent/commands/opsx-*.md` are generated from OpenSpec 1.15.0 (M
 - The proposal still describes once-only eligibility through counts alone, without the historical quote check that design, spec and the delivered instructions add. `openspec/changes/archive/2026-12-04-goal-run-playbook/proposal.md:32`. Source: `goal-run-playbook` `.omp/team-config/evidence/gate/goal-run-playbook/wave-2/strategic-risk-review-trailer.txt`, Note — documentation drift
 - No evidence shows what an ACP host does when it auto-resumes a paused goal before delivering "Stop", while `review-work` requires Stop to leave the goal paused; an ACP-specific Stop probe would settle it. `packages/coding-agent/src/goals/runtime.ts:620`. Source: `goal-run-playbook` `.omp/team-config/evidence/gate/goal-run-playbook/wave-2/strategic-risk-review-trailer.txt`, Residual verification risk
 - The grandfathering test for Depth `risky` with Mandatory class `none` already in review checks plain validation with a deliberately invalid review digest, so a successful schema-version-3 `--reviewed` admission of such a change is not tested directly; only the existing reviewer-count tests cover it. `team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:1429`. Source: `tier-sized-pipeline` `.omp/team-config/evidence/tier-sized-pipeline/f2/wave-2-implementation-audit-trailer.md`, note 1
+- `validate-gate-record.mjs` keeps its own copy of the model-vendor rule that `model-name.mjs` now exports as `modelVendor`; import it there so F2's independence label and the plan review's warnings cannot drift apart. `team-config/agent/skills/review-work/scripts/model-name.mjs`. Source: `member-reviewer-models`.
+- Slice 0b: deploy-time verification of the pins. `scripts/deploy-local.sh` could run `reviewer-pin.mjs` for every gate agent and report a missing assignment at install, before the first review stops on it. Source: `member-reviewer-models`.

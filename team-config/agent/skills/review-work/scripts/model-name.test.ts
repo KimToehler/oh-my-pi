@@ -30,3 +30,30 @@ describe("model-name", () => {
 		expect(result).toEqual({ exitCode: 2, stdout: "" });
 	});
 });
+
+describe("model-name --independence", () => {
+	const label = async (review: string, ...authors: string[]) => (await run("--independence", review, ...authors)).stdout;
+
+	it("independence: same-model across routes", async () => {
+		expect(await label("router/cc/claude-opus-5-5", "anthropic/claude-opus-5-5:high")).toBe("same-model\n");
+	});
+
+	it("same-provider by vendor", async () => {
+		expect(await label("anthropic/claude-fable-5-2:high", "openai-codex/gpt-6.1-sol", "router/cc/claude-opus-5-5")).toBe("same-provider\n");
+	});
+
+	it("cross-provider", async () => {
+		expect(await label("openai-codex/gpt-6.1-sol:high", "anthropic/claude-opus-5-5", "router/cc/claude-fable-5-2")).toBe("cross-provider\n");
+	});
+
+	it("unprovable for an unknown family or no author", async () => {
+		expect(await label("project/auditor", "anthropic/claude-opus-5-5")).toBe("unprovable\n");
+		expect(await label("anthropic/claude-fable-5-2", "anthropic/claude-opus-5-5", "local/mystery-7b")).toBe("unprovable\n");
+		expect(await label("anthropic/claude-fable-5-2")).toBe("unprovable\n");
+	});
+
+	it("--independence CLI prints the label, and exits 2 without a review model", async () => {
+		expect(await run("--independence", "openai-codex/gpt-6.1-sol", "anthropic/claude-opus-5-5")).toEqual({ exitCode: 0, stdout: "cross-provider\n" });
+		expect(await run("--independence")).toEqual({ exitCode: 2, stdout: "" });
+	});
+});

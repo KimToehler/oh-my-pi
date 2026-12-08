@@ -1,0 +1,167 @@
+diff --git a/team-config/agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml b/team-config/agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml
+index 2956a62b8b..a14d277741 100644
+--- a/team-config/agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml
++++ b/team-config/agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml
+@@ -455,7 +455,13 @@ artifacts:
+            session file is only the one its entry names, so an entry that names none has no report
+            to count, even when the attempt itself finished: it is a failed attempt, as is one whose
+            check exits 1; an exit 0 counts the attempt and goes to Record below.
+-         - Dispatch, for each attempt: commit the change folder and confirm `git status
++         - Dispatch, for each attempt: first resolve the consultant's pin, on every entry into this
++           step (a `risky` change, a consultation the user asked for, the current-review entry):
++           run `node ~/.omp/agent/skills/review-work/scripts/reviewer-pin.mjs architecture-oracle`
++           in this session's working directory. Exit 1 means this installation assigns the agent
++           no model: dispatch nothing, write no consultation.md and leave any existing one as it is,
++           tell the user its stderr line, which names the setting to add or fix, and stop. Then
++           commit the change folder and confirm `git status
+            --porcelain -- <change-dir>` prints nothing. Set the consulted commit: when
+            consultation.md records one, compare the plan files with it by `git diff --quiet
+            <recorded commit> -- <change-dir> ':!<change-dir>/review.md'
+@@ -492,8 +498,9 @@ artifacts:
+            against the record's consulted commit; a nonzero exit means a plan file changed while
+            the attempt ran, so it failed without a check. Otherwise run `V --consultation-report
+            <session file> <change-dir>` on the session file the entry names. The attempt counts
+-           only when it exits 0. For this agent that check decides the model question; the
+-           override-first pin check after step 3's briefs is not used. Replace the entry with `<id>
++           only when it exits 0. That check compares every turn with the member's resolved
++           `architecture-oracle` pin (`reviewer-pin.mjs`) and decides the model question; the
++           model check after step 3's briefs is not used. Replace the entry with `<id>
+            <provider/model>` for every model its session file shows (the jq command after step 3's
+            briefs), with `(no report)` appended when it did not count.
+          - Retry and ask: attempts come in pairs. After a failed attempt, count the record's
+@@ -503,8 +510,8 @@ artifacts:
+            attempt's Models entry, with exactly two options: Skip, with the user's reason in their
+            words (write the `skipped` record above with every attempt and the consulted commit), or
+            Stop (leave the `pending` record, which `--reviewed` refuses, and dispatch nothing
+-           further). The question may name the cause you observed, such as a missing model entry
+-           or a configured override; a fix to the installation is the user's to make, never a
++           further). The question may name the cause you observed, such as a model the runtime
++           substituted for the pin; a fix to the installation is the user's to make, never a
+            third option. After a Stop, a session that finds the `pending` record resolves its
+            attempts (Recovery) and, their failures being even, asks again and dispatches nothing,
+            unless the user asked to consult again: that request opens the next pair, with the next
+@@ -512,7 +519,10 @@ artifacts:
+            no architecture review of your own stands in for the consultation.
+          - Record: write consultation.md from the template with Status `consulted`, the consulted
+            commit, Consultant `architecture-oracle, <id of the counted attempt>`, Models with
+-           every attempt, Bottom line the report's `bottom_line.verdict` and Skip reason `none`.
++           every attempt, Bottom line the report's `bottom_line.verdict`, Skip reason `none` and
++           `- **Warnings**:` `none`, or, when the counted attempt's label is not `cross-provider`,
++           `<id> <label> (<provider/model> vs <author models, or none>)`, with the label and the
++           author models as step 7 defines them.
+            Write the file in order: the header and `## Report` from the template, a line holding
+            only ```` ```json ````, then the report appended by redirecting the output of
+            `V --consultation-report <session file> <change-dir>` into the file (`>>`), then a line
+@@ -529,7 +539,16 @@ artifacts:
+            current-review entry, as that entry says.
+       3. Admission, before every plan-reviewer dispatch, a full round or a delta check (from step
+          2, from the incomplete-round re-run below, which resumes here, and from step 5's delta
+-         checks): when gate.md makes the change `risky`, or the user asked for a consultation of
++         checks): first resolve both pins, before step 2a or any dispatch, with
++         `node ~/.omp/agent/skills/review-work/scripts/reviewer-pin.mjs plan-reviewer` and
++         `node ~/.omp/agent/skills/review-work/scripts/reviewer-pin.mjs blocker-verifier` in this
++         session's working directory. Each prints the member's pin: `task.agentModelOverrides.<agent>`,
++         else the `model` of the agent's definition in the agent directory, with an `@role` expanded
++         through the member's `modelRoles` only. Exit 1 from either means this installation assigns
++         that agent no model: dispatch nothing, write no review.md and leave any existing one as
++         it is, tell the user the stderr line, which names the setting to add or fix, and stop. A
++         resume resolves them again; no pin carries over from an earlier session. Then, when
++         gate.md makes the change `risky`, or the user asked for a consultation of
+          this change, and the change folder holds no consultation.md or a `pending` one, dispatch
+          nothing and run step 2a. Otherwise dispatch the round for the depth step 2 read:
+          - `standard`: dispatch one fresh plan-reviewer item with the all-scopes paragraph.
+@@ -648,21 +667,21 @@ artifacts:
+          on. `read history://<subagent id>` prints the path of that dispatch's session file; take
+          the distinct provider and model of its assistant turns from that file with
+          `jq -r 'select(.type=="message" and .message.role=="assistant") | .message.provider + "/" + .message.model' <file> | sort -u`
+-         and find the agent's pin: the entry for that agent in
+-         `omp config get task.agentModelOverrides`, else the model named in its definition under
+-         `$(omp config path)/agents/`. When neither source names a model, this installation has no
+-         pin for that agent: write no review.md, tell the user to add
+-         `task.agentModelOverrides.<agent>` to the agent configuration, and stop. Compare model
++         and resolve the agent's pin with
++         `node ~/.omp/agent/skills/review-work/scripts/reviewer-pin.mjs <agent>` in this session's
++         working directory; the `model` of the JSON line it prints is the pin's model name. Exit 1
++         means this installation has no pin for that agent: write no review.md, tell the user its
++         stderr line, which names the setting to add or fix, and stop. Compare model
+          names, never routes: pipe that list into
+-         `xargs node ~/.omp/agent/skills/review-work/scripts/model-name.mjs | sort -u`, run
+-         `node ~/.omp/agent/skills/review-work/scripts/model-name.mjs <pin>`, and the dispatch ran
+-         on its pin only when the first prints exactly one line, equal to the second's; the
+-         provider takes no part. The pinned model reached through another provider counts, and
++         `xargs node ~/.omp/agent/skills/review-work/scripts/model-name.mjs | sort -u`, and the
++         dispatch ran on its pin only when that prints exactly one line, equal to the pin's
++         `model`; neither the provider nor the effort takes part. The pinned model reached through
++         another provider counts, and
+          `- **Models**:` still records each full `provider/model`. A dispatch that ran on any
+          other model counts as a dispatch without a structured result, whatever it returned: the
+          runtime substitutes a pinned model silently on a credential or retry fallback, and a
+          verdict from the substitute is not the independent draw this budget assumes. Name no
+-         model here; read the pin from the configuration every time.
++         model here; resolve the pin every time.
+ 
+          A reviewer without a structured verdict (the task failed, its output does not parse, you
+          stopped it because it made no progress, or it ran on another model name) gets one fresh retry
+@@ -693,7 +712,9 @@ artifacts:
+          a session interrupted or cancelled while it runs must leave the round's rejection
+          durable: without that commit an earlier OKAY record stays current on the unchanged digest
+          and `--reviewed` keeps authorizing apply over blockers that were already delivered.
+-         Then dispatch one fresh task item,
++         Then resolve the `blocker-verifier` pin again as step 3's admission does, also on a resume
++         that reaches this step without step 3; on exit 1 dispatch nothing, keep the record just
++         committed, tell the user the stderr line and stop. Then dispatch one fresh task item,
+          `agent: "blocker-verifier"`, `solutionSpace: "Triage of plan-review blockers; outcomes
+          unknown"`, with the brief below, the two paths and every blocker copied verbatim from the
+          delivered payload (`read agent://<id>`), never retyped, paraphrased or filtered. Carry no
+@@ -850,10 +871,26 @@ artifacts:
+          as having no result and every entry of an earlier record of this round that this one
+          replaces included, as `<subagent id> <provider/model>` with every
+          further model that dispatch ran on appended and `(no verdict)` after an attempt whose
+-         result did not count, and `- **Awaiting**:` naming what is open when you write it
++         result did not count, `- **Warnings**:` (below), and `- **Awaiting**:` naming what is open
++         when you write it
+          (`none`, `exception`, `exhaustion`, `incomplete`, `scope` or `triage`). Verdict is OKAY
+          when no confirmed blocking finding, no untriaged finding and no finding awaiting an
+          answer remains open, otherwise REJECT.
++         `- **Warnings**:` is `none`, or one entry per counted `plan-reviewer` or
++         `blocker-verifier` dispatch of this round whose label is not `cross-provider`, as
++         `<subagent id> <label> (<provider/model> vs <author models, or none>)`. The label is what
++         `node ~/.omp/agent/skills/review-work/scripts/model-name.mjs --independence <provider/model> <author model>...`
++         prints for the dispatch. The author models are known only when this session created the
++         change folder: `$PI_SESSION_FILE`, or a subagent session file in
++         `${PI_SESSION_FILE%.jsonl}/`, holds a tool result with `Created change '<change name>'`,
++         which only `openspec new change` prints, and only when it creates the folder (a `write` or
++         `edit` of a change file proves nothing, since `write` also overwrites). Find it with
++         `jq -r 'select(.type=="message" and .message.role=="toolResult") | .message.content[]? | .text? // empty' <file> | grep -F "Created change '<change name>'"`.
++         The author models are then the distinct `provider/model` of the assistant turns in
++         `$PI_SESSION_FILE` and in every subagent session file there that records a `write` or
++         `edit` call on a path inside the change folder. Otherwise pass no author model, so the
++         label is `unprovable`. A label is a warning only: it never blocks the review and never
++         changes whether a dispatch counts.
+          A round whose exhaustion ask a standing answer Fix answered (step 5) has no open ask and
+          is recorded with Awaiting `none`.
+          `## Blockers`: `none` for OKAY; for REJECT one `### <Scope> (<subagent id>)` subsection
+diff --git a/team-config/agent/skills/review-work/openspec/schemas/omp-gated/templates/consultation.md b/team-config/agent/skills/review-work/openspec/schemas/omp-gated/templates/consultation.md
+index c6d53ce957..298bbac452 100644
+--- a/team-config/agent/skills/review-work/openspec/schemas/omp-gated/templates/consultation.md
++++ b/team-config/agent/skills/review-work/openspec/schemas/omp-gated/templates/consultation.md
+@@ -6,6 +6,7 @@
+ - **Models**: <one entry per attempt, "<subagent id> <provider/model>", further models appended, "(no report)" after an attempt that did not count, "<subagent id> dispatched" with its session file once known for an attempt not yet resolved; none when skipped before any dispatch>
+ - **Bottom line**: <the report's verdict; none when pending or skipped>
+ - **Skip reason**: <none, or the user's reason in their words>
++- **Warnings**: <none, or the counted attempt when its independence label is not cross-provider: "<subagent id> <label> (<provider/model> vs <author models, or none>)">
+ 
+ ## Report
+ 
+diff --git a/team-config/agent/skills/review-work/openspec/schemas/omp-gated/templates/review.md b/team-config/agent/skills/review-work/openspec/schemas/omp-gated/templates/review.md
+index c6ef8e7c53..036fa87da5 100644
+--- a/team-config/agent/skills/review-work/openspec/schemas/omp-gated/templates/review.md
++++ b/team-config/agent/skills/review-work/openspec/schemas/omp-gated/templates/review.md
+@@ -7,6 +7,7 @@
+ - **Verifier**: blocker-verifier, <subagent id, or none when no verifier result stands: no finding needed triage, or this record was written before the dispatch>
+ - **Models**: <one entry per dispatch of this round, retries and attempts that counted as having no result included: "<subagent id> <provider/model>", further models that dispatch ran on appended, "(no verdict)" after an attempt whose result did not count>
+ - **Round**: <1 for the first full round, incremented once per further full round and once per delta check>
++- **Warnings**: <none, or one entry per counted plan-reviewer or blocker-verifier dispatch whose independence label is not cross-provider: "<subagent id> <label> (<provider/model> vs <author models, or none>)">
+ - **Awaiting**: <none, exception, exhaustion, incomplete, scope or triage>
+ - **Override**: none
+ 

@@ -1,11 +1,45 @@
 import * as fs from "node:fs/promises";
 import * as os from "node:os";
 import * as path from "node:path";
-import { afterEach, describe, expect, it } from "bun:test";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "bun:test";
 
 const SCRIPT = path.join(import.meta.dir, "validate-openspec-change.mjs");
 const PROPOSAL_TEMPLATE = path.join(import.meta.dir, "..", "openspec", "schemas", "omp-gated", "templates", "proposal.md");
+const NODE = Bun.which("node") ?? "node";
 const roots: string[] = [];
+
+type OmpConfig = { overrides?: Record<string, unknown>; roles?: Record<string, unknown> };
+/** A `bin` directory under `home` whose fake `omp config get <key> --json` prints `config` as the real CLI does. */
+async function fakeOmp(home: string, config: OmpConfig): Promise<string> {
+	const settings: Record<string, unknown> = { "task.agentModelOverrides": config.overrides, modelRoles: config.roles };
+	for (const [key, value] of Object.entries(settings)) await Bun.write(path.join(home, `${key}.json`), JSON.stringify({ key, value, type: "record" }));
+	const bin = path.join(home, "bin");
+	await Bun.write(path.join(bin, "omp"), `#!/bin/sh\n[ "$1" = config ] && [ "$2" = get ] && [ "$4" = --json ] || exit 64\nexec /bin/cat "${home}/$3.json"\n`);
+	await fs.chmod(path.join(bin, "omp"), 0o755);
+	return bin;
+}
+/** `PATH` with the fake `omp` of `bin` first, so the member's real configuration never reaches a test. */
+const ompFirst = (bin: string) => `${bin}${path.delimiter}${process.env.PATH ?? ""}`;
+
+// Every run sees a fake `omp` serving no override and no role, so the consultation pin is the definition's.
+let noOverrideHome = "";
+let noOverride = "";
+beforeAll(async () => {
+	noOverrideHome = await fs.mkdtemp(path.join(os.tmpdir(), "openspec-omp-"));
+	noOverride = ompFirst(await fakeOmp(noOverrideHome, {}));
+});
+afterAll(async () => {
+	await fs.rm(noOverrideHome, { recursive: true, force: true });
+});
+
+function exec(script: string, PATH: string, args: string[]): { exitCode: number; stdout: string; stderr: string } {
+	const result = Bun.spawnSync([NODE, script, ...args], { env: { ...process.env, PATH } });
+	return {
+		exitCode: result.exitCode,
+		stdout: result.stdout.toString(),
+		stderr: result.stderr.toString(),
+	};
+}
 
 async function fixture(at?: string): Promise<string> {
 	const root = at ?? (await fs.mkdtemp(path.join(os.tmpdir(), "openspec-change-")));
@@ -87,12 +121,7 @@ async function withGateCriteria(root: string): Promise<void> {
 }
 
 function run(...args: string[]): { exitCode: number; stdout: string; stderr: string } {
-	const result = Bun.spawnSync(["node", SCRIPT, ...args]);
-	return {
-		exitCode: result.exitCode,
-		stdout: result.stdout.toString(),
-		stderr: result.stderr.toString(),
-	};
+	return exec(SCRIPT, noOverride, args);
 }
 
 afterEach(async () => {
@@ -1138,7 +1167,7 @@ The system SHALL export records in batches.
 		const home = await fs.mkdtemp(path.join(os.tmpdir(), "consultation-skill-"));
 		roots.push(home);
 		const scripts = path.join(home, "skills", "review-work", "scripts");
-		for (const name of ["validate-openspec-change.mjs", "folder-plan.mjs", "plan-contract.mjs", "model-name.mjs"])
+		for (const name of ["validate-openspec-change.mjs", "folder-plan.mjs", "plan-contract.mjs", "model-name.mjs", "reviewer-pin.mjs"])
 			await fs.cp(path.join(import.meta.dir, name), path.join(scripts, name));
 		const template = path.join(home, "skills", "review-work", "openspec", "schemas", "omp-gated", "templates", "consultation.md");
 		await fs.cp(CONSULTATION_TEMPLATE, template);
@@ -1146,10 +1175,7 @@ The system SHALL export records in batches.
 		await fs.cp(ORACLE_DEFINITION, definition);
 		return { script: path.join(scripts, "validate-openspec-change.mjs"), template, definition };
 	}
-	const runCopy = (script: string, ...args: string[]) => {
-		const result = Bun.spawnSync(["node", script, ...args]);
-		return { exitCode: result.exitCode, stdout: result.stdout.toString(), stderr: result.stderr.toString() };
-	};
+	const runCopy = (script: string, ...args: string[]) => exec(script, noOverride, args);
 	/** Rewrites the copied definition's `output` JSON, its last frontmatter key. */
 	async function changeSchema(definition: string, change: (schema: Record<string, any>) => void): Promise<void> {
 		const [, front, ...body] = (await Bun.file(definition).text()).split(/^---$/m);
@@ -1207,6 +1233,49 @@ The system SHALL export records in batches.
 			const refused = runCopy(copy.script, "--consultation-report", await attempt(root, root, [{ yield: { id: "y1", data: REPORT() } }]), root);
 			expect(refused.exitCode).toBe(1);
 			expect(refused.stderr).toContain("unsupported JTD form optionalProperties");
+		});
+	});
+
+	describe("consultation pin", () => {
+		const ACCEPTED = REPORT({ findings: [FINDING("F1", { counterevidence: "" })] });
+		/** `--consultation-report` of an attempt whose every turn ran on `model`, under a fake `omp` serving `config`. */
+		async function report(config: OmpConfig, model: string) {
+			const root = await changeFixture();
+			const file = await attempt(root, root, [{ model }, { model, yield: { id: "y1", data: ACCEPTED } }]);
+			const home = await fs.mkdtemp(path.join(os.tmpdir(), "consultation-omp-"));
+			roots.push(home);
+			return exec(SCRIPT, ompFirst(await fakeOmp(home, config)), ["--consultation-report", file, root]);
+		}
+
+		it("consultation-report accepts the override's model", async () => {
+			const config = { overrides: { "architecture-oracle": "openai-codex/gpt-6.1-sol:high" } };
+			expect(await report(config, "openai-codex/gpt-6.1-sol")).toEqual({ exitCode: 0, stdout: `${JSON.stringify(ACCEPTED)}\n`, stderr: "" });
+		});
+		it("consultation-report accepts a role-resolved pin and refuses the definition's model under that override", async () => {
+			const config = { overrides: { "architecture-oracle": "@consult" }, roles: { consult: "router/cc/claude-opus-5-5:high" } };
+			expect(await report(config, "anthropic/claude-opus-5-5")).toEqual({ exitCode: 0, stdout: `${JSON.stringify(ACCEPTED)}\n`, stderr: "" });
+			const refused = await report(config, "anthropic/claude-fable-5-2");
+			expect(refused.exitCode).toBe(1);
+			expect(refused.stdout).toBe("");
+			expect(refused.stderr).toContain("ran on anthropic/claude-fable-5-2, expected router/cc/claude-opus-5-5:high");
+		});
+		it("consultation-report names the missing override when the pin does not resolve", async () => {
+			const copy = await skillCopy();
+			await edit(copy.definition, (await Bun.file(copy.definition).text()).match(/^model:.*\n/m)?.[0] ?? "model:", "");
+			const root = await changeFixture();
+			const refused = runCopy(copy.script, "--consultation-report", await attempt(root, root, [{ yield: { id: "y1", data: ACCEPTED } }]), root);
+			expect(refused.exitCode).toBe(1);
+			expect(refused.stderr).toContain("task.agentModelOverrides.architecture-oracle");
+		});
+		it("consultation-report exits 1 when omp is not on PATH", async () => {
+			const root = await changeFixture();
+			const file = await attempt(root, root, [{ yield: { id: "y1", data: ACCEPTED } }]);
+			const empty = path.join(root, "no-omp");
+			await fs.mkdir(empty);
+			const refused = exec(SCRIPT, empty, ["--consultation-report", file, root]);
+			expect(refused.exitCode).toBe(1);
+			expect(refused.stdout).toBe("");
+			expect(refused.stderr).toContain("omp is not on PATH");
 		});
 	});
 });
