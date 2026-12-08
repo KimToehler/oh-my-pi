@@ -55,7 +55,7 @@ Alternative: keep `lesson-scope` and prepend the order. Rejected: its main conte
 
 ### D2 `learn` follows the order through the team AGENTS.md, not through its tool prompt
 
-**Pending Tim's confirmation.** "Lessons and team rules" in `team-config/agent/AGENTS.md` becomes: after a correction, file the lesson by `rule://lesson-filing`; `learn` only for what none of the four can carry, i.e. personal or machine-local context; the remote-memory consent and the team-rule sentence stay. The team `AGENTS.md` is in every request of every installed session, so the instruction is in force exactly when `learn` is.
+**Confirmed by Tim on 2026-12-08.** "Lessons and team rules" in `team-config/agent/AGENTS.md` becomes: after a correction, file the lesson by `rule://lesson-filing`; `learn` only for what none of the four can carry, i.e. personal or machine-local context; the remote-memory consent and the team-rule sentence stay. The team `AGENTS.md` is in every request of every installed session, so the instruction is in force exactly when `learn` is.
 
 Alternative: also edit `packages/coding-agent/src/prompts/tools/learn.md` in the fork. Rejected by default: the file is upstream-owned, every upstream sync would carry the conflict, and the tool prompt serves users without the team config. An upstream PR is the route if the tool itself should know the order; Tim holds upstream PRs for now.
 
@@ -71,7 +71,7 @@ Alternative: set `includeWorkspaceTree: true` in the team seed so nested `AGENTS
 
 ### D5 Budget and disposition
 
-The proposal's table is a proposal; Tim fixes it before apply. The budget 3,900 characters is the proposed table's projection (3,841 characters of listed rules that remain, minus shorter names, plus the `lesson-filing` line) with about 200 characters of slack. If Tim keeps more rules, the budget in the spec and the test moves to the confirmed table's projection plus the same slack before the review runs.
+Tim confirmed the proposal's table unchanged on 2026-12-08. The budget 3,900 characters is that table's projection (3,841 characters of listed rules that remain, minus shorter names, plus the `lesson-filing` line) with about 200 characters of slack.
 
 Merges keep each lesson's unique point in one or two sentences of its carrier; incident narratives (origin repositories, round counts) are dropped, since the repository is public and the rules carry no repository-private evidence. Renamed lessons lose the hash suffix; nothing in the repository links them.
 
@@ -148,8 +148,6 @@ Paths: `E` = `.omp/team-config/evidence/gate/lesson-pipeline`.
 
 After merge: `bun scripts/install-team-config.ts` (or `scripts/deploy-local.sh`) for each agent dir, then restart running sessions. Rollback: revert the merge commit and reinstall; the installer restores the removed files.
 
-## Pending decisions (Tim, before apply)
+## Confirmed decisions
 
-1. The disposition column of the proposal's table.
-2. D2: `learn` follows the order through the team `AGENTS.md` only, without editing the upstream-owned tool prompt.
-3. D3: tier 3 limited to `AGENTS.md` files omp loads; no `includeWorkspaceTree`.
+Tim confirmed on 2026-12-08, before the plan review: the disposition column of the proposal's table as proposed; D2 (`learn` follows the order through the team `AGENTS.md` only, the upstream-owned tool prompt stays); D3 (tier 3 limited to `AGENTS.md` files omp loads, no `includeWorkspaceTree`).

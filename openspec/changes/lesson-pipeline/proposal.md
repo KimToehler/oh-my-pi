@@ -16,7 +16,7 @@ Every lesson so far became a rule. The team rule set ships 28 listed rules, 22 o
 
 ### Disposition of the 22 lesson rules
 
-**Status: proposal. Tim sets the final column before apply; the budget in the spec follows the confirmed table (design D5).** Chars = listing characters per request today.
+**Status: confirmed by Tim on 2026-12-08 as proposed; the budget in the spec follows this table (design D5).** Chars = listing characters per request today.
 
 | # | Lesson rule | Chars | Proposed | Target | Reason |
 |---|---|---|---|---|---|

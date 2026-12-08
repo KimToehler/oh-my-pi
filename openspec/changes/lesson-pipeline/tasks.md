@@ -1,6 +1,6 @@
 # Tasks
 
-Paths: `R` = `team-config/agent/rules`, `E` = `.omp/team-config/evidence/gate/lesson-pipeline`. Verify commands spell them out and run from the repository root. The dispositions follow the proposal's table as Tim confirmed it; a row Tim changed changes the matching task before apply.
+Paths: `R` = `team-config/agent/rules`, `E` = `.omp/team-config/evidence/gate/lesson-pipeline`. Verify commands spell them out and run from the repository root. The dispositions follow the proposal's table as Tim confirmed it.
 
 ## 1. Baseline and budget test
 
