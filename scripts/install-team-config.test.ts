@@ -1,9 +1,11 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
+import { getSupportedEfforts } from "@oh-my-pi/pi-catalog/model-thinking";
+import { getBundledModels } from "@oh-my-pi/pi-catalog/models";
 import { expandRoleAlias, normalizeModelPatternList } from "@oh-my-pi/pi-coding-agent/config/model-resolver";
 import { isEnoent, parseFrontmatter, TempDir } from "@oh-my-pi/pi-utils";
-import { type InstallOptions, installTeamConfig, teamConfigTargets } from "./install-team-config";
+import { type InstallOptions, installTeamConfig, runInstall, teamConfigTargets } from "./install-team-config";
 
 const dirs: TempDir[] = [];
 afterEach(async () => {
@@ -844,17 +846,160 @@ describe("team config providers", () => {
 	});
 
 	test("provider check reports router routes behind literal pins and role references", async () => {
-		const t = await setup({
-			"seed/config.yml": "modelRoles:\n  default: anthropic/claude-opus-5-5:high\n  review: router/cx/gpt-6.1-sol\n",
-			"agent/agents/by-role.md": '---\nname: by-role\nmodel: "@review"\n---\nbody\n',
-			"agent/agents/literal.md": "---\nname: literal\nmodel: router/cc/claude-fable-5-2:high\n---\nbody\n",
-			"agent/agents/native.md": "---\nname: native\nmodel: anthropic/claude-fable-5-2:high\n---\nbody\n",
-		});
-		await t.install();
-		expect(await nonBuiltInSelectors(t.agentDir, t.repoDir)).toEqual([
+		const tmp = await TempDir.create("team-config-providers-");
+		dirs.push(tmp);
+		const agentDir = path.join(tmp.path(), "agent");
+		const files: Record<string, string> = {
+			"config.yml": "modelRoles:\n  default: anthropic/claude-opus-5-5:high\n  review: router/cx/gpt-6.1-sol\n",
+			"agents/by-role.md": '---\nname: by-role\nmodel: "@review"\n---\nbody\n',
+			"agents/literal.md": "---\nname: literal\nmodel: router/cc/claude-fable-5-2:high\n---\nbody\n",
+			"agents/native.md": "---\nname: native\nmodel: anthropic/claude-fable-5-2:high\n---\nbody\n",
+		};
+		for (const [rel, content] of Object.entries(files)) await Bun.write(path.join(agentDir, rel), content);
+		expect(await nonBuiltInSelectors(agentDir, path.join(tmp.path(), "repo"))).toEqual([
 			"modelRoles.review: router/cx/gpt-6.1-sol",
 			"agents/by-role.md: @review",
 			"agents/literal.md: router/cc/claude-fable-5-2:high",
 		]);
+	});
+});
+
+/** Every file under `dir` (recursive, manifest included) with its bytes as base64; empty when `dir` is missing. */
+async function snapshot(dir: string): Promise<Record<string, string>> {
+	const files: Record<string, string> = {};
+	let entries: string[];
+	try {
+		entries = await fs.readdir(dir, { recursive: true });
+	} catch (err) {
+		if (isEnoent(err)) return files;
+		throw err;
+	}
+	for (const rel of entries.sort()) {
+		const file = path.join(dir, rel);
+		if ((await fs.lstat(file)).isFile()) files[rel] = Buffer.from(await fs.readFile(file)).toString("base64");
+	}
+	return files;
+}
+
+/** The message the install fails with; fails the test when it succeeds. */
+async function refusal(install: () => Promise<unknown>): Promise<string> {
+	try {
+		await install();
+	} catch (err) {
+		return err instanceof Error ? err.message : String(err);
+	}
+	throw new Error("install succeeded");
+}
+
+const UNKNOWN = "openai-codex/gpt-6.1-sool";
+const KNOWN = "anthropic/claude-opus-5-5";
+const EFFORTS = ["minimal", "low", "medium", "high", "xhigh", "max"] as const;
+
+/** A bundled model with one effort it supports and one it does not, chosen from the current catalog. */
+function modelWithUnsupportedEffort(): { selector: string; supported: string; unsupported: string; efforts: readonly string[] } {
+	for (const provider of BUILT_IN_PROVIDERS) {
+		for (const model of getBundledModels(provider)) {
+			const efforts = getSupportedEfforts(model);
+			const unsupported = EFFORTS.find(effort => !efforts.includes(effort));
+			if (efforts.length > 0 && unsupported)
+				return { selector: `${provider}/${model.id}`, supported: efforts[0], unsupported, efforts };
+		}
+	}
+	throw new Error("no bundled model lacks an effort");
+}
+
+describe("shipped model selectors", () => {
+	for (const [source, files, named] of [
+		["a modelRoles value", { "seed/config.yml": `modelRoles:\n  review: ${UNKNOWN}:high\n` }, `seed/config.yml modelRoles.review: ${UNKNOWN}:high`],
+		[
+			"a task.agentModelOverrides value",
+			{ "seed/config.yml": `task:\n  agentModelOverrides:\n    auditor: ${UNKNOWN}\n` },
+			`seed/config.yml task.agentModelOverrides.auditor: ${UNKNOWN}`,
+		],
+		[
+			"a retry.fallbackChains key",
+			{ "seed/config.yml": `retry:\n  fallbackChains:\n    ${UNKNOWN}:\n      - ${KNOWN}\n` },
+			`seed/config.yml retry.fallbackChains: ${UNKNOWN}`,
+		],
+		[
+			"a retry.fallbackChains entry",
+			{ "seed/config.yml": `retry:\n  fallbackChains:\n    ${KNOWN}:\n      - ${UNKNOWN}\n` },
+			`seed/config.yml retry.fallbackChains.${KNOWN}: ${UNKNOWN}`,
+		],
+		["an agent model string", { "agent/agents/a.md": `---\nname: a\nmodel: ${UNKNOWN}:high\n---\nbody\n` }, `agent/agents/a.md model: ${UNKNOWN}:high`],
+		["a comma-list agent model", { "agent/agents/a.md": `---\nname: a\nmodel: ${KNOWN}, ${UNKNOWN}\n---\nbody\n` }, `agent/agents/a.md model: ${UNKNOWN}`],
+		[
+			"a YAML-list agent model",
+			{ "agent/agents/a.md": `---\nname: a\nmodel:\n  - ${KNOWN}\n  - ${UNKNOWN}\n---\nbody\n` },
+			`agent/agents/a.md model: ${UNKNOWN}`,
+		],
+	] as const) {
+		test(`refuses an unknown model in every selector source: ${source}`, async () => {
+			const t = await setup(files);
+			const message = await refusal(() => t.install());
+			expect(message).toContain(`${named}: unknown model`);
+			expect(await fs.exists(t.agentDir)).toBe(false);
+		});
+	}
+
+	test("refuses an effort the model does not support, naming the supported efforts", async () => {
+		const { selector, supported, unsupported, efforts } = modelWithUnsupportedEffort();
+		const t = await setup({
+			"seed/config.yml": `modelRoles:\n  deep: ${selector}:${supported}\n`,
+			"agent/agents/literal.md": `---\nname: literal\nmodel: ${selector}:${unsupported}\n---\nbody\n`,
+			"agent/agents/alias.md": `---\nname: alias\nmodel: "@deep:${unsupported}"\n---\nbody\n`,
+		});
+		const message = await refusal(() => t.install());
+		const reason = `effort "${unsupported}" not supported by ${selector} (supports: ${efforts.join(", ")})`;
+		expect(message).toContain(`agent/agents/literal.md model: ${selector}:${unsupported}: ${reason}`);
+		expect(message).toContain(`agent/agents/alias.md model: @deep:${unsupported}: ${selector}:${unsupported}: ${reason}`);
+		expect(message).not.toContain("modelRoles.deep:");
+		expect(await fs.exists(t.agentDir)).toBe(false);
+	});
+
+	test("refuses an unset role and a role cycle", async () => {
+		const t = await setup({
+			"seed/config.yml": 'modelRoles:\n  a: "@b"\n  b: "@a"\ntask:\n  agentModelOverrides:\n    reviewer: "@review"\n',
+		});
+		const message = await refusal(() => t.install());
+		expect(message).toContain("seed/config.yml task.agentModelOverrides.reviewer: @review: modelRoles.review is not set");
+		expect(message).toMatch(/seed\/config\.yml modelRoles\.a: @b: roles form a cycle through modelRoles\.[ab]/);
+		expect(await fs.exists(t.agentDir)).toBe(false);
+	});
+
+	test("refuses a selector without a provider", async () => {
+		const t = await setup({ "agent/agents/a.md": "---\nname: a\nmodel: gpt-6.1-sol:high\n---\nbody\n" });
+		expect(await refusal(() => t.install())).toContain("agent/agents/a.md model: gpt-6.1-sol:high: no provider");
+		expect(await fs.exists(t.agentDir)).toBe(false);
+	});
+
+	test("names every failing selector in one error", async () => {
+		const t = await setup({
+			"seed/config.yml": `modelRoles:\n  review: ${UNKNOWN}\n`,
+			"agent/agents/a.md": "---\nname: a\nmodel: gpt-6.1-sol\n---\nbody\n",
+			"agent/agents/b.md": `---\nname: b\nmodel: "@missing"\n---\nbody\n`,
+		});
+		const message = await refusal(() => t.install());
+		expect(message).toContain(`seed/config.yml modelRoles.review: ${UNKNOWN}: unknown model`);
+		expect(message).toContain("agent/agents/a.md model: gpt-6.1-sol: no provider");
+		expect(message).toContain("agent/agents/b.md model: @missing: modelRoles.missing is not set");
+	});
+
+	test("a failing check with profiles leaves every target byte-identical", async () => {
+		const t = await setup({
+			"seed/config.yml": `modelRoles:\n  review: ${KNOWN}:high\n`,
+			"agent/agents/a.md": `---\nname: a\nmodel: "@review"\n---\nbody\n`,
+			"agent/rules/r.md": "rule\n",
+		});
+		const profileDir = path.join(path.dirname(t.agentDir), "profiles", "p", "agent");
+		const targets = [t.agentDir, profileDir];
+		await runInstall({ repoDir: t.repoDir, targets, timestamp: "t0" });
+		await Bun.write(t.agent("rules/r.md"), "local edit\n");
+		const before = await Promise.all(targets.map(snapshot));
+		await Bun.write(t.repo("agent/rules/r.md"), "rule 2\n");
+		await Bun.write(t.repo("agent/agents/a.md"), `---\nname: a\nmodel: ${UNKNOWN}:high\n---\nbody\n`);
+		const message = await refusal(() => runInstall({ repoDir: t.repoDir, targets, timestamp: "t1" }));
+		expect(message).toContain(`agent/agents/a.md model: ${UNKNOWN}:high: unknown model`);
+		expect(await Promise.all(targets.map(snapshot))).toEqual(before);
 	});
 });
