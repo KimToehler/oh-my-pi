@@ -896,7 +896,12 @@ const KNOWN = "anthropic/claude-opus-5-5";
 const EFFORTS = ["minimal", "low", "medium", "high", "xhigh", "max"] as const;
 
 /** A bundled model with one effort it supports and one it does not, chosen from the current catalog. */
-function modelWithUnsupportedEffort(): { selector: string; supported: string; unsupported: string; efforts: readonly string[] } {
+function modelWithUnsupportedEffort(): {
+	selector: string;
+	supported: string;
+	unsupported: string;
+	efforts: readonly string[];
+} {
 	for (const provider of BUILT_IN_PROVIDERS) {
 		for (const model of getBundledModels(provider)) {
 			const efforts = getSupportedEfforts(model);
@@ -910,7 +915,11 @@ function modelWithUnsupportedEffort(): { selector: string; supported: string; un
 
 describe("shipped model selectors", () => {
 	for (const [source, files, named] of [
-		["a modelRoles value", { "seed/config.yml": `modelRoles:\n  review: ${UNKNOWN}:high\n` }, `seed/config.yml modelRoles.review: ${UNKNOWN}:high`],
+		[
+			"a modelRoles value",
+			{ "seed/config.yml": `modelRoles:\n  review: ${UNKNOWN}:high\n` },
+			`seed/config.yml modelRoles.review: ${UNKNOWN}:high`,
+		],
 		[
 			"a task.agentModelOverrides value",
 			{ "seed/config.yml": `task:\n  agentModelOverrides:\n    auditor: ${UNKNOWN}\n` },
@@ -926,8 +935,16 @@ describe("shipped model selectors", () => {
 			{ "seed/config.yml": `retry:\n  fallbackChains:\n    ${KNOWN}:\n      - ${UNKNOWN}\n` },
 			`seed/config.yml retry.fallbackChains.${KNOWN}: ${UNKNOWN}`,
 		],
-		["an agent model string", { "agent/agents/a.md": `---\nname: a\nmodel: ${UNKNOWN}:high\n---\nbody\n` }, `agent/agents/a.md model: ${UNKNOWN}:high`],
-		["a comma-list agent model", { "agent/agents/a.md": `---\nname: a\nmodel: ${KNOWN}, ${UNKNOWN}\n---\nbody\n` }, `agent/agents/a.md model: ${UNKNOWN}`],
+		[
+			"an agent model string",
+			{ "agent/agents/a.md": `---\nname: a\nmodel: ${UNKNOWN}:high\n---\nbody\n` },
+			`agent/agents/a.md model: ${UNKNOWN}:high`,
+		],
+		[
+			"a comma-list agent model",
+			{ "agent/agents/a.md": `---\nname: a\nmodel: ${KNOWN}, ${UNKNOWN}\n---\nbody\n` },
+			`agent/agents/a.md model: ${UNKNOWN}`,
+		],
 		[
 			"a YAML-list agent model",
 			{ "agent/agents/a.md": `---\nname: a\nmodel:\n  - ${KNOWN}\n  - ${UNKNOWN}\n---\nbody\n` },
@@ -952,17 +969,22 @@ describe("shipped model selectors", () => {
 		const message = await refusal(() => t.install());
 		const reason = `effort "${unsupported}" not supported by ${selector} (supports: ${efforts.join(", ")})`;
 		expect(message).toContain(`agent/agents/literal.md model: ${selector}:${unsupported}: ${reason}`);
-		expect(message).toContain(`agent/agents/alias.md model: @deep:${unsupported}: ${selector}:${unsupported}: ${reason}`);
+		expect(message).toContain(
+			`agent/agents/alias.md model: @deep:${unsupported}: ${selector}:${unsupported}: ${reason}`,
+		);
 		expect(message).not.toContain("modelRoles.deep:");
 		expect(await fs.exists(t.agentDir)).toBe(false);
 	});
 
 	test("refuses an unset role and a role cycle", async () => {
 		const t = await setup({
-			"seed/config.yml": 'modelRoles:\n  a: "@b"\n  b: "@a"\ntask:\n  agentModelOverrides:\n    reviewer: "@review"\n',
+			"seed/config.yml":
+				'modelRoles:\n  a: "@b"\n  b: "@a"\ntask:\n  agentModelOverrides:\n    reviewer: "@review"\n',
 		});
 		const message = await refusal(() => t.install());
-		expect(message).toContain("seed/config.yml task.agentModelOverrides.reviewer: @review: modelRoles.review is not set");
+		expect(message).toContain(
+			"seed/config.yml task.agentModelOverrides.reviewer: @review: modelRoles.review is not set",
+		);
 		expect(message).toMatch(/seed\/config\.yml modelRoles\.a: @b: roles form a cycle through modelRoles\.[ab]/);
 		expect(await fs.exists(t.agentDir)).toBe(false);
 	});
@@ -1005,12 +1027,15 @@ describe("shipped model selectors", () => {
 });
 
 const GATE_DEFINITIONS = {
-	"agent/agents/blocker-verifier.md": "---\nname: blocker-verifier\nmodel: openai-codex/gpt-6.1-sol:medium\n---\nbody\n",
-	"agent/agents/architecture-oracle.md": "---\nname: architecture-oracle\nmodel: anthropic/claude-fable-5-2:high\n---\nbody\n",
+	"agent/agents/blocker-verifier.md":
+		"---\nname: blocker-verifier\nmodel: openai-codex/gpt-6.1-sol:medium\n---\nbody\n",
+	"agent/agents/architecture-oracle.md":
+		"---\nname: architecture-oracle\nmodel: anthropic/claude-fable-5-2:high\n---\nbody\n",
 	"agent/agents/auditor.md": "---\nname: auditor\nmodel: openai-codex/gpt-6.1-sol:high\n---\nbody\n",
 };
 /** Resolves every gate pin: plan-reviewer through a role, the others through their definitions. */
-const GATE_SEED = 'modelRoles:\n  review: openai-codex/gpt-6.1-terra:high\ntask:\n  agentModelOverrides:\n    plan-reviewer: "@review"\n';
+const GATE_SEED =
+	'modelRoles:\n  review: openai-codex/gpt-6.1-terra:high\ntask:\n  agentModelOverrides:\n    plan-reviewer: "@review"\n';
 
 describe("gate pin warnings", () => {
 	// Any `omp` the check starts writes the marker and fails, so a process start shows in the marker and in the warnings.
@@ -1057,8 +1082,15 @@ describe("gate pin warnings", () => {
 	test("judges each target by its own configuration", async () => {
 		const t = await gateSetup();
 		const profileDir = path.join(path.dirname(t.agentDir), "profiles", "p", "agent");
-		await Bun.write(path.join(profileDir, "config.yml"), 'task:\n  agentModelOverrides:\n    plan-reviewer: "@review"\n');
-		const [primary, profile] = await runInstall({ repoDir: t.repoDir, targets: [t.agentDir, profileDir], timestamp: "t1" });
+		await Bun.write(
+			path.join(profileDir, "config.yml"),
+			'task:\n  agentModelOverrides:\n    plan-reviewer: "@review"\n',
+		);
+		const [primary, profile] = await runInstall({
+			repoDir: t.repoDir,
+			targets: [t.agentDir, profileDir],
+			timestamp: "t1",
+		});
 		expect(primary.warnings).toEqual([]);
 		expect(profile.warnings).toHaveLength(1);
 		expect(profile.warnings[0]).toStartWith("plan-reviewer: ");
@@ -1114,16 +1146,21 @@ describe("gate pin warnings", () => {
 		expect(seed.modelRoles?.audit).toBeUndefined();
 		seed.task = { ...seed.task, agentModelOverrides: { ...seed.task?.agentModelOverrides, auditor: "@audit" } };
 		await Bun.write(path.join(profileDir, "config.yml"), JSON.stringify(seed));
-		const result = Bun.spawnSync([process.execPath, path.join(import.meta.dir, "install-team-config.ts"), "--with-profiles"], {
-			cwd: home,
-			env: { HOME: home, PATH: "/usr/bin:/bin" },
-		});
+		const result = Bun.spawnSync(
+			[process.execPath, path.join(import.meta.dir, "install-team-config.ts"), "--with-profiles"],
+			{
+				cwd: home,
+				env: { HOME: home, PATH: "/usr/bin:/bin" },
+			},
+		);
 		const stdout = result.stdout.toString();
 		expect({ exitCode: result.exitCode, stderr: result.stderr.toString() }).toEqual({ exitCode: 0, stderr: "" });
 		const blocks = stdout.split(/^(?=Team config → )/m);
 		const blockOf = (dir: string) => blocks.find(block => block.startsWith(`Team config → ${dir}\n`)) ?? "";
 		expect(blockOf(defaultDir)).not.toContain("warning:");
-		const warnings = blockOf(profileDir).split("\n").filter(line => line.startsWith("  warning: "));
+		const warnings = blockOf(profileDir)
+			.split("\n")
+			.filter(line => line.startsWith("  warning: "));
 		expect(warnings).toHaveLength(1);
 		expect(warnings[0]).toStartWith("  warning: auditor: ");
 		expect(warnings[0]).toContain("modelRoles.audit");

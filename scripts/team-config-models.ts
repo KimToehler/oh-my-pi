@@ -90,7 +90,8 @@ function expand(
 	for (const inner of patterns) {
 		const result = expand(inner, roles, new Set([...visited, role]));
 		if ("problem" in result) return result;
-		for (const selector of result.selectors) selectors.push(level === undefined ? selector : withLevel(selector, level));
+		for (const selector of result.selectors)
+			selectors.push(level === undefined ? selector : withLevel(selector, level));
 	}
 	return { selectors };
 }
@@ -108,7 +109,8 @@ function checkValue(file: string, setting: string, value: unknown, roles: Record
 		}
 		for (const selector of result.selectors) {
 			const problem = concreteProblem(selector);
-			if (problem) problems.push(`${file} ${setting}: ${pattern}: ${selector === pattern ? "" : `${selector}: `}${problem}`);
+			if (problem)
+				problems.push(`${file} ${setting}: ${pattern}: ${selector === pattern ? "" : `${selector}: `}${problem}`);
 		}
 	}
 	return problems;
