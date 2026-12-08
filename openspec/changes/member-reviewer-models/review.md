@@ -1,12 +1,12 @@
 # Review
 
 - **Verdict**: OKAY
-- **Reviewed digest**: 1e74faf5bd3438bceb86064d10f4c834947bf6b96df7161d518da3eb74c2d8a8
+- **Reviewed digest**: fcc12ed0b35520775286cd799b3115e1b8f5b1c0b83645ec74c7d9cda803a3fb
 - **Depth**: standard
-- **Reviewer**: plan-reviewer, PlanReviewD3
+- **Reviewer**: plan-reviewer, PlanReviewD4
 - **Verifier**: blocker-verifier, none
-- **Models**: PlanReviewD3 openai-codex/gpt-6.1-sol
-- **Round**: 3
+- **Models**: PlanReviewD4 openai-codex/gpt-6.1-sol
+- **Round**: 4
 - **Awaiting**: none
 - **Override**: none
 
@@ -54,3 +54,4 @@ none
 - **Verifier result**: confirmed, blocking true, protected false: design.md:90 and specs/reviewer-model-pins/spec.md:66 treat a recorded proposal.md write as proof of creation, but write.ts:390 explicitly allows overwrites. Thus an ordinary fresh GPT session rewriting a Claude-authored proposal satisfies that rule, causing a Claude reviewer to be compared only with GPT and labelled cross-provider without warning. This contradicts spec.md:85 and gate.md:22, which require unprovable for a non-creating reviewing session. This is a delivered provenance defect, not merely missing verification; later checks do not resolve it. The accepted residual excludes later editors when the actual creator reviews, not misidentifying an overwriting session as creator. The realistic revision sequence breaks the promised independence-warning behaviour.
 
 - Round 3 delta check (PlanReviewD3): OKAY, no blockers and no notes; it judged delta finding 1 resolved.
+- Round 4 delta check (PlanReviewD4): the user asked to fix round 1 finding 3 (F1 deployed `main`) after the OKAY; fixed in 10470dd778. OKAY, no blockers; note: both F1 instructions pass the committed HEAD to deploy-local.sh and record the deployed commit per row.
