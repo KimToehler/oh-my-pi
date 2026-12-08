@@ -1,31 +1,43 @@
 # Review
 
 - **Verdict**: REJECT
-- **Reviewed digest**: c76032fe982dfe85083740221fc58243a2b45156e4ee9aa1be61a09db1ba379d
+- **Reviewed digest**: 420c3bdb4be23fa250771cb002ff10351ca4ac600f1abb7935c6633a6741e334
 - **Depth**: standard
-- **Reviewer**: plan-reviewer, PlanReviewLessonPipelineD2
-- **Verifier**: blocker-verifier, VerifLessonPipelineD2
-- **Models**: PlanReviewLessonPipelineD2 openai-codex/gpt-6.1-sol; VerifLessonPipelineD2 openai-codex/gpt-6.1-sol
-- **Round**: 2
+- **Reviewer**: plan-reviewer, PlanReviewLessonPipelineD3
+- **Verifier**: blocker-verifier, none
+- **Models**: PlanReviewLessonPipelineD3 openai-codex/gpt-6.1-sol
+- **Round**: 3
 - **Warnings**: none
-- **Awaiting**: exhaustion
+- **Awaiting**: triage
 - **Override**: none
 
 ## Blockers
 
-### Fix delta (PlanReviewLessonPipelineD2)
+### Fix delta (PlanReviewLessonPipelineD3)
 
 #### Delta finding 1
 
 {
   "area": "CHECK 1 — design.md D8 / tasks.md 4.2",
-  "defect": "D8 exports entire provider entries after checking only apiKey. A normal provider using a command-backed apiKey can also contain a literal gateway credential in provider headers, model headers or modelOverrides headers. That credential would enter the new models.yml despite D8's explicit no-credential guarantee. The destination protection and cleanup are specified, but the required holder/sink inventory and sentinel control remain absent for this credential-copying path. The copy is reversible; any disclosure is not.",
-  "evidence": "openspec/changes/lesson-pipeline/design.md:88 selects providers solely by apiKey and concludes 'No credential value therefore enters DIR'; tasks.md:25 adopts that setup. docs/models.md:520 documents secrets in provider/model headers, and packages/coding-agent/src/config/model-registry.ts:3170-3177 explicitly handles header-carried credentials in modelOverrides. packages/coding-agent/src/config/resolve-config-value.ts:114-117,159-174 preserves literal header values. Concrete accepted input: apiKey references a keychain command while headers contains a literal X-Team-Key.",
-  "change": "Replace whole-provider export with an explicit projection of nonsecret fields and verified secret references, including nested model fields. Reject unsupported credential-bearing values without printing them. Add a synthetic-sentinel control covering the exported input fields and retained artifacts; alternatively, acknowledge credential copies and supply the complete protected-holder/sink inventory and required safeguards."
+  "defect": "The projection treats baseUrl as nonsecret without checking it. A configured gateway URL containing authentication information is copied verbatim into DIR, contradicting D8's no-credential guarantee. The sentinel cases never exercise this retained field. The copy is removable; any subsequent disclosure is not reversible.",
+  "evidence": "openspec/changes/lesson-pipeline/design.md:90 retains baseUrl without validation; :93 claims credentials remain in the keychain/environment; :95 omits URL credentials from its controls. packages/coding-agent/src/config/models-config-schema-bundle.ts:448 accepts baseUrl as a string. packages/coding-agent/src/utils/redact-url.ts:1,12-20 explicitly recognises URL userinfo and credential-bearing query parameters. Concrete input: a command-backed apiKey alongside baseUrl: https://user:password@gateway.example/v1.",
+  "change": "Include baseUrl in the credential-safe projection boundary: reject credential-bearing URLs without printing their values, or construct the endpoint from explicitly verified nonsecret metadata. Add sentinel coverage for retained URL fields and scan the projected files and setup output."
 }
 
-- **Verifier result**: confirmed, blocking true, protected true: D8 (design.md:88) and task 4.2 select whole providers solely by apiKey, so a provider with a command-backed apiKey and literal X-Team-Key header is copied into DIR/models.yml despite the explicit no-credential guarantee. docs/models.md:520-529 supports header-carried secrets; model-registry.ts:3161-3169 preserves modelOverrides headers, and resolve-config-value.ts:114-117,159-174 preserves literal header values. This is a delivery/security defect, not merely missing verification: mode 0700, excluding configuration from captures, and eventual deletion do not prevent the additional credential copy. Ordinary gateway configuration realistically triggers it and reaches a real credential.
+- **Verifier result**: not triaged: the verifier has not returned
+
+#### Delta finding 2
+
+{
+  "area": "PROCESS 4 — design.md D8 / tasks.md 4.2",
+  "defect": "Replacing the user's enabledModels with the installed seed's allow-list can exclude M. With a normal custom provider such as onara, setting every model role to onara/model does not make that model eligible. Fresh F1 sessions then cannot start on M, or select another authenticated provider instead, invalidating the required real-surface proof. This verification regression is reversible.",
+  "evidence": "openspec/changes/lesson-pipeline/design.md:91 now specifies the installed seed plus only modelRoles; the delta removes the previous enabledModels merge. team-config/seed/config.yml:44-46 allows only anthropic/** and openai-codex/**. packages/coding-agent/src/sdk.ts:2446,2492-2501 resolves the default role against resolveAllowedModels; packages/coding-agent/src/config/model-resolver.ts:2301-2310 filters through enabledModels. tasks.md:25 and design.md's Verification plan prescribe fresh omp -p sessions without an explicit model override.",
+  "change": "Derive enabledModels from the explicitly chosen, provider-qualified M in both fresh agent directories, rather than retaining the incompatible seed scope. Check and retain the actual selected model before judging each session; exercise this setup with a custom provider outside the seed's two provider patterns."
+}
+
+- **Verifier result**: not triaged: the verifier has not returned
 
 ## Residuals
 
-- Round 1 (PlanReviewLessonPipelineR1; triage VerifLessonPipelineR1): four findings confirmed blocking (F1 credential-bearing config copy; budget negative control on the shipped set; filing-order proof missing the folder AGENTS.md and rule destinations; negative-control Verify commands without the offending file) fixed in f639b29c0c. The delta check resolved findings 2-4; finding 1 continues as delta finding 1.
+- Round 1 (PlanReviewLessonPipelineR1; triage VerifLessonPipelineR1): four findings confirmed blocking (F1 credential-bearing config copy; budget negative control on the shipped set; filing-order proof missing the folder AGENTS.md and rule destinations; negative-control Verify commands without the offending file) fixed in f639b29c0c.
+- Round 2 delta check (PlanReviewLessonPipelineD2; triage VerifLessonPipelineD2): findings 2-4 of round 1 resolved; one finding confirmed blocking and protected (provider filter by apiKey alone copies literal header credentials). Tim answered the exhaustion ask with Fix; fixed in c39eaaa63e (allowlist projection, sentinel control). This delta check resolved the header finding.
