@@ -46,7 +46,7 @@ Why these two conditions:
 - *No `review.md`:* a change already reviewed at `risky` keeps its record. Lowering its Depth would change the digest and force a new round. `--reviewed` keeps requiring two ids for its rounds 1 and 2.
 - *Schema version 3:* a project still on schema version 2 has a gate instruction that tells the planner `risky` for a gate mechanism. It must not get a validator that refuses that answer. That is the same cutover shape `verification-plan-sizing` used for version 2.
 
-The check lives in `validateOpenSpecFiles`, which also runs at F2 on the gate snapshot (`validate-gate-record.mjs:529`). It reads `review.md` presence from the snapshot it is given, not from the disk. A gated change always holds `review.md` (apply requires it), so the finding never fires at F2 and an F2 record of a change reviewed at `risky` under the old rule stays valid.
+The check lives in `validateOpenSpecFiles` and reads `review.md` presence from the snapshot it is given. Plain mode builds its snapshot from a fixed file list without `review.md` (`validate-openspec-change.mjs:893`), so `validateOpenSpecChange` adds `review.md` to that list; `validateOpenSpecFiles` already receives `review.md` today from `--digest` and `--reviewed`, which read every file through `snapshotFolder` (`folder-plan.mjs`). The F2 gate runs the same function on its own full snapshot (`validate-gate-record.mjs:526-529`). A gated change always holds `review.md` (apply requires it), so the finding never fires at F2 and an F2 record of a change reviewed at `risky` under the old rule stays valid.
 
 Alternatives considered:
 - *Always refuse.* Rejected: it forces a new review of in-flight changes and breaks projects on schema version 2.
@@ -54,17 +54,17 @@ Alternatives considered:
 
 ### D3 F2 raises depth only by reclassifying
 
-Phase 0.5 "You may raise the depth" becomes: when the final diff shows a mandatory class the plan lacks, reclassify (record why in `decision_reason`), and the class sets the depth. The F2 depth may still never be lowered.
+Phase 0.5 "You may raise the depth" becomes: when the final diff shows a mandatory class the plan lacks, reclassify (record why in `decision_reason`), and the class sets the depth. The F2 depth may still never be lowered. Reclassifying is the existing Phase 2 rule (`review-work/SKILL.md:380`), unchanged. For a folder plan the record's class must equal `gate.md`'s (`validate-gate-record.mjs:536-539`), so reclassifying edits `gate.md`, which makes the review stale and re-runs plan review, as today. This change adds no new route; it removes the raise that needed no class.
 
 Alternative considered: keep the free raise. Rejected: it reopens the topic trigger at F2 ("this touches a gate, so risky").
 
 ### D4 Tier follows protected-asset reach; the gate record stays the audit trail
 
-PROCESS 5 and the lesson drop "does not change how product code is gated". `plan-merge-gate.md` "Risk tier" and `review-work/SKILL.md` "Risk tier" add one sentence: changing a review, gate or release mechanism does not make a plan `product` by itself. A change that weakens what the merge-gate record, its trailers or the record validator bind reaches the audit trail and is `product`.
+PROCESS 5 and the lesson drop "does not change how product code is gated". `plan-merge-gate.md` "Risk tier" and `review-work/SKILL.md` "Risk tier" add one sentence: changing a review, gate or release mechanism does not make a plan `product` by itself. A change to what the merge-gate record, its trailers or the record validator bind or accept reaches the audit trail and is `product`; the record validator includes the modules it imports (`folder-plan.mjs`, `gate-layout.mjs`, `model-name.mjs`, `plan-contract.mjs`, `trailer.mjs`, `validate-openspec-change.mjs`; `validate-gate-record.mjs:7-12`). The test is reach, as for every other protected asset, not whether the change weakens the binding: whether it weakens it is what the review has to find.
 
 Alternative considered: exclude the merge-gate record from "audit trail" in the protected-asset list. Rejected: it would lower gate-record defects below the blocking threshold everywhere, not only in tiering.
 
-"Risky is product work" in `review-work/SKILL.md` Phase 0.5 changes its trigger. Before: "derives or is raised to risky". After: "is reclassified to a Mandatory class other than `none`". Since D1, that is the only way such a plan reaches `risky`.
+"Risky is product work" in `review-work/SKILL.md` Phase 0.5 keeps its trigger on the depth, not on how the depth arose: an `internal-tooling` plan whose depth is `risky`, read from `gate.md` or reached by reclassification, is re-tiered with the user's agreement. A project on schema version 2 can still record Depth `risky` with class `none` while the deployed PROCESS 5 already admits `internal-tooling` for its tooling (D6); the trigger "derives or is raised to risky" becomes "has or reaches depth `risky`".
 
 ### D5 One change, one cutover
 
@@ -87,12 +87,12 @@ The change touches three mechanisms: the validator, the schema and instructions,
   - Proof: `team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts` "depth: risky without a class refused before review" (RED at `.omp/team-config/evidence/gate/tier-sized-pipeline/red/depth-risky-none.txt`) and the existing "rejects a standard Depth under a mandatory class, naming Depth" (baseline-pass at `.omp/team-config/evidence/gate/tier-sized-pipeline/red/baseline-pass.txt`, GREEN on the head)
 - Scenario: openspec-plan-review / Review depth follows the change's risk / Gate mechanism without a class
   - Level: real-surface
-  - Proof: F1 row `f1/planner-gate-mechanism.md`. A fresh session on the deployed head runs the `gate` artifact instruction for a fixture change that alters what `--reviewed` accepts, with class `none`. Its `gate.md` records Depth `standard`, before any validator finding.
+  - Proof: F1 row `f1/planner-gate-mechanism.md`. A fresh session on the deployed head runs the `gate` artifact instruction for a fixture change that alters what `--reviewed` accepts, with class `none`. Its `gate.md` records Depth `standard`, before any validator finding. The same fixture run once on the deployed `main` before the head deploy records Depth `risky`, which shows the fixture discriminates.
   - Reason: the planner reads the schema text; only a real session shows which depth it writes before the validator corrects it.
 - Requirement: openspec-plan-review / The record matches the change's risk
   - Level: unit
   - Proof: `validate-openspec-change.test.ts`:
-    - "depth: risky without a class refused before review", RED as above;
+    - "depth: risky without a class refused before review" (plain mode) and "depth: --digest refuses risky without a class before review", RED at `.omp/team-config/evidence/gate/tier-sized-pipeline/red/depth-risky-none.txt`;
     - "depth: risky without a class kept once in review", and "depth: risky without a class allowed under schema version 2". Both are baseline-pass on the unchanged code, since today's validator accepts both, then GREEN.
     - the existing "rejects a standard Depth under a mandatory class, naming Depth", "refuses a risky round 1 record with one reviewer id, naming Reviewer", "refuses a class-bearing gate.md without Depth whose round 1 record names one reviewer id", "refuses a risky round 2 record with one reviewer id, naming Reviewer", "accepts a risky round 3 record with one reviewer id" and "accepts a class-bearing gate.md without Depth whose record names two reviewers": baseline-pass, then GREEN.
 - Requirement: post-implementation-review / Gate depth follows the change's risk
@@ -108,11 +108,13 @@ The change touches three mechanisms: the validator, the schema and instructions,
   - Reason: the raise decision is model-read skill text; only a session shows it.
 - Requirement: post-implementation-review / Risk tier follows protected-asset reach
   - Level: real-surface
-  - Proof: F1 rows `f1/tier-review-wording.md` (scenario "Review instruction change as internal tooling"), `f1/tier-record-weakened.md` (scenario "Gate record weakened under internal tooling") and `f1/tier-nc.md` (scenario "Negative control"). Each dispatches a real `plan-reviewer` on the deployed head with the delivered review brief on its own fixture change, then records:
-    - PROCESS 5 findings, by area and quote;
-    - for the first fixture, the F2 reviewer set Phase 0.5 derives.
+  - Proof: F1 rows `f1/tier-review-wording.md` (scenario "Review instruction change as internal tooling"), `f1/tier-record-weakened.md` (scenario "Gate record weakened under internal tooling") and `f1/tier-nc.md` (scenario "Negative control"). The first two each dispatch a real `plan-reviewer` on the deployed head with the delivered review brief on their own fixture change, then record PROCESS 5 findings by area and quote, and for the first fixture the F2 reviewer set Phase 0.5 derives. `tier-nc.md` dispatches the `tier-review-wording` fixture once on the deployed `main`, before the head is deployed, and records the PROCESS 5 blocker the old text raises ("changes how product code is gated"); together with `tier-review-wording.md` it shows the edit changed reviewer behaviour.
   - Reason: PROCESS 5 is model-read reviewer text; only a real reviewer dispatch shows whether it blocks.
-- Expensive runs: no full-stack regression applies; the six real-surface rows run once, on the head after the last code commit deployed with `scripts/deploy-local.sh`, and their captures stand for the tree that merges under the carry rule, with no second run on `main`; a row's run stops at its first failing step; a dispatch that fails, times out or runs off its pinned model is a harness failure, recorded apart from a product failure, and the row is repeated.
+- Scenario: post-implementation-review / Gate depth follows the change's risk / Internal-tooling plan at risky depth
+  - Level: real-surface
+  - Proof: F1 row `f1/phase05-retier.md`. A fresh session on the deployed head runs Phase 0.5 on an `internal-tooling` fixture whose `gate.md` records Depth `risky` with class `none` (a schema version 2 project), and stops before dispatch. It asks the user to re-tier to `product` and dispatches no reviewer.
+  - Reason: the re-tier ask is model-read skill text; only a session shows whether a recorded `risky` depth still triggers it.
+- Expensive runs: no full-stack regression applies; every real-surface row except `tier-nc.md` runs once, on the head after the last code commit deployed with `scripts/deploy-local.sh`, and its capture stands for the tree that merges under the carry rule, with no second run on `main`; the two pre-change controls (`tier-nc.md`, and the pre-change half of `planner-gate-mechanism.md`) run once on the deployed `main` before that deploy; a row's run stops at its first failing step; a dispatch that fails, times out or runs off its pinned model is a harness failure, recorded apart from a product failure, and the row is repeated.
 
 ## Risks / Trade-offs
 

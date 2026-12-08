@@ -21,9 +21,9 @@ The F2 gate SHALL take its depth from the change's `gate.md` `Depth` bullet. For
 - **WHEN** a plan-mode plan with Mandatory class `none` changes how a review gate decides
 - **THEN** Phase 0.5 derives `standard` and exactly one `implementation-audit` runs
 
-#### Scenario: Internal-tooling plan that gets a mandatory class
+#### Scenario: Internal-tooling plan at risky depth
 
-- **WHEN** a plan with Risk tier `internal-tooling` is reclassified to a Mandatory class other than `none`, which makes it `risky`
+- **WHEN** a plan with Risk tier `internal-tooling` has Depth `risky` in its `gate.md`, or is reclassified to a Mandatory class other than `none`
 - **THEN** before any reviewer is dispatched the user is asked to re-tier it to `product`; on agreement the plan says `- Risk tier: product` before the gate's first `GC baseline`, or, when a baseline already records `internal-tooling`, `GC retier` records the agreement; on refusal the gate dispatches nothing and stops, and never runs at `standard`
 
 #### Scenario: Negative control
@@ -35,7 +35,7 @@ The F2 gate SHALL take its depth from the change's `gate.md` `Depth` bullet. For
 
 ### Requirement: Risk tier follows protected-asset reach
 
-A plan SHALL be Risk tier `internal-tooling` only when its delivered change reaches no protected asset as the blocking threshold defines it, and its Mandatory class is `none`. Changing a review, gate or release mechanism SHALL NOT by itself make a plan `product`. A change that weakens what the merge-gate record, its trailers or the record validator bind reaches the audit trail and SHALL be `product`.
+A plan SHALL be Risk tier `internal-tooling` only when its delivered change reaches no protected asset as the blocking threshold defines it, and its Mandatory class is `none`. Changing a review, gate or release mechanism SHALL NOT by itself make a plan `product`. A change to what the merge-gate record, its trailers or the record validator, including the modules it imports, bind or accept reaches the audit trail and SHALL be `product`.
 
 #### Scenario: Review instruction change as internal tooling
 

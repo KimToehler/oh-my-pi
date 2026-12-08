@@ -15,14 +15,14 @@ Those changes took 1 to 10 plan-review rounds each, and `risky` adds an architec
   - from Phase 0.5 of `review-work` (the plan-mode derivation);
   - from the `omp-gated` schema's gate and review instructions, the `gate.md` template, `plan-merge-gate.md` and the team-config README.
 - **Raising the depth now means reclassifying.** The F2 orchestrator no longer raises the depth on its own judgment: a final diff that shows a mandatory class changes the class, and the class sets the depth.
-- **The validator enforces the rule.** `validate-openspec-change.mjs` refuses `gate.md` Depth `risky` with Mandatory class `none` while the change has no `review.md`. A change already in review keeps its recorded depth.
+- **The validator enforces the rule.** `validate-openspec-change.mjs` refuses `gate.md` Depth `risky` with Mandatory class `none` while the change has no `review.md`; its plain mode now reads `review.md` to tell. A change already in review keeps its recorded depth.
 - **The `omp-gated` schema goes to version 3.** The new validator finding applies only under version 3 or later, so a project on version 2 sees no new refusal until it installs the update.
 - **Risk tier follows protected-asset reach.** Review and gate tooling may declare `Risk tier: internal-tooling` when it reaches no protected asset:
   - PROCESS 5 drops "does not change how product code is gated";
   - `lesson-size-gate-to-audience.md` drops the same clause.
   
-  A change that weakens what the merge-gate record or its validator binds still reaches the audit trail and stays `product`. The blocking threshold and the `Blocker disposition` exclusions are unchanged, so a gate-weakening finding still blocks and can never be accepted.
-- **Reaching `risky` now requires a class.** The `review-work` paragraph "Risky is product work" and its spec scenario trigger only when an `internal-tooling` plan gets a Mandatory class, because depth `risky` now comes only from a class.
+  A change to what the merge-gate record, its trailers or the record validator (with the modules it imports) bind or accept still reaches the audit trail and stays `product`. The blocking threshold and the `Blocker disposition` exclusions are unchanged, so a gate-weakening finding still blocks and can never be accepted.
+- **The re-tier ask follows the depth.** The `review-work` paragraph "Risky is product work" fires for an `internal-tooling` plan that has or reaches depth `risky`, whether `gate.md` records it (still possible in a project on schema version 2) or a reclassification sets it.
 
 ## Capabilities
 
