@@ -278,7 +278,7 @@ Confirmed blocking findings SHALL be fixed and committed without asking while bu
 
 ### Requirement: Reviewed bytes are committed
 
-Before every round or delta-check dispatch, the instruction SHALL update `- **Depth**:` when a fix changed the class or the reach, then commit the change folder, confirm `git status --porcelain -- <change dir>` is empty and take the digest, and SHALL commit each round's `review.md` before any fix or ask. The commit that records a round therefore holds exactly the planning bytes that round reviewed, and it is the base of the next delta check.
+Before every round or delta-check dispatch, the instruction SHALL update `- **Depth**:` when a fix changed the Mandatory class, which alone sets the depth, then commit the change folder, confirm `git status --porcelain -- <change dir>` is empty and take the digest, and SHALL commit each round's `review.md` before any fix or ask. The commit that records a round therefore holds exactly the planning bytes that round reviewed, and it is the base of the next delta check.
 
 #### Scenario: Draft created without a commit
 
