@@ -1,0 +1,41 @@
+## 1. Goal and behavioural contract
+
+The implementation delivers override-first resolution, recursive configured roles, pre-dispatch admission, consultation pin checking, optional F2 effort checking, and nonblocking independence warnings.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Reviewed the complete supplied diff and traced configuration JSON, installed paths, consultation validation, instruction entry paths, and the unchanged gate validator. No blocking defect found.
+
+- **Note — incomplete fallback documentation:** `team-config/README.md:71-73` recommends switching `review` to Opus when Fable is unavailable, but `architecture-oracle` remains pinned to Fable. Also document its override. Nonblocking: this concerns the alternative availability setup, outside the primary configuration’s demonstrated resolution proof.
+- **Note — uncertainty precedence:** `team-config/agent/skills/review-work/scripts/model-name.mjs:44-47` returns `same-model` before checking unknown authors. Thus a matching reviewer plus an `unresolved` author produces `same-model`, whereas the unchanged F2 derivation produces `unprovable`. Consider aligning precedence. Nonblocking: both outcomes remain visible warnings and neither changes counting.
+
+## 3. Security and privacy delta
+
+No credential, authentication, authorization, or third-party-data handling changes identified. No substantiated security regression.
+
+## 4. Verification adequacy
+
+The added tests exercise real CLI subprocesses against isolated configuration fixtures, including role expansion, refusal cases, documented configuration, and consultation acceptance/rejection.
+
+The supplied QA matrix covers admission, counted warnings, provenance, and F2 effort behavior. Its reported suite result is 1,352 passing tests; I did not execute checks or independently reopen raw QA captures.
+
+Additional adversarial consideration: symlinked execution of the new resolver must still invoke its CLI exactly once. Its realpath-based entry guard follows the existing tested model-name pattern; this assessment is static.
+
+## 5. Final assessment
+
+No blockers. Residual risks are the notes above and the plan’s explicitly accepted instruction-enforcement and configuration-visibility limitations.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Invoking reviewer-pin through a symlink must execute its CLI exactly once, with the same result as invoking its real path.
+  positive_witness: Direct and symlink invocations under identical fixture settings each emit one equivalent pin JSON document.
+  negative_control: The symlink invocation exits successfully with empty stdout because its entry-point guard skipped main.
+  observable: Exit status, stderr, JSON document count, and equality of resolved pin fields.
+  boundary: Node process entry-point detection and CLI stdout.
+END-REVIEW-TRAILER

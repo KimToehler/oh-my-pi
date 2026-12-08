@@ -1,0 +1,105 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/member-reviewer-models",
+  "plan_sha256": "582d8215754b447cacb91ece453a9f1cb365ae93055608ddf4779ee8eff71da4",
+  "reviewed_sha": "2f30426008ae652556148f0403bac957f3e90cd2",
+  "diff_base": "7bbf089f73dffc21772d4c9860d9a716895c9336",
+  "reviewers_run": [
+    "implementation-audit"
+  ],
+  "decision_reason": "Depth standard from gate.md (Mandatory class none; the final diff adds no credential, schema, wire or shared-state path); wave 1 QA passed with all 11 rows carried from F1 on the deployed head, implementation-audit PASS on openai-codex/gpt-6.1-sol at high, the auditor's resolved pin.",
+  "mandatory_class": "none",
+  "implementation_models": [
+    "anthropic/claude-opus-5-5"
+  ],
+  "qa": [
+    {
+      "name": "M1 Minimum happy path: Claude-only member creates and reviews a change",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/member-reviewer-models/wave-1/qa-M1-happy-path.md",
+      "artifact_sha256": "4e2b1dabe8d872c580e634740b52f560dd23f6b34e85ce2248c0047c6f08b16d"
+    },
+    {
+      "name": "M2 Minimum riskiest edge: unresolvable pins exit 1 and name the cause",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/member-reviewer-models/wave-1/qa-M2-riskiest-edge.md",
+      "artifact_sha256": "4bfc8b39a772217ee1041421e2113e4e27da56e7b4ca739afbb765d32fa25bbc"
+    },
+    {
+      "name": "M3 Minimum regression: seed-shaped configuration resolves to main's pins",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/member-reviewer-models/wave-1/qa-M3-regression.md",
+      "artifact_sha256": "ea38865beef0a4ff3b4fb83038525a8b887cf29fcfefba792efc34fc9833bb36"
+    },
+    {
+      "name": "R1 reviewer-model-pins: A gate agent's pin comes from the member's configuration",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/member-reviewer-models/wave-1/qa-R1-pin-resolution.md",
+      "artifact_sha256": "fc0f4000de273636eb7e9c03505fd6707b6804a5ad4f1124f1e2815d03bdd1ef"
+    },
+    {
+      "name": "R2 reviewer-model-pins: A missing assignment names its setting",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/member-reviewer-models/wave-1/qa-R2-missing-assignment.md",
+      "artifact_sha256": "d13a02acb4fcb3f1bcae89dea4d20e855e2c5456dff5cafe19fee9c0882ed9aa"
+    },
+    {
+      "name": "R3 reviewer-model-pins: Independence from the author is a warning",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/member-reviewer-models/wave-1/qa-R3-independence-warning.md",
+      "artifact_sha256": "155eb8832e3249bec94b938045019420914f3c6b0f992bc892725064b765de10"
+    },
+    {
+      "name": "R4 reviewer-model-pins: A member with only Anthropic can run every gate agent",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/member-reviewer-models/wave-1/qa-R4-claude-only.md",
+      "artifact_sha256": "dad347387d7ee7631ab119642cd7e0d1dfc2297ebe07b2d70bb9a55abd3d28a7"
+    },
+    {
+      "name": "R5 openspec-plan-review: A dispatch counts only on its pinned model",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/member-reviewer-models/wave-1/qa-R5-plan-review-pins.md",
+      "artifact_sha256": "7a6ac9826637032af4408b733cec367d38f22120e896c0a5e392d19e8bd6221d"
+    },
+    {
+      "name": "R6 plan-architecture-consultation: A consultation counts only on its pinned model",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/member-reviewer-models/wave-1/qa-R6-consultation-pin.md",
+      "artifact_sha256": "ce84835cce80932a70012444fb3bb52002eb2ae368a5e1a39810877f242cf37c"
+    },
+    {
+      "name": "R7 plan-architecture-consultation: One report check decides whether an attempt counts",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/member-reviewer-models/wave-1/qa-R7-consultation-report.md",
+      "artifact_sha256": "ef660c89dc79669a9b6c9ed98958a247928ad413cda741aa8424dc4f2b53cbd0"
+    },
+    {
+      "name": "R8 post-implementation-review: Gate reviewers run on their pinned model",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/member-reviewer-models/wave-1/qa-R8-f2-auditor-pin.md",
+      "artifact_sha256": "44432d2043a7045f7cf7669f260427d570b648266832897f51ad2955437cefb8"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/member-reviewer-models/f2/trailer-implementation-audit.txt",
+      "trailer_sha256": "c31658ae7ace2cc6051add98084a33ff23753d82b8b36b65ff0fe5d399e13dc0",
+      "note": "two non-blocking notes: README Opus fallback leaves architecture-oracle on Fable; model-name.mjs independence returns same-model before unprovable for an unresolved author"
+    }
+  ],
+  "blockers": []
+}
