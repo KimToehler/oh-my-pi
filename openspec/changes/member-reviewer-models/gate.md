@@ -19,7 +19,7 @@
   2. **Duplicated vendor table.** `MODEL_VENDORS` exists in both `validate-gate-record.mjs` and `model-name.mjs` until a later change lets the record validator import it; the user ruled out changing it here. The plan-review label is a warning only, and F2's binding label still comes from the unchanged validator.
   3. **Reviewer on the author's own model.** A member can pin a reviewer to the author's own model. The user decided this gets a warning, not a block.
   4. **Model-applied checks.** The pre-dispatch admission and the warning entries are instruction-only and model-applied. F1 exercises them in real sessions, but no command enforces them.
-  5. **Author provenance.** The plan-review author set holds the models of the session that created the plan and its subagents. Edits from another session after that are not in the set, so a warning for such an editor's model can be missing. A review in a session that did not create the plan labels every dispatch `unprovable`, which is listed as a warning.
+  5. **Author provenance.** The plan-review author set holds the models of the session that created the change folder (its `openspec new change` result) and of its subagents. Edits from another session after that are not in the set, so a warning for such an editor's model can be missing. A review in a session that did not create the folder, even one that rewrote its files, labels every dispatch `unprovable`, which is listed as a warning.
 - **Out of scope for blocking**:
   - `validate-gate-record.mjs`, its `model_id` against `resolution.model` comparison and its independence labels;
   - deploy-time verification that a configured pin reaches an available model (Slice 0b);

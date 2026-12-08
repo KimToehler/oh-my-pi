@@ -87,7 +87,7 @@ Only `--consultation-report` spawns `omp`. The plain, `--digest` and `--reviewed
 `validate-gate-record.mjs` stays unchanged as required, so its `MODEL_VENDORS` copy remains until a later change imports the shared one; a README follow-up records that.
 
 The author models depend on the gate:
-- **Plan review**: the plan's author is known only when the reviewing session created it. That holds when `$PI_SESSION_FILE`, or a subagent session file in the directory `${PI_SESSION_FILE%.jsonl}/`, records a `write` tool call on the change's `proposal.md`. The author models are then the distinct `provider/model` of the assistant turns in `$PI_SESSION_FILE` and in every subagent session file there that records a `write` or `edit` call on a path inside the change folder. Otherwise the label is `unprovable`, for example on a re-review in a fresh session or without `$PI_SESSION_FILE`. `unprovable` is not `cross-provider`, so it is listed as a warning too, and a fresh-session re-review never drops a warning by comparing with the wrong session.
+- **Plan review**: the plan's author is known only when the reviewing session created the change folder. A `write` call proves nothing, because `write` also overwrites. The proof is a tool result in `$PI_SESSION_FILE`, or in a subagent session file in the directory `${PI_SESSION_FILE%.jsonl}/`, that holds `Created change '<name>'`. Only `openspec new change` prints that line, only when it creates the folder; a second run on an existing name fails with "already exists". The author models are then the distinct `provider/model` of the assistant turns in `$PI_SESSION_FILE` and in every subagent session file there that records a `write` or `edit` call on a path inside the change folder. Otherwise the label is `unprovable`, for example on a re-review or revision in a fresh session, when the creating call's output was truncated, or without `$PI_SESSION_FILE`. `unprovable` is not `cross-provider`, so it is listed as a warning too, and a session that only revised the plan never drops a warning by comparing with its own models.
 - **F2**: the record's `implementation_models` and the label `validate-gate-record.mjs` derives.
 
 ### D7: Where warnings appear
@@ -178,7 +178,7 @@ Every row runs in a throwaway fixture git repository. Its `.omp/config.yml` sets
 
 Rows use the README's Claude-only block (D8) unless they name another configuration.
 
-- `f1/happy-claude-only-review.md` (minimum: happy path): a `standard` fixture change. The session runs on `anthropic/claude-opus-5-5` and completes review round 1. The record shows:
+- `f1/happy-claude-only-review.md` (minimum: happy path): a `standard` fixture change that the session itself creates with `openspec new change` and writes, so its session file holds the `Created change` result. The session runs on `anthropic/claude-opus-5-5` and completes review round 1. The record shows:
   - `- **Models**:` records only `anthropic/claude-fable-5-2` for the reviewer;
   - the verdict counts;
   - `- **Warnings**:` names the dispatch `same-provider`.
@@ -191,7 +191,7 @@ Rows use the README's Claude-only block (D8) unless they name another configurat
   - the `blocker-verifier`, `architecture-oracle` and `auditor` definitions.
 - `f1/req-pin-resolution.md`: the deployed CLI on fixture configurations for the requirement's three scenarios (override through a role, level on the alias, definition without an override).
 - `f1/req-missing-assignment.md`: the deployed CLI on fixture configurations for the requirement's three scenarios (bundled definition only, unset role, more than one model).
-- `f1/req-independence-warning.md`: `model-name.mjs --independence` for the requirement's scenarios, plus the `- **Warnings**:` entry of `f1/happy-claude-only-review.md` and the `## Warnings` section of `f1/req-f2-auditor-pin.md`, each beside its counted verdict. Fresh-session control: a new session, which wrote no file of the fixture change, re-runs review round 1 of the happy row's fixture on its committed artifacts. Its counted dispatch is labelled `unprovable` under `- **Warnings**:`, not compared with the new session's own models.
+- `f1/req-independence-warning.md`: `model-name.mjs --independence` for the requirement's scenarios, plus the `- **Warnings**:` entry of `f1/happy-claude-only-review.md` and the `## Warnings` section of `f1/req-f2-auditor-pin.md`, each beside its counted verdict. Fresh-session control: a new session on `openai-codex/gpt-6.1-sol`, which did not create the fixture change, first overwrites the happy row's `proposal.md` with the `write` tool to reword one sentence, commits it, then re-runs the review. Its counted `anthropic/claude-fable-5-2` dispatch is labelled `unprovable` under `- **Warnings**:`, not `cross-provider` against the revising session's own models, and the row keeps that session's `write` call beside the label.
 - `f1/req-claude-only.md`: the README block resolved by the deployed CLI: four `anthropic/claude-*` pins.
 - `f1/req-plan-review-pins.md`: a `standard` fixture with `blocker-verifier: "@verify"` and no `modelRoles.verify`.
   - Head: the session runs the review instruction, dispatches no task, writes no `review.md`, and names `modelRoles.verify`. A second fixture without a `plan-reviewer` override gets the same result, naming `task.agentModelOverrides.plan-reviewer`.
