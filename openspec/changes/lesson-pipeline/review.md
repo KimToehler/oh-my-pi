@@ -4,11 +4,11 @@
 - **Reviewed digest**: 420c3bdb4be23fa250771cb002ff10351ca4ac600f1abb7935c6633a6741e334
 - **Depth**: standard
 - **Reviewer**: plan-reviewer, PlanReviewLessonPipelineD3
-- **Verifier**: blocker-verifier, none
-- **Models**: PlanReviewLessonPipelineD3 openai-codex/gpt-6.1-sol
+- **Verifier**: blocker-verifier, VerifLessonPipelineD3
+- **Models**: PlanReviewLessonPipelineD3 openai-codex/gpt-6.1-sol; VerifLessonPipelineD3 openai-codex/gpt-6.1-sol
 - **Round**: 3
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: exhaustion
 - **Override**: none
 
 ## Blockers
@@ -24,7 +24,7 @@
   "change": "Include baseUrl in the credential-safe projection boundary: reject credential-bearing URLs without printing their values, or construct the endpoint from explicitly verified nonsecret metadata. Add sentinel coverage for retained URL fields and scan the projected files and setup output."
 }
 
-- **Verifier result**: not triaged: the verifier has not returned
+- **Verifier result**: confirmed, blocking true, protected true: D8 (design.md:90-95) retains baseUrl without a credential check while claiming the projected directory holds no credential. ProviderConfigSchema accepts arbitrary baseUrl strings (models-config-schema-bundle.ts:448); redact-url.ts:12-20 explicitly handles userinfo and credential-like query parameters. The supplied URL therefore copies a password into the fresh directory despite a command-backed apiKey. Task 4.2's sentinel cases cover keys and headers, not URLs. This is a concrete credential-holder defect in the delivered setup, not merely a request for additional verification.
 
 #### Delta finding 2
 
@@ -35,7 +35,7 @@
   "change": "Derive enabledModels from the explicitly chosen, provider-qualified M in both fresh agent directories, rather than retaining the incompatible seed scope. Check and retain the actual selected model before judging each session; exercise this setup with a custom provider outside the seed's two provider patterns."
 }
 
-- **Verifier result**: not triaged: the verifier has not returned
+- **Verifier result**: confirmed, blocking true, protected false: D8 (design.md:91) retains the installed seed and changes only modelRoles; seed/config.yml:44-46 restricts enabledModels to anthropic/** and openai-codex/**. sdk.ts:2492-2501 resolves the default role against resolveAllowedModels, whose model-resolver.ts:2301-2310 implementation applies that scope. Thus an ordinary custom-provider M such as onara/model is excluded despite setting every role to it. Task 4.2 prescribes fresh sessions without an explicit model override or a scope adjustment. Its requirement to run on M does not resolve the contradictory setup; startup failure or another selected model prevents the required real-surface proof.
 
 ## Residuals
 
