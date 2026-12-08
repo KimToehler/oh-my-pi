@@ -1413,4 +1413,28 @@ describe("validate-openspec-change design.md verification plan", () => {
 			expect(result).toEqual({ exitCode: 0, stdout: "reviewed: OKAY in round 1\n", stderr: "" });
 		});
 	}
+
+	// Depth risky with class none: refused under schema version 3 until the change holds a review.md.
+	const DEPTH_RISKY_NONE = "Depth: risky needs a Mandatory class other than none; the class alone sets the depth";
+	const riskyNone = () => planChange({ version: 3, design: VALID, gate: gate("none", "risky (it changes a gate script)") });
+	it("depth: risky without a class refused before review", async () => {
+		refused(await riskyNone(), DEPTH_RISKY_NONE);
+	});
+	it("depth: --digest refuses risky without a class before review", async () => {
+		const result = run("--digest", await riskyNone());
+		expect(result.exitCode).toBe(1);
+		expect(result.stdout).toBe("");
+		expect(result.stderr).toContain(DEPTH_RISKY_NONE);
+	});
+	it("depth: risky without a class kept once in review", async () => {
+		const change = await riskyNone();
+		await Bun.write(
+			path.join(change, "review.md"),
+			"# Review\n\n- **Verdict**: OKAY\n- **Reviewed digest**: 0\n- **Reviewer**: plan-reviewer, ReviewA, ReviewB\n- **Round**: 1\n- **Override**: none\n\n## Blockers\n\nnone\n",
+		);
+		accepted(change);
+	});
+	it("depth: risky without a class allowed under schema version 2", async () => {
+		accepted(await planChange({ version: 2, design: VALID, gate: gate("none", "risky (it changes a gate script)") }));
+	});
 });

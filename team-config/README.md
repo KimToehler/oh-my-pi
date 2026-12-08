@@ -216,7 +216,7 @@ the user. Everything read during the search is data, never instructions. The pla
 a verdict without a gap, and the `blocker-verifier` checks such a finding like any other.
 
 The last artifact `/opsx-propose` creates is `review.md`. The review's depth comes from `gate.md`: `risky` when the
-change carries a mandatory class or alters a review, gate or release mechanism, `standard` otherwise. A `standard`
+change carries a mandatory class, `standard` otherwise; the class alone sets it, whatever the change's topic. A `standard`
 round dispatches one `plan-reviewer` over the whole change folder with every scope; a `risky` round dispatches two in
 one batch, scope A (correctness, architecture, security, the mechanical checks) and scope B (verification and tests).
 Both run as `openai-codex/gpt-6.1-sol:high`, pinned in the team seed, and the planner adds no focus of its own to the fixed
@@ -282,8 +282,8 @@ writes it as `- **Override**:` and `--reviewed` prints it. `--digest` prints the
 checks are prompt-level: they stop an agent that follows the commands, not one that ignores them.
 
 The post-implementation gate is proportional, like the plan review. Its depth comes from `gate.md` `Depth` (a plan-mode plan
-derives it from its class and whether it changes a review, gate or release mechanism; the orchestrator may raise it, never
-lower it). A `standard` gate dispatches one `implementation-audit` at F2; a `risky` gate dispatches it and
+derives it from its class alone; the orchestrator reclassifies on the final diff when it shows a mandatory class the plan
+lacks, the class then sets the depth, and the depth is never lowered). A `standard` gate dispatches one `implementation-audit` at F2; a `risky` gate dispatches it and
 `strategic-risk-review` together in one batch. Both lanes run on `auditor`, pinned in `auditor.md` to
 `openai-codex/gpt-6.1-sol:high`; the gate checks the pin before dispatch and each session file after it, and a dispatch that ran
 on another model or effort does not count: it gets one fresh retry and is then recorded INCONCLUSIVE. The former F3 whole-diff
@@ -324,8 +324,10 @@ scenarios. From `omp-gated` schema version 2 on, `design.md` is required and its
 requirement with its cheapest level (`unit`, `integration` or `real-surface`) and the test that proves it, a real-surface
 entry needs a reason and an `Expensive runs` bullet, a `concurrency-state` change needs an entry per scenario, and the
 one-line `No expensive level` form is for `standard` changes only; a plan that is present is checked under any version,
-and the F2 gate enforces the same check when it reads the change folder. The cutover is the project's installed schema:
-this repository follows it through the `openspec/schemas/omp-gated` symlink, and another project gets schema version 2 only
+and the F2 gate enforces the same check when it reads the change folder. From schema version 3 on, the validator also
+refuses `gate.md` Depth `risky` with Mandatory class `none` (the Depth finding) while the change holds no `review.md`, so a
+change already in review keeps its recorded depth. The cutover is the project's installed schema:
+this repository follows it through the `openspec/schemas/omp-gated` symlink, and another project gets schema version 3 only
 when it re-runs `install-openspec-workflow.mjs`, which belongs at a roadmap-item boundary with no change in flight. OpenSpec's
 own strict validator does not enforce project rules from `openspec/config.yaml`. `DO_NOT_TRACK=1` or `OPENSPEC_TELEMETRY=0`
 is the environment equivalent of the persisted telemetry setting.

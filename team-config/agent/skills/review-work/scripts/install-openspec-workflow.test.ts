@@ -191,12 +191,12 @@ describe("install", () => {
 		expect(spawnSync("node", [validator, "--reviewed", change], { encoding: "utf8" }).status).toBe(0);
 	});
 
-	test("a legacy version 1 install keeps accepting a change without a Verification plan; version 2 refuses it", () => {
+	test("a legacy version 1 install keeps accepting a change without a Verification plan; the installed version 3 refuses it", () => {
 		const root = project();
 		expect(installWorkflow(root).code).toBe(0);
 		const schema = path.join(root, SCHEMA, "schema.yaml");
 		const installed = fs.readFileSync(schema, "utf8");
-		expect(installed).toMatch(/^version: 2$/m);
+		expect(installed).toMatch(/^version: 3$/m);
 		const change = path.join(root, "openspec/changes/legacy");
 		write(change, {
 			"proposal.md":
@@ -209,12 +209,12 @@ describe("install", () => {
 			"tasks.md": "# Tasks\n\n## 1. Work\n\n- [ ] 1.1 Implement safe update. Verify: `bun test test/update.test.ts`\n",
 		});
 		const validator = path.join(import.meta.dir, "validate-openspec-change.mjs");
-		fs.writeFileSync(schema, installed.replace(/^version: 2$/m, "version: 1"));
+		fs.writeFileSync(schema, installed.replace(/^version: 3$/m, "version: 1"));
 		expect(spawnSync("node", [validator, change], { encoding: "utf8" }).stdout).toBe("passed\n");
 		fs.writeFileSync(schema, installed);
 		const refused = spawnSync("node", [validator, change], { encoding: "utf8" });
 		expect(refused.status).toBe(1);
-		expect(refused.stderr).toContain("design.md Verification plan: schema version 2 requires a ## Verification plan section");
+		expect(refused.stderr).toContain("design.md Verification plan: schema version 3 requires a ## Verification plan section");
 	});
 
 	test("a negated ignore match does not count: everything re-included installs", () => {

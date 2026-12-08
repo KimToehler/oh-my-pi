@@ -143,9 +143,10 @@ function validateTasks(text, errors) {
  * Checks gate.md as the merge-gate section of the change, on content-only text (code fences and HTML comments are not
  * gate content). The class, tier and abort-field rules are the gate validator's own, imported from plan-contract.mjs.
  * `hasRequirements` says whether the specs carry review criteria; when they do not (skip_specs, rename-only deltas),
- * gate.md must.
+ * gate.md must. From schema version 3 on, the class alone sets the depth: Depth `risky` with class `none` is refused
+ * until the change holds a review.md, so a change already reviewed at `risky` keeps its record.
  */
-function validateGate(text, hasRequirements, errors) {
+function validateGate(text, hasRequirements, errors, { schemaVersion, inReview }) {
 	const content = planContent(scanMarkdown(text));
 	const values = new Map();
 	for (const field of GATE_FIELDS) {
@@ -162,6 +163,7 @@ function validateGate(text, hasRequirements, errors) {
 		errors.push("Review tier: removed; the gate reads - **Risk tier**: product or internal-tooling");
 
 	const mandatory = values.get("Mandatory class");
+	const mandatoryClass = mandatory?.replace(/`/g, "").trim();
 	if (mandatory && !MANDATORY_CLASSES.has(mandatory.replace(/`/g, ""))) {
 		errors.push(`Mandatory class: unsupported value ${mandatory}; use exactly one class, with no reason (it goes in Author's risk assessment)`);
 	}
@@ -170,8 +172,10 @@ function validateGate(text, hasRequirements, errors) {
 	if (depth.count === 1) {
 		const level = /^(standard|risky)\b/.exec((depth.value ?? "").replace(/`/g, "").trim())?.[1];
 		if (!level) errors.push("Depth: expected standard or risky with a short reason");
-		else if (level === "standard" && mandatory && mandatory.replace(/`/g, "").trim() !== "none")
+		else if (level === "standard" && mandatory && mandatoryClass !== "none")
 			errors.push("Depth: a Mandatory class other than none makes the review risky");
+		else if (level === "risky" && mandatoryClass === "none" && schemaVersion >= 3 && !inReview)
+			errors.push("Depth: risky needs a Mandatory class other than none; the class alone sets the depth");
 	}
 	if (values.has("Risk tier")) {
 		const parsed = readRiskTier(content);
@@ -864,7 +868,8 @@ async function consultationReport(sessionFile, changeDir) {
  * so a caller that digests the same snapshot validates exactly the bytes it pins; a consultation record is checked against
  * the shipped template and its own record invariants, never against the architecture-oracle definition, which only
  * `--consultation-report` reads. `schemaVersion` is the project's installed `omp-gated` schema version
- * (`installedSchemaVersion`); from 2 on, design.md and its Verification plan are required.
+ * (`installedSchemaVersion`); from 2 on, design.md and its Verification plan are required; from 3 on, gate.md Depth
+ * `risky` with class `none` is refused while the snapshot holds no review.md.
  */
 export function validateOpenSpecFiles(snapshot, { schemaVersion = 0 } = {}) {
 	const errors = [];
@@ -878,7 +883,7 @@ export function validateOpenSpecFiles(snapshot, { schemaVersion = 0 } = {}) {
 	const skipSpecs = snapshot.has(".openspec.yaml") && parseSkipSpecs(text(".openspec.yaml"), errors);
 	const hasRequirements = validateSpecs(specs, texts, skipSpecs, errors);
 	if (snapshot.has("tasks.md")) validateTasks(text("tasks.md"), errors);
-	if (snapshot.has("gate.md")) validateGate(text("gate.md"), hasRequirements, errors);
+	if (snapshot.has("gate.md")) validateGate(text("gate.md"), hasRequirements, errors, { schemaVersion, inReview: snapshot.has(REVIEW_FILE) });
 	if (snapshot.has("design.md"))
 		validateVerificationPlan(text("design.md"), texts, gateClassification(snapshot).mandatory, riskyChange(snapshot), schemaVersion, errors);
 	else if (schemaVersion >= 2)
@@ -890,7 +895,7 @@ export function validateOpenSpecFiles(snapshot, { schemaVersion = 0 } = {}) {
 export async function validateOpenSpecChange(changeDir) {
 	const root = path.resolve(changeDir);
 	const snapshot = new Map();
-	for (const file of ["proposal.md", "design.md", "gate.md", "tasks.md", ".openspec.yaml", CONSULTATION_FILE]) {
+	for (const file of ["proposal.md", "design.md", "gate.md", "tasks.md", ".openspec.yaml", CONSULTATION_FILE, REVIEW_FILE]) {
 		if (await regularFile(path.join(root, file))) snapshot.set(file, await fs.readFile(path.join(root, file)));
 	}
 	for (const file of await markdownFiles(path.join(root, "specs"))) {

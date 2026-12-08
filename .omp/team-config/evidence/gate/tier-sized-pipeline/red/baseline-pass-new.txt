@@ -1,0 +1,11 @@
+baseline-pass
+unchanged validator, commit 379b36480ed33a647ea2e0d6111828be30da13b0 plus the new tests
+command: bun test team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts -t 'depth: risky without a class (kept once in review|allowed under schema version 2)$'
+bun test v1.4.5 (826ef2a6f)
+
+ 2 pass
+ 231 filtered out
+ 0 fail
+ 2 expect() calls
+Ran 2 tests across 1 file. [205.00ms]
+exit: 0
