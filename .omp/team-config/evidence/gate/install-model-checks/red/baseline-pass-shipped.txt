@@ -1,0 +1,10 @@
+# baseline on 8352d967a6 (unchanged installer and test file)
+$ bun test scripts/install-team-config.test.ts -t "seed and agent definitions name only built-in providers"
+bun test v1.4.5 (826ef2a6f)
+
+ 1 pass
+ 60 filtered out
+ 0 fail
+ 2 expect() calls
+Ran 1 test across 1 file. [1016.00ms]
+exit 0

@@ -670,24 +670,57 @@ export async function teamConfigTargets(primary: string, configRoot: string): Pr
 	return targets;
 }
 
+export interface TargetReport {
+	agentDir: string;
+	report: InstallReport;
+	/** Gate pins that do not resolve in this agent dir; never fail the install. */
+	warnings: string[];
+}
+
+export interface RunInstallOptions {
+	/** Repo checkout containing `team-config/`. */
+	repoDir: string;
+	/** Agent dirs, installed in this order; the first failure stops the run and leaves later dirs untouched. */
+	targets: string[];
+	timestamp: string;
+	/** Called after each target, so a caller can report it before a later target fails. */
+	onTarget?: (target: TargetReport) => void;
+}
+
+/** Install the team config into every target in order. */
+export async function runInstall(options: RunInstallOptions): Promise<TargetReport[]> {
+	const reports: TargetReport[] = [];
+	for (const agentDir of options.targets) {
+		const report = await installTeamConfig({ repoDir: options.repoDir, agentDir, timestamp: options.timestamp });
+		const target: TargetReport = { agentDir, report, warnings: [] };
+		reports.push(target);
+		options.onTarget?.(target);
+	}
+	return reports;
+}
+
 if (import.meta.main) {
 	const primary = getAgentDir();
-	const agentDirs = process.argv.includes("--with-profiles")
+	const targets = process.argv.includes("--with-profiles")
 		? await teamConfigTargets(primary, getBaseConfigRoot())
 		: [primary];
-	const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
-	for (const agentDir of agentDirs) {
-		const report = await installTeamConfig({ repoDir: path.resolve(import.meta.dir, ".."), agentDir, timestamp });
-		const list = (label: string, items: string[]) => {
-			if (items.length > 0) console.log(`  ${label} (${items.length}): ${items.join(", ")}`);
-		};
-		console.log(`Team config → ${agentDir}`);
-		list("added", report.added);
-		list("updated", report.updated);
-		list("removed", report.removed);
-		list("seeded", report.seeded);
-		if (report.backupDir)
-			console.log(`  previous content of ${report.backedUp.length} file(s) saved in ${report.backupDir}`);
-		for (const notice of report.notices) console.log(`  notice: ${notice}`);
-	}
+	await runInstall({
+		repoDir: path.resolve(import.meta.dir, ".."),
+		targets,
+		timestamp: new Date().toISOString().replace(/[:.]/g, "-"),
+		onTarget: ({ agentDir, report, warnings }) => {
+			const list = (label: string, items: string[]) => {
+				if (items.length > 0) console.log(`  ${label} (${items.length}): ${items.join(", ")}`);
+			};
+			console.log(`Team config → ${agentDir}`);
+			list("added", report.added);
+			list("updated", report.updated);
+			list("removed", report.removed);
+			list("seeded", report.seeded);
+			if (report.backupDir)
+				console.log(`  previous content of ${report.backedUp.length} file(s) saved in ${report.backupDir}`);
+			for (const notice of report.notices) console.log(`  notice: ${notice}`);
+			for (const warning of warnings) console.log(`  warning: ${warning}`);
+		},
+	});
 }

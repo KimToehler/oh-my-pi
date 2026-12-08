@@ -4,9 +4,9 @@ Evidence directory E: `.omp/team-config/evidence/gate/install-model-checks/`. Pa
 
 ## 1. Shipped selector check
 
-- [ ] 1.1 Run `bun install --frozen-lockfile` in the worktree. Run the existing "seed and agent definitions name only built-in providers" on the unchanged code and keep its baseline-pass output at `E/red/baseline-pass-shipped.txt`. Verify: `test -s .omp/team-config/evidence/gate/install-model-checks/red/baseline-pass-shipped.txt`
+- [x] 1.1 Run `bun install --frozen-lockfile` in the worktree. Run the existing "seed and agent definitions name only built-in providers" on the unchanged code and keep its baseline-pass output at `E/red/baseline-pass-shipped.txt`. Verify: `test -s .omp/team-config/evidence/gate/install-model-checks/red/baseline-pass-shipped.txt`
 
-- [ ] 1.2 Move the CLI loop of `scripts/install-team-config.ts` into the exported `runInstall` (design D2), with no check yet; the existing installer tests stay green. Verify: `bun test scripts/install-team-config.test.ts`
+- [x] 1.2 Move the CLI loop of `scripts/install-team-config.ts` into the exported `runInstall` (design D2), with no check yet; the existing installer tests stay green. Verify: `bun test scripts/install-team-config.test.ts`
 
 - [ ] 1.3 Write the describe "shipped model selectors" in `scripts/install-team-config.test.ts` (the six tests the design's Verification plan names, with one row per selector source in the unknown-model test and the alias-effort case in the effort test; the effort test picks a bundled model and an effort missing from its supported efforts at run time, so it survives catalog updates), and rebuild "provider check reports router routes behind literal pins and role references" without the installer (D8). Run the new tests on the unchanged installer and keep their RED output at `E/red/shipped-selectors.txt`. Then add `scripts/team-config-models.ts` with `checkShippedSelectors` (D3, D4) and call it from `installTeamConfig` before planning (D1). Verify: `bun test scripts/install-team-config.test.ts`
 
