@@ -292,9 +292,13 @@ checks are prompt-level: they stop an agent that follows the commands, not one t
 The post-implementation gate is proportional, like the plan review. Its depth comes from `gate.md` `Depth` (a plan-mode plan
 derives it from its class alone; the orchestrator reclassifies on the final diff when it shows a mandatory class the plan
 lacks, the class then sets the depth, and the depth is never lowered). A `standard` gate dispatches one `implementation-audit` at F2; a `risky` gate dispatches it and
-`strategic-risk-review` together in one batch. Both lanes run on `auditor`, pinned in `auditor.md` to
-`openai-codex/gpt-6.1-sol:high`; the gate checks the pin before dispatch and each session file after it, and a dispatch that ran
-on another model or effort does not count: it gets one fresh retry and is then recorded INCONCLUSIVE. The former F3 whole-diff
+`strategic-risk-review` together in one batch. Both lanes run on `auditor`, on your pin for it: your
+`task.agentModelOverrides.auditor`, else the model of `auditor.md` (the team definition says
+`openai-codex/gpt-6.1-sol:high`), with an `@role` value resolved through your `modelRoles`. The gate resolves that pin before
+dispatch and stops naming the setting to add when there is none, then checks each session file after the dispatch; a
+dispatch that ran on another model, or on another effort when the pin names one, does not count: it gets one fresh retry
+and is then recorded INCONCLUSIVE. An invocation on the diff author's model or vendor still counts and is listed under the
+final report's `## Warnings`. The former F3 whole-diff
 lane is folded into F2, whose reviewers read the whole diff; `integration-review` stays available on demand. Fix rounds are
 bounded by depth (1 for `standard`, 2 for `risky`), each ending in a closing wave that re-runs QA and, when it passes, every
 reviewer lane; when a closing wave still fails, the gate asks you once whether to fix once more, re-plan, Stop or, for
