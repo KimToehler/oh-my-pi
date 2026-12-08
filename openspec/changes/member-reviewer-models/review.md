@@ -4,10 +4,10 @@
 - **Reviewed digest**: 35d1a88d33d6bdc6c46ba13ed55eda8e419c6e40b722a23b3e73462d69f54974
 - **Depth**: standard
 - **Reviewer**: plan-reviewer, PlanReviewD2
-- **Verifier**: blocker-verifier, none
-- **Models**: PlanReviewD2 openai-codex/gpt-6.1-sol
+- **Verifier**: blocker-verifier, VerifMrmD2
+- **Models**: PlanReviewD2 openai-codex/gpt-6.1-sol; VerifMrmD2 openai-codex/gpt-6.1-sol
 - **Round**: 2
-- **Awaiting**: triage
+- **Awaiting**: exhaustion
 - **Override**: none
 
 ## Blockers
@@ -23,7 +23,7 @@
   "change": "Require evidence of initial creation, not merely a write call; retain unprovable when creation cannot be established. Extend the fresh-session control to revise an existing proposal before re-review and require the warning to remain."
 }
 
-- **Verifier result**: not triaged: the verifier has not returned
+- **Verifier result**: confirmed, blocking true, protected false: design.md:90 and specs/reviewer-model-pins/spec.md:66 treat a recorded proposal.md write as proof of creation, but write.ts:390 explicitly allows overwrites. Thus an ordinary fresh GPT session rewriting a Claude-authored proposal satisfies that rule, causing a Claude reviewer to be compared only with GPT and labelled cross-provider without warning. This contradicts spec.md:85 and gate.md:22, which require unprovable for a non-creating reviewing session. This is a delivered provenance defect, not merely missing verification; later checks do not resolve it. The accepted residual excludes later editors when the actual creator reviews, not misidentifying an overwriting session as creator. The realistic revision sequence breaks the promised independence-warning behaviour.
 
 ## Residuals
 
