@@ -334,7 +334,9 @@ lacks, the class then sets the depth, and the depth is never lowered). A `standa
 dispatch and stops naming the setting to add when there is none, then checks each session file after the dispatch; a
 dispatch that ran on another model, or on another effort when the pin names one, does not count: it gets one fresh retry
 and is then recorded INCONCLUSIVE. An invocation on the diff author's model or vendor still counts and is listed under the
-final report's `## Warnings`. The former F3 whole-diff
+final report's `## Warnings`. Each fix-delta review runs on your pin for `plan-reviewer` under the same model and effort
+check: a delta dispatch on another model or effort never reaches `verdict.json`, gets one fresh retry, and otherwise
+stops the delta review with nothing recorded. The former F3 whole-diff
 lane is folded into F2, whose reviewers read the whole diff; `integration-review` stays available on demand. Fix rounds are
 bounded by depth (1 for `standard`, 2 for `risky`), each ending in a closing wave that re-runs QA and, when it passes, every
 reviewer lane; when a closing wave still fails, the gate asks you once whether to fix once more, re-plan, Stop or, for
