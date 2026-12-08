@@ -4,11 +4,11 @@
 - **Reviewed digest**: 166b11764f21cc6030cf5c1e93b4707a82b8611c8c1d66fa8cd2f5dad26d78c3
 - **Depth**: standard
 - **Reviewer**: plan-reviewer, PlanReviewLessonPipelineR1
-- **Verifier**: blocker-verifier, none
-- **Models**: PlanReviewLessonPipelineR1 openai-codex/gpt-6.1-sol
+- **Verifier**: blocker-verifier, VerifLessonPipelineR1
+- **Models**: PlanReviewLessonPipelineR1 openai-codex/gpt-6.1-sol; VerifLessonPipelineR1 openai-codex/gpt-6.1-sol
 - **Round**: 1
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: none
 - **Override**: none
 
 ## Blockers
@@ -24,7 +24,7 @@
   "change": "Prefer existing authentication without copying credential-bearing files, selecting only the nonsecret settings QA needs. If credentials must be copied, specify protected destinations, every holder/output/artifact sink, cleanup and the required sentinel scan."
 }
 
-- **Verifier result**: not triaged: the verifier has not returned
+- **Verifier result**: confirmed, blocking true, protected true: Task 4.2 explicitly copies the user's config.yml and models.yml into a fresh DIR. model-registry.ts:3153-3157 supports an inline pinned bearer in models.yml; install-team-config.ts:446 creates DIR without an explicit restrictive mode. The plan specifies neither protections nor cleanup for these additional credential holders. A normal inline-key setup therefore reaches a real credential, not merely a local development default.
 
 #### Finding 2
 
@@ -35,7 +35,7 @@
   "change": "Construct a fixture totaling exactly 3,900 listing characters using the same measurement path, then add the 200-character rule and assert rejection with total and budget diagnostics."
 }
 
-- **Verifier result**: not triaged: the verifier has not returned
+- **Verifier result**: confirmed, blocking true, protected false: Design.md's budget negative-control proof explicitly adds 200 listing characters to the shipped set and requires rejection on the head; task 1.2 mandates that test. The requirement permits any total at most 3,900, so a valid 3,700-character shipped set plus 200 remains compliant and cannot correctly be rejected. This contradicts the spec's negative control, which starts with a set already at its budget, and can prevent valid shortening from passing required verification.
 
 #### Finding 3
 
@@ -46,7 +46,7 @@
   "change": "Add fresh-session cases that necessarily select a loaded folder AGENTS.md and, separately, a narrowly scoped rule because the earlier tiers do not fit. Retain the selected destination, written artifacts and successful tool interactions; judge behaviour directly rather than adding a model-behaviour scorer."
 }
 
-- **Verifier result**: not triaged: the verifier has not returned
+- **Verifier result**: confirmed, blocking true, protected false: The fixed-order requirement includes successful folder-AGENTS and rule destinations, but its executed real-session scenarios cover only tests and comments (lesson-filing/spec.md:12-18; design.md Verification plan). Task 4.2's additional min-edge row accepts a comment or a rule, and task 2.1 checks headings rather than destination selection. Always choosing comments after the test tier can pass these checks; neither omitted material branch has a required behavioural proof.
 
 #### Finding 4
 
@@ -57,7 +57,7 @@
   "change": "Keep nonzero failure status, but print the offending file for each failed delivered-text, byte-equality and legacy-location check. Ensure these exact commands produce the scenarios' required diagnostics."
 }
 
-- **Verifier result**: not triaged: the verifier has not returned
+- **Verifier result**: confirmed, blocking true, protected false: The negative controls explicitly require offending filenames in lesson-filing/spec.md:22 and :74 and gate-workspace-layout/spec.md:18. Task 2.1's test/order predicates, and task 4.1's git diff --quiet and negated git grep -q, return failure without printing those filenames. Thus ordinary retained lesson-scope, reordered headings, a changed preserved file, or a legacy token violates the required diagnostic contract even though failure status is detected. No assigned check supplies the missing diagnostics.
 
 ## Residuals
 
