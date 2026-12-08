@@ -30,6 +30,7 @@ import {
 	normalizeProfileName,
 	resolveEquivalentPath,
 } from "@oh-my-pi/pi-utils";
+import { checkShippedSelectors } from "./team-config-models";
 
 const MANIFEST_NAME = ".team-config-manifest.json";
 const SKIPPED_NAMES = new Set([".DS_Store", "__pycache__", ".pytest_cache"]);
@@ -419,6 +420,14 @@ async function assertBackupsRoot(backupsRoot: string): Promise<void> {
 export async function installTeamConfig(options: InstallOptions): Promise<InstallReport> {
 	const managedRoot = path.join(options.repoDir, "team-config", "agent");
 	const seedRoot = path.join(options.repoDir, "team-config", "seed");
+
+	// Phase 0: a shipped model selector that names no bundled model, an unsupported effort or an unset role refuses the
+	// whole install before anything is read from or written to the agent dir.
+	const problems = await checkShippedSelectors(options.repoDir);
+	if (problems.length > 0)
+		throw new Error(
+			`The team config ships model selectors that do not resolve, so nothing was installed:\n${problems.map(problem => `  ${problem}`).join("\n")}`,
+		);
 
 	// Phase 1: enumerate and read every source exactly once, then plan every mutation. Nothing is written here.
 	// The in-memory bytes are what gets hashed AND what phase 2 writes, so the manifest always describes installed content.
