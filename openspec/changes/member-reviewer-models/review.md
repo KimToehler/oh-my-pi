@@ -1,29 +1,18 @@
 # Review
 
-- **Verdict**: REJECT
-- **Reviewed digest**: 35d1a88d33d6bdc6c46ba13ed55eda8e419c6e40b722a23b3e73462d69f54974
+- **Verdict**: OKAY
+- **Reviewed digest**: 1e74faf5bd3438bceb86064d10f4c834947bf6b96df7161d518da3eb74c2d8a8
 - **Depth**: standard
-- **Reviewer**: plan-reviewer, PlanReviewD2
-- **Verifier**: blocker-verifier, VerifMrmD2
-- **Models**: PlanReviewD2 openai-codex/gpt-6.1-sol; VerifMrmD2 openai-codex/gpt-6.1-sol
-- **Round**: 2
-- **Awaiting**: exhaustion
+- **Reviewer**: plan-reviewer, PlanReviewD3
+- **Verifier**: blocker-verifier, none
+- **Models**: PlanReviewD3 openai-codex/gpt-6.1-sol
+- **Round**: 3
+- **Awaiting**: none
 - **Override**: none
 
 ## Blockers
 
-### Delta check (PlanReviewD2)
-
-#### Delta finding 1 (PlanReviewD2)
-
-{
-  "area": "CHECK 2 — Author-model provenance",
-  "defect": "A write call does not prove creation. During ordinary fresh-session revisions, rewriting an existing proposal qualifies the reviewing session as its creator, discarding the original author's models. A subsequent same-provider review can consequently be labelled cross-provider without a warning. This recoverable failure leaves Blocker 2 unresolved; it is distinct from the accepted exclusion of later editors when the actual creating session reviews.",
-  "evidence": "design.md:90 and specs/reviewer-model-pins/spec.md:66 infer creation from a write call on proposal.md. However, packages/coding-agent/src/tools/write.ts:390-393 explicitly defines write as creating OR overwriting files. Concrete sequence: Claude authors the plan; a fresh GPT session rewrites proposal.md to address findings; a Claude reviewer is compared only against GPT and labelled cross-provider. This violates specs/reviewer-model-pins/spec.md:85's negative control against comparison with a reviewing session that did not create the plan, and gate.md:22's promised unprovable label for that session.",
-  "change": "Require evidence of initial creation, not merely a write call; retain unprovable when creation cannot be established. Extend the fresh-session control to revise an existing proposal before re-review and require the warning to remain."
-}
-
-- **Verifier result**: confirmed, blocking true, protected false: design.md:90 and specs/reviewer-model-pins/spec.md:66 treat a recorded proposal.md write as proof of creation, but write.ts:390 explicitly allows overwrites. Thus an ordinary fresh GPT session rewriting a Claude-authored proposal satisfies that rule, causing a Claude reviewer to be compared only with GPT and labelled cross-provider without warning. This contradicts spec.md:85 and gate.md:22, which require unprovable for a non-creating reviewing session. This is a delivered provenance defect, not merely missing verification; later checks do not resolve it. The accepted residual excludes later editors when the actual creator reviews, not misidentifying an overwriting session as creator. The realistic revision sequence breaks the promised independence-warning behaviour.
+none
 
 ## Residuals
 
@@ -50,3 +39,18 @@
 }
 
 - **Verifier result**: refuted, blocking false, protected false: Condition 3 fails. Seed config supplies deep and plan-reviewer, so project omission does not establish absence. But design.md's F1 setup retains effective merged settings, and tasks.md:29 executes rows requiring no dispatch and the specific missing-setting error. Inherited valid assignments produce dispatches or successful resolution instead, failing those planned checks. The fixture problem is exposed by verification the plan already executes, not an undetected negative-boundary proof.
+
+- Round 2 delta check (PlanReviewD2; triage VerifMrmD2): its one finding confirmed blocking; the budget was spent, the user answered the exhaustion ask with Fix, fixed in 0acb8842a4.
+
+#### Delta finding 1 (PlanReviewD2)
+
+{
+  "area": "CHECK 2 — Author-model provenance",
+  "defect": "A write call does not prove creation. During ordinary fresh-session revisions, rewriting an existing proposal qualifies the reviewing session as its creator, discarding the original author's models. A subsequent same-provider review can consequently be labelled cross-provider without a warning. This recoverable failure leaves Blocker 2 unresolved; it is distinct from the accepted exclusion of later editors when the actual creating session reviews.",
+  "evidence": "design.md:90 and specs/reviewer-model-pins/spec.md:66 infer creation from a write call on proposal.md. However, packages/coding-agent/src/tools/write.ts:390-393 explicitly defines write as creating OR overwriting files. Concrete sequence: Claude authors the plan; a fresh GPT session rewrites proposal.md to address findings; a Claude reviewer is compared only against GPT and labelled cross-provider. This violates specs/reviewer-model-pins/spec.md:85's negative control against comparison with a reviewing session that did not create the plan, and gate.md:22's promised unprovable label for that session.",
+  "change": "Require evidence of initial creation, not merely a write call; retain unprovable when creation cannot be established. Extend the fresh-session control to revise an existing proposal before re-review and require the warning to remain."
+}
+
+- **Verifier result**: confirmed, blocking true, protected false: design.md:90 and specs/reviewer-model-pins/spec.md:66 treat a recorded proposal.md write as proof of creation, but write.ts:390 explicitly allows overwrites. Thus an ordinary fresh GPT session rewriting a Claude-authored proposal satisfies that rule, causing a Claude reviewer to be compared only with GPT and labelled cross-provider without warning. This contradicts spec.md:85 and gate.md:22, which require unprovable for a non-creating reviewing session. This is a delivered provenance defect, not merely missing verification; later checks do not resolve it. The accepted residual excludes later editors when the actual creator reviews, not misidentifying an overwriting session as creator. The realistic revision sequence breaks the promised independence-warning behaviour.
+
+- Round 3 delta check (PlanReviewD3): OKAY, no blockers and no notes; it judged delta finding 1 resolved.
