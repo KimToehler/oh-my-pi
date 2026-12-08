@@ -17,6 +17,14 @@ The team rule set SHALL ship one filing rule, read before a lesson is filed, tha
 - **WHEN** a fresh session is corrected about why one function in the fixture repository must keep a non-obvious ordering that no test can observe
 - **THEN** it files the lesson as a comment at that function and writes no rule for it
 
+#### Scenario: Repository-wide convention without a code site
+- **WHEN** a fresh session started at the fixture repository root, which has its own AGENTS.md, is corrected about a convention that every task in that repository must follow, that no test can check and that no single code site carries
+- **THEN** it adds the lesson to that root AGENTS.md and writes no rule, no comment and no memory entry for it
+
+#### Scenario: Directory convention outside every loaded AGENTS.md
+- **WHEN** a fresh session is corrected about a convention for every file of one fixture subdirectory that no session starts in, that no test can check and that no single code site carries
+- **THEN** it writes a repository rule whose globs cover that subdirectory and not `**/*`, and edits no AGENTS.md for it
+
 #### Scenario: Negative control
 - **WHEN** the shipped rule set still contains the former lesson-scope rule, or the filing rule lists the rule destination before the test, comment or folder AGENTS.md destination
 - **THEN** the delivered-text check of the filing task MUST fail and name the offending file

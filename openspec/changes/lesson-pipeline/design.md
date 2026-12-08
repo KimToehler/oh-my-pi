@@ -83,6 +83,12 @@ Merges keep each lesson's unique point in one or two sentences of its carrier; i
 
 It must be read before the first edit in any repository; a narrower glob such as `**/.worktrees/**` misses the case it exists for, starting work in the main checkout. Description to at most 160 characters, body to at most 1,500: the core directive, the `git worktree add` absolute-path note, the explicit-path staging and the main-checkout `git status` check stay; the IDE-tool paragraph shrinks to one sentence.
 
+### D8 The F1 agent directories hold no credential
+
+F1 installs the team config of `main` and of the head into fresh agent directories created with `mktemp -d` under `$TMPDIR` (mode 0700). No user file is copied. After the install, a setup step merges into each `DIR/config.yml` only the keys `modelRoles`, `enabledModels`, `modelProviderOrder` and `cycleOrder` of the user's `config.yml`, and writes `DIR/models.yml` with only those providers of the user's `models.yml` whose `apiKey` is a `!command` or an environment variable name; a provider with a literal key aborts the setup with exit 1 and prints only the provider name. `agent.db` (OAuth tokens) is not copied. No credential value therefore enters `DIR`, the captures or the evidence; the sessions resolve the key as the user's ordinary sessions do, at request time from the keychain command or the environment. The step prints nothing from either file. Captures are the session transcripts, the fixture's written files and `git status`, and the measurement JSON; nothing from `DIR`'s configuration. `DIR` is removed after the captures are copied.
+
+Alternative: copy `config.yml` and `models.yml` whole. Rejected: `models.yml` may carry a literal bearer key (`model-registry.ts:3153-3157`) and `config.yml` carries provider and MCP settings, so a copy would add a credential holder that no ordinary session has.
+
 ### Scope
 
 One subsystem: model-read team-config text plus one test over it. No runtime code changes.
@@ -95,11 +101,11 @@ Paths: `E` = `.omp/team-config/evidence/gate/lesson-pipeline`.
 
 - Requirement: lesson-filing / Lessons follow a fixed filing order
   - Level: real-surface
-  - Proof: F1 row `E/f1/req-filing-order.md`: fresh `omp -p` sessions with `PI_CODING_AGENT_DIR` on an agent dir installed from the head, in a disposable fixture repository (one function, one test file), one session per scenario; retained transcript, written files and `git status` of the fixture.
+  - Proof: F1 row `E/f1/req-filing-order.md`: fresh `omp -p` sessions with `PI_CODING_AGENT_DIR` on an agent dir installed from the head (D8), in a disposable fixture repository (a root `AGENTS.md`, one function, one test file, a `scripts/` directory of several scripts no session starts in), one session per scenario, four in all: the checkable lesson must become a test, the ordering lesson a comment at the function, the repository-wide convention a paragraph of the root `AGENTS.md`, the `scripts/` convention a rule under the fixture's `.agents/rules/` with a glob on `scripts/`. Retained per session: transcript, the written files and `git status` of the fixture; the row names the destination each session selected and judges it against its scenario from those captures.
   - Reason: which destination a session picks is model behaviour reading the rule; no deterministic test observes it.
 - Scenario: lesson-filing / Lessons follow a fixed filing order / Negative control
   - Level: unit
-  - Proof: task 2.1's Verify on the delivered text: `lesson-scope.md` absent, `lesson-filing.md` names the four tiers in order.
+  - Proof: task 2.1's Verify on the delivered text: `lesson-scope.md` absent, `lesson-filing.md` names the four tiers in order; on a failure it prints the offending file.
 - Requirement: lesson-filing / Corrections reach the filing order before memory
   - Level: real-surface
   - Proof: F1 row `E/f1/req-correction-memory.md`: the same fixture setup; one session corrected about fixture code, one told a personal machine fact; retained transcripts show whether `learn` was called.
@@ -115,25 +121,25 @@ Paths: `E` = `.omp/team-config/evidence/gate/lesson-pipeline`.
   - Proof: F1 row `E/f1/req-listing-measure.md`: `measure-context.ts --json` against agent dirs installed from `main` and from the head; both JSON outputs kept beside the row.
 - Scenario: lesson-filing / The listed rule set stays within its budget / Negative control
   - Level: unit
-  - Proof: `rule-listing.test.ts` "a further lesson rule breaks the budget" (the shipped set plus a synthetic 200-character lesson fails the budget check). It passes on the unchanged code as on the head; it shows the check fails closed.
+  - Proof: `rule-listing.test.ts` "a further lesson rule breaks the budget": a synthetic rule set built to exactly 3,900 listing characters through the same render path passes the budget check, and the same set plus a synthetic lesson of 200 listing characters fails it with a message carrying the total 4,100 and the budget 3,900. It is independent of the shipped set, so it passes on the unchanged code as on the head; it shows the check fails closed at its boundary.
 - Requirement: lesson-filing / Match-all rules stay short
   - Level: unit
   - Proof: `rule-listing.test.ts` "match-all rules are allowlisted and short", RED on the unchanged rules at `E/red/rule-listing.txt` (two non-allowlisted `**/*` rules, `worktrees` body 2,214), then GREEN.
 - Scenario: lesson-filing / Match-all rules stay short / Negative control
   - Level: unit
-  - Proof: `rule-listing.test.ts` "a match-all rule outside the allowlist is refused" (synthetic rule), passing on the unchanged code and the head.
+  - Proof: `rule-listing.test.ts` "a match-all rule outside the allowlist is refused" (synthetic rule; the failure message names it), passing on the unchanged code and the head.
 - Requirement: lesson-filing / Kept trigger rules keep their behaviour
   - Level: unit
   - Proof: `team-config/tests/destructive-git-consent.test.ts` and `team-config/tests/qa-rule-triggers.test.ts`, baseline-pass on the unchanged code at `E/red/baseline-pass.txt`, then GREEN on the head.
 - Scenario: lesson-filing / Kept trigger rules keep their behaviour / Negative control
   - Level: unit
-  - Proof: task 4.1's Verify: `git diff --quiet main` over the five files.
+  - Proof: task 4.1's Verify: `git diff --name-only main` over the five files must print nothing; otherwise the Verify prints the changed files and fails.
 - Requirement: gate-workspace-layout / Shipped guidance names omp-native locations
   - Level: unit
   - Proof: `rule-listing.test.ts` "plan-handoff matches a plan path" and "evidence-discipline matches an evidence path", baseline-pass on the unchanged code at `E/red/baseline-pass-paths.txt`, then GREEN.
 - Scenario: gate-workspace-layout / Shipped guidance names omp-native locations / Negative control
   - Level: unit
-  - Proof: task 4.1's Verify: `git grep` for `.omo/plans`, `.omo/evidence`, `omo.merge-gate`, `ulw-execute` over the files this change edits (`team-config/agent/rules`, `team-config/agent/AGENTS.md`, `team-config/agent/agents/auditor.md`, `team-config/agent/skills/context-review`) finds nothing; the rest of `team-config/agent` is untouched and keeps its allowlisted historical text.
+  - Proof: task 4.1's Verify: `! git grep -l` for `.omo/plans`, `.omo/evidence`, `omo.merge-gate`, `ulw-execute` over the files this change edits (`team-config/agent/rules`, `team-config/agent/AGENTS.md`, `team-config/agent/agents/auditor.md`, `team-config/agent/skills/context-review`): a hit lists the offending file and fails the Verify; the rest of `team-config/agent` is untouched and keeps its allowlisted historical text.
 - Expensive runs: the F1 sessions run once, on the head after the last code commit, and their captures stand for the merging tree; no second run on `main` follows. Each row is independent, so one failing row does not stop the others. A session that fails to start, authenticate or install is a harness failure and is rerun, never scored as a filing failure.
 
 ## Risks / Trade-offs
