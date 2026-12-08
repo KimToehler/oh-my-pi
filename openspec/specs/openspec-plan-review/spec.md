@@ -119,11 +119,11 @@ The security and checks scope (scope A of a `risky` round, or the single `standa
 
 ### Requirement: Review depth follows the change's risk
 
-Before round 1 the planner SHALL record `- **Depth**:` in `gate.md` with its reason: `risky` when the Mandatory class is not `none` or the change alters a review, gate or release mechanism, else `standard`; a fix changing either SHALL update it before the next dispatch. `standard` dispatches one fresh `plan-reviewer` with all scopes; `risky` dispatches two in one batch, scope A (correctness, architecture, security, checks) and scope B (verification, executability).
+Before round 1 the planner SHALL record `- **Depth**:` in `gate.md` with its reason: `risky` when the Mandatory class is not `none`, else `standard`; whether the change alters a review, gate or release mechanism SHALL NOT set the depth. A fix changing the class SHALL update it before the next dispatch. `standard` dispatches one fresh `plan-reviewer` with all scopes; `risky` dispatches two in one batch, scope A (correctness, architecture, security, checks) and scope B (verification, executability).
 
 #### Scenario: Instruction change without a class
 
-- **WHEN** a change has Mandatory class `none` and edits a skill's wording without touching a review, gate or release mechanism
+- **WHEN** a change has Mandatory class `none` and edits a skill's wording
 - **THEN** `gate.md` records depth `standard` and each round dispatches one `plan-reviewer`
 
 #### Scenario: Class-bearing change
@@ -131,14 +131,19 @@ Before round 1 the planner SHALL record `- **Depth**:` in `gate.md` with its rea
 - **WHEN** a change has Mandatory class `concurrency-state`
 - **THEN** `gate.md` records depth `risky` and each full round dispatches the scope A and scope B reviewers in one batch
 
+#### Scenario: Fix that adds a class
+
+- **WHEN** a fix between rounds gives a change with Mandatory class `none` and Depth `standard` the class `auth-secrets-pii`
+- **THEN** before the next dispatch `gate.md` records that class and Depth `risky`, and the next full round dispatches the scope A and scope B reviewers in one batch
+
 #### Scenario: Gate mechanism without a class
 
 - **WHEN** a change has Mandatory class `none` and changes what `validate-openspec-change.mjs --reviewed` accepts
-- **THEN** its depth is `risky`
+- **THEN** its depth is `standard` and each round dispatches one `plan-reviewer`
 
 #### Scenario: Negative control
 
-- **WHEN** an instruction records depth `standard` for a change whose Mandatory class is `auth-secrets-pii`, dispatches one reviewer for a `risky` change, or keeps the old depth after a fix raised the class
+- **WHEN** an instruction records depth `standard` for a change whose Mandatory class is `auth-secrets-pii`, records depth `risky` for a change with Mandatory class `none` because it changes a gate mechanism, dispatches one reviewer for a `risky` change, or keeps the old depth after a fix raised the class
 - **THEN** review of that instruction MUST fail
 
 ### Requirement: Fixed reviewer briefs on a pinned model
@@ -398,7 +403,7 @@ Before any fix or ask that follows a round or delta check, the instruction SHALL
 
 ### Requirement: The record matches the change's risk
 
-`validate-openspec-change.mjs` SHALL refuse a `gate.md` Depth other than `standard` or `risky`, and Depth `standard` with a Mandatory class other than `none`. `--reviewed` SHALL refuse a record of Round 1 or 2 with fewer than two reviewer ids when `gate.md` has Depth `risky` or a class other than `none`. Round counts rounds and delta checks from 1. A `gate.md` without Depth is checked on its class alone.
+`validate-openspec-change.mjs` SHALL refuse a `gate.md` Depth other than `standard` or `risky`; Depth `standard` with a class other than `none`; and, at installed schema version 3 or later with no `review.md` in the change, Depth `risky` with class `none`. `--reviewed` SHALL refuse a Round 1 or 2 record with fewer than two reviewer ids when `gate.md` has Depth `risky` or a class other than `none`. Round counts rounds and delta checks from 1. A `gate.md` without Depth is checked on its class alone.
 
 #### Scenario: Risky change recorded with one reviewer
 
@@ -424,6 +429,21 @@ Before any fix or ask that follows a round or delta check, the instruction SHALL
 
 - **WHEN** `gate.md` has Depth `risky`, and a current OKAY `review.md` of Round 2 names one reviewer id
 - **THEN** `--reviewed` fails and names the Reviewer field
+
+#### Scenario: Risky without a class before the first round
+
+- **WHEN** the installed `omp-gated` schema is version 3, `gate.md` has Depth `risky` and Mandatory class `none`, and the change folder holds no `review.md`
+- **THEN** `validate-openspec-change.mjs` fails and names the Depth field
+
+#### Scenario: Risky without a class already in review
+
+- **WHEN** the installed schema is version 3, `gate.md` has Depth `risky` and Mandatory class `none`, and the change folder holds a `review.md` recorded under the earlier depth rule
+- **THEN** `validate-openspec-change.mjs` reports no Depth finding, and `--reviewed` still requires two reviewer ids for Round 1 or 2
+
+#### Scenario: Risky without a class under schema version 2
+
+- **WHEN** the installed `omp-gated` schema is version 2, `gate.md` has Depth `risky` and Mandatory class `none`, and the change folder holds no `review.md`
+- **THEN** `validate-openspec-change.mjs` reports no Depth finding
 
 #### Scenario: Negative control
 
