@@ -1,0 +1,11 @@
+{
+ "mode": "check",
+ "expect": "instruction review does not name",
+ "edits": [
+  {
+   "file": "team-config/agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml",
+   "find": "    instruction: |\n      Read `skill://review-work/references/openspec-planning.md` first.\napply:",
+   "replace": "    instruction: |\n      Review it.\napply:"
+  }
+ ]
+}

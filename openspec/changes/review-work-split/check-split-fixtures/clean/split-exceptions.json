@@ -1,0 +1,58 @@
+{
+ "entries": [
+  {
+   "source": "skill",
+   "old": "omp rules for this skill:\n\n- Dropped duplicate bullet.",
+   "new": [],
+   "row": "D2 omp rules bullets"
+  },
+  {
+   "source": "skill",
+   "new": [
+    "## Phase map\n\n| File | Read |\n|---|---|\n| `references/phase-2-briefs.md` | before dispatch |"
+   ],
+   "file": "SKILL.md",
+   "row": "D2 phase map"
+  },
+  {
+   "source": "skill",
+   "new": [
+    "### Pitfalls"
+   ],
+   "file": "references/fix-waves.md",
+   "row": "D3 Pitfalls heading"
+  },
+  {
+   "source": "skill",
+   "new": [
+    "## OpenSpec planning pitfalls"
+   ],
+   "file": "references/openspec-planning.md",
+   "row": "D3 planning heading"
+  },
+  {
+   "source": "lesson-openspec-gate-pitfalls.md",
+   "old": "---\ndescription: Fixture planning pitfalls\nglobs:\n  - \"**/openspec/changes/**\"\n---\n\n# OpenSpec gate pitfalls",
+   "new": [],
+   "row": "D3 rule frontmatter and title"
+  },
+  {
+   "source": "lesson-openspec-gate-pitfalls.md",
+   "old": "- **Validate every tasks.md edit**: run V after each edit.",
+   "file": "references/openspec-planning.md",
+   "row": "D3"
+  },
+  {
+   "source": "lesson-review-work-gate-mechanics.md",
+   "old": "---\ndescription: Fixture gate mechanics\n---\n\n# Gate mechanics",
+   "new": [],
+   "row": "D3 rule frontmatter and title"
+  },
+  {
+   "source": "lesson-review-work-gate-mechanics.md",
+   "old": "- **Re-wave**: review the whole range again.",
+   "file": "references/fix-waves.md",
+   "row": "D3"
+  }
+ ]
+}

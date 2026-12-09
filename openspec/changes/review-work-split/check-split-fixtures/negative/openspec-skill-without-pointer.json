@@ -1,0 +1,11 @@
+{
+ "mode": "check",
+ "expect": "team-config/agent/skills/openspec/SKILL.md does not name",
+ "edits": [
+  {
+   "file": "team-config/agent/skills/openspec/SKILL.md",
+   "find": "skill://review-work/references/openspec-planning.md",
+   "replace": "the planning notes"
+  }
+ ]
+}

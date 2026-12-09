@@ -1,0 +1,10 @@
+{
+ "mode": "guidance",
+ "expect": "does not allow the review-work TRAILER REPAIR.",
+ "edits": [
+  {
+   "file": "team-config/agent/rules/delegation.md",
+   "write": "Never reuse a reviewer.\n"
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "mode": "check",
+ "expect": "block missing from team-config/agent/skills/review-work/references/fix-waves.md: - **Re-wave**",
+ "edits": [
+  {
+   "file": "team-config/agent/skills/review-work/references/fix-waves.md",
+   "find": "\n- **Re-wave**: review the whole range again.\n",
+   "replace": "\n"
+  },
+  {
+   "file": "team-config/agent/skills/review-work/references/openspec-planning.md",
+   "find": "after each edit.\n",
+   "replace": "after each edit.\n- **Re-wave**: review the whole range again.\n"
+  }
+ ]
+}

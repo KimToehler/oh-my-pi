@@ -1,0 +1,11 @@
+{
+ "mode": "guidance",
+ "expect": "lacks the bound",
+ "edits": [
+  {
+   "file": "team-config/agent/skills/review-work/references/phase-3-collect.md",
+   "find": " Only a reply whose repair fails goes further: if its trailer still fails, the invocation is INCONCLUSIVE for this wave and no further reviewer is dispatched.",
+   "replace": " A reply whose repair fails is dispatched again."
+  }
+ ]
+}

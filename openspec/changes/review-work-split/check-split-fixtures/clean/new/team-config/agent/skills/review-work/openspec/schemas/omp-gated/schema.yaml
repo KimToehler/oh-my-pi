@@ -1,0 +1,9 @@
+artifacts:
+  - id: tasks
+    instruction: |
+      Read `skill://review-work/references/openspec-planning.md` first.
+  - id: review
+    instruction: |
+      Read `skill://review-work/references/openspec-planning.md` first.
+apply:
+  instruction: Apply.

@@ -1,0 +1,16 @@
+baseline-pass
+$ bun test team-config/tests/rule-listing.test.ts   # unchanged skill at 601c8e422c
+bun test v1.4.5 (826ef2a6f)
+
+ 6 pass
+ 0 fail
+ 9 expect() calls
+Ran 6 tests across 1 file. [2.01s]
+$ bun test team-config/tests/review-work-references.test.ts -t 'guarded headings are unique|README line pointers|checker refuses broken references'
+bun test v1.4.5 (826ef2a6f)
+
+ 3 pass
+ 2 filtered out
+ 0 fail
+ 13 expect() calls
+Ran 3 tests across 1 file. [64.00ms]

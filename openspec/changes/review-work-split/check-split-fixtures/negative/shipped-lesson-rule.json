@@ -1,0 +1,10 @@
+{
+ "mode": "check",
+ "expect": "lesson rule still ships",
+ "edits": [
+  {
+   "file": "team-config/agent/rules/lesson-review-work-gate-mechanics.md",
+   "write": "---\ndescription: Fixture gate mechanics\n---\n\n# Gate mechanics\n\n- **Re-wave**: review the whole range again.\n"
+  }
+ ]
+}
