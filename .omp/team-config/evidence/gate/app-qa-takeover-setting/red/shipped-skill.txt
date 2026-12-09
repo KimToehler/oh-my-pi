@@ -1,0 +1,30 @@
+bun test v1.4.5 (826ef2a6f)
+
+scripts/install-team-config.test.ts:
+1118 | 	});
+1119 | });
+1120 | 
+1121 | describe("repository team config", () => {
+1122 | 	test("names only registered omp settings", async () => {
+1123 | 		expect(await checkShippedSettingReferences(path.join(import.meta.dir, ".."))).toEqual([]);
+                                                                                       ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   "agent/skills/app-qa-drivers/SKILL.md:123 omp config get computer.backgroundFallback: unknown setting",
++   "agent/skills/app-qa-drivers/SKILL.md:123 computer.backgroundFallback: refuse: unknown setting",
++   "agent/skills/app-qa-drivers/SKILL.md:168 omp config get computer.backgroundFallback: unknown setting",
++ ]
+
+- Expected  - 1
++ Received  + 5
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/app-qa-takeover-setting/scripts/install-team-config.test.ts:1123:81)
+(fail) repository team config > names only registered omp settings [73.44ms]
+
+ 0 pass
+ 86 filtered out
+ 1 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [513.00ms]
