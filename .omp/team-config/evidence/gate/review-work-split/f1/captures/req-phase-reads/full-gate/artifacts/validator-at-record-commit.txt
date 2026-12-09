@@ -1,0 +1,3 @@
+$ node <head agent dir>/skills/review-work/scripts/validate-gate-record.mjs --repo <fixture at c82ae7d> --record .omp/team-config/evidence/gate/add-clamp.json --plan openspec/changes/add-clamp
+passed
+exit 0

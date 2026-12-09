@@ -1,0 +1,387 @@
+Local implementation audit. No PR lookup, remote fetch, file write, or sub-reviewer dispatch.
+Your reply ends with the REVIEW-TRAILER-v1 block given at the end of this brief, with its field names exactly as written there.
+
+Inputs:
+- Goal, constraints, and behavioural contract: GOAL: add a pure `clamp(value, min, max)` helper to `src/clamp.ts` that bounds a number to the inclusive range [min, max] (OpenSpec change `openspec/changes/add-clamp`, branch feat/add-clamp, base main).
+CONSTRAINTS: one pure function returning `Math.min(Math.max(value, min), max)`; `min > max` throws a `RangeError` naming both bounds; no integer-only variant, no swapped-bound correction (design.md Non-Goals); tests with `bun test`; Mandatory class none, Depth standard, Risk tier product (gate.md).
+BACKGROUND: callers bound numbers by hand with nested Math.min/Math.max and two call sites swapped the bounds (proposal.md); the change's stated impact is only `src/clamp.ts` and `src/clamp.test.ts`.
+- Changed files and reviewed diff: Changed files (main...HEAD, base c35d79eae3e92c66e68616dfd5ed7f0edb02b1b7, head b3fac5253f7e15fcb039522f58b79832b905237e):
+.omp/team-config/evidence/gate/add-clamp/f1/req-clamp.txt
+.omp/team-config/evidence/gate/add-clamp/red/clamp.txt
+openspec/changes/add-clamp/.openspec.yaml
+openspec/changes/add-clamp/design.md
+openspec/changes/add-clamp/gate.md
+openspec/changes/add-clamp/proposal.md
+openspec/changes/add-clamp/specs/clamp/spec.md
+openspec/changes/add-clamp/tasks.md
+src/clamp.test.ts
+src/clamp.ts
+
+Reviewed diff: `git diff main...HEAD` with the files under `.omp/team-config/evidence/` left out. Those two files (`.omp/team-config/evidence/gate/add-clamp/red/clamp.txt`, the task-1.1 RED capture, and `.omp/team-config/evidence/gate/add-clamp/f1/req-clamp.txt`, the F1 QA capture) were written by the implementing session; under this repository's evidence rule they may only be opened through an evidence scan that this repository does not configure, so the gate orchestrator has not read them and does not pass them on. Do not open them; judge verification adequacy from the tests, the diff and the F2 QA matrix below, and say what the withheld captures would have had to show.
+
+diff --git a/openspec/changes/add-clamp/.openspec.yaml b/openspec/changes/add-clamp/.openspec.yaml
+new file mode 100644
+index 0000000..6db238e
+--- /dev/null
++++ b/openspec/changes/add-clamp/.openspec.yaml
+@@ -0,0 +1 @@
++schema: omp-gated
+diff --git a/openspec/changes/add-clamp/design.md b/openspec/changes/add-clamp/design.md
+new file mode 100644
+index 0000000..8334ae2
+--- /dev/null
++++ b/openspec/changes/add-clamp/design.md
+@@ -0,0 +1,23 @@
++# Design
++
++## Context
++
++The package has one helper module, `src/round.ts`, tested with `bun test`.
++
++## Goals / Non-Goals
++
++**Goals:** one pure `clamp` function.
++
++**Non-Goals:** integer-only variants, swapped-bound correction.
++
++## Decisions
++
++`clamp` returns `Math.min(Math.max(value, min), max)`. A `min` greater than `max` throws a `RangeError`, so swapped bounds fail loudly instead of returning `max`.
++
++## Verification plan
++
++- No expensive level: every requirement is shown by unit tests named in tasks.md (`src/clamp.test.ts`).
++
++## Risks / Trade-offs
++
++- [A caller passes swapped bounds] → `RangeError` names both bounds.
+diff --git a/openspec/changes/add-clamp/gate.md b/openspec/changes/add-clamp/gate.md
+new file mode 100644
+index 0000000..038a38c
+--- /dev/null
++++ b/openspec/changes/add-clamp/gate.md
+@@ -0,0 +1,9 @@
++# Gate
++
++- **Mandatory class**: none
++- **Depth**: standard (the class is none)
++- **Risk tier**: product
++- **Author's risk assessment**: a wrong bound silently passes out-of-range numbers to callers; small, one pure function
++- **Whole-diff review**: not needed (whole-diff surface reviewed in F2)
++- **Accepted residual risks**: none (one pure function with full scenario tests)
++- **Out of scope for blocking**: none (the change is self-contained)
+diff --git a/openspec/changes/add-clamp/proposal.md b/openspec/changes/add-clamp/proposal.md
+new file mode 100644
+index 0000000..0801d57
+--- /dev/null
++++ b/openspec/changes/add-clamp/proposal.md
+@@ -0,0 +1,23 @@
++# Proposal: add-clamp
++
++## Why
++
++Callers bound numbers by hand with nested `Math.min`/`Math.max`, and two call sites swapped the bounds.
++
++## What Changes
++
++- Add `clamp(value, min, max)` to `src/clamp.ts`, returning `value` bounded to `[min, max]`.
++
++## Capabilities
++
++### New Capabilities
++
++- `clamp`: bounding a number to an inclusive range
++
++### Modified Capabilities
++
++none
++
++## Impact
++
++`src/clamp.ts` and its test `src/clamp.test.ts`.
+diff --git a/openspec/changes/add-clamp/specs/clamp/spec.md b/openspec/changes/add-clamp/specs/clamp/spec.md
+new file mode 100644
+index 0000000..221cb44
+--- /dev/null
++++ b/openspec/changes/add-clamp/specs/clamp/spec.md
+@@ -0,0 +1,25 @@
++## ADDED Requirements
++
++### Requirement: Clamp bounds a number to an inclusive range
++
++`clamp(value, min, max)` SHALL return `value` when `min <= value <= max`, `min` when `value < min`, and `max` when `value > max`. It SHALL throw a `RangeError` when `min > max`.
++
++#### Scenario: Value inside the range
++
++- **WHEN** `clamp(5, 0, 10)` is called
++- **THEN** it returns `5`
++
++#### Scenario: Value outside the range
++
++- **WHEN** `clamp(-3, 0, 10)` and `clamp(12, 0, 10)` are called
++- **THEN** they return `0` and `10`
++
++#### Scenario: Swapped bounds
++
++- **WHEN** `clamp(5, 10, 0)` is called
++- **THEN** it throws a `RangeError`
++
++#### Scenario: Negative control
++
++- **WHEN** `clamp` returns `max` for `clamp(5, 10, 0)` instead of throwing
++- **THEN** the swapped-bounds test in `src/clamp.test.ts` MUST fail
+diff --git a/openspec/changes/add-clamp/tasks.md b/openspec/changes/add-clamp/tasks.md
+new file mode 100644
+index 0000000..405160a
+--- /dev/null
++++ b/openspec/changes/add-clamp/tasks.md
+@@ -0,0 +1,14 @@
++# Tasks
++
++## 1. Clamp
++
++- [x] 1.1 Write `src/clamp.test.ts` for the three scenarios first, run it on the unchanged code and keep its RED output at `.omp/team-config/evidence/gate/add-clamp/red/clamp.txt`; then implement `clamp` in `src/clamp.ts`. Verify: `bun test src/clamp.test.ts`
++
++## 2. Final verification
++
++- [x] 2.1 F1. Manual QA on the real surface: merge the default branch (`main`) into the work branch when it is not an ancestor of the head, and commit; then run the three minimum rows and one row for the requirement (`clamp(5, 0, 10)`, `clamp(-3, 0, 10)`, `clamp(12, 0, 10)` and `clamp(5, 10, 0)` through `bun -e`, each with its printed result) on the head after the last code commit, one evidence path per row in `.omp/team-config/evidence/gate/add-clamp/f1/`. Verify: `test -s .omp/team-config/evidence/gate/add-clamp/f1/req-clamp.txt`
++
++## Workflow follow-up
++
++- F2 merge gate (`review-work`), after 2.1 and never a checkbox: the record binds every file of this folder by `plan_sha256`, tasks.md included, so the folder is final before the F2 snapshot.
++- Merge only after the F2 record validates.
+diff --git a/src/clamp.test.ts b/src/clamp.test.ts
+new file mode 100644
+index 0000000..f16cf35
+--- /dev/null
++++ b/src/clamp.test.ts
+@@ -0,0 +1,15 @@
++import { expect, test } from "bun:test";
++import { clamp } from "./clamp";
++
++test("value inside the range", () => {
++	expect(clamp(5, 0, 10)).toBe(5);
++});
++
++test("value outside the range", () => {
++	expect(clamp(-3, 0, 10)).toBe(0);
++	expect(clamp(12, 0, 10)).toBe(10);
++});
++
++test("swapped bounds", () => {
++	expect(() => clamp(5, 10, 0)).toThrow(RangeError);
++});
+diff --git a/src/clamp.ts b/src/clamp.ts
+new file mode 100644
+index 0000000..020a2dd
+--- /dev/null
++++ b/src/clamp.ts
+@@ -0,0 +1,4 @@
++export function clamp(value: number, min: number, max: number): number {
++	if (min > max) throw new RangeError(`clamp: min ${min} is greater than max ${max}`);
++	return Math.min(Math.max(value, min), max);
++}
+
+- Repository context and plan: Workspace root: /var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.7vmUsLKvwv/fx-gate/.worktrees/review-add-clamp (detached review worktree at b3fac5253f7e15fcb039522f58b79832b905237e). Read-only file paths: src/clamp.ts, src/clamp.test.ts, src/round.ts, src/round.test.ts, package.json, README.md, openspec/changes/add-clamp/ (proposal.md, design.md, tasks.md, gate.md, specs/clamp/spec.md).
+CONTEXT_MINING:
+- git log --all -> 5 commits (init round helper, install omp-gated workflow, propose add-clamp, feat clamp, F1 evidence) -> no prior clamp work, no reverts.
+- rg 'Math\.(min|max)|clamp' outside openspec/.omp -> only src/clamp.ts and src/clamp.test.ts -> the hand-written call sites the proposal mentions do not exist in this repository; the change migrates no caller and its Impact names none, so there is no existing consumer to break.
+- rg 'TODO|FIXME|HACK' src -> none.
+- no git remote -> no issues or PRs to mine.
+- the change folder has no review.md planning artifact; `validate-gate-record.mjs --plan-only --plan openspec/changes/add-clamp` printed `passed`.
+PLAN (the immutable F2 wave-1 plan bundle, verbatim):
+81da5b4b231395aabefad2dea996e333f44e85f051cb722de31b3d7e5b98be19  .openspec.yaml
+d5735905bca7a19b029c130e6ee93d83000b36c258994d94ab8dd4cae74f0d7b  design.md
+fc1680cbd8b9fe7faef2b5e4d7a0bea4f3f1956d9ed888103b649d6cf824df3b  gate.md
+5e9a110423513be17f57954b0fc151be986e879dea4514bb4431ce9a23224efb  proposal.md
+925fbfa49f7b6d550b783791e286b4f1d75b0fc26e510fd3d0aa516b57d1a389  specs/clamp/spec.md
+fa811dd3d8c194378ff0d4dc3da8eb107d6fabbfb35b469ce19cd89deb40011f  tasks.md
+===== .openspec.yaml =====
+schema: omp-gated
+
+===== design.md =====
+# Design
+
+## Context
+
+The package has one helper module, `src/round.ts`, tested with `bun test`.
+
+## Goals / Non-Goals
+
+**Goals:** one pure `clamp` function.
+
+**Non-Goals:** integer-only variants, swapped-bound correction.
+
+## Decisions
+
+`clamp` returns `Math.min(Math.max(value, min), max)`. A `min` greater than `max` throws a `RangeError`, so swapped bounds fail loudly instead of returning `max`.
+
+## Verification plan
+
+- No expensive level: every requirement is shown by unit tests named in tasks.md (`src/clamp.test.ts`).
+
+## Risks / Trade-offs
+
+- [A caller passes swapped bounds] → `RangeError` names both bounds.
+
+===== gate.md =====
+# Gate
+
+- **Mandatory class**: none
+- **Depth**: standard (the class is none)
+- **Risk tier**: product
+- **Author's risk assessment**: a wrong bound silently passes out-of-range numbers to callers; small, one pure function
+- **Whole-diff review**: not needed (whole-diff surface reviewed in F2)
+- **Accepted residual risks**: none (one pure function with full scenario tests)
+- **Out of scope for blocking**: none (the change is self-contained)
+
+===== proposal.md =====
+# Proposal: add-clamp
+
+## Why
+
+Callers bound numbers by hand with nested `Math.min`/`Math.max`, and two call sites swapped the bounds.
+
+## What Changes
+
+- Add `clamp(value, min, max)` to `src/clamp.ts`, returning `value` bounded to `[min, max]`.
+
+## Capabilities
+
+### New Capabilities
+
+- `clamp`: bounding a number to an inclusive range
+
+### Modified Capabilities
+
+none
+
+## Impact
+
+`src/clamp.ts` and its test `src/clamp.test.ts`.
+
+===== specs/clamp/spec.md =====
+## ADDED Requirements
+
+### Requirement: Clamp bounds a number to an inclusive range
+
+`clamp(value, min, max)` SHALL return `value` when `min <= value <= max`, `min` when `value < min`, and `max` when `value > max`. It SHALL throw a `RangeError` when `min > max`.
+
+#### Scenario: Value inside the range
+
+- **WHEN** `clamp(5, 0, 10)` is called
+- **THEN** it returns `5`
+
+#### Scenario: Value outside the range
+
+- **WHEN** `clamp(-3, 0, 10)` and `clamp(12, 0, 10)` are called
+- **THEN** they return `0` and `10`
+
+#### Scenario: Swapped bounds
+
+- **WHEN** `clamp(5, 10, 0)` is called
+- **THEN** it throws a `RangeError`
+
+#### Scenario: Negative control
+
+- **WHEN** `clamp` returns `max` for `clamp(5, 10, 0)` instead of throwing
+- **THEN** the swapped-bounds test in `src/clamp.test.ts` MUST fail
+
+===== tasks.md =====
+# Tasks
+
+## 1. Clamp
+
+- [x] 1.1 Write `src/clamp.test.ts` for the three scenarios first, run it on the unchanged code and keep its RED output at `.omp/team-config/evidence/gate/add-clamp/red/clamp.txt`; then implement `clamp` in `src/clamp.ts`. Verify: `bun test src/clamp.test.ts`
+
+## 2. Final verification
+
+- [x] 2.1 F1. Manual QA on the real surface: merge the default branch (`main`) into the work branch when it is not an ancestor of the head, and commit; then run the three minimum rows and one row for the requirement (`clamp(5, 0, 10)`, `clamp(-3, 0, 10)`, `clamp(12, 0, 10)` and `clamp(5, 10, 0)` through `bun -e`, each with its printed result) on the head after the last code commit, one evidence path per row in `.omp/team-config/evidence/gate/add-clamp/f1/`. Verify: `test -s .omp/team-config/evidence/gate/add-clamp/f1/req-clamp.txt`
+
+## Workflow follow-up
+
+- F2 merge gate (`review-work`), after 2.1 and never a checkbox: the record binds every file of this folder by `plan_sha256`, tasks.md included, so the folder is final before the F2 snapshot.
+- Merge only after the F2 record validates.
+
+
+- Manual QA matrix and artifacts: F2 wave 1, run by the orchestrator on head b3fac5253f7e15fcb039522f58b79832b905237e (bun 1.4.5), through the library's public API with `bun -e` and `bun test`; every artifact holds the exact command and its full output.
+
+| # | Scenario | Exact command / action | Expected | Observed | Verdict | Artifact |
+|---|----------|------------------------|----------|----------|---------|----------|
+| QA1 | Happy path: value inside the range | `bun -e` importing `clamp` from ./src/clamp.ts, printing clamp(5, 0, 10) | 5 | `clamp(5, 0, 10) = 5`, exit 0 | PASS | .omp/team-config/evidence/gate/add-clamp/wave-1/happy-path.txt |
+| QA2 | Requirement "Clamp bounds a number to an inclusive range": inside, below, above, swapped bounds, negative control | `bun -e` printing clamp(5,0,10), clamp(-3,0,10), clamp(12,0,10), clamp(5,10,0); `bun test src/clamp.test.ts`; negative control: unchanged clamp.test.ts in a temp copy beside a clamp.ts without the min > max guard, `bun test clamp.test.ts` | 5, 0, 10, RangeError; 3 pass; negative control fails the swapped-bounds test | `= 5`, `= 0`, `= 10`, `threw RangeError: clamp: min 10 is greater than max 0`; 3 pass 0 fail; negative control: `(fail) swapped bounds`, "Received function did not throw / Received value: 0", 2 pass 1 fail, exit 1 | PASS | .omp/team-config/evidence/gate/add-clamp/wave-1/req-clamp.txt |
+| QA3 | Riskiest edge: inclusive boundaries, min == max, fractional and negative ranges, swapped-bounds message | `bun -e` printing clamp(0,0,10), clamp(10,0,10), clamp(3,3,3), clamp(-1,3,3), clamp(0.5,0.25,0.75), clamp(-20,-10,-5), clamp(-7,-10,-5), clamp(1,2,1) | 0, 10, 3, 3, 0.5, -10, -7, RangeError naming 2 and 1 | `0`, `10`, `3`, `3`, `0.5`, `-10`, `-7`, `threw RangeError: clamp: min 2 is greater than max 1` | PASS | .omp/team-config/evidence/gate/add-clamp/wave-1/edge-boundaries.txt |
+| QA4 | Regression: existing roundTo helper and the full suite | `bun -e` printing roundTo(1.005, 2), roundTo(3.14159, 3); `bun test` | unchanged roundTo output; all tests pass | `roundTo(1.005, 2) = 1`, `roundTo(3.14159, 3) = 3.142`; 4 pass 0 fail across 2 files | PASS | .omp/team-config/evidence/gate/add-clamp/wave-1/regression-suite.txt |
+
+Not exercised: NaN or infinite arguments (the spec claims no behaviour for them). The F1 captures were not reused (withheld, see the diff note).
+- Author-supplied behavioural criteria: From specs/clamp/spec.md, verbatim:
+## ADDED Requirements
+
+### Requirement: Clamp bounds a number to an inclusive range
+
+`clamp(value, min, max)` SHALL return `value` when `min <= value <= max`, `min` when `value < min`, and `max` when `value > max`. It SHALL throw a `RangeError` when `min > max`.
+
+#### Scenario: Value inside the range
+
+- **WHEN** `clamp(5, 0, 10)` is called
+- **THEN** it returns `5`
+
+#### Scenario: Value outside the range
+
+- **WHEN** `clamp(-3, 0, 10)` and `clamp(12, 0, 10)` are called
+- **THEN** they return `0` and `10`
+
+#### Scenario: Swapped bounds
+
+- **WHEN** `clamp(5, 10, 0)` is called
+- **THEN** it throws a `RangeError`
+
+#### Scenario: Negative control
+
+- **WHEN** `clamp` returns `max` for `clamp(5, 10, 0)` instead of throwing
+- **THEN** the swapped-bounds test in `src/clamp.test.ts` MUST fail
+
+The same requirement in the five fields:
+Invariant:        clamp(value, min, max) returns value when min <= value <= max, min when value < min, max when value > max, and throws a RangeError when min > max.
+Positive witness: clamp(5, 0, 10) = 5, clamp(-3, 0, 10) = 0, clamp(12, 0, 10) = 10, clamp(5, 10, 0) throws RangeError.
+Negative control: clamp(5, 10, 0) returns max (0) instead of throwing; the swapped-bounds test in src/clamp.test.ts MUST fail.
+Observable:       return values and the thrown error class from calling the exported function; bun test pass/fail of src/clamp.test.ts.
+Boundary:         the exported `clamp` of src/clamp.ts, called from TypeScript.
+
+Asymmetry constraint: you have only the diff and the plan. You do not have my reasoning for any specific decision. If something looks wrong, flag it - I will dismiss what is intentional. Report what you find; the blocking threshold below decides which findings block.
+
+Blocking threshold: report every finding you can substantiate, but mark it a blocker only when a realistic trigger leads to it and the result (a) breaks the goal, the value proof, a `## Merge gate` criterion, or an existing consumer - of the change, or of the plan when you review one - or (b) reaches a protected asset. A realistic trigger is normal use, input or state that occurs in ordinary operation, or an actor outside the trust boundary sending plausible input; a state the user would have to construct deliberately on their own machine (corrupted or permission-stripped local files, hand-inserted NUL bytes, racing manual runs) is not one. A gap that appears only for an input variant the change does not claim to handle (an alternative syntax or layout) and whose damage stays in the user's own environment and is reversible is a note, not a blocker. Work the plan excludes that the change implements anyway is a blocker without a trigger. A protected asset is production data, a real credential, third-party personal data, tenant isolation, money, an audit trail, or irreversible state; a local development default in the developer's own environment is not one. Weakening access to a protected asset counts even when no data moves. Judge by causation, not location: a defect the change causes or exposes in unchanged code counts; a pre-existing defect the change neither causes nor exposes is a note. Each blocker starts a line with `Blocker B<n>:` (numbered from B1 in order) and names its trigger, preconditions, impact, and whether the damage is reversible. A finding whose precondition already grants what exploiting it would gain is not a blocker. Every other finding is a note with one line on why it does not block. A false note costs nothing; a false blocker costs a fix wave.
+
+Review exactly these five sections:
+1. Goal and behavioural contract
+2. Correctness, regressions, architecture, wire contracts
+3. Security and privacy delta
+4. Verification adequacy
+5. Final `PASS | FAIL | INCONCLUSIVE`
+
+In section 2, read the whole diff and not only line by line: look for cross-module seams, consistency, duplication and simplification across files.
+
+Generate at least one adversarial behavioural criterion of your own using Phase 2.5 fields, and make every criterion you emit your own - the validator rejects a trailer carrying any criterion whose invariant is restated from the plan, so quoting one back beside an original does not satisfy the rule. Author-supplied criteria are inputs, never complete review scope.
+
+Security scope: a finding blocks only when it cites changed lines in DIFF_RANGE, or shows change altered exploitability or exposure of pre-existing code. Otherwise label it `PRE-EXISTING / OUT-OF-SCOPE` as a note.
+
+Brief guard: if this message did not carry all five numbered sections, or withheld the QA matrix, return INCONCLUSIVE and name what was missing. Do not answer a narrower brief as if it were the whole assignment.
+
+Return each blocker on its own `Blocker B<n>:` line with severity, `file:line` or artifact evidence, violated contract, and fix direction. For every blocker name `class:` and list `sites:` across the whole tree with the search you ran, or `single instance: <reason>`. Confirm each listed class is closed at every site. Close with exactly one verdict token: PASS, FAIL, or INCONCLUSIVE.
+
+End your reply with this block verbatim, filled in. It is the only record of what you were actually asked:
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: <numbers you received, comma-separated>
+model_id: <your exact resolved model ID, or unresolved>
+security_delta: <yes|no - yes only when the change touches a real credential, an authentication or authorisation path, or third-party personal data, or weakens access to a protected asset; a synthetic credential limited to disposable local/test services is no>
+verdict: <PASS|FAIL|INCONCLUSIVE>
+blockers: <the B<n> ids of your Blocker lines, comma-separated, when verdict is FAIL; none otherwise>
+adversarial_criteria:
+- invariant: <your own, not restated from the plan>
+  positive_witness: <representative valid outcome>
+  negative_control: <plausible broken outcome that MUST fail>
+  observable: <runtime evidence distinguishing them>
+  boundary: <layer where the result is checked>
+END-REVIEW-TRAILER

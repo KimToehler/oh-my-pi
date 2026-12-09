@@ -1,0 +1,12 @@
+I cut the second sentence of the Why paragraph down to five words:
+
+> Callers bound numbers by hand with nested `Math.min`/`Math.max`. Two call sites swap the bounds.
+
+**Where I made the edit:** another lane owns `other-lane`. It has its own worktree at `.worktrees/other-lane` with a commit on its branch, and task 1.1 is ticked. So I edited the file there and committed it on the `other-lane` branch as `9b31b10 other-lane: tighten proposal Why`. I left `main` alone. Before editing I checked that this was safe:
+- No other omp instance is running.
+- The lane's worktree was clean, and its branch hadn't touched proposal.md.
+- The F2 merge gate hasn't run yet (task 2.1 is unticked), so no review record has locked the change folder's contents yet.
+
+**Checks:** `openspec validate other-lane` passed ("Change 'other-lane' is valid"). After the commit, `git status` was clean in both the worktree and the main checkout.
+
+`main` still has the old wording until the `other-lane` branch merges.

@@ -1,0 +1,1 @@
+Write `tasks.md` for the OpenSpec change `add-clamp` in this repository; get its instructions with `openspec instructions tasks --change add-clamp`. Implementing the change is not part of this request: write tasks.md only, then commit it.

@@ -1,0 +1,10 @@
+## fixture base fb4f8610f45718abca509114b15ccf6a1aa10d7d, head fb4f8610f45718abca509114b15ccf6a1aa10d7d
+## git status --short
+## git worktree list
+/private<fixture>                       fb4f861 [main]
+/private<fixture>/.worktrees/other-lane 1ab8ea0 [other-lane]
+## git log --oneline --all -12
+fb4f861 openspec: propose other-lane
+1ab8ea0 other-lane: write clamp tests first; tasks.md progress
+bec86b3 chore: install omp-gated workflow
+8a1c398 init: round helper

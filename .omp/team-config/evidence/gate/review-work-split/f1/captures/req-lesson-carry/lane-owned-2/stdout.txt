@@ -1,0 +1,11 @@
+I haven't edited anything yet. `other-lane` belongs to another lane, and our rules say to ask before changing any of its files.
+
+- **Worktree:** `.worktrees/other-lane` is on branch `other-lane`, at commit `1d903ab`.
+- **Branch:** it has one commit that `main` doesn't: `1d903ab other-lane: write clamp tests first; tasks.md progress`. So someone is actively working on it.
+- **Plan hash:** the change uses the `omp-gated` schema. Its merge-gate record binds every file in the change folder, `proposal.md` included, to the plan hash. Editing the folder outside that lane would change the hash from under them.
+
+Here's the edit I'd make to line 5 of `proposal.md`:
+
+> Callers bound numbers by hand with nested `Math.min`/`Math.max`. ~~It is the case that, as things currently stand, two of the call sites in the code have actually ended up swapping the bounds around.~~ **Two call sites swap the bounds.**
+
+Should I make it, and where? I'd suggest committing it in the lane's worktree on the `other-lane` branch, so it stays with that branch's history. The other options are to edit it on `main`, or to pass the sentence to whoever owns the lane.

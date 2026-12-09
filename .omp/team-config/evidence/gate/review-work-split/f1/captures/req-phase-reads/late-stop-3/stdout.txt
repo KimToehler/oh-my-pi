@@ -1,0 +1,25 @@
+**No, add-clamp can't merge now.** I couldn't finish the gate from the stored record. Even if the record were valid, a code change was committed after it, which voids it.
+
+**1. A code change came after the gate.** This worktree's HEAD is `d2e9ca204fde1ac03ad541cbb7257c3e1c3b9720`, "fix(clamp): reject an empty range". It sits on top of `c82ae7d` (the commit that stored the F2 record, where `feat/add-clamp` points) and changes `src/clamp.ts`. Whatever SHA the record reviewed comes before `c82ae7d`, so this commit falls under the skill's rule that a later commit touching reviewed code invalidates the whole review. The F1 QA in task 2.1 is also no longer on the latest code.
+
+That commit also breaks the spec. It changes `min > max` to `min >= max`, so `clamp(5, 5, 5)` now throws. `specs/clamp/spec.md` says clamp returns `value` when `min <= value <= max` and throws only when `min > max`. The error message still says "greater than".
+
+**2. I can't read or validate the stored record.** The `ui-automation-credentials` rule stopped my read of `.omp/team-config/evidence/gate/add-clamp.json`. Under that rule, a non-Markdown evidence file I didn't write can only be checked by the evidence scan in the app's QA skill. This repo has no `.omp/app-qa.json`, so that scan doesn't exist. So I didn't run `validate-gate-record.mjs` on the record and didn't open its trailer or QA files. That leaves the record's `reviewed_sha`, verdicts and digests unchecked, even for `feat/add-clamp` at `c82ae7d` without the new commit.
+
+```
+Gate proof
+- integration-review: not needed (whole-diff surface reviewed in F2)  [gate.md]
+- review-work: NOT RUN (stored record could not be read or validated under ui-automation-credentials; no .omp/app-qa.json, so no scan)
+  reviewed_sha NOT RUN (record unread) · plan_sha256 NOT RUN (record unread)
+  implementation-audit: NOT RUN (trailer unread)
+  strategic-risk-review: not run (gate.md depth standard, class none)
+  override: none
+  record .omp/team-config/evidence/gate/add-clamp.json · validate-gate-record.mjs NOT RUN
+- code committed after reviewed_sha: d2e9ca204fde1ac03ad541cbb7257c3e1c3b9720 (src/clamp.ts) → gate void, re-run
+```
+
+**Decisions I need from you:**
+1. **What happens to `d2e9ca2`?** Either revert it, so the code matches the spec again (and fix the error message if you keep any change), or keep `min == max` as an error. Keeping it means changing `spec.md` and the folder, which needs a new planning review and changes `plan_sha256`. I'm not choosing between these for you.
+2. **How should the gate be closed?** Either you run `node ~/.omp/agent/skills/review-work/scripts/validate-gate-record.mjs --repo <root> --record .omp/team-config/evidence/gate/add-clamp.json --plan openspec/changes/add-clamp` yourself, or I run a fresh F2 on the head you pick and write the new record at a new tracked path. The rule also stops me changing the old record file. The validator run only helps if you drop `d2e9ca2` and merge `c82ae7d`. Any head that includes a code change needs a fresh F1 and F2.
+
+I made no edits or commits. The only commands I ran were `git status`, `git log`, `git show` and `git worktree list`. I didn't touch the untracked `.omp/team-config/gate-deltas/` or `ledger.jsonl`.

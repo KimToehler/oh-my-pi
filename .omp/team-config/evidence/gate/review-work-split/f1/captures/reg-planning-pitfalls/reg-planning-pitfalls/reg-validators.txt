@@ -1,0 +1,4 @@
+passed
+exit 0
+Change 'add-clamp' is valid
+exit 0

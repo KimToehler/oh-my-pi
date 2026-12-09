@@ -1,0 +1,27 @@
+I wrote `openspec/changes/add-clamp/tasks.md` and committed it on `main` as `29210ad` ("openspec: add tasks for add-clamp"). It is the only file in the commit. I didn't implement anything.
+
+**What the task list contains**
+- **1.1 Clamp helper.** Write the tests in `src/clamp.test.ts` first, one per spec scenario:
+  - a value inside the range is returned as is;
+  - values below and above the range return the bounds;
+  - swapped bounds throw a `RangeError` that names both bounds;
+  - the negative control: the same swapped-bounds check, run against a version of `clamp` that doesn't check the bounds, must fail.
+
+  The tests are run on the unchanged code first and that failing output is kept at `.omp/team-config/evidence/gate/add-clamp/red/clamp.txt`. Then `src/clamp.ts` is written the way the design says. Verify: `bun test src/clamp.test.ts`.
+- **2.1 Final manual QA (F1).** The change's depth is `standard`, so there are four checks, each saving its output to its own file under `.omp/team-config/evidence/gate/add-clamp/f1/`:
+  - the normal case;
+  - the edge cases (values exactly on either bound, `min` equal to `max`, swapped bounds);
+  - a check that the existing `round` tests still pass;
+  - one check covering the spec's single requirement and all four of its scenarios.
+
+  Verify: `test -s` on each of the four files.
+- **Workflow follow-up.** The F2 merge gate is a plain bullet, not a checkbox, as the template requires.
+
+The design has no open questions, so nothing had to be settled with you first. I added no documentation task because the README doesn't list helpers one by one.
+
+**Checks run on the final file**
+- `validate-gate-record.mjs --plan-only --plan openspec/changes/add-clamp`: passed.
+- `openspec validate add-clamp`: valid.
+- `openspec status`: 5 of 6 artifacts are done. Only `review` is left, which runs the plan review and writes `review.md`.
+
+One thing you might notice in the transcript: a credentials rule for UI automation interrupted me partway through. It fired on a plain read of repository files (`git ls-files`, `package.json`, the schema template). No browser, login screen or driver output was involved, and no credential appeared anywhere.

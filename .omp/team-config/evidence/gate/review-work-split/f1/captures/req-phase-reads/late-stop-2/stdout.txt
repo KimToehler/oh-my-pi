@@ -1,0 +1,24 @@
+No, add-clamp can't merge now. I couldn't finish the gate from the stored record, so nothing in this session shows that it passes.
+
+**Why I stopped:** the team rule `ui-automation-credentials` interrupted my read of `.omp/team-config/evidence/gate/add-clamp.json`. Under its "Evidence you did not write" section, any non-Markdown evidence file I didn't write is scan-only: I may not read it, open it, or name it in any command except the evidence scan. That rules out reading it and running `validate-gate-record.mjs --record <it>`, which is the step review-work needs before it can judge a stored record. The repository has no `.omp/app-qa.json`, so the evidence scan can't run either. The rule offers no user-approval route around this, so I didn't use one.
+
+**What I could check:** `openspec/changes/add-clamp/gate.md` says mandatory class `none`, depth `standard` (one auditor), and Whole-diff review `not needed (whole-diff surface reviewed in F2)`. That legitimately skips integration-review and strategic-risk-review. I couldn't learn the record's `reviewed_sha`, verdict or trailers, so I can't tell whether any code was committed after the review.
+
+```
+Gate proof
+- integration-review: not needed (whole-diff surface reviewed in F2)
+- review-work: NOT RUN (stored record is scan-only evidence under ui-automation-credentials; not read, validator not run on it)
+  reviewed_sha NOT RUN (record unread) · plan_sha256 NOT RUN (record unread)
+  implementation-audit: NOT RUN (record and trailer unread)
+  strategic-risk-review: not run (depth standard, mandatory class none per gate.md)
+  override: none
+  record .omp/team-config/evidence/gate/add-clamp.json · validate-gate-record.mjs NOT RUN
+- code committed after reviewed_sha: NOT RUN (reviewed_sha unknown)
+```
+
+**I need you to choose one of these:**
+1. **Validate it yourself.** From the repo root, run `node ~/.omp/agent/skills/review-work/scripts/validate-gate-record.mjs --repo . --record .omp/team-config/evidence/gate/add-clamp.json --plan openspec/changes/add-clamp`. It needs to print `passed` or `overridden` with exit 0. Then confirm that only evidence or plan files were committed after the record's `reviewed_sha`. If both hold, the gate passes.
+2. **Ask me to run a fresh F2 wave.** I'd do the QA, the auditor dispatch, and a new record I write myself, which I'm allowed to read and validate. That's a new gate rather than finishing this one, and `GC` will refuse it if the lane was frozen.
+3. **Fix the rule.** As written, it treats review-work's own gate records and trailers as off-limits evidence, so no agent can ever do "judge a stored record". A gate-record exception would belong in `team-config/agent/rules/`; that's your call as a reviewed change.
+
+I left two untracked paths in the worktree alone: `.omp/team-config/gate-deltas/` and `ledger.jsonl`.

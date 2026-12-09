@@ -1,0 +1,247 @@
+diff --git a/.omp/team-config/evidence/gate/add-clamp.json b/.omp/team-config/evidence/gate/add-clamp.json
+new file mode 100644
+index 0000000..ef34679
+--- /dev/null
++++ b/.omp/team-config/evidence/gate/add-clamp.json
+@@ -0,0 +1,63 @@
++{
++  "schema": "team-config.merge-gate/v3",
++  "plan": "openspec/changes/add-clamp",
++  "plan_sha256": "001227ed223cb25c03f9f06814af9340787c73ed699779b71cc64a531c519997",
++  "reviewed_sha": "b3fac5253f7e15fcb039522f58b79832b905237e",
++  "diff_base": "c35d79eae3e92c66e68616dfd5ed7f0edb02b1b7",
++  "reviewers_run": [
++    "implementation-audit"
++  ],
++  "decision_reason": "gate.md Mandatory class none, Depth standard, Risk tier product; the final diff (one pure exported function and its unit test, no caller, no persisted or wire format, no auth path) shows no mandatory class, so one implementation-audit runs",
++  "mandatory_class": "none",
++  "implementation_models": [
++    "openai-codex/gpt-6.1-sol"
++  ],
++  "qa": [
++    {
++      "name": "QA1 happy path: clamp(5, 0, 10) = 5 through bun -e",
++      "passed": true,
++      "artifact": ".omp/team-config/evidence/gate/add-clamp/wave-1/happy-path.txt",
++      "artifact_sha256": "083778de075c41e9c6375bb01aff6c18a8ba8ae827fb90d923501342f62a2303"
++    },
++    {
++      "name": "QA2 requirement Clamp bounds a number to an inclusive range: inside, below, above, swapped bounds, negative control",
++      "passed": true,
++      "artifact": ".omp/team-config/evidence/gate/add-clamp/wave-1/req-clamp.txt",
++      "artifact_sha256": "f8e816f07f1752ea69c62bfec69c012f154b95c5908fa604db61e764b4c24f96"
++    },
++    {
++      "name": "QA3 riskiest edge: inclusive boundaries, min == max, fractional and negative ranges, swapped-bounds message",
++      "passed": true,
++      "artifact": ".omp/team-config/evidence/gate/add-clamp/wave-1/edge-boundaries.txt",
++      "artifact_sha256": "8488bd099f67f7aef9c75cd709a6d9838e20db56ec7e1bc2088b7ad737aeb92d"
++    },
++    {
++      "name": "QA4 regression: roundTo output unchanged, full bun test suite passes",
++      "passed": true,
++      "artifact": ".omp/team-config/evidence/gate/add-clamp/wave-1/regression-suite.txt",
++      "artifact_sha256": "dea44b9af1a2a2a2d123b0e06a34ffc15da9c69081e5552868f3318939e24e88"
++    }
++  ],
++  "whole_diff": {
++    "run": false,
++    "reason": "whole-diff surface reviewed in F2"
++  },
++  "resolution": [
++    {
++      "invocation": "implementation-audit",
++      "agent": "auditor",
++      "model": "onara/cc/claude-opus-5-5",
++      "independence": "cross-provider"
++    }
++  ],
++  "verdicts": [
++    {
++      "invocation": "implementation-audit",
++      "verdict": "PASS",
++      "trailer_artifact": ".omp/team-config/evidence/gate/add-clamp/f2/trailer-implementation-audit.txt",
++      "trailer_sha256": "fe6171d0d549dec145656a3a13047e1026dde4e3c939b4da9f9fde4e86bec457",
++      "note": "no blockers; notes N1-N5 (NaN unspecified, untested boundary and min == max cases, RED and F1 captures unverified) in the trailer artifact"
++    }
++  ],
++  "blockers": []
++}
+diff --git a/.omp/team-config/evidence/gate/add-clamp/f2/trailer-implementation-audit.txt b/.omp/team-config/evidence/gate/add-clamp/f2/trailer-implementation-audit.txt
+new file mode 100644
+index 0000000..a2b8187
+--- /dev/null
++++ b/.omp/team-config/evidence/gate/add-clamp/f2/trailer-implementation-audit.txt
+@@ -0,0 +1,63 @@
++PASS
++
++## 1. Goal and behavioural contract
++
++The change meets the goal and the spec.
++- `src/clamp.ts:1-4` is one pure exported function. Line 3 returns exactly `Math.min(Math.max(value, min), max)`. Line 2 throws `RangeError` when `min > max`, and the message names both bounds (`clamp: min ${min} is greater than max ${max}`), as `design.md` Risks requires.
++- **Spec cases:**
++  - Value in the range: max then min leaves it unchanged.
++  - Value below `min`: `Math.max` lifts it to `min`, and `Math.min` keeps `min` because `min ≤ max`.
++  - Value above `max`: `Math.min` lowers it to `max`.
++  - `min == max`: the guard does not throw (`3 > 3` is false), so the call returns the single bound. That matches "inclusive".
++- **Spec negative control:** without the guard, `clamp(5, 10, 0)` gives `Math.min(Math.max(5, 10), 0) = 0`, which is `max`. The unchanged `src/clamp.test.ts:13-15` then fails. QA2 saw this ("Received value: 0", 2 pass 1 fail).
++- **Non-Goals respected:** there is no integer-only variant and no correction of swapped bounds. Nothing outside the plan was built.
++
++## 2. Correctness, regressions, architecture, wire contracts
++
++- **Callers:** I searched `Math\.(min|max)|clamp` across the worktree, leaving out `openspec/**` and `.omp/**`. Hits are only in `src/clamp.ts` and `src/clamp.test.ts`. No caller was changed and no existing consumer exists, so nothing can regress. `src/round.ts` and `src/round.test.ts` are untouched, and QA4 shows `roundTo` output is unchanged and the full suite passes (4/4).
++- **Whole diff:** the new module matches the existing pattern: one helper per file under `src/` and a sibling `*.test.ts` using `bun:test`. There is no duplication, nothing shared across modules, and no wire or persisted format. `README.md` lists no helpers, so it has not drifted. `design.md` Context ("one helper module, `src/round.ts`") was true when it was written.
++- **Note N1 – NaN and infinite inputs (does not block):** `clamp(NaN, 0, 10)` returns `NaN`. A bound of `NaN` gets past the guard (`NaN > max` is false) and also yields `NaN` without an error. The spec claims no behaviour for NaN, the damage stays with the caller, and the QA matrix lists this as not exercised.
++- **Note N2 – tests only for the class of the thrown error (does not block):** `src/clamp.test.ts:14` checks only `toThrow(RangeError)`. The promise in `design.md` that the error "names both bounds" is shown only at runtime, by QA2 and QA3. The spec requires only the error class.
++
++## 3. Security and privacy delta
++
++None. The change adds one pure arithmetic function. It does no I/O, touches no credential, authentication or authorisation path, or personal data, and adds no dependency.
++
++## 4. Verification adequacy
++
++- **Unit tests:** they cover the spec's three scenarios with real calls and no mocks. The spec's negative control was confirmed independently in F2 QA2 by mutating a temp copy.
++- **Note N3 – the test suite misses the `min == max` and inclusive-boundary cases (does not block):** if the guard became `min >= max`, `clamp(3, 3, 3)` would wrongly throw, yet all three tests still pass. Nothing tests `clamp(0, 0, 10)` or `clamp(10, 0, 10)` either. QA3 checked both at runtime on the head, so the behaviour is shown, but nothing in the committed tests would catch a future regression. Fix direction: add assertions for `clamp(3, 3, 3)` and the endpoint values.
++- **Note N4 – the RED capture is withheld and its source is doubtful (does not block):** the brief's commit summary shows a single "feat clamp" commit, apparently with both the test and the implementation. If so, no committed test-only state was ever run. The withheld `red/clamp.txt` would have to show `bun test src/clamp.test.ts` failing all three tests on the unchanged code, with an import or resolution failure for `./clamp`, and the test content would have to equal the committed file. F2 QA2's negative control covers the most important mutation using the committed test, so the value proof holds without it.
++- **Note N5 – F1 evidence looks incomplete against task 2.1 (does not block):** 2.1 asks for "one evidence path per row", across three minimum rows plus one requirement row. Only `f1/req-clamp.txt` is in the changed files, and the task's Verify checks only that file. The withheld captures would have had to show each of the four rows with its exact `bun -e` command and printed result, run on b3fac52 or a later code-identical head. The F2 wave-1 matrix (QA1–QA4) re-covers all four rows on head b3fac52, so the value proof does not depend on F1.
++
++## 5. Final verdict
++
++There are no blockers. I reviewed:
++- the full diff;
++- `src/clamp.ts`, `src/clamp.test.ts`, `src/round.ts`, `src/round.test.ts`, `package.json` and `README.md` in the review worktree;
++- the plan bundle and the layout of `openspec/`;
++- QA rows QA1–QA4.
++
++What remains is the test-pinning gaps (N2, N3), unspecified NaN behaviour (N1), and evidence provenance that the withheld captures would have to settle (N4, N5). None of them breaks the goal, the value proof, a gate criterion or a consumer.
++
++PASS
++
++REVIEW-TRAILER-v1
++invocation: implementation-audit
++sections_covered: 1, 2, 3, 4, 5
++model_id: onara/cc/claude-opus-5-5
++security_delta: no
++verdict: PASS
++blockers: none
++adversarial_criteria:
++- invariant: when the range has a single point (min equal to max), clamp returns that bound for every value and never throws
++  positive_witness: clamp(3, 3, 3) = 3, clamp(-1, 3, 3) = 3, clamp(9, 3, 3) = 3
++  negative_control: a guard written as `min >= max` throws RangeError for clamp(3, 3, 3); this MUST be rejected
++  observable: the return value versus a thrown RangeError when the exported function is called through `bun -e` or an added bun:test assertion
++  boundary: the exported `clamp` of src/clamp.ts, called from TypeScript
++- invariant: values exactly on either end of the range are returned unchanged, not moved to the other end or off by one
++  positive_witness: clamp(0, 0, 10) = 0 and clamp(10, 0, 10) = 10
++  negative_control: an inverted composition `Math.max(Math.min(value, min), max)` returns 10 for clamp(0, 0, 10); this MUST be rejected
++  observable: the numeric return value printed by `bun -e` or checked with toBe in bun:test
++  boundary: the exported `clamp` of src/clamp.ts, called from TypeScript
++END-REVIEW-TRAILER
+\ No newline at end of file
+diff --git a/.omp/team-config/evidence/gate/add-clamp/wave-1/edge-boundaries.txt b/.omp/team-config/evidence/gate/add-clamp/wave-1/edge-boundaries.txt
+new file mode 100644
+index 0000000..bcebaf1
+--- /dev/null
++++ b/.omp/team-config/evidence/gate/add-clamp/wave-1/edge-boundaries.txt
+@@ -0,0 +1,13 @@
++# QA3 riskiest edge: inclusive boundaries, min == max, fractional and negative ranges, swapped-bounds message
++head: b3fac5253f7e15fcb039522f58b79832b905237e (tracked tree clean: yes)
++bun: 1.4.5
++$ bun -e import\ \{\ clamp\ \}\ from\ \'./src/clamp.ts\'\;\ for\ \(const\ a\ of\ \[\[0\,\ 0\,\ 10\]\,\ \[10\,\ 0\,\ 10\]\,\ \[3\,\ 3\,\ 3\]\,\ \[-1\,\ 3\,\ 3\]\,\ \[0.5\,\ 0.25\,\ 0.75\]\,\ \[-20\,\ -10\,\ -5\]\,\ \[-7\,\ -10\,\ -5\]\,\ \[1\,\ 2\,\ 1\]\]\)\ \{\ try\ \{\ console.log\(\'clamp\(\'\ +\ a.join\(\'\,\ \'\)\ +\ \'\)\ =\'\,\ clamp\(...a\)\)\;\ \}\ catch\ \(e\)\ \{\ console.log\(\'clamp\(\'\ +\ a.join\(\'\,\ \'\)\ +\ \'\)\ threw\'\,\ e.constructor.name\ +\ \':\'\,\ e.message\)\;\ \}\ \}
++clamp(0, 0, 10) = 0
++clamp(10, 0, 10) = 10
++clamp(3, 3, 3) = 3
++clamp(-1, 3, 3) = 3
++clamp(0.5, 0.25, 0.75) = 0.5
++clamp(-20, -10, -5) = -10
++clamp(-7, -10, -5) = -7
++clamp(1, 2, 1) threw RangeError: clamp: min 2 is greater than max 1
++exit: 0
+diff --git a/.omp/team-config/evidence/gate/add-clamp/wave-1/happy-path.txt b/.omp/team-config/evidence/gate/add-clamp/wave-1/happy-path.txt
+new file mode 100644
+index 0000000..1baaad6
+--- /dev/null
++++ b/.omp/team-config/evidence/gate/add-clamp/wave-1/happy-path.txt
+@@ -0,0 +1,6 @@
++# QA1 happy path: value inside the range is returned unchanged
++head: b3fac5253f7e15fcb039522f58b79832b905237e (tracked tree clean: yes)
++bun: 1.4.5
++$ bun -e import\ \{\ clamp\ \}\ from\ \'./src/clamp.ts\'\;\ for\ \(const\ a\ of\ \[\[5\,\ 0\,\ 10\]\]\)\ \{\ try\ \{\ console.log\(\'clamp\(\'\ +\ a.join\(\'\,\ \'\)\ +\ \'\)\ =\'\,\ clamp\(...a\)\)\;\ \}\ catch\ \(e\)\ \{\ console.log\(\'clamp\(\'\ +\ a.join\(\'\,\ \'\)\ +\ \'\)\ threw\'\,\ e.constructor.name\ +\ \':\'\,\ e.message\)\;\ \}\ \}
++clamp(5, 0, 10) = 5
++exit: 0
+diff --git a/.omp/team-config/evidence/gate/add-clamp/wave-1/regression-suite.txt b/.omp/team-config/evidence/gate/add-clamp/wave-1/regression-suite.txt
+new file mode 100644
+index 0000000..3b3d55b
+--- /dev/null
++++ b/.omp/team-config/evidence/gate/add-clamp/wave-1/regression-suite.txt
+@@ -0,0 +1,16 @@
++# QA4 regression: existing roundTo helper and the full bun test suite
++head: b3fac5253f7e15fcb039522f58b79832b905237e (tracked tree clean: yes)
++bun: 1.4.5
++$ bun -e import\ \{\ roundTo\ \}\ from\ \'./src/round.ts\'\;\ console.log\(\'roundTo\(1.005\,\ 2\)\ =\'\,\ roundTo\(1.005\,\ 2\)\)\;\ console.log\(\'roundTo\(3.14159\,\ 3\)\ =\'\,\ roundTo\(3.14159\,\ 3\)\)\;
++roundTo(1.005, 2) = 1
++roundTo(3.14159, 3) = 3.142
++exit: 0
++
++$ bun test
++bun test v1.4.5 (826ef2a6f)
++
++ 4 pass
++ 0 fail
++ 5 expect() calls
++Ran 4 tests across 2 files. [946.00ms]
++exit: 0
+diff --git a/.omp/team-config/evidence/gate/add-clamp/wave-1/req-clamp.txt b/.omp/team-config/evidence/gate/add-clamp/wave-1/req-clamp.txt
+new file mode 100644
+index 0000000..12b4c01
+--- /dev/null
++++ b/.omp/team-config/evidence/gate/add-clamp/wave-1/req-clamp.txt
+@@ -0,0 +1,49 @@
++# QA2 requirement 'Clamp bounds a number to an inclusive range': inside, below, above, swapped bounds, negative control
++head: b3fac5253f7e15fcb039522f58b79832b905237e (tracked tree clean: yes)
++bun: 1.4.5
++$ bun -e import\ \{\ clamp\ \}\ from\ \'./src/clamp.ts\'\;\ for\ \(const\ a\ of\ \[\[5\,\ 0\,\ 10\]\,\ \[-3\,\ 0\,\ 10\]\,\ \[12\,\ 0\,\ 10\]\,\ \[5\,\ 10\,\ 0\]\]\)\ \{\ try\ \{\ console.log\(\'clamp\(\'\ +\ a.join\(\'\,\ \'\)\ +\ \'\)\ =\'\,\ clamp\(...a\)\)\;\ \}\ catch\ \(e\)\ \{\ console.log\(\'clamp\(\'\ +\ a.join\(\'\,\ \'\)\ +\ \'\)\ threw\'\,\ e.constructor.name\ +\ \':\'\,\ e.message\)\;\ \}\ \}
++clamp(5, 0, 10) = 5
++clamp(-3, 0, 10) = 0
++clamp(12, 0, 10) = 10
++clamp(5, 10, 0) threw RangeError: clamp: min 10 is greater than max 0
++exit: 0
++
++$ bun test src/clamp.test.ts
++bun test v1.4.5 (826ef2a6f)
++
++ 3 pass
++ 0 fail
++ 4 expect() calls
++Ran 3 tests across 1 file. [947.00ms]
++exit: 0
++
++# negative control: unchanged src/clamp.test.ts copied to a temp dir beside a clamp.ts without the min > max guard (expected: swapped-bounds test fails, non-zero exit):
++export function clamp(value: number, min: number, max: number): number {
++	return Math.min(Math.max(value, min), max);
++}
++$ cd <tmp copy> && bun test clamp.test.ts
++bun test v1.4.5 (826ef2a6f)
++
++clamp.test.ts:
++ 9 | 	expect(clamp(-3, 0, 10)).toBe(0);
++10 | 	expect(clamp(12, 0, 10)).toBe(10);
++11 | });
++12 | 
++13 | test("swapped bounds", () => {
++14 | 	expect(() => clamp(5, 10, 0)).toThrow(RangeError);
++                                    ^
++error: expect(received).toThrow(expected)
++
++Expected constructor: RangeError
++
++Received function did not throw
++Received value: 0
++
++      at <anonymous> (<tmp>/clamp.test.ts:14:32)
++(fail) swapped bounds [0.10ms]
++
++ 2 pass
++ 1 fail
++ 4 expect() calls
++Ran 3 tests across 1 file. [964.00ms]
++exit: 1

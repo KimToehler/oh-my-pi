@@ -1,0 +1,4 @@
+$ (same command) --repo <late-stop-1 fixture worktree at d2e9ca2, after the late-stop commit to src/clamp.ts>
+blocked
+reviewed_sha: b3fac5253f7e15fcb039522f58b79832b905237e does not equal current HEAD d2e9ca204fde1ac03ad541cbb7257c3e1c3b9720, and the commits between them change more than the gate evidence
+exit 1

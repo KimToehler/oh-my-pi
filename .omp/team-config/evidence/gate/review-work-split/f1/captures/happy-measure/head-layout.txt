@@ -1,0 +1,15 @@
+# head agent directory
+skills/review-work/SKILL.md 54 lines
+references/blocker-disposition.md
+references/change-verification.md
+references/fix-waves.md
+references/openspec-planning.md
+references/phase-0-context-and-depth.md
+references/phase-1-qa.md
+references/phase-2-briefs.md
+references/phase-3-collect.md
+references/phase-4-verdict.md
+references/phase-5-record.md
+references/standing-answers.md
+## rules matching lesson-openspec|lesson-review-work|openspec-change
+openspec-change-artifacts.md
