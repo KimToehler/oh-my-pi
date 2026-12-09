@@ -1026,6 +1026,90 @@ describe("shipped model selectors", () => {
 	});
 });
 
+describe("shipped setting references", () => {
+	test("refuses a removed setting name in an omp config command and a cfg:// path", async () => {
+		const t = await setup({
+			"agent/skills/s/SKILL.md":
+				"# S\n\nRun `omp config get computer.backgroundFallback` first.\nThen read `cfg://computer.backgroundFallback`.\n",
+		});
+		const message = await refusal(() => t.install());
+		expect(message).toContain("agent/skills/s/SKILL.md:3 omp config get computer.backgroundFallback: unknown setting");
+		expect(message).toContain(
+			"agent/skills/s/SKILL.md:4 cfg://computer.backgroundFallback: Unknown setting: computer.backgroundFallback",
+		);
+		expect(await fs.exists(t.agentDir)).toBe(false);
+	});
+
+	test("refuses a value the setting does not accept, with omp's own reason", async () => {
+		const t = await setup({
+			"agent/rules/r.md":
+				"Needs `computer.takeover: takeover`.\nRun `omp config set computer.enabled maybe`.\nRun `omp config set wait.idleTimeout banana`.\n",
+		});
+		const message = await refusal(() => t.install());
+		expect(message).toContain(
+			"agent/rules/r.md:1 computer.takeover: takeover: Invalid value: takeover. Valid values: fallback, foreground, always, refuse",
+		);
+		expect(message).toContain(
+			"agent/rules/r.md:2 omp config set computer.enabled maybe: Invalid boolean value: maybe",
+		);
+		expect(message).toContain(
+			'agent/rules/r.md:3 omp config set wait.idleTimeout banana: wait.idleTimeout takes ladder, none, or a duration such as 90s, 30m or 1h30m, got "banana"',
+		);
+		expect(await fs.exists(t.agentDir)).toBe(false);
+	});
+
+	test("refuses an unknown setting named in prose and passes a known one", async () => {
+		const t = await setup({
+			"agent/rules/r.md": "Needs the setting `computer.backgroundFallback`.\nAnd the settings `computer.enabled` too.\n",
+		});
+		const message = await refusal(() => t.install());
+		expect(message).toContain("agent/rules/r.md:1 computer.backgroundFallback: unknown setting");
+		expect(message).not.toContain("agent/rules/r.md:2");
+		expect(await fs.exists(t.agentDir)).toBe(false);
+	});
+
+	test("passes a cfg:// setting group", async () => {
+		const t = await setup({ "agent/skills/s/SKILL.md": "Read `cfg://computer` first.\n" });
+		await t.install();
+		expect(await t.read(t.agent("skills/s/SKILL.md"))).toBe("Read `cfg://computer` first.\n");
+	});
+
+	test("passes names that are not settings", async () => {
+		const text = [
+			"Call `computer.apps.open` never, and `computer.window(id)` once.",
+			"A field `self.lock: Mutex<()>` guards it.",
+			"Hide it with `display: none` and reset `usage: { totalTokens: 0 }`.",
+			"Run `omp config get KEY` for any key.",
+			"",
+		].join("\n");
+		const t = await setup({ "agent/skills/s/SKILL.md": text });
+		await t.install();
+		expect(await t.read(t.agent("skills/s/SKILL.md"))).toBe(text);
+	});
+
+	test("names every reference problem in one run", async () => {
+		const t = await setup({
+			"agent/rules/a.md": "Run `omp config get computer.backgroundFallback`.\n",
+			"agent/rules/b.md": "Read `cfg://computer.noSuchSetting`.\n",
+			"agent/skills/c/SKILL.md": "Needs `computer.enabled: maybe`.\n",
+		});
+		const message = await refusal(() => t.install());
+		expect(message).toContain("agent/rules/a.md:1 omp config get computer.backgroundFallback: unknown setting");
+		expect(message).toContain("agent/rules/b.md:1 cfg://computer.noSuchSetting: Unknown setting: computer.noSuchSetting");
+		expect(message).toContain("agent/skills/c/SKILL.md:1 computer.enabled: maybe: Invalid boolean value: maybe");
+	});
+
+	test("a refused deploy leaves an installed target byte-identical", async () => {
+		const t = await setup({ "agent/skills/s/SKILL.md": "Run `omp config get computer.enabled`.\n" });
+		await t.install();
+		const before = await snapshot(t.agentDir);
+		await Bun.write(t.repo("agent/skills/s/SKILL.md"), "Run `omp config get computer.backgroundFallback`.\n");
+		const message = await refusal(() => t.install());
+		expect(message).toContain("agent/skills/s/SKILL.md:1 omp config get computer.backgroundFallback: unknown setting");
+		expect(await snapshot(t.agentDir)).toEqual(before);
+	});
+});
+
 const GATE_DEFINITIONS = {
 	"agent/agents/blocker-verifier.md":
 		"---\nname: blocker-verifier\nmodel: openai-codex/gpt-6.1-sol:medium\n---\nbody\n",
