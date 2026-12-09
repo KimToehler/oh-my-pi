@@ -23,4 +23,8 @@ A row without an artifact path is not PASS. If the application cannot even start
 
 Any FAIL ends the review here: report **REVIEW FAILED** with the failing rows and skip the gate reviewer - reviewing code that does not work wastes the reviewer. Fix first, then re-enter at Phase 0 with the delta. When this review is a plan's merge gate (final verification wave F2), each fix is first appended to the plan as an `N.` row under `## TODOs` (mirrored as a todo) before it is dispatched, so its completion is read as an implementation lane, not as a final-wave reviewer result with a missing verdict. Record the wave first (Fix waves step 3), then fix through Fix waves.
 
+### Pitfalls
+
+- **Counted capture runs:** never edit, check out or create a file in the worktree while one captures. Bash reads scripts lazily (a half-edited script runs), and a capture that stamps the worktree state records `(dirty)` for an unrelated edit. Draft F1 tooling outside the worktree and commit harness changes between runs.
+
 ---

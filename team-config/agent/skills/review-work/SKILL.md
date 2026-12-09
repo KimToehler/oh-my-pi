@@ -37,6 +37,7 @@ Each phase and section lives in one reference file below this skill's directory.
 | `references/fix-waves.md` | Fix waves | F2: before Phase 1, for step 1; after each wave's verdicts |
 | `references/standing-answers.md` | Standing answers in a goal run | on a budget ask in a goal run |
 | `references/phase-5-record.md` | Phase 5, Enforcement | after the last verdict |
+| `references/openspec-planning.md` | OpenSpec planning pitfalls | before creating or editing any artifact of an OpenSpec change, writing tasks.md, or a plan review |
 
 ## Stop rules
 

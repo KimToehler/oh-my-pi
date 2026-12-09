@@ -27,3 +27,7 @@ Store variable invocation results independently:
 | `strategic-risk-review` when run | resolved named agent | exact model ID | `cross-provider` / `same-provider` / `same-model` / `unprovable` | `PASS` / `FAIL` / `INCONCLUSIVE` | findings |
 
 A re-review after fixes is a new `task` call (never `write agent://<id>` to a reviewer that already returned a verdict; the one exception is the trailer repair above, which adds no input and asks for no judgement) and starts fresh at Phase 0 and sees delta plus current evidence. Any commit touching reviewed code invalidates all verdicts; a commit that only stores this record's own evidence does not.
+
+### Pitfalls
+
+- **Store the whole reviewer reply** (findings plus the REVIEW-TRAILER-v1 block) as the `trailer_artifact`: `/opsx-archive` collects follow-ups only from those files, so a file holding just the trailer routes zero follow-ups.

@@ -23,6 +23,8 @@ Two planning paths exist. Pick one before writing any plan; the user should not 
 
 You cannot run slash commands. To take an OpenSpec path, read `~/.omp/agent/commands/opsx-propose.md` (or `opsx-apply.md`) and follow its steps yourself, with the user's request as the command input. Do not shorten the steps: `/opsx-propose` ends with the `review` artifact, which dispatches `plan-reviewer` and writes `review.md`; `/opsx-apply` refuses to edit source until `validate-openspec-change.mjs --reviewed` passes.
 
+Before creating or editing any artifact of a change, read `skill://review-work/references/openspec-planning.md`.
+
 ## In plan mode
 
 Plan mode can write only `local://` files, so it cannot create `openspec/changes/`. If plan mode is active and the request is a behaviour change in a repository with an OpenSpec root, write no plan yet: end the turn with `ask`, one question "which planning path", options OpenSpec change (recommended; the user runs `/opsx-propose <request>` outside plan mode) and session plan in plan mode. This is a choice between planning paths, not a request to approve or exit; batch any design questions the change needs into the same `ask`. On "session plan", plan as usual. Small changes stay in plan mode without asking.

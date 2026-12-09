@@ -330,6 +330,8 @@ artifacts:
     instruction: |
       Create the task list that breaks down the implementation work.
 
+      Before writing tasks.md, read `skill://review-work/references/openspec-planning.md`.
+
       Before writing tasks, check design.md for Open Questions. If any of them
       would change what gets built, resolve them with the user first - do not
       bake an unstated assumption into the task list.
@@ -420,6 +422,8 @@ artifacts:
       Required for every change, never conditional: apply stays blocked until review.md exists, and
       `--reviewed` (below) refuses a missing, stale or rejected review. Do not write review.md
       yourself without a reviewer verdict.
+
+      Before the first round and before each fix, read `skill://review-work/references/openspec-planning.md`.
 
       V = `node ~/.omp/agent/skills/review-work/scripts/validate-openspec-change.mjs`
 

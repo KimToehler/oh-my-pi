@@ -123,6 +123,11 @@ Normalize verdicts before aggregation: reviewer `APPROVE` maps to `PASS`; `REJEC
 
 A returned `INCONCLUSIVE` naming missing brief sections is not a reviewer failure to retry around. It means the dispatched brief was incomplete: re-send the verbatim brief with the missing sections, then re-review.
 
+### Pitfalls
+
+- **Auditor briefs stay under about 450K characters**: task input is truncated at 500,000 characters in session persistence, and a 1 MB inline diff made both invocations INCONCLUSIVE. Keep the production diff, plan and QA matrix inline; move new files to workspace pointers and modified test files to per-file patches with an explicit "read every patch completely" list.
+- **Build every brief in one eval cell from its source text** and pass that variable as the task; never a literal placeholder. Extract instruction paragraphs by their opening and closing text and print their first and last 60 characters before dispatch: fixed line ranges silently cut first lines. Kill a misdispatched reviewer and redispatch under a new name.
+
 ## Phase 2.5: Criteria discipline
 
 Every behavioural criterion carries five fields:

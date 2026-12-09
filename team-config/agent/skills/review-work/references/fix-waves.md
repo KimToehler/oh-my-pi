@@ -61,3 +61,12 @@ QA rows carried across this range, each with its one-line reason (reject a carry
 Commit range {BASE SHA}..{HEAD SHA}, commits {FIX SHAS}.
 The diff is one patch file per commit, in commit order, each with its commit header. Hunks of files under .omp/team-config/evidence/ (QA captures, RED and GREEN records, trailers) are left out of the patches: a patch whose commit changes any ends with their listing by directory and the name of its evidence file, which holds those hunks as of that commit. When a fix entry or a carried QA row depends on a capture, read that evidence file, or the part of it you need; you need not read evidence files whole. Read {MANIFEST PATH}, then read every patch file it lists completely before you decide. Judge the cumulative effect as well: a later commit can revert or replace an earlier one.
 ```
+
+### Pitfalls
+
+- **Validate every tasks.md edit at once**, plan-file fix rows included: `skill://review-work/references/openspec-planning.md`, section `OpenSpec planning pitfalls`.
+- **Re-wave after a committed record:** store the new wave's trailer at a new path (`...-wave2.txt`) and run `GC wave` before touching the tracked record or trailer; otherwise GC refuses with "tracked files differ from the snapshot".
+- **Main moves:** before integrating main (step 1), size the range with `git diff --stat $(git merge-base main HEAD) main`. Merged after the baseline, every main commit lands in the next delta (`GC patch` writes `git show` per commit of base..head); when main carried large evidence commits, the delta reviewer cannot read them all and returns no verdict. When the range is large, ask the user how to proceed before merging.
+- **A fix that only needs a measurement** keeps its harness as evidence next to its captures and re-runs from there; a reusable runner (image, launcher under `scripts/`, a documented command) is rejected as a new subsystem.
+- **Elided patch reads:** a router can compress a reviewer's read of a long delta patch to "... diff body omitted", and the reviewer rejects an incomplete delta. Check the patch on disk; if it is complete, do not record that verdict: re-run `GC patch` into a new directory and re-dispatch telling the reviewer to read elided patches in ~40-line ranges.
+- **Library-default claims are hypotheses.** Verify each against the dependency's cached `-sources.jar` (or source) and run the candidate control on the old code before fixing or keeping a test.

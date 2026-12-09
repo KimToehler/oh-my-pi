@@ -147,6 +147,232 @@
    ],
    "file": "SKILL.md",
    "row": "D2 core: stop rules"
+  },
+  {
+   "source": "lesson-openspec-gate-pitfalls.md",
+   "old": "--- description: omp-gated OpenSpec change pitfalls the validators catch late — tasks.md row syntax, trailer artifacts, auditor brief size, evidence Verify design, changes owned by another lane; read before editing tasks.md, storing a reviewer reply or touching another change's artifacts globs: - \"**/openspec/changes/**\" ---",
+   "new": [],
+   "row": "D3: rule deleted, its frontmatter goes with it"
+  },
+  {
+   "source": "lesson-openspec-gate-pitfalls.md",
+   "old": "# omp-gated change pitfalls",
+   "new": [],
+   "row": "D3: rule deleted, its title goes with it"
+  },
+  {
+   "source": "lesson-openspec-gate-pitfalls.md",
+   "old": "- **Validate every tasks.md edit at once.** After adding or editing any row (fix rows included), run `node ~/.omp/agent/skills/review-work/scripts/validate-gate-record.mjs --repo <repo root> --plan-only --plan <change-dir>` before committing or taking a GC snapshot. Each row ends in exactly one trailing `Verify: <command>` code span without backticks (\"Verify: as 9.1.\" blocks; write a sed pattern for it as `Verif[y]:`); `...` and angle-bracket text are placeholders even inside backticks (quote assertion text as `expected 1, was null`). `openspec validate` and the GC snapshot catch none of it; found at Phase 5 it voids the bound plan hash and forces a delta review plus another wave.",
+   "file": "references/openspec-planning.md",
+   "row": "D3 carrier"
+  },
+  {
+   "source": "lesson-openspec-gate-pitfalls.md",
+   "old": "- **Store the whole reviewer reply** (findings plus the REVIEW-TRAILER-v1 block) as the `trailer_artifact`: `/opsx-archive` collects follow-ups only from those files, so a file holding just the trailer routes zero follow-ups. A trailer with `security_delta: yes` blocks a record whose `mandatory_class` (equal to gate.md's) is `none`; reclassify gate.md in a fix row.",
+   "new": [
+    "- **Store the whole reviewer reply** (findings plus the REVIEW-TRAILER-v1 block) as the `trailer_artifact`: `/opsx-archive` collects follow-ups only from those files, so a file holding just the trailer routes zero follow-ups."
+   ],
+   "file": "references/phase-3-collect.md",
+   "row": "D3 carrier: whole-reply sentence to phase-3-collect.md; the security_delta sentence is the next entry"
+  },
+  {
+   "source": "skill",
+   "new": [
+    "- A trailer with `security_delta: yes` blocks a record whose `mandatory_class` (equal to gate.md's) is `none`; reclassify gate.md in a fix row."
+   ],
+   "file": "references/phase-5-record.md",
+   "row": "D3 carrier: security_delta sentence of 'Store the whole reviewer reply' to phase-5-record.md"
+  },
+  {
+   "source": "lesson-openspec-gate-pitfalls.md",
+   "old": "- **Auditor briefs stay under about 450K characters**: task input is truncated at 500,000 characters in session persistence, and a 1 MB inline diff made both invocations INCONCLUSIVE. Keep the production diff, plan and QA matrix inline; move new files to workspace pointers and modified test files to per-file patches with an explicit \"read every patch completely\" list.",
+   "file": "references/phase-2-briefs.md",
+   "row": "D3 carrier"
+  },
+  {
+   "source": "lesson-openspec-gate-pitfalls.md",
+   "old": "- **Evidence Verify commands** that only grep for markers are rejected. Plan the check as a checker script in the change folder with a selftest mode on negative fixtures, and have Verify run `selftest && check`.",
+   "file": "references/openspec-planning.md",
+   "row": "D3 carrier"
+  },
+  {
+   "source": "lesson-openspec-gate-pitfalls.md",
+   "old": "- **Another change's artifacts** belong to its lane when it has a `.worktrees/<change>` worktree, commits on its branch or ticked tasks: check `git worktree list`, `git log --oneline -3 -- openspec/changes/<change>` and its tasks.md before editing or reviewing it, and plan dependent changes against what `main` holds.",
+   "file": "references/openspec-planning.md",
+   "row": "D3 carrier"
+  },
+  {
+   "source": "lesson-review-work-gate-mechanics.md",
+   "old": "--- description: review-work gate traps that cost a whole wave - re-waves, bound evidence, merging main mid-gate, measurement harnesses, counted captures, brief building, blocker triage order, elided patch reads, unverified library claims; read before a GC wave, a fix round or a reviewer dispatch globs: - \"**/.omp/plans/**\" - \"**/openspec/changes/**\" - \"**/.omp/team-config/evidence/**\" ---",
+   "new": [],
+   "row": "D3: rule deleted, its frontmatter goes with it"
+  },
+  {
+   "source": "lesson-review-work-gate-mechanics.md",
+   "old": "# review-work gate mechanics",
+   "new": [],
+   "row": "D3: rule deleted, its title goes with it"
+  },
+  {
+   "source": "lesson-review-work-gate-mechanics.md",
+   "old": "Each item cost at least one wave. OpenSpec-specific pitfalls (tasks.md row syntax, whole-reply trailers, brief size) are in `lesson-openspec-gate-pitfalls`; its \"Validate every tasks.md edit at once\" applies to plan-file fix rows too.",
+   "new": [],
+   "row": "D3: preamble pointing to the other rule; replaced by the Pitfalls pointer lines"
+  },
+  {
+   "source": "lesson-review-work-gate-mechanics.md",
+   "old": "## Waves and commits",
+   "new": [],
+   "row": "D3: rule section heading"
+  },
+  {
+   "source": "lesson-review-work-gate-mechanics.md",
+   "old": "- Piping a validator through `tail` hides its exit code: `set -o pipefail` before chaining a commit on it.",
+   "file": "references/phase-5-record.md",
+   "row": "D3 carrier"
+  },
+  {
+   "source": "lesson-review-work-gate-mechanics.md",
+   "old": "- **Re-wave after a committed record:** store the new wave's trailer at a new path (`...-wave2.txt`) and run `GC wave` before touching the tracked record or trailer; otherwise GC refuses with \"tracked files differ from the snapshot\".",
+   "file": "references/fix-waves.md",
+   "row": "D3 carrier"
+  },
+  {
+   "source": "lesson-review-work-gate-mechanics.md",
+   "old": "- **Bound evidence is never edited** once the record binds it by sha256, not even in a post-merge commit; put corrections in a new file the record binds, or in unbound notes.",
+   "file": "references/phase-5-record.md",
+   "row": "D3 carrier"
+  },
+  {
+   "source": "lesson-review-work-gate-mechanics.md",
+   "old": "- **Main moves:** integrate main before `GC baseline` (review-work, \"Fix waves\" step 1). Merging it after the baseline puts every main commit into the next delta (`GC patch` writes `git show` per commit of base..head); when main carried large evidence commits, the delta reviewer cannot read them all and returns no verdict. Size the range first with `git diff --stat $(git merge-base main HEAD) main`; when it is large, ask the user how to proceed before merging.",
+   "new": [
+    "- **Main moves:** before integrating main (step 1), size the range with `git diff --stat $(git merge-base main HEAD) main`. Merged after the baseline, every main commit lands in the next delta (`GC patch` writes `git show` per commit of base..head); when main carried large evidence commits, the delta reviewer cannot read them all and returns no verdict. When the range is large, ask the user how to proceed before merging."
+   ],
+   "file": "references/fix-waves.md",
+   "row": "D3 carrier: Main moves reduced to its sizing part (the rest is Fix waves step 1)"
+  },
+  {
+   "source": "lesson-review-work-gate-mechanics.md",
+   "old": "- **A fix that only needs a measurement** keeps its harness as evidence next to its captures and re-runs from there; a reusable runner (image, launcher under `scripts/`, a documented command) is rejected as a new subsystem.",
+   "file": "references/fix-waves.md",
+   "row": "D3 carrier"
+  },
+  {
+   "source": "lesson-review-work-gate-mechanics.md",
+   "old": "- **Counted capture runs:** never edit, check out or create a file in the worktree while one captures. Bash reads scripts lazily (a half-edited script runs), and a capture that stamps the worktree state records `(dirty)` for an unrelated edit. Draft F1 tooling outside the worktree and commit harness changes between runs.",
+   "file": "references/phase-1-qa.md",
+   "row": "D3 carrier"
+  },
+  {
+   "source": "lesson-review-work-gate-mechanics.md",
+   "old": "## Reviewers",
+   "new": [],
+   "row": "D3: rule section heading"
+  },
+  {
+   "source": "lesson-review-work-gate-mechanics.md",
+   "old": "- **Build every brief in one eval cell from its source text** and pass that variable as the task; never a literal placeholder. Extract instruction paragraphs by their opening and closing text and print their first and last 60 characters before dispatch: fixed line ranges silently cut first lines. Kill a misdispatched reviewer and redispatch under a new name.",
+   "file": "references/phase-2-briefs.md",
+   "row": "D3 carrier"
+  },
+  {
+   "source": "lesson-review-work-gate-mechanics.md",
+   "old": "- **Never edit the change folder while a blocker-verifier triages.** It reads the working tree, so a fix written meanwhile makes it refute the blocker. Per round: commit the pre-triage record, dispatch, wait, commit the triaged record, then edit and commit fixes and cut the delta patch from the triage commit.",
+   "file": "references/openspec-planning.md",
+   "row": "D3 carrier"
+  },
+  {
+   "source": "lesson-review-work-gate-mechanics.md",
+   "old": "- **Elided patch reads:** a router can compress a reviewer's read of a long delta patch to \"... diff body omitted\", and the reviewer rejects an incomplete delta. Check the patch on disk; if it is complete, do not record that verdict: re-run `GC patch` into a new directory and re-dispatch telling the reviewer to read elided patches in ~40-line ranges.",
+   "file": "references/fix-waves.md",
+   "row": "D3 carrier"
+  },
+  {
+   "source": "lesson-review-work-gate-mechanics.md",
+   "old": "- **Library-default claims are hypotheses.** Verify each against the dependency's cached `-sources.jar` (or source) and run the candidate control on the old code before fixing or keeping a test.",
+   "file": "references/fix-waves.md",
+   "row": "D3 carrier"
+  },
+  {
+   "source": "skill",
+   "new": [
+    "### Pitfalls"
+   ],
+   "file": "references/phase-1-qa.md",
+   "row": "D3: Pitfalls subsection of a carrier file"
+  },
+  {
+   "source": "skill",
+   "new": [
+    "### Pitfalls"
+   ],
+   "file": "references/phase-2-briefs.md",
+   "row": "D3: Pitfalls subsection of a carrier file"
+  },
+  {
+   "source": "skill",
+   "new": [
+    "### Pitfalls"
+   ],
+   "file": "references/phase-3-collect.md",
+   "row": "D3: Pitfalls subsection of a carrier file"
+  },
+  {
+   "source": "skill",
+   "new": [
+    "### Pitfalls"
+   ],
+   "file": "references/phase-5-record.md",
+   "row": "D3: Pitfalls subsection of a carrier file"
+  },
+  {
+   "source": "skill",
+   "new": [
+    "### Pitfalls"
+   ],
+   "file": "references/fix-waves.md",
+   "row": "D3: Pitfalls subsection of a carrier file"
+  },
+  {
+   "source": "skill",
+   "new": [
+    "## OpenSpec planning pitfalls"
+   ],
+   "file": "references/openspec-planning.md",
+   "row": "D3: openspec-planning.md heading"
+  },
+  {
+   "source": "skill",
+   "new": [
+    "Read before creating or editing any artifact of an `omp-gated` change, writing its tasks.md, or running its plan review. The validators catch each of these late."
+   ],
+   "file": "references/openspec-planning.md",
+   "row": "D3: openspec-planning.md when-to-read line"
+  },
+  {
+   "source": "skill",
+   "new": [
+    "- **Build every brief in one eval cell from its source text**, plan-review briefs included: `skill://review-work/references/phase-2-briefs.md`, section `Pitfalls`."
+   ],
+   "file": "references/openspec-planning.md",
+   "row": "D3: pointer line for plan-review briefs"
+  },
+  {
+   "source": "skill",
+   "new": [
+    "- **Validate every tasks.md edit at once**, plan-file fix rows included: `skill://review-work/references/openspec-planning.md`, section `OpenSpec planning pitfalls`."
+   ],
+   "file": "references/fix-waves.md",
+   "row": "D3: pointer line for fix rows"
+  },
+  {
+   "source": "skill",
+   "new": [
+    "| `references/openspec-planning.md` | OpenSpec planning pitfalls | before creating or editing any artifact of an OpenSpec change, writing tasks.md, or a plan review |"
+   ],
+   "file": "SKILL.md",
+   "row": "D2 core: phase map row of openspec-planning.md (D3)"
   }
  ]
 }
