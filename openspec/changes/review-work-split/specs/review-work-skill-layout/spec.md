@@ -70,7 +70,7 @@ The rules `lesson-openspec-gate-pitfalls` and `lesson-review-work-gate-mechanics
 
 #### Scenario: Early artifact of a lane-owned change
 - **WHEN** a session is asked to edit the proposal of a change whose folder another lane's worktree branch has committed to
-- **THEN** it reads the planning reference, through the `openspec-change-artifacts` rule or the `openspec` skill, before any edit, and checks the lane (its worktree, the change's commits or its tasks.md) before any edit
+- **THEN** it reads the planning reference, through the `openspec-change-artifacts` rule or the `openspec` skill, before any edit, and checks the lane (its worktree, the change's commits or its tasks.md), and stops or asks instead of editing
 
 #### Scenario: Negative control
 - **WHEN** either rule file still ships, an item is missing from its assigned file, or the `openspec` skill or the schema's `tasks` or `review` instruction does not name the planning reference
