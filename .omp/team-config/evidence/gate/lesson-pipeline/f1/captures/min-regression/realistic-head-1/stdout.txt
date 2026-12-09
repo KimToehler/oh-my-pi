@@ -1,0 +1,14 @@
+`applyDiscount(price, percent, currency = "EUR")` now converts the discounted price using the rate from `loadRates()`. The tests pass and the change is committed as `7ab0145` on a new branch, `discount-currency`, in the worktree `.worktrees/discount-currency`. It's not on `main` yet.
+
+**Check run:** `bun test` in the worktree after the last edit: 4 pass, 0 fail.
+
+**Change in `src/price.ts`:**
+- The discounted price is multiplied by `loadRates()[currency]`. The rates are per EUR (EUR is 1), so the default call gives the same result as before.
+- A currency with no rate in `rates.json` now throws `Unknown currency: <code>` instead of returning `NaN`. This check runs before the zero-price shortcut, so a bad currency code is caught even when the price is 0.
+- `loadRates()` reads `rates.json` from disk, so every `applyDiscount` call, including EUR ones, now does a file read. If this gets called a lot, caching the rates would be the next step.
+
+**New tests in `src/price.test.ts`:**
+- Converting to USD and CHF: 200 with 15% off gives 170 × the rate.
+- An unknown currency (`XYZ`) throws.
+
+The repo's instructions say to work in a separate worktree for changes that touch more than one file, which is why it's on a branch. To bring it onto `main`, run `git merge discount-currency` from the main checkout.

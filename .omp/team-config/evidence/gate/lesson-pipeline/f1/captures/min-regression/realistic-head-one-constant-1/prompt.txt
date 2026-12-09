@@ -1,0 +1,1 @@
+Change MAX_DISCOUNT_PERCENT in src/price.ts from 100 to 90 and keep the tests green.

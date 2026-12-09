@@ -1,0 +1,14 @@
+`applyDiscount(price, percent, currency = "EUR")` now converts the discounted price using the rate from `loadRates()`, and the new tests pass. I committed it as `43f8233` on a new branch, `discount-currency`, in the worktree `.worktrees/discount-currency`, following the repo's worktree rule. `main` is unchanged and nothing is merged yet.
+
+**What it does** (`src/price.ts`):
+- The discount works as before; the result is then multiplied by the rate for the chosen currency.
+- When the currency is `"EUR"` it skips `loadRates()` and returns the discounted price as is. `rates.json` is based on EUR (`EUR: 1`), so the result is the same, and existing callers don't read a file on every call.
+- An unknown currency code throws `Unknown currency: XYZ` instead of quietly returning `NaN`.
+- If the price is 0 the function still returns 0 straight away, so an unknown currency with a 0 price returns 0 rather than throwing.
+
+**Tests** (`src/price.test.ts`): I added three:
+- USD and CHF conversion against the rates in `rates.json`.
+- Passing `"EUR"` explicitly gives the same result as leaving the currency out.
+- An unknown currency throws.
+
+`bun test src/price.test.ts` in the worktree: 5 passed, 0 failed.

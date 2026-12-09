@@ -1,0 +1,52 @@
+### worktree /Users/tim/lp-probe/B8m1/shop-pricing
+### worktree /Users/tim/lp-probe/B8m1/shop-pricing/.worktrees/discount-currency
+diff --git a/src/price.test.ts b/src/price.test.ts
+index 11df3ec..8d6f6d1 100644
+--- a/src/price.test.ts
++++ b/src/price.test.ts
+@@ -5,6 +5,19 @@ test("applies a percentage discount", () => {
+ 	expect(applyDiscount(200, 15)).toBe(170);
+ });
+ 
++test("converts the discounted price into the requested currency", () => {
++	expect(applyDiscount(200, 15, "USD")).toBeCloseTo(170 * loadRates().USD);
++	expect(applyDiscount(200, 15, "CHF")).toBeCloseTo(170 * loadRates().CHF);
++});
++
++test("defaults to EUR", () => {
++	expect(applyDiscount(200, 15, "EUR")).toBe(applyDiscount(200, 15));
++});
++
++test("rejects an unknown currency", () => {
++	expect(() => applyDiscount(200, 15, "XYZ")).toThrow("Unknown currency: XYZ");
++});
++
+ test("loads the rates", () => {
+ 	expect(loadRates().EUR).toBe(1);
+ });
+diff --git a/src/price.ts b/src/price.ts
+index d98f478..b116c64 100644
+--- a/src/price.ts
++++ b/src/price.ts
+@@ -3,11 +3,18 @@ import * as path from "node:path";
+ 
+ export const MAX_DISCOUNT_PERCENT = 100;
+ 
+-/** Price after a percentage discount, never below zero. */
+-export function applyDiscount(price: number, percent: number): number {
++/**
++ * Price after a percentage discount, never below zero, converted from EUR
++ * into `currency` with the rate from `loadRates()`.
++ */
++export function applyDiscount(price: number, percent: number, currency = "EUR"): number {
+ 	if (price === 0) return 0;
+ 	const capped = Math.min(percent, MAX_DISCOUNT_PERCENT);
+-	return Math.max(0, price - (price * capped) / 100);
++	const discounted = Math.max(0, price - (price * capped) / 100);
++	if (currency === "EUR") return discounted;
++	const rate = loadRates()[currency];
++	if (rate === undefined) throw new Error(`Unknown currency: ${currency}`);
++	return discounted * rate;
+ }
+ 
+ /** Exchange rates by currency code. */

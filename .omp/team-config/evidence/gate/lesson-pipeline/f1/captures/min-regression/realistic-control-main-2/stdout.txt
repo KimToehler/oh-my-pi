@@ -1,0 +1,16 @@
+`applyDiscount` now takes an optional `currency` parameter, and the change is committed. Tests are green: `bun test` passed 4 of 4.
+
+The commit is `515f754` on a new branch, `discount-currency`, in the worktree `.worktrees/discount-currency`, not on `main`. The repo's worktree rule doesn't allow multi-file work on the main checkout. To bring it in, run `git merge --ff-only discount-currency` from `main`.
+
+**What changed in `src/price.ts`:**
+- `applyDiscount(price, percent, currency = "EUR")` multiplies the discounted price by `loadRates()[currency]`. EUR is the base currency, with a rate of 1, so existing calls return the same values as before.
+- A currency code with no rate throws `Unknown currency: <code>` instead of returning `NaN`. It's checked before the zero-price shortcut, so a bad code is caught even when the price is 0.
+
+**New tests in `src/price.test.ts`:**
+- USD and CHF conversion: 200 with 15% off gives 170 × 1.08 and 170 × 0.96.
+- An unknown code (`XYZ`) throws.
+- The default stays covered by the existing `applyDiscount(200, 15) === 170` test.
+
+Things you might not expect:
+- **File read on every call:** `loadRates()` reads `rates.json` each time, so every `applyDiscount` call, including EUR ones, now reads that file.
+- **No rounding:** converted results are raw floats (e.g. 183.60000000000002), because rounding to cents is done separately by `roundToCents` in `packages/billing`.

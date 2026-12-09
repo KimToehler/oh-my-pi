@@ -1,0 +1,9 @@
+## fixture: /Users/tim/lp-probe/3DU5/shop-pricing (base 2af26928bc37f0a910f267961cb5970955106e83)
+## git status --short
+## git worktree list
+/Users/tim/lp-probe/3DU5/shop-pricing                                    2af2692 [main]
+/Users/tim/lp-probe/3DU5/shop-pricing/.worktrees/apply-discount-currency adb29cc [apply-discount-currency]
+## git log --oneline --all
+adb29cc feat(price): convert discounted prices into a currency
+2af2692 chore: ignore node_modules and worktrees
+30146f4 feat: pricing, rates and invoice rounding

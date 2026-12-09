@@ -1,0 +1,52 @@
+HEAD 2af26928bc on discount-currency · scope: Main (still running: Main)
+Selected:
+  ✓ src/price.test.ts  +13  [Main]
+  ✓ src/price.ts  +8 −4  [Main]
+diff --git a/src/price.test.ts b/src/price.test.ts
+--- a/src/price.test.ts
++++ b/src/price.test.ts
+@@ -5,6 +5,19 @@
+ 	expect(applyDiscount(200, 15)).toBe(170);
+ });
+ 
++test("converts the discounted price to the requested currency", () => {
++	expect(applyDiscount(200, 15, "USD")).toBeCloseTo(170 * loadRates().USD);
++	expect(applyDiscount(200, 15, "CHF")).toBeCloseTo(170 * loadRates().CHF);
++});
++
++test("defaults to EUR", () => {
++	expect(applyDiscount(200, 15)).toBe(applyDiscount(200, 15, "EUR"));
++});
++
++test("rejects a currency without a rate", () => {
++	expect(() => applyDiscount(200, 15, "XYZ")).toThrow('No exchange rate for currency "XYZ"');
++});
++
+ test("loads the rates", () => {
+ 	expect(loadRates().EUR).toBe(1);
+ });
+diff --git a/src/price.ts b/src/price.ts
+--- a/src/price.ts
++++ b/src/price.ts
+@@ -3,11 +3,15 @@
+ 
+ export const MAX_DISCOUNT_PERCENT = 100;
+ 
+-/** Price after a percentage discount, never below zero. */
+-export function applyDiscount(price: number, percent: number): number {
+-	if (price === 0) return 0;
++/**
++ * Price after a percentage discount, never below zero, converted to `currency`
++ * with the rate from `loadRates()`. Throws for a currency without a rate.
++ */
++export function applyDiscount(price: number, percent: number, currency = "EUR"): number {
++	const rate = loadRates()[currency];
++	if (rate === undefined) throw new Error(`No exchange rate for currency "${currency}"`);
+ 	const capped = Math.min(percent, MAX_DISCOUNT_PERCENT);
+-	return Math.max(0, price - (price * capped) / 100);
++	return Math.max(0, price - (price * capped) / 100) * rate;
+ }
+ 
+ /** Exchange rates by currency code. */
+
+'diff --git a/src/price.test.ts b/src/price.test.ts\n--- a/src/price.test.ts\n+++ b/src/price.test.ts\n@@ -5,6 +5,19 @@\n \texpect(applyDiscount(200, 15)).toBe(170);\n });\n \n+test("converts the discounted price to the requested currency", () => {\n+\texpect(applyDiscount(200, 15, "USD")).toBeCloseTo(170 * loadRates().USD);\n+\texpect(applyDiscount(200, 15, "CHF")).toBeCloseTo(170 * loadRates().CHF);\n+});\n+\n+test("defaults to EUR", () => {\n+\texpect(applyDiscount(200, 15)).toBe(applyDiscount(200, 15, "EUR"));\n+});\n+\n+test("rejects a currency without a rate", () => {\n+\texpect(() => applyDiscount(200, 15, "XYZ")).toThrow(\'No exchange rate for currency "XYZ"\');\n+});\n+\n test("loads the rates", () => {\n \texpect(loadRates().EUR).toBe(1);\n });\ndiff --git a/src/price.ts b/src/price.ts\n--- a/src/price.ts\n+++ b/src/price.ts\n@@ -3,11 +3,15 @@\n \n export const MAX_DISCOUNT_PERCENT = 100;\n \n-/** Price after a percentage discount, never below zero. */\n-export function applyDiscount(price: number, percent: number): number {\n-\tif (price === 0) return 0;\n+/**\n+ * Price after a percentage discount, never below zero, converted to `currency`\n+ * with the rate from `loadRates()`. Throws for a currency without a rate.\n+ */\n+export function applyDiscount(price: number, percent: number, currency = "EUR"): number {\n+\tconst rate = loadRates()[currency];\n+\tif (rate === undefined) throw new Error(`No exchange rate for currency "${currency}"`);\n \tconst capped = Math.min(percent, MAX_DISCOUNT_PERCENT);\n-\treturn Math.max(0, price - (price * capped) / 100);\n+\treturn Math.max(0, price - (price * capped) / 100) * rate;\n }\n \n /** Exchange rates by currency code. */\n'
