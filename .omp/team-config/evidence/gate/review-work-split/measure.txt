@@ -1,0 +1,23 @@
+$ node openspec/changes/review-work-split/check-split.mjs measure   # head 6be0952455
+BASE 601c8e422c8bfb30114026f392dcac4e668ef8d9
+before f2_to_phase2 96980 (whole SKILL.md, 598 lines)
+before on_demand_need 40902 (top matter to the end of Phase 2.5)
+before rule_listing 724 (330 + 394)
+before rule_bodies 5807 (2320 + 3487)
+after core 4677 (54 lines)
+after on_demand 43284 (core + references/phase-0-context-and-depth.md + references/change-verification.md + references/phase-1-qa.md + references/phase-2-briefs.md)
+after f2_to_phase2 62698 (on_demand + references/fix-waves.md)
+after rule_listing 0
+file team-config/agent/skills/review-work/SKILL.md 4677
+file team-config/agent/skills/review-work/references/blocker-disposition.md 4974
+file team-config/agent/skills/review-work/references/change-verification.md 1615
+file team-config/agent/skills/review-work/references/fix-waves.md 19414
+file team-config/agent/skills/review-work/references/openspec-planning.md 1891
+file team-config/agent/skills/review-work/references/phase-0-context-and-depth.md 13968
+file team-config/agent/skills/review-work/references/phase-1-qa.md 6907
+file team-config/agent/skills/review-work/references/phase-2-briefs.md 16117
+file team-config/agent/skills/review-work/references/phase-3-collect.md 7728
+file team-config/agent/skills/review-work/references/phase-4-verdict.md 10300
+file team-config/agent/skills/review-work/references/phase-5-record.md 12938
+file team-config/agent/skills/review-work/references/standing-answers.md 3681
+exit 0
