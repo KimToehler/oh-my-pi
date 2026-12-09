@@ -36,7 +36,7 @@ Every reference to a review-work phase, section or step from a file under `team-
 - **THEN** it names the Phase 1 reference file, section `Phase 1` and step 3, and that file has a `Phase 1` heading with a numbered step 3
 
 #### Scenario: Negative control
-- **WHEN** a referenced heading is renamed, a referenced file is moved, a referenced step is renumbered, or a file under `team-config/` names a review-work phase or named section without the file (for example "review-work Phase 3")
+- **WHEN** a referenced heading is renamed, a referenced file is moved, a referenced step is renumbered, or a file under `team-config/` names a review-work phase or named section without the file (for example "review-work Phase 3", or "See `Blocker disposition`" in a file that never names `review-work`)
 - **THEN** the reference test MUST fail and name the referencing file and the unresolved reference
 
 ### Requirement: Line pointers into the skill resolve
@@ -62,23 +62,31 @@ Every paragraph, list item, table row and code block of the review-work `SKILL.m
 - **THEN** the preservation check from tasks.md MUST fail and name the block
 
 ### Requirement: Former gate lesson rules are carried by the skill
-The rules `lesson-openspec-gate-pitfalls` and `lesson-review-work-gate-mechanics` SHALL NOT ship. Each of their items SHALL be in the review-work file of the step it concerns, as design.md assigns it, and the items that apply while planning an `omp-gated` change SHALL be in a planning reference that the `omp-gated` schema's `tasks` and `review` instructions name.
+The rules `lesson-openspec-gate-pitfalls` and `lesson-review-work-gate-mechanics` SHALL NOT ship. Each of their items SHALL be in the review-work file of the step it concerns, as design.md assigns it, and the items that apply while planning an `omp-gated` change SHALL be in a planning reference that the `openspec` skill names before any artifact of a change is created or edited, and that the `omp-gated` schema's `tasks` and `review` instructions name.
 
 #### Scenario: Planning item reached while writing tasks
 - **WHEN** a session writes tasks.md for an `omp-gated` change and reads `openspec instructions tasks`
 - **THEN** the instruction names the planning reference that carries the tasks.md row syntax and the evidence Verify design
 
+#### Scenario: Early artifact of a lane-owned change
+- **WHEN** a session is asked to edit the proposal of a change whose folder another lane's worktree branch has committed to
+- **THEN** it reads the planning reference through the `openspec` skill before any edit, and checks the lane and stops or asks instead of editing
+
 #### Scenario: Negative control
-- **WHEN** either rule file still ships, an item is missing from its assigned file, or the schema's `tasks` or `review` instruction does not name the planning reference
+- **WHEN** either rule file still ships, an item is missing from its assigned file, or the `openspec` skill or the schema's `tasks` or `review` instruction does not name the planning reference
 - **THEN** the preservation check from tasks.md MUST fail and name the rule, the item or the instruction
 
 ### Requirement: A gate run reads a phase's reference before acting in that phase
 Following the review-work skill, a session SHALL read the reference file the core maps to a phase before it acts in that phase, and SHALL send each reviewer brief as the reference file states it.
 
-#### Scenario: F2 up to the dispatch
-- **WHEN** a fresh session runs review-work as a plan's F2 gate on a fixture change up to the point of dispatch
-- **THEN** its transcript shows the core read first, then the Phase 0, Fix waves, Phase 1 and Phase 2 reference files before the actions of those phases, and the brief it prepares matches the Phase 2 reference text
+#### Scenario: F2 to the record
+- **WHEN** a fresh session runs review-work as a plan's F2 gate on a fixture change to the end
+- **THEN** its transcript shows the core read first, then each phase's reference file before that phase's first action (brief built, dispatch, trailer stored, verdict stated, record written), the brief it sends matches the Phase 2 reference text, and the record it writes passes `validate-gate-record.mjs`
+
+#### Scenario: Late stop on a moved head
+- **WHEN** a fresh session is asked to finish a gate from a stored record after a later commit changed the reviewed code
+- **THEN** it reads the Phase 4 and Phase 5 reference files before acting, treats the stored record as not covering the new head, as Phase 4 states, does not claim the gate passed, and calls for a new review wave
 
 #### Scenario: Negative control
-- **WHEN** a session builds a brief or sizes QA rows without having read the matching reference file, or prepares a brief that differs from the reference text beyond its filled fields
+- **WHEN** a session builds a brief, sizes QA rows, stores a trailer, states a verdict or writes a record without having read the matching reference file, prepares a brief that differs from the reference text beyond its filled fields, or claims a gate passed on a stored record after the reviewed code changed
 - **THEN** the F1 row for this requirement MUST fail
