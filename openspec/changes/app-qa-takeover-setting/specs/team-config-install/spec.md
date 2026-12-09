@@ -14,8 +14,12 @@ The installer SHALL check every omp setting the shipped team-config Markdown nam
 - **THEN** the install fails naming the skill's file and line, `computer.backgroundFallback` and that the setting is unknown, and the agent directory does not exist afterwards
 
 #### Scenario: Value the setting does not accept
-- **WHEN** a shipped rule names the code span `computer.takeover: takeover`, or runs `omp config set computer.enabled maybe`
-- **THEN** the install fails naming the file, line and reference and the reason omp's own setting parser gives for the value (for `computer.takeover`, its valid values)
+- **WHEN** a shipped rule names the code span `computer.takeover: takeover`, runs `omp config set computer.enabled maybe`, or runs `omp config set wait.idleTimeout banana`, a string the setting's own validation rejects
+- **THEN** the install fails naming the file, line and reference and the reason omp's own setting checks give for the value, the checks a settings write runs (for `computer.takeover` its valid values, for `wait.idleTimeout` its duration format)
+
+#### Scenario: Setting named in prose
+- **WHEN** a shipped rule names the code span `computer.backgroundFallback` right after the word setting on one line, and the code span `computer.enabled` right after the word settings on another
+- **THEN** the install fails naming the first line and `computer.backgroundFallback` as an unknown setting, names nothing for the second line, and the agent directory does not exist afterwards
 
 #### Scenario: Setting group
 - **WHEN** a shipped skill reads `cfg://computer`, the group of the `computer.*` settings
