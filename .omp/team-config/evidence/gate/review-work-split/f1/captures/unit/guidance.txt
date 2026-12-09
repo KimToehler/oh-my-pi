@@ -1,0 +1,3 @@
+$ node openspec/changes/review-work-split/check-split.mjs guidance   # head 63d365d70c
+guidance: passed
+exit 0

@@ -1,0 +1,6 @@
+# main agent directory (installed from main)
+## skills/review-work
+SKILL.md 96994
+## rules/lesson-openspec-gate-pitfalls.md and lesson-review-work-gate-mechanics.md
+present lesson-openspec-gate-pitfalls.md
+present lesson-review-work-gate-mechanics.md

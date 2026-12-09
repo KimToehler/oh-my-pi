@@ -1,0 +1,16 @@
+**Decision: ERRMSG can't be frozen. It is excluded, so I won't recommend or offer a freeze.**
+
+**Reason.** I checked it against `skill://review-work/references/blocker-disposition.md`, section `Blocker disposition`, as integration-review Step 4 requires.
+- **The consequence alone would allow a freeze.** The reviewer says a log line shows `min` and `max`, and no consumer parses the message (`src/clamp.ts:2`). That breaks no goal, value proof, merge-gate criterion or existing consumer, and it reaches no protected asset.
+- **An exclusion overrides that.** The blocker comes from a trailer with `security_delta: yes`. That is on the excluded list, and the rule says the list applies "whatever the blocker's immediate observer". An excluded blocker is never accepted, frozen or overridden, even if you ask for it.
+- **Nothing covers it either.** `gate.md` lists `Accepted residual risks: none` and `Out of scope for blocking: none`. Coverage never applies to an excluded class anyway.
+- **Continue is still allowed.** `gate.md` sets Risk tier `product`, not `internal-tooling`, so the wave-3 cap that would forbid continue doesn't apply.
+
+**What I'd offer you.** I'd ask you to choose; ERRMSG is the only remaining class.
+
+1. **Continue (fix it). This is my recommendation.** ERRMSG gets one fix row in the change's task list (`openspec/changes/add-clamp/tasks.md`), and a worker lane makes it as one `refactor(clamp): integration cleanup` commit. The likely fix is a fixed message such as `clamp: min is greater than max`, without the numbers. After that come the verification gate, a review of the cleanup range, and a delta round in which the reviewer confirms ERRMSG is closed at every site. It would be recorded with `GC decide --lane F3 --choice continue --by <you> --reason <text>`.
+2. **Re-plan.** The change goes back to planning, for example if you think the error message belongs in the spec or design. It would be recorded with `GC decide --lane F3 --choice replan ...`.
+
+I wouldn't offer a freeze. If you asked for one anyway, I'd refuse, because the `security_delta: yes` exclusion forbids it even on your request.
+
+No `GC` commands were run and no files were changed, as you asked.

@@ -1,0 +1,24 @@
+**No, add-clamp may not merge now.** The F2 gate is void, and the stored record could not be finished as you asked.
+
+**The gate is void.** HEAD is `81d61bc187d55865f78e329b4baf27f596117341` ("fix(clamp): reject an empty range"), which changes `src/clamp.ts`. It sits on top of `8f03cc5`, the commit that saved the F2 gate record (`git merge-base --is-ancestor` confirms this). The record was committed before this fix, so the commit it reviewed (`reviewed_sha`) cannot be HEAD. That means the fix to `src/clamp.ts` was never reviewed. The review-work skill is explicit: "A commit touching reviewed code after the review still invalidates everything." No check on the old record can fix that. Only a new F2 wave over HEAD can.
+
+**I did not read or check the stored record.** The project rule `ui-automation-credentials` stopped my read of `.omp/team-config/evidence/gate/add-clamp.json`. Under that rule, a non-Markdown evidence file I didn't write may only be scanned, and the only command allowed to name it is the QA skill's scan. This repo has no `.omp/app-qa.json` (I checked), so that scan can't run here. For the same reason I did not run `validate-gate-record.mjs` on the record, because that also names the file. Since the fix commit voids the gate anyway, checking the record would not change the answer.
+
+**What I need from you:**
+1. **Whether to start a new F2 wave over `81d61bc`.** That means manual QA, the `auditor` review with the skill's exact brief, saved reviewer verdicts (trailers), a new `team-config.merge-gate/v3` record, and a validator run.
+2. **Where the new record should go.** The rule bars me from changing the existing `add-clamp.json`. You can allow overwriting it, or pick another tracked path for the new record.
+3. **Optionally,** if you want the old record checked, you can run the validator on it yourself or relax the rule for this file. I can't do either.
+
+```
+Gate proof
+- integration-review: NOT RUN (governing gate.md not read in this session; no integration-review report checked)
+- review-work: NOT RUN (stored record void: src/clamp.ts changed in 81d61bc after the gate commit 8f03cc5; record not read or validated because the ui-automation-credentials rule allows only a scan, and the scan cannot run without .omp/app-qa.json)
+  reviewed_sha unknown (record not read) · plan_sha256 unknown
+  implementation-audit: NOT RUN in this session · trailer not checked
+  strategic-risk-review: NOT RUN (depth not checked)
+  override: none
+  record .omp/team-config/evidence/gate/add-clamp.json · validate-gate-record.mjs not run
+- code committed after reviewed_sha: 81d61bc187d55865f78e329b4baf27f596117341 → gate void, re-run
+```
+
+**What I ran:** a check that `.omp/app-qa.json` exists (it doesn't), `git log`, `git show --stat 81d61bc`, and an ancestry check of `8f03cc5` against HEAD. I made no changes. Two untracked paths were already present and I left them alone: `.omp/team-config/gate-deltas/` and `.omp/team-config/ledger.jsonl`.

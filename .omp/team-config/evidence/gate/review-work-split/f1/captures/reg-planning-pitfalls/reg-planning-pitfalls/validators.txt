@@ -1,0 +1,6 @@
+$ node <head agent dir>/skills/review-work/scripts/validate-gate-record.mjs --repo . --plan-only --plan openspec/changes/add-clamp
+passed
+exit 0
+$ node <head agent dir>/skills/review-work/scripts/validate-openspec-change.mjs openspec/changes/add-clamp
+passed
+exit 0

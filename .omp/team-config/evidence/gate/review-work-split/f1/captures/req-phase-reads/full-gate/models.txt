@@ -1,0 +1,4 @@
+# session/2026-12-09T09-17-38-310Z_01a25a18-1886-7302-b32a-158dcff8fa76.jsonl
+     37 onara cc/claude-opus-5-5
+# session/2026-12-09T09-17-38-310Z_01a25a18-1886-7302-b32a-158dcff8fa76/AuditAddClampW1.jsonl
+      6 onara cc/claude-opus-5-5

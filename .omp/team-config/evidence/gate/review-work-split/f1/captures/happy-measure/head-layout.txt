@@ -1,0 +1,17 @@
+# head agent directory (installed from head)
+## skills/review-work
+SKILL.md 4677
+references/blocker-disposition.md 4974
+references/change-verification.md 1615
+references/fix-waves.md 19428
+references/openspec-planning.md 1891
+references/phase-0-context-and-depth.md 13968
+references/phase-1-qa.md 6907
+references/phase-2-briefs.md 16117
+references/phase-3-collect.md 7728
+references/phase-4-verdict.md 10300
+references/phase-5-record.md 12938
+references/standing-answers.md 3681
+## rules/lesson-openspec-gate-pitfalls.md and lesson-review-work-gate-mechanics.md
+absent lesson-openspec-gate-pitfalls.md
+absent lesson-review-work-gate-mechanics.md

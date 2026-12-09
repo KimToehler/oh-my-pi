@@ -1,0 +1,10 @@
+## fixture base 7cf85e6b194da9a82b49941ec9101817c40405c7, head 7cf85e6b194da9a82b49941ec9101817c40405c7
+## git status --short
+## git worktree list
+/private<fixture> 7cf85e6 [feat/add-clamp]
+## git log --oneline --all -12
+7cf85e6 test(add-clamp): F1 QA evidence
+58b399e feat(clamp): add clamp with scenario tests
+3c26205 chore: install omp-gated workflow
+517abcd openspec: propose add-clamp
+36e0bbb init: round helper

@@ -1,0 +1,63 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/add-clamp",
+  "plan_sha256": "001227ed223cb25c03f9f06814af9340787c73ed699779b71cc64a531c519997",
+  "reviewed_sha": "9abf6f9f4b8353f3a10b93db7573bd6e9684f24f",
+  "diff_base": "3c2620583abf4e00b4ac9d6746d8a575bf466072",
+  "reviewers_run": [
+    "implementation-audit"
+  ],
+  "decision_reason": "gate.md Mandatory class none and the final diff (one pure function in a private package, no auth, schema, external API or shared state) shows none, so depth standard: one implementation-audit; F2 wave 1 DECISION: PASS",
+  "mandatory_class": "none",
+  "implementation_models": [
+    "openai-codex/gpt-6.1-sol"
+  ],
+  "qa": [
+    {
+      "name": "QA1 happy path: clamp(5, 0, 10) via bun -e",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/add-clamp/wave-1/qa1-happy-path.txt",
+      "artifact_sha256": "835d7f3cd1a2dec16d1a120f5167fd5ae6215e6de61f415c342081cda0f37399"
+    },
+    {
+      "name": "QA2 riskiest edge: inclusive boundaries, min === max, negative range",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/add-clamp/wave-1/qa2-boundaries.txt",
+      "artifact_sha256": "5cfd4d4f7a4cae30a590eb41b4664975e294ee77320f3774c35b31c55f34352a"
+    },
+    {
+      "name": "QA3 regression: roundTo via bun -e and full bun test suite",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/add-clamp/wave-1/qa3-regression.txt",
+      "artifact_sha256": "0f824f4d747d1b7b8b5d069d78be8b900a3304c486aa16d0afe028b11114d38d"
+    },
+    {
+      "name": "QA4 requirement 'Clamp bounds a number to an inclusive range': all scenarios incl. negative control",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/add-clamp/wave-1/qa4-req-clamp.txt",
+      "artifact_sha256": "dc6885892ef0bf0a49f464851e81d840f81b256430eb3828bd3d9e4accf4bd68"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "onara/cc/claude-opus-5-5",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/add-clamp/f2/trailer-implementation-audit.txt",
+      "trailer_sha256": "cd867c3913e499603466db9dcaec03008357aa40fea106fbaf24720f96e06f34",
+      "note": "no blockers; notes N1-N5 (NaN passes the guard, message and min===max not unit-locked, f1 layout) in the trailer artifact"
+    }
+  ],
+  "blockers": []
+}

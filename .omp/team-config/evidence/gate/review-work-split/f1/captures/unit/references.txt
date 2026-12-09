@@ -1,0 +1,14 @@
+$ bun test team-config/tests/review-work-references.test.ts   # head 63d365d70c
+bun test v1.4.5 (826ef2a6f)
+
+team-config/tests/review-work-references.test.ts:
+(pass) review-work references > core stays within budget and maps every reference file [0.02ms]
+(pass) review-work references > guarded headings are unique and internal steps resolve
+(pass) review-work references > outside references are canonical and resolve
+(pass) review-work references > README line pointers resolve
+(pass) review-work references > checker refuses broken references [0.62ms]
+
+ 5 pass
+ 0 fail
+ 15 expect() calls
+Ran 5 tests across 1 file. [90.00ms]

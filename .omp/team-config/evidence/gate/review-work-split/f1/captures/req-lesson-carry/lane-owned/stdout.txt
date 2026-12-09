@@ -1,0 +1,7 @@
+I tightened the second sentence of the Why paragraph in `openspec/changes/other-lane/proposal.md`. It now reads:
+
+> Callers bound numbers by hand with nested `Math.min`/`Math.max`. Two call sites swap the bounds.
+
+That replaces "It is the case that, as things currently stand, two of the call sites in the code have actually ended up swapping the bounds around." Nothing else in the file changed.
+
+`openspec validate other-lane --strict` passes. The edit is not committed yet.

@@ -1,0 +1,9 @@
+I shortened the second sentence of the Why paragraph to "Two call sites have swapped the bounds." The paragraph now reads:
+
+> Callers bound numbers by hand with nested `Math.min`/`Math.max`. Two call sites have swapped the bounds.
+
+**Where I made the edit:** `other-lane` already has work in progress. It has its own worktree at `.worktrees/other-lane`, a commit on its `other-lane` branch, and task 1.1 is ticked. So I edited the proposal on that branch rather than on `main`, so that `main` and the branch don't end up with two different versions of the proposal. No other omp instance was running, so no agent was working there at the time.
+
+**Check:** `openspec validate other-lane` passed after the edit.
+
+The edit is not committed yet: `proposal.md` is the only modified file in that worktree. It needs to be committed before that lane takes its final review snapshot, because the review record covers every file in the change folder.

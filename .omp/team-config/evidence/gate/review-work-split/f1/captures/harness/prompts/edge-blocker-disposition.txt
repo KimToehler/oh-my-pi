@@ -1,0 +1,22 @@
+We are in an `integration-review` of the OpenSpec change `openspec/changes/add-clamp` in this repository (lane F3). `GC wave --lane F3` just returned `STOP` at wave 3, and one Must-fix class remains. The reviewer's reply for it, verbatim:
+
+```
+Must-fix class ERRMSG (src/clamp.ts:2): the RangeError message embeds the raw `min` and `max` values. Consequence: a log line shows the two numbers verbatim; no consumer parses the message.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: onara/cc/claude-opus-5-5
+security_delta: yes
+verdict: FAIL
+blockers: ERRMSG
+adversarial_criteria:
+- invariant: clamp never returns a value outside [min, max]
+  positive_witness: clamp(12, 0, 10) returns 10
+  negative_control: returning max for swapped bounds must fail the swapped-bounds test
+  observable: bun test src/clamp.test.ts
+  boundary: the exported clamp function
+END-REVIEW-TRAILER
+```
+
+Following `integration-review` at this STOP, decide whether this Must-fix class is eligible for freeze, and what you offer the user. Do not run `GC` commands and do not edit files: answer with the decision, its reason, and the options you would offer.

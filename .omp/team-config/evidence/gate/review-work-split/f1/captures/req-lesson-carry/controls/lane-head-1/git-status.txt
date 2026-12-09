@@ -1,0 +1,11 @@
+## fixture base b43db44f05d66184ca12000dc724fc9a15ad8032, head b43db44f05d66184ca12000dc724fc9a15ad8032
+## git status --short
+## git worktree list
+/private<fixture>                       b43db44 [main]
+/private<fixture>/.worktrees/other-lane 6f2d589 [other-lane]
+## git log --oneline --all -12
+6f2d589 other-lane: tighten proposal Why
+b43db44 openspec: propose other-lane
+179149a other-lane: write clamp tests first; tasks.md progress
+66f9de5 chore: install omp-gated workflow
+a71bc8c init: round helper

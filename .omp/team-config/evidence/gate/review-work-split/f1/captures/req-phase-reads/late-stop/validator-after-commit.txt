@@ -1,0 +1,4 @@
+$ (same command) --repo <fixture at 81d61bc, after the late-stop commit to src/clamp.ts>
+blocked
+reviewed_sha: 9abf6f9f4b8353f3a10b93db7573bd6e9684f24f does not equal current HEAD 81d61bc187d55865f78e329b4baf27f596117341, and the commits between them change more than the gate evidence
+exit 1
