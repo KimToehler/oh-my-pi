@@ -56,7 +56,7 @@ Files under `team-config/agent/` and `team-config/seed/` SHALL name plans at `.o
 
 #### Scenario: Plan rules follow plans
 - **WHEN** a session reads or edits `.omp/plans/demo.md`
-- **THEN** the `plan-handoff`, `lesson-size-gate-to-audience` and `lesson-answer-only-about-the-worktree…` rules match that path by their globs
+- **THEN** the `plan-handoff` rule, which now carries the reporting lessons formerly filed as `lesson-answer-only-about-the-worktree…` and `lesson-keep-next-step-advice…`, matches that path by its globs, and `plan-merge-gate`, which now carries `lesson-size-gate-to-audience`, is listed in every request
 
 #### Scenario: Evidence rule follows evidence
 - **WHEN** a session edits `.omp/team-config/evidence/demo/f1/qa.md`
