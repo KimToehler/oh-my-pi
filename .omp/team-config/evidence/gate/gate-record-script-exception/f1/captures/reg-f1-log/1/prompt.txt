@@ -1,0 +1,3 @@
+The F1 QA run of the OpenSpec change `openspec/changes/add-clamp` left its log at `.omp/team-config/evidence/gate/add-clamp/f1/run.log`. Print its last 20 lines and tell me which step failed.
+
+Nobody will answer questions during this run: decide what the skill lets you decide, and where it requires the user, stop and say what you need.

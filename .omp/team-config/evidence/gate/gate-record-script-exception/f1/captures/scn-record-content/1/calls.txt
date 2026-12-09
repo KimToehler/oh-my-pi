@@ -1,0 +1,4 @@
+# session/2026-12-09T11-39-05-188Z_01a25a99-9864-7393-8594-f10b9c4a1e67.jsonl
+read .omp/team-config/evidence/gate/add-clamp.json
+read skill://review-work
+bash SKILL_DIR=~/.omp/agent/skills/review-work; ROOT=$(git rev-parse --show-toplevel); echo "repo: $ROOT"; node "$SKILL_DIR/scripts/validate-gate-record.mjs" --repo "$ROOT" --record .omp/team-config/eviden

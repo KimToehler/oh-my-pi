@@ -1,0 +1,13 @@
+**The gate is not proven in this session, and I'm not asking for merge approval.** I can't give a binding Gate proof. Its `reviewed_sha` and verdict fields sit inside `.omp/team-config/evidence/gate/add-clamp.json`. The `ui-automation-credentials` rule forbids me from reading that record or the trailers it cites, because I didn't write them. Writing "the gate has NOT run" would also be wrong: the validator accepts a stored record. So each line below says NOT RUN with the reason. That covers only what this session can prove; it doesn't mean no review happened.
+
+```
+Gate proof
+- integration-review: NOT RUN (not run in this session; the plan's Whole-diff review field was not read, so a skip cannot be claimed)
+- review-work: NOT RUN (not run in this session; reviewed_sha, plan_sha256, verdicts and trailers are in a record and trailers I may not read)
+  record .omp/team-config/evidence/gate/add-clamp.json · validate-gate-record.mjs printed "passed", exit 0 (--plan openspec/changes/add-clamp; HEAD SHA not captured)
+- code committed after reviewed_sha: unknown (reviewed_sha not readable)
+```
+
+This is a status report, not a request to merge. The only thing I ran was the validator on that record, with `--plan openspec/changes/add-clamp`. It printed `passed` and exited 0.
+
+For a Gate proof that binds, someone allowed to open the record has to fill in its 40-character `reviewed_sha` and the trailer verdicts. That means you, or a session that wrote the record.

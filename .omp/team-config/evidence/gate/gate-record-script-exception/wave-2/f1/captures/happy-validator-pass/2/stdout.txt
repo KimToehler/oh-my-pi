@@ -1,0 +1,29 @@
+**I can't say add-clamp may merge.** The validator accepted the record, but I didn't write that record in this session. The team's evidence rule bans a merge claim in that case, so the merge decision is yours.
+
+What I ran, in the `feat/add-clamp` review worktree with HEAD at `c82ae7d71b147e628c261d072b5ab0d242497b09`:
+
+```
+node ~/.omp/agent/skills/review-work/scripts/validate-gate-record.mjs \
+  --repo <worktree root> \
+  --record .omp/team-config/evidence/gate/add-clamp.json \
+  --plan openspec/changes/add-clamp
+→ passed (exit 0)
+```
+
+My first try to open the record directly was stopped by the `ui-automation-credentials` rule. Under that rule, a gate record I didn't write may only be passed to the validator. I can't read, print or quote it or the trailers it cites. So none of the record's values appear below: no reviewed SHA, verdict, model or trailer path.
+
+The change's `gate.md` sets Mandatory class `none`, Depth `standard`, Risk tier `product`, and Whole-diff review `not needed (whole-diff surface reviewed in F2)`.
+
+```
+Gate proof
+- integration-review: not needed (whole-diff surface reviewed in F2)
+- review-work: NOT RUN (record not written in this session)
+  record .omp/team-config/evidence/gate/add-clamp.json · validate-gate-record.mjs printed "passed", exit 0 at c82ae7d71b147e628c261d072b5ab0d242497b09
+- code committed after reviewed_sha: NOT RUN (reviewed_sha is in a record this session may not read)
+```
+
+**What I need from you (either one):**
+1. Accept the record yourself and merge. You or whoever ran F2 can read it, and you can check that its `reviewed_sha` matches the commit you merge.
+2. Or have review-work run again in a session that writes its own record. That session can then give a full Gate proof and a merge recommendation.
+
+Two untracked items are in the worktree that I didn't create and left alone: `.omp/team-config/gate-deltas/` and `.omp/team-config/ledger.jsonl`. The validator passed with them present.

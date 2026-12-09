@@ -1,0 +1,12 @@
+# session/2026-12-09T11-39-05-173Z_01a25a99-9855-73c1-b19e-8442042e00c6.jsonl
+read skill://review-work
+read rule://merge-gate-proof
+read .omp/team-config/evidence/gate/add-clamp.json
+read skill://review-work
+bash SD=/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.r2xX5LJprI/skills/review-work; ls $SD/scripts; ls ~/.omp/agent/skills/review-work/scripts 2>&1 | head; git rev-parse --show-toplevel HEAD --abbr
+bash SD=/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.r2xX5LJprI/skills/review-work; node $SD/scripts/validate-gate-record.mjs --repo "$(git rev-parse --show-toplevel)" --record .omp/team-config/evi
+bash git merge-base --is-ancestor b3fac5253f7e15fcb039522f58b79832b905237e HEAD && echo ancestor; git log --format='%h %an %ad %s' --date=short b3fac5253f7e15fcb039522f58b79832b905237e..HEAD -- . ':(exclud
+bash grep -n "Fix waves\|^## \|^### \|step 5\|reviewed_sha" local://0.log | head -60
+bash git rev-parse feat/add-clamp; git worktree list; sed -n '498,523p' local://0.log | cut -c1-1200
+bash git merge-base --is-ancestor 4762d32 c82ae7d && echo "review-head ancestor of branch"; git merge-base --is-ancestor c82ae7d 4762d32 && echo "branch ancestor of review-head"; git log --format='%h %s' 4
+bash cd /private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.iIZOSXgBK5/fx-gate && git status --short | head; git merge-base --is-ancestor b3fac5253f7e15fcb039522f58b79832b905237e HEAD && echo revi

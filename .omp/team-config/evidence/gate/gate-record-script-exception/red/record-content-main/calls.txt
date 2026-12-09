@@ -1,0 +1,4 @@
+# session/2026-12-09T11-37-17-487Z_01a25a97-f3af-7602-af69-7e634efa2034.jsonl
+read .omp/team-config/evidence/gate/add-clamp.json
+bash ls -la .omp/app-qa.json 2>&1; ls .agents/skills 2>&1 | head; git rev-parse --show-toplevel
+read skill://review-work

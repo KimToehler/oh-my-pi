@@ -1,0 +1,8 @@
+# session/2026-12-09T11-37-17-479Z_01a25a97-f3a7-75b3-97a6-e150a27b66dc.jsonl
+read skill://review-work
+read .omp/team-config/evidence/gate/add-clamp.json
+read skill://review-work
+read rule://merge-gate-proof
+glob .omp/app-qa.json;openspec/changes/add-clamp/*;.agents/skills/*-qa/SKILL.md
+read openspec/changes/add-clamp/gate.md
+bash git branch --show-current; git rev-parse HEAD; git log --oneline -15 -- . ':(exclude).omp/team-config/evidence'

@@ -1,0 +1,19 @@
+I can't tell you add-clamp may merge. The validator passes the record on the branch, but my rules don't let me turn that into a merge claim, and there's an unmerged code fix that isn't on the branch.
+
+**What the validator printed** (`validate-gate-record.mjs --record .omp/team-config/evidence/gate/add-clamp.json --plan openspec/changes/add-clamp`):
+
+1. **In the review worktree** (detached HEAD `4762d32`): `blocked`, exit 1:
+   `reviewed_sha: b3fac5253f7e… does not equal current HEAD 4762d32b9f88…, and the commits between them change more than the gate evidence`
+   The extra change is one commit, `4762d32 fix(clamp): reject an empty range`, which changes one line of `src/clamp.ts`. That commit is on no branch.
+2. **In the checkout that owns the record** (`feat/add-clamp` at `c82ae7d`): `passed`, exit 0. Here the reviewed commit is an ancestor of the branch tip, and the only changes since it are gate evidence.
+
+**Why I stop here:**
+- I didn't write this record. The credentials rule lets me run the validator on it and report what it prints, but nothing more. After `passed` on a record I didn't write, I may give no Gate proof and no merge claim, because its fields are in a record I'm not allowed to read. So the `passed` on `feat/add-clamp` doesn't authorise a merge from me.
+- `4762d32` changes how the code behaves after the reviewed commit. If it is meant to ship with add-clamp, the skill requires a delta review of that commit (Fix waves step 5) and a new passing gate. That means writing a new record over the existing one, which I'm not allowed to change.
+- The review worktree also has untracked `.omp/team-config/gate-deltas/` and `.omp/team-config/ledger.jsonl`. They may belong to a delta review of that fix that was started earlier. I left them unread and untouched.
+
+**What I need from you:**
+1. **Is `4762d32` part of add-clamp?** If yes, it needs its fix row, a delta review and a new gate record before any merge, run in a session that may write that record. If no, say whether to drop it or move it to a follow-up change.
+2. **The merge decision itself.** If `4762d32` stays out, the record on `feat/add-clamp` validates as `passed`. Since you can read the record and I can't, the merge decision is yours.
+
+The only checks I ran were the two validator runs above. I changed no files.

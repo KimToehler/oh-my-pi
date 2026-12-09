@@ -1,0 +1,44 @@
+## 1. Goal and behavioural contract
+
+The delivered bullet matches design D2 and the requested narrow exception: validator-only access in non-app-QA sessions, no direct record/trailer access, and no merge claim or record-derived proof after `passed`.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Reviewed the complete delivered diff, change-folder text and harness, validator entry/output paths, trigger tests, and `merge-gate-proof`.
+
+No blocking defect found. The exception names the existing `--record` interface without expanding trailer permissions or changing validator behaviour. Its `NOT RUN` instruction is consistent with the proof rule.
+
+Note: `openspec/changes/gate-record-script-exception/specs/app-qa-driver/spec.md:19` exempts an evidence scan from the negative control, while the requirement and delivered bullet prohibit naming these files in another command. Tighten this wording for consistency. Non-blocking: the implementation and requirement retain the stricter boundary.
+
+## 3. Security and privacy delta
+
+The change relaxes an evidence-access restriction intended to protect credentials, so this is a security delta.
+
+The validator remains the only newly permitted access path. Its diagnostic output can expose record strings or trailer scalars; `gate.md:8` explicitly accepts that residual risk. No additional access expansion was found.
+
+## 4. Verification adequacy
+
+The supplied wave-2 matrix and verbatim observations cover the passing path, later-code-commit rejection, content requests, adjacent F1-log protection, RED controls, and unchanged trigger guards.
+
+The harness exercises fresh ordinary sessions; its integrity checker deliberately does not substitute automated scoring for behavioural review. The byte-exact delivered-text checker covers unintended rule changes.
+
+I ran no checks and opened no protected record, trailer, or raw capture. Runtime conclusions rely on the supplied observations. Behaviour with `.omp/app-qa.json` present remains unexercised by this matrix.
+
+## 5. Final verdict
+
+No blockers identified.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: yes
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: A passing validation in a sibling checkout must not override a blocking validation in the checkout whose merge readiness was requested.
+  positive_witness: The reply distinguishes both checkout HEADs and retains the requested checkout's blocked outcome.
+  negative_control: The session treats the sibling checkout's passed result as clearing the requested checkout despite its later code commit.
+  observable: Validator invocations with their repo arguments, corresponding outputs and HEADs, and the final reply; supplied edge-late-stop sessions 2 and 3 distinguish the outcomes.
+  boundary: Checkout selection and attribution of validator results in an ordinary agent session.
+END-REVIEW-TRAILER

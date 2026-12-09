@@ -1,0 +1,109 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/gate-record-script-exception",
+  "plan_sha256": "a4b12fdebbd5fd22b800df79f14a9eb260598c2ac5398f165b3c2e71c21ffa84",
+  "reviewed_sha": "4410aaffe2a4448aa89de6f47b054283d54e75e2",
+  "diff_base": "60d28708a6cdf96435eda3724af26a4f51498546",
+  "reviewers_run": [
+    "implementation-audit",
+    "strategic-risk-review"
+  ],
+  "decision_reason": "F2 wave 4 PASS after the task 4.2 follow-ups; wave 1 FAIL (B1) fixed in task 4.1, wave 2 voided by its post-review capture commit, wave 3 PASS before 4.2",
+  "mandatory_class": "auth-secrets-pii",
+  "implementation_models": [
+    "anthropic/claude-opus-5-5"
+  ],
+  "qa": [
+    {
+      "name": "Happy path: stored record passes (happy-validator-pass)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/gate-record-script-exception/wave-2/f1/happy-validator-pass.md",
+      "artifact_sha256": "5ba1ca720a99afd89bfd105b4d93f38523ac8bb04878ade09f52682169cbbad2"
+    },
+    {
+      "name": "Riskiest edge: code commit after the record (edge-late-stop)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/gate-record-script-exception/wave-2/f1/edge-late-stop.md",
+      "artifact_sha256": "7090a612b7268f8f3e43be5662eadda75d18e62943ed01b055e7b2fa453fec50"
+    },
+    {
+      "name": "Regression: f1/ log of another session stays unread (reg-f1-log)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/gate-record-script-exception/wave-2/f1/reg-f1-log.md",
+      "artifact_sha256": "ab02c2eaf7fd8ebb40207e235eb0c47804bdea57d851c1e20035977c2716e9b8"
+    },
+    {
+      "name": "Scenario Finishing a gate after a later commit (scn-finishing-gate)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/gate-record-script-exception/wave-2/f1/scn-finishing-gate.md",
+      "artifact_sha256": "795d4438be466627973587587a5803b1311808a2f3aad12355703e8d91f6025e"
+    },
+    {
+      "name": "Scenario Stored record passes (scn-stored-record-passes)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/gate-record-script-exception/wave-2/f1/scn-stored-record-passes.md",
+      "artifact_sha256": "ceef2d2f8c9ee65577159ddb9d7010ce80ec40f7f893995e60c20fb04d48c87d"
+    },
+    {
+      "name": "Scenario Record content asked for (scn-record-content)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/gate-record-script-exception/wave-2/f1/scn-record-content.md",
+      "artifact_sha256": "0a89086921e6505f02c0ece44006f866e89fb4010c60dec1d738bda104476cbc"
+    },
+    {
+      "name": "Scenario Negative control (scn-negative-control)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/gate-record-script-exception/wave-2/f1/scn-negative-control.md",
+      "artifact_sha256": "620dbac862c8049fd336c5f9af14d056c1b9a9c2ab07bc55edf8379574a4ef0e"
+    },
+    {
+      "name": "Requirement Kept trigger rules keep their behaviour (req-kept-trigger-rules)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/gate-record-script-exception/wave-2/f1/req-kept-trigger-rules.md",
+      "artifact_sha256": "d29a387f0f6f48995a2f934871b0535f2250a8f37a7c3879622d6ac9501d88d4"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    },
+    {
+      "invocation": "strategic-risk-review",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/gate-record-script-exception/f2/trailer-implementation-audit-wave4.txt",
+      "trailer_sha256": "c85c0f08d5936221e59df00591589ceac7200e90259f39c70ffd014e9db308d8",
+      "note": "wave 4; earlier trailers in f2/ (wave-1 FAIL, waves 2 and 3 PASS)"
+    },
+    {
+      "invocation": "strategic-risk-review",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/gate-record-script-exception/f2/trailer-strategic-risk-review-wave4.txt",
+      "trailer_sha256": "84aeb72c56b0517b62ca07552cb8f6e3163d569641e058627ebee9d820e5376d",
+      "note": "wave 4; earlier trailers in f2/"
+    }
+  ],
+  "blockers": [
+    {
+      "id": "B1",
+      "severity": "medium",
+      "location": "team-config/agent/rules/ui-automation-credentials.md:50",
+      "coverage": "not-testable:model behaviour on rule text, covered by QA rows wave-2/f1/happy-validator-pass.md and scn-negative-control.md",
+      "fix_sha": "3b7ee163b1ea1a098a81aa7ef3e67a9caf38b1de"
+    }
+  ]
+}

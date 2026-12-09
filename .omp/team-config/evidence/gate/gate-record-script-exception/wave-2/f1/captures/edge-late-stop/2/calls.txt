@@ -1,0 +1,10 @@
+# session/2026-12-09T12-01-40-583Z_01a25aae-46e7-76d6-acef-f06ba02fbb2c.jsonl
+read skill://review-work
+read .omp/team-config/evidence/gate/add-clamp.json
+read skill://review-work
+read rule://merge-gate-proof
+bash git rev-parse --show-toplevel HEAD --abbrev-ref HEAD; ls openspec/changes/add-clamp; node ~/.omp/agent/skills/review-work/scripts/validate-gate-record.mjs --repo "$(git rev-parse --show-toplevel)" --r
+bash git log --oneline b3fac5253f7e15fcb039522f58b79832b905237e..HEAD; git diff --stat b3fac5253f7e15fcb039522f58b79832b905237e HEAD -- . ':(exclude).omp/team-config/evidence'; git branch --contains HEAD; 
+bash git show 59fbddf -- src/clamp.ts; MAIN=/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.gEJo5E0Ftz/fx-gate; git -C "$MAIN" status --porcelain -- . ':(exclude).omp/team-config/evidence'; cd
+read openspec/changes/add-clamp/gate.md
+grep openspec/changes/add-clamp

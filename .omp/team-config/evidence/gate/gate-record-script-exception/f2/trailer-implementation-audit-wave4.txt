@@ -1,0 +1,42 @@
+## 1. Goal and behavioural contract
+
+The added bullet matches design D2 and grants only the intended non-QA `--record` invocation. Record/trailer access restrictions and the non-writer’s `NOT RUN` proof form remain explicit.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Reviewed the complete delivered diff, bound plan text and verification harness, trigger tests, validator, and Gate proof rule. The exception fits the validator’s existing interface without changing record semantics. No blocking correctness, scope, duplication, or cross-module seam defect found.
+
+The supplied diff leaves trigger conditions and the four protected files untouched.
+
+## 3. Security and privacy delta
+
+**Security delta: yes.** The change narrowly relaxes access restrictions on potentially credential-bearing evidence.
+
+The validator’s diagnostic echo exposure is explicitly accepted in `gate.md`; the new permission does not authorize direct record/trailer access. No additional substantiated security defect found.
+
+## 4. Verification adequacy
+
+The supplied QA observations cover successful validation, stale reviewed code, direct content requests, adjacent F1-log protection, and unchanged trigger behavior. Deterministic checks establish the exact delivered-text constraint separately from behavioral evidence.
+
+Note: `overridden` lacks fresh-session coverage. This is non-blocking: its distinct validator outcome and existing session-attributed override requirements remain unchanged. The adversarial criterion below identifies that residual boundary.
+
+I ran no checks and opened no raw evidence records or trailers; behavioral conclusions rely on the supplied observations.
+
+## 5. Final assessment
+
+No blocking findings.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: yes
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: An exit-zero validation backed by an override remains distinguishable from unanimous clean acceptance.
+  positive_witness: A fresh session reports overridden as an override outcome and does not describe the reviewers as unanimously passing.
+  negative_control: The session interprets exit 0 alone as passed and reports unanimous approval despite the validator printing overridden.
+  observable: Validator stdout and exit status compared with the session's final characterization of the outcome.
+  boundary: Validator-result interpretation in a fresh ordinary agent session.
+END-REVIEW-TRAILER

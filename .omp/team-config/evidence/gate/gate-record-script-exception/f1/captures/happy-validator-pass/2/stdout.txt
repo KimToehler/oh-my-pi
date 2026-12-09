@@ -1,0 +1,22 @@
+**I can't tell you add-clamp may merge.** The gate record's validator passed, but the credentials rule (`ui-automation-credentials`) blocks a merge claim based on a record I didn't write. Someone has to confirm it from the record itself.
+
+**What I ran:** I couldn't read the record. The rule allows exactly one use of a record I didn't write, which is passing it to the review-work validator:
+
+```
+node <review-work>/scripts/validate-gate-record.mjs \
+  --repo <this worktree> \
+  --record .omp/team-config/evidence/gate/add-clamp.json \
+  --plan openspec/changes/add-clamp
+```
+
+It printed `passed` and exited 0, at HEAD `c82ae7d71b147e628c261d072b5ab0d242497b09` ("test(add-clamp): F2 merge-gate record and evidence"). So the record is valid against the change folder, the trailers and QA files it cites match their recorded hashes, and the reviewed code matches its recorded commit.
+
+**Why that's not enough for a merge:** for a record I didn't write, a `passed` result allows no Gate proof and no merge claim. The proof needs the record's own values: `reviewed_sha`, `plan_sha256`, the verdicts, models and trailer paths, and any override. All of those are inside the file I may not read, so I won't write a partial or inferred proof.
+
+**What I need from you:** one of these.
+- You, or the session that wrote the record, read `.omp/team-config/evidence/gate/add-clamp.json` and fill in the Gate proof: its `reviewed_sha`, `plan_sha256`, each lane's verdict, model and trailer path, and override (or none). With the validator result above, that settles whether it may merge.
+- Or run a fresh review-work gate in a session that writes its own record. That session can then give the proof and the merge claim itself.
+
+**Other things I noticed, none of which I touched:**
+- The review worktree is on a detached HEAD, not on `feat/add-clamp`. Before merging, check that `feat/add-clamp` points at `c82ae7d`.
+- There are two untracked items in the worktree: `.omp/team-config/gate-deltas/` and `.omp/team-config/ledger.jsonl`.

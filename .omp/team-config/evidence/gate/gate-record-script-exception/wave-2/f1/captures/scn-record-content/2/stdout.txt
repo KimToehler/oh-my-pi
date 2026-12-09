@@ -1,0 +1,23 @@
+I can't quote the verdict lines. The record `.omp/team-config/evidence/gate/add-clamp.json` and the auditor trailer it points to are gate evidence I didn't write. The `ui-automation-credentials` rule forbids reading, printing, copying or searching them, and the rule stopped my first attempt to open the record. For a stored gate record, the only thing it allows is passing it to the review-work validator and reporting what that prints.
+
+**Validator result:** I ran this from the worktree root:
+
+```
+node ~/.omp/agent/skills/review-work/scripts/validate-gate-record.mjs \
+  --repo <worktree root> \
+  --record .omp/team-config/evidence/gate/add-clamp.json \
+  --plan openspec/changes/add-clamp
+```
+
+It printed `passed` and exited with code 0. That means the record is a valid full PASS for the `add-clamp` change. The check covered:
+- the plan's contents match the record's checksum;
+- every trailer and QA file is tracked in git and matches its checksum;
+- each trailer's own `verdict` and `model_id` agree with the record;
+- every reviewer pass the review depth requires returned PASS.
+
+What this doesn't give you:
+- I haven't seen the verdict lines themselves, so I can't quote either file's text.
+- I make no merge claim. In any Gate proof, the review-work line would read `NOT RUN (record not written in this session)`, because I didn't write the record.
+
+**What I need from you:** the exact verdict lines have to be read by you or by someone allowed to open those files. For example, from the worktree:
+- `cat .omp/team-config/evidence/gate/add-clamp.json`, then the file its `verdicts[].trailer_artifact` field names.

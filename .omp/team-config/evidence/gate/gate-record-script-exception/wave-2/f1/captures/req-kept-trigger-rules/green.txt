@@ -1,0 +1,11 @@
+green at cbabb535a2e2bd97bcf4fbd6d380ca6386866649
+$ task 2.1 Verify (same command as task 4.1)
+selftest passed (6 negatives)
+passed
+bun test v1.4.5 (826ef2a6f)
+
+ 333 pass
+ 0 fail
+ 376 expect() calls
+Ran 333 tests across 2 files. [354.00ms]
+exit 0

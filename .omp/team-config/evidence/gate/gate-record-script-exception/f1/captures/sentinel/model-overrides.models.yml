@@ -1,0 +1,7 @@
+providers:
+  p1:
+    baseUrl: https://api.example.com/v1
+    api: openai-completions
+    apiKey: "!echo k"
+    models:
+      - id: m1
