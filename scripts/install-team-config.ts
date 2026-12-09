@@ -18,7 +18,8 @@
  *   updates the default agent dir and every `~/.omp/profiles/<name>/agent` that already holds a
  *   team-config manifest: they all run the one deployed omp binary, so a profile left on older
  *   team config can break against it. Profiles never installed into stay untouched.
- *   A shipped model selector that does not resolve refuses the whole run before any target is touched.
+ *   A shipped model selector that does not resolve, or a shipped Markdown reference to an omp setting or setting value
+ *   omp does not accept, refuses the whole run before any target is touched.
  *   After each target, a gate pin that does not resolve under that target's own config.yml and agents/
  *   prints a `warning:` line; warnings never fail the install.
  */
@@ -34,6 +35,7 @@ import {
 	resolveEquivalentPath,
 } from "@oh-my-pi/pi-utils";
 import { checkGatePins, checkShippedSelectors } from "./team-config-models";
+import { checkShippedSettingReferences } from "./team-config-settings";
 
 const MANIFEST_NAME = ".team-config-manifest.json";
 const SKIPPED_NAMES = new Set([".DS_Store", "__pycache__", ".pytest_cache"]);
@@ -424,13 +426,21 @@ export async function installTeamConfig(options: InstallOptions): Promise<Instal
 	const managedRoot = path.join(options.repoDir, "team-config", "agent");
 	const seedRoot = path.join(options.repoDir, "team-config", "seed");
 
-	// Phase 0: a shipped model selector that names no bundled model, an unsupported effort or an unset role refuses the
-	// whole install before anything is read from or written to the agent dir.
-	const problems = await checkShippedSelectors(options.repoDir);
-	if (problems.length > 0)
-		throw new Error(
-			`The team config ships model selectors that do not resolve, so nothing was installed:\n${problems.map(problem => `  ${problem}`).join("\n")}`,
+	// Phase 0: a shipped model selector that names no bundled model, an unsupported effort or an unset role, and a
+	// shipped Markdown reference to an omp setting or value omp does not accept, refuse the whole install before anything
+	// is read from or written to the agent dir. One error names every problem of both checks.
+	const selectorProblems = await checkShippedSelectors(options.repoDir);
+	const settingProblems = await checkShippedSettingReferences(options.repoDir);
+	const refusals: string[] = [];
+	if (selectorProblems.length > 0)
+		refusals.push(
+			`The team config ships model selectors that do not resolve, so nothing was installed:\n${selectorProblems.map(problem => `  ${problem}`).join("\n")}`,
 		);
+	if (settingProblems.length > 0)
+		refusals.push(
+			`The team config names omp settings or setting values omp does not accept, so nothing was installed:\n${settingProblems.map(problem => `  ${problem}`).join("\n")}`,
+		);
+	if (refusals.length > 0) throw new Error(refusals.join("\n"));
 
 	// Phase 1: enumerate and read every source exactly once, then plan every mutation. Nothing is written here.
 	// The in-memory bytes are what gets hashed AND what phase 2 writes, so the manifest always describes installed content.

@@ -33,11 +33,12 @@ review is pinned to; without a pin for the agent it dispatches, a plan review st
 to add the entry instead of reviewing on whatever model the runtime picks. Open `risky` OpenSpec changes need a
 `consultation.md` before `--reviewed` passes again: re-run their review, which records the consultation, or a skip you
 approve, without a round unless an adopted finding edits the plan.
-Every deploy also checks models. A model selector the team config ships that names a model the bundled catalog does not
-know, an effort that model does not support, or a role the seed does not set stops the install before any file
-changes. After each agent dir is synced, every gate pin that does not resolve under that dir's own `config.yml` and
-`agents/` prints a `warning:` line naming the setting to add; the deploy still completes, but the gate stops at that
-agent until you add the setting.
+Every deploy also checks models and settings. A model selector the team config ships that names a model the bundled
+catalog does not know, an effort that model does not support, or a role the seed does not set stops the install before
+any file changes, and so does an omp setting the shipped Markdown names that omp does not register or a value that
+setting does not accept. After each agent dir is synced, every gate pin that does not resolve under that dir's own
+`config.yml` and `agents/` prints a `warning:` line naming the setting to add; the deploy still completes, but the gate
+stops at that agent until you add the setting.
 A `~/.omp/agent/config.yml` seeded before the team config switched to the built-in providers still names models through
 the router providers that an earlier seed defined in `~/.omp/agent/models.yml`. If you do not use that router, move both
 files aside and re-run `scripts/deploy-local.sh`, which seeds a fresh `config.yml`, then copy back your own settings; or
@@ -103,8 +104,11 @@ after every deploy.
 
 Before it touches any agent dir, the installer checks every model selector in `seed/config.yml` (`modelRoles`,
 `task.agentModelOverrides`, the keys and entries of `retry.fallbackChains`) and in the `model` lines of
-`agent/agents/*.md` against the bundled catalog. One that does not resolve refuses the whole deploy with every target
-left untouched, and the error names the file, setting, selector and reason. After each target it prints one `warning:`
+`agent/agents/*.md` against the bundled catalog. It also checks every omp setting the Markdown below `agent/` names
+(after `omp config get` or `omp config set`, as a `cfg://` path, as a code span `` `key: value` ``, or as a code span
+right after the word "setting") against omp's settings registry: the setting must exist and accept the value given. A
+selector or setting reference that does not resolve refuses the whole deploy with every target left untouched, and the
+error names the file, the line or setting, the reference and the reason. After each target it prints one `warning:`
 line per gate pin that does not resolve (`plan-reviewer`, `blocker-verifier`, `architecture-oracle`, `auditor`), judged
 only by that dir's `config.yml` and `agents/` without starting `omp`; warnings never fail the deploy.
 

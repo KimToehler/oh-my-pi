@@ -1,0 +1,97 @@
+/**
+ * Setting check of the team-config install.
+ *
+ * `checkShippedSettingReferences` judges every omp setting the shipped Markdown (`team-config/agent/**\/*.md`) names
+ * with omp's own settings registry: a name omp does not register, or a value its setting does not accept, is a problem
+ * the installer refuses on. A name counts as a setting reference in four forms: after `omp config get|set`, as a
+ * `cfg://` path, as a code span `` `KEY: VALUE` ``, and as a code span `` `KEY` `` right after the word "setting(s)".
+ * The last two count only for a dotted key whose first segment begins some registered setting id, so code such as
+ * `self.lock: Mutex<()>` is no reference.
+ */
+import * as fs from "node:fs/promises";
+import * as path from "node:path";
+import "@oh-my-pi/pi-coding-agent/config/all-settings";
+import { type AnySetting, all, lookup } from "@oh-my-pi/pi-coding-agent/config/registry";
+import { resolveSegments } from "@oh-my-pi/pi-coding-agent/internal-urls/cfg-protocol";
+import { parseCfgUrl } from "@oh-my-pi/pi-coding-agent/internal-urls/cfg-url";
+
+const KEY = "[A-Za-z][A-Za-z0-9_]*(?:\\.[A-Za-z0-9_]+)*";
+const CONFIG_COMMAND = new RegExp(`omp config (get|set) (${KEY})(?: ([^\\s\`]+))?`, "g");
+const CFG_PATH = /cfg:\/\/([A-Za-z0-9_./]*)/g;
+const CODE_SPAN = /`([^`\n]+)`/g;
+const KEY_VALUE = new RegExp(`^(${KEY}): (.+)$`);
+const NAMED_SETTING = new RegExp(`\\bsettings? \`(${KEY})\``, "g");
+/** A key of capitals alone (`KEY`, `SETTING.NAME`) is a placeholder, not a setting reference. */
+const PLACEHOLDER = /^[A-Z0-9_.]+$/;
+
+function errorReason(err: unknown): string {
+	return (err instanceof Error ? err.message : String(err)).split("\n")[0];
+}
+
+/** Why `value` is no value of `setting`, in omp's words; undefined when the setting accepts it. */
+function valueProblem(setting: AnySetting, value: string): string | undefined {
+	try {
+		setting.assertWritable(setting.parse(value));
+		return undefined;
+	} catch (err) {
+		return errorReason(err);
+	}
+}
+
+/** Why `key` (optionally with `value`) is no setting omp accepts; undefined when it is one. */
+function keyProblem(key: string, value?: string): string | undefined {
+	const setting = lookup(key);
+	if (!setting) return "unknown setting";
+	return value === undefined ? undefined : valueProblem(setting, value);
+}
+
+/** The setting references of one line with their problems: `[reference, reason]` pairs. */
+function lineProblems(line: string, prefixes: ReadonlySet<string>): [string, string][] {
+	const problems: [string, string][] = [];
+	const add = (reference: string, reason: string | undefined) => {
+		if (reason !== undefined) problems.push([reference, reason]);
+	};
+	const settingLike = (key: string) => key.includes(".") && prefixes.has(key.split(".")[0]) && !PLACEHOLDER.test(key);
+
+	for (const match of line.matchAll(CONFIG_COMMAND)) {
+		const [reference, verb, key, value] = match;
+		if (PLACEHOLDER.test(key)) continue;
+		add(reference, keyProblem(key, verb === "set" ? value : undefined));
+	}
+	for (const match of line.matchAll(CFG_PATH)) {
+		const target = parseCfgUrl(match[0]);
+		if (!target || PLACEHOLDER.test(match[1])) continue;
+		try {
+			resolveSegments(target.segments);
+		} catch (err) {
+			add(match[0], errorReason(err));
+		}
+	}
+	for (const match of line.matchAll(CODE_SPAN)) {
+		const pair = KEY_VALUE.exec(match[1]);
+		if (pair && settingLike(pair[1])) add(match[1], keyProblem(pair[1], pair[2]));
+	}
+	for (const match of line.matchAll(NAMED_SETTING)) {
+		if (settingLike(match[1])) add(match[1], keyProblem(match[1]));
+	}
+	return problems;
+}
+
+/** Every setting reference problem in the shipped Markdown, as `agent/<path>:<line> <reference>: <reason>`. */
+export async function checkShippedSettingReferences(repoDir: string): Promise<string[]> {
+	const agentRoot = path.join(repoDir, "team-config", "agent");
+	const files = (await fs.readdir(agentRoot, { recursive: true }))
+		.filter(rel => rel.endsWith(".md"))
+		.map(rel => rel.split(path.sep).join("/"))
+		.sort();
+	const prefixes = new Set(all().map(setting => setting.id.split(".")[0]));
+	const problems: string[] = [];
+	for (const rel of files) {
+		const lines = (await Bun.file(path.join(agentRoot, rel)).text()).split("\n");
+		lines.forEach((line, index) => {
+			for (const [reference, reason] of lineProblems(line, prefixes))
+				problems.push(`agent/${rel}:${index + 1} ${reference}: ${reason}`);
+		});
+	}
+	return problems;
+}

@@ -1,0 +1,64 @@
+bun test v1.4.5 (826ef2a6f)
+
+scripts/install-team-config.test.ts:
+886 | 	try {
+887 | 		await install();
+888 | 	} catch (err) {
+889 | 		return err instanceof Error ? err.message : String(err);
+890 | 	}
+891 | 	throw new Error("install succeeded");
+                 ^
+error: install succeeded
+      at refusal (/Users/tim/git/oh-my-pi/.worktrees/app-qa-takeover-setting/scripts/install-team-config.test.ts:891:12)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/app-qa-takeover-setting/scripts/install-team-config.test.ts:1035:25)
+(fail) shipped setting references > refuses a removed setting name in an omp config command and a cfg:// path [11.32ms]
+886 | 	try {
+887 | 		await install();
+888 | 	} catch (err) {
+889 | 		return err instanceof Error ? err.message : String(err);
+890 | 	}
+891 | 	throw new Error("install succeeded");
+                 ^
+error: install succeeded
+      at refusal (/Users/tim/git/oh-my-pi/.worktrees/app-qa-takeover-setting/scripts/install-team-config.test.ts:891:12)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/app-qa-takeover-setting/scripts/install-team-config.test.ts:1048:25)
+(fail) shipped setting references > refuses a value the setting does not accept, with omp's own reason [2.25ms]
+886 | 	try {
+887 | 		await install();
+888 | 	} catch (err) {
+889 | 		return err instanceof Error ? err.message : String(err);
+890 | 	}
+891 | 	throw new Error("install succeeded");
+                 ^
+error: install succeeded
+      at refusal (/Users/tim/git/oh-my-pi/.worktrees/app-qa-takeover-setting/scripts/install-team-config.test.ts:891:12)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/app-qa-takeover-setting/scripts/install-team-config.test.ts:1065:25)
+(fail) shipped setting references > refuses an unknown setting named in prose and passes a known one [2.22ms]
+886 | 	try {
+887 | 		await install();
+888 | 	} catch (err) {
+889 | 		return err instanceof Error ? err.message : String(err);
+890 | 	}
+891 | 	throw new Error("install succeeded");
+                 ^
+error: install succeeded
+      at refusal (/Users/tim/git/oh-my-pi/.worktrees/app-qa-takeover-setting/scripts/install-team-config.test.ts:891:12)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/app-qa-takeover-setting/scripts/install-team-config.test.ts:1096:25)
+(fail) shipped setting references > names every reference problem in one run [3.54ms]
+886 | 	try {
+887 | 		await install();
+888 | 	} catch (err) {
+889 | 		return err instanceof Error ? err.message : String(err);
+890 | 	}
+891 | 	throw new Error("install succeeded");
+                 ^
+error: install succeeded
+      at refusal (/Users/tim/git/oh-my-pi/.worktrees/app-qa-takeover-setting/scripts/install-team-config.test.ts:891:12)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/app-qa-takeover-setting/scripts/install-team-config.test.ts:1107:25)
+(fail) shipped setting references > a refused deploy leaves an installed target byte-identical [4.42ms]
+
+ 2 pass
+ 79 filtered out
+ 5 fail
+ 2 expect() calls
+Ran 7 tests across 1 file. [1.95s]
