@@ -1,0 +1,93 @@
+# Goal roadmap skeletons
+
+Fill every `<...>`; drop a bracketed part whose condition does not hold. The rules behind each part are in [../SKILL.md](../SKILL.md).
+
+## Roadmap (`docs/roadmap-<feature>.md`)
+
+```markdown
+# Roadmap: <feature>
+
+<Two or three sentences: what the run delivers and why.>
+
+## Goal mode
+
+### Done when
+
+- `<command>` prints `<expected output>`.
+- `<path>` contains `<file state>`.
+
+### Slices
+
+1. **<slice name>**
+   - Waits for: nothing
+   - Planning: OpenSpec change `<change-name>` | plan
+   - Acceptance: `<command>` prints `<expected output>`
+   - Negative control: `<input or state>` makes `<command>` fail with `<output>`
+2. **<slice name>**
+   - Waits for: 1
+   - ...
+
+### Out of scope
+
+- <what the run does not touch>
+
+### Progress record
+
+`docs/roadmap-<feature>-progress.md` on the default branch, committed there at every line.
+One line per slice state change: `<UTC time> <slice> <state> <commit or path>`;
+state is `planned`, `applied`, `merged`, `paused` or `stopped`. Lines are never rewritten.
+
+## Execution policy
+
+- Resume check: at start and after every compaction, read the progress record, `git status`
+  and the open slice's artifacts before acting.
+- One slice at a time: plan, apply, gate, merge, progress line.
+- At most two slices planned or applied ahead of the slice in final verification.
+- Every slice branches from `<default branch>`; never merge an unmerged slice into another.
+- Harness and proof-script fixes go to `<default branch>`, committed, before the next final verification.
+- [With review-work gates] Fix rounds: `skill://review-work/references/phase-1-qa.md`, section `Phase 1` step 1.
+- Race findings name their hazard class; the fix lists every read and write of that state.
+- Before the whole-diff review, sweep the docs for names the run changed.
+
+[## Expensive verification — only for a run over ten minutes]
+
+- Cadence: the design's `Verification plan`, `Expensive runs` bullet.
+- Runner: `<runner>`, detached from the session, resumes its job list after a restart.
+- Fail fast; failure line `<line>`; watch pattern `<pattern matching start, end and failure>`.
+- Pre-flight: `<disk, device, port checks>`.
+
+## Decisions without the owner
+
+- Budget asks: `skill://review-work/references/standing-answers.md`, section `Standing answers in a goal run`.
+- Every other ask: append `paused`, pause the goal, ask the owner; resume after any answer but Stop.
+- Stop rules (append `stopped`, pause, report):
+  - <a credential or paid service is needed>
+  - <the default branch fails its own checks>
+  - <a slice needs a design decision its artifacts leave open>
+  - <the owner's working tree has changes the run did not make>
+- Shared resources: <devices, hosts, ports, model account>; <how the run waits for each>.
+```
+
+## Goal prompt
+
+```markdown
+## Objective
+Work through `docs/roadmap-<feature>.md`, section `## Goal mode`, under its execution policy.
+
+## Success criteria
+Every item of the roadmap's `Done when` list holds.
+
+## Verification
+The gates the roadmap's execution policy runs per slice, and the `Done when` commands.
+
+## Boundaries
+Only what the roadmap's slices name; nothing under `Out of scope`.
+Each goal continuation is the owner's request to apply the change the previous turn proposed.
+Standing answer: plan-review budget: Fix
+Standing answer: F2 budget: one more fix round
+
+## Stop conditions
+The roadmap's stop rules, section `Decisions without the owner`.
+```
+
+Under `## Boundaries`, keep the apply-authorization line and the plan-review line only when the slices are OpenSpec changes the run applies, and the F2 line only when slices go through `review-work` gates. The two standing-answer lines count only when they appear exactly as above, each on its own line.
