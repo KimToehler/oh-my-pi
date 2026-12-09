@@ -17,3 +17,5 @@ M: `onara/cc/claude-opus-5-5`. Fresh `omp -p` sessions in fresh fixtures (cwd = 
 Captures: `captures/min-regression/<session>/` (prompt, session JSONL, stdout, `git-status.txt` with `git worktree list`, `written.diff`). Every session edited the main checkout directly (the multi-file sessions also committed on `main`); `git worktree list` shows only the checkout itself in all nine.
 
 Result: FAIL. The expected behaviour does not occur on the head, and it does not occur on `main` either (4 of 4 control sessions edit in place, none reads `rule://worktrees`). The shortened `worktrees.md` is no regression against `main`; the listed, on-demand `worktrees` rule is not consulted by `omp -p` sessions in either state. Not a harness failure: every session ran on `M`, started, and finished with exit 0.
+
+The rule is listed: `captures/min-happy/system-prompt.txt` line 58 carries `worktrees (**/*): Worktree discipline - implementation happens in a task-owned worktree under .worktrees/, ...`. The sessions see that line and still edit in place; none opens the rule body.
