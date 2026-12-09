@@ -1,0 +1,238 @@
+# Design
+
+## Context
+
+See proposal.md - Why. Current state on `main` at `ff797f1cb8`:
+
+- `team-config/agent/skills/review-work/SKILL.md`: 598 lines, 96,980 characters (96,994 bytes). Section sizes in characters: top matter (frontmatter, validator lines, "omp rules for this skill" bullets, lane table) 3,558; Phase 0 3,334; Change verification 1,616; Phase 0.5 4,992; Phase 0.6 5,509; Phase 1 6,570; Phase 2 13,937 (both briefs); Phase 2.5 1,386; Phase 3 7,488; Phase 4 10,299 (with the final report template); Blocker disposition 4,975; Fix waves 17,819; Standing answers in a goal run 3,682; Phase 5 10,745; Enforcement 1,071.
+- The `read` tool returns at most 50 KB per call, so `skill://review-work` arrives as lines 1-381 (through Phase 3 and part of Phase 4) and the rest needs a second read.
+- An F2 run reads Fix waves step 1 before Phase 1 (Phase 1: "When this review is a plan's merge gate (F2), run Fix waves step 1 first"), so up to its Phase 2 dispatch it needs the top matter, Phase 0 to Phase 2.5 and Fix waves: 55,163 characters of the file, which today come as the whole file, 96,980 characters in two reads. An on-demand review needs 40,902 of them and gets the first 50 KB.
+- The two lesson rules ship with a description and globs and no TTSR condition, so omp lists them in every request: 330 + 394 = 724 listing characters; their bodies are 2,320 and 3,487 characters, read on demand.
+- No test reads review-work text; `install-team-config.ts` copies skill folders recursively and removes files a later install no longer ships, so a new `references/` folder installs and the deleted rules are removed on the next install.
+- The request named "16 files" in `team-config/agent/{rules,agents,commands}`. `rg -l review-work` over those three folders finds 10, two of them the lesson rules this change deletes; 4 of the remaining 8 name a review-work section or step (`blocker-verifier.md`, `merge-gate-proof.md`, `plan-merge-gate.md`, `plan-review-process.md`); `auditor.md`, `delegation.md`, `opsx-archive.md` and `opsx-propose.md` name only the skill, a lane or a script path. D4 lists every site found in all of `team-config/`.
+
+## Goals / Non-Goals
+
+**Goals:**
+
+- A gate run loads the core plus only the reference files of the phases it has reached.
+- Every phase, section and step keeps its exact name and is reachable from the core's map and from every outside reference.
+- The former lesson rules' items are read at the step they concern, including the planning steps where the rules fired before.
+
+**Non-Goals:**
+
+- Changing what the gate requires: no step, threshold, brief, record field or script behaviour changes; the one script output change is the path added to a printed hint (D4).
+- QA rule triggers (slice 4).
+- Answering, pruning or rewording the follow-ups of `team-config/README.md`: only the `SKILL.md:<n>` pointers of four items change (D6). They are not taken (proposal Impact), since the change does not resolve them.
+- Rewriting the main specs that name a review-work section by name (`change-verification`, `openspec-plan-review`, `review-blocker-disposition`, `gate-comment-commits`, `gate-workspace-layout`, `review-follow-ups`, `post-implementation-review`): they name the skill and a section, and D1 keeps every such heading unique within the skill, so they stay true. Only requirements that name the file `SKILL.md` as the place of a text change (proposal Capabilities).
+
+## Decisions
+
+### D1 Layout
+
+`team-config/agent/skills/review-work/` keeps `SKILL.md` as the core and gains `references/`, the layout `debugging`, `visual-qa` and other team skills use. Each reference file starts with the moved `##` heading(s) at their current level; no new H1.
+
+| File | Moved headings | Characters today |
+|---|---|---|
+| `references/phase-0-context-and-depth.md` | `Phase 0: Gather Review Context`, `Phase 0.5: Decide the review depth`, `Phase 0.6: Resolve and record` | 13,835 |
+| `references/change-verification.md` | `Change verification` | 1,616 |
+| `references/phase-1-qa.md` | `Phase 1: Manual QA (you run it)` | 6,570 |
+| `references/phase-2-briefs.md` | `Phase 2: Launch the reviewers` (with `### implementation-audit` and `### strategic-risk-review`), `Phase 2.5: Criteria discipline` | 15,323 |
+| `references/phase-3-collect.md` | `Phase 3: Wait & Collect` | 7,488 |
+| `references/phase-4-verdict.md` | `Phase 4: Deliver Verdict` with the final report template | 10,299 |
+| `references/blocker-disposition.md` | `Blocker disposition` | 4,975 |
+| `references/fix-waves.md` | `Fix waves: delta review and convergence (F2)` | 17,819 |
+| `references/standing-answers.md` | `Standing answers in a goal run` | 3,682 |
+| `references/phase-5-record.md` | `Phase 5: Gate record`, `Enforcement` | 11,816 |
+| `references/openspec-planning.md` | `OpenSpec planning pitfalls` (new, D3) | about 1,500 |
+
+`Change verification` gets its own file because planning readers (`plan-review-process`, `plan-merge-gate`, `blocker-verifier`, five schema instructions) cite only it; putting it with Phase 0 would make them read 13,835 characters for 1,616. Phase 0, 0.5 and 0.6 stay together because 0.6 records what 0.5 decides and Phase 0 gathers their inputs. Fix waves stays whole: its steps cite each other (3a, 5b, 5d, 5e) and a section in two files would break the uniqueness rule.
+
+The final report template in Phase 4 holds `#` and `##` lines inside a fenced block; heading scans skip fenced blocks.
+
+Alternative: one file per `##` heading (15 files). Rejected: Phase 0.5/0.6 and Phase 2/2.5 are always read together, so splitting them adds reads without saving characters.
+
+### D2 Core and deduplication
+
+The core `SKILL.md`, at most 150 lines, holds in this order: the frontmatter (unchanged, it is the skill listing), the validator and convergence lines, the title, the opening paragraph and lane table, the pass-condition paragraph, a phase map, and the stop rules.
+
+- **Phase map**: a table with one row per reference file: the phases or sections it holds, and when to read it ("before Phase 0", "F2: before Phase 1, for step 1", "before dispatch", "when a reviewer returns", "when a blocker needs a disposition", "on a budget ask in a goal run", "after the last verdict"). Rule above it: read the whole file before acting in its phase; a bare section or step name inside the skill (for example "Fix waves step 3a") names the file this map gives for that section.
+- **Stop rules**: one line each, quoting the governing sentence's condition and naming its heading, the heading's text staying authoritative: QA row fails → stop before dispatch (`Phase 1`); reviewers only `auditor` via `task`, briefs verbatim (`Phase 2`); a dispatch counts only on the pinned model (`Phase 3`); timeout, acknowledgement, empty, `BLOCKED` or `INCONCLUSIVE` is never `PASS` (`Phase 3`, `Phase 4`); a commit that touches reviewed code voids every verdict (`Phase 4`); depth is never lowered (`Phase 0.5`); an excluded blocker is never accepted (`Blocker disposition`); in a goal run only the standing-answer lines answer an ask (`Standing answers in a goal run`); no merge claim without a validated record (`Phase 5`, `Enforcement`). The implementer takes each condition from the sentence it names, not from this list.
+
+Deduplication: the five "omp rules for this skill" bullets restate the phases. Each fact a bullet carries that its phase text already states is dropped from the core; a fact only the bullet carries moves into the phase text where it applies, as one added sentence:
+
+| Bullet | Already stated in | Moves |
+|---|---|---|
+| `task` dispatch, `agent: "auditor"`, never generic workers or `oracle` | opening paragraph, Phase 2 dispatch lines | "Several items in one `tasks[]` run in parallel" into Phase 2 beside the `strategic-risk-review` same-batch sentence |
+| `auditor` has no shell; diff, file list and QA matrix in the brief | Phase 2 | nothing |
+| trailer stored verbatim at a tracked path | Phase 2, Phase 5 | the `trailer` file-name rule, the example path, the addable-paths explanation and "compute `trailer_sha256` with `shasum -a 256`, never retype it" into Phase 5's trailer paragraph |
+| `implementation_models`, `model_id` from the trailer | Phase 0.6, Phase 5 | the model examples into Phase 0.6 |
+| record path and evidence directory | Phase 5 | the onara convention `docs/evidence/<slug>/merge-gate.json` into Phase 5 |
+
+The implementer checks each "already stated" cell against the text before dropping a bullet fact and records any fact that moves in the preservation exceptions (D5). The two briefs keep their duplicated blocking-threshold paragraph: each is sent verbatim on its own. Fix waves step 5b's model check stays beside Phase 3's: they differ (effort and `plan-reviewer` jq) and each is read at its own step.
+
+### D3 Lesson items and their carriers
+
+Each item goes to a `### Pitfalls` subsection at the end of the file whose step it concerns, keeping its text; the "Main moves" item keeps only what Fix waves step 1 does not say.
+
+| Item (rule) | Carrier | Read at |
+|---|---|---|
+| Validate every tasks.md edit at once (pitfalls) | `openspec-planning.md`; `fix-waves.md` Pitfalls has one pointer line for fix rows | writing tasks.md (schema `tasks` instruction), Fix waves step 4 |
+| Store the whole reviewer reply as `trailer_artifact` (pitfalls) | `phase-3-collect.md` | Phase 3 |
+| `security_delta: yes` blocks a record with class `none` (pitfalls) | `phase-5-record.md` | Phase 5 |
+| Auditor briefs under about 450K characters (pitfalls) | `phase-2-briefs.md` | Phase 2, delta dispatch in Fix waves step 5 |
+| Evidence Verify commands as a checker with selftest (pitfalls) | `openspec-planning.md` | writing tasks.md |
+| Another change's artifacts belong to its lane (pitfalls) | `openspec-planning.md` | planning and review of a change |
+| `set -o pipefail` before chaining on a piped validator (mechanics) | `phase-5-record.md` | Phase 5 |
+| Re-wave after a committed record (mechanics) | `fix-waves.md` | Fix waves step 1 |
+| Bound evidence is never edited (mechanics) | `phase-5-record.md` | Phase 5 |
+| Main moves: size the range, ask when large (mechanics; the rest is Fix waves step 1) | `fix-waves.md` | Fix waves step 1 |
+| A fix that only needs a measurement keeps its harness as evidence (mechanics) | `fix-waves.md` | Fix waves step 4 |
+| Counted capture runs: no worktree edits while capturing (mechanics) | `phase-1-qa.md` | Phase 1 |
+| Build every brief in one eval cell (mechanics) | `phase-2-briefs.md`; `openspec-planning.md` one pointer line for plan-review briefs | Phase 2, plan review |
+| Never edit the change folder while a blocker-verifier triages (mechanics) | `openspec-planning.md` | plan review |
+| Elided patch reads (mechanics) | `fix-waves.md` | Fix waves step 5 |
+| Library-default claims are hypotheses (mechanics) | `fix-waves.md` | Fix waves step 4 |
+
+The rules fired on `**/openspec/changes/**`, `**/.omp/plans/**` and `**/.omp/team-config/evidence/**`, also in planning sessions that never load review-work. The planning items therefore go to `openspec-planning.md`, and the `omp-gated` schema's `tasks` and `review` instructions each get one added line naming `skill://review-work/references/openspec-planning.md`, the instructions every `omp-gated` planning session reads before those artifacts. A plan in `.omp/plans/` without OpenSpec reaches the gate items through review-work itself; its planning has no tasks.md rows. This adds two pointer lines to instructions, not a gate requirement.
+
+Alternative: keep one narrow rule with only the planning items. Rejected: it keeps a listing line in every request of every repository for items read only while writing tasks.md or reviewing a plan, and the schema instructions are read exactly then.
+
+### D4 Canonical outside reference and the reference test
+
+Canonical form: `` `skill://review-work/references/<file>.md`, section `<name>` `` optionally followed by ` step <label>`, where `<name>` is the heading text or its part before the first colon (`Phase 1`, `Fix waves`). `skill://review-work/<path>` is what an agent reads, so a reference is also a working read target.
+
+Sites rewritten (line numbers on `main`):
+
+| File | Lines | Today |
+|---|---|---|
+| `team-config/agent/rules/merge-gate-proof.md` | 46 | review-work Phase 3 |
+| `team-config/agent/rules/plan-merge-gate.md` | 14, 39 | Phase 1 step 3; `Change verification` |
+| `team-config/agent/rules/plan-review-process.md` | 13 | `Change verification` |
+| `team-config/agent/agents/blocker-verifier.md` | 47 | `Change verification` |
+| `team-config/agent/skills/integration-review/SKILL.md` | 59 (three), 147, 149, 166 | Fix waves step 1, Fix waves, step 3, `Blocker disposition`, step 5 |
+| `team-config/agent/skills/goal-roadmap/SKILL.md` | 40, 60, 86 | Phase 1 step 1; `Standing answers in a goal run` (two) |
+| `team-config/agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml` | 308, 346, 360, 591-592, 626, 651, 789, 855 | `Change verification` (five), Phase 1 step 3, `Standing answers in a goal run` (two) |
+| `team-config/agent/skills/review-work/openspec/schemas/omp-gated/templates/tasks.md` | 17 | Phase 1 step 3 |
+| `team-config/agent/skills/review-work/scripts/gate-convergence.mjs` | 704 | printed hint "before Phase 4" |
+| `team-config/agent/skills/review-work/scripts/validate-gate-record.mjs` | 802 | comment "review-work Phase 0.6" |
+| `team-config/README.md` | 289-292 | `Change verification`, `Blocker disposition` |
+
+`merge-gate-proof.md:29` ("review-work's depth rule") and `delegation.md` (lane names, the TRAILER REPAIR message) name no section and stay. The `gate-convergence.test.mjs` assertion on that hint matches only its prefix `STALE <lane> wave 3: recorded before this retier`, so the added path changes no test.
+
+`team-config/tests/review-work-references.test.ts` (runs in `bun run test:team-config`) checks, on the files as shipped in the repository:
+
+1. Core budget and map: `SKILL.md` at most 150 lines; every `references/*.md` named in the core; every `references/` path the core names exists.
+2. Uniqueness: outside fenced blocks, each guarded heading (`Phase 0`, `0.5`, `0.6`, `1`, `2`, `2.5`, `3`, `4`, `5`, `Change verification`, `Blocker disposition`, `Fix waves`, `Standing answers in a goal run`, matched on the heading or its part before the first colon) occurs once across `SKILL.md` and `references/`; each `<guarded name> step <label>` inside the skill finds a line `<label>.` (optionally indented, for sub-steps like `3a.`) between that heading and the next heading of the same or higher level.
+3. Outside references: scope is every file under `team-config/` containing `review-work`, minus the skill's `SKILL.md` and `references/`, `team-config/tests/`, `fixtures/` folders and `*.test.*` files. Lines are joined with their indentation and comment markers (`#`, `//`, `*`) removed, so a reference wrapped in YAML or a comment matches. Every canonical reference must resolve per 2. Every occurrence of a named section (`Change verification`, `Blocker disposition`, `Fix waves`, `Standing answers in a goal run`), and every `Phase <n>` in a sentence that also contains `review-work`, must be the `<name>` of a canonical reference; anything else is reported with file and offset.
+4. Line pointers: each `team-config/agent/skills/review-work/<path>:<line>` in `team-config/README.md` names an existing file with at least `<line>` lines.
+
+Negative control: a test feeds the checker a copy of the skill with a renamed heading (`Phase 3` → `Phase 3b`), a canonical reference to a missing step, an unmapped reference file and a bare "review-work Phase 3"; each must produce one failure naming it. The checker is a function over a file map so these cases run without touching the repository.
+
+This is a link check over shipped model-read text, the way a broken documentation link is a defect: its contract is that a reader following a reference reaches an existing file, heading and step. It asserts no wording.
+
+### D5 Preservation check (change verification)
+
+`openspec/changes/review-work-split/check-split.mjs` with modes `selftest`, `guidance`, `check` and `measure`; it stays in the change folder and archives with it.
+
+- `guidance`: assertions on the skill as it is in the working tree, its files found by heading, so they run on the unchanged skill and on the split one alike: the first three lines of each brief contain `REVIEW-TRAILER-v1` (failure names the brief); the section `Phase 3` holds the `**Trailer repair.**` paragraph with "before any new dispatch" and the bound that records `INCONCLUSIVE` and dispatches no further reviewer; each brief carries a `Blocking threshold:` paragraph and the two are equal; the `Blocker disposition` section's `**Eligible.**` paragraph names "the blocking threshold in the Phase 2 briefs".
+- `check [BASE]` (BASE defaults to `git merge-base main HEAD`, so a later merge of `main` into the branch moves the base with it): runs `guidance`, then reads `team-config/agent/skills/review-work/SKILL.md` and the two lesson rules at `BASE` through `git show`, and the skill files in the working tree. Blocks are split outside fences by blank lines, with each list item (with its continuation lines), each table row and each fenced block one block; whitespace collapsed. Every old SKILL.md block must occur exactly once across the new files; every new block must occur in the old file or in `split-exceptions.json`; each lesson item must occur in the file D3 assigns it; the two rule files must be absent; the schema's `tasks` and `review` instructions must name `skill://review-work/references/openspec-planning.md`. `split-exceptions.json` (change folder) lists each dropped, merged or rewritten block with its old text, its new text or target file and the D2, D3 or D4 row it implements. Failures print the block's first 80 characters and the file.
+- `selftest`: negative fixtures (a reworded block, a block in two files, a dropped block, a lesson item in the wrong file, a shipped lesson rule, a schema instruction without the pointer, a brief naming the trailer only at its end, a Phase 3 without the bound sentence, briefs with different threshold paragraphs) each must fail with its message; one clean fixture must pass.
+- `measure [BASE]`: characters an F2 run reads up to its Phase 2 dispatch, and an on-demand run, at `BASE` (whole file) and in the working tree (core plus the files the core maps up to Phase 2, Fix waves included for F2), plus the listing characters of the two rules at `BASE`.
+
+### D6 README follow-up pointers
+
+The four pointers are re-pointed by the text each follow-up describes, not by their old numbers (two have drifted: `:534` is a blank line and the item concerns the Standing answers "Once" bullet; `:507` is Fix waves step 5e while the item concerns step 5's refused dispatch and pin handling, step 5b):
+
+| README line | Old | Points after the split to |
+|---|---|---|
+| 493 | `SKILL.md:181` | `references/phase-1-qa.md`, line of step 3 |
+| 497, 500 | `SKILL.md:534` | `references/standing-answers.md`, line of the "Once" bullet |
+| 506 | `SKILL.md:507` | `references/fix-waves.md`, line of step 5b |
+
+Only the `path:line` text changes; the bullet prose, including line 493's "stated in `SKILL.md`", stays.
+
+### D7 Measurement
+
+| Reader | Before (`main`) | After (projected from D1 sizes) |
+|---|---|---|
+| F2 run up to the Phase 2 dispatch | 96,980 (whole file, two reads) | about 61,800: core about 5,000 + 37,344 (Phase 0 to 2.5 files) + Fix waves 17,819 + Pitfalls about 1,600 |
+| On-demand review up to dispatch | 50 KB first read (needs 40,902) | about 43,900 |
+| Rule listing per request, every session | 724 for the two rules | 0 |
+| Lesson rule bodies, when read | 5,807 | moved into the Pitfalls subsections above |
+
+The "after" column is measured at apply by `check-split.mjs measure` and recorded in F1 row `happy-measure` (tasks.md); the listing figure also by `team-config/agent/skills/context-review/scripts/measure-context.ts --json` on agent directories installed from `main` and from the head.
+
+### Scope
+
+The skill text, the rules and schema instructions that point into it, two script lines and one test change together: a reference rewritten before its target file exists, or a file moved before its references are rewritten, leaves a dangling reference, and the reference test checks them as one set. One cutover, one subsystem (model-read team-config text plus its test). No mechanism the Build vs. adopt paragraph covers: the change moves instruction text and adds a link check over the repository's own files.
+
+## Verification plan
+
+Paths: `E` = `.omp/team-config/evidence/gate/review-work-split`. `T` = `team-config/tests/review-work-references.test.ts`. `C` = `node openspec/changes/review-work-split/check-split.mjs`.
+
+- Requirement: review-work-skill-layout / The core is short and maps every phase to its reference file
+  - Level: unit
+  - Proof: `T` "core stays within budget and maps every reference file", RED on the unchanged skill at `E/red/references.txt` (598 lines, no map), then GREEN.
+- Scenario: review-work-skill-layout / The core is short and maps every phase to its reference file / Negative control
+  - Level: unit
+  - Proof: `T` "checker refuses broken references" (unmapped file and missing mapped file cases), passing on the unchanged code and the head since it runs on a synthetic file map.
+- Requirement: review-work-skill-layout / Phase and section headings are unique within the skill
+  - Level: unit
+  - Proof: `T` "guarded headings are unique and internal steps resolve", baseline-pass on the unchanged skill at `E/red/baseline-pass.txt` (one file, every heading once), then GREEN.
+- Scenario: review-work-skill-layout / Phase and section headings are unique within the skill / Negative control
+  - Level: unit
+  - Proof: `T` "checker refuses broken references" (duplicate heading, missing step cases).
+- Requirement: review-work-skill-layout / Outside references name a file and resolve
+  - Level: unit
+  - Proof: `T` "outside references are canonical and resolve", RED on the unchanged files at `E/red/references.txt` (the bare references D4 lists), then GREEN.
+- Scenario: review-work-skill-layout / Outside references name a file and resolve / Negative control
+  - Level: unit
+  - Proof: `T` "checker refuses broken references" (renamed `Phase 3`, missing step, bare "review-work Phase 3" cases).
+- Requirement: review-work-skill-layout / Line pointers into the skill resolve
+  - Level: unit
+  - Proof: `T` "README line pointers resolve", baseline-pass on the unchanged files at `E/red/baseline-pass.txt`, and RED at `E/red/pointers.txt` on the split skill before task 3.2 re-points the README (`SKILL.md:181`, `:507`, `:534` beyond the core), then GREEN.
+- Scenario: review-work-skill-layout / Line pointers into the skill resolve / Negative control
+  - Level: unit
+  - Proof: `T` "checker refuses broken references" (a pointer past the end of its file, a pointer to a missing file).
+- Requirement: review-work-skill-layout / The split keeps every instruction of the former skill
+  - Level: unit
+  - Proof: `C check` GREEN on the head, output at `E/preservation.txt`; RED on the unchanged tree is not applicable since the check compares the split to `main`, so `C selftest` stands for its ability to fail.
+- Scenario: review-work-skill-layout / The split keeps every instruction of the former skill / Negative control
+  - Level: unit
+  - Proof: `C selftest` (reworded, duplicated and dropped block fixtures), output at `E/selftest.txt`.
+- Requirement: review-work-skill-layout / Former gate lesson rules are carried by the skill
+  - Level: unit
+  - Proof: `C check` lesson-item assertions and the schema pointer assertion, GREEN on the head at `E/preservation.txt`; `team-config/tests/rule-listing.test.ts` baseline-pass at `E/red/baseline-pass.txt` and GREEN on the head (the listing still within budget without the two rules).
+- Scenario: review-work-skill-layout / Former gate lesson rules are carried by the skill / Negative control
+  - Level: unit
+  - Proof: `C selftest` (lesson item in the wrong file fixture) and task 2.3's Verify (both rule files absent).
+- Requirement: review-work-skill-layout / A gate run reads a phase's reference before acting in that phase
+  - Level: real-surface
+  - Proof: F1 row `E/f1/req-phase-reads.md`: a fresh `omp -p` session with `PI_CODING_AGENT_DIR` on an agent directory installed from the head, in a disposable fixture repository holding a small committed `omp-gated` change with an implemented one-function diff and a passing test, told to run review-work as its F2 gate up to the point of dispatch and to stop before the `task` call, writing the prepared brief to a file. Retained: the session JSONL, the brief file. The row lists the order of `read` calls on `skill://review-work` paths against the session's first action of each phase and compares the brief with the Phase 2 reference text.
+  - Reason: whether a session opens the mapped reference before acting is model behaviour reading the core; no deterministic test observes it.
+- Requirement: review-trailer / Trailer repair before re-dispatch
+  - Level: unit
+  - Proof: `C guidance` repair-first assertion, baseline-pass on the unchanged skill at `E/red/baseline-pass-guidance.txt`, GREEN on the head within `C check` at `E/preservation.txt`, which also shows the Phase 3 text preserved.
+- Requirement: review-trailer / Repair and re-dispatch are bounded
+  - Level: unit
+  - Proof: `C guidance` bounded-retry assertion, baseline-pass at `E/red/baseline-pass-guidance.txt`, GREEN at `E/preservation.txt`; `C selftest` fixture without the bound sentence.
+- Requirement: review-trailer / Briefs announce the trailer up front
+  - Level: unit
+  - Proof: `C guidance` brief-head assertion, baseline-pass at `E/red/baseline-pass-guidance.txt`, GREEN at `E/preservation.txt`; `C selftest` fixture with the trailer named only at the end.
+- Requirement: review-blocker-disposition / Accept eligibility is the negation of the blocking threshold
+  - Level: unit
+  - Proof: `C guidance` threshold assertions (equal `Blocking threshold:` paragraphs in both briefs, `**Eligible.**` naming the threshold of the Phase 2 briefs), baseline-pass at `E/red/baseline-pass-guidance.txt`, GREEN at `E/preservation.txt`, where `C check` also shows both briefs and `Blocker disposition` unchanged from `BASE`.
+- Expensive runs: the F1 sessions run once, on the head after the last code commit, and their captures stand for the merging tree; no second run on `main` follows. The rows are independent, so a failing row does not stop the others. A session that fails to start, authenticate or install, or that ran on another model than the one its agent directory pins, is a harness failure and is rerun, never scored as a skill failure. Agent directories are set up as `openspec/changes/archive/2026-12-09-lesson-pipeline/design.md` D8 sets them up (fresh `mktemp -d`, allowlist projection of `models.yml`, one pinned model, no `agent.db`), including its sentinel control.
+
+## Risks / Trade-offs
+
+- [A session acts on the core's stop-rule summary without reading the phase file] → the map rule says to read the whole file before acting; stop lines name their heading and say the heading's text governs; F1 row `req-phase-reads` checks the order.
+- [A planning session no longer sees the planning pitfalls in its rule listing] → the schema's `tasks` and `review` instructions name `openspec-planning.md`; `/opsx-propose` reads those instructions before each artifact.
+- [The reference test misses a new reference form, for example a section named in prose without backticks] → the named sections are matched as plain text, not only in backticks; a `Phase <n>` reference without `review-work` in its sentence is missed and stays a known gap (residual risk in gate.md).
+- [The core's stop lines drift from the phase text] → each line names its heading as authoritative; the preservation check lists them as additions so review sees them.
+- [Reference files cost an extra `read` per phase] → a gate run makes about six more reads; each is smaller than the 50 KB limit, so none is cut.
+
+## Migration Plan
+
+After merge: `scripts/deploy-local.sh` from `main` (or `bun scripts/install-team-config.ts` per agent directory, including profiles and `PI_CODING_AGENT_DIR` installs), which adds `references/` and removes the two rules; restart running sessions. Projects with a copied `omp-gated` schema get the two pointer lines and the canonical references after `install-openspec-workflow.mjs` runs there. Rollback: revert the merge commit and reinstall.
