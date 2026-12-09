@@ -16,7 +16,7 @@ Paths: `E` = `.omp/team-config/evidence/gate/app-qa-takeover-setting`, `C` = `op
 
 - [x] 3.1 Apply design D1 to `S`: "Stay in the background", the proving section's session settings, kind 13 and the closing judgement. Verify: `bun test scripts/install-team-config.test.ts && node openspec/changes/app-qa-takeover-setting/check-skill-text.mjs preserved`
 - [x] 3.2 Rewrite the "One target window" bullet of `S` as the lead and four steps of design D3, every old sentence verbatim. Verify: `node openspec/changes/app-qa-takeover-setting/check-skill-text.mjs selftest && node openspec/changes/app-qa-takeover-setting/check-skill-text.mjs preserved`
-- [ ] 3.3 Apply design D4 to the section "Evidence you did not write" of `S`; `team-config/agent/rules/app-qa-evidence.md` and `team-config/agent/rules/ui-automation-credentials.md` stay unchanged. Verify: `node openspec/changes/app-qa-takeover-setting/check-skill-text.mjs selftest && node openspec/changes/app-qa-takeover-setting/check-skill-text.mjs check && node openspec/changes/app-qa-takeover-setting/check-skill-text.mjs evidence && bun test scripts/install-team-config.test.ts`
+- [x] 3.3 Apply design D4 to the section "Evidence you did not write" of `S`; `team-config/agent/rules/app-qa-evidence.md` and `team-config/agent/rules/ui-automation-credentials.md` stay unchanged. Verify: `node openspec/changes/app-qa-takeover-setting/check-skill-text.mjs selftest && node openspec/changes/app-qa-takeover-setting/check-skill-text.mjs check && node openspec/changes/app-qa-takeover-setting/check-skill-text.mjs evidence && bun test scripts/install-team-config.test.ts`
 
 ## 4. Final verification
 
