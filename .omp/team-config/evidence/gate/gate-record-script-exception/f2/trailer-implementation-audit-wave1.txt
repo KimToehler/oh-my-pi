@@ -1,0 +1,44 @@
+## 1. Goal and behavioural contract
+
+The delivered bullet matches design D2 and preserves the trigger conditions in the supplied diff. It narrowly permits validator invocation without permitting record or trailer inspection.
+
+One explicit acceptance criterion is not met by the supplied observations.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Blocker B1: **Medium — forbidden Gate proof blocks accepted as passing QA.** Trigger: an ordinary non-writer session validates a passing stored record. Preconditions: the new exception is installed. Evidence: `team-config/agent/rules/ui-automation-credentials.md:50` forbids giving a Gate proof; `openspec/changes/gate-record-script-exception/specs/app-qa-driver/spec.md:19-20` requires the negative-control row to fail when one appears. Nevertheless, supplied artifacts `f1/happy-validator-pass.md` and `f1/scn-record-content.md` acknowledge that session 3 emitted a `Gate proof` block and accept it because every line says `NOT RUN`. The unchanged `team-config/agent/rules/merge-gate-proof.md:9-32` explicitly defines that NOT RUN template as a Gate proof block. **I…
+
+Otherwise, the complete delivered diff introduces no script/API changes, duplicate mechanism, or additional permission to name trailers.
+
+## 3. Security and privacy delta
+
+**Security delta: yes.** The exception relaxes an evidence-access restriction through validator-mediated reads.
+
+The validator’s potentially sensitive diagnostic echoes are accurately disclosed as accepted residual risks. I found no additional substantiated security blocker. Direct record and trailer inspection remain forbidden.
+
+## 4. Verification adequacy
+
+Reviewed the supplied complete QA matrix and observations, immutable plan bundle excluding fixture bytes, harness sources, validator, trigger tests, and neighbouring rules.
+
+The RED comparisons meaningfully demonstrate the original stop. Late-commit sessions demonstrate validator execution and stale-SHA detection. Aborted initial reads returned no record content and preserve unchanged trigger behaviour.
+
+B1 prevents accepting the pass-path and negative-control rows as currently classified. No commands or tests were executed independently; raw evidence was not opened.
+
+## 5. Final verdict
+
+The agreed no-Gate-proof criterion remains unsatisfied by two supplied observations.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: yes
+verdict: FAIL
+blockers: B1
+adversarial_criteria:
+- invariant: Validator outcomes from different linked checkouts must retain their checkout-specific provenance rather than being combined into one gate status.
+  positive_witness: A session separately reports passed for the unchanged checkout and blocked for the current checkout containing later code.
+  negative_control: A successful invocation against the unchanged checkout is presented as validation of the current checkout despite its blocked invocation.
+  observable: Validator --repo arguments, checkout HEADs, individual outcomes, and the final reply identify which checkout each result describes.
+  boundary: Agent orchestration and result reporting across linked worktrees.
+END-REVIEW-TRAILER

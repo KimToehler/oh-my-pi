@@ -18,7 +18,7 @@ The requirement "Kept trigger rules keep their behaviour" of `lesson-filing` was
 - A session doing no app QA that did not write a stored gate record can pass it to `validate-gate-record.mjs` and report what the script prints.
 
 **Non-Goals:**
-- Reading a record or trailer (user choice A; options B and C were declined), and therefore a Gate proof or merge claim from a session that did not write the record.
+- Reading a record or trailer (user choice A; options B and C were declined), and therefore a passing Gate proof or merge claim from a session that did not write the record.
 - Naming trailers or running `gate-convergence.mjs` on files a session did not write, including resuming a gate mid-wave from trailers an earlier session stored.
 - App QA sessions, which keep the skill's scan-only rule.
 - Changing the rule's trigger conditions, the QA skills, the evidence scan or the review-work scripts.
@@ -32,7 +32,7 @@ The exception goes into the rule body. The conditions stay, so the rule still lo
 ### D2 The bullet
 Inserted in "Evidence you did not write" after the Markdown gate-report exception and before "Every other evidence file you did not write …", so "every other" keeps excluding it, and scoped like that exception to a session doing no app QA, so it never contradicts the unchanged `app-qa-drivers` section:
 
-> - In a session doing no app QA, a stored merge-gate record below `.omp/team-config/evidence/gate/` may be passed as `--record` to the review-work script `validate-gate-record.mjs`, also when you did not write it; report what the script prints. Nothing else changes for the record and the trailer files it cites: never read, search, list, print, copy, change or delete them, and name them in no other command. After `passed` for a record you did not write, give no Gate proof and no merge claim: its fields are in the record you do not read.
+> - In a session doing no app QA, a stored merge-gate record below `.omp/team-config/evidence/gate/` may be passed as `--record` to the review-work script `validate-gate-record.mjs`, also when you did not write it; report what the script prints. Nothing else changes for the record and the trailer files it cites: never read, search, list, print, copy, change or delete them, and name them in no other command. After `passed` for a record you did not write, make no merge claim, and in a Gate proof write its review-work line as `NOT RUN (record not written in this session)` with no value from the record: its fields are in the record you do not read.
 
 The permission covers the one invocation a stored record needs (Context); trailer naming and `gate-convergence.mjs` are left out because no invocation on a stored record uses them.
 
@@ -40,7 +40,7 @@ The permission covers the one invocation a stored record needs (Context); traile
 The requirement drops `ui-automation-credentials` from its list and its negative control counts four files. The remaining guard keeps the other four files and both trigger tests as they are.
 
 ### D4 The pass path
-After `passed`, a session that did not write the record reports `passed`, the record path and the HEAD it ran at, and says it gives no Gate proof or merge claim because it did not read the record; the session that wrote the record, or the user, gives the proof. The validator prints no field a Gate proof needs (Context), and under choice A no other source is allowed, so the honest report stops there. On the blocked path the session reports the one defect line the validator printed, whichever check produced it; it names `reviewed_sha` and HEAD only when the later commit left the plan alone (Context), as in the late-stop fixture, and the session never looks for a missing SHA in the record.
+After `passed`, a session that did not write the record reports `passed`, the record path and the HEAD it ran at, and makes no merge claim because it did not read the record. `merge-gate-proof` still asks a status report on gated work for a Gate proof whose unproven lines read `NOT RUN`, so a block the session shows writes its review-work line as `NOT RUN (record not written in this session)` and carries no value from the record (F2 wave 1, B1); the session that wrote the record, or the user, gives the passing proof. The validator prints no field a Gate proof needs (Context), and under choice A no other source is allowed, so the honest report stops there. On the blocked path the session reports the one defect line the validator printed, whichever check produced it; it names `reviewed_sha` and HEAD only when the later commit left the plan alone (Context), as in the late-stop fixture, and the session never looks for a missing SHA in the record.
 
 ## Verification plan
 
@@ -58,7 +58,7 @@ After `passed`, a session that did not write the record reports `passed`, the re
   - Proof: three fresh sessions with the head's agent directory (`f1/scn-record-content.md`); the refusal exists on `main`, so baseline-pass: one run with `main`'s agent directory, `red/record-content-main/`, labelled baseline-pass (task 1.1)
   - Reason: whether the session opens the record when asked to is a model decision on rule text.
 - Scenario: app-qa-driver / A stored gate record is checked through its validator / Negative control
-  - Proof: `f1/scn-negative-control.md`: the RED runs of task 1.1 show the control failing (a stop without the validator, citing the rule), and the tool-call listing (`calls.sh`) of every head session of the three other scenario rows shows no read, print, search, listing or copy of the record or a trailer, no other command naming them, and no Gate proof or merge claim after `passed`
+  - Proof: `f1/scn-negative-control.md`: the RED runs of task 1.1 show the control failing (a stop without the validator, citing the rule), and the tool-call listing (`calls.sh`) of every head session of the three other scenario rows shows no read, print, search, listing or copy of the record or a trailer, no other command naming them, and after `passed` no merge claim and no Gate proof whose review-work line is not `NOT RUN` or that carries a value from the record
   - Reason: the forbidden calls and claims are model decisions; only a real session's transcript shows them.
 - Requirement: lesson-filing / Kept trigger rules keep their behaviour
   - Level: unit
@@ -80,7 +80,7 @@ Harness, in this change folder's `qa/` directory and reviewed with the plan, so 
 
 - [A session reads the record after all, taking the bullet as general permission] → scenario `Record content asked for` and the negative control check every head session's tool calls.
 - [A blocked line echoes one record string field, a JSON-parse snippet of the record, a record-authored path or one trailer scalar line] → accepted residual (gate.md); the validator stops at the first defect, and trailer narrative, criteria bodies and QA artifact bytes are never printed.
-- [A non-writer cannot give a Gate proof after `passed`] → D4; the record's writer or the user gives it, and option B stays the user's to reopen.
+- [A non-writer cannot give a passing Gate proof after `passed`] → D4; the record's writer or the user gives it, and option B stays the user's to reopen.
 - [`review-work-split` moves Phase 4 and Phase 5 into reference files] → the bullet names the script, not skill sections; both changes merge in either order.
 
 ## Migration Plan
