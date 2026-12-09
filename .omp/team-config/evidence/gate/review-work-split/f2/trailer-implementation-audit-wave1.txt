@@ -1,0 +1,33 @@
+### 1. Goal and behavioural contract
+The supplied diff implements the short core, eleven reference files, lesson relocation, canonical outside references and README pointer updates. Both reviewer briefs remain complete.
+
+### 2. Correctness, regressions, architecture, wire contracts
+No substantiated blockers found. Reviewed the phase routing, preservation exceptions, planning entry points, reference checker and downstream consumers. Script changes remain limited to the specified comment and printed hint.
+
+Note N1 — `team-config/tests/review-work-references.test.ts:124`: core-map validation checks filename presence, not whether each row maps its named phases to the correct file. A future incorrect row could pass. Non-blocking: the delivered mapping is correct; this is additional regression protection.
+
+### 3. Security and privacy delta
+No security/privacy delta identified. No changed authentication, credential handling or protected-asset access.
+
+### 4. Verification adequacy
+Reviewed the pinned plan, preservation checker, negative controls and supplied 15-row QA matrix. The reported sessions cover full-gate execution, stale-record rejection, excluded-blocker disposition and planning-rule discovery.
+
+I ran no checks. Evidence files were not independently inspected because the active evidence-access rule prohibits reading them. Model variability and installation/restart lag remain documented residual risks.
+
+### 5. Final verdict
+No blocking findings.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: A phase-map row must not silently route collection work to a different existing reference file.
+  positive_witness: The Phase 3 row targets the file containing the collection and model-check instructions.
+  negative_control: Swap the Phase 2 and Phase 3 filename cells while retaining both files; map validation must reject the mismatch.
+  observable: A diagnostic identifies the row whose declared phase is absent from its target.
+  boundary: Core phase-map resolution against reference-file headings.
+END-REVIEW-TRAILER
