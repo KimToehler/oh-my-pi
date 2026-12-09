@@ -1033,7 +1033,9 @@ describe("shipped setting references", () => {
 				"# S\n\nRun `omp config get computer.backgroundFallback` first.\nThen read `cfg://computer.backgroundFallback`.\n",
 		});
 		const message = await refusal(() => t.install());
-		expect(message).toContain("agent/skills/s/SKILL.md:3 omp config get computer.backgroundFallback: unknown setting");
+		expect(message).toContain(
+			"agent/skills/s/SKILL.md:3 omp config get computer.backgroundFallback: unknown setting",
+		);
 		expect(message).toContain(
 			"agent/skills/s/SKILL.md:4 cfg://computer.backgroundFallback: Unknown setting: computer.backgroundFallback",
 		);
@@ -1060,7 +1062,8 @@ describe("shipped setting references", () => {
 
 	test("refuses an unknown setting named in prose and passes a known one", async () => {
 		const t = await setup({
-			"agent/rules/r.md": "Needs the setting `computer.backgroundFallback`.\nAnd the settings `computer.enabled` too.\n",
+			"agent/rules/r.md":
+				"Needs the setting `computer.backgroundFallback`.\nAnd the settings `computer.enabled` too.\n",
 		});
 		const message = await refusal(() => t.install());
 		expect(message).toContain("agent/rules/r.md:1 computer.backgroundFallback: unknown setting");
@@ -1095,7 +1098,9 @@ describe("shipped setting references", () => {
 		});
 		const message = await refusal(() => t.install());
 		expect(message).toContain("agent/rules/a.md:1 omp config get computer.backgroundFallback: unknown setting");
-		expect(message).toContain("agent/rules/b.md:1 cfg://computer.noSuchSetting: Unknown setting: computer.noSuchSetting");
+		expect(message).toContain(
+			"agent/rules/b.md:1 cfg://computer.noSuchSetting: Unknown setting: computer.noSuchSetting",
+		);
 		expect(message).toContain("agent/skills/c/SKILL.md:1 computer.enabled: maybe: Invalid boolean value: maybe");
 	});
 
@@ -1105,7 +1110,9 @@ describe("shipped setting references", () => {
 		const before = await snapshot(t.agentDir);
 		await Bun.write(t.repo("agent/skills/s/SKILL.md"), "Run `omp config get computer.backgroundFallback`.\n");
 		const message = await refusal(() => t.install());
-		expect(message).toContain("agent/skills/s/SKILL.md:1 omp config get computer.backgroundFallback: unknown setting");
+		expect(message).toContain(
+			"agent/skills/s/SKILL.md:1 omp config get computer.backgroundFallback: unknown setting",
+		);
 		expect(await snapshot(t.agentDir)).toEqual(before);
 	});
 });

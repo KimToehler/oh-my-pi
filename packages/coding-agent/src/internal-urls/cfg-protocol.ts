@@ -196,7 +196,11 @@ function applyPatch(record: unknown, patch: Record<string, unknown>): Record<str
  *
  * @throws Error when the path names neither a setting nor a namespace.
  */
-function resolveSegments(segments: readonly string[]): { path: string; leaf?: AnySetting; members: AnySetting[] } {
+export function resolveSegments(segments: readonly string[]): {
+	path: string;
+	leaf?: AnySetting;
+	members: AnySetting[];
+} {
 	if (segments.length === 0) return { path: "", members: allSettings() };
 	const lower = segments.join(".").toLowerCase();
 	const leaf = allSettings().find(candidate => candidate.id.toLowerCase() === lower);
