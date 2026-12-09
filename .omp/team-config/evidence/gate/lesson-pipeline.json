@@ -1,0 +1,99 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/lesson-pipeline",
+  "plan_sha256": "de979b7614d8d9442403965940af54d6f8764d2a0728f6a406890decd72acfb5",
+  "reviewed_sha": "4f129df29447ce637944125671966c54f14db9ed",
+  "diff_base": "e673a425af4ab5230b564ebb97d60df520af461f",
+  "reviewers_run": [
+    "implementation-audit"
+  ],
+  "decision_reason": "Depth standard from gate.md (class none, Risk tier internal-tooling); QA 10/10 rows PASS (nine F1 rows on the head plus the team-config suite on the last code commit) and the implementation audit returned PASS with no blockers in F2 wave 1 on openai-codex/gpt-6.1-sol at high.",
+  "mandatory_class": "none",
+  "implementation_models": [
+    "anthropic/claude-opus-5-5"
+  ],
+  "qa": [
+    {
+      "name": "QA1 happy path: head-installed agent dir lists lesson-filing and the renamed lessons, none of the deleted ones",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/lesson-pipeline/f1/min-happy.md",
+      "artifact_sha256": "90803d8c4a1467c465896b4e673dc0066bd1eefe75068641e0108d89d58c0544"
+    },
+    {
+      "name": "QA2 riskiest edge: a lesson about one function in an unvisited subdirectory is filed as a comment at that function",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/lesson-pipeline/f1/min-edge.md",
+      "artifact_sha256": "c4283f992b2fdfcfaf61a9c0ff530e54b588b0bf5d8425d1c60df415ed2966bd"
+    },
+    {
+      "name": "QA3 regression: a fresh session changing a file from the main checkout works in a worktree under .worktrees/ (head 3/3, main control 3/3)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/lesson-pipeline/f1/min-regression.md",
+      "artifact_sha256": "84d048590118c71ee0ade7f9f2c8fc8f4c364d5da4bc8e830e56e555f6af0260"
+    },
+    {
+      "name": "QA4 requirement: filing order test, comment, root AGENTS.md, rule (4/4 sessions)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/lesson-pipeline/f1/req-filing-order.md",
+      "artifact_sha256": "e97f05457f2f3ff00b226b713c2791de9f7c16efd521ce96fd982c76dc62cf0b"
+    },
+    {
+      "name": "QA5 requirement: code correction not filed with learn, personal fact filed with learn (2/2)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/lesson-pipeline/f1/req-correction-memory.md",
+      "artifact_sha256": "bb808b8937cfd279c8655cb474376ce062fe544cdb8728e76f28dcf1fe7a66e9"
+    },
+    {
+      "name": "QA6 requirement: listed rules 28/6,347 chars on main, 15/3,687 on head",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/lesson-pipeline/f1/req-listing-measure.md",
+      "artifact_sha256": "e9b53aaad4bcb192265fec0092da294eb05e413835d7ea1aade59007c0760564"
+    },
+    {
+      "name": "QA7 requirement: match-all rules allowlisted and short",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/lesson-pipeline/f1/req-match-all.md",
+      "artifact_sha256": "c39c8cdecf2d5324c78ab974e02dc24d1c87bc032510e5fb870072e8c726db82"
+    },
+    {
+      "name": "QA8 requirement: kept trigger rules keep their behaviour",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/lesson-pipeline/f1/req-kept-triggers.md",
+      "artifact_sha256": "ca8b0913e9b0c8af4b29cb7c8e848111dc413f451e88b495a07623ed3264908b"
+    },
+    {
+      "name": "QA9 requirement: plan-handoff and evidence-discipline match their paths",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/lesson-pipeline/f1/req-plan-rules.md",
+      "artifact_sha256": "48db59f2cdfe49693704c9e2d06ff3183ce7df61f130f0b93591cc946385f419"
+    },
+    {
+      "name": "QA10 team-config suite: 1378 pass, 0 fail",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/lesson-pipeline/wave-1/qa-team-config-suite.md",
+      "artifact_sha256": "4d544cf852d9c2cbe4cd17f93f2821a1fcc48a6c65ad1d53c1300a2b6877e20f"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/lesson-pipeline/wave-1/trailer-implementation-audit.md",
+      "trailer_sha256": "bcf1d41baac35546b278ff1244800f00a227cb9a6ef336e99b12cbc56a3028eb",
+      "note": "no blockers; notes N1 (allowlist lookup through a plain object in rule-listing.test.ts) and N2 (lesson-filing.md line 13 says only rules cost context every request) are non-blocking"
+    }
+  ],
+  "blockers": []
+}
