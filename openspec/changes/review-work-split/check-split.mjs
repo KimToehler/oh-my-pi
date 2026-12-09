@@ -24,6 +24,8 @@ const DELEGATION = `${RULES}/delegation.md`;
 const OPENSPEC_SKILL = "team-config/agent/skills/openspec/SKILL.md";
 const SCHEMA = `${SKILL}/openspec/schemas/omp-gated/schema.yaml`;
 const PLANNING_POINTER = "skill://review-work/references/openspec-planning.md";
+const POINTER_RULE = `${RULES}/openspec-change-artifacts.md`;
+const POINTER_GLOB = "**/openspec/changes/**";
 const EVIDENCE = ".omp/team-config/evidence/gate/review-work-split";
 const BRIEFS = ["`implementation-audit`", "`strategic-risk-review`"];
 
@@ -358,6 +360,18 @@ export function check(oldTree, newTree, exceptions) {
 			failures.push(`check: ${SCHEMA} instruction ${id} does not name ${PLANNING_POINTER}`);
 		}
 	}
+	// Pointer rule: a listed rule sends change-artifact edits to the planning reference.
+	const pointerRule = newTree.get(POINTER_RULE);
+	if (pointerRule === undefined) {
+		failures.push(`check: pointer rule missing: ${POINTER_RULE}`);
+	} else {
+		const { description, globs, body } = ruleParts(pointerRule);
+		if (!globs.includes(POINTER_GLOB))
+			failures.push(`check: pointer rule lacks glob ${POINTER_GLOB}: ${POINTER_RULE}`);
+		if (description === "") failures.push(`check: pointer rule has no description: ${POINTER_RULE}`);
+		if (!body.includes(PLANNING_POINTER))
+			failures.push(`check: pointer rule does not name ${PLANNING_POINTER}: ${POINTER_RULE}`);
+	}
 	return failures;
 }
 
@@ -382,7 +396,16 @@ function workingTree() {
 				.filter(file => file.endsWith(".md"))
 				.map(file => `${REFERENCES}${file}`)
 		: [];
-	return readTree(ROOT, [CORE, ...references, ...LESSON_RULES, MERGE_GATE_PROOF, DELEGATION, OPENSPEC_SKILL, SCHEMA]);
+	return readTree(ROOT, [
+		CORE,
+		...references,
+		...LESSON_RULES,
+		POINTER_RULE,
+		MERGE_GATE_PROOF,
+		DELEGATION,
+		OPENSPEC_SKILL,
+		SCHEMA,
+	]);
 }
 
 function baseTree(base) {
@@ -451,6 +474,15 @@ function selftest() {
 	for (const file of negatives) {
 		const fixture = JSON.parse(fs.readFileSync(path.join(fixtures, "negative", file), "utf8"));
 		const mutated = applyEdits(newTree, fixture.edits);
+		if (fixture.mode === "measure") {
+			const problems = measureControl(newTree, mutated, fixture);
+			if (problems.length === 0) out.push(`ok   ${file}: ${fixture.file} counted, then dropped with its size`);
+			else {
+				bad++;
+				out.push(`FAIL ${file}: ${problems.join(" | ")}`);
+			}
+			continue;
+		}
 		const failures = fixture.mode === "guidance" ? guidance(mutated) : check(oldTree, mutated, exceptions);
 		const hit = failures.filter(message => message.includes(fixture.expect));
 		if (hit.length > 0) out.push(`ok   ${file}: ${hit[0]}`);
@@ -473,10 +505,19 @@ function selftest() {
 	return bad === 0;
 }
 
+/** Description, globs and body of a rule file. */
+function ruleParts(ruleText) {
+	const match = /^---\n([\s\S]*?)\n---\n?/.exec(ruleText);
+	const front = match?.[1] ?? "";
+	return {
+		description: /^description:\s*(.*)$/m.exec(front)?.[1] ?? "",
+		globs: [...front.matchAll(/^\s+-\s+"([^"]*)"/gm)].map(glob => glob[1]),
+		body: match === null ? ruleText : ruleText.slice(match[0].length),
+	};
+}
+
 function listingChars(ruleText, name) {
-	const front = /^---\n([\s\S]*?)\n---/.exec(ruleText)?.[1] ?? "";
-	const description = /^description:\s*(.*)$/m.exec(front)?.[1] ?? "";
-	const globs = [...front.matchAll(/^\s+-\s+"([^"]*)"/gm)].map(match => match[1]);
+	const { description, globs } = ruleParts(ruleText);
 	return `- ${name} (${globs.join(", ")}): ${description}`.length + 1;
 }
 
@@ -486,34 +527,82 @@ function upTo(text, prefix) {
 	return index === -1 ? text.length : text.split("\n").slice(0, index).join("\n").length + 1;
 }
 
+// A phase-map read cell that sends a run to its file before the first dispatch.
+const PRE_DISPATCH = /before Phase [01]\b|before dispatch|Phase 0\.5/;
+
+/**
+ * Files a run reads up to its first dispatch, taken from the core's phase map: the core plus every mapped file whose
+ * read cell (the row's last cell) names a point before the dispatch; a cell starting with "F2:" counts for F2 runs only.
+ */
+export function dispatchReads(tree, f2) {
+	const core = tree.get(CORE) ?? "";
+	const files = [];
+	for (const line of core.split("\n")) {
+		if (!line.startsWith("|")) continue;
+		const cells = line
+			.split("|")
+			.slice(1, -1)
+			.map(cell => cell.trim());
+		const file = /^`(references\/[^`]+\.md)`$/.exec(cells[0] ?? "")?.[1];
+		const read = cells.at(-1) ?? "";
+		if (file === undefined || (read.startsWith("F2:") && !f2)) continue;
+		if (PRE_DISPATCH.test(read)) files.push(file);
+	}
+	const chars = files.reduce((sum, file) => sum + (tree.get(`${SKILL}/${file}`) ?? "").length, core.length);
+	return { files, chars };
+}
+
+/**
+ * The measure control: in the clean fixture the file `fixture.file` is counted by both runs; after the fixture's edits
+ * to its map cell it is counted by neither, and each run's total drops by exactly its size.
+ */
+function measureControl(cleanTree, mutated, fixture) {
+	const problems = [];
+	const size = (cleanTree.get(`${SKILL}/${fixture.file}`) ?? "").length;
+	if (size === 0) problems.push(`${fixture.file} is no file of the clean fixture`);
+	// The edit to the map cell changes the core's own length too.
+	const expected = size + (cleanTree.get(CORE) ?? "").length - (mutated.get(CORE) ?? "").length;
+	for (const f2 of [false, true]) {
+		const run = f2 ? "f2" : "on-demand";
+		const before = dispatchReads(cleanTree, f2);
+		const after = dispatchReads(mutated, f2);
+		if (!before.files.includes(fixture.file)) problems.push(`${run}: clean fixture does not count ${fixture.file}`);
+		if (after.files.includes(fixture.file)) problems.push(`${run}: edited map still counts ${fixture.file}`);
+		if (before.chars - after.chars !== expected)
+			problems.push(`${run}: total dropped by ${before.chars - after.chars}, expected ${expected}`);
+	}
+	if (dispatchReads(cleanTree, false).files.some(file => file.endsWith("fix-waves.md")))
+		problems.push("on-demand: counts the F2-only fix-waves.md");
+	if (!dispatchReads(cleanTree, true).files.some(file => file.endsWith("fix-waves.md")))
+		problems.push("f2: does not count fix-waves.md");
+	return problems;
+}
+
 function measure(base) {
 	const old = baseTree(base);
 	const now = workingTree();
 	const oldCore = old.get(CORE);
-	const size = file => (now.get(`${SKILL}/${file}`) ?? "").length;
-	const core = size("SKILL.md");
-	const onDemandFiles = [
-		"references/phase-0-context-and-depth.md",
-		"references/change-verification.md",
-		"references/phase-1-qa.md",
-		"references/phase-2-briefs.md",
-	];
-	const onDemand = core + onDemandFiles.reduce((sum, file) => sum + size(file), 0);
-	const f2 = onDemand + size("references/fix-waves.md");
+	const core = now.get(CORE) ?? "";
+	const onDemand = dispatchReads(now, false);
+	const f2 = dispatchReads(now, true);
 	const listings = LESSON_RULES.map(rule => listingChars(old.get(rule), path.basename(rule, ".md")));
 	const bodies = LESSON_RULES.map(rule => old.get(rule).length);
-	const shipped = LESSON_RULES.filter(rule => now.has(rule)).length;
+	const shipped = LESSON_RULES.filter(rule => now.has(rule));
+	const pointer = now.get(POINTER_RULE);
 	const lines = [
 		`BASE ${base}`,
-		`before f2_to_phase2 ${oldCore.length} (whole SKILL.md, ${oldCore.split("\n").length - 1} lines)`,
-		`before on_demand_need ${upTo(oldCore, "## Phase 3")} (top matter to the end of Phase 2.5)`,
+		`before f2_to_dispatch ${oldCore.length} (whole SKILL.md, ${oldCore.split("\n").length - 1} lines)`,
+		`before on_demand_need ${upTo(oldCore, "## Phase 4")} (top matter to the end of Phase 3)`,
 		`before rule_listing ${listings[0] + listings[1]} (${listings.join(" + ")})`,
 		`before rule_bodies ${bodies[0] + bodies[1]} (${bodies.join(" + ")})`,
-		`after core ${core} (${(now.get(CORE) ?? "").split("\n").length - 1} lines)`,
-		`after on_demand ${onDemand} (core + ${onDemandFiles.join(" + ")})`,
-		`after f2_to_phase2 ${f2} (on_demand + references/fix-waves.md)`,
-		`after rule_listing ${shipped === 0 ? 0 : "rules still ship"}`,
-		...skillFiles(now).map(file => `file ${file} ${now.get(file).length}`),
+		`after core ${core.length} (${core.split("\n").length - 1} lines)`,
+		`after on_demand ${onDemand.chars} (SKILL.md + ${onDemand.files.join(" + ")})`,
+		`after f2_to_dispatch ${f2.chars} (SKILL.md + ${f2.files.join(" + ")})`,
+		shipped.length > 0
+			? `after rule_listing: lesson rules still ship (${shipped.join(", ")})`
+			: pointer === undefined
+				? `after rule_listing: ${POINTER_RULE} missing`
+				: `after rule_listing ${listingChars(pointer, path.basename(POINTER_RULE, ".md"))} (${path.basename(POINTER_RULE, ".md")})`,
 	];
 	process.stdout.write(`${lines.join("\n")}\n`);
 	return true;

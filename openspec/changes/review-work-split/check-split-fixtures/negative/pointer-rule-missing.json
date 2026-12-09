@@ -1,0 +1,5 @@
+{
+ "mode": "check",
+ "expect": "pointer rule missing",
+ "edits": [{ "file": "team-config/agent/rules/openspec-change-artifacts.md", "delete": true }]
+}

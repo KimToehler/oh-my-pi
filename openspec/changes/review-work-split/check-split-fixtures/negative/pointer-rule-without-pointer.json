@@ -1,0 +1,5 @@
+{
+ "mode": "check",
+ "expect": "pointer rule does not name",
+ "edits": [{ "file": "team-config/agent/rules/openspec-change-artifacts.md", "find": "skill://review-work/references/openspec-planning.md", "replace": "the planning notes" }]
+}

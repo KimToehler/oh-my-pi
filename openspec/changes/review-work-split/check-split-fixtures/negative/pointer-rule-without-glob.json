@@ -1,0 +1,5 @@
+{
+ "mode": "check",
+ "expect": "pointer rule lacks glob",
+ "edits": [{ "file": "team-config/agent/rules/openspec-change-artifacts.md", "find": "\"**/openspec/changes/**\"", "replace": "\"**/openspec/specs/**\"" }]
+}

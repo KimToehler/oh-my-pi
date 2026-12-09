@@ -135,7 +135,7 @@
   {
    "source": "skill",
    "new": [
-    "## Phase map\n\nEach phase and section lives in one reference file below this skill's directory. Read the whole file before acting in its phase. A bare section or step name inside the skill (for example \"Fix waves step 3a\") names the file this map gives for that section.\n\n| File | Holds | Read |\n|---|---|---|\n| `references/phase-0-context-and-depth.md` | Phase 0, Phase 0.5, Phase 0.6 | before Phase 0 |\n| `references/change-verification.md` | Change verification | when Phase 0.5, a plan or a schema instruction names it |\n| `references/phase-1-qa.md` | Phase 1 | before Phase 1 |\n| `references/phase-2-briefs.md` | Phase 2 with both briefs, Phase 2.5 | before dispatch |\n| `references/phase-3-collect.md` | Phase 3 | before dispatch (its model check resolves the pin first) and when a reviewer returns |\n| `references/phase-4-verdict.md` | Phase 4 with the final report template | after the last verdict |\n| `references/blocker-disposition.md` | Blocker disposition | when a blocker needs a disposition |\n| `references/fix-waves.md` | Fix waves | F2: before Phase 1, for step 1; after each wave's verdicts |\n| `references/standing-answers.md` | Standing answers in a goal run | on a budget ask in a goal run |\n| `references/phase-5-record.md` | Phase 5, Enforcement | after the last verdict |"
+    "## Phase map\n\nEach phase and section lives in one reference file below this skill's directory. Read the whole file before acting in its phase. A bare section or step name inside the skill (for example \"Fix waves step 3a\") names the file this map gives for that section.\n\n| File | Holds | Read |\n|---|---|---|\n| `references/phase-0-context-and-depth.md` | Phase 0, Phase 0.5, Phase 0.6 | before Phase 0 |\n| `references/change-verification.md` | Change verification | when Phase 0.5, a plan or a schema instruction names it |\n| `references/phase-1-qa.md` | Phase 1 | before Phase 1 |\n| `references/phase-2-briefs.md` | Phase 2 with both briefs, Phase 2.5 | before dispatch |\n| `references/phase-3-collect.md` | Phase 3 | before dispatch (its model check resolves the pin first) and when a reviewer returns |\n| `references/phase-4-verdict.md` | Phase 4 with the final report template | after the last verdict, and before judging a stored record or saying whether a change may merge |\n| `references/blocker-disposition.md` | Blocker disposition | when a blocker needs a disposition |\n| `references/fix-waves.md` | Fix waves | F2: before Phase 1, for step 1; after each wave's verdicts |\n| `references/standing-answers.md` | Standing answers in a goal run | on a budget ask in a goal run |\n| `references/phase-5-record.md` | Phase 5, Enforcement | after the last verdict, and before judging a stored record or saying whether a change may merge |"
    ],
    "file": "SKILL.md",
    "row": "D2 core: phase map"
@@ -198,8 +198,11 @@
   {
    "source": "lesson-openspec-gate-pitfalls.md",
    "old": "- **Another change's artifacts** belong to its lane when it has a `.worktrees/<change>` worktree, commits on its branch or ticked tasks: check `git worktree list`, `git log --oneline -3 -- openspec/changes/<change>` and its tasks.md before editing or reviewing it, and plan dependent changes against what `main` holds.",
+   "new": [
+    "- **Another change's artifacts** belong to its lane when it has a `.worktrees/<change>` worktree, commits on its branch or ticked tasks: check `git worktree list`, `git log --oneline -3 -- openspec/changes/<change>` and its tasks.md before editing or reviewing it, and plan dependent changes against what `main` holds. When the check finds a lane, name it and ask before changing any of its files, in its worktree or elsewhere."
+   ],
    "file": "references/openspec-planning.md",
-   "row": "D3 carrier"
+   "row": "D3 lane paragraph: the lane item gains the ask-before-changing sentence"
   },
   {
    "source": "lesson-review-work-gate-mechanics.md",

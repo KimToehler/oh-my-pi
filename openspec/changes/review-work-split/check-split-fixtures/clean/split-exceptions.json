@@ -9,7 +9,7 @@
   {
    "source": "skill",
    "new": [
-    "## Phase map\n\n| File | Read |\n|---|---|\n| `references/phase-2-briefs.md` | before dispatch |"
+    "## Phase map\n\n| File | Read |\n|---|---|\n| `references/phase-2-briefs.md` | before dispatch |\n| `references/phase-3-collect.md` | before dispatch and when a reviewer returns |\n| `references/fix-waves.md` | F2: before Phase 1; after each wave |"
    ],
    "file": "SKILL.md",
    "row": "D2 phase map"

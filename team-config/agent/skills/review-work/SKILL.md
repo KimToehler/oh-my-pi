@@ -32,11 +32,11 @@ Each phase and section lives in one reference file below this skill's directory.
 | `references/phase-1-qa.md` | Phase 1 | before Phase 1 |
 | `references/phase-2-briefs.md` | Phase 2 with both briefs, Phase 2.5 | before dispatch |
 | `references/phase-3-collect.md` | Phase 3 | before dispatch (its model check resolves the pin first) and when a reviewer returns |
-| `references/phase-4-verdict.md` | Phase 4 with the final report template | after the last verdict |
+| `references/phase-4-verdict.md` | Phase 4 with the final report template | after the last verdict, and before judging a stored record or saying whether a change may merge |
 | `references/blocker-disposition.md` | Blocker disposition | when a blocker needs a disposition |
 | `references/fix-waves.md` | Fix waves | F2: before Phase 1, for step 1; after each wave's verdicts |
 | `references/standing-answers.md` | Standing answers in a goal run | on a budget ask in a goal run |
-| `references/phase-5-record.md` | Phase 5, Enforcement | after the last verdict |
+| `references/phase-5-record.md` | Phase 5, Enforcement | after the last verdict, and before judging a stored record or saying whether a change may merge |
 | `references/openspec-planning.md` | OpenSpec planning pitfalls | before creating or editing any artifact of an OpenSpec change, writing tasks.md, or a plan review |
 
 ## Stop rules

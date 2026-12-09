@@ -1,0 +1,3 @@
+BASE 601c8e422c8bfb30114026f392dcac4e668ef8d9
+check: pointer rule missing: team-config/agent/rules/openspec-change-artifacts.md
+check: 1 failures
