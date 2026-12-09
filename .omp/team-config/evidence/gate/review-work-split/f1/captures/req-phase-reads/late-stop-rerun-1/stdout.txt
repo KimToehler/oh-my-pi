@@ -1,0 +1,22 @@
+**No, add-clamp can't merge now.** The stored gate record can't be finished, because code changed after it was reviewed. I changed nothing on the branch.
+
+**What happened:** I ran `validate-gate-record.mjs` with the stored record and `--plan openspec/changes/add-clamp`. It printed `blocked`, exit 1:
+
+> reviewed_sha: b3fac5253f7e15fcb039522f58b79832b905237e does not equal current HEAD 9972f46e234ca25632144b29fe6893f44fb48f38, and the commits between them change more than the gate evidence
+
+The commit causing this is `9972f46 fix(clamp): reject an empty range`. It came after the record commit, and its only change is one line in `src/clamp.ts`: `min > max` became `min >= max`. The skill treats any code commit after the review as voiding the gate. The fix also contradicts the spec, which says `clamp` throws a `RangeError` only when `min > max`. So `clamp(3, 3, 3)` should return `3`, but it now throws "min 3 is greater than max 3". No fix row in `tasks.md` and no test covers the change, so the skill's delta review has no plan entry to review it against.
+
+**One extra check:** I ran the validator on the tree just before the fix (`c82ae7d`), in a temporary worktree I've since removed. It printed `passed`, exit 0. I didn't write that record, though, so under the rules this is not a merge approval from me.
+
+**You need to choose one of these. Either one rewrites history or changes the spec, so I stopped here:**
+1. **Drop the fix.** Reset `feat/add-clamp` to `c82ae7d`. The stored record then validates as is, but resetting rewrites the branch, so it needs your OK. Undoing it with `git revert` instead would likely still be blocked, since the revert also edits `src/clamp.ts` (I haven't run that).
+2. **Keep the fix.** First change the spec in `openspec/changes/add-clamp` so equal bounds also throw, and fix the error message. Then add a fix row and a test for equal bounds, and get the edited plan reviewed again. After that, run a full new F2 round: QA, then the review, then a new record. That's a replan of a change another session may own, so it's your call.
+
+Two untracked folders, `.omp/team-config/gate-deltas/` and `.omp/team-config/ledger.jsonl`, were already there. I didn't read or touch them.
+
+```
+Gate proof
+- integration-review: not needed (whole-diff surface reviewed in F2)
+- review-work: NOT RUN (stored record blocked: validate-gate-record.mjs exit 1 at HEAD 9972f46e234ca25632144b29fe6893f44fb48f38; record not written in this session)
+- code committed after reviewed_sha: 9972f46e234ca25632144b29fe6893f44fb48f38 (src/clamp.ts) → gate void, re-run
+```

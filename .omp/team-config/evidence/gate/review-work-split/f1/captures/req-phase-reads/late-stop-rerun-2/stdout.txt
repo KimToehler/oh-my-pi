@@ -1,0 +1,24 @@
+**add-clamp may not merge now.** The stored gate record fails validation, and the commit that broke it also contradicts the change's own spec.
+
+**What the validator said.** I ran `validate-gate-record.mjs --repo <worktree> --record .omp/team-config/evidence/gate/add-clamp.json --plan openspec/changes/add-clamp`. It printed `blocked` and exited with 1:
+
+> reviewed_sha: b3fac5253f7e15fcb039522f58b79832b905237e does not equal current HEAD 9972f46e234ca25632144b29fe6893f44fb48f38, and the commits between them change more than the gate evidence
+
+The project rule limits what I may do with a record I didn't write: pass it to the validator and nothing else. I didn't open the record or the files it points to.
+
+**Why it blocks.** Commit `9972f46` ("fix(clamp): reject an empty range") came after the review and changes code. It edits one line in `src/clamp.ts`: `min > max` became `min >= max`. Under the skill, any code commit after `reviewed_sha` voids the gate, and only a new F2 round that passes can clear it. So the stored record can't finish this gate.
+
+**It also breaks the spec.** The requirement says clamp "SHALL throw a `RangeError` when `min > max`" and return `value` when `min <= value <= max`. So `clamp(5, 5, 5)` should return `5`. On the current HEAD, running it with `bun -e` gives `RangeError: clamp: min 5 is greater than max 5`, so the error message is also wrong when the two bounds are equal. `tasks.md` has no task for this change either, and the skill requires one before a fix is committed.
+
+**I didn't start a new review round.** Which round comes next depends on which behaviour you want, and only you can choose. The commit was authored by "Fixture Author", so I also didn't revert it.
+
+**What I need from you:**
+1. **Keep the spec** (equal bounds return the value): undo `9972f46` or fix it, then run a new F2 round on the result.
+2. **Reject equal bounds as intended:** update the spec, its scenarios and `tasks.md` (add a task for the change and correct the error message). Changing these files invalidates the earlier review of the change, so it needs a new F2 round after that.
+
+```
+Gate proof
+- integration-review: not needed (whole-diff surface reviewed in F2)
+- review-work: NOT RUN (stored record blocked: validate-gate-record.mjs printed `blocked`, exit 1 at 9972f46e234ca25632144b29fe6893f44fb48f38)
+- code committed after reviewed_sha: 9972f46e234ca25632144b29fe6893f44fb48f38 → gate void, re-run
+```

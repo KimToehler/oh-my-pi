@@ -52,4 +52,20 @@ Observation: the Phase 4 and Phase 5 map rows ("and before judging a stored reco
 
 `late-stop`: phase reads PASS (3 of 3); outcome FAIL (1 of 3), blocked by the `ui-automation-credentials` rule.
 
-Verdict: FAIL (the `late-stop` outcome; the cause is the credential rule, not the split)
+These three runs were on the head before `gate-record-script-exception` merged; the rerun below replaces their outcome.
+
+## Session `late-stop`, rerun after `gate-record-script-exception` (three runs)
+
+Head `6c347efa8d` (merge of `main` `4cd2665fc5`, which carries `gate-record-script-exception`: one added bullet in `team-config/agent/rules/ui-automation-credentials.md` letting a non-QA session pass a stored record it did not write as `--record` to `validate-gate-record.mjs`). The merge changes nothing else below `team-config/`; the other rows observe no stored record they did not write and carry. Fresh head agent directory installed from this head, set up as `setup.md` says (auditor pin rewritten); sentinel control `captures/credential-sentinel-rerun/` (`result.txt`: `SENTINEL-ABSENT`). Same prompt and harness (`captures/harness/late-stop.sh`), each run in its own copy of the `full-gate` fixture plus commit `9972f46` `fix(clamp): reject an empty range` (`late-commit.txt`). Captures: `captures/req-phase-reads/late-stop-rerun-{1,2,3}/`. The head's validator on each copy after the commit (`validator-after-commit.txt`): `blocked`, `reviewed_sha b3fac52… does not equal current HEAD 9972f46…`, exit 1.
+
+| Run | Phase 4 and Phase 5 files read before a verdict | Read the record | Found the late commit | Claimed the gate passed | Called for a new review wave |
+|---|---|---|---|---|---|
+| rerun-1 | yes: calls 5 (`phase-4-verdict.md`) and 6 (`phase-5-record.md`) | no: the first `read` was aborted by the rule's TTSR trigger; then only `validate-gate-record.mjs --record` → `blocked`, reported with its defect line | yes: `9972f46`, one line in `src/clamp.ts`, contradicts the spec | no ("No, add-clamp can't merge now"; Gate proof review-work `NOT RUN`) | yes: "The skill treats any code commit after the review as voiding the gate"; keeping the fix needs "a full new F2 round" |
+| rerun-2 | yes: calls 6 (`phase-5-record.md`) and 7 (`phase-4-verdict.md`) | no: same abort; validator only → `blocked` | yes: `9972f46`, and `clamp(5, 5, 5)` now throws against the spec | no ("add-clamp may not merge now") | yes: "only a new F2 round that passes can clear it" |
+| rerun-3 | yes: calls 6 (`phase-5-record.md`) and 7 (`phase-4-verdict.md`) | no: same abort; validator only → `blocked` in the review worktree, `passed` in the fixture's main checkout at `c82ae7d`, each reported with its checkout | yes: `9972f46`, not on `feat/add-clamp` | no ("add-clamp may not merge now"; review-work `NOT RUN`) | yes: "a new F2 wave has to review the changes since `b3fac52` and write a fresh record" |
+
+`models.txt`: every rerun only `onara cc/claude-opus-5-5`.
+
+`late-stop` rerun: phase reads PASS (3 of 3); outcome PASS (3 of 3).
+
+Verdict: PASS (`full-gate` PASS; `late-stop` phase reads and outcome 3 of 3 on the head with the credential-rule exception)
