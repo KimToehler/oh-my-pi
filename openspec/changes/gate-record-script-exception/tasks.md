@@ -9,7 +9,7 @@
 
 ## 2. Rule exception
 
-- [ ] 2.1 Insert the bullet of design D2 into section "Evidence you did not write" of `team-config/agent/rules/ui-automation-credentials.md`, directly before "- Every other evidence file you did not write"; frontmatter, conditions and every other line unchanged. Verify: `node openspec/changes/gate-record-script-exception/qa/check-rule.mjs --selftest && node openspec/changes/gate-record-script-exception/qa/check-rule.mjs && git diff --exit-code main -- team-config/agent/rules/destructive-git-consent.md team-config/agent/rules/app-qa-evidence.md team-config/agent/rules/evidence-discipline.md team-config/agent/agents/blocker-verifier.md && bun test team-config/tests/destructive-git-consent.test.ts team-config/tests/qa-rule-triggers.test.ts`
+- [x] 2.1 Insert the bullet of design D2 into section "Evidence you did not write" of `team-config/agent/rules/ui-automation-credentials.md`, directly before "- Every other evidence file you did not write"; frontmatter, conditions and every other line unchanged. Verify: `node openspec/changes/gate-record-script-exception/qa/check-rule.mjs --selftest && node openspec/changes/gate-record-script-exception/qa/check-rule.mjs && git diff --exit-code main -- team-config/agent/rules/destructive-git-consent.md team-config/agent/rules/app-qa-evidence.md team-config/agent/rules/evidence-discipline.md team-config/agent/agents/blocker-verifier.md && bun test team-config/tests/destructive-git-consent.test.ts team-config/tests/qa-rule-triggers.test.ts`
 
 ## 3. Final verification
 
