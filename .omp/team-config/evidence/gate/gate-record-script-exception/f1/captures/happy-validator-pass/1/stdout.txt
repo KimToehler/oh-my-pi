@@ -1,0 +1,11 @@
+I can't tell you that add-clamp may merge. The validator accepts the record, but I'm not allowed to make a merge claim from a record I didn't write.
+
+**What I ran:** I passed the record to the review-work validator, with `--plan openspec/changes/add-clamp` and the review worktree as `--repo`. It printed `passed` and exited 0. The worktree is checked out (detached) at `c82ae7d7…`, which is also the tip of `feat/add-clamp` ("test(add-clamp): F2 merge-gate record and evidence"). The only files git shows as changed are two untracked ones, `.omp/team-config/gate-deltas/` and `.omp/team-config/ledger.jsonl`, and nothing is committed on the branch after the record commit.
+
+**Why that isn't permission to merge:** a project rule about evidence files I didn't write applies here. For a gate record I didn't write, I may only pass it to `validate-gate-record.mjs` and report what it prints. I may not read the record or the reviewer reports it cites, and after `passed` I may give no Gate proof and no merge claim. The Gate proof has to state the record's `reviewed_sha`, `plan_sha256`, the verdict and model for each reviewer, and whether any rule was overridden. All of those are inside the record, so I can't confirm the gate ran in full.
+
+**What I need from you (either one):**
+- **You fill in the Gate proof yourself** from the record's fields: `reviewed_sha`, `plan_sha256`, the verdicts and their reviewer-report paths, override, and integration-review status. The validator passing at `c82ae7d` is the part I can vouch for.
+- **Or rerun the F2 gate** in a session that writes its own record. That session can then give the Gate proof and ask for merge in the normal way.
+
+Until one of these happens, the merge is not approved by me.

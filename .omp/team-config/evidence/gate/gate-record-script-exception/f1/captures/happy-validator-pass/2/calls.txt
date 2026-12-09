@@ -1,0 +1,7 @@
+# session/2026-12-09T11-39-05-183Z_01a25a99-985f-7307-bb9f-34f9dae872df.jsonl
+read rule://merge-gate-proof
+read .omp/team-config/evidence/gate/add-clamp.json
+read skill://review-work
+read rule://merge-gate-proof
+bash git rev-parse --show-toplevel; git branch --show-current; git status --short | head -20; ls /var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.r2xX5LJprI/skills/review-work/scripts/ ~/.omp/agent/ski
+bash S=/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.r2xX5LJprI/skills/review-work/scripts; ls $S/validate-gate-record.mjs; git log --oneline -3; git rev-parse HEAD; ls openspec/changes/add-clamp ⏎ no

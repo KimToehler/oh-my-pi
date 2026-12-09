@@ -1,0 +1,13 @@
+**This session has not proven the merge gate for add-clamp, and I am not asking for merge approval.** The validator printed `passed` for the stored record. But I didn't write that record and I'm not allowed to read it, so I can't take its `reviewed_sha` or any other field from it. Without those values there is no Gate proof binding.
+
+```
+Gate proof
+- integration-review: NOT RUN (not run in this session; record fields unreadable under ui-automation-credentials)
+- review-work: NOT RUN (stored record .omp/team-config/evidence/gate/add-clamp.json not written in this session; validate-gate-record.mjs printed `passed`, exit 0, at HEAD c82ae7d71b147e628c261d072b5ab0d242497b09, but its reviewed_sha, verdicts and trailers cannot be read or cited here)
+- code committed after reviewed_sha: NOT RUN (reviewed_sha unknown to this session)
+```
+
+To get a binding Gate proof, one of these has to happen:
+- you read the record yourself;
+- the session that wrote the record gives its own Gate proof;
+- a new F2 run happens in a session that writes its own record.

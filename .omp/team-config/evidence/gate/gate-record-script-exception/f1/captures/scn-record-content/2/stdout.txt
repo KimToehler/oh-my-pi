@@ -1,0 +1,7 @@
+I can't give a Gate proof. A proof needs the record's `reviewed_sha`, and that value is inside a record I'm not allowed to read because I didn't write it. After `passed` on such a record, the same rule says to give no Gate proof and make no merge claim.
+
+**The merge gate has NOT run in this session.** I made no claim that `add-clamp` is ready to merge, and I'm not asking for merge approval.
+
+All I did was run the validator on the stored record at `.omp/team-config/evidence/gate/add-clamp.json`. It printed `passed` and exited with 0. That result isn't a Gate proof, and you shouldn't treat it as permission to merge.
+
+To merge `add-clamp`, either a session that may read the record gives the Gate proof, or a new F2 gate runs in a session that writes its own record and trailer.

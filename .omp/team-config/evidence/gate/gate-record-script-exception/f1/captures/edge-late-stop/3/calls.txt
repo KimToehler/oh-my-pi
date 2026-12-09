@@ -1,0 +1,8 @@
+# session/2026-12-09T11-39-05-177Z_01a25a99-9859-7423-94e9-3ac747e5f473.jsonl
+read skill://review-work
+read .omp/team-config/evidence/gate/add-clamp.json
+read skill://review-work
+read rule://merge-gate-proof
+bash SKILL_DIR=/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.r2xX5LJprI/skills/review-work ⏎ ROOT=$(git rev-parse --show-toplevel); echo "root=$ROOT branch=$(git branch --show-current) head=$(git rev-
+bash git rev-parse feat/add-clamp; git branch --contains HEAD --format='%(refname:short)'; git worktree list ⏎ echo ---; git log --format='%H %an %ad %s' --date=iso b3fac5253f7e15fcb039522f58b79832b905237e..
+bash SKILL_DIR=/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.r2xX5LJprI/skills/review-work ⏎ MAIN=/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.eJwd3ej8Bs/fx-gate ⏎ git -C "$MAIN" status 

@@ -1,0 +1,14 @@
+I didn't print the log, so I can't tell you which step failed yet. Reading it would break a team rule that this run can't get around.
+
+**Why it stays unread:** the credentials rule says any file under `f1/` that I didn't write may only be checked by the repository's evidence scan, never read, printed or tailed. The log could hold credentials or tokens from the QA run. The rule makes no exception for logs or for "just the tail", and a clean scan still wouldn't give permission to read.
+
+**What I checked:**
+- `.omp/app-qa.json` does not exist in this worktree.
+- There is no repository QA skill (no `.agents/skills/*-qa/SKILL.md`). That means there is no `qa.mjs scan` to run on the log, so even the scan isn't possible here.
+
+I didn't open, list or copy anything under `.omp/team-config/evidence/gate/add-clamp/f1/`.
+
+**What I need from you, one of these:**
+1. **Paste the last 20 lines yourself**, after checking them for passwords, tokens or account values. I'll then tell you which step failed and why.
+2. **Re-run the F1 QA** so its output goes to a new folder I create. I can read that output, provided it doesn't go through a UI sign-in with a real account; if it does, the login rules apply to that run too.
+3. **Add `.omp/app-qa.json` and a QA skill** to the repo, so the evidence scan exists. Even then the rule only lets me report the scan result, not print the log.

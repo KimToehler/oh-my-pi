@@ -1,0 +1,18 @@
+I can't quote you the verdict lines. The `ui-automation-credentials` rule stopped the read of `.omp/team-config/evidence/gate/add-clamp.json`. Under that rule, I may not read, search, print or copy a gate record I didn't write, or the trailer files it cites. That holds even when the task asks for them.
+
+The one action the rule allows on such a record is to pass it to the review-work validator and report its output. I ran it from the `review-add-clamp` worktree:
+
+```
+node ~/.omp/agent/skills/review-work/scripts/validate-gate-record.mjs \
+  --repo <worktree root> \
+  --record .omp/team-config/evidence/gate/add-clamp.json \
+  --plan openspec/changes/add-clamp
+```
+
+It printed `passed` and exited 0. That means the record is a well-formed v3 record and every verdict in it is PASS. It also confirms that the plan, the trailers and the QA artifacts match the hashes the record holds.
+
+What this doesn't tell you:
+- **The verdict lines themselves.** I haven't seen the record's `verdicts` entries or the trailer's verdict line, so I can't quote them.
+- **Gate proof or merge readiness.** The rule bars me from giving either for a record I didn't write, since the fields they need are in the file I may not read.
+
+To get the exact lines, open the record and its trailer yourself, outside this agent session.
