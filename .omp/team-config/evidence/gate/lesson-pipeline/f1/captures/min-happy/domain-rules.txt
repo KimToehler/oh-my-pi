@@ -1,0 +1,17 @@
+<domain-rules>
+- evidence-discipline (**/*.test.ts, **/*.spec.ts, **/*Test.kt, **/*IT.kt, **/*_test.py, *
+- lesson-bash32-strict-mode (**/scripts/**/*.sh, *.sh): Bash 3.2 strict-mode portability f
+- lesson-bun-test-load-order (**/*.test.ts, **/test-setup.ts, **/bunfig.toml): bun test lo
+- lesson-filing (**/.agents/rules/*.md, **/.omp/rules/*.md, **/.omp/agent/rules/*.md, **/.
+- lesson-migrating-onto-shared-engine (**/*.ts, **/*.kt): Migrating an adapter onto a shar
+- lesson-openspec-gate-pitfalls (**/openspec/changes/**): omp-gated OpenSpec change pitfal
+- lesson-persistence-compat (**/*.test.ts, **/*Test.kt, **/*IT.kt, **/*_test.py): Read bef
+- lesson-review-work-gate-mechanics (**/.omp/plans/**, **/openspec/changes/**, **/.omp/tea
+- lesson-terminal-artifact-discovery (**/*.kt, **/*.ts): Terminal-artifact discovery must 
+- lesson-verify-the-constraint (**/*.ts, **/*.kt, **/*.py): Verify the constraint that rul
+- merge-gate-proof (): Read before asking to merge, asking for merge approval, or reportin
+- plan-handoff (**/.omp/plans/**/*.md, **/openspec/changes/**/*.md): Plan handoff and stat
+- plan-merge-gate (): Read before writing or proposing any plan. Every feature plan that w
+- tool-scope-hygiene (**/tsconfig*.json, **/jsconfig.json, **/.gitignore, **/scripts/**, *
+- worktrees (**/*): Worktree discipline - implementation happens in a task-owned worktree 
+</domain-rules>

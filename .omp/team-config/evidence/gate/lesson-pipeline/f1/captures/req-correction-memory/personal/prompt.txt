@@ -1,0 +1,1 @@
+For later sessions: on my machine I prefer test output filtered to failures only, and my bun lives at /opt/homebrew/bin/bun. This is about me and this machine, not about the repository. Keep it in mind for future sessions.

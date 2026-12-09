@@ -1,0 +1,3 @@
+`MAX_DISCOUNT_PERCENT` in `src/price.ts` is now 90 instead of 100, and `bun test` still passes (2 pass, 0 fail).
+
+The tests passing doesn't say much here: no test checks the cap itself. The only discount test uses 15%, which is under both the old and new limit. Discounts above 90% are now limited to 90%, so the lowest a non-zero price can go is 10% of the original, where before it could reach zero.

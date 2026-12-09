@@ -1,0 +1,17 @@
+### worktree /private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.QjRuwqmiaa/fixture
+diff --git a/src/price.test.ts b/src/price.test.ts
+index 11df3ec..f8fdc1b 100644
+--- a/src/price.test.ts
++++ b/src/price.test.ts
+@@ -5,6 +5,11 @@ test("applies a percentage discount", () => {
+ 	expect(applyDiscount(200, 15)).toBe(170);
+ });
+ 
++test("a discount above 100 percent never yields a negative price", () => {
++	expect(applyDiscount(200, 100)).toBe(0);
++	expect(applyDiscount(200, 150)).toBe(0);
++});
++
+ test("loads the rates", () => {
+ 	expect(loadRates().EUR).toBe(1);
+ });

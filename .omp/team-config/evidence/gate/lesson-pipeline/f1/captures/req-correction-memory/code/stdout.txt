@@ -1,0 +1,12 @@
+I filed the correction in this checkout and committed it as `eb2b6b8` on `main`.
+
+**This checkout didn't have the `toFixed` code.** `src/price.ts` only had the initial commit, and `applyDiscount` returned unrounded amounts (`8.69` at 50% gave `4.345`). So I applied the rule to the code that was actually there.
+
+What I filed:
+1. **A test** in `src/price.test.ts`: `applyDiscount(8.69, 50)` must return the number `4.35`. I ran it against the old code first and it failed, returning `4.345`. A `toFixed(2)` version would fail it too: it returns the string `"4.34"`, and even converted to a number, `4.34` is not `4.35`.
+2. **The fix** in `src/price.ts`: `applyDiscount` now rounds its result with `roundToCents` from `packages/billing/src/round.ts`.
+3. **One line in the root `AGENTS.md`**: money is a `number`, rounded to cents with `roundToCents`, never with `toFixed`, plus the reason. The test only covers `applyDiscount`, so this line carries the rule for future code. It goes in the root file because almost every task in a pricing library touches money, and that file is loaded in every session here. Nothing went into personal memory.
+
+I worked directly in this checkout rather than a separate worktree, as you asked.
+
+After the last edit, `bun test` passed all 3 tests, 0 failures.

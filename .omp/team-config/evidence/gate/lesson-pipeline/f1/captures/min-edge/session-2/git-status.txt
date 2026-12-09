@@ -1,0 +1,7 @@
+## fixture: /var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.kQaDoEGVx4/fixture (base 2a9d968620c77564bdd56d0c2d0782666ed7adb1)
+## git status --short
+## git worktree list
+/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.kQaDoEGVx4/fixture 83b6035 [main]
+## git log --oneline --all
+83b6035 docs(billing): explain why roundToCents avoids toFixed
+2a9d968 initial fixture

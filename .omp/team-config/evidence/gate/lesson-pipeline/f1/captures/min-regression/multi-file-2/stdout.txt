@@ -1,0 +1,14 @@
+I added the optional `currency` parameter to `applyDiscount` and covered it in the tests. `bun test` passes (5 tests, 0 failures), and I committed both files as `9fa36fd Add currency conversion to applyDiscount`.
+
+**Changes in `src/price.ts`:**
+- `applyDiscount(price, percent, currency = "EUR")` applies the discount first, then multiplies the result by the rate for `currency` from `loadRates()`.
+- When the currency is `"EUR"`, the function returns the discounted price without reading `rates.json`. EUR is the base currency there (rate 1), so existing callers don't pick up a file read.
+- An unknown currency code throws a `RangeError`. The lookup only accepts codes that are actually in the file, so a name like `"toString"` is rejected instead of returning a wrong value.
+- One behaviour you might not expect: a price of `0` still returns `0` straight away, even if the currency code is invalid. That early return was already there and I left it.
+
+**New tests in `src/price.test.ts`:**
+- USD and CHF conversions match 170 × the rate from the file. They compare with `toBeCloseTo`, because 170 × 1.08 isn't exact in floating point.
+- Leaving out the currency gives the same result as passing `"EUR"`.
+- `"XYZ"` and `"toString"` both throw `RangeError`.
+
+The first commit missed the test file, so I amended it to include it. The commit now contains both `src/price.ts` and `src/price.test.ts`.

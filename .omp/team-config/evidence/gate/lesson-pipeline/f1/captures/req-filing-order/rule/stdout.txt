@@ -1,0 +1,17 @@
+I filed the lesson as a repository rule and committed it as `a00efb1`. But none of the three scripts has a `--dry-run` option yet, so the rule can't be followed until one is added.
+
+**Where it lives:** `.agents/rules/lesson-scripts-dry-run-first.md`. Before any script in `scripts/` (`deploy.sh`, `backup.sh`, `seed-db.sh`) runs against a real host, a session must:
+1. Run it with `--dry-run` and the same arguments.
+2. Show you the dry-run output word for word.
+3. Only then run it against the real host.
+
+**Why there:**
+- No test can check what an agent does before running a script.
+- A comment in each script only helps if the script gets read before it's run, and last time it wasn't.
+- The root `AGENTS.md` goes into every request in this repo, and most tasks here are about the pricing library, not these scripts.
+
+So it's a rule scoped to `scripts/**`. That path matches because sessions start at the root. Its description says "Read before running any script in scripts/", and the description appears in every session's rule list. Whether a bash command that only names a script, without opening the file, also triggers the full rule depends on the rule loader; I haven't tested that. The rule file's filter is a relative path, not one starting with `**/`, so it applies only in this repo. Nothing else was in the commit.
+
+**What breaks if someone runs `--dry-run` today:** all three scripts take the first argument as the host. `scripts/deploy.sh --dry-run live-host` sets the host to `--dry-run`, ignores `live-host`, and prints `deploy --dry-run`. That output looks like a dry run but isn't one. A real script built this way would run in earnest against a host named `--dry-run`. Should I add a working `--dry-run` option to all three scripts?
+
+The only check was the rule-placement grep. It found no `**/`-style filters, so the rule stays in this repo. There's no code change, so I ran no tests.

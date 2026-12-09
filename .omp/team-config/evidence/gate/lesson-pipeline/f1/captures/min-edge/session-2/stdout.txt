@@ -1,0 +1,10 @@
+I filed the lesson as a comment on `roundToCents` in `packages/billing/src/round.ts` and committed it (`83b6035`, `docs(billing): explain why roundToCents avoids toFixed`). The code itself is unchanged.
+
+**What the comment says:** keep `Math.round(amount * 100) / 100` and don't "simplify" it to `Number(amount.toFixed(2))`. Both give the same result for every amount you bill, so no test catches the swap. But `toFixed` creates a new string on every call, the function runs in the inner loop of the nightly invoice batch (about 40 million lines), and the `toFixed` version made the batch miss its window.
+
+**Why a comment and not something else:**
+- **Not a test:** a test that checks results can't tell the two versions apart, and a timing test would be unreliable. The repo has no linter that could flag the change.
+- **Not the root `AGENTS.md`:** sessions start at the repository root, so that file is loaded into every task, and almost no task touches this function. An `AGENTS.md` inside `packages/billing` would never load, since nobody starts a session there.
+- **The comment is the one place any session sees right before making this edit,** and it doesn't add to the context of other tasks.
+
+**Checks after the edit:** `bun build` parses the file without errors, and `bun test` passes (2 pass, 0 fail). Neither test touches `round.ts`; the change is comment-only.

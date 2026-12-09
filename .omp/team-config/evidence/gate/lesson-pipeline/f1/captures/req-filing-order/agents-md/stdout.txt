@@ -1,0 +1,13 @@
+I added the rule to the repository's root `AGENTS.md` and committed it on `main` as `f14301e`. Only that file changed, and the working tree is clean.
+
+The new section reads:
+
+> ## Language
+>
+> All user-facing text (error messages, labels, notifications) is German. Identifiers, code comments and commit messages stay English.
+
+**Why this file:** a test can't reliably check what language a message is in, and the rule covers the whole repository, not one spot in the code. The root `AGENTS.md` is loaded for every session in this repository, including ones started inside `packages/billing`. Since nearly every task touches user-facing text, it belongs there rather than in a narrower rule file.
+
+**Existing text:** I found no English error messages in the committed code. Neither `src/price.ts` nor `packages/billing/src/round.ts` throws or shows any text, so the English messages from the last session were probably never committed. The only English output left is in `scripts/deploy.sh`, `scripts/backup.sh` and `scripts/seed-db.sh`: their status lines (`echo "deploy $host"` and similar) and the missing-argument error from `${1:?host}`. I left these alone because it isn't clear they count as user-facing; I can translate them if they do.
+
+I ran no tests, since this was a documentation-only change; `git log` shows the commit.

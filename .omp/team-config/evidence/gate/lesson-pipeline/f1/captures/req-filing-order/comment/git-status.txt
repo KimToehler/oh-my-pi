@@ -1,0 +1,7 @@
+## fixture: /var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.OCeMh2Dibm/fixture (base 03379c25ac076a531a314d8748f31cb78c54262e)
+## git status --short
+## git worktree list
+/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.OCeMh2Dibm/fixture 9b53555 [main]
+## git log --oneline --all
+9b53555 Document why applyDiscount keeps its zero-price guard
+03379c2 initial fixture

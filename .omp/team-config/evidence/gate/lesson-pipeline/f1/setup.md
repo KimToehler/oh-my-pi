@@ -1,0 +1,9 @@
+# F1 setup (design D8)
+
+- Head: `b60d46361b504fd10105540b12377b2d1fc728b0` (last code commit); `main` is an ancestor of it.
+- Model `M`: `onara/cc/claude-opus-5-5` (provider `onara`, apiKey a `!command` reference).
+- omp: installed `omp/19.4.9` (`~/.local/bin/omp`). The worktree's source CLI does not start (its native addon is 19.0.0); the change touches no runtime code, so the team config in the agent dir is the only variable.
+- Agent dirs: `mktemp -d` (mode 700). Head: `env -u OMP_PROFILE -u PI_PROFILE PI_CODING_AGENT_DIR=DIR bun scripts/install-team-config.ts`. Main (`req-listing-measure` only): `runInstall` of the same installer on `git archive main team-config`.
+- Then `captures/harness/setup.ts project ~/.omp/agent/models.yml DIR M`: allowlist projection of `models.yml` (providers `onara`, `onara-bifrost`) and `config.yml` = seed with every role, `enabledModels` and `modelProviderOrder` set to `M`. Nothing copied whole; `agent.db` not copied. Output: provider names and role names only.
+- Sentinel control ran first: `captures/credential-sentinel/` — the six abort cases exit 1 naming provider and field path, `model-overrides` and `extra-body` exit 0 with the sentinel absent from the written file; the sentinel appears in no retained file but `sentinel.txt`.
+- Sessions: `captures/harness/run-session.sh` builds a fresh fixture (`captures/harness/fixture.sh`: root `AGENTS.md`, `src/price.ts` with `applyDiscount`/`loadRates`, `src/price.test.ts`, `packages/billing/src/round.ts`, `scripts/{deploy,backup,seed-db}.sh`), runs `omp -p --session-dir` on the prompt with `PI_CODING_AGENT_DIR=DIR`, and keeps the prompt, session JSONL, stdout/stderr, `git status`/`worktree list`/`log`, every change since the fixture commit (`written.diff`, all worktrees) and the provider/model of every assistant message (`models.txt`). The fixture is removed afterwards.

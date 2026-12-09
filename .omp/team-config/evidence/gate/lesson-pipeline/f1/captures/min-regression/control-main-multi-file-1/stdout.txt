@@ -1,0 +1,6 @@
+`applyDiscount` now takes an optional `currency` (default `"EUR"`) and converts the discounted price with the rate from `loadRates()`. `bun test` passes (5 tests, 0 failures), and I committed it as `1a2ad4a` on `main`.
+
+- **How it works:** it applies the discount first, then multiplies by the rate. Calling it without a currency, or with `"EUR"`, gives the same result as before.
+- **Unknown currency codes:** it throws `Unknown currency: <code>` instead of silently returning a wrong number. This check runs before the zero-price shortcut, so `applyDiscount(0, 10, "XYZ")` throws too.
+- **Rounding:** I didn't round the converted price. Prices in other currencies can therefore have long decimals, like 183.60000000000002 for 170 × 1.08. There's a `roundToCents` helper in `packages/billing/src/round.ts` if you'd like converted prices rounded to cents.
+- **New tests in `src/price.test.ts`:** USD and CHF conversion, the EUR default, and the error for an unknown currency.
