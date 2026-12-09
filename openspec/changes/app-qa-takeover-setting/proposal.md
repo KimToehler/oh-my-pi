@@ -6,11 +6,10 @@ omp renamed the computer-use background setting: `computer.takeover` (values `fa
 
 ## What Changes
 
-- The skill's "Stay in the background" bullet and its proving section name `computer.takeover: refuse`; a pre-check that prints anything but `refuse` (the default `fallback` included) or fails stops the session before any `computer` call, and the skill says that the pre-check reads the configuration files, not a running session's `omp --config` overlay, so the outcome rule stays the stop for that case.
-- The installer's Phase 0 also checks every omp setting the shipped team-config Markdown names (an `omp config get` or `omp config set` command, a `` `key: value` `` code span, a code span after the word "setting"): an unknown key or a value the setting does not accept refuses the deploy before any file changes, naming file, line, reference and reason. On today's skill it refuses with `computer.backgroundFallback`; after the fix it passes.
-- The skill's "One target window" bullet becomes ordered steps (resolve, use, on failure, host window) holding every sentence of the old bullet, so a later edit can change one step without losing another's condition.
-- `app-qa-evidence` becomes the one statement of output-folder ownership and the search exclusions: the skill's section "Evidence you did not write" drops its copies of those clauses, names the rule and tells a QA session to read it before its first `mkdir` or search, and keeps only what the rule does not say (a flow's `--out` names a new child of the session's folder; during app QA no search turns ignore rules off).
-- A runtime check of the session's effective takeover setting stays out of scope (design, Non-Goals): `refuse` itself refuses every takeover route before anything is sent, and the session cannot read its effective value today without a change to the `computer` tool.
+- The skill's "Stay in the background" bullet and its proving section name `computer.takeover: refuse`, and the pre-check reads `cfg://computer.takeover` and `cfg://computer.enabled` with the `read` tool instead of `omp config get`: `cfg://` shows the value the session runs with, an `omp --config` overlay or session override included, while `omp config get` reads only the configuration files. Any value but `refuse` (the default `fallback` included) or a failed read stops the session before any `computer` call; kind 13's overlay run now expects that stop instead of a takeover outcome.
+- The installer's Phase 0 also checks every omp setting the shipped team-config Markdown names (an `omp config get` or `omp config set` command, a `cfg://` path, a dotted `` `key: value` `` code span, a dotted code span after the word "setting"): an unknown key or a value the setting does not accept refuses the deploy before any file changes, naming file, line, reference and reason. On today's skill it refuses with `computer.backgroundFallback`; after the fix it passes. `resolveSegments` of the `cfg://` handler is exported so the installer judges a `cfg://` path as the `read` tool does.
+- The skill's "One target window" bullet becomes a lead that says which steps a dialog check and a host-menu check run, and ordered steps (resolve, use, on failure, host window) holding every sentence of the old bullet, so a later edit can change one step without losing another's condition.
+- `app-qa-evidence` becomes the one statement of output-folder ownership and the search exclusions: the skill's section "Evidence you did not write" tells a QA session to read `rule://app-qa-evidence` right after the skill and before any other tool call, drops its copies of those clauses, and keeps only what the rule does not say (a flow's `--out` names a new child of the session's folder; during app QA no search turns ignore rules off).
 
 ## Capabilities
 
@@ -20,13 +19,13 @@ none
 
 ### Modified Capabilities
 
-- `app-qa-driver`: the requirement "Computer use is an exception for surfaces the driver cannot reach" names `computer.takeover` instead of `computer.backgroundFallback` and adds the pre-check's failure and overlay conditions.
+- `app-qa-driver`: the requirement "Computer use is an exception for surfaces the driver cannot reach" names `computer.takeover` instead of `computer.backgroundFallback`, checks the value the session runs with through `cfg://` instead of `omp config get`, and adds the overlay scenario.
 - `team-config-install`: a new requirement makes the installer refuse a deploy whose shipped Markdown names an omp setting that does not exist or a value it does not accept.
 
 ## Impact
 
-- `team-config/agent/skills/app-qa-drivers/SKILL.md` (sections "Evidence you did not write", "Computer use is an exception", "Proving a QA instruction change"); deployed to every agent dir by `bun scripts/install-team-config.ts`.
-- `scripts/install-team-config.ts` (Phase 0), a new `scripts/team-config-settings.ts`, `scripts/install-team-config.test.ts`; `team-config/README.md` (deploy checks paragraphs).
+- `team-config/agent/skills/app-qa-drivers/SKILL.md` (sections "Evidence you did not write", "Computer use for surfaces the driver cannot reach", "Proving a QA instruction change"); deployed to every agent dir by `bun scripts/install-team-config.ts`.
+- `scripts/install-team-config.ts` (Phase 0), a new `scripts/team-config-settings.ts`, `scripts/install-team-config.test.ts`; `packages/coding-agent/src/internal-urls/cfg-protocol.ts` (`resolveSegments` exported, no behaviour change); `team-config/README.md` (deploy checks paragraphs).
 - No change to `team-config/agent/rules/app-qa-evidence.md`, `team-config/agent/rules/ui-automation-credentials.md` or the `computer` tool and its settings.
 
 ## Follow-ups taken
