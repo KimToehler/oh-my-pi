@@ -6,6 +6,7 @@ import { getBundledModels } from "@oh-my-pi/pi-catalog/models";
 import { expandRoleAlias, normalizeModelPatternList } from "@oh-my-pi/pi-coding-agent/config/model-resolver";
 import { isEnoent, parseFrontmatter, TempDir } from "@oh-my-pi/pi-utils";
 import { type InstallOptions, installTeamConfig, runInstall, teamConfigTargets } from "./install-team-config";
+import { checkShippedSettingReferences } from "./team-config-settings";
 
 const dirs: TempDir[] = [];
 afterEach(async () => {
@@ -1114,6 +1115,12 @@ describe("shipped setting references", () => {
 			"agent/skills/s/SKILL.md:1 omp config get computer.backgroundFallback: unknown setting",
 		);
 		expect(await snapshot(t.agentDir)).toEqual(before);
+	});
+});
+
+describe("repository team config", () => {
+	test("names only registered omp settings", async () => {
+		expect(await checkShippedSettingReferences(path.join(import.meta.dir, ".."))).toEqual([]);
 	});
 });
 
