@@ -7,7 +7,7 @@ Defines which reviewer blockers must be fixed before a review or gate proceeds, 
 
 ### Requirement: Accept eligibility is the negation of the blocking threshold
 
-The definition SHALL make a blocker Accept-eligible only when it misses both limbs of the blocking threshold in `review-work/SKILL.md` and no exclusion applies; a severity label, the lens, the wording or any other predicate SHALL never make it eligible, and exclusions take precedence. A missing proof of any material behaviour or failure mode SHALL break the value proof; only a gap in the form of evidence for a behaviour that stays proven SHALL count as weaker proof.
+The definition SHALL make a blocker Accept-eligible only when it misses both limbs of the blocking threshold in the review-work reviewer briefs and no exclusion applies; a severity label, the lens, the wording or any other predicate SHALL never make it eligible, and exclusions take precedence. A missing proof of any material behaviour or failure mode SHALL break the value proof; only a gap in the form of evidence for a behaviour that stays proven SHALL count as weaker proof.
 
 #### Scenario: Weaker proof of an unaffected path
 

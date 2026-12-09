@@ -33,6 +33,8 @@ const INTERNAL_STEP = new RegExp(
 	"g",
 );
 const SKILL_POINTER = /team-config\/agent\/skills\/review-work\/([\w./-]+?):(\d+)/g;
+/** A phase-map row: the reference file and its Holds cell (`Phase 2 with both briefs, Phase 2.5`). */
+const MAP_ROW = /^\|\s*`references\/([\w.-]+\.md)`\s*\|([^|]*)\|/gm;
 
 interface Heading {
 	file: string;
@@ -126,6 +128,24 @@ export function checkReferences(files: FileMap): Failures {
 			if (file !== CORE && !named.has(file)) failures.core.push(`${file} is not named in the core`);
 		}
 		for (const file of named) if (!files.has(file)) failures.core.push(`core names missing file ${file}`);
+		const mapped = new Set<string>();
+		for (const [, target, holds] of core.matchAll(MAP_ROW)) {
+			const file = `${REFERENCES}${target}`;
+			const sections = holds
+				.split(",")
+				.map(item => item.replace(/\swith\s.*$/, "").trim())
+				.filter(Boolean);
+			for (const name of sections) {
+				mapped.add(name);
+				if (!files.has(file)) continue;
+				const holders = allHeadings.filter(heading => headingMatches(heading, name));
+				if (holders.some(heading => heading.file === file)) continue;
+				// A guarded heading found nowhere is reported once, by the uniqueness check below.
+				if (holders.length === 0 && GUARDED.includes(name)) continue;
+				failures.core.push(`core maps ${name} to ${file}, which lacks that heading`);
+			}
+		}
+		for (const name of GUARDED) if (!mapped.has(name)) failures.core.push(`${name} is not in the core's phase map`);
 	}
 
 	// 2. Guarded headings occur once; internal step references resolve.
@@ -217,7 +237,12 @@ function syntheticSkill(): Map<string, string> {
 	const files = new Map<string, string>([
 		[
 			CORE,
-			"# Review Work\n\n| File | Read |\n|---|---|\n| `references/phases.md` | always |\n| `references/fix-waves.md` | F2 |\n| `references/sections.md` | on demand |\n",
+			[
+				"# Review Work\n\n| File | Holds | Read |\n|---|---|---|",
+				"| `references/phases.md` | Phase 0, Phase 0.5, Phase 0.6, Phase 1, Phase 2 with both briefs, Phase 2.5, Phase 3, Phase 4, Phase 5 | always |",
+				"| `references/fix-waves.md` | Fix waves | F2 |",
+				"| `references/sections.md` | Change verification, Blocker disposition, Standing answers in a goal run | on demand |\n",
+			].join("\n"),
 		],
 		[
 			`${REFERENCES}phases.md`,
@@ -248,7 +273,7 @@ const shipped = await loadTeamConfig();
 const shippedFailures = checkReferences(shipped);
 
 describe("review-work references", () => {
-	it("core stays within budget and maps every reference file", () => {
+	it("core stays within budget and maps every reference file and phase to the file holding it", () => {
 		expect(shippedFailures.core).toEqual([]);
 	});
 
@@ -315,12 +340,22 @@ describe("review-work references", () => {
 				`${REFERENCES}extra.md is not named in the core`,
 			],
 			[
-				"mapped file missing",
+				"phase mapped to a file without its heading",
 				edit(
 					CORE,
-					"| `references/sections.md` | on demand |",
-					"| `references/sections.md` | on demand |\n| `references/gone.md` | never |",
+					"Phase 2.5, Phase 3, Phase 4, Phase 5 | always |\n| `references/fix-waves.md` | Fix waves |",
+					"Phase 2.5, Phase 4, Phase 5 | always |\n| `references/fix-waves.md` | Fix waves, Phase 3 |",
 				),
+				`core maps Phase 3 to ${REFERENCES}fix-waves.md, which lacks that heading`,
+			],
+			[
+				"guarded section missing from the map",
+				edit(CORE, "Change verification, ", ""),
+				"Change verification is not in the core's phase map",
+			],
+			[
+				"mapped file missing",
+				edit(CORE, "| on demand |", "| on demand |\n| `references/gone.md` | | never |"),
 				`core names missing file ${REFERENCES}gone.md`,
 			],
 			[
