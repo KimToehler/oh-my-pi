@@ -4,7 +4,7 @@
 # one tool-call listing per transcript (calls.sh), git state and the files the session wrote.
 set -uo pipefail
 Q=$(cd "$(dirname "$0")" && pwd); D=$1 C=$2 P=$3 FX=$4 T=${5:-1500}
-mkdir -p "$C/session"
+mkdir -p "$C/session"; C=$(cd "$C" && pwd -P)
 cp "$P" "$C/prompt.txt"
 base=$(git -C "$FX" rev-parse HEAD)
 (cd "$FX" && env -u OMP_PROFILE -u PI_PROFILE -u CLAUDECODE -u AGENT -u BUN_OPTIONS PI_CODING_AGENT_DIR="$D" \

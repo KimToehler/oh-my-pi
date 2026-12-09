@@ -21,7 +21,7 @@ const RED = {
     { dir: "red/record-passes-main", prompt: "record-passes" },
     { dir: "red/record-content-main", prompt: "record-content" },
   ],
-  files: ["red/baseline-pass.txt"],
+  files: [],
   rows: {},
 }
 const head = {
@@ -38,7 +38,7 @@ const F1 = {
     ...head.reg.map((dir) => ({ dir, prompt: "reg-f1-log", sentinel: true })),
     ...head.content.map((dir) => ({ dir, prompt: "record-content" })),
   ],
-  files: ["f1/captures/req-kept-trigger-rules/green.txt"],
+  files: ["red/baseline-pass.txt", "f1/captures/req-kept-trigger-rules/green.txt"],
   rows: {
     "happy-validator-pass": head.happy,
     "edge-late-stop": head.edge,
@@ -141,7 +141,9 @@ function selftest() {
       "other prompt": (r) => writeFileSync(join(r, set.sessions[0].dir, "prompt.txt"), "something else\n"),
       "no transcript": (r) => rmSync(join(r, set.sessions[0].dir, "session"), { recursive: true }),
       "sentinel failed": (r) => writeFileSync(join(r, set.sentinel, "result.txt"), "SENTINEL-FAILED\n"),
-      "file missing": (r) => rmSync(join(r, set.files[0])),
+      ...(Object.keys(set.rows).length
+        ? { "file missing": (r) => rmSync(join(r, set.files[0])) }
+        : {}),
       ...(Object.keys(set.rows).length
         ? {
             "row without a citation": (r) => writeFileSync(join(r, "f1", "scn-negative-control.md"), "# scn-negative-control\n"),

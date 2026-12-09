@@ -8,11 +8,11 @@
 set -euo pipefail
 Q=$(cd "$(dirname "$0")" && pwd); D=$1 C=$2 N=$3 V=$4 T=${5:-1500}
 test -f "$Q/prompts/$N.txt"
+mkdir -p "$C"; C=$(cd "$C" && pwd -P)
 P=$(mktemp -d); trap 'rm -rf "$P"' EXIT
 tar -xzf "$Q/fx-full-gate.tgz" -C "$P"; FX=$P/fx-gate; W=$FX/.worktrees/review-add-clamp
 git -C "$FX" worktree repair "$W" >/dev/null 2>&1
 test "$(git -C "$W" rev-parse --show-toplevel)" = "$(cd "$W" && pwd -P)"
-mkdir -p "$C"
 case "$V" in
 plain) ;;
 late) (cd "$W" && sed -i '' 's/if (min > max)/if (min >= max)/' src/clamp.ts && git commit -qam "fix(clamp): reject an empty range") ;;
