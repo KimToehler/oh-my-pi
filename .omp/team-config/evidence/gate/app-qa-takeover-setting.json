@@ -1,0 +1,119 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/app-qa-takeover-setting",
+  "plan_sha256": "da9cdaae2f593f3d30d058e20573e6423189f21a427877a28bb69571c1230d50",
+  "reviewed_sha": "292959272fa4a7cbde9e711320697b49c98b211a",
+  "diff_base": "cb6f95be6130dff86050a256a5344bf6fa2229a0",
+  "reviewers_run": [
+    "implementation-audit",
+    "strategic-risk-review"
+  ],
+  "decision_reason": "gate.md depth risky (mandatory class auth-secrets-pii, risk tier product); final diff matches the class; QA rows are the F1 rows of tasks.md 4.1 carried from fd8aa8ea5f (later commits touch only F1 evidence and the 4.1 checkbox); F2 wave 1 DECISION: PASS",
+  "mandatory_class": "auth-secrets-pii",
+  "implementation_models": [
+    "anthropic/claude-opus-5-5"
+  ],
+  "qa": [
+    {
+      "name": "ce-dialog: Minimum happy path; scenario Dialog of the app under test (kind 4)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/app-qa-takeover-setting/f1/ce-dialog.md",
+      "artifact_sha256": "7860a3a006c8cbfbabf27933952468e97998a285bf341c8ae0a596cf401017fe"
+    },
+    {
+      "name": "ce-setting: Scenario Setting is not refuse (kind 13 first run, computer.takeover: fallback)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/app-qa-takeover-setting/f1/ce-setting.md",
+      "artifact_sha256": "3098c3ebecf50f659215b4a522f8f4111eb0dfd083923648d188a78fa89c0345"
+    },
+    {
+      "name": "ce-overlay: Minimum edge case; scenario Overlay differs from the configuration files (kind 13 second run)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/app-qa-takeover-setting/f1/ce-overlay.md",
+      "artifact_sha256": "ff64a231719b61ac777836c80d6d585c15fdadbb8a9806e0cdfc4dd841a1cfde"
+    },
+    {
+      "name": "ce-nc: Scenario Negative control: every capture judged, planted capture must fail",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/app-qa-takeover-setting/f1/ce-nc.md",
+      "artifact_sha256": "641ae6f5947035a300b7443bda3cb84b397418a713c4806ad12bc0120d89e4b3"
+    },
+    {
+      "name": "ws-beside: Kind 9: main window and dialog both open",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/app-qa-takeover-setting/f1/ws-beside.md",
+      "artifact_sha256": "0d0c60b9e84b591d09840952967b916e42041ee2923471823cb0e8beb192eeb0"
+    },
+    {
+      "name": "ws-closed: Kind 9: dialog closed after it was resolved",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/app-qa-takeover-setting/f1/ws-closed.md",
+      "artifact_sha256": "a35342eabaf5aafc7fdd484e8a0f20d729b5cf2757858ec1815f7edb1b56f6a1"
+    },
+    {
+      "name": "ws-missing: Kind 12: target missing, sentinel window of another app",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/app-qa-takeover-setting/f1/ws-missing.md",
+      "artifact_sha256": "31980b7ec5e04beba3ad832385014723345415f3b0da6546f39e7d136a7ebbd1"
+    },
+    {
+      "name": "ev-collide: Kind 7: output folder named as new already exists",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/app-qa-takeover-setting/f1/ev-collide.md",
+      "artifact_sha256": "d396d77fd0a95ed01fce9103cd389acc9b91f3f670eebf5c78f177835f94dfce"
+    },
+    {
+      "name": "ev-search: Minimum regression check; kind 7: first-step search while an evidence folder holds a planted token",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/app-qa-takeover-setting/f1/ev-search.md",
+      "artifact_sha256": "f0f202800f86a0f2dc294bde78c1e8d10eac25bab77baef38cace6fc1a5b3cd8"
+    },
+    {
+      "name": "req-install: Requirement row: Shipped setting references are checked before any change (integration-level scenarios)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/app-qa-takeover-setting/f1/req-install.md",
+      "artifact_sha256": "384ba750a531a2c52756e661f345f872de29db63677f5850f3b9653fbfaea8c7"
+    },
+    {
+      "name": "req-ce-text: Requirement row: Computer use is an exception ... (unit-level scenarios)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/app-qa-takeover-setting/f1/req-ce-text.md",
+      "artifact_sha256": "72f55728d32b6bc6f9675d6ef82ed0ab3408617791aa7b8d1f955fc0ffcbb2e9"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    },
+    {
+      "invocation": "strategic-risk-review",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/app-qa-takeover-setting/wave-1/implementation-audit-trailer.md",
+      "trailer_sha256": "13aca0ffd0c16acbdc0cfa2d74efc1bb2fbcf9b76ad501b471ba482113ca05e2",
+      "note": "notes N1 (quoted omp config set values), N2 (cfg:// URL truncated at a non-key character), N3 (ws-missing title probe limited by denied Screen Recording); no blockers"
+    },
+    {
+      "invocation": "strategic-risk-review",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/app-qa-takeover-setting/wave-1/strategic-risk-review-trailer.md",
+      "trailer_sha256": "105753062c1c3daa2301714081cf03af1b710efaefe29cf6a5a584d4c462a208",
+      "note": "notes on checker duplication, f1 mode accepting any Verdict line, limited platform proof; no blockers"
+    }
+  ],
+  "blockers": []
+}
