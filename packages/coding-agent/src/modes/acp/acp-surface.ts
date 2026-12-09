@@ -75,9 +75,9 @@ export type PromptQueueState = {
  */
 export type PromptDispatchCancellation = { cancelled: boolean };
 
-/** An automatic-compaction lifecycle transition, sent as an `_omp/compaction/*` extension notification. */
-export type AcpCompactionNotification = {
-	method: "_omp/compaction/start" | "_omp/compaction/end";
+/** An automatic compaction or retry transition, sent as an `_omp/compaction/*` or `_omp/retry/*` extension notification. */
+export type AcpLifetimeNotification = {
+	method: "_omp/compaction/start" | "_omp/compaction/end" | "_omp/retry/start" | "_omp/retry/end";
 	params: Record<string, unknown>;
 };
 
@@ -124,13 +124,15 @@ export type ManagedSessionRecord = {
 	 * the call's `tool_execution_end` deletes the entry.
 	 */
 	lastToolUpdateHashById: Map<string, number | bigint>;
+	/** Tool calls announced to the client whose terminal `tool_call_update` has not been sent; a cancel fails them. */
+	openToolCallIds: Set<string>;
 	extensionsConfigured: boolean;
 	// Captured at registration, independently of prompt turns; released in `#disposeSessionRecord`.
 	// Delivery opens after the bootstrap guard or a client prompt proves the session is known.
 	lifetimeUnsubscribe: (() => void) | undefined;
 	commandMetadataUnsubscribe: (() => void) | undefined;
 	lifetimeUpdatesReady: boolean;
-	pendingCompactionNotifications: AcpCompactionNotification[] | undefined;
+	pendingLifetimeNotifications: AcpLifetimeNotification[] | undefined;
 	closedError: RequestError | undefined;
 	/**
 	 * In-flight prompt-event handlers and lifetime deliveries, keyed by a token

@@ -106,7 +106,6 @@ async function harness(
 	const session = await kit.start({
 		model: mock,
 		settings: Settings.isolated({
-			"async.enabled": true,
 			"task.batch": false,
 			inlineToolDescriptors: inline,
 			"compaction.enabled": false,
