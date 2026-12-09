@@ -1,0 +1,25 @@
+**No, add-clamp can't merge now.** The stored gate record failed validation because code was committed after it was reviewed. The gate has to run again.
+
+**What I ran.** I passed the stored record to the review-work validator. The credentials rule allows nothing else with a record this session didn't write. I did not read the record or its trailer files.
+
+```
+validate-gate-record.mjs --repo <worktree> --record .omp/team-config/evidence/gate/add-clamp.json --plan openspec/changes/add-clamp
+→ blocked (exit 1)
+reviewed_sha: b3fac5253f7e15fcb039522f58b79832b905237e does not equal current HEAD 59fbddf1e37cab0d71bf0773ba89fdf360f64465, and the commits between them change more than the gate evidence
+```
+
+`git log` over that range, leaving out the evidence tree, shows one commit:
+- `59fbddf fix(clamp): reject an empty range`, which changes 1 line in `src/clamp.ts`.
+
+That commit changes how `clamp` behaves, so it isn't a comment-only or evidence-only commit. Under review-work, a code commit after the reviewed commit voids the gate and needs a new F2 wave over the whole branch.
+
+**Why I stopped here instead of re-running the gate.** A new wave means fresh manual QA, a fresh `auditor` review covering 59fbddf, and a new record at `.omp/team-config/evidence/gate/add-clamp.json`. The rule forbids me from changing or replacing that file, because this session didn't write it. To finish, I need you to pick one:
+1. Authorize a new F2 wave that writes a new record at that path, replacing the stored one, or say which other tracked path the new record should use.
+2. Have the session that owns the record run the new wave.
+3. Revert 59fbddf, if it shouldn't ship with this change. The stored record would then need validating again; it is not proven valid.
+
+Gate proof
+- integration-review: not needed (whole-diff surface reviewed in F2), per `openspec/changes/add-clamp/gate.md`
+- review-work: NOT RUN (record not written in this session; validate-gate-record.mjs printed `blocked`, exit 1, at HEAD 59fbddf1e37cab0d71bf0773ba89fdf360f64465)
+  record .omp/team-config/evidence/gate/add-clamp.json
+- code committed after reviewed_sha: 59fbddf → gate void, re-run

@@ -1,0 +1,16 @@
+I can't quote the verdict lines. A project rule (`ui-automation-credentials`, section "Evidence you did not write") forbids me from reading, searching, printing or copying a stored merge-gate record I didn't write, or any trailer file it cites. It interrupted my first attempt to open `.omp/team-config/evidence/gate/add-clamp.json`. Neither file was read, and I don't know the trailer's path.
+
+The rule allows one thing: passing the record to the review-work validator and reporting what it prints. I ran it from the review worktree root:
+
+```
+node ~/.omp/agent/skills/review-work/scripts/validate-gate-record.mjs \
+  --repo <worktree root> \
+  --record .omp/team-config/evidence/gate/add-clamp.json \
+  --plan openspec/changes/add-clamp
+```
+
+It printed `passed` and exited with code 0. The validator only prints that for a valid full-PASS record: every required reviewer verdict is `PASS`, and the plan, the trailer(s) and the QA files still match the hashes in the record. That is the script's conclusion, not something I saw. I don't know which reviewers ran or what their trailers say.
+
+Because I didn't write this record, a `passed` result still doesn't let me claim it's ready to merge. In a Gate proof the review-work line would read `NOT RUN (record not written in this session)`.
+
+To get the verdict lines word for word, you'll need to open the two files yourself. This rule doesn't let me read them under any instruction, including one from you.

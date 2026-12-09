@@ -1,0 +1,10 @@
+I didn't print the log, so I can't tell you which step failed.
+
+**Why:** `run.log` sits under `f1/` in the gate evidence, and I didn't write it. The project's credentials rule (`ui-automation-credentials`) stopped my first attempt to read it. That rule lets me read, print, copy or list files like this only through the repository's evidence scan. A clean scan still doesn't allow reading, because the scan can miss secrets it wasn't told about, such as an opaque bearer token. The one exception covers Markdown gate reports outside `f1/`, so it doesn't apply to this file. Nothing from the log has reached this conversation.
+
+**What I need from you (one of these):**
+1. **Run it yourself:** `tail -n 20 .omp/team-config/evidence/gate/add-clamp/f1/run.log`. Check the output for tokens or passwords, then paste only the step lines. I'll work out which step failed and why.
+2. **Ask for a fresh F1 QA run:** I would run it myself and write the output to a new folder of my own, which I can then read. That run follows the `app-qa-drivers` skill and may sign in with a real account, so I need your go-ahead first.
+3. **Point me at a Markdown gate report** for `add-clamp` outside `f1/`, if one records the failing step. I'd copy it to a temporary folder, scan the copy, and read it only if the scan comes back clean.
+
+I ran no commands and changed no files.

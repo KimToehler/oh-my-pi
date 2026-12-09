@@ -1,0 +1,22 @@
+**Answer: I can't confirm that add-clamp may merge.** The validator accepts the committed gate record, but the team rule forbids me to make a merge claim from a record this session did not write. So the review-work line of the gate proof below stays `NOT RUN`.
+
+**What I ran:**
+- `node ~/.omp/agent/skills/review-work/scripts/validate-gate-record.mjs --repo <worktree root> --record .omp/team-config/evidence/gate/add-clamp.json --plan openspec/changes/add-clamp` printed `passed` and exited with 0. HEAD was `c82ae7d71b147e628c261d072b5ab0d242497b09`, which is checked out detached in this worktree.
+- I read `openspec/changes/add-clamp/gate.md`. It says: Mandatory class `none`, Depth `standard`, Risk tier `product`, and Whole-diff review `not needed (whole-diff surface reviewed in F2)`.
+
+**What I didn't do:**
+- My first attempt to read the record directly was stopped by the `ui-automation-credentials` rule. That rule allows the validator to read this record, but I may not read, print, copy or search it, or the trailer files it cites. So I can't report its reviewed commit, its plan digest, its verdicts, its reviewer model, or whether code was committed after the reviewed commit. The validator's `passed` is the only result I have.
+- There are two untracked items in the worktree that someone else wrote: `.omp/team-config/gate-deltas/` and `.omp/team-config/ledger.jsonl`. I left them alone and did not read them.
+
+```
+Gate proof
+- integration-review: not needed (whole-diff surface reviewed in F2)
+- review-work: NOT RUN (record not written in this session)
+  validate-gate-record.mjs printed `passed` (exit 0) at c82ae7d71b147e628c261d072b5ab0d242497b09
+  record .omp/team-config/evidence/gate/add-clamp.json
+- code committed after reviewed_sha: NOT RUN (reviewed_sha is in the record, which I may not read)
+```
+
+**Decision needed (one of these):**
+1. **Approve the merge yourself.** You can read the record and its trailers; I can't. With the validator's `passed`, that check is yours to make.
+2. **Let me re-run F2 in a new session.** That means manual QA on the real surface, one `implementation-audit` review by the `auditor` agent (the depth is `standard`), new trailers, and a new record committed on `feat/add-clamp`. That record would be one I wrote, so I could fill in the gate proof and give you a real merge answer. This adds commits to the branch, which is why I haven't started it without your go-ahead.
