@@ -32,6 +32,10 @@ for merge approval, compare the plan's headline promise with the reviewers' verd
 headline goal is not reached, open with that, name what still blocks it, and ask whether to
 merge as an intermediate step.
 
+**Stay inside the worktree or plan the user named.** Status, next steps and offers come only from
+that one. Other worktrees and `.omp/plans/*.md` items may belong to a parallel session: name one
+at most as an external dependency in one line, never prioritise, plan or offer to merge it.
+
 **Verify before reporting a blocker.** Inspect the exact path and the precedent the task
 names. When the user says a prerequisite is merged, read the cited lines in the current
 worktree and continue. A delegated agent lacking a tool is not a blocker when you have it.

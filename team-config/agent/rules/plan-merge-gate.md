@@ -51,6 +51,10 @@ Every class is derived from the behaviour and reach of the delivered change, nev
   Changing a review, gate or release mechanism does not make a plan `product` by itself.
   A change to what the merge-gate record, its trailers or the record validator, including the
   modules it imports, bind or accept reaches the audit trail and is `product`.
+  An internal-tooling plan's invariants protect **decision correctness** (matched conditions, complete data, honest
+  eligibility); hardening beyond that is a follow-up driven by real use. Before the gate, write
+  the **value proof**: the one real end-to-end run whose result the user would act on, run before
+  any review wave.
 - `personal`: a local tool for one user opts out with `- Merge gate: not applicable (<reason>)`;
   the validator refuses `Risk tier: personal`.
 - The value is exactly one tier word; the reason goes into `Author's risk assessment`.

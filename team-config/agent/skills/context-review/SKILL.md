@@ -51,9 +51,9 @@ One line each, in a table with its token estimate:
 
 - An on-demand rule needs a description that names its trigger ("Read before ...", "Use when editing ...");
   the model reads the body only when the description fits the work.
-- Learned lessons: one that applies to a whole repo or the team becomes a rule (`rule://lesson-scope`
-  says where); an obsolete one is deleted from `learned.md`. Lessons stranded in a removed worktree's
-  memory directory are moved or dropped.
+- Learned lessons: `rule://lesson-filing` says where each one belongs (a test, a comment, a loaded
+  `AGENTS.md`, or a rule); an obsolete one is deleted from `learned.md`. Lessons stranded in a removed
+  worktree's memory directory are moved or dropped.
 - Ownership decides the route: `git log --format=%an -- <file> | sort | uniq -c`. A file maintained
   upstream (the repo has an `upstream` remote and most commits are not ours) is changed through an
   upstream PR, never trimmed in the fork; follow the repository's rules for posting to GitHub.

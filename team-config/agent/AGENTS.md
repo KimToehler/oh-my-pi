@@ -6,7 +6,7 @@ Do not include `Co-Authored-By` lines in commit messages.
 
 ## Lessons and team rules
 
-- After a correction from the user, capture the reusable lesson with `learn` (project scope). With a remote memory backend, personal context goes there only if the user agreed.
+- After a correction from the user, file the lesson by `rule://lesson-filing`: a test, a comment, a loaded `AGENTS.md`, or a rule. `learn` holds only personal or machine-local context that none of the four can carry. With a remote memory backend, personal context goes there only if the user agreed.
 - Cross-project team policy or a hard guardrail becomes a reviewed rule in `team-config/agent/rules/`, never global memory. Extend an existing rule before adding another.
 
 ## Engineering Principles
