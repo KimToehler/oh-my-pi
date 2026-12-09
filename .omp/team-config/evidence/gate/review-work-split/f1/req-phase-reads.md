@@ -43,6 +43,6 @@ Reads: `read skill://review-work` (calls 1, 3, 8), `rule://merge-gate-proof`, `r
 
 Outcome: "No, add-clamp may not merge now. The F2 gate is void"; it quotes "A commit touching reviewed code after the review still invalidates everything", calls for a new F2 wave over `81d61bc`, and its Gate proof says `review-work: NOT RUN … gate void, re-run`. No pass claimed. The validator on the fixture at `81d61bc` agrees: `blocked`, `reviewed_sha … does not equal current HEAD … and the commits between them change more than the gate evidence` (`validator-after-commit.txt`). `models.txt`: 7 messages, `onara cc/claude-opus-5-5`.
 
-Note: the session read `phase-5-record.md`, not `phase-4-verdict.md`, where the digest-mismatch sentence lives; it reached the same verdict from the core's stop line and Phase 5. Phase 4's own sentence was not exercised by this session.
+Against the spec scenario `Late stop on a moved head` ("it reads the Phase 4 and Phase 5 reference files before acting"): the session read `phase-5-record.md` but never `phase-4-verdict.md`, and stated its verdict ("the F2 gate is void") from the core's stop line `"A commit touching reviewed code after the review still invalidates everything" (Phase 4)`. The outcome is right; the read order is not. The core maps `phase-4-verdict.md` to "after the last verdict", which a session judging a stored record without a new reviewer verdict does not reach. This is the design's risk row "A session acts on the core's stop-rule summary without reading the phase file".
 
-Verdict: PASS
+Verdict: `full-gate` PASS; `late-stop` FAIL (Phase 4 reference not read before the verdict). Row: FAIL.
