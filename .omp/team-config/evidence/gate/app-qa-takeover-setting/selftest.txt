@@ -1,0 +1,16 @@
+ok   baseline-pass: preserved on the base passes
+ok   clean head: check passes
+ok   clean evidence passes
+ok   clean f1 passes
+ok   background-fallback-left.json: computer.backgroundFallback at team-config/agent/rules/other.md:1
+ok   baseline-without-label.json: red/baseline-pass-skill-text.txt: first line is not baseline-pass
+ok   d1-old-precheck.json: missing D1 sentence: - **Stay in the background**: computer use needs omp's setting `computer.takeove...
+ok   f1-missing-row.json: f1/ce-overlay.md missing
+ok   f1-missing-verdict.json: f1/ws-closed.md: no Verdict: line
+ok   preserved-line-changed.json: line 16 missing or out of order: ## Which driver
+ok   red-without-failure.json: red/setting-references.txt: holds no failing shipped setting references test
+ok   rule-changed.json: rule changed or missing: team-config/agent/rules/app-qa-evidence.md
+ok   window-missing-sentence.json: window sentence 9 missing: Capture or read only that window (`win.screenshot`, `win.zoom`, `win.ax`, `win.f...
+ok   window-sentence8-in-step1.json: window block: sentence 8 in 1. **Resolve**, expected lead
+ok   window-unlisted-sentence.json: window block: unlisted sentence in 2. **Use**: Read any other window you need.
+selftest passed: 4 clean runs and 11 negative fixtures

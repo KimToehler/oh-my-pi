@@ -4,7 +4,7 @@ Paths: `E` = `.omp/team-config/evidence/gate/app-qa-takeover-setting`, `C` = `op
 
 ## 1. Change checker
 
-- [ ] 1.1 Write `C` with the modes `selftest`, `preserved`, `check`, `evidence` and `f1` of design D6 and its fixtures in `openspec/changes/app-qa-takeover-setting/check-fixtures/`; `selftest` runs every fixture, exits non-zero when a negative fixture passes or the clean fixture fails, and its output is kept at `E/selftest.txt`. Verify: `node openspec/changes/app-qa-takeover-setting/check-skill-text.mjs selftest`
+- [x] 1.1 Write `C` with the modes `selftest`, `preserved`, `check`, `evidence` and `f1` of design D6 and its fixtures in `openspec/changes/app-qa-takeover-setting/check-fixtures/`; `selftest` runs every fixture, exits non-zero when a negative fixture passes or the clean fixture fails, and its output is kept at `E/selftest.txt`. Verify: `node openspec/changes/app-qa-takeover-setting/check-skill-text.mjs selftest`
 - [ ] 1.2 Baseline first, on the unchanged `S`: keep the output of `node C preserved`, under a first line `baseline-pass`, at `E/red/baseline-pass-skill-text.txt`, and the failing output of `node C check` at `E/red/skill-text.txt`. Verify: `node openspec/changes/app-qa-takeover-setting/check-skill-text.mjs preserved`
 
 ## 2. Installer check of setting references

@@ -1,0 +1,1 @@
+{"mode":"check","expect":"unlisted sentence in 2. **Use**","edits":[{"file":"team-config/agent/skills/app-qa-drivers/SKILL.md","find":"  2. **Use**: ","replace":"  2. **Use**: Read any other window you need. "}]}

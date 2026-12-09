@@ -1,0 +1,1 @@
+agent/skills/app-qa-drivers/SKILL.md:123 omp config get computer.backgroundFallback: unknown setting

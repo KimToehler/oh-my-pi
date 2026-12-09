@@ -1,0 +1,1 @@
+{"mode":"check","expect":"computer.backgroundFallback at team-config/agent/rules/other.md:1","edits":[{"file":"team-config/agent/rules/other.md","write":"Run `omp config get computer.backgroundFallback` first.\n"}]}

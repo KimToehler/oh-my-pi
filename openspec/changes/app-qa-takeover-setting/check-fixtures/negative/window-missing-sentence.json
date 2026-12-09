@@ -1,0 +1,1 @@
+{"mode":"preserved","expect":"window sentence 9 missing","edits":[{"file":"team-config/agent/skills/app-qa-drivers/SKILL.md","find":"Capture or read only that window (`win.screenshot`, `win.zoom`, `win.ax`, `win.find`). ","replace":""}]}

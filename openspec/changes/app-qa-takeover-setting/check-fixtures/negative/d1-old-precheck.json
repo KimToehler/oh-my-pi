@@ -1,0 +1,1 @@
+{"mode":"check","expect":"missing D1 sentence","edits":[{"file":"team-config/agent/skills/app-qa-drivers/SKILL.md","find":"`computer.takeover: refuse`, as it needs `computer.enabled: true`.","replace":"`computer.backgroundFallback: refuse`, as it needs `computer.enabled`."}]}

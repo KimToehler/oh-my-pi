@@ -1,0 +1,4 @@
+BASE 1111111111111111111111111111111111111111
+missing D1 sentence: - **Stay in the background**: computer use needs omp's setting `computer.takeover: refuse`, as i...
+computer.backgroundFallback at team-config/agent/skills/app-qa-drivers/SKILL.md:123
+check: 2 failures

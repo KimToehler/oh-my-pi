@@ -1,0 +1,1 @@
+{"mode":"evidence","expect":"first line is not baseline-pass","edits":[{"file":"red/baseline-pass-skill-text.txt","find":"baseline-pass\n","replace":""}]}
