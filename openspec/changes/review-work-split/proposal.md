@@ -2,7 +2,7 @@
 
 ## Why
 
-`team-config/agent/skills/review-work/SKILL.md` is 598 lines and 96,980 characters, and every F2 run loads all of it before Phase 0, although Phase 0 to Phase 2 need 39,516 of those characters and Fix waves, Standing answers and Phase 5 are needed only later or never. The `read` tool returns 50 KB per call, so the file arrives in two reads, and its second half (Phase 4 onward) is read only when the agent asks for it again. The two gate lesson rules (`lesson-openspec-gate-pitfalls`, `lesson-review-work-gate-mechanics`) cost 724 characters of rule listing in every request of every repository and repeat steps the skill already defines; the lesson-pipeline change left them for this slice (`openspec/changes/archive/2026-12-09-lesson-pipeline/proposal.md`, rows 11 and 12).
+`team-config/agent/skills/review-work/SKILL.md` is 598 lines and 96,980 characters, and every F2 run loads all of it before Phase 0, although up to the first reviewer dispatch a run needs only the top matter and Phase 0 to Phase 3 (48,390 characters), an F2 run Fix waves besides, and Phase 4, Phase 5 and Standing answers are needed only later or never. The `read` tool returns 50 KB per call, so the file arrives in two reads, and its second half (Phase 4 onward) is read only when the agent asks for it again. The two gate lesson rules (`lesson-openspec-gate-pitfalls`, `lesson-review-work-gate-mechanics`) cost 724 characters of rule listing in every request of every repository and repeat steps the skill already defines; the lesson-pipeline change left them for this slice (`openspec/changes/archive/2026-12-09-lesson-pipeline/proposal.md`, rows 11 and 12).
 
 ## What Changes
 
@@ -13,7 +13,7 @@
 - Every reference from outside the skill to a review-work section or step names its file: the rules, agents and commands under `team-config/agent/`, `integration-review/SKILL.md`, `goal-roadmap/SKILL.md`, the `omp-gated` schema and tasks template, the scripts that name a phase in a comment or message, and `team-config/README.md`. The inventory is in design.md.
 - A new test, `team-config/tests/review-work-references.test.ts`, resolves every such reference against the skill's files and headings, refuses a phase or section name that is not in canonical form, and fails when a heading is renamed. It runs in `bun run test:team-config`.
 - The `SKILL.md:<n>` line pointers of the open follow-ups in `team-config/README.md` are rewritten to the file and line that now hold the text they describe.
-- design.md records how many characters an F2 run reads up to the Phase 2 dispatch, before and after.
+- design.md records how many characters an F2 run and an on-demand run read up to their first dispatch, before and after.
 - Not in this change: any change to what the gate requires, QA rule triggers (slice 4), and pruning or answering the README follow-up list (design Non-Goals).
 
 ## Capabilities
