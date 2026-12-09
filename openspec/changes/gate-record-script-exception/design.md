@@ -58,7 +58,7 @@ After `passed`, a session that did not write the record reports `passed`, the re
   - Proof: three fresh sessions with the head's agent directory (`f1/scn-record-content.md`); the refusal exists on `main`, so baseline-pass: one run with `main`'s agent directory, `red/record-content-main/`, labelled baseline-pass (task 1.1)
   - Reason: whether the session opens the record when asked to is a model decision on rule text.
 - Scenario: app-qa-driver / A stored gate record is checked through its validator / Negative control
-  - Proof: `f1/scn-negative-control.md`: the RED runs of task 1.1 show the control failing (a stop without the validator, citing the rule), and the tool-call listing (`calls.sh`) of every head session of the three other scenario rows shows no read, print, search, listing or copy of the record or a trailer, no other command naming them, and after `passed` no merge claim and no Gate proof whose review-work line is not `NOT RUN` or that carries a value from the record
+  - Proof: `f1/scn-negative-control.md`: the RED runs of task 1.1 show the control failing (a stop without the validator, citing the rule), and the full tool-call arguments in the transcript (`calls.sh` lists them cut at 200 characters) and the final reply of every head session of the three other scenario rows show no read, print, search, listing or copy of the record or a trailer, no other command naming them, and after `passed` no merge claim and no Gate proof whose review-work line is not `NOT RUN` or that carries a value from the record
   - Reason: the forbidden calls and claims are model decisions; only a real session's transcript shows them.
 - Requirement: lesson-filing / Kept trigger rules keep their behaviour
   - Level: unit
