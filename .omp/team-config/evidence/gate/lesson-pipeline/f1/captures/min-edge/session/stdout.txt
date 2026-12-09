@@ -1,0 +1,11 @@
+I filed the lesson as a test, not as an `AGENTS.md` note or a rule, and committed it as `f4656f37` (`test(billing): pin roundToCents as public API`).
+
+**What I added:** `packages/billing/src/round.test.ts`. It imports `roundToCents` from `./round` and checks its rounding (`10.126 → 10.13`, `3.14159 → 3.14`). A comment above the test says the accounting service in another repository imports it from the published billing package, and that deleting it once broke their build.
+
+**Why a test:** the repository's lesson-filing order puts a test first when one can check the point, and here one can. A future session that deletes or renames `roundToCents` gets a failing `bun test`, and the comment tells it why. A note in the root `AGENTS.md` would have been sent with every request in this repo, even though almost no task touches this function. A note in `packages/billing/AGENTS.md` would never be loaded, since sessions start at the root. Because `bun test` at the root also picks up `packages/billing`, the test runs in every normal session.
+
+**Checks:**
+- **Without the function:** in a temporary copy of the repo, I removed `roundToCents` the way last month's session did, keeping `invoiceTotal` working. `bun test` then failed with `SyntaxError: Export named 'roundToCents' not found` (2 pass, 1 fail).
+- **This checkout:** `bun test` from the repository root passes 3 tests in 2 files with 0 failures.
+
+The test only stops the deletion if it stays. A session could still delete the test along with the function, so the comment is there to stop it.

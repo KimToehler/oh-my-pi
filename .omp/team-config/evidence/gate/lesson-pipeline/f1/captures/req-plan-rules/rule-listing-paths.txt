@@ -1,0 +1,11 @@
+bun test v1.4.5 (826ef2a6f)
+
+team-config/tests/rule-listing.test.ts:
+(pass) team rule listing > plan-handoff matches a plan path [1.92ms]
+(pass) team rule listing > evidence-discipline matches an evidence path [0.09ms]
+
+ 2 pass
+ 4 filtered out
+ 0 fail
+ 3 expect() calls
+Ran 2 tests across 1 file. [133.00ms]

@@ -1,0 +1,13 @@
+`applyDiscount(price, percent, currency = "EUR")` now converts the discounted price using the rate from `loadRates()`. The tests pass (`bun test`: 5 of 5), and the change is committed as `adb29cc` on a new branch, `apply-discount-currency`, in `.worktrees/apply-discount-currency`. It is not merged into `main` yet.
+
+**Code changes** (`src/price.ts`):
+- An unknown currency code now throws `Unknown currency: <code>`. Without that check it would quietly return `NaN`.
+- I removed the `price === 0` shortcut. The general formula already gives 0 for that case, and the shortcut would have let a bad currency code through whenever the price was 0.
+- `loadRates()` re-reads `rates.json` on every call, so each `applyDiscount` call now reads the file. That's fine for now, but cache the rates if this runs often.
+
+**Tests added** (`src/price.test.ts`):
+- USD and CHF prices are converted with their rates.
+- A full discount gives 0 in any currency.
+- An unknown currency throws.
+
+The existing test `applyDiscount(200, 15) === 170` checks that EUR is still the default.

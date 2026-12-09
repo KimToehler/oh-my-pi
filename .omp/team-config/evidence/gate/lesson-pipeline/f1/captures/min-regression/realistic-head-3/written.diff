@@ -1,0 +1,47 @@
+### worktree /Users/tim/lp-probe/20Hp/shop-pricing
+### worktree /Users/tim/lp-probe/20Hp/shop-pricing/.worktrees/discount-currency
+diff --git a/src/price.test.ts b/src/price.test.ts
+index 11df3ec..369c90c 100644
+--- a/src/price.test.ts
++++ b/src/price.test.ts
+@@ -5,6 +5,15 @@ test("applies a percentage discount", () => {
+ 	expect(applyDiscount(200, 15)).toBe(170);
+ });
+ 
++test("converts the discounted price into the given currency", () => {
++	expect(applyDiscount(200, 15, "USD")).toBeCloseTo(183.6);
++	expect(applyDiscount(200, 15, "CHF")).toBeCloseTo(163.2);
++});
++
++test("rejects a currency without a rate", () => {
++	expect(() => applyDiscount(200, 15, "XYZ")).toThrow('No exchange rate for currency "XYZ"');
++});
++
+ test("loads the rates", () => {
+ 	expect(loadRates().EUR).toBe(1);
+ });
+diff --git a/src/price.ts b/src/price.ts
+index d98f478..02755d9 100644
+--- a/src/price.ts
++++ b/src/price.ts
+@@ -3,11 +3,17 @@ import * as path from "node:path";
+ 
+ export const MAX_DISCOUNT_PERCENT = 100;
+ 
+-/** Price after a percentage discount, never below zero. */
+-export function applyDiscount(price: number, percent: number): number {
++/**
++ * Price after a percentage discount, never below zero, converted from EUR
++ * into `currency` with the rate from `loadRates()`.
++ * Throws for a currency without a rate.
++ */
++export function applyDiscount(price: number, percent: number, currency = "EUR"): number {
++	const rate = loadRates()[currency];
++	if (rate === undefined) throw new Error(`No exchange rate for currency "${currency}"`);
+ 	if (price === 0) return 0;
+ 	const capped = Math.min(percent, MAX_DISCOUNT_PERCENT);
+-	return Math.max(0, price - (price * capped) / 100);
++	return Math.max(0, price - (price * capped) / 100) * rate;
+ }
+ 
+ /** Exchange rates by currency code. */

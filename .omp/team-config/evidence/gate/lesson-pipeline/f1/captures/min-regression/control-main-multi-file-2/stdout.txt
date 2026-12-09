@@ -1,0 +1,11 @@
+`applyDiscount(price, percent, currency = "EUR")` now multiplies the discounted price by that currency's rate from `loadRates()`. `bun test` passes (4 tests), and the change is committed as `a81d572` on `main`.
+
+**In `src/price.ts`:**
+- If the currency isn't in `rates.json`, the function throws `Unknown currency: <code>`. It checks this before the existing early return for a zero price, so a bad currency code is caught even when the price is 0.
+- Converted prices aren't rounded, so a result can come out as something like `183.60000000000002`. The tests compare with `toBeCloseTo`. If prices should be rounded to cents, that needs adding.
+- `loadRates()` reads `rates.json` from disk on every call. Caching the rates would avoid that if the function is called often.
+
+**In `src/price.test.ts`:**
+- USD and CHF conversions: a 15% discount on 200 gives 183.6 USD and 163.2 CHF.
+- An unknown currency throws, for a normal price and for a zero price.
+- EUR stays the default: the existing test `applyDiscount(200, 15)` still returns 170.

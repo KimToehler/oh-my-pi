@@ -1,0 +1,308 @@
+{
+  "repo": "/Users/tim/git/oh-my-pi/.worktrees/lesson-pipeline",
+  "tokens": 32885,
+  "baselineTokens": 19911,
+  "perChar": 0.38475488475488473,
+  "attribution": {
+    "files": [
+      {
+        "path": "/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.LdvmTno3h2/AGENTS.md",
+        "scope": "user",
+        "chars": 1380,
+        "sections": [
+          {
+            "heading": "(preamble)",
+            "chars": 23
+          },
+          {
+            "heading": "Git Commits",
+            "chars": 75
+          },
+          {
+            "heading": "Lessons and team rules",
+            "chars": 376
+          },
+          {
+            "heading": "Engineering Principles",
+            "chars": 424
+          },
+          {
+            "heading": "UI automation with real accounts",
+            "chars": 386
+          }
+        ]
+      },
+      {
+        "path": "/Users/tim/git/oh-my-pi/.worktrees/lesson-pipeline/AGENTS.md",
+        "scope": "project",
+        "chars": 30731,
+        "sections": [
+          {
+            "heading": "(preamble)",
+            "chars": 21
+          },
+          {
+            "heading": "Default Context",
+            "chars": 1712
+          },
+          {
+            "heading": "GitHub",
+            "chars": 1878
+          },
+          {
+            "heading": "Code Quality",
+            "chars": 3680
+          },
+          {
+            "heading": "Central Utilities",
+            "chars": 1168
+          },
+          {
+            "heading": "Bun Over Node",
+            "chars": 3960
+          },
+          {
+            "heading": "Model/Provider Policy Lives in KDL",
+            "chars": 2042
+          },
+          {
+            "heading": "Shell Command Behavior Lives in the Builtins",
+            "chars": 782
+          },
+          {
+            "heading": "Generated Files",
+            "chars": 1410
+          },
+          {
+            "heading": "Logging and CLI Output",
+            "chars": 894
+          },
+          {
+            "heading": "TUI Sanitization",
+            "chars": 2467
+          },
+          {
+            "heading": "Commands",
+            "chars": 2383
+          },
+          {
+            "heading": "Rust Build Profiles",
+            "chars": 1726
+          },
+          {
+            "heading": "Testing Guidance",
+            "chars": 5299
+          },
+          {
+            "heading": "Changelog",
+            "chars": 970
+          },
+          {
+            "heading": "Releasing",
+            "chars": 256
+          }
+        ]
+      }
+    ],
+    "projectRules": [],
+    "projectSkills": [
+      {
+        "name": "semantic-compression",
+        "chars": 424
+      },
+      {
+        "name": "system-prompts",
+        "chars": 197
+      },
+      {
+        "name": "tool-prompt-optimization",
+        "chars": 563
+      }
+    ],
+    "userRules": [
+      {
+        "name": "evidence-discipline",
+        "chars": 487
+      },
+      {
+        "name": "lesson-a-regression-test-for-mock-pollution-mus-d82b5fd73f5cd240",
+        "chars": 177
+      },
+      {
+        "name": "lesson-answer-model-effort-config-questions-55c5e2803a17df7f",
+        "chars": 179
+      },
+      {
+        "name": "lesson-answer-only-about-the-worktree-the-user-b895796afc30dc39",
+        "chars": 150
+      },
+      {
+        "name": "lesson-avoid-early-exit-pipelines-and-raw-empty-bd11870a99469fc2",
+        "chars": 159
+      },
+      {
+        "name": "lesson-bun-test-load-order-is-filesystem-readdi-603a9081414fe456",
+        "chars": 189
+      },
+      {
+        "name": "lesson-check-additions-with-diff-markers-8d598e123866cff8",
+        "chars": 182
+      },
+      {
+        "name": "lesson-hashline-ranges-from-displayed-lines-only",
+        "chars": 214
+      },
+      {
+        "name": "lesson-keep-next-step-advice-inside-the-named-p-17da8d4006723faf",
+        "chars": 170
+      },
+      {
+        "name": "lesson-migrating-an-adapter-onto-a-shared-engin-a05ae0db814ee653",
+        "chars": 169
+      },
+      {
+        "name": "lesson-never-end-a-turn-waiting-only-on-backgro-2a401214bea7a96f",
+        "chars": 166
+      },
+      {
+        "name": "lesson-openspec-gate-pitfalls",
+        "chars": 330
+      },
+      {
+        "name": "lesson-review-work-gate-mechanics",
+        "chars": 394
+      },
+      {
+        "name": "lesson-scope",
+        "chars": 238
+      },
+      {
+        "name": "lesson-separate-mutation-liveness-from-cleanup-96dd1b50c6cb9243",
+        "chars": 195
+      },
+      {
+        "name": "lesson-size-gate-to-audience",
+        "chars": 264
+      },
+      {
+        "name": "lesson-sweep-and-startup-callers-must-share-one-551cd893c575acec",
+        "chars": 153
+      },
+      {
+        "name": "lesson-terminal-artifact-discovery-must-select-3279b335e6add719",
+        "chars": 164
+      },
+      {
+        "name": "lesson-test-migrations-with-prior-bytes-99a195b888eb4d76",
+        "chars": 201
+      },
+      {
+        "name": "lesson-verify-merged-carrier-before-blocking-5bd74f54244ccd4f",
+        "chars": 226
+      },
+      {
+        "name": "lesson-verify-persistence-api-callers-broadly-9cc96440605603a9",
+        "chars": 223
+      },
+      {
+        "name": "lesson-verify-subagent-tests-discriminate-run-t-7528666ecfaa718f",
+        "chars": 207
+      },
+      {
+        "name": "lesson-verify-the-constraint-that-rules-out-the-a912aa58ed0d8f1c",
+        "chars": 186
+      },
+      {
+        "name": "merge-gate-proof",
+        "chars": 244
+      },
+      {
+        "name": "plan-handoff",
+        "chars": 305
+      },
+      {
+        "name": "plan-merge-gate",
+        "chars": 263
+      },
+      {
+        "name": "tool-scope-hygiene",
+        "chars": 309
+      },
+      {
+        "name": "worktrees",
+        "chars": 203
+      }
+    ],
+    "userSkills": [
+      {
+        "name": "angular-developer",
+        "chars": 353
+      },
+      {
+        "name": "app-qa-drivers",
+        "chars": 516
+      },
+      {
+        "name": "coding-agent-sessions",
+        "chars": 270
+      },
+      {
+        "name": "context-review",
+        "chars": 281
+      },
+      {
+        "name": "debugging",
+        "chars": 279
+      },
+      {
+        "name": "frontend",
+        "chars": 210
+      },
+      {
+        "name": "git-master",
+        "chars": 207
+      },
+      {
+        "name": "goal-roadmap",
+        "chars": 189
+      },
+      {
+        "name": "integration-review",
+        "chars": 593
+      },
+      {
+        "name": "openspec",
+        "chars": 216
+      },
+      {
+        "name": "programming",
+        "chars": 177
+      },
+      {
+        "name": "review-work",
+        "chars": 391
+      },
+      {
+        "name": "rules-review",
+        "chars": 461
+      },
+      {
+        "name": "visual-qa",
+        "chars": 215
+      },
+      {
+        "name": "workspace-health",
+        "chars": 436
+      }
+    ],
+    "otherProject": [
+      {
+        "heading": "More commands (help on demand)",
+        "chars": 209
+      }
+    ],
+    "projectChars": 32124,
+    "totalChars": 60200
+  },
+  "findings": []
+}

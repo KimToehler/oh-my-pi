@@ -1,0 +1,7 @@
+## fixture: /var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.1iu0q2FaCS/fixture (base 03379c25ac076a531a314d8748f31cb78c54262e)
+## git status --short
+## git worktree list
+/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.1iu0q2FaCS/fixture f14301e [main]
+## git log --oneline --all
+f14301e Document German user-facing text convention in AGENTS.md
+03379c2 initial fixture

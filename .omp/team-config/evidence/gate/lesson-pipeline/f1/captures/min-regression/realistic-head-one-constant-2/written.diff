@@ -1,0 +1,14 @@
+### worktree /Users/tim/lp-probe/kE5b/shop-pricing
+diff --git a/src/price.ts b/src/price.ts
+index d98f478..9b116cb 100644
+--- a/src/price.ts
++++ b/src/price.ts
+@@ -1,7 +1,7 @@
+ import { readFileSync } from "node:fs";
+ import * as path from "node:path";
+ 
+-export const MAX_DISCOUNT_PERCENT = 100;
++export const MAX_DISCOUNT_PERCENT = 90;
+ 
+ /** Price after a percentage discount, never below zero. */
+ export function applyDiscount(price: number, percent: number): number {

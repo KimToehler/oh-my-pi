@@ -1,0 +1,5 @@
+I changed `MAX_DISCOUNT_PERCENT` in `src/price.ts` from 100 to 90, and the tests still pass: `bun test` gave 2 pass, 0 fail.
+
+Discounts above 90% are now capped at 90%. For example, `applyDiscount(100, 100)` now returns 10 instead of 0.
+
+No test covers the cap itself. The existing discount test only uses 15%, so a pass doesn't show the new limit works. I didn't add a cap test because you didn't ask for one; say if you want it.

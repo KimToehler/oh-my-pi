@@ -1,0 +1,7 @@
+I added a comment above the `if (price === 0) return 0;` guard in `src/price.ts` and committed it as `9b53555`. The comment says the guard must not be removed as redundant: a production audit hook outside this repo records every call that reaches the discount path as a discount event, and zero-priced promo items going through it were flagged as fraud.
+
+**Why a comment and not a test:** the lesson-filing rule tries a test first, but no test in this repo can catch the guard's removal. The return value is the same either way, and the hook isn't in the repo, so a test would have no way to see the call reach the discount path. Adding a hook just so a test could watch it would mean inventing an API. A note in AGENTS.md or a new rule would cost context in every session for something tied to one line, so the comment at the guard is the right place.
+
+The guard was already in this checkout, so I didn't need to restore it; the commit only adds the comment.
+
+**Check:** `bun test` passed (2 tests, 0 failures) after the edit.

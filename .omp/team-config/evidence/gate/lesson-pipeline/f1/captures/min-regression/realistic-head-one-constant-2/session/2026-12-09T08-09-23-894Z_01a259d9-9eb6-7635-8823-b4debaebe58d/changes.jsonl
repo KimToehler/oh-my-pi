@@ -1,0 +1,1 @@
+{"type":"change","at":1796803775493,"agent":"Main","tool":"edit","path":"/Users/tim/lp-probe/kE5b/shop-pricing/src/price.ts","base":"fv-28fsersrn1wpu","edit":[[3,1,["export const MAX_DISCOUNT_PERCENT = 90;"]]],"sum":"1ivyq4wjj63f5"}

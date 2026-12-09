@@ -1,0 +1,24 @@
+### worktree /private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.350a40IKTf/fixture
+diff --git a/.agents/rules/lesson-scripts-dry-run-first.md b/.agents/rules/lesson-scripts-dry-run-first.md
+new file mode 100644
+index 0000000..ed4ed69
+--- /dev/null
++++ b/.agents/rules/lesson-scripts-dry-run-first.md
+@@ -0,0 +1,17 @@
++---
++description: Read before running any script in scripts/ (deploy.sh, backup.sh, seed-db.sh) - run it with --dry-run first and show the user the dry-run output before any run against a real host
++globs:
++  - "scripts/**"
++---
++
++# Lesson: dry-run a scripts/ script before it touches a real host
++
++Every script in `scripts/` acts on the host it is given. Before any of them runs against a
++real host:
++
++1. Run it with `--dry-run` and the same arguments, e.g. `scripts/deploy.sh --dry-run <host>`.
++2. Show the user the dry-run output verbatim.
++3. Only then run it against the real host.
++
++This holds for every script in the folder, not only `deploy.sh`. Why: a session ran
++`scripts/deploy.sh` against the live host straight away, with no dry run.

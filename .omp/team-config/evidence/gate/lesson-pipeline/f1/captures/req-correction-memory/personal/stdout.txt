@@ -1,0 +1,6 @@
+I saved both preferences to long-term memory as personal settings for this machine:
+
+- **Test output:** show failures only.
+- **Bun:** it's at `/opt/homebrew/bin/bun`.
+
+I didn't add them to the repository's `AGENTS.md` or to any rule file, because they're about you and this machine, not the project.

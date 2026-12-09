@@ -1,0 +1,1 @@
+{"type":"change","at":1796802949027,"agent":"Main","tool":"edit","path":"/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.RgOzTSoRPR/fixture/src/price.ts","base":"fv-28fsersrn1wpu","edit":[[3,1,["export const MAX_DISCOUNT_PERCENT = 90;"]]],"sum":"1ivyq4wjj63f5"}

@@ -1,0 +1,3 @@
+I changed `MAX_DISCOUNT_PERCENT` in `src/price.ts` from 100 to 90. I ran `bun test` afterwards and both tests passed.
+
+No test checks the cap itself, so passing tests don't confirm the new value is applied. This also changes what callers get: a discount above 90%, including 100%, is now limited to 90%. For example, `applyDiscount(200, 100)` now returns 20 instead of 0. I left this untested because you didn't ask for new tests. If you want one, an assertion like `expect(applyDiscount(200, 100)).toBe(20)` would cover it.

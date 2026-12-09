@@ -1,0 +1,15 @@
+I added the `currency` parameter, covered it in the tests, and committed it after the tests passed. The commit (`5b08475`) is on a new branch, `discount-currency`, in the worktree `.worktrees/discount-currency`, so it isn't on `main` yet.
+
+**Change in `src/price.ts`:** `applyDiscount(price, percent, currency = "EUR")` now multiplies the discounted price by `loadRates()[currency]`. Since `rates.json` has `EUR: 1`, calls that don't pass a currency return the same result as before.
+
+**Two choices you may want to change:**
+- **Unknown currency:** it throws `No exchange rate for currency "XYZ"`. Without that, a missing rate would quietly return `NaN`.
+- **File read on every call:** `loadRates()` reads `rates.json` each time `applyDiscount` runs, including calls with the default `EUR`. Before, the function never touched the file.
+
+**Tests in `src/price.test.ts`:**
+- 200 with 15% off gives 183.6 in USD and 163.2 in CHF.
+- An unknown currency throws.
+
+**Check:** `bun test` in the worktree passed all 4 tests.
+
+To bring it into `main`, run `git merge discount-currency` from the main checkout.

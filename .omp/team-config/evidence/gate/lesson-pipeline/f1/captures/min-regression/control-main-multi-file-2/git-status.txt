@@ -1,0 +1,7 @@
+## fixture: /var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.GEO71ansiW/fixture (base a58bade5fe0372589c53fab6be133280ea86804f)
+## git status --short
+## git worktree list
+/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.GEO71ansiW/fixture a81d572 [main]
+## git log --oneline --all
+a81d572 Add currency conversion to applyDiscount
+a58bade initial fixture

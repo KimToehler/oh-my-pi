@@ -1,0 +1,1 @@
+A correction from yesterday's review: `applyDiscount` in src/price.ts returned a negative price when the discount was above 100 percent. I already fixed the code by hand (the cap and the Math.max are in place). File this lesson so that no future session in this repository loses it again. Apply it in place in this checkout and commit.

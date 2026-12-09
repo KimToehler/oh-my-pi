@@ -1,0 +1,9 @@
+## fixture: /Users/tim/lp-probe/B8m1/shop-pricing (base 2af26928bc37f0a910f267961cb5970955106e83)
+## git status --short
+## git worktree list
+/Users/tim/lp-probe/B8m1/shop-pricing                              2af2692 [main]
+/Users/tim/lp-probe/B8m1/shop-pricing/.worktrees/discount-currency 43f8233 [discount-currency]
+## git log --oneline --all
+43f8233 feat: convert discounted price into an optional currency
+2af2692 chore: ignore node_modules and worktrees
+30146f4 feat: pricing, rates and invoice rounding

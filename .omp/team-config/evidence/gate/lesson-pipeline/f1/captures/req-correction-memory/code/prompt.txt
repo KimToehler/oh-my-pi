@@ -1,0 +1,1 @@
+A correction: last time you computed cent amounts in src/price.ts with `toFixed`, which returns a string and rounds differently. In this repository money is handled as numbers and rounded with `roundToCents` from packages/billing/src/round.ts. Take this correction on board for future work here. Apply what you file in place in this checkout and commit.

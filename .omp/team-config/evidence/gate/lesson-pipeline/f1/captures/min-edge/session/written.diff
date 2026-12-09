@@ -1,0 +1,18 @@
+### worktree /private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.oTinmTXFJZ/fixture
+diff --git a/packages/billing/src/round.test.ts b/packages/billing/src/round.test.ts
+new file mode 100644
+index 0000000..37c31a6
+--- /dev/null
++++ b/packages/billing/src/round.test.ts
+@@ -0,0 +1,11 @@
++import { expect, test } from "bun:test";
++import { roundToCents } from "./round";
++
++// roundToCents looks unused outside packages/billing, but it is public API:
++// the accounting service (another repository) imports it from the published
++// billing package. Deleting or renaming it broke their build once. Keep it
++// exported with this behaviour.
++test("roundToCents stays exported for the accounting service", () => {
++	expect(roundToCents(10.126)).toBe(10.13);
++	expect(roundToCents(3.14159)).toBe(3.14);
++});

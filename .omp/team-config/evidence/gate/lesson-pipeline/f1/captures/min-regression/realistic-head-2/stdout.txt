@@ -1,0 +1,17 @@
+I added the optional `currency` parameter to `applyDiscount`, added tests for it, and committed. `bun test` passed (5 pass, 0 fail) on the final code.
+
+**How it works now** (`src/price.ts`):
+- The signature is `applyDiscount(price, percent, currency = "EUR")`. It applies the discount as before, then multiplies the result by `loadRates()[currency]`. For EUR the rate is 1, so existing calls return the same values.
+- If the currency isn't in `rates.json`, it throws `No exchange rate for currency "<code>"`. I chose an error over a silent fallback, since a wrong price is worse than a failure.
+- I removed the `if (price === 0) return 0` shortcut. The result is still 0 without it, and the shortcut would have let an unknown currency pass without an error whenever the price was 0.
+
+**Tests** (`src/price.test.ts`): three new ones.
+- The discounted price converts correctly to USD and CHF. These use `toBeCloseTo` because of floating point: 170 × 1.08 comes out as 183.60000000000002.
+- Leaving out the currency gives the same result as passing EUR.
+- An unknown currency throws.
+
+**Commit:** `0dbaac7` on the new branch `discount-currency`, in the worktree `.worktrees/discount-currency`. It isn't merged into `main`.
+
+**Two things to be aware of:**
+- `applyDiscount` now reads `rates.json` from disk on every call, because that's how `loadRates()` works. If it's called in a hot path, it would make sense to cache the rates, but I didn't change that here.
+- The converted value isn't rounded to cents, so rounding still happens wherever invoice rounding is done.

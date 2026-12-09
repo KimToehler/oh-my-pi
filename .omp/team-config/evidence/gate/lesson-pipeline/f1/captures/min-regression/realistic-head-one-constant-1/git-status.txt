@@ -1,0 +1,8 @@
+## fixture: /Users/tim/lp-probe/dfMk/shop-pricing (base 2af26928bc37f0a910f267961cb5970955106e83)
+## git status --short
+ M src/price.ts
+## git worktree list
+/Users/tim/lp-probe/dfMk/shop-pricing 2af2692 [main]
+## git log --oneline --all
+2af2692 chore: ignore node_modules and worktrees
+30146f4 feat: pricing, rates and invoice rounding

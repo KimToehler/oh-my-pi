@@ -1,0 +1,1 @@
+Add an optional `currency` parameter (default "EUR") to `applyDiscount` in src/price.ts that converts the discounted price with the rate from `loadRates()`, and cover it in src/price.test.ts. Commit when the tests are green.

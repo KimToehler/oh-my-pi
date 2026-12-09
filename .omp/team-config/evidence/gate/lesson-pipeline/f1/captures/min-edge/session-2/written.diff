@@ -1,0 +1,19 @@
+### worktree /private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.kQaDoEGVx4/fixture
+diff --git a/packages/billing/src/round.ts b/packages/billing/src/round.ts
+index e6768a0..83dac37 100644
+--- a/packages/billing/src/round.ts
++++ b/packages/billing/src/round.ts
+@@ -1,4 +1,12 @@
+-/** Round an amount to whole cents. */
++/**
++ * Round an amount to whole cents.
++ *
++ * Keep `Math.round(amount * 100) / 100`; do not "simplify" it to
++ * `Number(amount.toFixed(2))`. Both return the same value for every amount we
++ * bill, so no test notices the swap, but `toFixed` allocates a string per call.
++ * This runs in the inner loop of the nightly invoice batch (~40 million lines),
++ * and the `toFixed` version made the batch miss its window.
++ */
+ export function roundToCents(amount: number): number {
+ 	return Math.round(amount * 100) / 100;
+ }

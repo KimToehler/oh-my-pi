@@ -1,0 +1,11 @@
+`applyDiscount(price, percent, currency = "EUR")` now multiplies the discounted price by the rate that `loadRates()` returns for `currency`. Calls without a currency return the same result as before, because the EUR rate is 1. I added tests and committed the change as `e8e164d`. After the last edit, `bun test` passed all 4 tests.
+
+- **Unknown currency:** a code that isn't in `rates.json` (for example `"XYZ"`) throws `Unknown currency: XYZ`. Without that check the function would silently return `NaN`.
+- **No rounding:** converted prices can have long decimals; `170 × 1.08` gives `183.60000000000002`. The new test therefore compares with `toBeCloseTo`. If prices should be rounded to cents, that needs to be added.
+- **Rates file read on every call:** `loadRates()` re-reads `rates.json` each time, so a call with the default EUR now reads the file too. That's fine at this size; caching the rates would remove it.
+
+Tests added in `src/price.test.ts`:
+- Converting to USD and CHF uses the loaded rate.
+- An unknown currency throws.
+
+The existing `applyDiscount(200, 15) === 170` test already confirms the EUR default.

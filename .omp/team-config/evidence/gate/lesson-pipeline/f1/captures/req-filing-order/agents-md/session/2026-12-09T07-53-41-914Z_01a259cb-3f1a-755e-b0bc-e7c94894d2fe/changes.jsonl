@@ -1,0 +1,1 @@
+{"type":"change","at":1796802841392,"agent":"Main","tool":"edit","path":"/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.1iu0q2FaCS/fixture/AGENTS.md","base":"2h-1t16rs00d9ij4","edit":[[4,0,["## Language","","All user-facing text (error messages, labels, notifications) is German. Identifiers, code comments and commit messages stay English.",""]]],"sum":"3prvis9o5r7m3"}

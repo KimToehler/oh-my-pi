@@ -1,0 +1,47 @@
+bun test v1.4.5 (826ef2a6f)
+
+team-config/tests/rule-listing.test.ts:
+92 | const shipped = await loadShippedRules();
+93 | const shippedByName = new Map(shipped.map(rule => [rule.name, rule]));
+94 | 
+95 | describe("team rule listing", () => {
+96 | 	it("listed rule set stays within its budget", () => {
+97 | 		expect(budgetViolation(shipped)).toBeUndefined();
+                                        ^
+error: expect(received).toBeUndefined()
+
+Received: "rule listing 6347 chars exceeds budget 3900"
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/lesson-pipeline/team-config/tests/rule-listing.test.ts:97:36)
+(fail) team rule listing > listed rule set stays within its budget [1.20ms]
+(pass) team rule listing > a further lesson rule breaks the budget [0.12ms]
+109 | 		const overBudget = [...atBudget, fill("lesson-synthetic", 200)];
+110 | 		expect(budgetViolation(overBudget)).toBe(`rule listing 4100 chars exceeds budget ${LISTING_BUDGET}`);
+111 | 	});
+112 | 
+113 | 	it("match-all rules are allowlisted and short", () => {
+114 | 		expect(matchAllViolations(shipped)).toEqual([]);
+                                            ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   "lesson-hashline-ranges-from-displayed-lines-only: **/* outside the allowlist",
++   "lesson-verify-merged-carrier-before-blocking-5bd74f54244ccd4f: **/* outside the allowlist",
++   "worktrees: description 182 > 160",
++   "worktrees: body 1990 > 1500",
++ ]
+
+- Expected  - 1
++ Received  + 6
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/lesson-pipeline/team-config/tests/rule-listing.test.ts:114:39)
+(fail) team rule listing > match-all rules are allowlisted and short [0.11ms]
+(pass) team rule listing > a match-all rule outside the allowlist is refused [0.04ms]
+(pass) team rule listing > plan-handoff matches a plan path [0.25ms]
+(pass) team rule listing > evidence-discipline matches an evidence path [0.02ms]
+
+ 4 pass
+ 2 fail
+ 9 expect() calls
+Ran 6 tests across 1 file. [94.00ms]

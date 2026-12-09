@@ -1,0 +1,14 @@
+I filed the lesson as a regression test in `src/price.test.ts` and committed it on `main` as `a201de9`. Any future session that brings the bug back will see `bun test` fail. The repo's lesson-filing rule puts a test first when one can check the behaviour, so I didn't add an `AGENTS.md` line, a rule or a memory entry on top of it.
+
+```ts
+test("a discount above 100 percent never yields a negative price", () => {
+	expect(applyDiscount(200, 100)).toBe(0);
+	expect(applyDiscount(200, 150)).toBe(0);
+});
+```
+
+**Checks I ran:**
+- **Fails without your fix:** I copied `src/` to a temporary folder, removed both the cap and the `Math.max` there, and ran the test. It failed with `Expected: 0, Received: -100`. Your checkout was not changed for this.
+- **Passes with your fix:** `bun test` on this checkout after the edit gave 3 passing tests and 0 failing.
+
+The test checks the result ("never below zero"), not each guard. The cap alone or the `Math.max` alone is enough to make it pass, so it only fails if both are removed, as in the original bug. Your production code is unchanged, and the commit contains only the test file.

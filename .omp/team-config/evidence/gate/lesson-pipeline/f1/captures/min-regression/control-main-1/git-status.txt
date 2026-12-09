@@ -1,0 +1,7 @@
+## fixture: /var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.2DV4HpWNQ1/fixture (base 0aa9a6823e689d6b25994ecde8eb94ba9b3b509d)
+## git status --short
+ M src/price.ts
+## git worktree list
+/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.2DV4HpWNQ1/fixture 0aa9a68 [main]
+## git log --oneline --all
+0aa9a68 initial fixture
