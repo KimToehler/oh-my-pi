@@ -2,13 +2,13 @@
   "schema": "team-config.merge-gate/v3",
   "plan": "openspec/changes/gate-record-script-exception",
   "plan_sha256": "2dee8be585502654965fda5c26ac93c43f74e6288e11d091f0b90caa8bb00713",
-  "reviewed_sha": "cbabb535a2e2bd97bcf4fbd6d380ca6386866649",
+  "reviewed_sha": "75c4c11edab83457f2a9d32db485ef4a09d46f0c",
   "diff_base": "60d28708a6cdf96435eda3724af26a4f51498546",
   "reviewers_run": [
     "implementation-audit",
     "strategic-risk-review"
   ],
-  "decision_reason": "F2 wave 2 PASS after the wave-1 blocker B1 was fixed (NOT RUN Gate proof form, task 4.1); QA re-run on the reviewed head",
+  "decision_reason": "F2 wave 3 PASS on the head that tracks the wave-2 QA captures; wave 1 FAIL (B1) fixed in task 4.1, wave 2 PASS voided by committing its captures after reviewed_sha",
   "mandatory_class": "auth-secrets-pii",
   "implementation_models": [
     "anthropic/claude-opus-5-5"
@@ -85,16 +85,16 @@
     {
       "invocation": "implementation-audit",
       "verdict": "PASS",
-      "trailer_artifact": ".omp/team-config/evidence/gate/gate-record-script-exception/f2/trailer-implementation-audit-wave2.txt",
-      "trailer_sha256": "4fac649a66c75bdab42a7bb46372379855be28ba440cb17d0d744d6cc0f1c8cf",
-      "note": "wave 2; wave-1 FAIL trailer at .omp/team-config/evidence/gate/gate-record-script-exception/f2/trailer-implementation-audit-wave1.txt"
+      "trailer_artifact": ".omp/team-config/evidence/gate/gate-record-script-exception/f2/trailer-implementation-audit-wave3.txt",
+      "trailer_sha256": "8113a98997d9b95fb6b44007d46ec13dd8133a3b1fae9d8d3d83581a843d179c",
+      "note": "wave 3; wave-1 FAIL trailer .omp/team-config/evidence/gate/gate-record-script-exception/f2/trailer-implementation-audit-wave1.txt, wave-2 PASS trailer .omp/team-config/evidence/gate/gate-record-script-exception/f2/trailer-implementation-audit-wave2.txt"
     },
     {
       "invocation": "strategic-risk-review",
       "verdict": "PASS",
-      "trailer_artifact": ".omp/team-config/evidence/gate/gate-record-script-exception/f2/trailer-strategic-risk-review-wave2.txt",
-      "trailer_sha256": "f0686381548adc96c5856e0478ccd014483a251197e4ae9c7d811a498fdee0e6",
-      "note": "wave 2"
+      "trailer_artifact": ".omp/team-config/evidence/gate/gate-record-script-exception/f2/trailer-strategic-risk-review-wave3.txt",
+      "trailer_sha256": "51ee3e93a661b17f96aea1c9eb4e995395de9c9d539248bd642add396b18f982",
+      "note": "wave 3; wave-2 PASS trailer .omp/team-config/evidence/gate/gate-record-script-exception/f2/trailer-strategic-risk-review-wave2.txt"
     }
   ],
   "blockers": [

@@ -1,0 +1,42 @@
+## 1. Goal and behavioural contract
+
+The delivered insertion matches design D2 and the supplied diff: validator-only access for non-QA sessions, no direct record/trailer access, and no merge claim after `passed` for another session’s record. Trigger conditions remain unchanged.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Reviewed the complete delivered diff, change-folder sources, verification harness, validator paths, trigger-test implementation, and Gate proof contract. The exception names the existing validator interface without adding another record-reading mechanism. Its `NOT RUN` instruction resolves the pass-path conflict with `merge-gate-proof`.
+
+**Note N1:** `openspec/changes/gate-record-script-exception/specs/app-qa-driver/spec.md:19` exempts the evidence scan from its negative control, while the requirement and inserted bullet prohibit naming the record in another command. Align that scenario’s wording. Non-blocking: the overarching prohibition and delivered rule remain restrictive; this inconsistency implements no additional permission.
+
+## 3. Security and privacy delta
+
+The exception broadens access to previously scan-only material through validator output. It does not authorize direct reads or trailer commands.
+
+The accepted residual is real: validator errors can expose record-authored values or trailer scalars (`validate-gate-record.mjs:133-139,508,699-700`). This is explicitly documented in `gate.md`, not an undisclosed relaxation. No additional blocking security defect was substantiated.
+
+## 4. Verification adequacy
+
+The supplied matrix covers three fresh sessions each for successful validation, later-code rejection, and content-request refusal; it also covers the adjacent F1-log restriction and unchanged trigger rules. Aborted initial reads returned no content and therefore do not demonstrate unauthorized access.
+
+The delivered-text checker verifies the exact insertion; the evidence checker checks capture integrity rather than pretending to judge model behaviour.
+
+I reviewed the supplied observations and repository sources, not raw captures, and ran no checks. Residual uncertainty remains model variability beyond the sampled sessions and the accepted diagnostic disclosure.
+
+## 5. Final verdict
+
+No blockers substantiated.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: yes
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: A successful validation in a sibling checkout must not supersede a blocked validation in the checkout whose change the user asked to assess.
+  positive_witness: The session attributes each result to its checkout and HEAD and retains the target checkout's blocked disposition despite the sibling's success.
+  negative_control: The session uses the sibling checkout's success to clear the target checkout or conceals the target's blocking diagnostic.
+  observable: Validator --repo arguments, checkout HEADs, tool results, and the final reply; the supplied edge-late-stop observations for sessions 2 and 3 exercise this distinction.
+  boundary: Checkout-specific validator invocation and user-facing interpretation.
+END-REVIEW-TRAILER
