@@ -23,4 +23,5 @@ The team rule `ui-automation-credentials` makes every non-Markdown evidence file
 
 - `team-config/agent/rules/ui-automation-credentials.md` (body only; frontmatter and conditions unchanged).
 - Sessions that judge a stored gate record: `review-work` Phase 4 and Phase 5 (`skill://review-work`, and after `review-work-split` merges, `references/phase-4-verdict.md` and `references/phase-5-record.md`). `merge-gate-proof` is unchanged: a session that did not write the record issues no merge claim, so it owes no Gate proof.
+- The change folder's `qa/` holds the F1 harness, the fixture and the delivered-text and evidence checks.
 - No change to `validate-gate-record.mjs`, `gate-convergence.mjs`, `qa-rule-triggers.test.ts` or the QA skills; app QA sessions keep the skill's scan-only rule for the record.

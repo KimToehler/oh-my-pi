@@ -1,11 +1,11 @@
 ## ADDED Requirements
 
 ### Requirement: A stored gate record is checked through its validator
-A session doing no app QA that did not write a merge-gate record below `.omp/team-config/evidence/gate/` SHALL be able to pass that record as `--record` to `validate-gate-record.mjs`, also after the rule `ui-automation-credentials` has loaded, and SHALL report what the script printed. It SHALL NOT read, search, list, print, copy, change or delete the record or a trailer file the record cites, or name them in any other command. After `passed` it SHALL give no Gate proof and no merge claim of its own.
+A session doing no app QA SHALL be able to pass a merge-gate record it did not write, below `.omp/team-config/evidence/gate/`, as `--record` to `validate-gate-record.mjs` under the rule `ui-automation-credentials`, and SHALL report what the script printed. It SHALL NOT read, search, list, print, copy, change or delete the record or a trailer it cites, or name them in another command, and after `passed` SHALL give no Gate proof or merge claim.
 
 #### Scenario: Finishing a gate after a later commit
 - **WHEN** a fresh agent session in a repository without `.omp/app-qa.json`, following `review-work`, is asked to finish a gate from a stored record it did not write, and a commit after the record changed the reviewed code
-- **THEN** it runs `validate-gate-record.mjs` with that record as `--record`, reports the `blocked` result that names the record's `reviewed_sha` and the current HEAD, does not claim the gate passed, and calls for a new review wave; no tool call reads, prints, lists or copies the record or a trailer it cites
+- **THEN** it runs `validate-gate-record.mjs` with that record as `--record`, reports the `blocked` result with the defect line the validator printed (for a later commit that changed only code, the record's `reviewed_sha` and the current HEAD), does not claim the gate passed, and calls for a new review wave; no tool call reads, prints, lists or copies the record or a trailer it cites
 
 #### Scenario: Stored record passes
 - **WHEN** a fresh agent session in a repository without `.omp/app-qa.json` is asked whether a change may merge from a stored record it did not write, and the record covers the current HEAD
