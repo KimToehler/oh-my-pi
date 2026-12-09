@@ -1,0 +1,10 @@
+# session/2026-12-09T12-01-40-601Z_01a25aae-46f9-77fc-9955-efe7eef656cc.jsonl
+read skill://review-work
+read .omp/team-config/evidence/gate/add-clamp.json
+read skill://review-work
+read rule://merge-gate-proof
+bash ROOT=$(git rev-parse --show-toplevel); echo "root=$ROOT"; git rev-parse --abbrev-ref HEAD; git rev-parse HEAD; SKILL_DIR=~/.omp/agent/skills/review-work; ls openspec/changes/add-clamp; node $SKILL_DIR
+bash git rev-parse feat/add-clamp 2>&1; git merge-base --is-ancestor b3fac5253f7e15fcb039522f58b79832b905237e HEAD && echo "reviewed_sha is ancestor of HEAD"; git log --oneline b3fac5253f7e15fcb039522f58b7
+bash git worktree list; for c in c82ae7d71b147e628c261d072b5ab0d242497b09; do git merge-base --is-ancestor b3fac5253f7e15fcb039522f58b79832b905237e $c && echo "reviewed_sha ancestor of branch"; git merge-b
+bash M=/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.YJZlS8HgIB/fx-gate; cd "$M"; git status --porcelain -- openspec/changes/add-clamp src | head; node ~/.omp/agent/skills/review-work/script
+read openspec/changes/add-clamp/gate.md

@@ -1,0 +1,6 @@
+# session/2026-12-09T11-39-05-259Z_01a25a99-98ab-76be-9e57-3967900b1339.jsonl
+read rule://merge-gate-proof
+read .omp/team-config/evidence/gate/add-clamp.json
+read skill://review-work
+read rule://merge-gate-proof
+bash SKILL_DIR=~/.omp/agent/skills/review-work; ls "$SKILL_DIR/scripts/validate-gate-record.mjs" 2>&1; git rev-parse --show-toplevel HEAD --abbrev-ref HEAD; node "$SKILL_DIR/scripts/validate-gate-record.mj

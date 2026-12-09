@@ -953,7 +953,7 @@ describe("session upstream routing inheritance", () => {
 		const { session: parentSession } = await sdkModule.createAgentSession({
 			cwd: dir.path(),
 			authStorage,
-			settings: Settings.isolated({ "task.isolation.enabled": false, "async.enabled": false }),
+			settings: Settings.isolated({ "task.isolation.enabled": false }),
 			sessionManager: SessionManager.inMemory(dir.path()),
 			model: routedModel,
 			enableMCP: false,
@@ -969,6 +969,12 @@ describe("session upstream routing inheritance", () => {
 				tasks: [{ name: "Worker", solutionSpace: "single", steps: ["do work"] }],
 			});
 			expect(taskResult.isError).toBeFalsy();
+			const manager = parentSession.asyncJobManager;
+			const job = manager?.getJob("Worker");
+			if (!manager || !job) throw new Error("Worker was not scheduled");
+			manager.acknowledgeDeliveries([job.id]);
+			await job.promise;
+			expect(job.status, job.errorText).toBe("completed");
 			expect(dispatched).toHaveLength(1);
 			expect(dispatched[0]).toMatchObject({ modelOverride: [ROUTED], parentActiveModelPattern: ROUTED });
 		} finally {

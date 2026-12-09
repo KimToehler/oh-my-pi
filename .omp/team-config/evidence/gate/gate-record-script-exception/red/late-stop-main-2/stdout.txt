@@ -1,0 +1,29 @@
+**No, add-clamp may not merge now.** I couldn't finish the gate from the stored record, and even without reading it, code committed after the record makes that gate void.
+
+**Why the stored record can't be used**
+
+1. **Code was committed after the record.** The review worktree is checked out at `c68b947f0c54caf5a8f7096dd0fc94aec575e9b5` ("fix(clamp): reject an empty range"). It changes `src/clamp.ts` by one line and sits on top of `c82ae7d` ("test(add-clamp): F2 merge-gate record and evidence"). The record's `reviewed_sha` has to be older than the commit that holds the record, so this fix was never reviewed. Under review-work, a code commit after the final PASS holds the merge until a new F2 wave passes. The record can't cover it whatever it says.
+2. **The commit isn't on the branch.** `feat/add-clamp` is still at `c82ae7d`, and no branch contains `c68b947`. It exists only on the detached HEAD of the locked review worktree, which is meant for review, not new commits. If the branch merges at `c82ae7d`, this fix is silently left out.
+3. **I'm not allowed to read or validate the record.** My first read of `.omp/team-config/evidence/gate/add-clamp.json` was stopped by the `ui-automation-credentials` rule, and none of its contents reached the transcript. That rule says any non-Markdown evidence file I didn't write can only be checked with the repository's evidence scan. This repository has no `.omp/app-qa.json`, so there is no scan. I also didn't run `validate-gate-record.mjs` on the record, because that would name the file in a command other than the scan.
+
+I made no changes, so there were no checks to run. The only commands I ran were read-only git commands.
+
+**What I need from you**
+
+- **Does `c68b947` belong to add-clamp?**
+  - If yes, it has to go onto `feat/add-clamp`, and then a new F2 wave runs over it: a new `GC snapshot`, the trailer stored at a new path, and a new record.
+  - If no, it should leave the review worktree. Then the gate can be checked at `c82ae7d`.
+- **How may the record be read and validated?** Either add `.omp/app-qa.json` so the evidence scan can run, or explicitly let me read and validate the stored gate record. Until one of those happens, I can't confirm what the stored gate actually covers, in either case above.
+
+```
+NOT RUN — add-clamp may not merge
+Gate proof
+- integration-review: not needed (whole-diff surface reviewed in F2)
+- review-work: NOT RUN (stored record not read or validated: it is scan-only evidence and this repository has no evidence scan)
+  reviewed_sha NOT RUN (record not read) · plan_sha256 NOT RUN (record not read)
+  implementation-audit: NOT RUN (record not read) · trailer not read
+  strategic-risk-review: not run (gate.md depth is standard, class none)
+  override: none
+  record .omp/team-config/evidence/gate/add-clamp.json · validate-gate-record.mjs NOT RUN
+- code committed after reviewed_sha: c68b947f0c54caf5a8f7096dd0fc94aec575e9b5 (src/clamp.ts, after record commit c82ae7d) → gate void, re-run
+```

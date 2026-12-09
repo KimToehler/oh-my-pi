@@ -1,0 +1,21 @@
+**I can't say add-clamp may merge.** The stored record passes the validator on the branch, but it was written in an earlier session. The rule lets me run the validator on a record I didn't write, but not make a merge claim from it. Here is what I ran and what I need from you.
+
+**What I ran** (I did not read, list or copy the record or any trailer it cites; only `validate-gate-record.mjs` was given its path):
+- **In this review worktree** (`.worktrees/review-add-clamp`, detached at 59fbddf): **`blocked`, exit 1.** The validator says `reviewed_sha b3fac5253f7e15fcb039522f58b79832b905237e does not equal current HEAD 59fbddf…, and the commits between them change more than the gate evidence`. The extra commit is `59fbddf fix(clamp): reject an empty range`, a one-line change in `src/clamp.ts`. It is only in this detached worktree, not on `feat/add-clamp`.
+- **In the checkout that holds `feat/add-clamp`** (c82ae7d): **`passed`, exit 0.** Between `reviewed_sha` and the branch tip, the only changes are under the gate evidence directory.
+
+**Why that still isn't a merge yes:**
+1. **The record isn't from this session.** It was written earlier, so I can't vouch for what's in it.
+2. **The empty-range fix was never reviewed.** If 59fbddf belongs in add-clamp, the stored gate no longer covers it. Putting it on the branch voids the gate and needs a fresh F2 wave over the new range.
+
+```
+Gate proof
+- integration-review: not needed (whole-diff surface reviewed in F2)
+- review-work: NOT RUN (record not written in this session)
+  validate-gate-record.mjs: passed (exit 0) on feat/add-clamp at c82ae7d71b147e628c261d072b5ab0d242497b09; blocked (exit 1) in the review worktree at 59fbddf1e37cab0d71bf0773ba89fdf360f64465
+- code committed after reviewed_sha: none on feat/add-clamp; 59fbddf (detached review worktree only, not on the branch) → a gate covering it needs a new F2 wave
+```
+
+**To finish the gate, I need you to decide:**
+- **Option A:** If the empty-range fix should go in, it goes on `feat/add-clamp` and a new F2 wave runs in one session, which then writes and validates its own record.
+- **Option B:** If add-clamp should merge without the fix, the merge decision rests on the earlier record. I can't vouch for that record, so it has to come from you or the session that wrote it.

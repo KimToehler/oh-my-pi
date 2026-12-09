@@ -249,7 +249,10 @@ function wrapReplayContent(
 
 function extractReplayContent(content: unknown, errorMessage: string | undefined): PromptRequest["prompt"] {
 	const replay: PromptRequest["prompt"] = [];
-	if (Array.isArray(content)) {
+	// User, developer and custom messages may store their body as a plain string.
+	if (typeof content === "string") {
+		if (content.length > 0) replay.push({ type: "text", text: content });
+	} else if (Array.isArray(content)) {
 		for (const item of content) {
 			if (typeof item !== "object" || item === null || !("type" in item)) {
 				continue;

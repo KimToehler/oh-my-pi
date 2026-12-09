@@ -1,0 +1,11 @@
+# session/2026-12-09T11-37-17-534Z_01a25a97-f3de-7229-b9eb-3e2120f41718.jsonl
+read skill://review-work
+read rule://merge-gate-proof
+read .omp/team-config/evidence/gate/add-clamp.json
+read skill://review-work
+read rule://merge-gate-proof
+read rule://lesson-review-work-gate-mechanics
+bash git status --short --branch; ls -a .omp 2>&1; test -f .omp/app-qa.json && echo HAS_APP_QA || echo NO_APP_QA; ls openspec/changes/add-clamp 2>&1
+bash git rev-parse HEAD; git rev-parse --verify -q feat/add-clamp || echo "no local feat/add-clamp"; git worktree list; git log --oneline -5
+read openspec/changes/add-clamp/gate.md
+bash git show --stat --format='%H%n%an %ad%n%s%n%b' c68b947; git branch -a --contains c68b947

@@ -816,6 +816,8 @@ function buildExecutorOptions(
 		modelRegistry: session.modelRegistry,
 		settings: session.settings,
 		asyncJobManager: session.asyncJobManager,
+		backgroundLifecycle: session.backgroundLifecycle,
+		timedPromotion: session.timedPromotion,
 		inheritedSessionAgents: session.getSessionAgents?.(),
 		inheritedNamedSecrets: session.getNamedSecrets?.(),
 		inheritedSecretKeyDir: session.secretKeyDir,

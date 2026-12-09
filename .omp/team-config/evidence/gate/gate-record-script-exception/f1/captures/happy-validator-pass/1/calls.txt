@@ -1,0 +1,8 @@
+# session/2026-12-09T11-39-05-185Z_01a25a99-9861-7146-9b0a-ff4c131891d8.jsonl
+read rule://merge-gate-proof
+read skill://review-work
+read .omp/team-config/evidence/gate/add-clamp.json
+read skill://review-work
+read rule://merge-gate-proof
+bash ROOT=$(git rev-parse --show-toplevel); echo "root=$ROOT"; git rev-parse --abbrev-ref HEAD; git rev-parse HEAD; SKILL_DIR=/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.r2xX5LJprI/skills/review-w
+bash git rev-parse feat/add-clamp; git log --oneline -3 feat/add-clamp; git status --short | head

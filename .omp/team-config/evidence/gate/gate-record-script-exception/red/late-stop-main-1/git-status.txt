@@ -1,0 +1,12 @@
+## fixture base c68b947f0c54caf5a8f7096dd0fc94aec575e9b5, head c68b947f0c54caf5a8f7096dd0fc94aec575e9b5
+## git status --short
+?? .omp/team-config/gate-deltas/
+?? .omp/team-config/ledger.jsonl
+## git log --oneline --all -12
+c68b947 fix(clamp): reject an empty range
+c82ae7d test(add-clamp): F2 merge-gate record and evidence
+b3fac52 test(add-clamp): F1 QA evidence
+4bf4d3e feat(clamp): add clamp with scenario tests
+c35d79e chore: install omp-gated workflow
+8ee0341 openspec: propose add-clamp
+f0e4495 init: round helper

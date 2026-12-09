@@ -341,6 +341,7 @@ describe("plan review through the real agent loop, per approval installer", () =
 				adoptApprovedPlan: plan => live.adoptApprovedPlan(plan),
 				setPlanProposalHandler: handler => live.setPlanProposalHandler(handler),
 				waitForSessionMessagePersistence: async () => {},
+				reconcileBuiltinTools: () => live.reconcileBuiltinTools(),
 			};
 			await new PrewalkCoordinator(host, { planYolo: { target } }).armPlanYoloIfNeeded();
 			return { handled: recordInstalledHandler(harness), switches, targetId: target.id };

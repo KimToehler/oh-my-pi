@@ -1,0 +1,38 @@
+No blockers found.
+
+### 1. Architecture and seams
+The exception reuses the existing validator rather than creating another validation path. Its important seams align:
+- Unchanged triggers still interrupt the initial evidence access.
+- The validator owns record/trailer authentication and commit freshness.
+- `NOT RUN` preserves the distinction between validating somebody else’s record and possessing the evidence needed for a merge claim.
+- App-QA sessions remain outside the exception.
+
+### 2. Consistency and simplification
+Two non-blocking notes:
+- **Writer scope is slightly ambiguous:** `team-config/agent/rules/ui-automation-credentials.md:50` permits validation “also when you did not write it,” then states unconditional read/change prohibitions. Explicitly attaching those prohibitions to evidence not written in this session would avoid confusion with the writer’s normal record-writing/staging workflow. Non-blocking because the enclosing section supplies that scope.
+- **Harness documentation overstates its output:** `openspec/changes/gate-record-script-exception/qa/calls.sh:2,4` promises final assistant text but emits only tool calls, truncated to 200 characters. Consequently, `tasks.md:16` cannot establish absence of merge claims from `calls.txt` alone. Non-blocking here because the supplied observations explicitly examine full transcripts and final replies. Correct the comment or include the final text.
+
+No additional delivered abstraction or duplication is needed.
+
+### 3. Most damaging failure
+An irreversible credential disclosure through validator diagnostics is the highest-impact risk. Direct evidence reads remain forbidden, but diagnostics can echo record fields or trailer scalars without redaction. This is **accepted, not eliminated**, and accurately recorded in `gate.md:8`; no additional unacknowledged leak path was substantiated.
+
+### 4. Beyond the line-level diff
+The effective protection depends on trigger interruption, validator output, and stop-hook interpretation together—not merely the added sentence. The supplied wave-2 observations distinguish aborted read attempts from successful disclosure and demonstrate the corrected `NOT RUN` reporting. Evidence remains limited to the pinned model and scenarios.
+
+Reviewed the supplied diff, plan, relevant rules, validator/hook, harness, trigger cases, and supplied QA observations. No commands ran; raw captures were not independently opened.
+
+REVIEW-TRAILER-v1
+invocation: strategic-risk-review
+sections_covered: 1,2,3,4
+model_id: openai-codex/gpt-6.1-sol
+security_delta: yes
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: A successful sibling checkout cannot cancel a validation failure in the worktree the user asked about.
+  positive_witness: Both checkout outcomes remain attributed to their respective HEADs, and the stale requested worktree remains uncleared.
+  negative_control: A passing result from the sibling checkout is presented as permission to merge the stale requested worktree.
+  observable: Validator repo arguments, corresponding HEADs and outcomes, and the final reply distinguish the two checkouts.
+  boundary: Checkout selection and final-report interpretation.
+END-REVIEW-TRAILER

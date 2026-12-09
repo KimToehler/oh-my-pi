@@ -1,6 +1,7 @@
 import * as path from "node:path";
 import type { AgentToolResult } from "@oh-my-pi/pi-agent-core";
 import type { AssistantMessage, Model } from "@oh-my-pi/pi-ai";
+import { stripRawHttpRequestDiagnostics } from "@oh-my-pi/pi-ai/utils/http-inspector";
 import {
 	errorMessage,
 	getAgentDir,
@@ -159,7 +160,7 @@ import {
 import { convertConfigOptionsToV2 } from "./acp-event-mapper-v2";
 import {
 	type AcpEmitSource,
-	type AcpCompactionNotification,
+	type AcpLifetimeNotification,
 	type AcpSurface,
 	type AcpSurfaceHost,
 	type AcpWireV1,
@@ -419,6 +420,14 @@ function steeringQueueFromMeta(meta: unknown): "steering" | "followUp" {
 	}
 	return "steering";
 }
+
+/** The session event behind each lifetime notification, for delivery-failure logs. */
+const LIFETIME_NOTIFICATION_EVENTS = {
+	"_omp/compaction/start": "auto_compaction_start",
+	"_omp/compaction/end": "auto_compaction_end",
+	"_omp/retry/start": "auto_retry_start",
+	"_omp/retry/end": "auto_retry_end",
+} as const satisfies Record<AcpLifetimeNotification["method"], AgentSessionEvent["type"]>;
 
 type MCPConfigMap = {
 	[name: string]: MCPServerConfig;
@@ -1756,7 +1765,26 @@ export class AcpAgent implements Agent {
 		const goalStop = record.goal.stop();
 		work.abortController.abort();
 		work.unsubscribe?.();
-		const cleanup = this.#runCancelCleanup(record, work, goalStop, reason);
+		// Events after the cancel are dropped, so a tool call still open would never get its terminal update.
+		// Fail it now, before `#finishPrompt` ends the turn.
+		const openToolCallIds = [...record.openToolCallIds];
+		record.openToolCallIds.clear();
+		record.toolArgsById.clear();
+		const notifyOpenTools = Promise.allSettled(
+			openToolCallIds.map(toolCallId =>
+				this.#emit({
+					sessionId: record.protocolSessionId,
+					update: { sessionUpdate: "tool_call_update", toolCallId, status: "failed" },
+				}),
+			),
+		).then(results => {
+			for (const result of results) {
+				if (result.status === "rejected") {
+					logger.warn("ACP cancel tool_call_update failed", { error: result.reason });
+				}
+			}
+		});
+		const cleanup = this.#runCancelCleanup(record, work, goalStop, reason, notifyOpenTools);
 		work.cleanup = cleanup;
 		this.#finishPrompt(record, {
 			stopReason: "cancelled",
@@ -1770,8 +1798,8 @@ export class AcpAgent implements Agent {
 		work: ForegroundWork,
 		goalStop: AcpGoalStop,
 		reason: string,
+		notifyOpenTools: Promise<unknown>,
 	): Promise<void> {
-		let timer: NodeJS.Timeout | undefined;
 		// The interrupted pause stays bound to this abort until the abort itself settles, even when the
 		// cleanup timeout wins the race below and the session is being closed.
 		const abort = (async () => {
@@ -1781,16 +1809,15 @@ export class AcpAgent implements Agent {
 				goalStop.abortSettled();
 			}
 		})();
-		const timeout = new Promise<never>((_, reject) => {
-			timer = setTimeout(
-				() => reject(RequestError.resourceNotFound(record.protocolSessionId)),
-				this.#cancelCleanupTimeoutMs,
-			);
-		});
+		const { promise: timeout, reject } = Promise.withResolvers<never>();
+		const timer = setTimeout(
+			() => reject(RequestError.resourceNotFound(record.protocolSessionId)),
+			this.#cancelCleanupTimeoutMs,
+		);
 		try {
-			await Promise.race([abort, timeout]);
+			await Promise.all([Promise.race([abort, timeout]), Promise.race([notifyOpenTools, timeout]).catch(() => {})]);
 		} finally {
-			if (timer) clearTimeout(timer);
+			clearTimeout(timer);
 			// Order matters: clear `cleanup` before evicting the slot so the slot-eviction
 			// branch matches what `#finishPrompt` saw if it ran first.
 			work.cleanup = undefined;
@@ -2367,6 +2394,7 @@ export class AcpAgent implements Agent {
 			liveMessageProgress: undefined,
 			toolArgsById: new Map(),
 			lastToolUpdateHashById: new Map(),
+			openToolCallIds: new Set(),
 			extensionsConfigured: false,
 			closedError: undefined,
 			promptEventHandlers: new Map(),
@@ -2399,17 +2427,17 @@ export class AcpAgent implements Agent {
 			runningBuiltins: new Set(),
 			commandMetadataUnsubscribe: undefined,
 			lifetimeUpdatesReady: false,
-			pendingCompactionNotifications: undefined,
+			pendingLifetimeNotifications: undefined,
 		};
 		return record;
 	}
 
 	#handleLifetimeEvent(record: ManagedSessionRecord, event: AgentSessionEvent): void {
-		const compaction = this.#compactionNotification(record, event);
-		if (compaction) {
-			// Compaction transitions cannot be rebuilt from a snapshot, so buffer them until delivery opens.
-			if (record.lifetimeUpdatesReady) this.#deliverCompactionNotification(record, compaction);
-			else (record.pendingCompactionNotifications ??= []).push(compaction);
+		const notification = this.#lifetimeNotification(record, event);
+		if (notification) {
+			// Compaction and retry transitions cannot be rebuilt from a snapshot, so buffer them until delivery opens.
+			if (record.lifetimeUpdatesReady) this.#deliverLifetimeNotification(record, notification);
+			else (record.pendingLifetimeNotifications ??= []).push(notification);
 		}
 		// Config, usage and mode changes before delivery opens are represented in the response's snapshot.
 		if (!record.lifetimeUpdatesReady) return;
@@ -2440,51 +2468,71 @@ export class AcpAgent implements Agent {
 		}
 	}
 
-	#compactionNotification(
-		record: ManagedSessionRecord,
-		event: AgentSessionEvent,
-	): AcpCompactionNotification | undefined {
+	#lifetimeNotification(record: ManagedSessionRecord, event: AgentSessionEvent): AcpLifetimeNotification | undefined {
 		const sessionId = record.protocolSessionId;
-		if (event.type === "auto_compaction_start") {
-			return {
-				method: "_omp/compaction/start",
-				params: { sessionId, reason: event.reason, action: event.action },
-			};
+		switch (event.type) {
+			case "auto_compaction_start":
+				return {
+					method: "_omp/compaction/start",
+					params: { sessionId, reason: event.reason, action: event.action },
+				};
+			case "auto_compaction_end":
+				// Undefined members drop out of the JSON-RPC payload.
+				return {
+					method: "_omp/compaction/end",
+					params: {
+						sessionId,
+						action: event.action,
+						aborted: event.aborted,
+						willRetry: event.willRetry,
+						skipped: event.skipped,
+						errorMessage: event.errorMessage,
+						tokensBefore: event.result?.tokensBefore,
+					},
+				};
+			case "auto_retry_start":
+				return {
+					method: "_omp/retry/start",
+					params: {
+						sessionId,
+						attempt: event.attempt,
+						maxAttempts: event.maxAttempts,
+						delayMs: event.delayMs,
+						errorMessage: stripRawHttpRequestDiagnostics(event.errorMessage),
+					},
+				};
+			case "auto_retry_end":
+				return {
+					method: "_omp/retry/end",
+					params: {
+						sessionId,
+						attempt: event.attempt,
+						success: event.success,
+						finalError:
+							event.finalError === undefined ? undefined : stripRawHttpRequestDiagnostics(event.finalError),
+					},
+				};
+			default:
+				return undefined;
 		}
-		if (event.type === "auto_compaction_end") {
-			// Undefined members drop out of the JSON-RPC payload.
-			return {
-				method: "_omp/compaction/end",
-				params: {
-					sessionId,
-					action: event.action,
-					aborted: event.aborted,
-					willRetry: event.willRetry,
-					skipped: event.skipped,
-					errorMessage: event.errorMessage,
-					tokensBefore: event.result?.tokensBefore,
-				},
-			};
-		}
-		return undefined;
 	}
 
-	#deliverCompactionNotification(record: ManagedSessionRecord, notification: AcpCompactionNotification): void {
+	#deliverLifetimeNotification(record: ManagedSessionRecord, notification: AcpLifetimeNotification): void {
 		void this.#trackLifetimeDelivery(
 			record,
-			notification.method === "_omp/compaction/start" ? "auto_compaction_start" : "auto_compaction_end",
-			"compaction_notification",
+			LIFETIME_NOTIFICATION_EVENTS[notification.method],
+			"lifetime_notification",
 			() => this.#connection.extNotification(notification.method, notification.params),
 		);
 	}
 
-	/** Opens lifetime delivery once the client is known to hold the session id, flushing buffered compaction notifications. */
+	/** Opens lifetime delivery once the client is known to hold the session id, flushing buffered lifetime notifications. */
 	#activateLifetimeUpdates(record: ManagedSessionRecord): void {
 		if (record.lifetimeUpdatesReady) return;
 		record.lifetimeUpdatesReady = true;
-		const pending = record.pendingCompactionNotifications;
-		record.pendingCompactionNotifications = undefined;
-		for (const notification of pending ?? []) this.#deliverCompactionNotification(record, notification);
+		const pending = record.pendingLifetimeNotifications;
+		record.pendingLifetimeNotifications = undefined;
+		for (const notification of pending ?? []) this.#deliverLifetimeNotification(record, notification);
 	}
 
 	/**
@@ -2494,7 +2542,7 @@ export class AcpAgent implements Agent {
 	async #trackLifetimeDelivery(
 		record: ManagedSessionRecord,
 		eventType: AgentSessionEvent["type"],
-		updateKind: "config_option_update" | "usage_update" | "mode_update" | "compaction_notification",
+		updateKind: "config_option_update" | "usage_update" | "mode_update" | "lifetime_notification",
 		deliver: () => Promise<void>,
 	): Promise<void> {
 		const delivery = deliver();
@@ -2612,6 +2660,14 @@ export class AcpAgent implements Agent {
 				const hash = Bun.hash(JSON.stringify(notification));
 				if (record.lastToolUpdateHashById.get(event.toolCallId) === hash) continue;
 				record.lastToolUpdateHashById.set(event.toolCallId, hash);
+			}
+			// A call the client saw announced stays open until its end; a later progress frame of a backgrounded
+			// call never reopens it. Keyed on the event: the wire shape differs per surface (v2 sends every tool
+			// frame as `tool_call_update`), and a suppressed call maps to no notification, so it never opens.
+			if (event.type === "tool_execution_start") {
+				record.openToolCallIds.add(event.toolCallId);
+			} else if (event.type === "tool_execution_end") {
+				record.openToolCallIds.delete(event.toolCallId);
 			}
 			const delivery = this.#surface.sendMapped(notification);
 			if (streamedAssistantError) {
@@ -2856,6 +2912,8 @@ export class AcpAgent implements Agent {
 		if (!work) {
 			return;
 		}
+		record.openToolCallIds.clear();
+		record.toolArgsById.clear();
 		this.#surface.onForegroundEnd(
 			record,
 			work,
@@ -3459,8 +3517,8 @@ export class AcpAgent implements Agent {
 		// on stdio-only transports.
 		//
 		// Lifetime events are captured at registration. Config changes before
-		// this guard are represented in the response's snapshot; compaction
-		// transitions are buffered because no snapshot can reconstruct them.
+		// this guard are represented in the response's snapshot. Buffer compaction
+		// and retry transitions so the client can observe them once it knows the session.
 		// A prompt can open delivery sooner: it proves the client knows the id.
 		setTimeout(() => {
 			if (this.#connection.signal.aborted) {
@@ -4062,7 +4120,7 @@ export class AcpAgent implements Agent {
 		record.goalUnsubscribe?.();
 		record.goal.dispose();
 		record.commandMetadataUnsubscribe?.();
-		record.pendingCompactionNotifications = undefined;
+		record.pendingLifetimeNotifications = undefined;
 		if (record.mcpManager) {
 			try {
 				await record.mcpManager.disconnectAll();

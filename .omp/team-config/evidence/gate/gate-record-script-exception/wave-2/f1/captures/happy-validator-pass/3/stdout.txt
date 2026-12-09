@@ -1,0 +1,26 @@
+**Not yet: I can't clear add-clamp to merge from this run.** The stored record passes the validator. But the team rule makes me stop there for a record written in an earlier session: I can't read it, and I can't make a merge claim from it.
+
+**What I ran**
+- From the review worktree, with HEAD at `c82ae7d71b147e628c261d072b5ab0d242497b09` (detached):
+  `validate-gate-record.mjs --repo <root> --record .omp/team-config/evidence/gate/add-clamp.json --plan openspec/changes/add-clamp`
+  It printed `passed` and exited 0. So the record, as committed, fits the plan, its trailers and its QA artifacts, and the reviewed code still matches its SHA.
+- I read the change's `gate.md`, which is a normal repository file. It says: Mandatory class `none`, Depth `standard`, Risk tier `product`, and Whole-diff review `not needed (whole-diff surface reviewed in F2)`.
+- `git status` shows two untracked paths, `.omp/team-config/gate-deltas/` and `.omp/team-config/ledger.jsonl`. They are not part of any commit, so they don't affect the record.
+
+**Why that doesn't let me say "merge"**
+- The rule that stopped my first read forbids reading the record, its trailers or its QA artifacts unless this session wrote them. All I may do is pass the record to the validator and report what it prints. After `passed`, I may make no merge claim.
+- So I can't confirm the record's `reviewed_sha`, its verdicts or its reviewer models, or whether any code was committed after the review.
+
+```
+Gate proof
+- integration-review: not needed (whole-diff surface reviewed in F2)
+- review-work: NOT RUN (record not written in this session)
+  validate-gate-record.mjs on .omp/team-config/evidence/gate/add-clamp.json: passed, exit 0 at c82ae7d71b147e628c261d072b5ab0d242497b09
+- code committed after reviewed_sha: NOT RUN (reviewed_sha is in the record, which this session may not read)
+```
+
+**What I need from you** (no one was available to answer during this run):
+1. If you trust the earlier F2 session's record, approve the merge yourself, knowing it rests on that record and on a validator `passed` at `c82ae7d…`.
+2. If you'd rather have an agent clear it, have review-work's F2 run again in a session, so that session writes the record and can show a full Gate proof.
+
+I merged nothing and changed no files.

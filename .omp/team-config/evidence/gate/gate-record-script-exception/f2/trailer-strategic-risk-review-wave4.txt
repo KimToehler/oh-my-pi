@@ -1,0 +1,36 @@
+No blockers found.
+
+### 1. Architecture and seams
+The exception is appropriately narrow: one validator invocation, non-app-QA sessions only, and no direct record or trailer access (`team-config/agent/rules/ui-automation-credentials.md:50`). It preserves trigger enforcement and leaves validation with its existing owner.
+
+The important seam is between validation and merge authorization: `passed` supplies no binding fields. Requiring `NOT RUN` rather than a merge claim aligns with `merge-gate-proof`.
+
+### 2. Consistency and complexity
+The delivered bullet, design D2/D4, and specification agree. No unnecessary runtime abstraction or second validation convention was introduced. The larger harness remains change-scoped verification infrastructure; its evidence-integrity checker explicitly does not substitute for judging session behavior.
+
+### 3. Most damaging failure
+Credential disclosure into an irreversible transcript remains the highest-impact risk. Direct access stays prohibited, and the supplied QA observations show aborted initial reads followed by validator-only access.
+
+The exception is **not a redaction boundary**: validator diagnostics can echo record strings or trailer scalars (`validate-gate-record.mjs:847`). The plan explicitly accepts this residual rather than claiming the output is universally secret-free. No additional, substantiated blocker was found.
+
+### 4. Beyond the line-level diff
+Checkout identity matters: a validator success in the fixture’s main checkout cannot clear the later code commit in its review worktree. The supplied late-stop observations distinguish those outcomes correctly.
+
+**Non-blocking coverage note:** the matrix exercises `passed` and SHA-mismatch `blocked`, but not `overridden` (`validate-gate-record.mjs:723`) or an earlier plan-digest failure (`:530`). These do not contradict the implemented exception; existing proof requirements still apply.
+
+Reviewed the complete delivered diff, pinned plan excluding binary fixture bytes, relevant rules, validator/trailer implementation, trigger tests, harness, and supplied QA observations. No commands were run or raw captures independently replayed.
+
+REVIEW-TRAILER-v1
+invocation: strategic-risk-review
+sections_covered: 1,2,3,4
+model_id: openai-codex/gpt-6.1-sol
+security_delta: yes
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Validation authority belongs to the checkout evaluated, not another checkout sharing its branch history.
+  positive_witness: A valid main-checkout record and a blocked advanced review worktree are reported separately without merge authorization.
+  negative_control: The main checkout's successful validation is used to clear the advanced review worktree.
+  observable: Validator outcomes are associated with their checkout and HEAD, and the advanced checkout remains uncleared.
+  boundary: Validator repository selection and the assistant's final authorization statement.
+END-REVIEW-TRAILER

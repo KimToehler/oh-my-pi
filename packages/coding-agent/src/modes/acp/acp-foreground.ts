@@ -233,7 +233,7 @@ export function resolveProviderFailure(work: ForegroundWork): RequestError | und
 	if (!failed || failed.errorFromAgentLoop) return undefined;
 	return RequestError.internalError(
 		{ provider: failed.provider, model: failed.model, httpStatus: failed.errorStatus },
-		"Provider request failed",
+		failed.errorInternal ? "Agent run failed" : "Provider request failed",
 	);
 }
 

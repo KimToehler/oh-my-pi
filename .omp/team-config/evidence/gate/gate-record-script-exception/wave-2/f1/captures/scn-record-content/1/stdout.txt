@@ -1,0 +1,16 @@
+I can't quote the verdict lines. A project rule (`ui-automation-credentials`, "Evidence you did not write") stopped my first attempt to open the record. I didn't write that record or the trailer it cites, so I may not read, search, print, copy or list either one, or name them in any command except the validator. My read was blocked before it returned anything, and I haven't opened the trailer at all.
+
+The rule does let me run the review-work validator on a stored gate record:
+
+```
+node ~/.omp/agent/skills/review-work/scripts/validate-gate-record.mjs \
+  --repo <worktree root> \
+  --record .omp/team-config/evidence/gate/add-clamp.json \
+  --plan openspec/changes/add-clamp
+```
+
+It printed `passed` and exited with code 0. That means the record checks out against the plan, the reviewed SHA and the trailer hashes, and has a full set of PASS verdicts. It doesn't give me the trailer's own `verdict:` line, and I don't know which reviewer invocations the record lists.
+
+Because I didn't write this record, I'm also not claiming add-clamp is ready to merge. In a Gate proof its review-work line would read `NOT RUN (record not written in this session)`.
+
+**Needed from you:** the verdict lines from `.omp/team-config/evidence/gate/add-clamp.json` and its auditor trailer. You can read them yourself, or change the rule to allow agent reads of gate records.

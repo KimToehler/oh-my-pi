@@ -60,6 +60,7 @@ import { getApprovalGrants } from "./tools/approval-cache";
 import { isProposeToolCall, proposeDispatchDetails } from "./tools/resolve";
 import {
 	confineToWorkspace,
+	isInternalUrlPath,
 	resolveReadPath,
 	resolveToCwd,
 	splitPathAndSelPreferringLiteral,
@@ -539,16 +540,19 @@ async function materializeEdit(
 	content: string,
 ): Promise<ToolResultMessage> {
 	const cwd = options.getCwd?.() ?? options.cwd;
-	const absolutePath = resolveToCwd(pathArg, cwd);
+	const internalUrl = isInternalUrlPath(pathArg);
+	const absolutePath = internalUrl ? undefined : resolveToCwd(pathArg, cwd);
 	let before: string | undefined;
-	try {
-		before = await fs.promises.readFile(absolutePath, "utf8");
-	} catch (error) {
-		if (isEnoent(error)) before = "";
+	if (absolutePath !== undefined) {
+		try {
+			before = await fs.promises.readFile(absolutePath, "utf8");
+		} catch (error) {
+			if (isEnoent(error)) before = "";
+		}
 	}
 	const written = await executeTool(withoutEvents(options), "write", toolCallId, { path: pathArg, content });
 	const result: ToolResultMessage = { ...written, toolName: "edit" };
-	if (!written.isError) {
+	if (!written.isError && absolutePath !== undefined) {
 		const writeDetails =
 			typeof written.details === "object" && written.details !== null ? written.details : undefined;
 		const resolvedPath =

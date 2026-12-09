@@ -111,7 +111,12 @@ export class RegisteredToolAdapter implements AgentTool<any, any, any> {
 			this.renderResult = (result: any, options: any, theme: Theme, args?: any) =>
 				registeredTool.definition.renderResult!(
 					result,
-					{ expanded: options.expanded, isPartial: options.isPartial, spinnerFrame: options.spinnerFrame },
+					{
+						expanded: options.expanded,
+						isPartial: options.isPartial,
+						spinnerFrame: options.spinnerFrame,
+						cancelled: options.cancelled,
+					},
 					extensionTheme(theme),
 					args,
 				);
@@ -541,6 +546,7 @@ export class ExtensionToolWrapper<TParameters extends TSchema = TSchema, TDetail
 			// Named secrets never reach the prompt, an extension or the journal: the prompt renders the observable
 			// arguments and is redacted, `approvalCheck.reason` already is, and so is any resolution reason.
 			let outcome: ApprovalOutcome;
+			let releaseApprovalWait: (() => void) | undefined;
 			try {
 				outcome = await this.runner.approvalBroker.request(
 					hasUI ? this.runner.getUIContext() : undefined,
@@ -572,12 +578,17 @@ export class ExtensionToolWrapper<TParameters extends TSchema = TSchema, TDetail
 						...(signal ? { signal } : {}),
 						...(context?.toolCall?.steeringSignal ? { steeringSignal: context.toolCall.steeringSignal } : {}),
 						...(secrets && { sanitizeText: secrets.sanitizeText }),
-						onDialog: () => context?.onApprovalPrompt?.(),
+						onDialog: () => {
+							context?.onApprovalPrompt?.();
+							releaseApprovalWait = context?.awaitingApproval?.();
+						},
 					},
 				);
 			} catch (err) {
 				cancelPreflight();
 				throw err;
+			} finally {
+				releaseApprovalWait?.();
 			}
 
 			// Provider safety checks fail closed without an interactive prompt. Unlike

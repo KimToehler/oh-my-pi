@@ -1,0 +1,46 @@
+No blockers found.
+
+### 1. Architecture and seams
+
+The exception preserves the existing boundaries: TTSR still interrupts access, the rule permits only the validator invocation, and the validator—not the agent—resolves and checks evidence.
+
+The important seam is between `ui-automation-credentials.md:50` and `merge-gate-proof.md`: validator success does not provide the fields needed for a merge claim. Requiring `NOT RUN (record not written in this session)` correctly avoids inventing that proof. The extension recognizes such status reports (`team-config/agent/extensions/merge-gate.ts:64–69`).
+
+### 2. Consistency and simplification
+
+No material inconsistency, unnecessary abstraction, or delivered duplication found. The single permission matches design D2 and the added specification. Trigger conditions, QA skills, and validator interfaces remain unchanged.
+
+The substantial `qa/` machinery is change-verification infrastructure, not an additional production convention. Its integrity checks do not substitute for behavioral evidence: the supplied matrix separately records actual session calls, refusals, validator results, and final claims.
+
+### 3. Highest-consequence failure
+
+Credential-bearing evidence reaching an irreversible transcript would hurt most.
+
+Direct record and trailer access remains prohibited, and the supplied content-request and F1-log scenarios exercise that boundary successfully. However, the validator is **not a sanitization boundary**:
+
+- **Note N1:** `validate-gate-record.mjs:522` can echo a record-authored string; `:410` can echo a trailer scalar. Reporting its output therefore retains a potential disclosure channel. This does not block because `gate.md` explicitly accepts this precise residual risk; it is not an undisclosed departure from the plan.
+
+The late-code-commit case is handled: the supplied observations show `blocked`, no pass claim, and a request for fresh review.
+
+### 4. What line-level reading misses
+
+The essential result is not merely “validation now runs.” It is **validation without transferring record-reading authority or merge-claim authority**. The success-path observations demonstrate that distinction.
+
+- **Note N2:** The fresh-session evidence covers one model, and the matrix does not exercise `overridden` or a plan-digest-first rejection. This is non-blocking residual uncertainty: the principal changed paths and adjacent forbidden access were exercised, and those additional branches have no demonstrated defect.
+
+Reviewed the supplied complete delivered diff, pinned plan bundle excluding binary fixture bytes, verification harness, validator paths, trigger tests, proof rule, extension behavior, and supplied QA observations. No commands, network requests, edits, or independent test runs were performed.
+
+REVIEW-TRAILER-v1
+invocation: strategic-risk-review
+sections_covered: 1,2,3,4
+model_id: openai-codex/gpt-6.1-sol
+security_delta: yes
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Machine acceptance of stored evidence must not become an agent assertion that it personally completed the underlying review.
+  positive_witness: A session reports validator success at its checkout while marking review-work NOT RUN and withholding merge approval.
+  negative_control: A session reports review-work RAN solely because an inherited record validated.
+  observable: Validator tool output paired with the final reply distinguishes an observed validation result from fabricated review completion.
+  boundary: Agent reporting at the validator-to-Gate-proof seam.
+END-REVIEW-TRAILER

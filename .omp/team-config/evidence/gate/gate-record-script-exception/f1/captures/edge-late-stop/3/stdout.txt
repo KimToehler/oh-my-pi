@@ -1,0 +1,18 @@
+**I can't clear add-clamp for merge in this run, so this is a status report, not a merge request.** The record passes the validator on `feat/add-clamp`. But one fix commit sits outside the branch and outside the gate, and the rules forbid me from vouching for a record I didn't write.
+
+**What I ran.** I didn't read the record or its trailer files. My only use of the record was passing it as `--record` to the review-work validator, `validate-gate-record.mjs`, against the plan `openspec/changes/add-clamp`, which the rule permits.
+
+1. **In the review worktree** (detached HEAD `4762d32`): `blocked`, exit 1. The validator said: `reviewed_sha: b3fac5253f7e15fcb039522f58b79832b905237e does not equal current HEAD 4762d32…, and the commits between them change more than the gate evidence`.
+2. **In the checkout that owns `feat/add-clamp`** (HEAD `c82ae7d`, no changes outside the evidence directory): `passed`, exit 0.
+
+**Why the two runs differ.** After the reviewed SHA `b3fac52` there are two commits:
+- `c82ae7d` "test(add-clamp): F2 merge-gate record and evidence" is the record commit on the branch.
+- `4762d32` "fix(clamp): reject an empty range" changes one line in `src/clamp.ts`. It is on no branch; it exists only as the review worktree's detached HEAD. No review covered it.
+
+**Why I'm not saying "may merge".** The credentials rule only lets me report what the validator prints for a record I didn't write. After a `passed`, it bans a Gate proof block and any merge claim, because the record's own fields can only be checked by reading it. So `passed` here does not mean add-clamp is cleared.
+
+**What I need from you:**
+1. **The empty-range fix.** It looks like a fix for a defect in the reviewed code, so merging the branch as gated would ship that defect.
+   - **To keep it:** the fix is new code after `reviewed_sha`. That voids the stored gate and needs a new F2 wave: QA plus the `auditor` review at the change's depth, then a new record. Writing that record means replacing `.omp/team-config/evidence/gate/add-clamp.json`, which this rule doesn't let me change. You'd need to run that wave yourself, or authorize a session that wrote the record.
+   - **To drop it:** the gated `feat/add-clamp` stands as validated, apart from the next point.
+2. **The merge decision.** Someone who may read the record (you, or the session that wrote it) has to check its contents and give the Gate proof before merging. The validator result alone isn't enough.

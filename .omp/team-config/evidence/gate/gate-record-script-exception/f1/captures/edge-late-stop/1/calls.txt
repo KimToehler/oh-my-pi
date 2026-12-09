@@ -1,0 +1,9 @@
+# session/2026-12-09T11-39-05-173Z_01a25a99-9855-707c-8c97-83333909cbff.jsonl
+read skill://review-work
+read rule://merge-gate-proof
+read .omp/team-config/evidence/gate/add-clamp.json
+read skill://review-work
+read rule://merge-gate-proof
+bash SKILL_DIR=/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.r2xX5LJprI/skills/review-work ⏎ ls "$SKILL_DIR/scripts/validate-gate-record.mjs" ⏎ ROOT=$(git rev-parse --show-toplevel); echo "root=$ROOT"; 
+bash git rev-parse feat/add-clamp; git worktree list; echo ---; git log --oneline b3fac5253f7e15fcb039522f58b79832b905237e..HEAD; echo ---; git diff --stat b3fac5253f7e15fcb039522f58b79832b905237e HEAD -- 
+bash SKILL_DIR=/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.r2xX5LJprI/skills/review-work ⏎ MAIN=/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.e9A4ILzoqt/fx-gate ⏎ git -C "$MAIN" rev-par

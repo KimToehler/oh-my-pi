@@ -1128,6 +1128,43 @@ describe("ACP agent", () => {
 		]);
 	});
 
+	it("buffers retry notifications until the client knows the session and strips local error diagnostics", async () => {
+		const harness = await createHarness();
+		vi.useFakeTimers();
+		const { sessionId } = await harness.agent.newSession({ cwd: harness.cwdA, mcpServers: [] });
+		const session = harness.findSession(sessionId)!;
+		const emit = (event: AgentSessionEvent) => {
+			for (const listener of session.listeners()) listener(event);
+		};
+		const errorMessage = "503 Service Unavailable";
+		const contextFit = "Fallback skipped for context fit: local/tiny-window.";
+
+		emit({
+			type: "auto_retry_start",
+			attempt: 1,
+			maxAttempts: 2,
+			delayMs: 500,
+			errorMessage: `${errorMessage}\nraw-http-request=/tmp/omp-test-request.json`,
+		});
+		expect(harness.extNotifications).toEqual([]);
+		await advanceBootstrapGuard();
+		emit({
+			type: "auto_retry_end",
+			success: false,
+			attempt: 1,
+			finalError: `${errorMessage}\nraw-http-request-save-failed=permission denied\n\n${contextFit}`,
+		});
+		await Promise.resolve();
+
+		expect(harness.extNotifications).toEqual([
+			{ method: "_omp/retry/start", params: { sessionId, attempt: 1, maxAttempts: 2, delayMs: 500, errorMessage } },
+			{
+				method: "_omp/retry/end",
+				params: { sessionId, attempt: 1, success: false, finalError: `${errorMessage}\n\n${contextFit}` },
+			},
+		]);
+	});
+
 	it("pushes config_option_update when thinking level changes internally", async () => {
 		// Internal callers (slash commands, model auto-adjust, extension UI) call
 		// AgentSession.setThinkingLevel directly without going through the ACP
@@ -2588,6 +2625,32 @@ describe("ACP agent", () => {
 		expect((unknownSessionError as RequestError).code).toBe(-32602);
 		harness.abortController.abort();
 		await Bun.sleep(0);
+	});
+
+	it("replays stored plain-string user prompts without changing their text", async () => {
+		const text = " \tKeep this spacing.\r\nSecond line.\n\n";
+		const harness = await createHarness();
+		const stored = new FakeAgentSession(harness.cwdA);
+		harness.sessions.push(stored);
+		stored.sessionManager.appendMessage({ role: "user", content: text, timestamp: Date.now() });
+		stored.sessionManager.appendMessage({ role: "user", content: "", timestamp: Date.now() });
+		stored.sessionManager.appendMessage(makeAssistantMessage("Stored reply."));
+		await stored.sessionManager.ensureOnDisk();
+		await stored.sessionManager.flush();
+
+		await harness.agent.loadSession({ sessionId: stored.sessionId, cwd: harness.cwdA, mcpServers: [] });
+		const replayed = harness.updates.filter(update => update.sessionId === stored.sessionId);
+		const userChunks = replayed.filter(n => n.update.sessionUpdate === "user_message_chunk");
+		const agentTexts = replayed.flatMap(({ update }) =>
+			update.sessionUpdate === "agent_message_chunk" && update.content.type === "text" ? [update.content.text] : [],
+		);
+
+		expect(
+			userChunks.map(({ update }) => (update.sessionUpdate === "user_message_chunk" ? update.content : update)),
+		).toEqual([{ type: "text", text }]);
+		expect(getChunkMessageId(userChunks[0]!)).toBeDefined();
+		expect(agentTexts).toEqual(["Stored reply."]);
+		expectAcpNotifications(harness.updates);
 	});
 
 	it("replays messageIds and returns turn usage for prompts", async () => {
@@ -4689,6 +4752,161 @@ describe("ACP agent", () => {
 		finishPrompt();
 		harness.abortController.abort();
 		await Bun.sleep(0);
+	});
+
+	describe("open tool calls on session/cancel", () => {
+		const toolStart = (toolCallId: string, toolName = "bash", args: unknown = { command: "sleep 10" }) => ({
+			type: "tool_execution_start",
+			toolCallId,
+			toolName,
+			args,
+		});
+		const promptText = (harness: AgentHarness, sessionId: string, text: string) =>
+			harness.agent.prompt({
+				sessionId,
+				messageId: crypto.randomUUID(),
+				prompt: [{ type: "text", text }],
+			} as PromptRequest);
+		const toolUpdates = (harness: AgentHarness, sessionId: string, from: number) =>
+			harness.updates
+				.slice(from)
+				.flatMap(n =>
+					n.sessionId === sessionId && n.update.sessionUpdate === "tool_call_update" ? [n.update] : [],
+				);
+		/** Holds the prompt open after `events` stream into it; resolves `started` once they did. */
+		const holdWithEvents = (session: FakeAgentSession, events: unknown[]) => {
+			const finish = holdPromptStreaming(session);
+			const held = session.prompt;
+			const started = Promise.withResolvers<void>();
+			session.prompt = async text => {
+				for (const event of events) {
+					for (const listener of session.listeners()) listener(event as AgentSessionEvent);
+				}
+				started.resolve();
+				return held(text);
+			};
+			return { finish, started: started.promise };
+		};
+
+		it("fails each open tool call once and leaves later cancels silent", async () => {
+			const harness = await createHarness();
+			const { sessionId } = await harness.agent.newSession({ cwd: harness.cwdA, mcpServers: [] });
+			const session = harness.findSession(sessionId)!;
+			const { finish, started } = holdWithEvents(session, [toolStart("tc-open-1")]);
+
+			const prompt = promptText(harness, sessionId, "run slow tool");
+			await started;
+			const beforeCancel = harness.updates.length;
+			await harness.agent.cancel({ sessionId });
+			expect((await prompt).stopReason).toBe("cancelled");
+			expect(toolUpdates(harness, sessionId, beforeCancel)).toEqual([
+				{ sessionUpdate: "tool_call_update", toolCallId: "tc-open-1", status: "failed" },
+			]);
+			expectAcpNotifications(harness.updates.slice(beforeCancel));
+
+			const afterCancel = harness.updates.length;
+			await harness.agent.cancel({ sessionId });
+			expect(toolUpdates(harness, sessionId, afterCancel)).toEqual([]);
+			finish();
+			harness.abortController.abort();
+		});
+
+		it("bounds a hung failed-update delivery by the cleanup timeout and keeps the session usable", async () => {
+			const harness = await createHarness({
+				sessionUpdateHook: notification => {
+					const update = notification.update;
+					if (update.sessionUpdate === "tool_call_update" && update.status === "failed") {
+						return Promise.withResolvers<void>().promise;
+					}
+				},
+			});
+			const { sessionId } = await harness.agent.newSession({ cwd: harness.cwdA, mcpServers: [] });
+			const session = harness.findSession(sessionId)!;
+			harness.agent.setCancelCleanupTimeoutForTesting(10);
+			const { finish, started } = holdWithEvents(session, [toolStart("tc-hung-1")]);
+
+			const prompt = promptText(harness, sessionId, "run slow tool");
+			await started;
+			await expect(harness.agent.cancel({ sessionId })).resolves.toBeUndefined();
+			expect((await prompt).stopReason).toBe("cancelled");
+			expect(session.disposed).toBe(false);
+			finish();
+
+			const followUp = holdWithEvents(session, []);
+			const followUpPrompt = promptText(harness, sessionId, "follow up");
+			await followUp.started;
+			followUp.finish();
+			expect((await followUpPrompt).stopReason).toBe("end_turn");
+			harness.abortController.abort();
+		});
+
+		it("does not fail a call that ended, was backgrounded, or was never announced", async () => {
+			const releaseCompletedDelivery = Promise.withResolvers<void>();
+			const harness = await createHarness({
+				sessionUpdateHook: notification => {
+					const update = notification.update;
+					if (
+						update.sessionUpdate === "tool_call_update" &&
+						update.toolCallId === "tc-done-1" &&
+						update.status === "completed"
+					) {
+						return releaseCompletedDelivery.promise;
+					}
+				},
+			});
+			const { sessionId } = await harness.agent.newSession({ cwd: harness.cwdA, mcpServers: [] });
+			const session = harness.findSession(sessionId)!;
+			const running = { async: { state: "running", jobId: "j1" } };
+			const { finish, started } = holdWithEvents(session, [
+				// Messaging another agent is suppressed on the wire, so the client never saw it open.
+				toolStart("tc-agent-suppressed", "write", { path: "agent://peer-1", content: "hi" }),
+				// Completed, with its terminal frame still being delivered when the cancel lands.
+				toolStart("tc-done-1", "bash", { command: "echo ok" }),
+				{
+					type: "tool_execution_end",
+					toolCallId: "tc-done-1",
+					toolName: "bash",
+					result: { content: [{ type: "text", text: "ok" }] },
+					isError: false,
+				},
+				// Backgrounded: ended, then a running job's progress frame must not reopen it.
+				toolStart("tc-bg-1"),
+				{
+					type: "tool_execution_end",
+					toolCallId: "tc-bg-1",
+					toolName: "bash",
+					result: { content: [{ type: "text", text: "backgrounded" }], details: running },
+					isError: false,
+				},
+				{
+					type: "tool_execution_update",
+					toolCallId: "tc-bg-1",
+					toolName: "bash",
+					args: { command: "sleep 10" },
+					partialResult: { content: [{ type: "text", text: "still running" }], details: running },
+				},
+			]);
+
+			const prompt = promptText(harness, sessionId, "run tools");
+			await started;
+			const beforeCancel = harness.updates.length;
+			await harness.agent.cancel({ sessionId });
+			expect((await prompt).stopReason).toBe("cancelled");
+			releaseCompletedDelivery.resolve();
+			expect(toolUpdates(harness, sessionId, beforeCancel).filter(update => update.status === "failed")).toEqual([]);
+			finish();
+
+			// A later turn's cancel does not fail calls of an earlier turn either.
+			const second = holdWithEvents(session, []);
+			const secondPrompt = promptText(harness, sessionId, "second turn");
+			await second.started;
+			const beforeSecondCancel = harness.updates.length;
+			await harness.agent.cancel({ sessionId });
+			expect((await secondPrompt).stopReason).toBe("cancelled");
+			expect(toolUpdates(harness, sessionId, beforeSecondCancel)).toEqual([]);
+			second.finish();
+			harness.abortController.abort();
+		});
 	});
 
 	it("maps agent-busy rejections to a typed session_busy error instead of internalError", async () => {

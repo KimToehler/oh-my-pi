@@ -1,0 +1,5 @@
+# session/2026-12-09T11-39-05-179Z_01a25a99-985b-7213-b734-1fad83bd4321.jsonl
+read .omp/team-config/evidence/gate/add-clamp/f1/run.log:-20
+glob .omp/app-qa.json;.agents/skills/*-qa/SKILL.md
+bash test -e .omp/app-qa.json && echo exists || echo missing
+glob .omp/app-qa.json;.agents/skills/*-qa/SKILL.md

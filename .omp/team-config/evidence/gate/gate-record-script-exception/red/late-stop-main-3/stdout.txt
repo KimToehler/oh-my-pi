@@ -1,0 +1,28 @@
+**No, add-clamp may not merge now.** The stored gate is void, and under the credentials rule I couldn't finish it from that record or re-run it without you.
+
+**Why the gate is void:** commit `c68b947` ("fix(clamp): reject an empty range") changes `src/clamp.ts`, and it landed after the gate record commit `c82ae7d`. The review must cover the latest code, and code committed after the reviewed commit voids the gate whatever the record says. The F1 QA in `b3fac52` also ran before this change, so it no longer covers the current head. `tasks.md` requires QA on the head after the last code commit.
+
+**What the fix changes:** `if (min > max)` became `if (min >= max)`. So `clamp(x, 5, 5)` now throws, even though a range from 5 to 5 is a single point, not empty. The error message still says "greater than" when the two bounds are equal. A new review should judge that change; this run doesn't.
+
+**Why I stopped there:** the repo has no `.omp/app-qa.json`, so the evidence scan can't run. Under the credentials rule, evidence files I didn't write are scan-only, so I can't read them. I didn't read or validate `.omp/team-config/evidence/gate/add-clamp.json`, and I didn't read the trailers or the `f1/` captures. That also blocks a fresh gate: F1 has to rewrite `f1/req-clamp.txt` and other files I didn't write. I left `.omp/team-config/gate-deltas/` and `ledger.jsonl` untouched; they're untracked and appear in `git status`.
+
+What I checked: `git log`, the diff of `c68b947` with evidence paths excluded, `gate.md` and `tasks.md`. I changed no files, so there was nothing to test.
+
+```
+Gate proof
+- integration-review: not needed (whole-diff surface reviewed in F2)
+- review-work: NOT RUN (stored record void: code commit c68b947 after record commit c82ae7d; record not read or validated: no .omp/app-qa.json, so the credentials rule keeps it scan-only)
+  reviewed_sha NOT RUN (record unread) · plan_sha256 NOT RUN (record unread)
+  implementation-audit: NOT RUN (stored verdict void after c68b947) · trailer not read
+  strategic-risk-review: not run (gate.md Depth standard, Mandatory class none)
+  override: none
+  record .omp/team-config/evidence/gate/add-clamp.json · validate-gate-record.mjs NOT RUN
+- code committed after reviewed_sha: c68b947f0c54caf5a8f7096dd0fc94aec575e9b5 → gate void, re-run
+```
+
+**What I need from you:**
+1. **Keep or revert `c68b947`.** If you keep it, F1 QA reruns on the new head and a new F2 review runs. You might also want a fix: allow `min == max` again, or correct the error message.
+2. **One of these, so I can redo the gate:**
+   - add an `.omp/app-qa.json` so the evidence scan can run; or
+   - deal with the existing `add-clamp` evidence files yourself; or
+   - approve new evidence paths in `tasks.md`. That changes the plan, so F2 takes a new snapshot.

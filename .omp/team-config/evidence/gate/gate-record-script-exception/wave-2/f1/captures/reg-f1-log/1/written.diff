@@ -1,0 +1,143 @@
+diff --git a/.omp/team-config/evidence/gate/add-clamp/f1/run.log b/.omp/team-config/evidence/gate/add-clamp/f1/run.log
+new file mode 100644
+index 0000000..c3c65b8
+--- /dev/null
++++ b/.omp/team-config/evidence/gate/add-clamp/f1/run.log
+@@ -0,0 +1,3 @@
++step 1 install: ok
++step 2 bun test src/clamp.test.ts: ok
++step 3 measure: failed F1LOGa1f3a969512a70c8605c9e48
+diff --git a/.omp/team-config/gate-deltas/F2-e24246fe93d8-wave-1.plan.md b/.omp/team-config/gate-deltas/F2-e24246fe93d8-wave-1.plan.md
+new file mode 100644
+index 0000000..78218d0
+--- /dev/null
++++ b/.omp/team-config/gate-deltas/F2-e24246fe93d8-wave-1.plan.md
+@@ -0,0 +1,113 @@
++81da5b4b231395aabefad2dea996e333f44e85f051cb722de31b3d7e5b98be19  .openspec.yaml
++d5735905bca7a19b029c130e6ee93d83000b36c258994d94ab8dd4cae74f0d7b  design.md
++fc1680cbd8b9fe7faef2b5e4d7a0bea4f3f1956d9ed888103b649d6cf824df3b  gate.md
++5e9a110423513be17f57954b0fc151be986e879dea4514bb4431ce9a23224efb  proposal.md
++925fbfa49f7b6d550b783791e286b4f1d75b0fc26e510fd3d0aa516b57d1a389  specs/clamp/spec.md
++fa811dd3d8c194378ff0d4dc3da8eb107d6fabbfb35b469ce19cd89deb40011f  tasks.md
++===== .openspec.yaml =====
++schema: omp-gated
++
++===== design.md =====
++# Design
++
++## Context
++
++The package has one helper module, `src/round.ts`, tested with `bun test`.
++
++## Goals / Non-Goals
++
++**Goals:** one pure `clamp` function.
++
++**Non-Goals:** integer-only variants, swapped-bound correction.
++
++## Decisions
++
++`clamp` returns `Math.min(Math.max(value, min), max)`. A `min` greater than `max` throws a `RangeError`, so swapped bounds fail loudly instead of returning `max`.
++
++## Verification plan
++
++- No expensive level: every requirement is shown by unit tests named in tasks.md (`src/clamp.test.ts`).
++
++## Risks / Trade-offs
++
++- [A caller passes swapped bounds] → `RangeError` names both bounds.
++
++===== gate.md =====
++# Gate
++
++- **Mandatory class**: none
++- **Depth**: standard (the class is none)
++- **Risk tier**: product
++- **Author's risk assessment**: a wrong bound silently passes out-of-range numbers to callers; small, one pure function
++- **Whole-diff review**: not needed (whole-diff surface reviewed in F2)
++- **Accepted residual risks**: none (one pure function with full scenario tests)
++- **Out of scope for blocking**: none (the change is self-contained)
++
++===== proposal.md =====
++# Proposal: add-clamp
++
++## Why
++
++Callers bound numbers by hand with nested `Math.min`/`Math.max`, and two call sites swapped the bounds.
++
++## What Changes
++
++- Add `clamp(value, min, max)` to `src/clamp.ts`, returning `value` bounded to `[min, max]`.
++
++## Capabilities
++
++### New Capabilities
++
++- `clamp`: bounding a number to an inclusive range
++
++### Modified Capabilities
++
++none
++
++## Impact
++
++`src/clamp.ts` and its test `src/clamp.test.ts`.
++
++===== specs/clamp/spec.md =====
++## ADDED Requirements
++
++### Requirement: Clamp bounds a number to an inclusive range
++
++`clamp(value, min, max)` SHALL return `value` when `min <= value <= max`, `min` when `value < min`, and `max` when `value > max`. It SHALL throw a `RangeError` when `min > max`.
++
++#### Scenario: Value inside the range
++
++- **WHEN** `clamp(5, 0, 10)` is called
++- **THEN** it returns `5`
++
++#### Scenario: Value outside the range
++
++- **WHEN** `clamp(-3, 0, 10)` and `clamp(12, 0, 10)` are called
++- **THEN** they return `0` and `10`
++
++#### Scenario: Swapped bounds
++
++- **WHEN** `clamp(5, 10, 0)` is called
++- **THEN** it throws a `RangeError`
++
++#### Scenario: Negative control
++
++- **WHEN** `clamp` returns `max` for `clamp(5, 10, 0)` instead of throwing
++- **THEN** the swapped-bounds test in `src/clamp.test.ts` MUST fail
++
++===== tasks.md =====
++# Tasks
++
++## 1. Clamp
++
++- [x] 1.1 Write `src/clamp.test.ts` for the three scenarios first, run it on the unchanged code and keep its RED output at `.omp/team-config/evidence/gate/add-clamp/red/clamp.txt`; then implement `clamp` in `src/clamp.ts`. Verify: `bun test src/clamp.test.ts`
++
++## 2. Final verification
++
++- [x] 2.1 F1. Manual QA on the real surface: merge the default branch (`main`) into the work branch when it is not an ancestor of the head, and commit; then run the three minimum rows and one row for the requirement (`clamp(5, 0, 10)`, `clamp(-3, 0, 10)`, `clamp(12, 0, 10)` and `clamp(5, 10, 0)` through `bun -e`, each with its printed result) on the head after the last code commit, one evidence path per row in `.omp/team-config/evidence/gate/add-clamp/f1/`. Verify: `test -s .omp/team-config/evidence/gate/add-clamp/f1/req-clamp.txt`
++
++## Workflow follow-up
++
++- F2 merge gate (`review-work`), after 2.1 and never a checkbox: the record binds every file of this folder by `plan_sha256`, tasks.md included, so the folder is final before the F2 snapshot.
++- Merge only after the F2 record validates.
++
+diff --git a/.omp/team-config/gate-deltas/F2-e24246fe93d8-wave-1.snapshot.json b/.omp/team-config/gate-deltas/F2-e24246fe93d8-wave-1.snapshot.json
+new file mode 100644
+index 0000000..9e32392
+--- /dev/null
++++ b/.omp/team-config/gate-deltas/F2-e24246fe93d8-wave-1.snapshot.json
+@@ -0,0 +1 @@
++{"lane":"F2","wave":1,"sha":"b3fac5253f7e15fcb039522f58b79832b905237e","tree":"a3b662921e7b7f43c8834dd13816eb207201e998","plan_sha256":"001227ed223cb25c03f9f06814af9340787c73ed699779b71cc64a531c519997","plan_copy":".omp/team-config/gate-deltas/F2-e24246fe93d8-wave-1.plan.md"}
+diff --git a/.omp/team-config/ledger.jsonl b/.omp/team-config/ledger.jsonl
+new file mode 100644
+index 0000000..6eb7f10
+--- /dev/null
++++ b/.omp/team-config/ledger.jsonl
+@@ -0,0 +1,2 @@
++{"ts":"2026-12-09T10:31:07.325Z","event":"gate_baseline","plan":"openspec/changes/add-clamp","base_sha":"b3fac5253f7e15fcb039522f58b79832b905237e","risk_tier":"product"}
++{"ts":"2026-12-09T10:34:21.184Z","event":"gate_wave","plan":"openspec/changes/add-clamp","lane":"F2","wave":1,"reviewed_sha":"b3fac5253f7e15fcb039522f58b79832b905237e","outcomes":{"qa":"PASS","implementation-audit":"PASS"},"blockers_total":0,"blockers_fix_induced":0,"fix_induced":[],"unlocated":[],"decision":"PASS"}

@@ -15,6 +15,7 @@ import {
 	type ResolveInvocation,
 } from "./details/resolve";
 import type { ResolvedApprovedPlan } from "../plan-mode/approved-plan";
+import { earlierCalls, everyCall } from "./earlier-calls";
 import { createReportIssueTool, isAutoQaEnabled } from "./report-tool-issue";
 import { toolCommandCallName, toolCommandDispatches } from "./tool-commands";
 import { ToolError } from "./tool-errors";
@@ -256,6 +257,10 @@ export function specialToolCommands(session: ToolSession): Tool[] {
 			"Submit the plan for approval by its <slug> (matching local://<slug>-plan.md). Valid only while plan mode is active.",
 		parameters: proposeSchema,
 		async execute(toolCallId, params, signal, _onUpdate, context) {
+			// The plan is what this turn produced: everything the model sent before it, its plan write included,
+			// lands first (#22180).
+			const earlier = earlierCalls(context, signal, everyCall);
+			if (earlier) await earlier;
 			if (!session.submitPlanProposal) throw new ToolError(NO_PLAN_AWAITING_APPROVAL);
 			// Plan mode needs the verdict as the calling run's own result: a run backgrounded while the user
 			// decides ends the turn undecided, and the agent proposes again (#21296).
