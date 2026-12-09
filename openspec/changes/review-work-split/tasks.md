@@ -16,7 +16,7 @@ Paths: `S` = `team-config/agent/skills/review-work`, `E` = `.omp/team-config/evi
 
 ## 3. References into the skill
 
-- [ ] 3.1 Rewrite every site of the design D4 table to the canonical form `skill://review-work/references/FILE.md`, section NAME, step LABEL as D4 defines it, including the printed hint in `S/scripts/gate-convergence.mjs` (the hint keeps its prefix up to "before this retier") and the comment in `S/scripts/validate-gate-record.mjs`; leave `merge-gate-proof.md`'s "depth rule" phrase and `delegation.md` unchanged. Verify: `bun test team-config/tests/review-work-references.test.ts -t 'outside references are canonical' && bun test team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs`
+- [x] 3.1 Rewrite every site of the design D4 table to the canonical form `skill://review-work/references/FILE.md`, section NAME, step LABEL as D4 defines it, including the printed hint in `S/scripts/gate-convergence.mjs` (the hint keeps its prefix up to "before this retier") and the comment in `S/scripts/validate-gate-record.mjs`; leave `merge-gate-proof.md`'s "depth rule" phrase and `delegation.md` unchanged. Verify: `bun test team-config/tests/review-work-references.test.ts -t 'outside references are canonical' && bun test team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs`
 - [ ] 3.2 Re-point the four `SKILL.md:` pointers in `team-config/README.md` `## Follow-ups` (lines 493, 497, 500, 506 on `main`) to the file and line design D6 names, changing only the `path:line` text. Verify: `bun test team-config/tests/review-work-references.test.ts && ! grep -q 'review-work/SKILL.md:[0-9]' team-config/README.md`
 
 ## 4. Final verification

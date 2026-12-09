@@ -799,7 +799,7 @@ function main() {
     if (values["plan-only"]) block("trailer", "--trailer checks a reviewer reply and --plan-only a plan alone; run them separately")
   }
   // --plan-only is the write-time check, run by the merge-gate extension on every proposal and by
-  // review-work Phase 0.6. It owns the opt-out decision and requires the omp-local abort fields;
+  // `skill://review-work/references/phase-0-context-and-depth.md`, section `Phase 0.6`. It owns the opt-out decision and requires the omp-local abort fields;
   // full mode keeps the prior plan shape (criteria only), so records of plans written before the
   // fields still validate. It never passes a gate, so a record alongside it is a mistaken invocation.
   if (values["plan-only"] && values.record) block("record", "--plan-only checks the plan alone; drop --record")

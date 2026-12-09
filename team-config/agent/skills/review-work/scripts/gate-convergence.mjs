@@ -701,7 +701,7 @@ const commands = {
     console.log("RECORDED risk_tier_change internal-tooling -> product")
     for (const lane of LANES) {
       const last = laneWaves(state.events, lane).at(-1)
-      if (last) console.log(`STALE ${lane} wave ${last.wave}: recorded before this retier; run a new ${lane} wave before Phase 4 or freeze`)
+      if (last) console.log(`STALE ${lane} wave ${last.wave}: recorded before this retier; run a new ${lane} wave before ` + "`skill://review-work/references/phase-4-verdict.md`, section `Phase 4`, or freeze")
     }
   },
 }

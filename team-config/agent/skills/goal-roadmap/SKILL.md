@@ -37,7 +37,7 @@ The roadmap states these as the run's policy:
 - **WIP bound**: at most two slices planned or applied ahead of the slice in final verification. Plan the next slice only when that bound allows it, never all slices up front.
 - **Branches**: every slice branches from the default branch. Never merge another unmerged slice into a slice branch; a slice that needs one waits until that slice is merged.
 - **Harness fixes first**: a fix to a test harness or proof script goes to the default branch, committed, before the next final verification.
-- **Fix rounds**: a gate's fix round re-runs only the QA rows whose observed behaviour the fix can change and carries the others under review-work's carry rule (Phase 1 step 1).
+- **Fix rounds**: a gate's fix round re-runs only the QA rows whose observed behaviour the fix can change and carries the others under review-work's carry rule (`skill://review-work/references/phase-1-qa.md`, section `Phase 1` step 1).
 - **Race findings**: a race finding names its hazard class, and its fix lists every read and write of that state before the next review.
 - **Doc drift**: before the whole-diff review, sweep the docs for names the run changed.
 
@@ -57,7 +57,7 @@ Only for a verification run the session waits on for more than ten minutes (a fu
   - an exhausted plan-review budget: `Standing answer: plan-review budget: Fix`
   - an exhausted F2 fix-round budget: `Standing answer: F2 budget: one more fix round`
 
-  The rule, including when a line counts and when it does not, is review-work's section `Standing answers in a goal run`; the roadmap points to it and restates nothing. No other answer can be given in advance: never write Override, freeze, keep or accept as a standing answer.
+  The rule, including when a line counts and when it does not, is `skill://review-work/references/standing-answers.md`, section `Standing answers in a goal run`; the roadmap points to it and restates nothing. No other answer can be given in advance: never write Override, freeze, keep or accept as a standing answer.
 - **Every other ask**: a second exhaustion, a `gate-convergence` STOP, an exception, scope or consultation ask, an Override or freeze decision. The run pauses the goal with the `goal` tool and asks the owner. After an answer other than Stop it resumes the goal before acting; on Stop the goal stays paused. An answer the owner sends as a message to a plan-review ask is a new request under `opsx-propose`'s goal-continuation conditions, so the owner says in it whether the run applies the change.
 - **Stop rules**: each names a concrete condition, for example: a credential or a paid service is needed; the default branch fails its own checks; a slice needs a design decision its artifacts leave open; the owner's working tree has changes the run did not make. "Ask the user when unsure" is no stop rule.
 - **Shared resources**: name what the run competes for (devices or simulators, hosts, ports, the model account and other goal sessions on it) and how the run waits: take the project's device lock before a device suite and wait for it; on a rate-limit error, wait and retry the same step instead of skipping it.
@@ -83,5 +83,5 @@ Run it over every draft before presenting, your own and the owner's. Fix each fa
 1. Goal record: every Done-when item names a command or file state; every slice names what it waits for, its planning path, its acceptance and a negative control; an out-of-scope list exists.
 2. Execution policy: resume check, one-slice loop, at most two slices ahead, branches from the default branch only, harness fixes on the default branch first, fix rounds under the carry rule, race findings with hazard class and every read and write, doc-drift sweep.
 3. Expensive verification: a run over ten minutes follows the `Verification plan` cadence from a detached runner with fail-fast, a failure line in the watch pattern and a pre-flight; no such run means no queue section.
-4. Decisions without the owner: only the two standing-answer lines, pointing to `Standing answers in a goal run`; every other ask pauses the goal and asks; resume after an answer other than Stop; concrete stop rules; shared resources and how the run waits for them.
+4. Decisions without the owner: only the two standing-answer lines, pointing to `skill://review-work/references/standing-answers.md`, section `Standing answers in a goal run`; every other ask pauses the goal and asks; resume after an answer other than Stop; concrete stop rules; shared resources and how the run waits for them.
 5. Goal prompt: the five headings in order, the roadmap path and section, the apply authorization and both standing-answer lines when OpenSpec changes are applied, short, started in a new session.

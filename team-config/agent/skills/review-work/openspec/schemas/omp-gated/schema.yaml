@@ -305,7 +305,7 @@ artifacts:
       gate.md is the change's merge-gate section: the gate reads these bullets exactly as it reads a plan's.
 
       Keep every bullet exactly once and replace every placeholder:
-      - **Mandatory class**: exactly one of `none`, `auth-secrets-pii`, `schema-migration`, `wire-contract-api`, `concurrency-state`, with no reason; classify from consequence and a real trust, process or release boundary. `wire-contract-api` means a supported contract consumed outside the changed package/process or independently released surface; an internal exported symbol alone is `none`. A class other than `none` makes the review `risky` (Depth below). Classify the behaviour and reach of the delivered change, never the tools used to verify it, as the `Change verification` section of the review-work skill (`skill://review-work`) defines: an ordinary session's existing provider authentication does not make an instruction-only change `auth-secrets-pii`, and a changed existing state machine keeps `concurrency-state`.
+      - **Mandatory class**: exactly one of `none`, `auth-secrets-pii`, `schema-migration`, `wire-contract-api`, `concurrency-state`, with no reason; classify from consequence and a real trust, process or release boundary. `wire-contract-api` means a supported contract consumed outside the changed package/process or independently released surface; an internal exported symbol alone is `none`. A class other than `none` makes the review `risky` (Depth below). Classify the behaviour and reach of the delivered change, never the tools used to verify it, as `skill://review-work/references/change-verification.md`, section `Change verification` defines: an ordinary session's existing provider authentication does not make an instruction-only change `auth-secrets-pii`, and a changed existing state machine keeps `concurrency-state`.
       - **Risk tier**: `product` (the default) or `internal-tooling`. `internal-tooling` is for dev, CI and proof tooling that reaches no protected asset (production data, real credentials, tenant isolation, money, audit history, irreversible state) and needs class `none`. Never write `Review tier`.
       - **Depth**: `standard` or `risky` with a short reason: `risky` when the Mandatory class is not `none`, otherwise `standard`; the class alone sets the depth, the change's topic does not, so a change that alters a review, gate or release mechanism is `standard` while its class is `none`. It sets how many reviewers the review artifact dispatches and how many rounds it may run. A fix that changes the class updates this bullet before the next dispatch.
       - **Author's risk assessment**: what could break and how badly, and why the tier and class fit.
@@ -345,7 +345,7 @@ artifacts:
       Guidelines:
       - Group related tracked tasks under ## numbered headings
       - Every tracked checkbox, regardless of marker, MUST have a numbered description: `- [ ] X.Y Task description`.
-      - Each tracked task MUST end with exactly one `Verify: \`<deterministic command>\``. The command MUST directly prove what can be proven deterministically about that task's result: behaviour of code through its tests; for model-read instruction text (skills, rules, prompts, schema instructions) the delivered text, artifact presence and evidence integrity. Prose, bare not-throw checks and later catch-all verification are invalid. A task whose result is model behaviour also names, before its Verify, its real-session scenario and evidence path; the QA lane judges that behaviour in fresh ordinary sessions (the `Change verification` section of `skill://review-work`). Never add a command that infers or re-scores model behaviour.
+      - Each tracked task MUST end with exactly one `Verify: \`<deterministic command>\``. The command MUST directly prove what can be proven deterministically about that task's result: behaviour of code through its tests; for model-read instruction text (skills, rules, prompts, schema instructions) the delivered text, artifact presence and evidence integrity. Prose, bare not-throw checks and later catch-all verification are invalid. A task whose result is model behaviour also names, before its Verify, its real-session scenario and evidence path; the QA lane judges that behaviour in fresh ordinary sessions (`skill://review-work/references/change-verification.md`, section `Change verification`). Never add a command that infers or re-scores model behaviour.
       - Tasks should be small enough to complete in one session
       - Order tasks by dependency (what must be done first?)
       - Track implementation and verification work that can be completed before
@@ -359,7 +359,7 @@ artifacts:
         F2 is never a checkbox: the gate record binds every file of this folder by
         `plan_sha256`, tasks.md included, so ticking F2 after its record validates would void
         the record.
-      - The F1 row follows the design's Verification plan (review-work Phase 1 step 3): at
+      - The F1 row follows the design's Verification plan (`skill://review-work/references/phase-1-qa.md`, section `Phase 1` step 3): at
         `standard`, the three minimum rows and one row per requirement; at `risky`, the three
         minimum rows, one row per scenario the plan assigns to the real surface (a negative
         control is sized by its own effective level like any scenario), and
@@ -592,8 +592,9 @@ artifacts:
          For each check decide explicitly whether the plan contains its trigger, and do the
          inventory a triggered check requires. Where the result is model behaviour, judge whether
          the planned real-session run can expose the failure and whether its retained outputs
-         establish the material behaviour, not whether a command re-scores it (the `Change
-         verification` section of `skill://review-work`). Ordinary change verification that only
+         establish the material behaviour, not whether a command re-scores it
+         (`skill://review-work/references/change-verification.md`, section `Change verification`).
+         Ordinary change verification that only
          runs agent sessions with their existing provider authentication triggers no credential or
          run-identity inventory; copying, routing, logging, storing or reconfiguring a credential,
          or delivered code that handles one, does. Work through the plan exhaustively, file by
@@ -627,7 +628,7 @@ artifacts:
          trigger; for every triggered check, do the complete inventory the check requires (every
          holder and sink, every input, every entry path, every derivation, every default) by
          searching the repo, and compare it with what the plan provides. Ordinary change
-         verification (the `Change verification` section of `skill://review-work`) that only runs
+         verification (`skill://review-work/references/change-verification.md`, section `Change verification`) that only runs
          agent sessions with their existing provider authentication triggers no credential or
          run-identity inventory; copying, routing, logging, storing or reconfiguring a
          credential, or delivered code that handles one, does. Verification quality and
@@ -652,7 +653,7 @@ artifacts:
          verification tasks (F1) and their evidence checks. Where the result is model
          behaviour, judge whether the planned real-session run can expose the failure and whether
          its retained outputs establish the material behaviour, not whether a command re-scores
-         it (the `Change verification` section of `skill://review-work`). Correctness of the
+         it (`skill://review-work/references/change-verification.md`, section `Change verification`). Correctness of the
          design, security and the mechanical checks are covered by a separate review; spend your
          whole effort on your focus and work through it exhaustively, requirement by requirement
          and task by task.
@@ -790,7 +791,7 @@ artifacts:
            its delta check) with a confirmed blocking finding open: edit no artifact and dispatch
            nothing, and go to the exhaustion ask (step 6) on the bytes the round reviewed, so an
            Override accepts exactly them. Only the answer Fix authorizes the edits below.
-           In a goal run, review-work's section `Standing answers in a goal run` decides first:
+           In a goal run, `skill://review-work/references/standing-answers.md`, section `Standing answers in a goal run` decides first:
            when the objective's `Standing answer: plan-review budget: Fix` answers this ask (the
            count above shows the budget just spent, and no fix commit of this review quotes the
            line yet; a commit that changes only `review.md` is no fix commit), it is the answer
@@ -856,7 +857,7 @@ artifacts:
          words in review.md with the artifacts unchanged (any edit makes the review stale) and is
          never offered while an open finding is in the security scope or has `protected` true;
          offer only Fix and Stop then.
-         In a goal run (review-work's `Standing answers in a goal run`), pause the goal (`goal` op
+         In a goal run (`skill://review-work/references/standing-answers.md`, section `Standing answers in a goal run`), pause the goal (`goal` op
          `pause`) before this ask and before every exception, scope or consultation ask; no
          standing answer answers those. When the user
          answers anything but Stop, resume the goal (`goal` op `resume`) before acting on the

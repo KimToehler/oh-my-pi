@@ -286,10 +286,10 @@ what every dispatch ran on: a reviewer or verifier that ran on another model, re
 is retried once, and a retry without a result counts the same. A verifier that fails twice leaves the round REJECT
 with Awaiting `triage`; a reviewer that fails twice while another reviewer delivered blockers leaves it REJECT with
 Awaiting `incomplete`, and a resumed session re-runs that round in full and triages its delivered findings together
-with the re-run's. Only a round that delivered nothing and carries nothing writes no record. Verification of the change itself follows review-work's
-`Change verification` section: instruction changes are proven by their text plus real sessions on disposable fixtures,
+with the re-run's. Only a round that delivered nothing and carries nothing writes no record. Verification of the change itself follows
+`skill://review-work/references/change-verification.md`, section `Change verification`: instruction changes are proven by their text plus real sessions on disposable fixtures,
 not by checkers that re-score model output, and the class comes from the delivered change, not from the session's own
-login. F2, its delta reviews and an on-demand `integration-review` keep review-work's `Blocker disposition` section unchanged; plan review does not use it.
+login. F2, its delta reviews and an on-demand `integration-review` keep `skill://review-work/references/blocker-disposition.md`, section `Blocker disposition`, unchanged; plan review does not use it.
 
 Before every `plan-reviewer` dispatch of a `risky` change, a full round or a delta check, while the folder holds no
 record, the review runs one architecture consultation (a `standard` change gets one only when you ask). The planner commits the

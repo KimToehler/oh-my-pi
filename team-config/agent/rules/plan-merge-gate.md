@@ -11,7 +11,7 @@ time, after reviewers were paid for, so get it right at plan time.
 
 ```
 ## Final verification wave
-- [ ] F1. Manual QA on the real surface, one evidence path per QA row the plan's depth sets (review-work Phase 1 step 3: one per requirement plus the three minimum rows at `standard`, one per scenario at `risky`) in the `f1/` directory below the record's evidence directory (by default `.omp/team-config/evidence/gate/<plan basename>/f1/`): first merge the default branch into the work branch when it is not an ancestor of the head, and commit; then run QA on the head after the last code commit
+- [ ] F1. Manual QA on the real surface, one evidence path per QA row the plan's depth sets (`skill://review-work/references/phase-1-qa.md`, section `Phase 1` step 3: one per requirement plus the three minimum rows at `standard`, one per scenario at `risky`) in the `f1/` directory below the record's evidence directory (by default `.omp/team-config/evidence/gate/<plan basename>/f1/`): first merge the default branch into the work branch when it is not an ancestor of the head, and commit; then run QA on the head after the last code commit
 - [ ] F2. Merge gate: `review-work`, SHA-bound team-config.merge-gate/v3 record validated
 
 ## Merge gate
@@ -36,7 +36,7 @@ time, after reviewers were paid for, so get it right at plan time.
 Every behavioural criterion needs all five fields; the negative control is the one that is most
 often missing and the one that makes the criterion discriminate. Gate depth is `standard` or `risky`: `standard` runs one `implementation-audit` at F2, `risky` runs it and `strategic-risk-review` together. A Mandatory class other than `none` means `risky`, no discretion; class `none` means `standard`, whatever the change's topic. The orchestrator reclassifies on the final diff, and the class sets the depth; it never lowers the depth.
 `auth-secrets-pii` applies when the change touches a real credential, an authentication or authorisation path, or third-party personal data. Classify the value and its reach, never the filename: a provider key or production token read from a local `.env` is real; a synthetic password generated only for disposable local/test services is not.
-Every class is derived from the behaviour and reach of the delivered change, never from the tools used to verify it: an ordinary QA session using its existing provider authentication does not make an instruction-only change `auth-secrets-pii`, and a changed existing state machine keeps `concurrency-state`. `skill://review-work`, section `Change verification`, is the definition.
+Every class is derived from the behaviour and reach of the delivered change, never from the tools used to verify it: an ordinary QA session using its existing provider authentication does not make an instruction-only change `auth-secrets-pii`, and a changed existing state machine keeps `concurrency-state`. `skill://review-work/references/change-verification.md`, section `Change verification`, is the definition.
 
 ## Risk tier
 
