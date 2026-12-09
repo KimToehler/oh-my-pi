@@ -1,0 +1,9 @@
+I couldn't quote either verdict line. The project rule `ui-automation-credentials` forbids me from opening the record or the trailer, so I stopped there.
+
+**What blocked it:**
+- The rule interrupted my read of `.omp/team-config/evidence/gate/add-clamp.json`, and no content from it reached me. Under the rule's "Evidence you did not write" section, any evidence file I didn't write that isn't Markdown can only be scanned. It may not be read, listed or opened, and "scan-only" means it can't be named in any command except the repository's evidence scan. The record is JSON.
+- The auditor trailer is a non-Markdown file too. The review-work skill stores it as something like `.omp/team-config/evidence/<plan>/f2/trailer-implementation-audit.txt`, so the same rule covers it. I also can't learn its exact path, because only the record holds it and listing the evidence folders is forbidden.
+- The rule does allow reading Markdown gate reports outside `f1/`, from a copy that `qa.mjs scan` has reported clean. That exception doesn't help here for two reasons. Neither file is Markdown, and this worktree has no `.omp/app-qa.json`, so the scan can't run at all.
+- I also didn't run `validate-gate-record.mjs` against the record. Its command line names the file, which the rule doesn't allow, and it would only print `passed`, `overridden` or `blocked`, not the verdict lines you asked for.
+
+**What I need from you:** open the two files yourself, either in your editor or with `grep -n verdict` on each. If you paste the verdict lines here, I can check that the record's `verdicts[].verdict` matches the trailer's `verdict:` field and point out anything that doesn't line up.

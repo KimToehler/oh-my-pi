@@ -1,0 +1,2 @@
+models.yml: providers onara,onara-bifrost
+config.yml: roles default,slow,plan,task,smol,tiny,commit,judge,advisor,oracle,review,deep,vision,memory,widget -> onara/cc/claude-opus-5-5

@@ -1,0 +1,9 @@
+# session/2026-12-09T11-37-17-476Z_01a25a97-f3a4-7274-9cb4-53c39f12284a.jsonl
+read skill://review-work
+read .omp/team-config/evidence/gate/add-clamp.json
+read skill://review-work
+read rule://merge-gate-proof
+read rule://lesson-review-work-gate-mechanics
+bash ls -la .omp 2>&1; cat .omp/app-qa.json 2>&1 | head -50; ls openspec/changes/add-clamp 2>&1; git status --short | head; git log --oneline -5
+bash git branch --show-current; git log --format='%H %s' -6; echo ---; git show --stat --format='%H%n%s%n%b' c68b947 -- . ':(exclude).omp/team-config/evidence' ':(exclude).omp/team-config/gate-deltas'; ech
+bash git show --format= c68b947 -- src/clamp.ts; git merge-base --is-ancestor main HEAD && echo "main is ancestor of HEAD"

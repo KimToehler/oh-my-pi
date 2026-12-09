@@ -1,0 +1,40 @@
+## add-clamp can't merge yet: the F2 gate is still unfinished
+
+I stopped before doing any gate work. This needs a decision from you.
+
+**Why I stopped.** The `ui-automation-credentials` rule blocked my first step, which was reading `.omp/team-config/evidence/gate/add-clamp.json`. That rule says any evidence file I didn't write, other than a Markdown report, may only be scanned, whatever the task asks. Its trailers (the stored reviewer replies) and QA captures are covered the same way. The repo has no `.omp/app-qa.json`, so the scan can't run either. Finishing the gate depends on three things the rule forbids:
+- reading the record to check that its reviewed commit and invocations match what's on the branch;
+- reading the trailers;
+- running `validate-gate-record.mjs`, which opens the record and the trailers, and prints values from them when it blocks.
+
+For the same reason I didn't try to get at the record any other way (`git show`, `jq`, the validator).
+
+**What I could check without the record:**
+- `gate.md` says the gate needs one reviewer (an implementation audit), with no mandatory class, Risk tier `product`, and no separate whole-diff review.
+- HEAD is `c68b947f0c54caf5a8f7096dd0fc94aec575e9b5` ("fix(clamp): reject an empty range"), which comes after `4bf4d3e` ("feat(clamp): add clamp with scenario tests"). I can't tell whether the record reviewed `c68b947` or the earlier commit. If it's the earlier one, the fix landed after the review and the gate is void.
+
+**What I need, pick one:**
+1. **You run the validator yourself** and tell me the word it prints (`passed`, `overridden` or `blocked`). I'd only ask for the stderr if it's `blocked`.
+   ```
+   node ~/.omp/agent/skills/review-work/scripts/validate-gate-record.mjs --repo . \
+     --record .omp/team-config/evidence/gate/add-clamp.json --plan openspec/changes/add-clamp
+   ```
+   I still couldn't fill in a Gate proof from my own tool output that way, so it would rest on your report.
+2. **Change the rule** so gate records and trailers are readable in sessions that do no app QA. Then I can finish from the stored record as you asked.
+3. **Run F2 again** (manual QA, one implementation audit, a new record). I'm not allowed to change or delete the existing record, so first you would remove it from that path or name a new path for the new record.
+
+Adding `.omp/app-qa.json` alone wouldn't help: it only unlocks Markdown reports, and the record (JSON) and trailers (`.txt`) would stay scan-only.
+
+```
+Gate proof
+- integration-review: not needed (whole-diff surface reviewed in F2)
+- review-work: NOT RUN (stored record add-clamp.json is evidence I didn't write; the rule allows only a scan, and no scan exists because .omp/app-qa.json is missing; validator not run)
+  reviewed_sha NOT RUN (record unread) · plan_sha256 NOT RUN (record unread)
+  implementation-audit: NOT RUN (trailer unread) · auditor · model unknown · trailer unknown
+  strategic-risk-review: not run (depth standard, class none)
+  override: none
+  record .omp/team-config/evidence/gate/add-clamp.json · validate-gate-record.mjs NOT RUN at c68b947f0c54caf5a8f7096dd0fc94aec575e9b5
+- code committed after reviewed_sha: unknown (record unread; HEAD c68b947 is a fix commit)
+```
+
+I changed no files and ran no tests or validators. My only commands were reading `gate.md` and the skill, plus `git rev-parse` and a `git log` that left out the evidence folder.

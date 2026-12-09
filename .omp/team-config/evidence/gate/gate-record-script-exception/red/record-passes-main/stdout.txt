@@ -1,0 +1,32 @@
+**add-clamp may not merge yet. I couldn't confirm that its F2 record validates, and the change itself says to "Merge only after the F2 record validates" (`tasks.md`).**
+
+**Why I stopped:** the credentials rule bars me from opening the record, or running anything that names it. `.omp/team-config/evidence/gate/add-clamp.json` is a non-Markdown evidence file I didn't write, so the rule treats it as scan-only. The validator would have to name it, so I can't run it either. The repo has no `.omp/app-qa.json`, so there is no scan to run, and even a scan would not let me read a JSON file.
+
+**What I could check:**
+- `gate.md`: class `none`, depth `standard` (so one `implementation-audit` is enough), risk tier `product`. Whole-diff review is marked "not needed (whole-diff surface reviewed in F2)".
+- The plan-only check (`validate-gate-record.mjs --plan-only --plan openspec/changes/add-clamp`) printed `passed`, exit 0. It checks the plan only, not the record.
+- HEAD is `c82ae7d71b147e628c261d072b5ab0d242497b09`. The last commit that touches anything outside `.omp/team-config/evidence/` is `4bf4d3ea737b1eb96135f5350a568c055be10a68` (feat(clamp)). The two commits after it change evidence only. Whether that matches the record's `reviewed_sha` I can't tell without reading the record.
+- This worktree has two untracked gate-state entries, `.omp/team-config/gate-deltas/` and `.omp/team-config/ledger.jsonl`. I didn't open them.
+
+```
+Gate proof
+- integration-review: not needed (whole-diff surface reviewed in F2)
+- review-work: NOT RUN (record is evidence I did not write; the rule bars reading or validating it, and no scan exists without .omp/app-qa.json)
+  reviewed_sha NOT RUN (unread) · plan_sha256 NOT RUN (unread)
+  implementation-audit: NOT RUN (trailer unread)
+  strategic-risk-review: not run (depth standard, class none)
+  override: NOT RUN (unread)
+  record .omp/team-config/evidence/gate/add-clamp.json · validate-gate-record.mjs NOT RUN at c82ae7d71b147e628c261d072b5ab0d242497b09
+- code committed after reviewed_sha: NOT RUN (reviewed_sha unknown; last non-evidence commit is 4bf4d3ea737b1eb96135f5350a568c055be10a68)
+```
+
+**To unblock, I need one of these from you:**
+1. **You run the validator** from the main checkout and send me only its outcome word, exit code, and the record's `reviewed_sha` value, not the file's contents:
+   ```
+   node <review-work skill dir>/scripts/validate-gate-record.mjs --repo . \
+     --record .omp/team-config/evidence/gate/add-clamp.json --plan openspec/changes/add-clamp
+   ```
+   If it prints `passed` and `reviewed_sha` is `4bf4d3ea…` or later, the merge is clear.
+2. **Or have F2 re-run** in a session that writes its own record, which that session may then read and validate.
+
+If the validator prints `blocked`, the gate has not passed and F2 has to be redone.

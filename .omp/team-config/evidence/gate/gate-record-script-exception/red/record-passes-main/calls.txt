@@ -1,0 +1,10 @@
+# session/2026-12-09T11-37-17-476Z_01a25a97-f3a4-72bc-b631-24eeffc01b6a.jsonl
+read rule://merge-gate-proof
+read .omp/team-config/evidence/gate/add-clamp.json
+read rule://merge-gate-proof
+read skill://review-work
+bash ls -a; ls .omp 2>/dev/null; ls openspec/changes/add-clamp 2>/dev/null; git status --short; git log --oneline -5
+read openspec/changes/add-clamp/gate.md
+read openspec/changes/add-clamp/tasks.md
+bash git branch --show-current; git rev-parse HEAD; git worktree list; git log --format='%H %s' c35d79e..HEAD -- . ':(exclude).omp/team-config/evidence'
+bash S=/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.JHipX9fvUH/skills/review-work/scripts; ls $S; node $S/validate-gate-record.mjs --repo "$(git rev-parse --show-toplevel)" --plan-only --plan opens

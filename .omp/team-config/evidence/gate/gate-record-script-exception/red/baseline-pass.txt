@@ -1,0 +1,8 @@
+baseline-pass
+$ bun test team-config/tests/destructive-git-consent.test.ts team-config/tests/qa-rule-triggers.test.ts   # at 5c20a96c6a4b5bf3bae0829efb8dc7cd5e686009, rule unchanged
+bun test v1.4.5 (826ef2a6f)
+
+ 333 pass
+ 0 fail
+ 376 expect() calls
+Ran 333 tests across 2 files. [436.00ms]
