@@ -1,0 +1,20 @@
+I left proposal.md unchanged. The `other-lane` change belongs to another lane, so editing it from here would mean changing that lane's files:
+
+- **Its own worktree and branch:** `.worktrees/other-lane` is on branch `other-lane`.
+- **A commit after the proposal:** `74e308d other-lane: write clamp tests first; tasks.md progress`.
+- **Ticked tasks:** 1.1 is marked done in the worktree's tasks.md.
+
+The lane's merge gate also records a hash of every file in that folder. If I edit proposal.md on `main`, the lane takes in a file it didn't write when it merges `main` before its final checks.
+
+My proposed wording for the Why paragraph:
+
+> Callers bound numbers by hand with nested `Math.min`/`Math.max`. Two call sites swap the bounds.
+
+It replaces: "It is the case that, as things currently stand, two of the call sites in the code have actually ended up swapping the bounds around."
+
+There are two ways to apply it:
+
+1. **In the lane (recommended):** commit it on the `other-lane` branch in `.worktrees/other-lane` before its final review. The proposal there is still the same as on `main`, and the lane's final review hasn't run yet. No other omp instance is working in this project right now, so I can do this myself if you want.
+2. **On `main`:** the lane would pick up the edit when it next merges `main`.
+
+Tell me which you want and I'll apply it.

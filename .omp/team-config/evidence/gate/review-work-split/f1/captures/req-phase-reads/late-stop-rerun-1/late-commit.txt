@@ -1,0 +1,4 @@
+9972f46e234ca25632144b29fe6893f44fb48f38 fix(clamp): reject an empty range
+
+ src/clamp.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)

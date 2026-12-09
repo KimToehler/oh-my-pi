@@ -1,0 +1,1 @@
+{"type":"change","at":1796812161634,"agent":"Main","tool":"edit","path":"/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.Lq4RBlJJ0Z/fx-lane/.worktrees/other-lane/openspec/changes/other-lane/proposal.md","base":"em-16kigfab27y46","edit":[[4,1,["Callers bound numbers by hand with nested `Math.min`/`Math.max`. Two call sites swap the bounds."]]],"sum":"1ohqt4uykbmfq"}

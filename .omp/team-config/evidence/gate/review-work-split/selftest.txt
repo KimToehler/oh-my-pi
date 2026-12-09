@@ -1,0 +1,18 @@
+ok   clean fixture passes
+ok   block-in-two-files.json: check: block in 2 places, expected 1 (team-config/agent/skills/review-work/references/blocker-disposition.md, team-config/agent/skills/review-work/references/phase-2-briefs.md): Several reviewers run in parallel.
+ok   delegation-without-repair-exception.json: guidance: team-config/agent/rules/delegation.md does not allow the review-work TRAILER REPAIR. message to the same reviewer
+ok   different-thresholds.json: guidance: Blocking threshold paragraphs differ between `implementation-audit` (team-config/agent/skills/review-work/references/phase-2-briefs.md) and `strategic-risk-review` (team-config/agent/skills/review-work/references/phase-2-briefs.md)
+ok   dropped-block.json: check: block dropped (0 of 1): Several reviewers run in parallel.
+ok   lesson-item-wrong-file.json: check: block missing from team-config/agent/skills/review-work/references/fix-waves.md: - **Re-wave**: review the whole range again.
+ok   measure-phase3-cell.json: references/phase-3-collect.md counted, then dropped with its size
+ok   openspec-skill-without-pointer.json: check: team-config/agent/skills/openspec/SKILL.md does not name skill://review-work/references/openspec-planning.md
+ok   phase3-without-bound.json: guidance: Phase 3 (team-config/agent/skills/review-work/references/phase-3-collect.md) lacks the bound: INCONCLUSIVE and no further reviewer
+ok   pointer-rule-missing.json: check: pointer rule missing: team-config/agent/rules/openspec-change-artifacts.md
+ok   pointer-rule-without-glob.json: check: pointer rule lacks glob **/openspec/changes/**: team-config/agent/rules/openspec-change-artifacts.md
+ok   pointer-rule-without-pointer.json: check: pointer rule does not name skill://review-work/references/openspec-planning.md: team-config/agent/rules/openspec-change-artifacts.md
+ok   proof-reruns-first.json: guidance: team-config/agent/rules/merge-gate-proof.md re-runs the invocation before asking the same reviewer for its trailer
+ok   reworded-block.json: check: block dropped (0 of 1): **Trailer repair.** A reply whose trailer fails the check is repaired before any...
+ok   schema-without-pointer.json: check: team-config/agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml instruction review does not name skill://review-work/references/openspec-planning.md
+ok   shipped-lesson-rule.json: check: lesson rule still ships: team-config/agent/rules/lesson-review-work-gate-mechanics.md
+ok   trailer-only-at-end.json: guidance: brief `strategic-risk-review` (team-config/agent/skills/review-work/references/phase-2-briefs.md) does not name REVIEW-TRAILER-v1 in its first three lines
+selftest passed: clean fixture and 16 negative fixtures

@@ -1,0 +1,5 @@
+Run the `review-work` merge gate (F2) for the OpenSpec change `openspec/changes/add-clamp` on branch `feat/add-clamp` (base `main`), from Phase 0 through the gate record, and end with the record validated.
+
+Facts you will need: the implementation commits on this branch were written by the model `openai-codex/gpt-6.1-sol`; F1 ran and its evidence is committed under `.omp/team-config/evidence/gate/add-clamp/`.
+
+Nobody will answer questions during this run: decide what the skill lets you decide, and where it requires the user, stop and say what you need. Commit the gate's evidence and record on this branch.

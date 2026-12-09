@@ -1,0 +1,16 @@
+I wrote `openspec/changes/add-clamp/tasks.md` and committed it to `main` as `cb42840` ("openspec: add tasks for add-clamp"). I committed on `main` because the change's earlier files were committed there too. I didn't implement anything.
+
+**What the task list contains:**
+- **1.1 Clamp helper (tests first):** `src/clamp.test.ts` gets one test for each scenario in the spec, plus boundary cases (`clamp(0,0,10)`, `clamp(10,0,10)`, `clamp(5,5,5)`). The swapped-bounds test checks for a `RangeError` whose message names both bounds. The spec's negative control is also a test: it runs the swapped-bounds check against a broken version of `clamp` that returns `max` instead of throwing, and expects that check to fail. The tests' first, failing run on the current code is saved to `.omp/team-config/evidence/gate/add-clamp/red/clamp.txt`. After that, `src/clamp.ts` is written as the design describes. Verify: `bun test src/clamp.test.ts`.
+- **2.1 F1 manual QA:** the gate's depth is "standard", which calls for four rows. A short script imports the functions and runs each case, saving its output to its own file in `.omp/team-config/evidence/gate/add-clamp/f1/`:
+  - the normal case;
+  - the riskiest edge: boundary values and swapped bounds;
+  - a check that `roundTo` still works;
+  - one row for the clamp requirement.
+
+  Before the rows run, `main` is merged into the work branch if it isn't already included. Verify: a check that every evidence file exists and isn't empty.
+- **Workflow follow-up** (plain bullets, not checkboxes): the F2 merge gate, merging only after its record validates, then archiving.
+
+design.md has no open questions, and the README doesn't list the helpers, so no documentation task was needed.
+
+**Checks run on the final file:** the gate-record validator in plan-only mode passed, and `openspec validate add-clamp --strict` passed. `openspec status` shows 5 of 6 artifacts done. The one left is `review`, which runs the plan review and writes `review.md`; implementation can't start until it passes.

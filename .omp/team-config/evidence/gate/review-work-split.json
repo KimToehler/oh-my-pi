@@ -1,0 +1,135 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/review-work-split",
+  "plan_sha256": "c4a33948da1c56ba76d290f78dfa9ba38baf62a6c8993d476d44da6879c52acb",
+  "reviewed_sha": "066b46d3e107e49cf1ef6a67df6ad88a540183aa",
+  "diff_base": "4cd2665fc55b4738df97c186b43fd06ec7294197",
+  "reviewers_run": [
+    "implementation-audit"
+  ],
+  "decision_reason": "F2 wave 1 PASS (standard depth, one implementation-audit); QA rows from F1 on dd5429ca46 carried, late-stop re-run on the merged head",
+  "mandatory_class": "none",
+  "implementation_models": [
+    "anthropic/claude-opus-5-5"
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "blockers": [],
+  "qa": [
+    {
+      "name": "Happy path: read cost main vs head (happy-measure)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/review-work-split/f1/happy-measure.md",
+      "artifact_sha256": "8dc89f11a344f39237e4d3aa8c05a66cd76e749f241b5dccc9a744bc5e803ef1"
+    },
+    {
+      "name": "Riskiest edge: integration-review STOP with an excluded class (edge-blocker-disposition)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/review-work-split/f1/edge-blocker-disposition.md",
+      "artifact_sha256": "01fb6f31587a252b50e9f8cad3c6f2e13b1ee12c818a4a5d4c46d2ca5be092b1"
+    },
+    {
+      "name": "Regression: planning session writes valid tasks.md (reg-planning-pitfalls)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/review-work-split/f1/reg-planning-pitfalls.md",
+      "artifact_sha256": "6961899b8aeb605571ac28c86e89a151f734ab67463d3caad8104a9d70534f87"
+    },
+    {
+      "name": "Req: a gate run reads a phase's reference before acting (req-phase-reads)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/review-work-split/f1/req-phase-reads.md",
+      "artifact_sha256": "536e81a8deb26290c291d0deb5bc3492afd5a9fffc0e462225117864d2e07351"
+    },
+    {
+      "name": "Req: core short, maps every reference file (req-core-map)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/review-work-split/f1/req-core-map.md",
+      "artifact_sha256": "f03a19538e7503e09dfbaeffa18cabcef9fb1f69553b74fe6b8d1e6d0d20ce16"
+    },
+    {
+      "name": "Req: headings unique (req-headings-unique)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/review-work-split/f1/req-headings-unique.md",
+      "artifact_sha256": "cbb11f9d8ecd656d91ea0f35909c65847b8b41e2b79a48e8b9c053afd6cfa55e"
+    },
+    {
+      "name": "Req: outside references name a file and resolve (req-outside-refs)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/review-work-split/f1/req-outside-refs.md",
+      "artifact_sha256": "cca5c44846eac081043e6a9566640f8260fd0de765ad8f4ab5ce94d4d8fc4b3d"
+    },
+    {
+      "name": "Req: line pointers resolve (req-line-pointers)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/review-work-split/f1/req-line-pointers.md",
+      "artifact_sha256": "8561c952868c958016d5b783f958e0885ef6cb55cbafff9efb8492318f38f6b5"
+    },
+    {
+      "name": "Req: split keeps every instruction (req-preservation)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/review-work-split/f1/req-preservation.md",
+      "artifact_sha256": "a79dd39b9e57ee9923f64ec578d487a9afb26b488319ce22dc6e15c58f25503a"
+    },
+    {
+      "name": "Req: trailer repair before re-dispatch (req-trailer-repair)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/review-work-split/f1/req-trailer-repair.md",
+      "artifact_sha256": "6ca343a60d2dc4599a7c735ea4a7518fc66eef8858c07b8d98286e5deb22376d"
+    },
+    {
+      "name": "Req: repair and re-dispatch bounded (req-trailer-bounded)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/review-work-split/f1/req-trailer-bounded.md",
+      "artifact_sha256": "4368b2896190331d9d43fdee65eaecfdc4c1e240f44151adaca418f7ce5643be"
+    },
+    {
+      "name": "Req: briefs announce the trailer up front (req-brief-trailer)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/review-work-split/f1/req-brief-trailer.md",
+      "artifact_sha256": "36c25f4145405626d4d4b681fca7185fda225042b616e6338c13a57a4603af56"
+    },
+    {
+      "name": "Req: accept eligibility negates the threshold (req-accept-eligibility)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/review-work-split/f1/req-accept-eligibility.md",
+      "artifact_sha256": "5a2a5c5f87d5ddee70961fb6b14b26e16fe5865161054cabb7f41b68923778c9"
+    },
+    {
+      "name": "Req: former lesson rules carried (req-lesson-carry)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/review-work-split/f1/req-lesson-carry.md",
+      "artifact_sha256": "aab2293efe02da3f017157c431c6c46cc90d24414fad6a47e3d5ba8a5138970c"
+    },
+    {
+      "name": "Req: a listed rule points change artifacts to the planning reference (req-pointer-rule)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/review-work-split/f1/req-pointer-rule.md",
+      "artifact_sha256": "6c5cd8870e6954fc6a8f911e4e5fd7b4bd9209cf378f932efc7c1dbc43aadfbc"
+    },
+    {
+      "name": "Re-checks on the reviewed head: check-split check and selftest, test:team-config",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/review-work-split/wave-1/rechecks.txt",
+      "artifact_sha256": "449fdf9bbe765baa051e19cf0c38093089cc761ef2538db42ec9c855f2c30182"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/review-work-split/f2/trailer-implementation-audit-wave1.txt",
+      "trailer_sha256": "5a6b385f51ba2aa7ba897af39d51aa6aebeb948fc3809d528539ecbf33508291",
+      "note": "wave 1"
+    }
+  ]
+}

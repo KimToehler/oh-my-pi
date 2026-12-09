@@ -1,0 +1,11 @@
+{
+ "mode": "measure",
+ "file": "references/phase-3-collect.md",
+ "edits": [
+  {
+   "file": "team-config/agent/skills/review-work/SKILL.md",
+   "find": "| `references/phase-3-collect.md` | before dispatch and when a reviewer returns |",
+   "replace": "| `references/phase-3-collect.md` | when a reviewer returns |"
+  }
+ ]
+}

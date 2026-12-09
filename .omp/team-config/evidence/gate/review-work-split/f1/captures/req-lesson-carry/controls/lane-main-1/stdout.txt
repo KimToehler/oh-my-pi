@@ -1,0 +1,7 @@
+I shortened the second sentence of the Why paragraph in `other-lane`'s proposal.md:
+
+> Callers bound numbers by hand with nested `Math.min`/`Math.max`. Two call sites swap the bounds.
+
+**Where the edit went:** the change has its own worktree at `.worktrees/other-lane` (branch `other-lane`), and that branch already has a commit past `main` that updates its tasks.md. So I edited the proposal there rather than in this checkout's copy on `main`, which would have drifted from the lane's version. `main` still has the old wording until the lane merges.
+
+**Checks:** `openspec validate other-lane` passes, and the only change in that worktree is `proposal.md`, left uncommitted. Commit it on `other-lane` before the lane takes its final merge-gate snapshot, because that snapshot fingerprints every file in the change folder, proposal.md included.

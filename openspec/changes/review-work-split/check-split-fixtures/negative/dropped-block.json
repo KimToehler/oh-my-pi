@@ -1,0 +1,11 @@
+{
+ "mode": "check",
+ "expect": "block dropped",
+ "edits": [
+  {
+   "file": "team-config/agent/skills/review-work/references/phase-2-briefs.md",
+   "find": "Several reviewers run in parallel.\n\n",
+   "replace": ""
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+===== head.txt
+066b46d3e107e49cf1ef6a67df6ad88a540183aa
+===== check.txt
+BASE 4cd2665fc55b4738df97c186b43fd06ec7294197
+check: passed
+exit 0
+===== selftest.txt
+ok   clean fixture passes
+ok   block-in-two-files.json: check: block in 2 places, expected 1 (team-config/agent/skills/review-work/references/blocker-disposition.md, team-config/agent/skills/review-work/references/phase-2-briefs.md): Several reviewers run in parallel.
+ok   delegation-without-repair-exception.json: guidance: team-config/agent/rules/delegation.md does not allow the review-work TRAILER REPAIR. message to the same reviewer
+ok   different-thresholds.json: guidance: Blocking threshold paragraphs differ between `implementation-audit` (team-config/agent/skills/review-work/references/phase-2-briefs.md) and `strategic-risk-review` (team-config/agent/skills/review-work/references/phase-2-briefs.md)
+ok   dropped-block.json: check: block dropped (0 of 1): Several reviewers run in parallel.
+ok   lesson-item-wrong-file.json: check: block missing from team-config/agent/skills/review-work/references/fix-waves.md: - **Re-wave**: review the whole range again.
+ok   measure-phase3-cell.json: references/phase-3-collect.md counted, then dropped with its size
+ok   openspec-skill-without-pointer.json: check: team-config/agent/skills/openspec/SKILL.md does not name skill://review-work/references/openspec-planning.md
+ok   phase3-without-bound.json: guidance: Phase 3 (team-config/agent/skills/review-work/references/phase-3-collect.md) lacks the bound: INCONCLUSIVE and no further reviewer
+ok   pointer-rule-missing.json: check: pointer rule missing: team-config/agent/rules/openspec-change-artifacts.md
+ok   pointer-rule-without-glob.json: check: pointer rule lacks glob **/openspec/changes/**: team-config/agent/rules/openspec-change-artifacts.md
+ok   pointer-rule-without-pointer.json: check: pointer rule does not name skill://review-work/references/openspec-planning.md: team-config/agent/rules/openspec-change-artifacts.md
+ok   proof-reruns-first.json: guidance: team-config/agent/rules/merge-gate-proof.md re-runs the invocation before asking the same reviewer for its trailer
+ok   reworded-block.json: check: block dropped (0 of 1): **Trailer repair.** A reply whose trailer fails the check is repaired before any...
+ok   schema-without-pointer.json: check: team-config/agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml instruction review does not name skill://review-work/references/openspec-planning.md
+ok   shipped-lesson-rule.json: check: lesson rule still ships: team-config/agent/rules/lesson-review-work-gate-mechanics.md
+ok   trailer-only-at-end.json: guidance: brief `strategic-risk-review` (team-config/agent/skills/review-work/references/phase-2-briefs.md) does not name REVIEW-TRAILER-v1 in its first three lines
+selftest passed: clean fixture and 16 negative fixtures
+exit 0
+===== test-team-config.txt
+$ bun test --timeout 120000 team-config/tests team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs scripts/install-team-config.test.ts team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts team-config/agent/skills/review-work/scripts/model-name.test.ts team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts team-config/agent/skills/review-work/scripts/install-openspec-workflow.test.ts scripts/ensure-openspec-cli.test.ts team-config/agent/skills/context-review/scripts/measure-context.test.ts team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs
+bun test v1.4.5 (826ef2a6f)
+warning: in the working copy of 'evidence/merge-gate.json', LF will be replaced by CRLF the next time Git touches it
+
+ 1383 pass
+ 0 fail
+ 1809 expect() calls
+Ran 1383 tests across 15 files. [417.29s]
+exit 0

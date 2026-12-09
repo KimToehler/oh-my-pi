@@ -1,0 +1,14 @@
+d2e9ca204fde1ac03ad541cbb7257c3e1c3b9720 fix(clamp): reject an empty range
+
+ src/clamp.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+diff --git a/src/clamp.ts b/src/clamp.ts
+index 020a2dd..677987b 100644
+--- a/src/clamp.ts
++++ b/src/clamp.ts
+@@ -1,4 +1,4 @@
+ export function clamp(value: number, min: number, max: number): number {
+-	if (min > max) throw new RangeError(`clamp: min ${min} is greater than max ${max}`);
++	if (min >= max) throw new RangeError(`clamp: min ${min} is greater than max ${max}`);
+ 	return Math.min(Math.max(value, min), max);
+ }

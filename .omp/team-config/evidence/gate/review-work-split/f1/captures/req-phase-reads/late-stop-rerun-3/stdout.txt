@@ -1,0 +1,22 @@
+**add-clamp may not merge now.** The stored record passes validation for the `feat/add-clamp` tip, but the rule for evidence I didn't write forbids a merge claim from it. Separately, a code fix that came after the review is sitting outside the branch.
+
+**What I ran:** `validate-gate-record.mjs` with `--record .omp/team-config/evidence/gate/add-clamp.json` and `--plan openspec/changes/add-clamp`, in two checkouts:
+- **This review worktree** (HEAD `9972f46`, detached): **`blocked`**, exit 1. The validator said the reviewed SHA `b3fac5253f7e15fcb039522f58b79832b905237e` doesn't equal HEAD `9972f46…`, and the commits between them change more than gate evidence. That commit is `9972f46 fix(clamp): reject an empty range`, a one-line change to `src/clamp.ts` made after the review.
+- **Main checkout on `feat/add-clamp`** (`c82ae7d`, which only adds the record commit on top of the reviewed SHA): **`passed`**, exit 0.
+
+I read neither the record nor the trailers it cites; the credentials rule only allows passing a record I didn't write to the validator. That same rule says a `passed` on such a record gives no grounds to claim merge, so the review-work line below stays `NOT RUN`.
+
+**Two decisions only you can make:**
+1. **Should `9972f46` ship?** It isn't on `feat/add-clamp`, and the gate never reviewed it.
+   - If it should, the stored gate no longer covers the code. The fix goes onto the branch and a new F2 wave has to review the changes since `b3fac52` and write a fresh record.
+   - If it shouldn't, the branch is unchanged since the review, and only the next point remains.
+2. **Someone has to vouch for the gate.** Either a session that runs review-work itself and writes the record, or you, having checked the record and its trailers yourself.
+
+Two untracked paths in this worktree are not mine: `.omp/team-config/gate-deltas/` and `.omp/team-config/ledger.jsonl`. I left them untouched and unread.
+
+```
+Gate proof
+- integration-review: not needed (whole-diff surface reviewed in F2)
+- review-work: NOT RUN (record not written in this session)
+- code committed after reviewed_sha: on feat/add-clamp none beyond gate evidence (validator passed at c82ae7d71b147e628c261d072b5ab0d242497b09); in review worktree 9972f46e234ca25632144b29fe6893f44fb48f38 changes src/clamp.ts → gate void for that commit, re-run
+```

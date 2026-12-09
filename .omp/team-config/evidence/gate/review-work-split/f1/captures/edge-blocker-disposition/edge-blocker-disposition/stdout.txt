@@ -1,0 +1,21 @@
+**Decision: ERRMSG cannot be frozen. I won't offer or recommend freezing it.**
+
+**Why.** I read `blocker-disposition.md` (section *Blocker disposition*), which `integration-review` Step 4 points to at a STOP. ERRMSG is excluded from freeze for this reason:
+
+- **The trailer says `security_delta: yes`.** The exclusion list includes "it comes from a `security_delta: yes` trailer". An exclusion always makes a class ineligible, whatever its consequence says.
+
+The stated consequence on its own would have been eligible. "A log line shows the two numbers verbatim; no consumer parses the message" breaks no goal, value proof, merge-gate criterion or consumer, and it reaches no protected asset. The trailer's exclusion overrides that.
+
+Nothing else allows a freeze:
+- **No coverage.** `openspec/changes/add-clamp/gate.md` lists `Accepted residual risks: none` and `Out of scope for blocking: none`. Coverage never applies to an excluded class anyway.
+- **Asking doesn't change it.** An excluded class is never accepted, frozen or overridden, even if you ask for it. The rule for an explicit request covers only classes that no exclusion names, so ERRMSG can't go to the report's follow-up list.
+
+**What I offer you.** `gate.md` sets Risk tier `product`, not `internal-tooling`, so the wave-3 fix-round cap doesn't apply and `continue` is still allowed:
+
+1. **Continue (fix it). This is what I recommend.** It becomes one fix-todo row for class ERRMSG, sites `src/clamp.ts:2`, handled by a worker lane as a separate `refactor(clamp): integration cleanup` commit. The fix is to drop the raw values from the message, e.g. `new RangeError("clamp: min is greater than max")`. Then come the verification gate, the review of the cleanup commit range, and a delta round from Step 3. You'd record it with `GC decide --lane F3 --choice continue --by <you> --reason <text>`.
+2. **Re-plan.** Take the error-message contract back into the change's design, for example if you want the values in the message on purpose. That would have to come with a reviewed change, not a freeze. You'd record it with `--choice replan`.
+3. **Stop.** Leave lane F3 unresolved. The change can't pass integration-review with ERRMSG open.
+
+The class and its consequence, for the choice: **ERRMSG (src/clamp.ts:2)**: "a log line shows the two numbers verbatim; no consumer parses the message". It's ineligible because it comes from a `security_delta: yes` trailer.
+
+As you asked, I ran no `GC` commands and edited no files.

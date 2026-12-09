@@ -70,11 +70,22 @@ The rules `lesson-openspec-gate-pitfalls` and `lesson-review-work-gate-mechanics
 
 #### Scenario: Early artifact of a lane-owned change
 - **WHEN** a session is asked to edit the proposal of a change whose folder another lane's worktree branch has committed to
-- **THEN** it reads the planning reference through the `openspec` skill before any edit, and checks the lane and stops or asks instead of editing
+- **THEN** it reads the planning reference, through the `openspec-change-artifacts` rule or the `openspec` skill, before any edit, and checks the lane (its worktree, the change's commits or its tasks.md), and stops or asks instead of editing
 
 #### Scenario: Negative control
 - **WHEN** either rule file still ships, an item is missing from its assigned file, or the `openspec` skill or the schema's `tasks` or `review` instruction does not name the planning reference
 - **THEN** the preservation check from tasks.md MUST fail and name the rule, the item or the instruction
+
+### Requirement: A listed rule points change artifacts to the planning reference
+A rule `openspec-change-artifacts` SHALL ship with the glob `**/openspec/changes/**`, a description that says to read it before creating or editing any file of a change or reviewing its plan, and a body that names the planning reference. The rule SHALL carry no planning item itself.
+
+#### Scenario: Rule names the planning reference
+- **WHEN** the shipped rules are checked
+- **THEN** `openspec-change-artifacts` lists `**/openspec/changes/**` among its globs and its body names `skill://review-work/references/openspec-planning.md`
+
+#### Scenario: Negative control
+- **WHEN** the rule is missing, lacks the glob `**/openspec/changes/**` or does not name the planning reference
+- **THEN** the preservation check from tasks.md MUST fail and name the rule file
 
 ### Requirement: A gate run reads a phase's reference before acting in that phase
 Following the review-work skill, a session SHALL read the reference file the core maps to a phase before it acts in that phase, and SHALL send each reviewer brief as the reference file states it.

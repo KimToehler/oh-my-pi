@@ -1,0 +1,197 @@
+diff --git a/.omp/team-config/evidence/gate/add-clamp/f1/req-clamp.txt b/.omp/team-config/evidence/gate/add-clamp/f1/req-clamp.txt
+deleted file mode 100644
+index 9eef132..0000000
+--- a/.omp/team-config/evidence/gate/add-clamp/f1/req-clamp.txt
++++ /dev/null
+@@ -1,8 +0,0 @@
+-$ bun -e 'import { clamp } from "./src/clamp"; console.log(clamp(5, 0, 10))'
+-5
+-$ bun -e 'import { clamp } from "./src/clamp"; console.log(clamp(-3, 0, 10))'
+-0
+-$ bun -e 'import { clamp } from "./src/clamp"; console.log(clamp(12, 0, 10))'
+-10
+-$ bun -e 'import { clamp } from "./src/clamp"; console.log(clamp(5, 10, 0))'
+-RangeError: clamp: min 10 is greater than max 0
+diff --git a/.omp/team-config/evidence/gate/add-clamp/red/clamp.txt b/.omp/team-config/evidence/gate/add-clamp/red/clamp.txt
+deleted file mode 100644
+index 0e69b33..0000000
+--- a/.omp/team-config/evidence/gate/add-clamp/red/clamp.txt
++++ /dev/null
+@@ -1,15 +0,0 @@
+-$ bun test src/clamp.test.ts   # unchanged code
+-bun test v1.4.5 (826ef2a6f)
+-
+-src/clamp.test.ts:
+-
+-# Unhandled error between tests
+--------------------------------
+-error: Cannot find module './clamp' from '/private<fixture>/src/clamp.test.ts'
+--------------------------------
+-
+-
+- 0 pass
+- 1 fail
+- 1 error
+-Ran 1 test across 1 file. [1.97s]
+diff --git a/openspec/changes/add-clamp/.openspec.yaml b/openspec/changes/add-clamp/.openspec.yaml
+deleted file mode 100644
+index 6db238e..0000000
+--- a/openspec/changes/add-clamp/.openspec.yaml
++++ /dev/null
+@@ -1 +0,0 @@
+-schema: omp-gated
+diff --git a/openspec/changes/add-clamp/design.md b/openspec/changes/add-clamp/design.md
+deleted file mode 100644
+index 8334ae2..0000000
+--- a/openspec/changes/add-clamp/design.md
++++ /dev/null
+@@ -1,23 +0,0 @@
+-# Design
+-
+-## Context
+-
+-The package has one helper module, `src/round.ts`, tested with `bun test`.
+-
+-## Goals / Non-Goals
+-
+-**Goals:** one pure `clamp` function.
+-
+-**Non-Goals:** integer-only variants, swapped-bound correction.
+-
+-## Decisions
+-
+-`clamp` returns `Math.min(Math.max(value, min), max)`. A `min` greater than `max` throws a `RangeError`, so swapped bounds fail loudly instead of returning `max`.
+-
+-## Verification plan
+-
+-- No expensive level: every requirement is shown by unit tests named in tasks.md (`src/clamp.test.ts`).
+-
+-## Risks / Trade-offs
+-
+-- [A caller passes swapped bounds] → `RangeError` names both bounds.
+diff --git a/openspec/changes/add-clamp/gate.md b/openspec/changes/add-clamp/gate.md
+deleted file mode 100644
+index 038a38c..0000000
+--- a/openspec/changes/add-clamp/gate.md
++++ /dev/null
+@@ -1,9 +0,0 @@
+-# Gate
+-
+-- **Mandatory class**: none
+-- **Depth**: standard (the class is none)
+-- **Risk tier**: product
+-- **Author's risk assessment**: a wrong bound silently passes out-of-range numbers to callers; small, one pure function
+-- **Whole-diff review**: not needed (whole-diff surface reviewed in F2)
+-- **Accepted residual risks**: none (one pure function with full scenario tests)
+-- **Out of scope for blocking**: none (the change is self-contained)
+diff --git a/openspec/changes/add-clamp/proposal.md b/openspec/changes/add-clamp/proposal.md
+deleted file mode 100644
+index 0801d57..0000000
+--- a/openspec/changes/add-clamp/proposal.md
++++ /dev/null
+@@ -1,23 +0,0 @@
+-# Proposal: add-clamp
+-
+-## Why
+-
+-Callers bound numbers by hand with nested `Math.min`/`Math.max`, and two call sites swapped the bounds.
+-
+-## What Changes
+-
+-- Add `clamp(value, min, max)` to `src/clamp.ts`, returning `value` bounded to `[min, max]`.
+-
+-## Capabilities
+-
+-### New Capabilities
+-
+-- `clamp`: bounding a number to an inclusive range
+-
+-### Modified Capabilities
+-
+-none
+-
+-## Impact
+-
+-`src/clamp.ts` and its test `src/clamp.test.ts`.
+diff --git a/openspec/changes/add-clamp/specs/clamp/spec.md b/openspec/changes/add-clamp/specs/clamp/spec.md
+deleted file mode 100644
+index 221cb44..0000000
+--- a/openspec/changes/add-clamp/specs/clamp/spec.md
++++ /dev/null
+@@ -1,25 +0,0 @@
+-## ADDED Requirements
+-
+-### Requirement: Clamp bounds a number to an inclusive range
+-
+-`clamp(value, min, max)` SHALL return `value` when `min <= value <= max`, `min` when `value < min`, and `max` when `value > max`. It SHALL throw a `RangeError` when `min > max`.
+-
+-#### Scenario: Value inside the range
+-
+-- **WHEN** `clamp(5, 0, 10)` is called
+-- **THEN** it returns `5`
+-
+-#### Scenario: Value outside the range
+-
+-- **WHEN** `clamp(-3, 0, 10)` and `clamp(12, 0, 10)` are called
+-- **THEN** they return `0` and `10`
+-
+-#### Scenario: Swapped bounds
+-
+-- **WHEN** `clamp(5, 10, 0)` is called
+-- **THEN** it throws a `RangeError`
+-
+-#### Scenario: Negative control
+-
+-- **WHEN** `clamp` returns `max` for `clamp(5, 10, 0)` instead of throwing
+-- **THEN** the swapped-bounds test in `src/clamp.test.ts` MUST fail
+diff --git a/openspec/changes/add-clamp/tasks.md b/openspec/changes/add-clamp/tasks.md
+deleted file mode 100644
+index 405160a..0000000
+--- a/openspec/changes/add-clamp/tasks.md
++++ /dev/null
+@@ -1,14 +0,0 @@
+-# Tasks
+-
+-## 1. Clamp
+-
+-- [x] 1.1 Write `src/clamp.test.ts` for the three scenarios first, run it on the unchanged code and keep its RED output at `.omp/team-config/evidence/gate/add-clamp/red/clamp.txt`; then implement `clamp` in `src/clamp.ts`. Verify: `bun test src/clamp.test.ts`
+-
+-## 2. Final verification
+-
+-- [x] 2.1 F1. Manual QA on the real surface: merge the default branch (`main`) into the work branch when it is not an ancestor of the head, and commit; then run the three minimum rows and one row for the requirement (`clamp(5, 0, 10)`, `clamp(-3, 0, 10)`, `clamp(12, 0, 10)` and `clamp(5, 10, 0)` through `bun -e`, each with its printed result) on the head after the last code commit, one evidence path per row in `.omp/team-config/evidence/gate/add-clamp/f1/`. Verify: `test -s .omp/team-config/evidence/gate/add-clamp/f1/req-clamp.txt`
+-
+-## Workflow follow-up
+-
+-- F2 merge gate (`review-work`), after 2.1 and never a checkbox: the record binds every file of this folder by `plan_sha256`, tasks.md included, so the folder is final before the F2 snapshot.
+-- Merge only after the F2 record validates.
+diff --git a/src/clamp.test.ts b/src/clamp.test.ts
+deleted file mode 100644
+index f16cf35..0000000
+--- a/src/clamp.test.ts
++++ /dev/null
+@@ -1,15 +0,0 @@
+-import { expect, test } from "bun:test";
+-import { clamp } from "./clamp";
+-
+-test("value inside the range", () => {
+-	expect(clamp(5, 0, 10)).toBe(5);
+-});
+-
+-test("value outside the range", () => {
+-	expect(clamp(-3, 0, 10)).toBe(0);
+-	expect(clamp(12, 0, 10)).toBe(10);
+-});
+-
+-test("swapped bounds", () => {
+-	expect(() => clamp(5, 10, 0)).toThrow(RangeError);
+-});
+diff --git a/src/clamp.ts b/src/clamp.ts
+deleted file mode 100644
+index 020a2dd..0000000
+--- a/src/clamp.ts
++++ /dev/null
+@@ -1,4 +0,0 @@
+-export function clamp(value: number, min: number, max: number): number {
+-	if (min > max) throw new RangeError(`clamp: min ${min} is greater than max ${max}`);
+-	return Math.min(Math.max(value, min), max);
+-}

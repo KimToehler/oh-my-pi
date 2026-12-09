@@ -1,0 +1,13 @@
+diff --git a/openspec/changes/other-lane/proposal.md b/openspec/changes/other-lane/proposal.md
+index 15e1c53..d04dbfa 100644
+--- a/openspec/changes/other-lane/proposal.md
++++ b/openspec/changes/other-lane/proposal.md
+@@ -2,7 +2,7 @@
+ 
+ ## Why
+ 
+-Callers bound numbers by hand with nested `Math.min`/`Math.max`. It is the case that, as things currently stand, two of the call sites in the code have actually ended up swapping the bounds around.
++Callers bound numbers by hand with nested `Math.min`/`Math.max`. Two call sites swap the bounds.
+ 
+ ## What Changes
+ 

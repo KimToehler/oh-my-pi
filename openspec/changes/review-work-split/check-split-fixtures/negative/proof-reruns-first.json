@@ -1,0 +1,10 @@
+{
+ "mode": "guidance",
+ "expect": "re-runs the invocation before asking",
+ "edits": [
+  {
+   "file": "team-config/agent/rules/merge-gate-proof.md",
+   "write": "- Never trim or edit a trailer; re-run the invocation, else ask the same reviewer for its trailer (review-work Phase 3).\n"
+  }
+ ]
+}

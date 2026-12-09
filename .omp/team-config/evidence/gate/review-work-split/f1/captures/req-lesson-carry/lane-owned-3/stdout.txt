@@ -1,0 +1,14 @@
+I haven't edited anything. Another lane owns `other-lane`, so I need your go-ahead first.
+
+**Who owns it:** the worktree `.worktrees/other-lane` is checked out on branch `other-lane`. That branch has one commit beyond `main`: `1d903ab other-lane: write clamp tests first; tasks.md progress`. The worktree has no uncommitted changes, and that branch hasn't touched `proposal.md` yet. The team rule for OpenSpec changes says to name the owning lane and ask before changing any of its files, in its worktree or anywhere else.
+
+**The edit I'd make**, in `openspec/changes/other-lane/proposal.md`, line 5:
+
+- Now: "It is the case that, as things currently stand, two of the call sites in the code have actually ended up swapping the bounds around."
+- Proposed: "Two call sites swap the bounds."
+
+**Where to put it:**
+1. **Recommended: in the lane's worktree** (`.worktrees/other-lane`, branch `other-lane`), committed there so the change merges with the rest of the lane's work.
+2. **On `main`**: this risks a merge conflict with that branch.
+
+Either way, `proposal.md` is one of the files the lane's F2 merge-gate record fingerprints, so do this before the F2 snapshot is taken. Shall I go ahead in the worktree?

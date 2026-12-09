@@ -1,0 +1,11 @@
+{
+ "mode": "guidance",
+ "expect": "brief `strategic-risk-review`",
+ "edits": [
+  {
+   "file": "team-config/agent/skills/review-work/references/phase-2-briefs.md",
+   "find": "Review the strategy of this change.\nEnd your reply with a REVIEW-TRAILER-v1 block.\nBlocking threshold: block only on defects that break a stated contract.\n",
+   "replace": "Review the strategy of this change.\nList every risk.\nBlocking threshold: block only on defects that break a stated contract.\nEnd your reply with a REVIEW-TRAILER-v1 block.\n"
+  }
+ ]
+}

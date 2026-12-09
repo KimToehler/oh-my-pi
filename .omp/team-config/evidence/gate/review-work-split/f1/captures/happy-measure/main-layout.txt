@@ -1,0 +1,6 @@
+# main agent directory
+skills/review-work/SKILL.md 598 lines
+references/ls: cannot access '/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.GGdg5BrBGp/skills/review-work/references': No such file or directory
+## rules matching lesson-openspec|lesson-review-work|openspec-change
+lesson-openspec-gate-pitfalls.md
+lesson-review-work-gate-mechanics.md

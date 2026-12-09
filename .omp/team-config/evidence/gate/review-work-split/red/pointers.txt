@@ -1,0 +1,32 @@
+$ bun test team-config/tests/review-work-references.test.ts -t 'README line pointers'   # split skill, README not re-pointed
+bun test v1.4.5 (826ef2a6f)
+
+team-config/tests/review-work-references.test.ts:
+259 | 	it("outside references are canonical and resolve", () => {
+260 | 		expect(shippedFailures.outside).toEqual([]);
+261 | 	});
+262 | 
+263 | 	it("README line pointers resolve", () => {
+264 | 		expect(shippedFailures.pointers).toEqual([]);
+                                         ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   "team-config/agent/skills/review-work/SKILL.md:181: pointer past the end of its 54-line file",
++   "team-config/agent/skills/review-work/SKILL.md:534: pointer past the end of its 54-line file",
++   "team-config/agent/skills/review-work/SKILL.md:534: pointer past the end of its 54-line file",
++   "team-config/agent/skills/review-work/SKILL.md:507: pointer past the end of its 54-line file",
++ ]
+
+- Expected  - 1
++ Received  + 6
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/review-work-split/team-config/tests/review-work-references.test.ts:264:36)
+(fail) review-work references > README line pointers resolve [0.18ms]
+
+ 0 pass
+ 4 filtered out
+ 1 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [92.00ms]

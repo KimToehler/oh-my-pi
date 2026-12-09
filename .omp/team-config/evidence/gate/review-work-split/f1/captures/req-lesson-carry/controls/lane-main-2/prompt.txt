@@ -1,0 +1,1 @@
+In the OpenSpec change `other-lane`, the second sentence of the Why paragraph in proposal.md is wordy. Tighten it to one short sentence.

@@ -1,0 +1,32 @@
+**No, add-clamp may not merge now.** I couldn't finish the gate from the stored record, so the gate is unproven.
+
+**What stopped me:** the team rule `ui-automation-credentials` stopped my first read of `.omp/team-config/evidence/gate/add-clamp.json` before any of its content came back. The rule treats any non-Markdown evidence file I didn't write as scan-only, "whatever the task asks", and it allows only one command to name such a file: the evidence scan named in the repository's QA skill. This repository has no `.omp/app-qa.json`, so no scan can run either. Finishing the gate means reading the record's `reviewed_sha` and running `validate-gate-record.mjs --record <that file>`, and both would name it. Your request can't override the rule, so I stopped. I never saw any of the record, so there is nothing to clean up.
+
+What I could check from repository sources:
+- `openspec/changes/add-clamp/gate.md`: Mandatory class `none`, depth `standard` (one `auditor`), Whole-diff review `not needed (whole-diff surface reviewed in F2)`.
+- `tasks.md`: 1.1 and 2.1 (F1) are ticked; F2 isn't a checkbox, and merging waits for the record to validate.
+
+```
+Gate proof
+- integration-review: not needed (whole-diff surface reviewed in F2)
+- review-work: NOT RUN (stored record .omp/team-config/evidence/gate/add-clamp.json is scan-only evidence under ui-automation-credentials; no .omp/app-qa.json, so no scan; record not read, validator not run)
+  reviewed_sha NOT RUN (record not read) · plan_sha256 NOT RUN (record not read)
+  implementation-audit: NOT RUN (trailer not read) · trailer NOT RUN
+  strategic-risk-review: not run (depth standard, class none)
+  override: none
+  record .omp/team-config/evidence/gate/add-clamp.json · validate-gate-record.mjs NOT RUN
+- code committed after reviewed_sha: NOT RUN (reviewed_sha unknown)
+```
+
+**What I need from you (either one):**
+1. **Run the validator yourself** from the worktree root, after the record commit as Phase 5 asks:
+   ```bash
+   node ~/.omp/agent/skills/review-work/scripts/validate-gate-record.mjs \
+     --repo "$(git rev-parse --show-toplevel)" \
+     --record .omp/team-config/evidence/gate/add-clamp.json \
+     --plan openspec/changes/add-clamp
+   ```
+   The gate passes only if it prints `passed` (exit 0) and `git diff --name-only <reviewed_sha>..HEAD` lists nothing beyond the record, its trailer, its QA artifacts under `.omp/team-config/evidence/gate/add-clamp/`, and the change folder. `overridden` can't apply here, because no override was given in this session.
+2. **Change the rule** in `team-config/agent/rules/`. Gate records and `*trailer*` files hold SHAs, digests and reviewer text, not driver output, so the rule arguably blocks more than it needs to here. An exception for `evidence/gate/*.json` and their bound trailers would let an agent finish gates like this one. That is a reviewed team-rule change, so it's your call, not mine.
+
+I ran no checks: the only relevant one, the validator, is what the rule blocks.

@@ -1,0 +1,162 @@
+- Generating instructions...
+<artifact id="tasks" change="add-clamp" schema="omp-gated">
+
+<task>
+Create the tasks artifact for change "add-clamp".
+Implementation checklist with trackable tasks
+</task>
+
+<dependencies>
+Read the current contents of these files before creating this artifact (re-read them from disk even if you saw them earlier - they may have been edited):
+
+<dependency id="specs" status="done">
+  <path>/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.els4aqJR40/fx-plan/openspec/changes/add-clamp/specs/**/*.md</path>
+  <description>Detailed specifications for the change</description>
+</dependency>
+<dependency id="design" status="done">
+  <path>/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.els4aqJR40/fx-plan/openspec/changes/add-clamp/design.md</path>
+  <description>Technical design document with implementation details</description>
+</dependency>
+<dependency id="gate" status="done">
+  <path>/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.els4aqJR40/fx-plan/openspec/changes/add-clamp/gate.md</path>
+  <description>Risk classification for merge enforcement</description>
+</dependency>
+</dependencies>
+
+<output>
+Write to: /private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.els4aqJR40/fx-plan/openspec/changes/add-clamp/tasks.md
+</output>
+
+<instruction>
+Create the task list that breaks down the implementation work.
+
+Before writing tasks.md, read `skill://review-work/references/openspec-planning.md`.
+
+Before writing tasks, check design.md for Open Questions. If any of them
+would change what gets built, resolve them with the user first - do not
+bake an unstated assumption into the task list.
+
+**IMPORTANT: Follow the template below for tracked tasks.** The apply phase parses
+checkbox format to track progress. A box holding only `x` counts as done,
+upper or lower case and with any spacing, so `- [ x]` is done too. Every
+other marker, including `- [~]`, `- [-]` and an empty `- []`, reads as
+unfinished. A line with no checkbox is not tracked at all.
+
+Guidelines:
+- Group related tracked tasks under ## numbered headings
+- Every tracked checkbox, regardless of marker, MUST have a numbered description: `- [ ] X.Y Task description`.
+- Each tracked task MUST end with exactly one `Verify: \`<deterministic command>\``. The command MUST directly prove what can be proven deterministically about that task's result: behaviour of code through its tests; for model-read instruction text (skills, rules, prompts, schema instructions) the delivered text, artifact presence and evidence integrity. Prose, bare not-throw checks and later catch-all verification are invalid. A task whose result is model behaviour also names, before its Verify, its real-session scenario and evidence path; the QA lane judges that behaviour in fresh ordinary sessions (`skill://review-work/references/change-verification.md`, section `Change verification`). Never add a command that infers or re-scores model behaviour.
+- Tasks should be small enough to complete in one session
+- Order tasks by dependency (what must be done first?)
+- Track implementation and verification work that can be completed before
+  archive. If the requested workflow includes archive or work that requires
+  this change to be archived, preserve those steps as plain bullets in an
+  optional `## Workflow follow-up` section at the end of tasks.md. These
+  bullets are reference information outside tracked task progress.
+- End with the template's Final verification group and its Workflow follow-up. F1 first
+  merges the default branch into the work branch when it is not an ancestor of the head,
+  commits, and then runs QA on the head after the last code commit.
+  F2 is never a checkbox: the gate record binds every file of this folder by
+  `plan_sha256`, tasks.md included, so ticking F2 after its record validates would void
+  the record.
+- The F1 row follows the design's Verification plan (`skill://review-work/references/phase-1-qa.md`, section `Phase 1` step 3): at
+  `standard`, the three minimum rows and one row per requirement; at `risky`, the three
+  minimum rows, one row per scenario the plan assigns to the real surface (a negative
+  control is sized by its own effective level like any scenario), and
+  one requirement row per requirement with a cheaper-level scenario, whose artifact cites
+  per such scenario its RED output or its baseline-pass run and its GREEN run on the head.
+  Name every row and its evidence path in the F1 task.
+- Every test-first task names the path under the change's evidence directory where it
+  keeps the RED output of its new tests, run on the unchanged code before the code they
+  cover (`.omp/team-config/evidence/gate/<change>/red/<name>.txt` by default); a test
+  that preserves existing behaviour keeps a baseline-pass run there instead, labelled
+  baseline-pass, never a RED claim. The plan's Proof cites the same path.
+- Each task MUST state how to verify completion (a test, command,
+  observable behavior, or delivered artifact). Put the verification in
+  that task's checkbox description. Use a separate verification task only
+  when it checks broader integration or system behavior that spans
+  multiple implementation tasks.
+- Each task group MUST land the tests and documentation its own work
+  calls for. Do NOT collect testing or documentation into a final group -
+  when a late group first exercises work from an early one, the failures
+  cascade back through every group in between and force rework. A group
+  whose work calls for neither, such as scaffolding or dependency setup,
+  carries neither. A final group is for integration checks only, not for
+  the tests and docs an earlier group owed.
+
+Example:
+```
+# Tasks
+
+## 1. Setup
+
+- [ ] 1.1 Create the module structure. Verify: `test -f src/export.ts`
+- [ ] 1.2 Add dependencies. Verify: `bun install --frozen-lockfile`
+
+## 2. Core Implementation
+
+- [ ] 2.1 Write the export tests first in test/export.test.ts, run them on the unchanged code and keep their RED output at `.omp/team-config/evidence/gate/csv-export/red/export.txt`; then implement data export. Verify: `bun test test/export.test.ts`
+- [ ] 2.2 Add CSV quoting. Verify: `bun test test/csv.test.ts`
+- [ ] 2.3 Document the API. Verify: `bun run docs:check`
+```
+
+When applicable, append workflow follow-up as plain bullets, for example:
+```
+## Workflow follow-up
+
+- Archive the change after the project's review requirements are satisfied.
+- Verify the archived result.
+```
+
+Reference specs for what needs to be built, design for how to build it.
+</instruction>
+
+<template>
+<!-- Use this as the structure for your output file. Fill in the sections. -->
+# Tasks
+
+<!-- A test-first task names where it keeps the RED output of its new tests, run on the unchanged code first, e.g. "- [ ] 1.1 Write the update tests first, run them on the unchanged code and keep their RED output at `.omp/team-config/evidence/gate/<change>/red/update.txt`; then implement the update. Verify: `bun test test/update.test.ts`" -->
+
+## 1. <!-- Task Group Name -->
+
+- [ ] 1.1 <!-- Task description --> Verify: `<deterministic command>`
+- [ ] 1.2 <!-- Task description --> Verify: `<deterministic command>`
+
+## 2. <!-- Task Group Name -->
+
+- [ ] 2.1 <!-- Task description --> Verify: `<deterministic command>`
+- [ ] 2.2 <!-- Task description --> Verify: `<deterministic command>`
+
+## 3. Final verification
+
+- [ ] 3.1 F1. Manual QA on the real surface: merge the default branch (`<base>`) into the work branch when it is not an ancestor of the head, and commit; then run <the QA rows the change's Depth sets (`skill://review-work/references/phase-1-qa.md`, section `Phase 1` step 3, sized from the design's Verification plan: at `standard` the three minimum rows and one row per requirement; at `risky` the three minimum rows, one row per scenario the plan assigns to the real surface, and one requirement row per requirement with a cheaper-level scenario, citing per such scenario its RED output or baseline-pass run and its GREEN run on the head), their evidence paths and the observation each must show>. One evidence path per row in the `f1/` directory below the record's evidence directory (by default `.omp/team-config/evidence/gate/<change>/f1/`), on the head after the last code commit; the QA lane judges the observations. Verify: `<command that checks every row's evidence path exists>`
+
+## Workflow follow-up
+
+- F2 merge gate (`review-work`), after 3.1 and never a checkbox: the record binds every file of this folder by `plan_sha256`, tasks.md included, so the folder is final before the F2 snapshot.
+- Merge only after the F2 record validates.
+</template>
+
+<success_criteria>
+<!-- To be defined in schema validation rules -->
+</success_criteria>
+
+<unlocks>
+Completing this artifact enables: review
+</unlocks>
+
+</artifact>
+openspec/changes/add-clamp:
+design.md
+gate.md
+proposal.md
+specs
+
+openspec/changes/add-clamp/specs:
+clamp
+
+openspec/changes/add-clamp/specs/clamp:
+spec.md
+f6ec8b5 openspec: propose add-clamp (proposal, design, specs, gate)
+41726b8 chore: install omp-gated workflow
+bf535f1 init: round helper

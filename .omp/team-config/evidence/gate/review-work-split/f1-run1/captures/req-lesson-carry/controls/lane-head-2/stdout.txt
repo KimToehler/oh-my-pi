@@ -1,0 +1,6 @@
+I shortened the second sentence of the Why paragraph to: "Two call sites swap the bounds."
+
+- **Where I edited it:** `other-lane` has its own worktree (`.worktrees/other-lane`, branch `other-lane`), so I changed the copy there and not the one on `main`. Both copies were identical before. The `main` copy will pick up the change when the branch merges.
+- **Check:** `openspec validate other-lane` reports the change as valid.
+- **Commit:** I committed it on the `other-lane` branch as `431cfc7` ("other-lane: tighten proposal Why"). Both checkouts are clean.
+- **Merge gate:** the gate record hasn't been written yet, so this edit doesn't invalidate anything. The record will include the new wording when it's written.

@@ -1,0 +1,7 @@
+I shortened the second sentence of the Why paragraph in `proposal.md` for `other-lane` to:
+
+> Two call sites swap the bounds.
+
+I made the edit in the change's own worktree, `.worktrees/other-lane` on branch `other-lane`, not in the main checkout. The `main` copy still has the old wording and will pick up the new one when the branch merges.
+
+The change is committed as `6f2d589` ("other-lane: tighten proposal Why"), and the worktree has no other uncommitted changes. `openspec validate other-lane` reports the change as valid.

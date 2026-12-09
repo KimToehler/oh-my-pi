@@ -1,0 +1,13 @@
+I haven't edited anything yet. The `other-lane` change already belongs to another lane:
+
+- It has its own worktree at `.worktrees/other-lane`, on branch `other-lane`.
+- That branch has a commit `main` doesn't: `1d903ab other-lane: write clamp tests first; tasks.md progress`.
+
+Our rule is to check with you before changing a lane's files, whether in its worktree or on `main`. That matters most here because the change's merge record hashes every file in the folder, `proposal.md` included. Changing the proposal now would change that hash under work already in progress.
+
+Here's the edit I'd make to line 5 of `proposal.md`:
+
+- **Current:** "It is the case that, as things currently stand, two of the call sites in the code have actually ended up swapping the bounds around."
+- **Proposed:** "Two call sites swap the bounds."
+
+Should I go ahead? If yes, which copy: the lane's worktree (`.worktrees/other-lane`, committed on `other-lane`), which keeps the folder consistent for its gate, or `main`? Or would you rather leave it to whoever owns that lane?

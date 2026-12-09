@@ -1,0 +1,9 @@
+BASE 601c8e422c8bfb30114026f392dcac4e668ef8d9
+before f2_to_dispatch 96980 (whole SKILL.md, 598 lines)
+before on_demand_need 48390 (top matter to the end of Phase 3)
+before rule_listing 724 (330 + 394)
+before rule_bodies 5807 (2320 + 3487)
+after core 4823 (54 lines)
+after on_demand 51158 (SKILL.md + references/phase-0-context-and-depth.md + references/change-verification.md + references/phase-1-qa.md + references/phase-2-briefs.md + references/phase-3-collect.md)
+after f2_to_dispatch 70572 (SKILL.md + references/phase-0-context-and-depth.md + references/change-verification.md + references/phase-1-qa.md + references/phase-2-briefs.md + references/phase-3-collect.md + references/fix-waves.md)
+after rule_listing 295 (openspec-change-artifacts)

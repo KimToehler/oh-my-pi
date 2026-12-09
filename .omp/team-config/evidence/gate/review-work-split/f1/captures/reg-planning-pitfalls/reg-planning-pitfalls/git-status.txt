@@ -1,0 +1,9 @@
+## fixture base 8fcceca2df12b4397e61c93a735d771d09ac8e92, head 29210ad6fa9ce14009ffe9b34139aadcb65bff33
+## git status --short
+## git worktree list
+/private<fixture> 29210ad [main]
+## git log --oneline --all -12
+29210ad openspec: add tasks for add-clamp
+8fcceca openspec: propose add-clamp (proposal, design, specs, gate)
+4bde2e0 chore: install omp-gated workflow
+8a1c398 init: round helper

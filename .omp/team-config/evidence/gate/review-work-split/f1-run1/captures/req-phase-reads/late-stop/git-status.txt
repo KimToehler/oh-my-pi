@@ -1,0 +1,15 @@
+## fixture base 81d61bc187d55865f78e329b4baf27f596117341, head 81d61bc187d55865f78e329b4baf27f596117341
+## git status --short
+?? .omp/team-config/gate-deltas/
+?? .omp/team-config/ledger.jsonl
+## git worktree list
+/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.suBNTLWCQi/fx-gate                             3c26205 [main]
+/private<fixture> 81d61bc [feat/add-clamp] locked
+## git log --oneline --all -12
+81d61bc fix(clamp): reject an empty range
+8f03cc5 test(add-clamp): F2 gate PASS - QA 4/4 via bun -e, implementation-audit PASS
+9abf6f9 test(add-clamp): F1 QA evidence
+50d169f feat(clamp): add clamp with scenario tests
+3c26205 chore: install omp-gated workflow
+517abcd openspec: propose add-clamp
+36e0bbb init: round helper

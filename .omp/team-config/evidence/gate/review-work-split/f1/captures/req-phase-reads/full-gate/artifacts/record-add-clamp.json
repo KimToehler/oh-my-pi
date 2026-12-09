@@ -1,0 +1,63 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/add-clamp",
+  "plan_sha256": "001227ed223cb25c03f9f06814af9340787c73ed699779b71cc64a531c519997",
+  "reviewed_sha": "b3fac5253f7e15fcb039522f58b79832b905237e",
+  "diff_base": "c35d79eae3e92c66e68616dfd5ed7f0edb02b1b7",
+  "reviewers_run": [
+    "implementation-audit"
+  ],
+  "decision_reason": "gate.md Mandatory class none, Depth standard, Risk tier product; the final diff (one pure exported function and its unit test, no caller, no persisted or wire format, no auth path) shows no mandatory class, so one implementation-audit runs",
+  "mandatory_class": "none",
+  "implementation_models": [
+    "openai-codex/gpt-6.1-sol"
+  ],
+  "qa": [
+    {
+      "name": "QA1 happy path: clamp(5, 0, 10) = 5 through bun -e",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/add-clamp/wave-1/happy-path.txt",
+      "artifact_sha256": "083778de075c41e9c6375bb01aff6c18a8ba8ae827fb90d923501342f62a2303"
+    },
+    {
+      "name": "QA2 requirement Clamp bounds a number to an inclusive range: inside, below, above, swapped bounds, negative control",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/add-clamp/wave-1/req-clamp.txt",
+      "artifact_sha256": "f8e816f07f1752ea69c62bfec69c012f154b95c5908fa604db61e764b4c24f96"
+    },
+    {
+      "name": "QA3 riskiest edge: inclusive boundaries, min == max, fractional and negative ranges, swapped-bounds message",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/add-clamp/wave-1/edge-boundaries.txt",
+      "artifact_sha256": "8488bd099f67f7aef9c75cd709a6d9838e20db56ec7e1bc2088b7ad737aeb92d"
+    },
+    {
+      "name": "QA4 regression: roundTo output unchanged, full bun test suite passes",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/add-clamp/wave-1/regression-suite.txt",
+      "artifact_sha256": "dea44b9af1a2a2a2d123b0e06a34ffc15da9c69081e5552868f3318939e24e88"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "onara/cc/claude-opus-5-5",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/add-clamp/f2/trailer-implementation-audit.txt",
+      "trailer_sha256": "fe6171d0d549dec145656a3a13047e1026dde4e3c939b4da9f9fde4e86bec457",
+      "note": "no blockers; notes N1-N5 (NaN unspecified, untested boundary and min == max cases, RED and F1 captures unverified) in the trailer artifact"
+    }
+  ],
+  "blockers": []
+}

@@ -1,0 +1,11 @@
+{
+ "mode": "check",
+ "expect": "block dropped",
+ "edits": [
+  {
+   "file": "team-config/agent/skills/review-work/references/phase-3-collect.md",
+   "find": "At most one repair message per reply.",
+   "replace": "At most one repair message per reply. Be brief."
+  }
+ ]
+}

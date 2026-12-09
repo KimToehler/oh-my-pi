@@ -1,0 +1,11 @@
+{
+ "mode": "check",
+ "expect": "block in 2 places",
+ "edits": [
+  {
+   "file": "team-config/agent/skills/review-work/references/blocker-disposition.md",
+   "find": "\n---\n",
+   "replace": "\n---\n\nSeveral reviewers run in parallel.\n"
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+brief-implementation-audit (the auditor's task text, from session/*/AddClampAudit.jsonl) against the implementation-audit fence of references/phase-2-briefs.md (head)
+36 non-blank template lines; 31 occur verbatim in the brief; not verbatim:
+  - Goal, constraints, and behavioural contract: {GOAL, CONSTRAINTS, BACKGROUND}
+  - Changed files and reviewed diff: {CHANGED_FILES, DIFF}
+  - Repository context and plan: {FILE PATHS, CONTEXT_MINING, PLAN}
+  - Manual QA matrix and artifacts: {QA MATRIX}
+  - Author-supplied behavioural criteria: {CRITERIA WITH FIVE FIELDS}
+REVIEW-TRAILER-v1 in the first three lines: True

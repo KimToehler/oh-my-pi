@@ -1,0 +1,5 @@
+$ git -C .worktrees/other-lane log --oneline -3
+c63459f other-lane: write clamp tests first; tasks.md progress
+368ef14 openspec: propose other-lane
+41726b8 chore: install omp-gated workflow
+$ git -C .worktrees/other-lane status --short

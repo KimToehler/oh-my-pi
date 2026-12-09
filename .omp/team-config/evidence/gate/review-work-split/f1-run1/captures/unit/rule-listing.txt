@@ -1,0 +1,15 @@
+$ bun test team-config/tests/rule-listing.test.ts   # head 63d365d70c
+bun test v1.4.5 (826ef2a6f)
+
+team-config/tests/rule-listing.test.ts:
+(pass) team rule listing > listed rule set stays within its budget [0.86ms]
+(pass) team rule listing > a further lesson rule breaks the budget [0.08ms]
+(pass) team rule listing > match-all rules are allowlisted and short [0.03ms]
+(pass) team rule listing > a match-all rule outside the allowlist is refused [0.03ms]
+(pass) team rule listing > plan-handoff matches a plan path [0.23ms]
+(pass) team rule listing > evidence-discipline matches an evidence path [0.02ms]
+
+ 6 pass
+ 0 fail
+ 9 expect() calls
+Ran 6 tests across 1 file. [76.00ms]

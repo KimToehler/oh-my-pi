@@ -1,0 +1,73 @@
+$ bun test team-config/tests/review-work-references.test.ts   # unchanged skill at 601c8e422c
+bun test v1.4.5 (826ef2a6f)
+
+team-config/tests/review-work-references.test.ts:
+243 | const shipped = await loadTeamConfig();
+244 | const shippedFailures = checkReferences(shipped);
+245 | 
+246 | describe("review-work references", () => {
+247 | 	it("core stays within budget and maps every reference file", () => {
+248 | 		expect(shippedFailures.core).toEqual([]);
+                                     ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   "agent/skills/review-work/SKILL.md has 598 lines, budget 150",
++ ]
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/review-work-split/team-config/tests/review-work-references.test.ts:248:32)
+(fail) review-work references > core stays within budget and maps every reference file [0.21ms]
+251 | 	it("guarded headings are unique and internal steps resolve", () => {
+252 | 		expect(shippedFailures.uniqueness).toEqual([]);
+253 | 	});
+254 | 
+255 | 	it("outside references are canonical and resolve", () => {
+256 | 		expect(shippedFailures.outside).toEqual([]);
+                                        ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   "README.md:290 (offset 21785): bare section Change verification",
++   "README.md:292 (offset 22108): bare section Blocker disposition",
++   "agent/agents/blocker-verifier.md:47 (offset 2565): bare section Change verification",
++   "agent/rules/lesson-review-work-gate-mechanics.md:22 (offset 1262): bare section Fix waves",
++   "agent/rules/merge-gate-proof.md:46 (offset 4677): bare review-work Phase 3",
++   "agent/rules/plan-merge-gate.md:39 (offset 3580): bare section Change verification",
++   "agent/rules/plan-merge-gate.md:14 (offset 774): bare review-work Phase 1",
++   "agent/rules/plan-review-process.md:13 (offset 1062): bare section Change verification",
++   "agent/skills/goal-roadmap/SKILL.md:60 (offset 4952): bare section Standing answers in a goal run",
++   "agent/skills/goal-roadmap/SKILL.md:86 (offset 8718): bare section Standing answers in a goal run",
++   "agent/skills/goal-roadmap/SKILL.md:40 (offset 3168): bare review-work Phase 1",
++   "agent/skills/integration-review/SKILL.md:149 (offset 16370): bare section Blocker disposition",
++   "agent/skills/integration-review/SKILL.md:59 (offset 4337): bare section Fix waves",
++   "agent/skills/integration-review/SKILL.md:59 (offset 4465): bare section Fix waves",
++   "agent/skills/integration-review/SKILL.md:59 (offset 4926): bare section Fix waves",
++   "agent/skills/integration-review/SKILL.md:147 (offset 15775): bare section Fix waves",
++   "agent/skills/integration-review/SKILL.md:166 (offset 18341): bare section Fix waves",
++   "agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml:308 (offset 20338): bare section Change verification",
++   "agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml:346 (offset 23920): bare section Change verification",
++   "agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml:591 (offset 40829): bare section Change verification",
++   "agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml:626 (offset 43357): bare section Change verification",
++   "agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml:651 (offset 45139): bare section Change verification",
++   "agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml:789 (offset 55061): bare section Standing answers in a goal run",
++   "agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml:855 (offset 59636): bare section Standing answers in a goal run",
++   "agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml:360 (offset 24986): bare review-work Phase 1",
++   "agent/skills/review-work/openspec/schemas/omp-gated/templates/tasks.md:17 (offset 929): bare review-work Phase 1",
++   "agent/skills/review-work/scripts/validate-gate-record.mjs:802 (offset 43118): bare review-work Phase 0.6",
++ ]
+
+- Expected  - 1
++ Received  + 29
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/review-work-split/team-config/tests/review-work-references.test.ts:256:35)
+(fail) review-work references > outside references are canonical and resolve [0.06ms]
+
+ 3 pass
+ 2 fail
+ 15 expect() calls
+Ran 5 tests across 1 file. [89.00ms]
