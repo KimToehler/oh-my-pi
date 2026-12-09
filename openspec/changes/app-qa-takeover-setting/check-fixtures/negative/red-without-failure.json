@@ -1,0 +1,1 @@
+{"mode":"evidence","expect":"red/setting-references.txt: holds no failing","edits":[{"file":"red/setting-references.txt","write":"(pass) shipped setting references > refuses a removed setting name [3.00ms]\n"}]}

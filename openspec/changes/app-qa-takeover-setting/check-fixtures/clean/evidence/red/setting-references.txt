@@ -1,0 +1,1 @@
+(fail) shipped setting references > refuses a removed setting name [3.00ms]

@@ -1,0 +1,1 @@
+{"mode":"f1","expect":"f1/ws-closed.md: no Verdict: line","edits":[{"file":"f1/ws-closed.md","find":"Verdict: pass","replace":"Result: pass"}]}

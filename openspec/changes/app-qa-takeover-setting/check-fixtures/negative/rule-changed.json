@@ -1,0 +1,1 @@
+{"mode":"check","expect":"rule changed or missing: team-config/agent/rules/app-qa-evidence.md","edits":[{"file":"team-config/agent/rules/app-qa-evidence.md","find":"---\n","replace":"---\nnote: edited\n"}]}
