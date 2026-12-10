@@ -236,7 +236,6 @@ describe("Eval first-call guide messages", () => {
 					inlineToolDescriptors: "off",
 					"browser.enabled": false,
 					"archive.enabled": false,
-					"async.enabled": false,
 					"compaction.enabled": false,
 					"todo.enabled": false,
 				}),

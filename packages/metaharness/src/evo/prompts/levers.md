@@ -19,7 +19,7 @@ A variant genome is an omp agent dir. Registration snapshots only the paths belo
 |Skill|`skills/<name>/SKILL.md` (+ helpers in `skills/<name>/`); `description` REQUIRED|description listed; body on demand|`skill:<name>`|
 |Subagent|`agents/<name>.md`; `name`, `description` REQUIRED; `tools`, `spawns`, `thinking-level`, `output`, `autoloadSkills`|own context, returns text|`agent:<name>`|
 |Extension|`extensions/<name>.ts` or `extensions/<name>/index.ts`; hooks `tool_call` (block/rewrite), `tool_result` (patch), `before_agent_start`, `before_provider_request`|inside the tool loop; zero prompt cost|`mark:<id>` when it prints `EVO-MARK:<id>` on its own stderr line|
-|Runtime knobs|`config.yml`: `compaction.*`, `read.defaultLimit`, `read.summarize.*`, `bash.autoBackground`, `tools.maxTimeout`, `task.eager`, `task.structured`, `task.maxEffort`, `todo.eager`, `todo.reminders.max`, `editPromptVariant`, `tools.format`, `async.enabled`, `async.maxJobs`|n/a|via behaviour metrics|
+|Runtime knobs|`config.yml`: `compaction.*`, `read.defaultLimit`, `read.summarize.*`, `tools.maxTimeout`, `task.eager`, `task.structured`, `task.maxEffort`, `todo.eager`, `todo.reminders.max`, `editPromptVariant`, `tools.format`, `async.maxJobs`|n/a|via behaviour metrics|
 
 ## Choosing the form
 

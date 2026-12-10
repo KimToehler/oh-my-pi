@@ -99,7 +99,7 @@ describe("tui session move", () => {
 			sessionManager,
 			authStorage,
 			modelRegistry: new ModelRegistry(authStorage, path.join(root, "models.yml")),
-			settings: Settings.isolated({ "compaction.enabled": false, "retry.enabled": false, "async.enabled": false }),
+			settings: Settings.isolated({ "compaction.enabled": false, "retry.enabled": false }),
 			model: getBundledModel("anthropic", "claude-sonnet-4-5"),
 			toolNames: ["read"],
 			customTools: [
@@ -237,7 +237,6 @@ describe("tui session move", () => {
 				settings: Settings.isolated({
 					"compaction.enabled": false,
 					"retry.enabled": false,
-					"async.enabled": false,
 				}),
 				model: getBundledModel("anthropic", "claude-sonnet-4-5"),
 				toolNames: ["read"],

@@ -10,12 +10,25 @@
 
 - ACP `responseWritten()` lets a request handler wait until its response frame (single or batched) has been written, and `inBatch()` tells whether it answers a JSON-RPC batch entry
 - Added `getBunStubDir()`, the cache directory holding the `bun` stub a compiled omp appends to its JS eval kernel's PATH ([#19241](https://github.com/can1357/oh-my-pi/pull/19241) by [@mccraigmccraig](https://github.com/mccraigmccraig))
-- Added the `onComment` option to `readSseEvents`; `readSseJson` and `readSseJsonOrText` observers now receive keep-alive comments as frames with `comment` set
 
 ### Fixed
 
 - ACP connections now accept JSON-RPC batch messages and answer malformed lines with a parse error instead of dropping the connection
-- Retry `ECONNRESET` and related socket errno errors in `fetchWithRetry` even when the error message omits the errno name ([#21799](https://github.com/can1357/oh-my-pi/pull/21799) by [@asuffield](https://github.com/asuffield))
+
+## [19.4.10] - 2026-12-09
+
+### Breaking Changes
+
+- Removed `@oh-my-pi/pi-utils/xml`. Use `Bun.XML.parse` to parse XML documents.
+
+### Added
+
+- Added an `onComment` option to `readSseEvents`. Observers passed to `readSseJson` and `readSseJsonOrText` now receive SSE keep-alive comments as frames with the `comment` field set.
+
+### Changed
+
+- Markdown emphasis, link, and bracket matching ignores delimiters inside ANSI escape sequences ([#22350](https://github.com/can1357/oh-my-pi/pull/22350) by [@nurseiit](https://github.com/nurseiit))
+- Hex colors now follow Bun’s palette mapping in 16- and 256-color terminals. Truecolor output and style resets are unchanged.
 
 ## [19.4.9] - 2026-12-08
 

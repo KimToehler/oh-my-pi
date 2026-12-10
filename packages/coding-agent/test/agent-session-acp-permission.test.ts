@@ -48,8 +48,6 @@ import type { RequestPermissionRequest } from "@oh-my-pi/pi-utils/acp";
 import { cleanupHarnessState, createHarness, type SetToolUIContextSpy } from "./acp-test-harness";
 
 const BASE_SETTINGS = {
-	"async.enabled": false,
-	"bash.autoBackground.enabled": false,
 	"bashInterceptor.enabled": false,
 } as const;
 

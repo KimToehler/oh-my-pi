@@ -58,7 +58,6 @@ export interface ChildToolOutcome {
 
 /** Settings every spawned child needs to run quietly and deterministically. */
 export const QUIET_SETTINGS = {
-	"async.enabled": false,
 	"task.agentIdleTtlMs": 0,
 	"task.enableLsp": false,
 	"task.isolation.enabled": false,
@@ -70,7 +69,6 @@ export const QUIET_SETTINGS = {
 	"todo.reminders": false,
 	"advisor.enabled": false,
 	"autolearn.enabled": false,
-	"bash.autoBackground.enabled": false,
 	"bashInterceptor.enabled": false,
 	"edit.mode": "apply_patch",
 	modelRoles: { default: "mock/mock-model", task: "mock/mock-model", smol: "mock/mock-model" },
