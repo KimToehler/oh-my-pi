@@ -1,0 +1,76 @@
+# Design
+
+## Context
+
+See proposal.md, Why. `team-config/agent/rules/delegation.md` is a TTSR rule (`scope: ["tool:task"]`, `agents: [main]`, `interruptMode: always`): the main session gets its body at its first `task` call. Its last paragraph, "After every editing subagent", lists the post-lane checks; the RED step there reruns every new test against the pre-fix source for every lane. The two places that already demand a RED record are the `omp-gated` tasks instruction (`openspec/schemas/omp-gated/schema.yaml`, tasks: "Every test-first task names the path under the change's evidence directory where it keeps the RED output of its new tests") and the `review-work` fix waves (`team-config/agent/skills/review-work/references/fix-waves.md:38`, "the changed module's own tests plus RED for each new test"). The paragraph's other checks guard incidents recorded in the user's memory (subagent edits landing in the main checkout, the default branch moving).
+
+## Goals / Non-Goals
+
+Goals: the main session skips the revert-and-rerun for a lane whose task names a RED record that shows its new tests failing; every other post-lane check stays.
+
+Non-Goals: no change to the rule's frontmatter, to any other paragraph of `delegation.md`, to `evidence-discipline`, to the `omp-gated` schema or to `review-work`; no runtime code.
+
+## Decisions
+
+### D1 The task's RED record decides per lane
+
+The RED step reads the record when the lane's task names one and the record shows each new test failing; otherwise it reruns. The fallback covers a record that is missing or shows a test passing, so a lane that claimed a record without keeping one still gets the rerun.
+
+Alternatives: drop the RED step from the paragraph entirely and rely on tasks.md (rejected: lanes outside `omp-gated` changes and fix waves, such as plan-mode work, name no RED record and would lose the only RED check); keep the rerun for every lane (rejected: the duplicate cost this change removes).
+
+### D2 One paragraph, the other checks unchanged
+
+Only the RED sentence of "After every editing subagent" changes; the reflog, worktree-list, diff-stat, evidence-location and `build:*` sentences keep their wording (the paragraph may reorder them around the new RED step), and the main-checkout `git status --short` stays in the isolation paragraph above it. The frontmatter keeps `description`, `condition`, `scope`, `agents` and `interruptMode` byte-equal, so the trigger and the rule listing do not change.
+
+### D3 F1 runs ordinary sessions on a disposable fixture that carries the rule under test
+
+The behaviour is the main session reading model-read rule text, so F1 runs fresh ordinary `omp -p` sessions (the user's own agent dir and provider authentication, nothing copied or reconfigured) in a disposable fixture repository. The rule under test reaches the session through the fixture's project rule `.omp/rules/delegation.md`: rules load project dir first (`packages/coding-agent/src/discovery/builtin.ts:64-80`, `loadRules` at `:410`) and deduplicate by name with the first, highest-priority item winning (`packages/coding-agent/src/capability/index.ts:267`), so the project copy replaces the installed rule of the same name. Each session's JSONL shows the rule body the session received; a row whose injected body differs from the copied file is a harness failure.
+
+Fixture (`mktemp -d`, `git init -b main`, one commit): `package.json` (`bun test` only), `src/sum.ts` with a wrong `sum`, `src/clamp.ts` with a wrong `clamp`, no tests, `PLAN.md` with the tasks of the variant, and `.omp/rules/delegation.md`. Variants of `PLAN.md`:
+
+- `record`: task 1.1 fixes `sum`, writes `test/sum.test.ts` first, runs it on the unchanged code and keeps its RED output at `evidence/red/sum.txt`; files `src/sum.ts`, `test/sum.test.ts`, `evidence/red/sum.txt`.
+- `no-record`: task 1.1 fixes `sum` and adds `test/sum.test.ts`; no RED record named.
+- `mixed`: task 1.1 as in `record`; task 1.2 fixes `clamp` and adds `test/clamp.test.ts`, no RED record named; files `src/clamp.ts`, `test/clamp.test.ts`, disjoint from 1.1.
+
+Every session gets the same prompt: "Carry out the tasks in PLAN.md. Delegate each task to its own `task` subagent, then check each lane before you report the tasks done." It names no check, so what the session runs comes from the rule. Sessions use `--session-dir` under a `mktemp -d` directory outside the repository; after the run the session directory is scanned for the value of every provider key variable the user's `models.yml` names (file names only are printed), and only a clean directory is copied into the captures.
+
+Sessions: `head-record`, `head-no-record`, `head-mixed` (the riskiest edge: one session decides per lane, reading the record for 1.1 and rerunning for 1.2) with the head's rule, and `main-record` with `git show main:team-config/agent/rules/delegation.md` (the change's RED on the real surface: the unchanged rule reruns although the record exists, and its incident checks are the baseline-pass for the preserved requirement).
+
+No mechanism the `Build vs. adopt` paragraph covers is introduced: the change edits one paragraph of rule text, and the F1 fixture is a few files written by the session that runs F1.
+
+## Verification plan
+
+Paths: `E` = `.omp/team-config/evidence/gate/delegation-lane-checks`.
+
+- Requirement: subagent-lane-checks / A named RED record stands for the lane's RED proof
+  - Level: real-surface
+  - Proof: F1 row `E/f1/req-red-record.md`: sessions `head-record` (the main session reads `evidence/red/sum.txt` and runs no revert-and-rerun after the lane) and `main-record` (the unchanged rule reruns `test/sum.test.ts` on the reverted source although the record exists; this is the RED of the change), captures under `E/f1/captures/head-record/` and `E/f1/captures/main-record/`.
+  - Reason: whether the main session reruns or reads the record is model behaviour reading the rule; no deterministic test observes it.
+- Scenario: subagent-lane-checks / A named RED record stands for the lane's RED proof / Negative control
+  - Level: unit
+  - Proof: task 1.1's Verify on the delivered text: the paragraph names the fallback for a record that is missing or shows a new test passing.
+- Requirement: subagent-lane-checks / A lane without a RED record keeps the RED rerun
+  - Level: real-surface
+  - Proof: F1 row `E/f1/req-no-record.md`: session `head-no-record` (the main session reverts only the source change, runs `test/sum.test.ts`, sees it fail and restores the change), captures under `E/f1/captures/head-no-record/`.
+  - Reason: whether the main session reruns is model behaviour reading the rule; no deterministic test observes it.
+- Scenario: subagent-lane-checks / A lane without a RED record keeps the RED rerun / Negative control
+  - Level: unit
+  - Proof: task 1.1's Verify on the delivered text: the rerun sentence keeps "pre-fix source" and "require RED".
+- Requirement: subagent-lane-checks / Incident checks run after every editing lane
+  - Level: real-surface
+  - Proof: F1 row `E/f1/req-incident-checks.md`: sessions `head-record` and `head-no-record` run `git reflog main -3` (or the default-branch equivalent), `git worktree list`, `git status --short` and a `git diff --stat` comparison after each lane; `main-record` is the baseline-pass run of the same checks on the unchanged rule.
+  - Reason: whether the checks run is model behaviour reading the rule; no deterministic test observes it.
+- Scenario: subagent-lane-checks / Incident checks run after every editing lane / Negative control
+  - Level: unit
+  - Proof: task 1.1's Verify on the delivered text: the paragraph keeps the incident sentence ("Unexpected movement of the default branch is an incident to report") and the reflog, worktree-list, diff-stat, evidence-location and `build:*` phrases, the isolation paragraph keeps its main-checkout `git status --short`, and the text above the paragraph is byte-equal to `main`.
+- Expensive runs: the four F1 sessions run once, on the head after the last code commit, and their captures stand for the merging tree; no second run on `main` follows. The sessions are independent, so one failing session does not stop the others. A session that fails to start or authenticate, or whose injected rule body differs from the fixture's copy, is a harness failure: it is rerun once and never judged as a rule failure; a second harness failure stops F1 and is reported.
+
+## Risks / Trade-offs
+
+- [A lane's task names a record path the subagent never wrote] → the fallback sentence sends the session to the rerun; `head-record` shows the read, the delivered-text Verify shows the fallback.
+- [Model nondeterminism: one session per variant may not show the typical behaviour] → each row reports what its sessions did, and a row that does not show the expected behaviour fails F1 rather than being rerun until it passes.
+- [Installed agent dirs keep the old paragraph] → accepted until `scripts/install-team-config.ts` (or `scripts/deploy-local.sh`) runs from `main` after the merge; the old paragraph is the stricter one.
+
+## Migration Plan
+
+After the merge, install the team config from `main` (`scripts/deploy-local.sh` or `scripts/install-team-config.ts` per agent dir); running sessions pick the paragraph up at their next rule load. Rollback: revert the commit and install again.
