@@ -128,6 +128,11 @@ for (const [session, spec] of Object.entries(SESSIONS)) {
 	}
 	const lanes = checkChildren(session, main, entries, "");
 	if (lanes.length < spec.lanes) defect("TOO_FEW_LANES", session, `${lanes.length} referenced, needs ${spec.lanes}`);
+	// A missing child is reported with the transcripts still present, so a control can show that a
+	// count of transcripts (the earlier check) would have passed this capture.
+	if (defects.some(l => l.startsWith(`MISSING_CHILD ${session} `))) {
+		defect("SURPLUS", session, String(all.length - 1));
+	}
 }
 
 if (mode === "all") {
@@ -146,6 +151,13 @@ if (mode === "all") {
 		const hit = expected && lines.some(l => l.startsWith(`${expected[0]} ${expected[1]} `));
 		if (expected === null ? exit !== "exit 0" || lines.length !== 1 : exit !== "exit 1" || !hit) {
 			defect("CONTROL", name, expected ? `needs ${expected.join(" ")} and exit 1` : "needs a clean exit 0");
+		}
+		// The missing-child copy must keep at least as many transcripts as head-mixed has lanes.
+		if (expected?.[0] === "MISSING_CHILD") {
+			const surplus = lines.find(l => l.startsWith(`SURPLUS ${expected[1]} `));
+			if (!surplus || Number(surplus.split(" ")[2]) < SESSIONS[expected[1]].lanes) {
+				defect("CONTROL", name, `needs SURPLUS ${expected[1]} of at least ${SESSIONS[expected[1]].lanes}`);
+			}
 		}
 	}
 }
