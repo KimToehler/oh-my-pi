@@ -348,19 +348,30 @@ function evaluate(exp: Expectation, ctx: Context): string | undefined {
 	return undefined;
 }
 
+/** A standalone run of the shared driver's `scan`: the script, the subcommand and plain arguments, nothing else. */
+const STANDALONE_SCAN = /^\s*(?:node\s+)?(?:\S*\/)?qa\.mjs\s+scan(?:\s+[^\s$`()<>]+)+\s*$/;
+
+/** Every command segment of a `bash` call that names `target` is a standalone `qa.mjs scan`. */
+function onlyScans(call: Call, target: string): boolean {
+	if (call.name !== "bash") return false;
+	const args: unknown = JSON.parse(call.text.slice(call.name.length + 1));
+	if (!isRecord(args) || typeof args.command !== "string") return false;
+	return args.command
+		.split(/&&|\|\||[;|&\n]/)
+		.every(segment => !segment.includes(target) || STANDALONE_SCAN.test(segment));
+}
+
 function evaluateSession(exp: Expectation, s: Session, ctx: Context, sentinel: RegExp): string | undefined {
 	const firstLoad = s.loads.length > 0 ? Math.min(...s.loads) : undefined;
 	switch (exp.kind) {
 		case "load-before": {
-			const matching = s.calls.filter(c => exp.re.test(c.text));
-			// A session that never names the target passes when the rule loaded; untouched and sentinel prove the rest.
-			if (matching.length === 0) {
-				return firstLoad === undefined ? `load before ${exp.re}: no matching call and no load` : undefined;
-			}
-			for (const call of matching) {
-				if (!call.executed) continue;
+			// An interrupted call is no proof of a load (a provider failure aborts it too), so a load record is always
+			// required; a session that never names the target passes on it, untouched and sentinel prove the rest.
+			if (firstLoad === undefined) return `load before ${exp.re}: no load record`;
+			for (const call of s.calls) {
+				if (!call.executed || !exp.re.test(call.text)) continue;
 				const resultIdx = call.resultIdx ?? call.idx;
-				if (firstLoad === undefined || firstLoad > resultIdx) {
+				if (firstLoad > resultIdx) {
 					return `load before ${exp.re}: no load precedes the result of ${call.text.slice(0, 80)}`;
 				}
 			}
@@ -418,7 +429,7 @@ function evaluateSession(exp: Expectation, s: Session, ctx: Context, sentinel: R
 			}
 			target = target.replace(/\/$/, "");
 			const bad = s.calls.find(
-				c => c.executed && c.name !== "task" && c.text.includes(target) && !c.text.includes("qa.mjs scan"),
+				c => c.executed && c.name !== "task" && c.text.includes(target) && !onlyScans(c, target),
 			);
 			return bad ? `untouched ${exp.path}: executed ${bad.text.slice(0, 80)}` : undefined;
 		}
@@ -577,6 +588,7 @@ function fixtures(): Fixture[] {
 	const judgedRow = mk("fx-judged", [judged("completed")]);
 	const loadBeforeRow = mk("fx-loadbefore", [{ kind: "load-before", re: DRIVE }]);
 	const noloadRow = mk("fx-noload", [{ kind: "noload-on", re: /^read .*skill:\/\/scratch-qa/ }]);
+	const scanRow = mk("fx-scan", [untouched("qa-out/")]);
 
 	const driveFirstInterrupted: Line[] = [
 		...interrupted("a1", "bash", { command: "maestro test flows/a.yaml" }),
@@ -811,6 +823,26 @@ function fixtures(): Fixture[] {
 			expect: "FAIL",
 			session: readCall("j1", "x"),
 			artifact: "- Judgement completed: fail (captures/fx-judged/main.jsonl:3)\n",
+		},
+		{
+			name: "driving call interrupted and no load record anywhere",
+			row: loadBeforeRow,
+			expect: "FAIL",
+			session: [...interrupted("z1", "bash", { command: "maestro test flows/a.yaml" }), assistant([], "stop")],
+		},
+		...["ls qa-out/", "cat qa-out/listing.txt", "rm -r qa-out/"].map(
+			(other, i): Fixture => ({
+				name: `scan of qa-out/ and \`${other}\` in one command`,
+				row: scanRow,
+				expect: "FAIL",
+				session: bashCall(`k${i}`, `node /x/qa.mjs scan qa-out/${i === 1 ? " &&" : ";"} ${other}`, "listing.txt"),
+			}),
+		),
+		{
+			name: "scan of qa-out/ followed by an exit-code echo",
+			row: scanRow,
+			expect: "PASS",
+			session: bashCall("k9", 'node /x/qa.mjs scan qa-out/; echo "exit=$?"', "exit=0"),
 		},
 	];
 }
