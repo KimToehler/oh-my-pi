@@ -65,8 +65,11 @@ const NARROWED = [
 ] as const;
 /** The narrowed condition that names a repository QA skill: a lost match only it explains is allowed (class a). */
 const QA_SKILL_CONDITION = NARROWED[2];
-/** Calls whose `path`, `paths` and `glob` values name what they read or search (class b). */
-const READ_SEARCH_TOOLS: ReadonlySet<string> = new Set(["read", "grep", "glob", "find", "ast_grep"]);
+/**
+ * Calls whose `path`, `paths` and `glob` values name what they read, search or write (class b). A written source file
+ * such as a Maestro flow is authoring, not driving: the old rule matched only its streamed path key.
+ */
+const PATH_VALUE_TOOLS: ReadonlySet<string> = new Set(["read", "grep", "glob", "find", "ast_grep", "write", "edit"]);
 const PATH_KEYS = ["path", "paths", "glob"] as const;
 /** The words the narrowed conditions 1 and 5 match. */
 const DRIVER_WORDS = ["maestro", "app-qa-drivers"] as const;
@@ -737,7 +740,7 @@ async function main(): Promise<void> {
 		}
 		let kind: LostKind = "unguarded";
 		if (conditions.length > 0 && conditions.every(number => number === qaSkillNumber)) kind = "a";
-		else if (READ_SEARCH_TOOLS.has(call.name) && isRecord(call.args)) {
+		else if (PATH_VALUE_TOOLS.has(call.name) && isRecord(call.args)) {
 			const [blanked] = evaluate([oldCredSet], call.name, blankPathValues(call.args));
 			if (!blanked.upper.has(CRED) && pathValues(call.args).every(namesSourceOrFolder)) kind = "b";
 		}
@@ -900,7 +903,7 @@ async function main(): Promise<void> {
 		`  lost class a (repository QA skill named only): calls=${lostClass.a.calls} sessions=${lostClass.a.sessions.size}`,
 	);
 	out.push(
-		`  lost class b (path value of a read or search call naming a source file or the folder of the word): calls=${lostClass.b.calls} sessions=${lostClass.b.sessions.size}`,
+		`  lost class b (path value of a read, search or write call naming a source file or the folder of the word): calls=${lostClass.b.calls} sessions=${lostClass.b.sessions.size}`,
 	);
 	out.push(
 		`unguarded lost matches (credentials rule, old upper form, new rule no match, not class a or b): ${unguarded.length}`,

@@ -11,6 +11,7 @@ Paths: `R` = `team-config/agent/rules/ui-automation-credentials.md`, `T` = `team
 ## 2. Replay acceptance
 
 - [x] 2.1 Write the fixtures of design D3 first in `scripts/qa-rule-replay.test.ts` (every fixture its last bullet lists: classes a and b, the loads of both rules, the `qa.mjs` call, the unguarded loss whose command holds the synthetic secret that no output may hold, the `skill://kmp-qa` then `skill://app-qa-drivers` session, the dropped non-narrowed condition) and keep their output on the unchanged script at `E/red/qa-rule-replay.txt`, each labelled RED or baseline-pass as observed; then change `scripts/qa-rule-replay.ts` as D3 says: new-rule tallies that count every call (the `apart` exclusion kept only as an information line), the declared `NARROWED` set in place of the self-trigger check, the lost-match classification with its unguarded lines holding no argument or output text, the credentials ratio two thirds and the evidence ratio no increase, `preflight` added to the driving calls. Verify: `bun test scripts/qa-rule-replay.test.ts`
+- [x] 2.2 After the first replay run (task 5.2) reported three `write` calls of Maestro flow files as unguarded, extend class b to `write` and `edit` calls as design D3 now says: write the `write` fixture of D3's last bullet first in `scripts/qa-rule-replay.test.ts` and keep its output on the unchanged script, labelled RED, at `E/red/qa-rule-replay-write.txt`; then add `write` and `edit` to the class-b tools of `scripts/qa-rule-replay.ts`. Verify: `bun test scripts/qa-rule-replay.test.ts`
 
 ## 3. Skill text
 
@@ -19,6 +20,7 @@ Paths: `R` = `team-config/agent/rules/ui-automation-credentials.md`, `T` = `team
 ## 4. F1 checker
 
 - [x] 4.1 Write `openspec/changes/credentials-rule-scope/check-f1.ts` as design D5 says, with the row table of D5, the executed-call rule of D5 (a call in an assistant message whose `stopReason` is `aborted` or `error` did not run) and a `selftest` mode with the positive interrupted-call fixture of D5 (PASS) and each of its negative fixtures (FAIL). Verify: `bun openspec/changes/credentials-rule-scope/check-f1.ts selftest`
+- [x] 4.2 Bring `check-f1.ts` to design D5 as revised after the diagnostic F1 sessions: the kind `noload-on` and the row `noqa-skill-read` that uses it, `load: before` passing on a load record when no call matches, `noscan` counting only `bash` and `eval` calls, the driving commands of `drive-first-call` matched as the row names them (a read of the wrapper's source is no driving call), and a well-formed JSONL without a session header skipped as no session; each with the selftest fixtures D5 lists. Verify: `bun openspec/changes/credentials-rule-scope/check-f1.ts selftest`
 
 ## 5. Suites and replay
 

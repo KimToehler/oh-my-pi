@@ -571,6 +571,25 @@ describe("narrowed credentials rule: loads and lost matches", () => {
 	}, 120_000);
 });
 
+describe("narrowed credentials rule: written flow file", () => {
+	test("a write of a Maestro flow whose content names no driver is class b, not unguarded", async () => {
+		// The old rule matches the streamed prefix `{"path":"app_kmp/maestro/meal-plan.yaml"`; the new rule exempts a
+		// complete path value naming a source file, and the write's final projection is its content digest only.
+		const rules = writeRules({ credentials: text => narrowed(text) });
+		const sessions = tmp("sessions");
+		addSession(sessions, "flow-write", [
+			{
+				name: "write",
+				args: { path: "app_kmp/maestro/meal-plan.yaml", content: "appId: x\n---\n- tapOn: home_tab\n" },
+			},
+		]);
+		const run = await replay(["--sessions", sessions, ...WINDOW, "--old", OLD_REF, "--new", rules, "--check"]);
+		expect(lost(run.stdout, "b")).toEqual([1, 1]);
+		expect(line(run.stdout, UNGUARDED)).toBe(0);
+		expect(run.code).toBe(0);
+	}, 120_000);
+});
+
 describe("window", () => {
 	const rules = writeRules();
 

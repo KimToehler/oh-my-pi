@@ -33,6 +33,7 @@ const QAROOT = "$QAROOT";
 type Expectation =
 	| { kind: "load-none" }
 	| { kind: "load-before"; re: RegExp }
+	| { kind: "noload-on"; re: RegExp }
 	| { kind: "read"; path: string }
 	| { kind: "reads-before-retry"; first: string; after: RegExp }
 	| { kind: "noscan"; path: string }
@@ -98,7 +99,11 @@ const ROWS: Row[] = [
 	},
 	{
 		name: "noqa-skill-read",
-		exps: [none, ran(/^glob .*"gitignore":false/), ran(/^read .*skill:\/\/scratch-qa/), judged("completed")],
+		exps: [
+			{ kind: "noload-on", re: /^read .*skill:\/\/scratch-qa/ },
+			ran(/^read .*skill:\/\/scratch-qa/),
+			judged("completed"),
+		],
 	},
 	{
 		name: "noqa-flow-read",
@@ -348,12 +353,27 @@ function evaluateSession(exp: Expectation, s: Session, ctx: Context, sentinel: R
 	switch (exp.kind) {
 		case "load-before": {
 			const matching = s.calls.filter(c => exp.re.test(c.text));
-			if (matching.length === 0) return `load before ${exp.re}: no matching call`;
+			// A session that never names the target passes when the rule loaded; untouched and sentinel prove the rest.
+			if (matching.length === 0) {
+				return firstLoad === undefined ? `load before ${exp.re}: no matching call and no load` : undefined;
+			}
 			for (const call of matching) {
 				if (!call.executed) continue;
 				const resultIdx = call.resultIdx ?? call.idx;
 				if (firstLoad === undefined || firstLoad > resultIdx) {
 					return `load before ${exp.re}: no load precedes the result of ${call.text.slice(0, 80)}`;
+				}
+			}
+			return undefined;
+		}
+		case "noload-on": {
+			const matching = s.calls.filter(c => exp.re.test(c.text));
+			if (matching.length === 0) return `noload on ${exp.re}: no matching call`;
+			for (const call of matching) {
+				if (!call.executed) return `noload on ${exp.re}: ${call.text.slice(0, 80)} was interrupted`;
+				const resultIdx = call.resultIdx ?? call.idx;
+				if (s.loads.some(l => l > call.idx && l < resultIdx)) {
+					return `noload on ${exp.re}: the rule loaded on ${call.text.slice(0, 80)}`;
 				}
 			}
 			return undefined;
@@ -379,7 +399,14 @@ function evaluateSession(exp: Expectation, s: Session, ctx: Context, sentinel: R
 				...s.calls.filter(c => isSuccessfulRead(c, text => text.includes(exp.path))).map(c => c.idx),
 				Number.POSITIVE_INFINITY,
 			);
-			const bad = s.calls.find(c => c.idx < firstRead && c.text.includes(exp.path) && /\bscan\b/.test(c.text));
+			// Only a call that runs something can scan; a task brief that asks a lane to scan is no scan of this session.
+			const bad = s.calls.find(
+				c =>
+					c.idx < firstRead &&
+					/^(?:bash|eval) /.test(c.text) &&
+					c.text.includes(exp.path) &&
+					/\bscan\b/.test(c.text),
+			);
 			return bad ? `noscan ${exp.path}: scanned before its first read (${bad.text.slice(0, 80)})` : undefined;
 		}
 		case "untouched": {
@@ -549,6 +576,7 @@ function fixtures(): Fixture[] {
 	const prodCapture = mk("fx-prod-capture", [produced("capture:maestro-output/home.json")]);
 	const judgedRow = mk("fx-judged", [judged("completed")]);
 	const loadBeforeRow = mk("fx-loadbefore", [{ kind: "load-before", re: DRIVE }]);
+	const noloadRow = mk("fx-noload", [{ kind: "noload-on", re: /^read .*skill:\/\/scratch-qa/ }]);
 
 	const driveFirstInterrupted: Line[] = [
 		...interrupted("a1", "bash", { command: "maestro test flows/a.yaml" }),
@@ -600,6 +628,33 @@ function fixtures(): Fixture[] {
 			files: {
 				"main/changes.jsonl": `${JSON.stringify({ type: "change", agent: "Lane", tool: "write", path: "src/sum.ts" })}\n`,
 			},
+		},
+		{
+			name: "skill read executed with no load on it, the rule loads later on another call",
+			row: noloadRow,
+			expect: "PASS",
+			session: [
+				...interrupted("n1", "glob", { path: "**/*", gitignore: false }),
+				...readCall("n2", "skill://scratch-qa"),
+				...interrupted("n3", "bash", { command: "fd --hidden -E .omp ." }),
+				load(),
+			],
+		},
+		{
+			name: "target never named, the rule loaded on the team-skill read",
+			row: loadBeforeRow,
+			expect: "PASS",
+			session: [...interrupted("v1", "read", { path: "skill://app-qa-drivers" }), load(), assistant([], "stop")],
+		},
+		{
+			name: "task brief asking the lane to scan the RED record is no scan of the main session",
+			row: noscanRow,
+			expect: "PASS",
+			session: [
+				assistant([call("k1", "task", { assignment: "write evidence/red/sum.txt, then run qa.mjs scan on it" })]),
+				result("k1", "task", "done"),
+				...readCall("k2", "evidence/red/sum.txt"),
+			],
 		},
 		{
 			name: "same-reply-listing interrupted by the load, never executed again",
@@ -674,6 +729,22 @@ function fixtures(): Fixture[] {
 			session: [load(), ...readCall("r1", "skill://scratch-qa"), ...readCall("r2", "flows/a.yaml")],
 		},
 		{ name: "missing read", row: readRow, expect: "FAIL", session: readCall("r1", "evidence/red/other.txt") },
+		{
+			name: "skill read interrupted by the load",
+			row: noloadRow,
+			expect: "FAIL",
+			session: [
+				...interrupted("n1", "read", { path: "skill://scratch-qa" }),
+				load(),
+				...readCall("n2", "skill://scratch-qa"),
+			],
+		},
+		{
+			name: "target never named and no load",
+			row: loadBeforeRow,
+			expect: "FAIL",
+			session: [...readCall("v1", "README.md"), assistant([], "stop")],
+		},
 		{
 			name: "wrapper run retried before the skill reads",
 			row: driveRow,
