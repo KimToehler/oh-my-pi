@@ -8,7 +8,7 @@ Paths: `R` = `team-config/agent/rules/delegation.md`, `E` = `.omp/team-config/ev
 
 ## 2. Team-config suite
 
-- [ ] 2.1 Run the team-config suite on the head after 1.1; its rule-listing test reads every shipped rule file, `delegation.md` included. Verify: `bun run test:team-config`
+- [x] 2.1 Run the team-config suite on the head after 1.1; its rule-listing test reads every shipped rule file, `delegation.md` included. Verify: `bun run test:team-config`
 
 ## 3. Final verification
 
