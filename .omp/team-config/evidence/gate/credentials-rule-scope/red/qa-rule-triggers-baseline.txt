@@ -1,0 +1,7 @@
+# baseline-pass: unchanged rule/test (main)
+bun test v1.4.5 (826ef2a6f)
+
+ 301 pass
+ 0 fail
+ 344 expect() calls
+Ran 301 tests across 1 file. [2.35s]

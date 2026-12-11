@@ -51,11 +51,44 @@ const RULES_DIR = "team-config/agent/rules";
 const CRED = "ui-automation-credentials";
 const EVID = "app-qa-evidence";
 const RULE_NAMES = [CRED, EVID] as const;
-const SELF_TRIGGER = "|\\bapp-qa\\.json\\b";
 /** Not a session: a file-change log (`type: "change"` records) kept beside session files. */
 const NON_SESSION_FILE = "changes.jsonl";
-const CRED_MAX_RATIO = [3, 4] as const; // new upper sessions <= 75 % of old lower sessions
-const EVID_MAX_RATIO = [1, 2] as const; // new upper sessions <= 50 % of old lower sessions
+const CRED_MAX_RATIO = [2, 3] as const; // new upper sessions <= 2/3 of old lower sessions
+/**
+ * The old credentials conditions this change narrows, by text. The new rule need not hold them verbatim: condition 7
+ * (a repository QA skill) is removed, conditions 1 and 5 no longer match inside a path value naming a source file.
+ */
+const NARROWED = [
+	String.raw`(?i)\bmaestro\b`,
+	String.raw`(?i)\bapp-qa-drivers\b`,
+	String.raw`(?i)skill://[\w.-]*-qa(?![\w-])|[\w.-]*-qa/SKILL\.md`,
+] as const;
+/** The narrowed condition that names a repository QA skill: a lost match only it explains is allowed (class a). */
+const QA_SKILL_CONDITION = NARROWED[2];
+/** Calls whose `path`, `paths` and `glob` values name what they read or search (class b). */
+const READ_SEARCH_TOOLS: ReadonlySet<string> = new Set(["read", "grep", "glob", "find", "ast_grep"]);
+const PATH_KEYS = ["path", "paths", "glob"] as const;
+/** The words the narrowed conditions 1 and 5 match. */
+const DRIVER_WORDS = ["maestro", "app-qa-drivers"] as const;
+/** Extensions of a source file (flow, script, patch): D1's list, tested as plain strings. */
+const SOURCE_EXTENSIONS = [
+	"yaml",
+	"yml",
+	"sh",
+	"patch",
+	"diff",
+	"kt",
+	"kts",
+	"js",
+	"ts",
+	"cjs",
+	"mjs",
+	"cts",
+	"mts",
+	"md",
+	"py",
+	"swift",
+];
 
 const USAGE =
 	"Usage: bun scripts/qa-rule-replay.ts --sessions DIR [--sessions DIR ...] [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--old REF] [--new DIR] [--check] [--workers N]";
@@ -143,24 +176,23 @@ async function loadNewRule(dir: string, name: string): Promise<Rule> {
 	return buildRule(name, text, filePath);
 }
 
-/** The new credentials rule holds every old condition verbatim, the last without its self-trigger branch. */
-function missingConditions(oldCred: Rule, newCred: Rule): number[] {
-	const oldConditions = oldCred.condition ?? [];
-	const have = new Set(newCred.condition ?? []);
-	const missing: number[] = [];
-	for (const [index, condition] of oldConditions.entries()) {
-		const expected = index === oldConditions.length - 1 ? condition.replace(SELF_TRIGGER, "") : condition;
-		if (!have.has(expected)) missing.push(index + 1);
+/** Numbers (1-based) of the old conditions the declared narrowed set covers. */
+function narrowedNumbers(oldCred: Rule): number[] {
+	const numbers: number[] = [];
+	for (const [index, condition] of (oldCred.condition ?? []).entries()) {
+		if ((NARROWED as readonly string[]).includes(condition)) numbers.push(index + 1);
 	}
-	return missing;
+	return numbers;
 }
 
-/** The old credentials rule without its self-trigger alternative: what the new rule must still cover. */
-function withoutSelfTrigger(rule: Rule): Rule {
-	const conditions = [...(rule.condition ?? [])];
-	const last = conditions.length - 1;
-	conditions[last] = conditions[last].replace(SELF_TRIGGER, "");
-	return { ...rule, condition: conditions };
+/** Old conditions the new credentials rule lacks verbatim, except the declared narrowed set. */
+function missingConditions(oldCred: Rule, newCred: Rule): number[] {
+	const have = new Set(newCred.condition ?? []);
+	const missing: number[] = [];
+	for (const [index, condition] of (oldCred.condition ?? []).entries()) {
+		if (!(NARROWED as readonly string[]).includes(condition) && !have.has(condition)) missing.push(index + 1);
+	}
+	return missing;
 }
 
 function newManager(rules: readonly Rule[]): TtsrManager {
@@ -457,7 +489,7 @@ const DRIVER_COMMAND = [
 	new RegExp(`\\bmaestro\\b${SEP}{0,120}?\\b(?:test|hierarchy|record|studio)(?=[\\s"',\\]]|$)`, "i"),
 	new RegExp(`\\badb\\b${SEP}*\\b(?:input|screencap)\\b`, "i"),
 	new RegExp(`\\bsimctl\\b${SEP}*\\bio\\b`, "i"),
-	new RegExp(`\\bqa\\.mjs\\b${SEP}*\\b(?:flow|desktop|capture|vm)\\b`),
+	new RegExp(`\\bqa\\.mjs\\b${SEP}*\\b(?:preflight|flow|desktop|capture|vm)\\b`),
 	// A driver binary in command position: line start, after a separator, `sudo` or `xargs`.
 	/(?:^|[;&|(\n]|\bsudo\s|\bxargs\s)\s*(?:[A-Za-z_]\w*=\S*\s+)*(?:\S*\/)?(?:osascript|screencapture|spectre)\b/i,
 ];
@@ -483,6 +515,68 @@ function isDrivingCall(name: string, args: unknown): boolean {
 /** A read of a QA skill, `app-qa-drivers` or `.omp/app-qa.json`. */
 function isQaRead(name: string, args: unknown): boolean {
 	return name === "read" && QA_READ.test(serialize(args));
+}
+
+// ───────────────────────────── lost matches ─────────────────────────────
+
+/** The string values of a call's `path`, `paths` and `glob` keys. */
+function pathValues(args: Record<string, unknown>): string[] {
+	const values: string[] = [];
+	for (const key of PATH_KEYS) {
+		const value = args[key];
+		if (typeof value === "string") values.push(value);
+		else if (Array.isArray(value)) for (const item of value) if (typeof item === "string") values.push(item);
+	}
+	return values;
+}
+
+/** The arguments with every string value of `path`, `paths` and `glob` replaced by an empty string. */
+function blankPathValues(args: Record<string, unknown>): Record<string, unknown> {
+	const blanked: Record<string, unknown> = { ...args };
+	for (const key of PATH_KEYS) {
+		const value = blanked[key];
+		if (typeof value === "string") blanked[key] = "";
+		else if (Array.isArray(value)) blanked[key] = value.map(item => (typeof item === "string" ? "" : item));
+	}
+	return blanked;
+}
+
+/** A path segment ends in a source extension, optionally followed by a `:range` (a plain string test of D1's list). */
+function endsInSourceFile(segment: string): boolean {
+	for (const extension of SOURCE_EXTENSIONS) {
+		const needle = `.${extension}`;
+		for (let at = segment.indexOf(needle); at >= 0; at = segment.indexOf(needle, at + 1)) {
+			const rest = segment.slice(at + needle.length);
+			if (rest === "" || rest.startsWith(":")) return true;
+		}
+	}
+	return false;
+}
+
+/** The last path component of a segment, ignoring one trailing slash. */
+function lastComponent(segment: string): string {
+	const trimmed = segment.endsWith("/") ? segment.slice(0, -1) : segment;
+	return trimmed.slice(trimmed.lastIndexOf("/") + 1);
+}
+
+/** Every driver word a path value holds sits in a segment that names a source file or the folder of that word. */
+function namesSourceOrFolder(value: string): boolean {
+	const lower = value.toLowerCase();
+	for (const word of DRIVER_WORDS) {
+		if (!lower.includes(word)) continue;
+		for (const segment of lower.split(";")) {
+			if (segment.includes(word) && !endsInSourceFile(segment) && lastComponent(segment) !== word) return false;
+		}
+	}
+	return true;
+}
+
+type LostKind = "a" | "b" | "unguarded";
+
+interface Loss {
+	kind: LostKind;
+	/** Numbers (1-based) of the old conditions that match the call on their own. */
+	conditions: number[];
 }
 
 // ───────────────────────────── aggregation ─────────────────────────────
@@ -619,12 +713,38 @@ async function main(): Promise<void> {
 	if (missing.length > 0) {
 		fail(
 			1,
-			`new credentials rule lacks old condition(s) ${missing.join(", ")} (verbatim, last without the self-trigger branch)`,
+			`new credentials rule lacks old condition(s) ${missing.join(", ")} (verbatim; only the narrowed conditions may differ)`,
 		);
 	}
 
 	const pair = pairSets(oldRules, newRules);
-	const altSet: RuleSet = { manager: newManager([withoutSelfTrigger(oldRules[CRED])]), names: new Set([CRED]) };
+	const oldConditions = oldRules[CRED].condition ?? [];
+	const qaSkillNumber = oldConditions.indexOf(QA_SKILL_CONDITION) + 1;
+	// One set per old condition, to name which of them match a lost output, and the whole old rule for the blanked check.
+	const conditionSets: RuleSet[] = oldConditions.map(condition => ({
+		manager: newManager([{ ...oldRules[CRED], condition: [condition] }]),
+		names: new Set([CRED]),
+	}));
+	const oldCredSet: RuleSet = { manager: newManager([oldRules[CRED]]), names: new Set([CRED]) };
+	const losses = new Map<string, Loss>();
+	const classify = (call: Call): Loss => {
+		const key = callKey(call.name, serialize(call.args));
+		const known = losses.get(key);
+		if (known) return known;
+		const conditions: number[] = [];
+		for (const [index, verdict] of evaluate(conditionSets, call.name, call.args).entries()) {
+			if (verdict.upper.has(CRED)) conditions.push(index + 1);
+		}
+		let kind: LostKind = "unguarded";
+		if (conditions.length > 0 && conditions.every(number => number === qaSkillNumber)) kind = "a";
+		else if (READ_SEARCH_TOOLS.has(call.name) && isRecord(call.args)) {
+			const [blanked] = evaluate([oldCredSet], call.name, blankPathValues(call.args));
+			if (!blanked.upper.has(CRED) && pathValues(call.args).every(namesSourceOrFolder)) kind = "b";
+		}
+		const loss: Loss = { kind, conditions };
+		losses.set(key, loss);
+		return loss;
+	};
 
 	const inWindow = (day: string): boolean =>
 		(cli.from === undefined || day >= cli.from) && (cli.to === undefined || day <= cli.to);
@@ -684,6 +804,10 @@ async function main(): Promise<void> {
 	const drivingBeforeLoad: string[] = [];
 	const truncated: string[] = [];
 	const unguarded: string[] = [];
+	const lostClass: Record<"a" | "b", Tally> = {
+		a: { calls: 0, sessions: new Set() },
+		b: { calls: 0, sessions: new Set() },
+	};
 	const apartCalls: string[] = [];
 	const apartSessions = new Set<string>();
 	let sessionsWithCalls = 0;
@@ -712,23 +836,29 @@ async function main(): Promise<void> {
 			} else {
 				[oldVerdict, newVerdict] = evaluateMemo(call);
 				if (oldVerdict.upper.has(CRED) && !newVerdict.upper.has(CRED)) {
-					const [alt] = evaluate([altSet], call.name, call.args);
-					if (alt.upper.has(CRED)) unguarded.push(`${session.file} call ${call.index}`);
+					const loss = classify(call);
+					if (loss.kind === "unguarded") {
+						unguarded.push(
+							`${session.file} call ${call.index} tool ${call.name} old conditions ${loss.conditions.join(", ") || "none"}`,
+						);
+					} else {
+						lostClass[loss.kind].calls++;
+						lostClass[loss.kind].sessions.add(session.file);
+					}
 				}
 			}
 
 			for (const rule of oldVerdict.lower) note(rule, "old lower", session.file);
 			for (const rule of oldVerdict.upper) note(rule, "old upper", session.file);
 
-			const apart = oldCredLoad < call.index && isQaRead(call.name, call.args);
-			if (apart) {
+			// Information only: a read of the team skill after an old load can be the session's first new-rule load.
+			if (oldCredLoad < call.index && isQaRead(call.name, call.args)) {
 				apartCalls.push(`${session.file} call ${call.index}`);
 				apartSessions.add(session.file);
-			} else {
-				for (const rule of newVerdict.lower) note(rule, "new lower", session.file);
-				for (const rule of newVerdict.upper) note(rule, "new upper", session.file);
-				if (newVerdict.lower.has(CRED) && !isTruncated) newCredLoad = Math.min(newCredLoad, call.index);
 			}
+			for (const rule of newVerdict.lower) note(rule, "new lower", session.file);
+			for (const rule of newVerdict.upper) note(rule, "new upper", session.file);
+			if (newVerdict.lower.has(CRED) && !isTruncated) newCredLoad = Math.min(newCredLoad, call.index);
 			if (oldVerdict.lower.has(CRED)) oldCredLoad = Math.min(oldCredLoad, call.index);
 		}
 		if (firstDriving < Number.POSITIVE_INFINITY) {
@@ -748,7 +878,10 @@ async function main(): Promise<void> {
 	out.push(`persistence-truncated calls (counted as new-rule load, no old-rule load): ${truncated.length}`);
 	for (const where of truncated) out.push(`  truncated: ${where}`);
 	out.push(
-		`reads of a QA skill, app-qa-drivers or app-qa.json after an old credentials-rule load (counted apart, excluded from new counts): calls ${apartCalls.length}, sessions ${apartSessions.size}`,
+		`reads of a QA skill, app-qa-drivers or app-qa.json after an old credentials-rule load (information only, counted in the new tallies): calls ${apartCalls.length}, sessions ${apartSessions.size}`,
+	);
+	out.push(
+		`narrowed old conditions (new rule need not hold them verbatim): ${narrowedNumbers(oldRules[CRED]).join(", ")}`,
 	);
 	out.push(`driving calls: ${drivingCalls}`);
 	out.push(`sessions with a driving call: ${drivingSessions}`);
@@ -764,23 +897,35 @@ async function main(): Promise<void> {
 		}
 	}
 	out.push(
-		`unguarded old matches (credentials rule, old upper form, no new condition, not the self-trigger): ${unguarded.length}`,
+		`  lost class a (repository QA skill named only): calls=${lostClass.a.calls} sessions=${lostClass.a.sessions.size}`,
+	);
+	out.push(
+		`  lost class b (path value of a read or search call naming a source file or the folder of the word): calls=${lostClass.b.calls} sessions=${lostClass.b.sessions.size}`,
+	);
+	out.push(
+		`unguarded lost matches (credentials rule, old upper form, new rule no match, not class a or b): ${unguarded.length}`,
 	);
 	for (const where of unguarded) out.push(`  unguarded: ${where}`);
 
 	const failures: string[] = [];
-	const ratio = (rule: string, [num, den]: readonly [number, number], label: string): void => {
-		const oldLower = tally(rule, "old lower").sessions.size;
-		const newUpper = tally(rule, "new upper").sessions.size;
-		const ok = newUpper * den <= oldLower * num;
+	const [credNum, credDen] = CRED_MAX_RATIO;
+	{
+		const oldLower = tally(CRED, "old lower").sessions.size;
+		const newUpper = tally(CRED, "new upper").sessions.size;
+		const ok = newUpper * credDen <= oldLower * credNum;
 		out.push(
-			`acceptance ${rule}: new upper ${newUpper} <= ${label} of old lower ${oldLower} (${percent(newUpper, oldLower)}): ${ok ? "ok" : "FAIL"}`,
+			`acceptance ${CRED}: new upper ${newUpper} <= ${credNum}/${credDen} of old lower ${oldLower} (${percent(newUpper, oldLower)}): ${ok ? "ok" : "FAIL"}`,
 		);
-		if (!ok) failures.push(rule);
-	};
-	ratio(CRED, CRED_MAX_RATIO, "75%");
-	ratio(EVID, EVID_MAX_RATIO, "50%");
-	out.push(`acceptance unguarded old matches = 0: ${unguarded.length === 0 ? "ok" : "FAIL"}`);
+		if (!ok) failures.push(CRED);
+	}
+	{
+		const oldUpper = tally(EVID, "old upper").sessions.size;
+		const newUpper = tally(EVID, "new upper").sessions.size;
+		const ok = newUpper <= oldUpper;
+		out.push(`acceptance ${EVID}: new upper ${newUpper} <= old upper ${oldUpper}: ${ok ? "ok" : "FAIL"}`);
+		if (!ok) failures.push(EVID);
+	}
+	out.push(`acceptance unguarded lost matches = 0: ${unguarded.length === 0 ? "ok" : "FAIL"}`);
 	if (unguarded.length > 0) failures.push("unguarded");
 	out.push(
 		`acceptance sessions with a driving call before the load = 0: ${drivingBeforeLoad.length === 0 ? "ok" : "FAIL"}`,

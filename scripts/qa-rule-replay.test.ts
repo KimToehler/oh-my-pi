@@ -1,13 +1,15 @@
 /**
  * Contract: `qa-rule-replay.ts` counts, on recorded sessions, how often the old and new QA rules load, in the lower
- * and upper bound of design D5 (openspec change qa-rule-trigger-scope), honours the day window, prints no argument
- * text, and exits 1 when the acceptance fails, 2 on a session file it cannot trust.
+ * and upper bound of design D3 (openspec change credentials-rule-scope), honours the day window, prints no argument
+ * text, classifies every old credentials-rule match the new rule lost (QA-skill mention, source-file path value, or
+ * unguarded), and exits 1 when the acceptance fails, 2 on a session file it cannot trust.
  *
  * If this regresses, a parser or window bug that drops sessions, or a projection that misses a prefix state, makes
- * the new rules look better than they are without any visible failure. Every count below is written by hand.
+ * the new rules look better than they are without any visible failure, and a lost match nobody classified hides a
+ * rule that stopped loading where it must. Every count below is written by hand.
  *
- * The old rules are the ones at the commit before the change; the new rules are written into a temporary folder
- * (the old ones minus the self-trigger branch, so the credentials rule keeps every old condition).
+ * The old rules are the ones at the commit before the change (`OLD_REF`); the new rules are written into a temporary
+ * folder from the old ones, by default unchanged, or narrowed by fixture conditions that stand in for the real ones.
  */
 import { afterAll, describe, expect, test } from "bun:test";
 import * as fs from "node:fs";
@@ -16,11 +18,11 @@ import * as path from "node:path";
 
 const REPO_ROOT = path.resolve(import.meta.dir, "..");
 const SCRIPT = path.join(import.meta.dir, "qa-rule-replay.ts");
-const OLD_REF = "4f2d8f1d24";
+const OLD_REF = "2667b84444";
 const RULES_DIR = "team-config/agent/rules";
-const SELF_TRIGGER = "|\\bapp-qa\\.json\\b";
 const TRUNCATION_NOTICE = "\n\n[Session persistence truncated large content]";
 const SECRET = "QA-REPLAY-SECRET-4713";
+const ENV_SECRET = "MAESTRO_DEV_PW=crs-replay-secret";
 const WINDOW = ["--from", "2026-12-01", "--to", "2026-12-03"];
 const NOON = "2026-12-02T12:00:00Z";
 
@@ -46,16 +48,62 @@ interface RuleEdits {
 	evidence?: (text: string) => string;
 }
 
-/** A new rules folder: the old rules, the credentials one without its self-trigger branch, then `edits`. */
+/** A new rules folder: the old rules, then `edits`. */
 function writeRules(edits: RuleEdits = {}): string {
 	const dir = tmp("rules");
 	const credentials = oldRule("ui-automation-credentials");
-	if (!credentials.includes(SELF_TRIGGER)) throw new Error("old credentials rule lacks the self-trigger branch");
-	const stripped = credentials.replace(SELF_TRIGGER, "");
-	fs.writeFileSync(path.join(dir, "ui-automation-credentials.md"), edits.credentials?.(stripped) ?? stripped);
+	fs.writeFileSync(path.join(dir, "ui-automation-credentials.md"), edits.credentials?.(credentials) ?? credentials);
 	const evidence = oldRule("app-qa-evidence");
 	fs.writeFileSync(path.join(dir, "app-qa-evidence.md"), edits.evidence?.(evidence) ?? evidence);
 	return dir;
+}
+
+/** The text of the old conditions 1, 5 and 7 (the declared narrowed set) as the rule file holds them. */
+const OLD_COND1 = "  - '(?i)\\bmaestro\\b'\n";
+const OLD_COND5 = "  - '(?i)\\bapp-qa-drivers\\b'\n";
+const OLD_COND7 = "  - '(?i)skill://[\\w.-]*-qa(?![\\w-])|[\\w.-]*-qa/SKILL\\.md'\n";
+/** A run of the shared driver named by its file name (design D1, condition 16). */
+const QA_MJS = String.raw`(?i)[{,]\s*"(?:command|code)"\s*:\s*"(?:[^"\\]|\\.)*?(?:(?<=\\[nrt])|\b)qa\.mjs\b(?:[^"\\]|\\.)*?\b(?:preflight|desktop|flow|vm)\b`;
+/** The text from a `path`, `paths` or `glob` key up to a position inside one of its string values. */
+const pathValue = (keys: string): string =>
+	String.raw`[{,]\s*"(?:${keys})"\s*:\s*(?:\[\s*(?:"(?:[^"\\]|\\.)*"\s*,\s*)*)?"(?:[^"\\]|\\.)*`;
+const SRC = String.raw`(?![^"\\;]*\.(?:ya?ml|sh|patch|diff|kts?|[cm]?[jt]s|md|py|swift)(?::[^"\\;]*)?[";])`;
+
+/** `word` everywhere except inside a complete path value that names a source file or the folder `word` itself. */
+function pathAware(word: string, keys = "paths?|glob"): string {
+	const pv = pathValue(keys);
+	return String.raw`(?:(?<!${pv})${word}|(?<=${pv})(?=(?:[^"\\]|\\.)*")(?:(?<![/";])${word}|${word}(?!\/?[";]))${SRC})`;
+}
+
+/** `word` everywhere except inside any path value. */
+const outsidePaths = (word: string): string => String.raw`(?<!${pathValue("paths?|glob")})${word}`;
+
+interface Narrowing {
+	cond1?: string;
+	cond5?: string;
+}
+
+/** The old credentials rule with conditions 1 and 5 replaced, condition 7 removed and condition 16 added. */
+function narrowed(text: string, narrowing: Narrowing = {}): string {
+	for (const piece of [OLD_COND1, OLD_COND5, OLD_COND7]) {
+		if (!text.includes(piece)) throw new Error(`old credentials rule lacks ${piece.trim()}`);
+	}
+	const cond1 = narrowing.cond1 ?? `(?i)${pathAware("maestro")}`;
+	const cond5 = narrowing.cond5 ?? `(?i)(?:${pathAware("app-qa-drivers")}|skill://app-qa-drivers(?![\\w-]))`;
+	return text
+		.replace(OLD_COND1, () => `  - '${cond1}'\n`)
+		.replace(OLD_COND5, () => `  - '${cond5}'\n`)
+		.replace(OLD_COND7, () => "")
+		.replace("scope:", () => `  - '${QA_MJS}'\nscope:`);
+}
+
+/** The old credentials rule without its `n`-th condition. */
+function dropCondition(text: string, n: number): string {
+	const start = text.indexOf("condition:\n") + "condition:\n".length;
+	const end = text.indexOf("\nscope:");
+	const lines = text.slice(start, end).split("\n");
+	lines.splice(n - 1, 1);
+	return `${text.slice(0, start)}${lines.join("\n")}${text.slice(end)}`;
 }
 
 interface FixtureCall {
@@ -134,25 +182,45 @@ function line(out: string, prefix: string): number {
 	return Number(match[1]);
 }
 
-const UNGUARDED = "unguarded old matches";
+/** `[calls, sessions]` printed for lost-match class `a` or `b`. */
+function lost(out: string, cls: string): [number, number] {
+	const match = new RegExp(`^  lost class ${cls} [^:]*: calls=(\\d+) sessions=(\\d+)$`, "m").exec(out);
+	if (!match) throw new Error(`no count line for lost class ${cls}`);
+	return [Number(match[1]), Number(match[2])];
+}
+
+const UNGUARDED = "unguarded lost matches";
 
 describe("precheck", () => {
 	test("a new credentials rule that rewrites one old alternative exits 1 before any session file is read", async () => {
-		const rules = writeRules({ credentials: text => text.replace("(?i)\\bmaestro\\b", "(?i)\\bmaestro2\\b") });
+		const rules = writeRules({ credentials: text => text.replace("\\bscreencapture\\b", "\\bscreencapture2\\b") });
 		const sessions = tmp("sessions");
 		fs.symlinkSync(path.join(sessions, "gone"), path.join(sessions, "dead.jsonl"));
 		const run = await replay(["--sessions", sessions, ...WINDOW, "--old", OLD_REF, "--new", rules]);
 		expect(run.code).toBe(1);
 		expect(run.stdout).not.toContain("dead.jsonl");
+		expect(run.stderr).toContain("condition(s) 4");
 	});
 
-	test("a new credentials rule without condition 1 exits 1 before any session file is read", async () => {
-		const rules = writeRules({ credentials: text => text.replace("  - '(?i)\\bmaestro\\b'\n", "") });
+	test("a new credentials rule that drops a condition outside the narrowed set exits 1 before any session file is read", async () => {
+		const rules = writeRules({ credentials: text => dropCondition(narrowed(text), 2) });
 		const sessions = tmp("sessions");
 		fs.symlinkSync(path.join(sessions, "gone"), path.join(sessions, "dead.jsonl"));
 		const run = await replay(["--sessions", sessions, ...WINDOW, "--old", OLD_REF, "--new", rules]);
 		expect(run.code).toBe(1);
-		expect(run.stderr).toContain("condition(s) 1");
+		expect(run.stdout).not.toContain("dead.jsonl");
+		expect(run.stderr).toContain("condition(s) 2");
+	});
+
+	test("a new credentials rule without the narrowed conditions 1, 5 and 7 passes the precheck", async () => {
+		const rules = writeRules({
+			credentials: text => text.replace(OLD_COND1, "").replace(OLD_COND5, "").replace(OLD_COND7, ""),
+		});
+		const sessions = tmp("sessions");
+		addSession(sessions, "s1", [read("src/a.ts")]);
+		const run = await replay(["--sessions", sessions, ...WINDOW, "--old", OLD_REF, "--new", rules]);
+		expect(run.code).toBe(0);
+		expect(run.stdout).toMatch(/narrowed old conditions .*: 1, 5, 7/);
 	});
 });
 
@@ -163,7 +231,8 @@ describe("counts", () => {
 	fs.mkdirSync(sub);
 	// s1: ordinary calls.
 	addSession(sessions, "s1", [read("src/a.ts"), bash("ls")]);
-	// s2: the existence check loads the old rule; the two skill reads after it are counted apart.
+	// s2: the existence check loads no rule; the old rule loads on the QA-skill read, and the team-skill read after
+	// that load is information only: it counts in the new tallies too.
 	addSession(sessions, "s2", [read(".omp/app-qa.json"), read("skill://weaver-qa"), read("skill://app-qa-drivers")]);
 	// s3: the driving call follows the load.
 	addSession(sessions, "s3", [read("skill://weaver-qa"), bash("maestro test flow.yaml")]);
@@ -196,17 +265,17 @@ describe("counts", () => {
 			const out = run.stdout;
 			expect(line(out, "session files read:")).toBe(12);
 			expect(line(out, "calls extracted:")).toBe(16);
-			// Old credentials: s2 (3), s3 (2), s8, s9, s10 lower; plus s6, s7, s11 upper.
-			expect(counts(out, CRED, "old lower")).toEqual([8, 5]);
-			expect(counts(out, CRED, "old upper")).toEqual([11, 8]);
-			// New credentials: s2's skill reads are counted apart; s12 is a truncated call.
-			expect(counts(out, CRED, "new lower")).toEqual([6, 5]);
-			expect(counts(out, CRED, "new upper")).toEqual([9, 8]);
+			// Old credentials: s2 (2), s3 (2), s8, s9, s10 lower; plus s6, s7, s11 upper.
+			expect(counts(out, CRED, "old lower")).toEqual([7, 5]);
+			expect(counts(out, CRED, "old upper")).toEqual([10, 8]);
+			// New credentials: the same rule, every call counted (s2's second read too); s12 is a truncated call.
+			expect(counts(out, CRED, "new lower")).toEqual([8, 6]);
+			expect(counts(out, CRED, "new upper")).toEqual([11, 9]);
 			expect(counts(out, EVID, "old lower")).toEqual([0, 0]);
 			expect(counts(out, EVID, "old upper")).toEqual([1, 1]);
 			expect(counts(out, EVID, "new lower")).toEqual([1, 1]);
 			expect(counts(out, EVID, "new upper")).toEqual([2, 2]);
-			expect(out).toMatch(/\(counted apart, excluded from new counts\): calls 2, sessions 1$/m);
+			expect(out).toMatch(/\(information only, counted in the new tallies\): calls 1, sessions 1$/m);
 			expect(line(out, "persistence-truncated calls")).toBe(1);
 			expect(out).toContain("s12.jsonl call 0");
 			expect(line(out, "sessions with a driving call:")).toBe(1);
@@ -228,7 +297,7 @@ describe("counts", () => {
 		const pooled = await replay([...args, "--workers", "2"]);
 		expect(pooled.code).toBe(0);
 		expect(strip(pooled.stdout)).toBe(strip(single.stdout));
-		expect(counts(pooled.stdout, CRED, "old upper")).toEqual([11, 8]);
+		expect(counts(pooled.stdout, CRED, "old upper")).toEqual([10, 8]);
 	}, 120_000);
 });
 
@@ -297,30 +366,54 @@ describe("driving call position", () => {
 	}, 120_000);
 
 	test("a driving call after the load passes --check", async () => {
+		const narrowedRules = writeRules({ credentials: text => narrowed(text) });
 		const sessions = tmp("sessions");
 		for (let i = 0; i < 3; i++) addSession(sessions, `skill${i}`, [read("skill://x-qa")]);
-		for (let i = 0; i < 2; i++) addSession(sessions, `exists${i}`, [read(".omp/app-qa.json")]);
-		addSession(sessions, "ok", [read("skill://x-qa"), bash("node qa.mjs capture out")]);
-		const run = await replay(["--sessions", sessions, ...WINDOW, "--old", OLD_REF, "--new", rules, "--check"]);
-		// Old lower 6 sessions, new upper 4 (67 %): only the driving position is under test.
-		expect(counts(run.stdout, CRED, "old lower")).toEqual([6, 6]);
-		expect(counts(run.stdout, CRED, "new upper")).toEqual([4, 4]);
+		addSession(sessions, "ok", [read("skill://app-qa-drivers"), bash("node qa.mjs capture out")]);
+		const run = await replay([
+			"--sessions",
+			sessions,
+			...WINDOW,
+			"--old",
+			OLD_REF,
+			"--new",
+			narrowedRules,
+			"--check",
+		]);
+		// Old lower 4 sessions, new upper 1: only the driving position is under test.
+		expect(counts(run.stdout, CRED, "old lower")).toEqual([4, 4]);
+		expect(counts(run.stdout, CRED, "new upper")).toEqual([1, 1]);
 		expect(line(run.stdout, "sessions with a driving call:")).toBe(1);
 		expect(line(run.stdout, "sessions with a driving call before")).toBe(0);
 		expect(run.code).toBe(0);
 	}, 120_000);
+
+	test("a qa.mjs preflight is a driving call, listed when the load comes after it", async () => {
+		const sessions = tmp("sessions");
+		const early = addSession(sessions, "pre", [bash("node qa.mjs preflight android"), read("skill://x-qa")]);
+		const run = await replay(["--sessions", sessions, ...WINDOW, "--old", OLD_REF, "--new", rules, "--check"]);
+		expect(line(run.stdout, "sessions with a driving call:")).toBe(1);
+		expect(line(run.stdout, "sessions with a driving call before")).toBe(1);
+		expect(run.stdout).toContain(`driving before load: ${early}`);
+		expect(run.code).toBe(1);
+	}, 120_000);
 });
 
 describe("load thresholds", () => {
-	const rules = writeRules({
-		// The new evidence rule only keeps `mkdir` of an `evidence/f1` folder.
-		evidence: text => text.replace("\\bmkdir\\b[^\\n]*\\bevidence", "\\bmkdir\\b[^\\n]*\\bevidence/f1\\b"),
+	const unchanged = writeRules();
+	const narrowedRules = writeRules({ credentials: text => narrowed(text) });
+	// The new evidence rule also loads on any `mkdir`: more sessions than the old one.
+	const widened = writeRules({ evidence: text => text.replace("condition:\n", "condition:\n  - '\\bmkdir\\b'\n") });
+	// The new evidence rule only keeps `mkdir` of an `evidence/f1` folder.
+	const narrowEvidence = writeRules({
+		evidence: text => text.replace(/^  - '.*'$/m, () => "  - 'mkdir evidence/f1'"),
 	});
 
-	function credentialsCorpus(skill: number, existence: number): string {
+	/** `both` sessions the old and new rule load on, `qaSkill` ones only the old one (a repository QA-skill read). */
+	function credentialsCorpus(both: number, qaSkill: number): string {
 		const dir = tmp("sessions");
-		for (let i = 0; i < skill; i++) addSession(dir, `skill${i}`, [read("skill://x-qa")]);
-		for (let i = 0; i < existence; i++) addSession(dir, `exists${i}`, [read(".omp/app-qa.json")]);
+		for (let i = 0; i < both; i++) addSession(dir, `cmd${i}`, [bash("maestro test flows/a.yaml")]);
+		for (let i = 0; i < qaSkill; i++) addSession(dir, `skill${i}`, [read("skill://x-qa")]);
 		return dir;
 	}
 
@@ -331,39 +424,150 @@ describe("load thresholds", () => {
 		return dir;
 	}
 
-	const run = (dir: string): Promise<Run> =>
+	const run = (dir: string, rules: string): Promise<Run> =>
 		replay(["--sessions", dir, ...WINDOW, "--old", OLD_REF, "--new", rules, "--check"]);
 
-	test("credentials: 15 of 20 (75 %) passes", async () => {
-		const result = await run(credentialsCorpus(15, 5));
-		expect(counts(result.stdout, CRED, "old lower")).toEqual([20, 20]);
-		expect(counts(result.stdout, CRED, "new upper")).toEqual([15, 15]);
+	test("credentials: 12 of 18 (exactly two thirds) passes", async () => {
+		const result = await run(credentialsCorpus(12, 6), narrowedRules);
+		expect(counts(result.stdout, CRED, "old lower")).toEqual([18, 18]);
+		expect(counts(result.stdout, CRED, "new upper")).toEqual([12, 12]);
 		expect(line(result.stdout, UNGUARDED)).toBe(0);
 		expect(result.code).toBe(0);
 	}, 120_000);
 
-	test("credentials: 16 of 20 (80 %) fails and prints both counts", async () => {
-		const result = await run(credentialsCorpus(16, 4));
-		expect(counts(result.stdout, CRED, "old lower")).toEqual([20, 20]);
-		expect(counts(result.stdout, CRED, "new upper")).toEqual([16, 16]);
-		expect(result.stdout).toContain(`acceptance ${CRED}: new upper 16 <= 75% of old lower 20`);
+	test("credentials: 13 of 18 (72 %) fails and prints both counts", async () => {
+		const result = await run(credentialsCorpus(13, 5), narrowedRules);
+		expect(counts(result.stdout, CRED, "old lower")).toEqual([18, 18]);
+		expect(counts(result.stdout, CRED, "new upper")).toEqual([13, 13]);
+		expect(result.stdout).toContain(`acceptance ${CRED}: new upper 13 <= 2/3 of old lower 18`);
 		expect(result.stdout).toContain("FAIL");
 		expect(result.code).toBe(1);
 	}, 120_000);
 
-	test("evidence: 5 of 10 (half) passes", async () => {
-		const result = await run(evidenceCorpus(5, 5));
-		expect(counts(result.stdout, EVID, "old lower")).toEqual([10, 10]);
-		expect(counts(result.stdout, EVID, "new upper")).toEqual([5, 5]);
-		expect(result.code).toBe(0);
+	test("evidence: the same number of sessions passes, fewer passes", async () => {
+		const same = await run(evidenceCorpus(5, 5), unchanged);
+		expect(counts(same.stdout, EVID, "old upper")).toEqual([10, 10]);
+		expect(counts(same.stdout, EVID, "new upper")).toEqual([10, 10]);
+		expect(same.code).toBe(0);
+		const fewer = await run(evidenceCorpus(5, 5), narrowEvidence);
+		expect(counts(fewer.stdout, EVID, "new upper")).toEqual([5, 5]);
+		expect(fewer.code).toBe(0);
 	}, 120_000);
 
-	test("evidence: 6 of 10 (60 %) fails and prints both counts", async () => {
-		const result = await run(evidenceCorpus(6, 4));
-		expect(counts(result.stdout, EVID, "old lower")).toEqual([10, 10]);
-		expect(counts(result.stdout, EVID, "new upper")).toEqual([6, 6]);
-		expect(result.stdout).toContain(`acceptance ${EVID}: new upper 6 <= 50% of old lower 10`);
+	test("evidence: one more session than the old rule fails and prints both counts", async () => {
+		const result = await run(
+			(() => {
+				const dir = evidenceCorpus(5, 5);
+				addSession(dir, "plain-mkdir", [bash("mkdir build/out")]);
+				return dir;
+			})(),
+			widened,
+		);
+		expect(counts(result.stdout, EVID, "old upper")).toEqual([10, 10]);
+		expect(counts(result.stdout, EVID, "new upper")).toEqual([11, 11]);
+		expect(result.stdout).toContain(`acceptance ${EVID}: new upper 11 <= old upper 10`);
 		expect(result.code).toBe(1);
+	}, 120_000);
+});
+
+describe("narrowed credentials rule: loads and lost matches", () => {
+	const rules = writeRules({ credentials: text => narrowed(text) });
+	const sessions = tmp("sessions");
+	// Class a: a repository QA skill only. Class b: a flow file read by its path.
+	addSession(sessions, "qa-skill", [read("skill://kmp-qa")]);
+	addSession(sessions, "flow-file", [read("app_kmp/maestro/meal-plan.yaml")]);
+	// Both rules load.
+	addSession(sessions, "maestro-cmd", [bash("maestro test flows/a.yaml")]);
+	addSession(sessions, "team-skill", [read("skill://app-qa-drivers")]);
+	addSession(sessions, "out-maestro", [read("/tmp/maestro-output/home.json")]);
+	addSession(sessions, "out-driver", [read("/tmp/app-qa-drivers-output/home.json")]);
+	// Only the new rule loads.
+	addSession(sessions, "qa-mjs", [bash('node "$D/qa.mjs" flow')]);
+	addSession(sessions, "wrapper", [bash("bash scripts/run_maestro.sh")]);
+
+	test("every projected load is counted, both classes of lost match are allowed", async () => {
+		const run = await replay(["--sessions", sessions, ...WINDOW, "--old", OLD_REF, "--new", rules, "--check"]);
+		const out = run.stdout;
+		// Old: qa-skill, flow-file, maestro-cmd, team-skill, out-maestro, out-driver. New: all but those two, plus qa-mjs, wrapper.
+		expect(counts(out, CRED, "old lower")).toEqual([6, 6]);
+		expect(counts(out, CRED, "old upper")).toEqual([6, 6]);
+		expect(counts(out, CRED, "new lower")).toEqual([6, 6]);
+		expect(counts(out, CRED, "new upper")).toEqual([6, 6]);
+		expect(lost(out, "a")).toEqual([1, 1]);
+		expect(lost(out, "b")).toEqual([1, 1]);
+		expect(line(out, UNGUARDED)).toBe(0);
+		expect(line(out, "sessions with a driving call:")).toBe(2);
+		expect(line(out, "sessions with a driving call before")).toBe(0);
+		expect(out).not.toContain("home.json");
+		expect(out).not.toContain("meal-plan");
+		// The ratio of 6 to 6 sessions is the only failing check of this corpus.
+		expect(out).toContain(`acceptance ${CRED}: new upper 6 <= 2/3 of old lower 6`);
+		expect(run.code).toBe(1);
+	}, 120_000);
+
+	test("the old rule loads on the QA-skill read and the team-skill read after it loads the new one", async () => {
+		const dir = tmp("sessions");
+		addSession(dir, "kmp-then-drivers", [read("skill://kmp-qa"), read("skill://app-qa-drivers")]);
+		const run = await replay(["--sessions", dir, ...WINDOW, "--old", OLD_REF, "--new", rules]);
+		const out = run.stdout;
+		expect(run.code).toBe(0);
+		expect(counts(out, CRED, "old lower")).toEqual([2, 1]);
+		expect(counts(out, CRED, "new lower")).toEqual([1, 1]);
+		expect(counts(out, CRED, "new upper")).toEqual([1, 1]);
+		expect(out).toMatch(/\(information only, counted in the new tallies\): calls 1, sessions 1$/m);
+		expect(lost(out, "a")).toEqual([1, 1]);
+	}, 120_000);
+
+	test("a new rule that exempts every path value reports both output reads as unguarded", async () => {
+		const exempt = writeRules({
+			credentials: text =>
+				narrowed(text, {
+					cond1: `(?i)${outsidePaths("maestro")}`,
+					cond5: `(?i)${outsidePaths("app-qa-drivers")}`,
+				}),
+		});
+		const dir = tmp("sessions");
+		const outMaestro = addSession(dir, "out-maestro", [read("/tmp/maestro-output/home.json")]);
+		const outDriver = addSession(dir, "out-driver", [read("/tmp/app-qa-drivers-output/home.json")]);
+		const result = await replay(["--sessions", dir, ...WINDOW, "--old", OLD_REF, "--new", exempt, "--check"]);
+		const out = result.stdout;
+		expect(line(out, UNGUARDED)).toBe(2);
+		expect(out).toContain(`  unguarded: ${outMaestro} call 0 tool read old conditions 1`);
+		expect(out).toContain(`  unguarded: ${outDriver} call 0 tool read old conditions 5`);
+		expect(out).not.toContain("home.json");
+		expect(result.code).toBe(1);
+	}, 120_000);
+
+	test("a new rule whose condition 1 drops maestro in a command reports one unguarded output and no secret", async () => {
+		const dropping = writeRules({
+			credentials: text => narrowed(text, { cond1: `(?i)${pathAware("maestro", "paths?|glob|command")}` }),
+		});
+		const dir = tmp("sessions");
+		const file = addSession(dir, "cmd", [bash(`${ENV_SECRET} maestro test flow.yaml`)]);
+		for (const level of [undefined, "debug"]) {
+			const extra: Record<string, string> = level ? { OMP_LOG_LEVEL: level } : {};
+			const result = await replay(
+				["--sessions", dir, ...WINDOW, "--old", OLD_REF, "--new", dropping, "--check"],
+				extra,
+			);
+			expect(line(result.stdout, UNGUARDED)).toBe(1);
+			expect(result.stdout).toContain(`  unguarded: ${file} call 0 tool bash old conditions 1`);
+			expect(result.code).toBe(1);
+			for (const text of [result.stdout, result.stderr]) {
+				expect(text).not.toContain("crs-replay-secret");
+				expect(text).not.toContain("MAESTRO_DEV_PW");
+			}
+			const leaked: string[] = [];
+			const walk = (folder: string): void => {
+				for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
+					const full = path.join(folder, entry.name);
+					if (entry.isDirectory()) walk(full);
+					else if (entry.isFile() && fs.readFileSync(full).includes("crs-replay-secret")) leaked.push(full);
+				}
+			};
+			walk(result.home);
+			expect(leaked).toEqual([]);
+		}
 	}, 120_000);
 });
 
