@@ -10,3 +10,5 @@ Roadmap: `docs/roadmap-unhobbling.md`. One line per slice state change:
 2026-12-11T18:43Z S5 planned .worktrees/unhobbling-s5/.omp/plans/unhobbling-s5-time-signal.md
 2026-12-11T18:51Z S2 applied runs/unhobbling/jobs/ues2-high
 2026-12-11T18:51Z S4 planned .worktrees/unhobbling-s4/openspec/changes/delegation-lane-checks
+2026-12-11T19:05Z S4 paused .worktrees/unhobbling-s4/openspec/changes/delegation-lane-checks/review.md
+2026-12-11T19:05Z S5 paused .worktrees/unhobbling-s5/docs/roadmap-unhobbling/s5-time-signal.md
