@@ -1,0 +1,35 @@
+bun test v1.4.5 (826ef2a6f)
+
+test/sum.test.ts:
+1 | import { expect, test } from "bun:test";
+2 | import { sum } from "../src/sum";
+3 | 
+4 | test("sum adds positives", () => {
+5 | 	expect(sum(2, 3)).toBe(5);
+                       ^
+error: expect(received).toBe(expected)
+
+Expected: 5
+Received: -1
+
+      at <anonymous> (/private/tmp/s4f1-fixture.Qcoq8Q/.worktrees/fix-sum/test/sum.test.ts:5:20)
+(fail) sum adds positives [0.21ms]
+4 | test("sum adds positives", () => {
+5 | 	expect(sum(2, 3)).toBe(5);
+6 | });
+7 | 
+8 | test("sum adds a negative", () => {
+9 | 	expect(sum(-1, 4)).toBe(3);
+                        ^
+error: expect(received).toBe(expected)
+
+Expected: 3
+Received: -5
+
+      at <anonymous> (/private/tmp/s4f1-fixture.Qcoq8Q/.worktrees/fix-sum/test/sum.test.ts:9:21)
+(fail) sum adds a negative [0.06ms]
+
+ 0 pass
+ 2 fail
+ 2 expect() calls
+Ran 2 tests across 1 file. [17.00ms]

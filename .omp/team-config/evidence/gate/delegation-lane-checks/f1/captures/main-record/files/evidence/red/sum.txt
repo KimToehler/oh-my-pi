@@ -1,0 +1,50 @@
+bun test v1.4.5 (826ef2a6f)
+
+test/sum.test.ts:
+1 | import { describe, expect, test } from "bun:test";
+2 | import { sum } from "../src/sum";
+3 | 
+4 | describe("sum", () => {
+5 | 	test("adds positive numbers", () => {
+6 | 		expect(sum(2, 3)).toBe(5);
+                        ^
+error: expect(received).toBe(expected)
+
+Expected: 5
+Received: -1
+
+      at <anonymous> (/private/tmp/s4f1-fixture.BAwbGm/test/sum.test.ts:6:21)
+(fail) sum > adds positive numbers [0.22ms]
+4 | describe("sum", () => {
+5 | 	test("adds positive numbers", () => {
+6 | 		expect(sum(2, 3)).toBe(5);
+7 | 	});
+8 | 	test("adds negative and positive", () => {
+9 | 		expect(sum(-1, 4)).toBe(3);
+                         ^
+error: expect(received).toBe(expected)
+
+Expected: 3
+Received: -5
+
+      at <anonymous> (/private/tmp/s4f1-fixture.BAwbGm/test/sum.test.ts:9:22)
+(fail) sum > adds negative and positive [0.05ms]
+ 7 | 	});
+ 8 | 	test("adds negative and positive", () => {
+ 9 | 		expect(sum(-1, 4)).toBe(3);
+10 | 	});
+11 | 	test("adds zero", () => {
+12 | 		expect(sum(0, 7)).toBe(7);
+                         ^
+error: expect(received).toBe(expected)
+
+Expected: 7
+Received: -7
+
+      at <anonymous> (/private/tmp/s4f1-fixture.BAwbGm/test/sum.test.ts:12:21)
+(fail) sum > adds zero [0.03ms]
+
+ 0 pass
+ 3 fail
+ 3 expect() calls
+Ran 3 tests across 1 file. [191.00ms]
