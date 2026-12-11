@@ -8,3 +8,5 @@ Roadmap: `docs/roadmap-unhobbling.md`. One line per slice state change:
 2026-12-11T18:37Z S1 merged d957e84e8f
 2026-12-11T18:43Z S2 planned .worktrees/unhobbling-s2/.omp/plans/unhobbling-s2-effort.md
 2026-12-11T18:43Z S5 planned .worktrees/unhobbling-s5/.omp/plans/unhobbling-s5-time-signal.md
+2026-12-11T18:51Z S2 applied runs/unhobbling/jobs/ues2-high
+2026-12-11T18:51Z S4 planned .worktrees/unhobbling-s4/openspec/changes/delegation-lane-checks
