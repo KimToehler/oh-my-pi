@@ -567,7 +567,8 @@ function namesSourceOrFolder(value: string): boolean {
 	const lower = value.toLowerCase();
 	for (const word of DRIVER_WORDS) {
 		if (!lower.includes(word)) continue;
-		for (const segment of lower.split(";")) {
+		// Search tools split a path value at semicolons, commas and whitespace (`src/tools/path-utils.ts`).
+		for (const segment of lower.split(/[;,\s]+/)) {
 			if (segment.includes(word) && !endsInSourceFile(segment) && lastComponent(segment) !== word) return false;
 		}
 	}

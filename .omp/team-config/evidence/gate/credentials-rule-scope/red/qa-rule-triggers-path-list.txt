@@ -1,0 +1,7 @@
+# F2 fix 7.1 RED: new rows of team-config/tests/qa-rule-triggers.test.ts on the unchanged rule (head 0805924ab5); one line per row run (bun test -t, junit report, skipped rows left out), RED = the test fails, baseline-pass = it passes
+RED  ui-automation-credentials triggers on grep {"pattern":"text","path":"/tmp/maestro-output/home.json,src/version.ts"}
+RED  ui-automation-credentials triggers on grep {"pattern":"text","path":"/tmp/maestro-output/home.json src/version.ts"}
+RED  ui-automation-credentials triggers on grep {"pattern":"text","path":"/tmp/app-qa-drivers-output/home.json,src/version.ts"}
+RED  ui-automation-credentials triggers on glob {"path":"/tmp/maestro-output/*.json src/a.ts"}
+baseline-pass  ui-automation-credentials stays silent on read {"path":"app_kmp/maestro/meal-plan.yaml:5-16,960-973"} and every prefix
+baseline-pass  ui-automation-credentials stays silent on grep {"pattern":"x","path":"app_kmp/maestro/a.yaml,app_kmp/maestro/b.yaml"} and every prefix

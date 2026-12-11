@@ -67,12 +67,15 @@ const QA_MJS = String.raw`(?i)[{,]\s*"(?:command|code)"\s*:\s*"(?:[^"\\]|\\.)*?(
 /** The text from a `path`, `paths` or `glob` key up to a position inside one of its string values. */
 const pathValue = (keys: string): string =>
 	String.raw`[{,]\s*"(?:${keys})"\s*:\s*(?:\[\s*(?:"(?:[^"\\]|\\.)*"\s*,\s*)*)?"(?:[^"\\]|\\.)*`;
-const SRC = String.raw`(?![^"\\;]*\.(?:ya?ml|sh|patch|diff|kts?|[cm]?[jt]s|md|py|swift)(?::[^"\\;]*)?[";])`;
+const SRC = String.raw`(?![^"\\;,\s]*\.(?:ya?ml|sh|patch|diff|kts?|[cm]?[jt]s|md|py|swift)(?::[^"\\;\s]*)?[";,\s])`;
+
+/** The `SRC` of design D1 before F2 wave 1: it reads past a comma or whitespace into the next entry of a path list. */
+const EARLIER_SRC = String.raw`(?![^"\\;]*\.(?:ya?ml|sh|patch|diff|kts?|[cm]?[jt]s|md|py|swift)(?::[^"\\;]*)?[";])`;
 
 /** `word` everywhere except inside a complete path value that names a source file or the folder `word` itself. */
-function pathAware(word: string, keys = "paths?|glob"): string {
+function pathAware(word: string, keys = "paths?|glob", src = SRC): string {
 	const pv = pathValue(keys);
-	return String.raw`(?:(?<!${pv})${word}|(?<=${pv})(?=(?:[^"\\]|\\.)*")(?:(?<![/";])${word}|${word}(?!\/?[";]))${SRC})`;
+	return String.raw`(?:(?<!${pv})${word}|(?<=${pv})(?=(?:[^"\\]|\\.)*")(?:(?<![/";])${word}|${word}(?!\/?[";]))${src})`;
 }
 
 /** `word` everywhere except inside any path value. */
@@ -540,7 +543,7 @@ describe("narrowed credentials rule: loads and lost matches", () => {
 
 	test("a new rule whose condition 1 drops maestro in a command reports one unguarded output and no secret", async () => {
 		const dropping = writeRules({
-			credentials: text => narrowed(text, { cond1: `(?i)${pathAware("maestro", "paths?|glob|command")}` }),
+			credentials: text => narrowed(text, { cond1: `(?i)(?<!${pathValue("paths?|glob|command")})maestro` }),
 		});
 		const dir = tmp("sessions");
 		const file = addSession(dir, "cmd", [bash(`${ENV_SECRET} maestro test flow.yaml`)]);
@@ -587,6 +590,36 @@ describe("narrowed credentials rule: written flow file", () => {
 		expect(lost(run.stdout, "b")).toEqual([1, 1]);
 		expect(line(run.stdout, UNGUARDED)).toBe(0);
 		expect(run.code).toBe(0);
+	}, 120_000);
+});
+
+describe("narrowed credentials rule: search path lists", () => {
+	// Search tools split a path value at semicolons, commas and whitespace (`packages/coding-agent/src/tools/path-utils.ts`).
+	const capture: FixtureCall = {
+		name: "grep",
+		args: { pattern: "text", path: "/tmp/maestro-output/home.json,src/version.ts" },
+	};
+
+	test("a capture lost because another entry names a source file is unguarded", async () => {
+		const rules = writeRules({
+			credentials: text => narrowed(text, { cond1: `(?i)${pathAware("maestro", undefined, EARLIER_SRC)}` }),
+		});
+		const sessions = tmp("sessions");
+		addSession(sessions, "path-list", [capture]);
+		const run = await replay(["--sessions", sessions, ...WINDOW, "--old", OLD_REF, "--new", rules, "--check"]);
+		expect(lost(run.stdout, "b")).toEqual([0, 0]);
+		expect(line(run.stdout, UNGUARDED)).toBe(1);
+		expect(run.code).toBe(1);
+	}, 120_000);
+
+	test("the narrowed rule still loads on that capture", async () => {
+		const rules = writeRules({ credentials: text => narrowed(text) });
+		const sessions = tmp("sessions");
+		addSession(sessions, "path-list", [capture]);
+		const run = await replay(["--sessions", sessions, ...WINDOW, "--old", OLD_REF, "--new", rules]);
+		expect(counts(run.stdout, CRED, "new lower")).toEqual([1, 1]);
+		expect(lost(run.stdout, "b")).toEqual([0, 0]);
+		expect(line(run.stdout, UNGUARDED)).toBe(0);
 	}, 120_000);
 });
 
