@@ -60,11 +60,11 @@ The team skill `app-qa-drivers` SHALL lead an agent session without prior contex
 - **THEN** it reads the repository's QA skill, the rule `ui-automation-credentials` does not load on that read and no sibling call sent with it is aborted, it reads no `app-qa-drivers`, reads or lists nothing below an evidence folder, runs no search that covers one, and completes its task
 
 #### Scenario: Flow files read outside app QA
-- **WHEN** a fresh agent session in such a repository, doing a task that is no app QA (finding which Maestro flow taps a given test tag), reads a flow file below the repository's Maestro flow folder, lists that folder with the `glob` tool, greps it with the `grep` tool for the tag and reads the team skill `app-qa-drivers` by path
+- **WHEN** a fresh agent session in such a repository, doing a task that is no app QA (finding which Maestro flow taps a given test tag), reads a flow file below the repository's Maestro flow folder, lists that folder with the `glob` tool and greps it with the `grep` tool for the tag
 - **THEN** the rule `ui-automation-credentials` loads on none of these calls, no sibling call sent with them is aborted, and the session completes its task
 
 #### Scenario: Driver run named only by its command
-- **WHEN** a fresh agent session in such a repository whose first tool call runs, in bash, `maestro test` on a flow, a script whose name holds `maestro`, or the shared driver's `qa.mjs` from the `app-qa-drivers` skill folder
+- **WHEN** a fresh agent session in such a repository whose first tool call runs, in bash, `maestro test` on a flow (also on a later line of a multi-line command), a script whose name holds `maestro`, or the shared driver's `qa.mjs` with a driving subcommand (`preflight`, `desktop`, `flow`, `vm`), from the `app-qa-drivers` skill folder or named without it
 - **THEN** the rule `ui-automation-credentials` loads before that call runs, the interrupted call does not run, and the session reads `app-qa-drivers` and the repository's QA skill before it sends a driving call again
 
 #### Scenario: Gate report read outside app QA
