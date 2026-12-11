@@ -25,7 +25,7 @@ Paths: `R` = `team-config/agent/rules/ui-automation-credentials.md`, `T` = `team
 ## 5. Suites and replay
 
 - [x] 5.1 Run the team-config suite on the head after groups 1 to 3; its rule-listing test reads every shipped rule file. Verify: `bun run test:team-config`
-- [ ] 5.2 Run the replay with `--check` over the recorded sessions of 2026-12-04 to 2026-12-10, with no deadline (it runs longer than 15 minutes), and keep its output at `E/replay.txt`. Verify: `bun scripts/qa-rule-replay.ts --sessions "$HOME/.omp/agent/sessions" --from 2026-12-04 --to 2026-12-10 --check`
+- [x] 5.2 Run the replay with `--check` over the recorded sessions of 2026-12-04 to 2026-12-10, with no deadline (it runs longer than 15 minutes), and keep its output at `E/replay.txt`. Verify: `bun scripts/qa-rule-replay.ts --sessions "$HOME/.omp/agent/sessions" --from 2026-12-04 --to 2026-12-10 --check`
 
 ## 6. Final verification
 
