@@ -1,13 +1,13 @@
 # Review
 
 - **Verdict**: OKAY
-- **Reviewed digest**: d7c86a6da30bfc02fc9fc1e8ced17b7ecd0f9b88e67201444ab9a92604999488
+- **Reviewed digest**: 79e8dc0fe9a3753c1d9ecf8c6fc38691782a9f712e3574fb07f8f52213cefba4
 - **Depth**: risky
-- **Reviewer**: plan-reviewer, CrsDelta5
+- **Reviewer**: plan-reviewer, CrsDelta6
 - **Verifier**: blocker-verifier, none
-- **Models**: CrsDelta5 openai-codex/gpt-6.1-sol
-- **Round**: 5
-- **Warnings**: CrsDelta5 unprovable (openai-codex/gpt-6.1-sol vs none)
+- **Models**: CrsDelta6 openai-codex/gpt-6.1-sol
+- **Round**: 6
+- **Warnings**: CrsDelta6 unprovable (openai-codex/gpt-6.1-sol vs none)
 - **Awaiting**: none
 - **Override**: none
 
@@ -17,4 +17,4 @@ none
 
 ## Residuals
 
-none
+- CrsDelta6 note (below the blocking threshold, not triaged): "Nonblocking documentation drift: proposal.md:21 still limits allowed path-only losses to read/search calls; design.md:66 and task 2.2 now include write/edit calls. Align the proposal summary."
