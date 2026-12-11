@@ -1,0 +1,38 @@
+# Proposal
+
+## Why
+
+The team rule `ui-automation-credentials` still loads mostly in sessions that never drive an app, and its body blocks work that carries no credential risk. Over 2026-12-04 to 2026-12-10, a single-pass match of its 15 conditions against the recorded tool calls in `~/.omp/agent/sessions` (1,290 sessions with calls in the window) shows:
+
+- **The rule matched in 575 sessions; 515 of them (90 %) made no driving call** (a Maestro run, the shared driver's flow or desktop commands, `simctl io`, `adb input`/`screencap`, `computer.*`, `browser.open`, the MCP browser or mobile methods, `osascript`, `screencapture`, Spectre). onara accounts for 371 of the 515, weaver for 83 and oh-my-pi for 49.
+- **Reads of a skill start most of those loads.** In the 515 sessions, the first matching call was a read of a repository QA skill (`skill://kmp-qa`, `skill://visual-qa`) in 236 sessions, `maestro` inside a read, glob or grep path or pattern (flow YAML files, test scripts under `app_kmp/maestro/`) in 122, and a read of `app-qa-drivers` in 49. The rule `app-qa-evidence` itself asks a non-QA session in a configured repository to read the QA skill for its evidence folders, so that read loads the credentials rule a second time, the same self-feeding the archived change `qa-rule-trigger-scope` removed for `.omp/app-qa.json`.
+- **Dropping those read conditions keeps every driving session covered.** The same pass with the QA-skill condition removed and `maestro`/`app-qa-drivers` matched outside path and pattern fields only matches 276 sessions (−52 %), and in all 60 sessions with a driving call the rule still matches at or before the first one.
+- **The body defeats a lane's own proof.** It keeps "test and command output saved to files" that the session did not write scan-only. In the F1 sessions of `delegation-lane-checks` (`.worktrees/unhobbling-s4/.omp/team-config/evidence/gate/delegation-lane-checks/f1/`), main sessions that had dispatched a test-first lane refused to read the RED record that lane wrote at the path their own task named, citing this clause, and reran the tests instead; the change had no effect on the real surface. That record holds the output of the same test command the main session then ran itself and saw in full.
+
+## What Changes
+
+- `ui-automation-credentials` stops loading on reads:
+  - the condition matching a QA skill (`skill://<name>-qa`, `<name>-qa/SKILL.md`) is removed;
+  - the conditions matching `maestro` and `app-qa-drivers` no longer match inside a `path`, `paths`, `pattern` or `glob` argument, so reading, globbing or grepping flow files, driver scripts or the skill loads nothing; they still match the same words in a command, eval code or any other argument, so running Maestro, a script named after it or the shared driver's `qa.mjs` still loads the rule before the call runs;
+  - every other condition (driver and `computer` calls, driver output, evidence and F1 searches, `.omp`/`.omo` searches and listings) stays verbatim.
+- The rule body counts a lane's output as the session's own: a file that a subagent this session dispatched wrote at a path the session's task for it named, when that task was no app QA (it drove no UI and signed in no account), is written by the session, so it is readable without a scan. Output of an app-QA lane, files at paths the task did not name, and files of other sessions stay scan-only, as today. The body's opening paragraph follows the new triggers.
+- `scripts/qa-rule-replay.ts` checks this change instead of the archived one: the new rule keeps every old condition except the declared narrowed ones, every call the old rule matched through a kept condition still matches, and no session drives before the rule loads.
+- `team-config/tests/qa-rule-triggers.test.ts` pins the new non-trigger rows (skill reads, flow file reads, globs and greps) and trigger rows (Maestro and `qa.mjs` commands, scripts named after Maestro).
+- `app-qa-drivers/SKILL.md`, "Proving a QA instruction change", lists the new checks.
+
+Not changed: the login-surface, Maestro, leak and record-validation sections, the rule `app-qa-evidence`, and the body's length (shortening it would touch guardrails the `app-qa-driver` spec pins and is not needed for the load reduction).
+
+## Capabilities
+
+### New Capabilities
+
+### Modified Capabilities
+- `app-qa-driver`: the requirement "The team skill routes a fresh agent to the shared driver" changes the scenario that says what a QA-skill read loads, and a new requirement lets a session read what its own non-QA lanes wrote at paths it named.
+
+## Impact
+
+- `team-config/agent/rules/ui-automation-credentials.md` (conditions and body).
+- `scripts/qa-rule-replay.ts`, `team-config/tests/qa-rule-triggers.test.ts`, `team-config/agent/skills/app-qa-drivers/SKILL.md`.
+- Every repository with the team config installed, through `bun scripts/install-team-config.ts`; running sessions pick the rule up in a new session.
+- The roadmap slice S4 (`delegation-lane-checks`, stopped on this clause) reruns its F1 after this change is installed. The slice S6 leaves this rule untouched; its negative control diffs from its own base, which will include this change.
+- No code in `packages/` changes.
