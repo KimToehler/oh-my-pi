@@ -4,3 +4,5 @@ Roadmap: `docs/roadmap-unhobbling.md`. One line per slice state change:
 `<UTC time> <slice> <planned|applied|merged|paused|stopped> <commit or path>`.
 
 2026-12-11T18:34Z S1 planned .worktrees/unhobbling-s1/.omp/plans/unhobbling-s1-cost-baseline.md
+2026-12-11T18:37Z S1 applied 5d05b2d861
+2026-12-11T18:37Z S1 merged d957e84e8f
