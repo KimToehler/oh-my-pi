@@ -6,3 +6,5 @@ Roadmap: `docs/roadmap-unhobbling.md`. One line per slice state change:
 2026-12-11T18:34Z S1 planned .worktrees/unhobbling-s1/.omp/plans/unhobbling-s1-cost-baseline.md
 2026-12-11T18:37Z S1 applied 5d05b2d861
 2026-12-11T18:37Z S1 merged d957e84e8f
+2026-12-11T18:43Z S2 planned .worktrees/unhobbling-s2/.omp/plans/unhobbling-s2-effort.md
+2026-12-11T18:43Z S5 planned .worktrees/unhobbling-s5/.omp/plans/unhobbling-s5-time-signal.md
