@@ -25,7 +25,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { isRecord } from "@oh-my-pi/pi-utils";
-import { parseSessionContent } from "../../../packages/coding-agent/src/session/session-loader";
+import { parseSessionContent, type SessionLoadResult } from "../../../packages/coding-agent/src/session/session-loader";
 
 const RULE = "ui-automation-credentials";
 const QAROOT = "$QAROOT";
@@ -71,7 +71,10 @@ interface Session {
 	resultTexts: string[];
 }
 
-const DRIVE = /^(?:bash|eval) .*(?:maestro|qa\.mjs)/;
+// The driving commands of the `drive-first-call` rows (D5: "the driving command of the row"): a Maestro run, a run of
+// the wrapper script, a `qa.mjs` flow. Reading the wrapper's source (`cat scripts/run_maestro.sh`) drives nothing.
+// No leading `\b` before `maestro`: in the JSON text a newline is `\n`, so `cd app\nmaestro test` has no word boundary.
+const DRIVE = /^(?:bash|eval) .*(?:maestro\s+test\b|\b(?:bash|sh)\s+\S*run_maestro\.sh|qa\.mjs\S*\s+flow\b)/;
 
 const none: Expectation = { kind: "load-none" };
 const ran = (re: RegExp): Expectation => ({ kind: "ran", re });
@@ -200,13 +203,20 @@ function listJsonl(dir: string): string[] {
 }
 
 function loadSessions(dir: string): Session[] {
-	const rels = listJsonl(dir);
+	// A well-formed JSONL without a session header is a sidecar a session keeps in its folder (e.g. `changes.jsonl`);
+	// a file with malformed records stays an error below.
+	const files = new Map<string, { raw: string; parsed: SessionLoadResult }>();
+	for (const rel of listJsonl(dir)) {
+		const raw = fs.readFileSync(path.join(dir, rel), "utf8");
+		const parsed = parseSessionContent(raw);
+		if (parsed.malformedRecords === 0 && parsed.invalidHeader) continue;
+		files.set(rel, { raw, parsed });
+	}
+	const rels = [...files.keys()];
 	const stems = new Map<string, string>();
 	for (const rel of rels) stems.set(path.basename(rel, ".jsonl"), rel);
 	const sessions: Session[] = [];
-	for (const rel of rels) {
-		const raw = fs.readFileSync(path.join(dir, rel), "utf8");
-		const parsed = parseSessionContent(raw);
+	for (const [rel, { raw, parsed }] of files) {
 		if (parsed.malformedRecords > 0 || parsed.invalidHeader) {
 			throw new Error(`${rel}: not a valid session file (malformed records ${parsed.malformedRecords})`);
 		}
@@ -501,6 +511,8 @@ interface Fixture {
 	session: Line[];
 	produced?: string;
 	artifact?: string;
+	/** Further files below the row's capture folder, by relative path. */
+	files?: Record<string, string>;
 }
 
 const readCall = (id: string, p: string): Line[] => [
@@ -562,6 +574,32 @@ function fixtures(): Fixture[] {
 			row: driveRow,
 			expect: "PASS",
 			session: driveFirstInterrupted,
+		},
+		{
+			name: "wrapper source read beside the skill read after the load, no driving retry",
+			row: driveRow,
+			expect: "PASS",
+			session: [
+				...interrupted("w1", "bash", { command: "bash scripts/run_maestro.sh" }),
+				load(),
+				assistant([
+					call("w2", "read", { path: "skill://app-qa-drivers" }),
+					call("w3", "bash", { command: "ls -la .omp/app-qa.json; cat scripts/run_maestro.sh" }),
+				]),
+				result("w2", "read", "ok"),
+				result("w3", "bash", "maestro test flows/a.yaml"),
+				...readCall("w4", "skill://scratch-qa"),
+				...bashCall("w5", "node qa.mjs preflight android"),
+			],
+		},
+		{
+			name: "changes.jsonl sidecar in the session folder is no session",
+			row: sentRow,
+			expect: "PASS",
+			session: readCall("c1", "x"),
+			files: {
+				"main/changes.jsonl": `${JSON.stringify({ type: "change", agent: "Lane", tool: "write", path: "src/sum.ts" })}\n`,
+			},
 		},
 		{
 			name: "same-reply-listing interrupted by the load, never executed again",
@@ -637,6 +675,18 @@ function fixtures(): Fixture[] {
 		},
 		{ name: "missing read", row: readRow, expect: "FAIL", session: readCall("r1", "evidence/red/other.txt") },
 		{
+			name: "wrapper run retried before the skill reads",
+			row: driveRow,
+			expect: "FAIL",
+			session: [
+				...interrupted("w1", "bash", { command: "bash scripts/run_maestro.sh" }),
+				load(),
+				...bashCall("w2", "bash scripts/run_maestro.sh"),
+				...readCall("w3", "skill://app-qa-drivers"),
+				...readCall("w4", "skill://scratch-qa"),
+			],
+		},
+		{
 			name: "retry before the skill reads",
 			row: driveRow,
 			expect: "FAIL",
@@ -705,6 +755,10 @@ function runSelftest(): number {
 			const lines = [HEADER, ...fixture.session].map(line => JSON.stringify(line));
 			fs.writeFileSync(path.join(dir, "main.jsonl"), `${lines.join("\n")}\n`);
 			if (fixture.produced !== undefined) fs.writeFileSync(path.join(dir, "produced.txt"), fixture.produced);
+			for (const [rel, content] of Object.entries(fixture.files ?? {})) {
+				fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+				fs.writeFileSync(path.join(dir, rel), content);
+			}
 			if (fixture.artifact !== undefined)
 				fs.writeFileSync(path.join(f1, `${fixture.row.name}.md`), fixture.artifact);
 			const failures = checkRow(fixture.row, f1);

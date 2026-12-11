@@ -1,0 +1,35 @@
+qa-rule-replay
+window: 2026-12-04..2026-12-10 (UTC days, inclusive)
+old rules: main
+session files read: 1430
+sessions with calls in the window: 1282
+calls extracted: 115395
+bounds: lower = final projection matches; upper = final projection or any argument prefix matches
+persistence-truncated calls (counted as new-rule load, no old-rule load): 0
+reads of a QA skill, app-qa-drivers or app-qa.json after an old credentials-rule load (information only, counted in the new tallies): calls 359, sessions 245
+narrowed old conditions (new rule need not hold them verbatim): 1, 5, 7
+driving calls: 515
+sessions with a driving call: 34
+sessions with a driving call before the credentials rule loaded (new lower form): 0
+rule ui-automation-credentials
+  ui-automation-credentials old lower: calls=6270 sessions=575
+  ui-automation-credentials old upper: calls=6326 sessions=575
+  ui-automation-credentials new lower: calls=5110 sessions=322
+  ui-automation-credentials new upper: calls=5163 sessions=322
+rule app-qa-evidence
+  app-qa-evidence old lower: calls=267 sessions=100
+  app-qa-evidence old upper: calls=267 sessions=100
+  app-qa-evidence new lower: calls=267 sessions=100
+  app-qa-evidence new upper: calls=267 sessions=100
+  lost class a (repository QA skill named only): calls=574 sessions=309
+  lost class b (path value of a read or search call naming a source file or the folder of the word): calls=606 sessions=226
+unguarded lost matches (credentials rule, old upper form, new rule no match, not class a or b): 3
+  unguarded: /Users/tim/.omp/agent/sessions/-git-onara/2026-12-04T12-20-50-189Z_01a24100-058d-73d7-854f-ef64c31c6369.jsonl call 8097 tool write old conditions 1
+  unguarded: /Users/tim/.omp/agent/sessions/-git-onara/2026-12-04T12-20-50-189Z_01a24100-058d-73d7-854f-ef64c31c6369.jsonl call 9232 tool write old conditions 1
+  unguarded: /Users/tim/.omp/agent/sessions/-git-onara/2026-12-04T12-20-50-189Z_01a24100-058d-73d7-854f-ef64c31c6369.jsonl call 15881 tool write old conditions 1
+acceptance ui-automation-credentials: new upper 322 <= 2/3 of old lower 575 (56.0%): ok
+acceptance app-qa-evidence: new upper 100 <= old upper 100: ok
+acceptance unguarded lost matches = 0: FAIL
+acceptance sessions with a driving call before the load = 0: ok
+duration: 1172.6 s
+exit 1
