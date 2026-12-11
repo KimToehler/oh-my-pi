@@ -1,27 +1,32 @@
 # Review
 
 - **Verdict**: REJECT
-- **Reviewed digest**: b570a79f802e75efa2176c4c013bd886bc363e2d9ea3ff4c30b0009d01c8b5fa
+- **Reviewed digest**: e98614b9b133696dc533754c7ba914f34e3d0058acd36416c9f08d1d544a4faa
 - **Depth**: standard
-- **Reviewer**: plan-reviewer, PlanReviewDLC2
-- **Verifier**: blocker-verifier, TriageDLC2
-- **Models**: PlanReviewDLC2 openai-codex/gpt-6.1-sol, TriageDLC2 openai-codex/gpt-6.1-sol
-- **Round**: 2
-- **Warnings**: PlanReviewDLC2 unprovable (openai-codex/gpt-6.1-sol vs none); TriageDLC2 unprovable (openai-codex/gpt-6.1-sol vs none)
-- **Awaiting**: none
+- **Reviewer**: plan-reviewer, PlanReviewDLC3
+- **Verifier**: blocker-verifier, none
+- **Models**: PlanReviewDLC3 openai-codex/gpt-6.1-sol
+- **Round**: 3
+- **Warnings**: PlanReviewDLC3 unprovable (openai-codex/gpt-6.1-sol vs none)
+- **Awaiting**: triage
 - **Override**: none
 
 ## Blockers
 
-### Delta reviewer (PlanReviewDLC2)
+### Delta reviewer (PlanReviewDLC3)
 
-1. **PROCESS 4(c) — task 3.1 evidence integrity**
-   - Defect: An accidental partial capture retaining the main transcript and metadata but omitting written artifacts or subagent transcripts still passes. Corrupt subagent JSONL also goes unchecked. This leaves the required evidence-integrity proof incomplete; damage is reversible by recapturing.
-   - Evidence: design.md:37 requires captures containing main and subagent JSONL and written files, and claims Verify checks their existence. tasks.md:15 checks only git-status.txt, git-log.txt, rule.md and one top-level JSONL selected with `find ... -maxdepth 1 ... | head -1`; it neither checks written artifacts nor discovers/parses child transcripts. Child transcripts reside in nested directories (packages/coding-agent/src/session/sub-sessions.ts:4-6). This does not resolve fix entry 2's explicit requirement to validate required artifacts and reject incomplete captures.
-   - Change: Extend task 3.1's deterministic verification to check scenario-specific required written artifacts and the presence and readability of referenced subagent transcripts, parsing every retained JSONL. Demonstrate rejection when a required artifact or child transcript is missing or malformed. Keep behavioural judgment with the QA lane.
-   - Verifier: confirmed, blocking true, protected false: tasks.md:15 parses only the first top-level JSONL and checks metadata/rule files; absent written artifacts or missing/malformed nested child JSONL do not affect its result. sub-sessions.ts:4-6 confirms child transcripts are nested. design.md D3 requires retaining those transcripts and written files, but the planned QA rows judge main-session behaviour, not completeness/readability of the retained child evidence. Thus an ordinary partial capture can pass the stated integrity verification while losing required real-surface proof. This is a material evidence-integrity gap, not an accepted residual in gate.md; recapture being possible does not supply the missing proof.
+1. **PROCESS 4(c) — task 3.1 referenced child completeness**
+   - Defect: Counting all discovered JSONL files does not establish that every referenced subagent transcript was retained. An ordinary capture containing an advisor or nested child can lose an editing lane's transcript and still pass. This leaves the fix entry unresolved; damage is reversible by recapturing.
+   - Evidence: tasks.md:15 computes n from every JSONL except the selected main file and checks only n >= want; it never reconciles referenced child identities. packages/coding-agent/src/session/sub-sessions.ts:4-6 documents both nested children and advisor transcripts in the same directories. For head-mixed, losing one lane transcript while retaining the other lane and its nested child leaves n=2 and passes. design.md:37 nevertheless claims completeness.
+   - Change: Derive the expected child identities from retained session references and check each corresponding transcript, including nested references. Do not let unrelated or advisor transcripts satisfy a lane's requirement. Add a missing-referenced-child control where enough other JSONL files remain to satisfy the current count.
+   - Verifier: not triaged: the verifier has not returned
+
+2. **PROCESS 4(c) — task 3.1 integrity-control validity**
+   - Defect: The negative controls run a Verify command that also requires those controls' own not-yet-produced outputs. Consequently a broken capture that escapes its intended check can still produce exit 1 solely because a control record is absent. Recording that exit accepts a false negative-control proof. This undermines the requested evidence-integrity demonstration; damage is reversible by rerunning corrected controls.
+   - Evidence: tasks.md:15 says to run this task's Verify on each broken copy and then retain its output. That same Verify ends by checking the fixed original C=.../f1/integrity-control directory for all three 'exit 1' records. While those records are being generated, missing records themselves cause failure, regardless of whether the capture defect was detected.
+   - Change: Separate capture validation from validation of control outputs. Run only capture validation against each broken copy, require the expected defect-specific diagnostic and failure status, and validate the resulting control records afterward. Also require an intact copy to pass that same capture-only validation.
+   - Verifier: not triaged: the verifier has not returned
 
 ## Residuals
 
-- Reviewer note (not a blocker): The added missing-record and passing-record sessions resolve fix entry 1's real-surface coverage gap.
-- Reviewer note (not a blocker): The delta introduces no subsystem and replaces the removed capture checks with stronger checks, although those replacements remain incomplete.
+none
