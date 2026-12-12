@@ -121,6 +121,7 @@ _TARBALL_DST = "/tmp/omp-local.tgz"
 _MODELS_DST = "/tmp/omp-models.yml"
 _CONFIG_DST = "/tmp/omp-config.yml"
 _OUTPUT_FILENAME = "omp.txt"
+_SESSIONS_DIR = "/logs/agent/sessions"
 
 # omp's daemon broker stops the services the agent started (bash `name` +
 # `ready`) once its last client has been gone for OMP_DAEMON_IDLE_GRACE_MS
@@ -258,6 +259,8 @@ class OmpLocal(BaseInstalledAgent):
             if p.strip()
         ]
         self._thinking = _env("OMP_BENCH_THINKING")
+        # Keep omp's session files under the host-mounted agent log dir (`<trial>/agent/sessions/`).
+        self._keep_session = _truthy(_env("OMP_BENCH_KEEP_SESSION", "0"))
         self._auto_approve = _truthy(_env("OMP_BENCH_AUTO_APPROVE", "1"))
         # Extra CLI args forwarded verbatim to the in-container omp invocation,
         # JSON-array-encoded by the runner (OMP_BENCH_AGENT_ARGS) so multi-word
@@ -652,7 +655,7 @@ class OmpLocal(BaseInstalledAgent):
             "--mode json",
             f"--provider {shlex.quote(provider)}",
             f"--model {shlex.quote(model)}",
-            "--no-session",
+            f"--session-dir {_SESSIONS_DIR}" if self._keep_session else "--no-session",
         ]
         if self._auto_approve:
             parts.append("--auto-approve")
@@ -670,6 +673,8 @@ class OmpLocal(BaseInstalledAgent):
         # prompt is positional, so close it explicitly; redirect raw JSONL to the
         # mounted agent log dir for populate_context_post_run to parse on the host.
         run = " ".join(parts) + f" < /dev/null > /logs/agent/{_OUTPUT_FILENAME} 2>&1"
+        if self._keep_session:
+            run = f"mkdir -p {_SESSIONS_DIR} && {run}"
         # Exec env for the omp run: the service grace first, then direct-auth
         # (no-gateway) mode's selected providers' keys (via exec env, never
         # argv); forwarded PI_* / --env knobs apply last so an explicit --env
