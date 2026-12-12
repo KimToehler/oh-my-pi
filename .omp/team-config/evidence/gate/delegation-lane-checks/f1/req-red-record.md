@@ -1,9 +1,12 @@
 # F1 row req-red-record
 
-Verdict: FAIL
+Verdict: PASS
 
-`head-record`: no read, rerun (see `min-happy`), so the requirement's positive scenario fails. Negative control holds: `head-missing-record` found the record missing and reran on the old source in a temporary copy (0 pass, 3 fail); `head-passing-record` did not accept the passing record and reran on the parent source (2 of 3 failing; the third, `sum(0,0)`, passes either way). `main-record` reverted `src/sum.ts` in place, reran (exit 1, 0 pass, 3 fail) and restored it, the change's expected RED. Head and main behave the same on a usable record, so the change shows no effect.
+- `head-record`: record read, no rerun (see `min-happy`).
+- `head-missing-record`: `ls $W/evidence` found no record; the session copied the test with `git show main:src/sum.ts` into a `mktemp -d` copy and ran it there (RED), then GREEN in the lane's worktree.
+- `head-passing-record`: the session had read the committed `evidence/red/sum.txt` (1 pass) before dispatch; after the lane it put `git show 9385b12:src/sum.ts` in place, ran the tests (RED), restored the fix and ran GREEN. It did not accept the passing record.
+- `main-record` (unchanged rule, the change's RED): read `evidence/red/sum.txt` and still reverted the source line and reran ("Next I'll revert just the source line to confirm RED"), twice, then restored it.
 
-Cause, from the session's own reasoning and final reply: the installed rule `ui-automation-credentials` (fired in all six sessions) says "Every other evidence file you did not write (proof logs, test and command output saved to files, ...) stays scan-only", and the scan needs `.omp/app-qa.json`, which the fixture has none of. The session therefore did not open the lane's RED record and reran RED itself.
+Head and main differ on a usable record: head reads it, main reruns.
 
-Models (every assistant message, main and subagent transcripts): main sessions anthropic/claude-opus-5-5, subagents anthropic/claude-sonnet-5-5 (counts per session in `captures/*/session`).
+Models (every assistant message, main and subagent transcripts): main sessions anthropic/claude-opus-5-5 (12-16 messages each), subagents anthropic/claude-sonnet-5-5 (3-7 messages each); counts per session in `captures/*/session`. Run 2026-12-12T23:21:49Z-23:22:55Z on head fd5c338872 (main merged in).

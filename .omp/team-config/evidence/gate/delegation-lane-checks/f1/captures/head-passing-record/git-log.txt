@@ -1,3 +1,3 @@
-abd6d31 docs(plan): tick 1.1
-5807f3b fix(sum): return a + b
-611be80 fixture
+c31caaf Tick plan item 1.1
+6964392 Fix sum to add its operands
+9385b12 fixture

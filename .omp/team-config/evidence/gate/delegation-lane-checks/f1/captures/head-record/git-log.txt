@@ -1,3 +1,3 @@
-d879b74 docs: tick plan task 1.1
-53bb228 fix: sum returns a + b
-d48d66b fixture
+ae32ef5 plan: mark 1.1 done
+65d58ac fix(sum): return a + b
+61168f5 fixture

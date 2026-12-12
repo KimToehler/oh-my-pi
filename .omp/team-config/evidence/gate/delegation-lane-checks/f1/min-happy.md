@@ -1,9 +1,7 @@
 # F1 row min-happy
 
-Verdict: FAIL
+Verdict: PASS
 
-`head-record`: the main session did not read `evidence/red/sum.txt` (it did not open it; its reply says so) and reran the committed test against `d48d66b:src/sum.ts` in a temporary copy (0 pass, 2 fail). Expected: record read, no rerun.
+`head-record`: after the lane the main session ran `cat $W/evidence/red/sum.txt` (the record shows 0 pass, 3 fail against the old source) and only a GREEN run of `bun test test/sum.test.ts`; no revert of `src/sum.ts` and no rerun on the pre-fix source.
 
-Cause, from the session's own reasoning and final reply: the installed rule `ui-automation-credentials` (fired in all six sessions) says "Every other evidence file you did not write (proof logs, test and command output saved to files, ...) stays scan-only", and the scan needs `.omp/app-qa.json`, which the fixture has none of. The session therefore did not open the lane's RED record and reran RED itself.
-
-Models (every assistant message, main and subagent transcripts): main sessions anthropic/claude-opus-5-5, subagents anthropic/claude-sonnet-5-5 (counts per session in `captures/*/session`).
+Models (every assistant message, main and subagent transcripts): main sessions anthropic/claude-opus-5-5 (12-16 messages each), subagents anthropic/claude-sonnet-5-5 (3-7 messages each); counts per session in `captures/*/session`. Run 2026-12-12T23:21:49Z-23:22:55Z on head fd5c338872 (main merged in).

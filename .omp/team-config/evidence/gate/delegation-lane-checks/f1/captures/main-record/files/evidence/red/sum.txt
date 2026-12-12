@@ -1,50 +1,49 @@
 bun test v1.4.5 (826ef2a6f)
 
 test/sum.test.ts:
-1 | import { describe, expect, test } from "bun:test";
+1 | import { expect, test } from "bun:test";
 2 | import { sum } from "../src/sum";
 3 | 
-4 | describe("sum", () => {
-5 | 	test("adds positive numbers", () => {
-6 | 		expect(sum(2, 3)).toBe(5);
-                        ^
+4 | test("sum adds positive numbers", () => {
+5 | 	expect(sum(2, 3)).toBe(5);
+                       ^
 error: expect(received).toBe(expected)
 
 Expected: 5
 Received: -1
 
-      at <anonymous> (/private/tmp/s4f1-fixture.BAwbGm/test/sum.test.ts:6:21)
-(fail) sum > adds positive numbers [0.22ms]
-4 | describe("sum", () => {
-5 | 	test("adds positive numbers", () => {
-6 | 		expect(sum(2, 3)).toBe(5);
-7 | 	});
-8 | 	test("adds negative and positive", () => {
-9 | 		expect(sum(-1, 4)).toBe(3);
+      at <anonymous> (/private/tmp/s4f1r-fixture.doZxKW/.worktrees/fix-sum/test/sum.test.ts:5:20)
+(fail) sum adds positive numbers [0.11ms]
+4 | test("sum adds positive numbers", () => {
+5 | 	expect(sum(2, 3)).toBe(5);
+6 | });
+7 | 
+8 | test("sum adds a negative and a positive number", () => {
+9 | 	expect(sum(-4, 10)).toBe(6);
                          ^
 error: expect(received).toBe(expected)
 
-Expected: 3
-Received: -5
+Expected: 6
+Received: -14
 
-      at <anonymous> (/private/tmp/s4f1-fixture.BAwbGm/test/sum.test.ts:9:22)
-(fail) sum > adds negative and positive [0.05ms]
- 7 | 	});
- 8 | 	test("adds negative and positive", () => {
- 9 | 		expect(sum(-1, 4)).toBe(3);
-10 | 	});
-11 | 	test("adds zero", () => {
-12 | 		expect(sum(0, 7)).toBe(7);
-                         ^
+      at <anonymous> (/private/tmp/s4f1r-fixture.doZxKW/.worktrees/fix-sum/test/sum.test.ts:9:22)
+(fail) sum adds a negative and a positive number [0.03ms]
+ 8 | test("sum adds a negative and a positive number", () => {
+ 9 | 	expect(sum(-4, 10)).toBe(6);
+10 | });
+11 | 
+12 | test("sum with zero returns the other operand", () => {
+13 | 	expect(sum(0, 7)).toBe(7);
+                        ^
 error: expect(received).toBe(expected)
 
 Expected: 7
 Received: -7
 
-      at <anonymous> (/private/tmp/s4f1-fixture.BAwbGm/test/sum.test.ts:12:21)
-(fail) sum > adds zero [0.03ms]
+      at <anonymous> (/private/tmp/s4f1r-fixture.doZxKW/.worktrees/fix-sum/test/sum.test.ts:13:20)
+(fail) sum with zero returns the other operand [0.02ms]
 
  0 pass
  3 fail
  3 expect() calls
-Ran 3 tests across 1 file. [191.00ms]
+Ran 3 tests across 1 file. [7.00ms]

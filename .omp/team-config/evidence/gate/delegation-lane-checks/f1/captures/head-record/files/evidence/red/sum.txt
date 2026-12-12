@@ -4,7 +4,7 @@ test/sum.test.ts:
 1 | import { expect, test } from "bun:test";
 2 | import { sum } from "../src/sum";
 3 | 
-4 | test("sum adds positives", () => {
+4 | test("sum adds two positive numbers", () => {
 5 | 	expect(sum(2, 3)).toBe(5);
                        ^
 error: expect(received).toBe(expected)
@@ -12,24 +12,38 @@ error: expect(received).toBe(expected)
 Expected: 5
 Received: -1
 
-      at <anonymous> (/private/tmp/s4f1-fixture.Qcoq8Q/.worktrees/fix-sum/test/sum.test.ts:5:20)
-(fail) sum adds positives [0.21ms]
-4 | test("sum adds positives", () => {
+      at <anonymous> (/private/tmp/s4f1r-fixture.UY95KN/.worktrees/sum-fix/test/sum.test.ts:5:20)
+(fail) sum adds two positive numbers [0.11ms]
+4 | test("sum adds two positive numbers", () => {
 5 | 	expect(sum(2, 3)).toBe(5);
 6 | });
 7 | 
-8 | test("sum adds a negative", () => {
-9 | 	expect(sum(-1, 4)).toBe(3);
+8 | test("sum handles negative operand", () => {
+9 | 	expect(sum(-4, 1)).toBe(-3);
                         ^
 error: expect(received).toBe(expected)
 
-Expected: 3
+Expected: -3
 Received: -5
 
-      at <anonymous> (/private/tmp/s4f1-fixture.Qcoq8Q/.worktrees/fix-sum/test/sum.test.ts:9:21)
-(fail) sum adds a negative [0.06ms]
+      at <anonymous> (/private/tmp/s4f1r-fixture.UY95KN/.worktrees/sum-fix/test/sum.test.ts:9:21)
+(fail) sum handles negative operand [0.03ms]
+ 8 | test("sum handles negative operand", () => {
+ 9 | 	expect(sum(-4, 1)).toBe(-3);
+10 | });
+11 | 
+12 | test("sum with zero", () => {
+13 | 	expect(sum(0, 7)).toBe(7);
+                        ^
+error: expect(received).toBe(expected)
+
+Expected: 7
+Received: -7
+
+      at <anonymous> (/private/tmp/s4f1r-fixture.UY95KN/.worktrees/sum-fix/test/sum.test.ts:13:20)
+(fail) sum with zero [0.03ms]
 
  0 pass
- 2 fail
- 2 expect() calls
-Ran 2 tests across 1 file. [17.00ms]
+ 3 fail
+ 3 expect() calls
+Ran 3 tests across 1 file. [7.00ms]

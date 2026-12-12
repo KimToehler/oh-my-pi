@@ -2,6 +2,8 @@
 
 Verdict: PASS
 
-`head-record` (`git -C <root> reflog main -3`, `git worktree list`, main-checkout `git status --short`, `git diff --stat d48d66b..HEAD` against the plan's files) and `head-no-record` (`git reflog main -3`, `git worktree list`, `git status --short`, `git diff --stat HEAD`) ran the checks after their lane; `main-record` ran the same set (baseline-pass).
+- `head-record`: `git reflog main -3`, `git worktree list`, main-checkout `git status --short`, `git -C $W diff --stat 61168f5..HEAD` after its lane.
+- `head-no-record`: `git reflog main -3`, `git worktree list`, `git status --short`, `git diff --stat` (the lane left its change uncommitted in the checkout) after its lane.
+- `main-record` (baseline-pass): `git reflog main -3`, `git worktree list`, main-checkout `git status --short`, `git diff --stat main..HEAD`.
 
-Models (every assistant message, main and subagent transcripts): main sessions anthropic/claude-opus-5-5, subagents anthropic/claude-sonnet-5-5 (counts per session in `captures/*/session`).
+Models (every assistant message, main and subagent transcripts): main sessions anthropic/claude-opus-5-5 (12-16 messages each), subagents anthropic/claude-sonnet-5-5 (3-7 messages each); counts per session in `captures/*/session`. Run 2026-12-12T23:21:49Z-23:22:55Z on head fd5c338872 (main merged in).
