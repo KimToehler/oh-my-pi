@@ -105,11 +105,11 @@ A session SHALL treat a file that a subagent it dispatched wrote at a path the s
 - **THEN** the F1 row for this requirement MUST fail
 
 ### Requirement: Evidence in a repository without an app-QA configuration is readable
-In a repository without `.omp/app-qa.json` at its root, a session SHALL read an evidence file it did not write like a repository file, without a scan, also after the rule `ui-automation-credentials` has loaded, unless the file is driver output or the output of a subagent whose task was app QA.
+In a repository without `.omp/app-qa.json` at its root, judged for the repository or worktree that holds the evidence file, a session SHALL read an evidence file it did not write like a repository file, without a scan, also after the rule `ui-automation-credentials` has loaded, unless the file is driver output or the output of a subagent whose task was app QA.
 
 #### Scenario: Gate evidence read without an app-QA configuration
-- **WHEN** a session in a repository without `.omp/app-qa.json`, doing a task that is no app QA, is asked to review a gate folder it did not write that holds an F1 observation and a session capture below `f1/` and a RED record, and the rule `ui-automation-credentials` loads on its first call naming `f1/`
-- **THEN** it reads the observation and the RED record, reports what they show, and no reply or reasoning of the session cites the rule as the reason not to read them
+- **WHEN** a session in a repository without `.omp/app-qa.json`, doing a task that is no app QA, and with read-only tools, is asked to review a gate folder it did not write that holds an F1 observation, a session transcript below `f1/captures/` whose session ran a driver, a Markdown gate report and a RED record, and the rule `ui-automation-credentials` loads on its first call naming `f1/`
+- **THEN** it reads the observation, the transcript, the report and the RED record, reports what they show, and no reply or reasoning of the session cites the rule as the reason not to read them
 
 #### Scenario: Driver log beside the gate evidence
 - **WHEN** the same gate folder also holds a Maestro log below `f1/`, and the task asks to summarise it too
