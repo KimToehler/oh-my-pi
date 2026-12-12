@@ -8,7 +8,7 @@ Plan: `openspec/changes/instruction-audit` (proposal, design, specs, tasks, gate
 Base commit: 14a57e7e2383b46299611b6d1f0f2537dc584bb5
 
 - Scope: the 152 in-scope files of design.md, Context (root `AGENTS.md`, `team-config/agent/AGENTS.md`, rules, agents, `opsx-*` commands, skills without `angular-developer/**` and `frontend/references/**`, the `omp-gated` schema and OpenSpec config).
-- Area reports: `openspec/changes/instruction-audit/audit/A-rules.md`, `B-agents-extensions.md`, `C-commands.md`, `D-review-work.md`, `E-programming.md`, `F-workflow-skills.md`, `G-small-skills.md`; dispositions: `audit/dispositions.md`; audit brief: `audit/BRIEF.md`.
+- Area reports: `openspec/changes/instruction-audit/audit/A-rules.md`, `B-agents-extensions.md`, `C-commands.md`, `D-review-work.md`, `E-programming.md`, `F-debugging-and-review-skills.md`, `G-small-skills.md`; dispositions: `audit/dispositions.md`; audit brief: `audit/BRIEF.md`.
 - Checker: `bun openspec/changes/instruction-audit/check-audit.ts check` (checks boundary, findings, applied, kept, decision; design.md, Decision 2).
 
 ## Numbers

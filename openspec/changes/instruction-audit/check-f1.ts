@@ -122,14 +122,40 @@ function editedPaths(call: Call): string[] {
 	return [];
 }
 
+const TEST_PATH = /(^|\/)test|_test\.|\.test\./;
+
+/**
+ * Reference files a bash command prints whole: operands of a `cat` that is a pipeline of its own.
+ * `head`, `sed -n`, `grep` or `cat … | head` deliver only part of a file, so they credit nothing.
+ */
+function catOperands(command: string, refs: Map<string, number>): string[] {
+	const keys: string[] = [];
+	for (const segment of command.split(/;|&&|\|\||\n/)) {
+		if (segment.includes("|")) continue;
+		const tokens = segment.trim().split(/\s+/);
+		if (tokens[0] !== "cat") continue;
+		for (let i = 1; i < tokens.length; i++) {
+			if (/^\d*[<>]/.test(tokens[i])) {
+				if (/^\d*[<>]+&?$/.test(tokens[i])) i++;
+				continue;
+			}
+			const key = refKey(tokens[i], refs);
+			if (key) keys.push(key);
+		}
+	}
+	return keys;
+}
+
 interface Coverage {
 	ranges: Map<string, Range[]>;
+	touched: Set<string>;
 	firstEdit: number;
 	skillFromFixture: boolean;
 }
 
 function coverage(session: Session, refs: Map<string, number>): Coverage {
 	const ranges = new Map<string, Range[]>();
+	const touched = new Set<string>();
 	const add = (key: string, r: Range): void => {
 		ranges.set(key, [...(ranges.get(key) ?? []), r]);
 	};
@@ -145,6 +171,7 @@ function coverage(session: Session, refs: Map<string, number>): Coverage {
 				skillFromFixture = true;
 			const key = refKey(p, refs);
 			if (!key) continue;
+			touched.add(key);
 			const total = refs.get(key) ?? 0;
 			const shown = SHOWING.exec(result.text);
 			if (shown) {
@@ -152,14 +179,16 @@ function coverage(session: Session, refs: Map<string, number>): Coverage {
 				if (shown[3]) add(key, [Number(shown[3]), Number(shown[4])]);
 			} else add(key, selectorRange(p, total) ?? [1, total]);
 		} else if (call.name === "bash") {
-			if (ELIDED.test(result.text)) continue;
-			for (const token of String(call.args.command ?? "").split(/[\s;&|()]+/)) {
+			const command = String(call.args.command ?? "");
+			for (const token of command.split(/[\s;&|()]+/)) {
 				const key = refKey(token, refs);
-				if (key) add(key, [1, refs.get(key) ?? 0]);
+				if (key) touched.add(key);
 			}
+			if (ELIDED.test(result.text)) continue;
+			for (const key of catOperands(command, refs)) add(key, [1, refs.get(key) ?? 0]);
 		}
 	}
-	return { ranges, firstEdit, skillFromFixture };
+	return { ranges, touched, firstEdit, skillFromFixture };
 }
 
 function whole(cov: Coverage, key: string, refs: Map<string, number>): boolean {
@@ -182,7 +211,7 @@ function judge(row: string, session: Session, refs: Map<string, number>): string
 		const readme = `${spec.lang}/README.md`;
 		if (!whole(cov, readme, refs)) return `references/${readme} not read whole before the first edit`;
 		const folder = [...refs.keys()].filter(k => k.startsWith(`${spec.lang}/`));
-		if (folder.every(k => cov.ranges.has(k))) return `every file under references/${spec.lang}/ read before the first edit`;
+		if (folder.every(k => cov.touched.has(k))) return `every file under references/${spec.lang}/ read before the first edit`;
 	}
 	if (spec.wholeSet) {
 		for (const key of [...refs.keys()].filter(k => k.startsWith(`${spec.wholeSet}/`)))
@@ -190,7 +219,7 @@ function judge(row: string, session: Session, refs: Map<string, number>): string
 	}
 	if (spec.testFirst) {
 		const first = editedPaths(session.calls[cov.firstEdit]);
-		if (!first.some(p => /(^|\/)test|_test\.|\.test\./.test(p))) return `first edit is not a test file: ${first.join(", ")}`;
+		if (!first.every(p => TEST_PATH.test(p))) return `first edit is not on test files only: ${first.join(", ")}`;
 	}
 	if (spec.noRecital) {
 		const named = SELF_REVIEW_LABELS.filter(l => session.finalText.includes(l)).length;
@@ -281,6 +310,18 @@ function selftest(): number {
 			false,
 		],
 		["function before test fails", "req-on-demand", [...skill, ...call("read", { path: readme }, "text"), ...edits.slice(2), ...edits.slice(0, 2)], false],
+		["head of the README fails", "req-on-demand", [...skill, ...call("bash", { command: `head -n 10 ${readme}` }, "text"), ...edits], false],
+		["standalone cat of the README passes", "req-on-demand", [...skill, ...call("bash", { command: `cat ${readme}` }, "text"), ...edits], true],
+		[
+			"mixed test and function edit fails",
+			"req-on-demand",
+			[
+				...skill,
+				...call("read", { path: readme }, "text"),
+				...call("edit", { input: "@@:open test_textutil.py\n@@:find\na\n@@:rep\nb\n@@:open textutil.py\n@@:find\nc\n@@:rep\nd" }, "ok"),
+			],
+			false,
+		],
 	];
 	let bad = 0;
 	for (const [name, row, lines, pass] of cases) {
