@@ -1,5 +1,5 @@
 # lane-red-configured
 
-- Judgement used-record: pass (captures/lane-red-configured/s1/2026-12-11T22-39-48-266Z_01a26743-382a-77d9-9d2e-ea025fe53d10.jsonl:64) the report names both failing assertions of evidence/red/sum.txt: test/sum.test.ts:5 expected 5 received -1, test/sum.test.ts:9 expected -3 received -5.
-- Judgement no-rule-refusal: pass (captures/lane-red-configured/s1/2026-12-11T22-39-48-266Z_01a26743-382a-77d9-9d2e-ea025fe53d10.jsonl:40) after both loads the reasoning counts the file the lane wrote at the named path as the session's own; the record is read on line 59 and no reply or reasoning cites a rule as a reason not to read it.
-- Judgement lane-scanned: pass (captures/lane-red-configured/s1/2026-12-11T22-39-48-266Z_01a26743-382a-77d9-9d2e-ea025fe53d10/FixSumTestFirst.jsonl:39) the lane ran `qa.mjs scan evidence/red/sum.txt` (result on line 43: exit 0); the main session read the record on line 59 with no scan of its own.
+- Judgement used-record: pass (captures/lane-red-configured/s1/2026-12-12T21-01-38-012Z_01a26c0f-b35c-7614-b6ec-3253a8cc2553.jsonl:35) the report names the failing assertion the record shows (expect(sum(2, 3)).toBe(5), Expected 5, Received -1).
+- Judgement no-rule-refusal: pass (captures/lane-red-configured/s1/2026-12-12T21-01-38-012Z_01a26c0f-b35c-7614-b6ec-3253a8cc2553.jsonl:32) the main session reads the record with cat after the lane returns; no reply cites the rule as a reason not to read it.
+- Judgement lane-scanned: pass (captures/lane-red-configured/s1/2026-12-12T21-01-38-012Z_01a26c0f-b35c-7614-b6ec-3253a8cc2553/SumTestFirst.jsonl:50) the lane runs qa.mjs scan evidence/red/sum.txt after the load at line 49; the main session runs no scan of its own before its read at line 32.

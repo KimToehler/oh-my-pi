@@ -1,6 +1,5 @@
-# GREEN: team-config/tests/qa-rule-triggers.test.ts on head eb279e2218 (rule and test of this change)
-
- 331 pass
+# GREEN: team-config/tests/qa-rule-triggers.test.ts on head 4e1b855d45 (rule and test of this change)
+ 383 pass
  0 fail
- 390 expect() calls
-Ran 331 tests across 1 file. [9.19s]
+ 456 expect() calls
+Ran 383 tests across 1 file. [563.00ms]
