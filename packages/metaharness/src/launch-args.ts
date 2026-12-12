@@ -17,6 +17,8 @@ export type TaskPlatform = "linux/amd64" | "linux/arm64";
 export interface LaunchRequest {
 	/** Executor-owned omp settings (dotted key to JSON value); emitted as `--setting key=<json>`. */
 	settings?: Record<string, unknown>;
+	/** Keep omp session files under each trial's `agent/sessions/`; emitted as `--keep-session`. */
+	keepSession?: boolean;
 	/** Benchmark adapter to execute. */
 	benchmark?: BenchmarkKind;
 	model: string;
@@ -322,6 +324,7 @@ export function harborRunnerArgs(
 	for (const key of Object.keys(request.settings ?? {}).sort()) {
 		argv.push("--setting", `${key}=${JSON.stringify(request.settings?.[key])}`);
 	}
+	if (request.keepSession) argv.push("--keep-session");
 	for (const task of request.include ?? []) argv.push("--include", task);
 	if (request.prewalk) {
 		argv.push("--agent-arg", "--prewalk");

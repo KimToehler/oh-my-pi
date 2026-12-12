@@ -110,3 +110,27 @@ describe("overlay with suite settings", () => {
 		}
 	});
 });
+
+describe("suite keepSession", () => {
+	it("accepts true and false, rejects non-booleans", () => {
+		expect(parseSuiteManifest({ ...BASE, keepSession: true }).keepSession).toBe(true);
+		expect(parseSuiteManifest({ ...BASE, keepSession: false }).keepSession).toBeUndefined();
+		for (const keepSession of ["true", 1, null, {}]) {
+			expect(() => parseSuiteManifest({ ...BASE, keepSession })).toThrow();
+		}
+	});
+	it("keeps the hash of absent/false manifests byte-identical and changes it for true, after settings", () => {
+		expect(suiteHash(parseSuiteManifest({ ...BASE, keepSession: false }), null)).toBe(PINNED_NO_SETTINGS_HASH);
+		const on = parseSuiteManifest({ ...BASE, settings: SETTINGS, keepSession: true });
+		expect(suiteHash(on, null)).not.toBe(suiteHash(parseSuiteManifest({ ...BASE, settings: SETTINGS }), null));
+		expect(canonicalSuiteJson(on).endsWith('["keepSession",true]]')).toBe(true);
+		expect(canonicalSuiteJson(on).indexOf('"settings"')).toBeLessThan(
+			canonicalSuiteJson(on).indexOf('"keepSession"'),
+		);
+	});
+	it("emits --keep-session in launch argv only when set", () => {
+		const base = { jobsDir: "/tmp/j", jobName: "j", dataset: "terminal-bench@2.0" };
+		expect(harborRunnerArgs({ model: "m/x", keepSession: true }, base)).toContain("--keep-session");
+		expect(harborRunnerArgs({ model: "m/x" }, base)).not.toContain("--keep-session");
+	});
+});

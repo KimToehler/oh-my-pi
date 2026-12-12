@@ -193,6 +193,7 @@ export async function buildEvalLaunch(input: EvalLaunchInput): Promise<LaunchReq
 		suiteId: manifest.id,
 		suiteHash: suite.hash,
 		...(manifest.settings === undefined ? {} : { settings: manifest.settings }),
+		...(manifest.keepSession === true ? { keepSession: true } : {}),
 		taskHash: suiteTaskHash(suite),
 		...fields,
 		modelsYaml: snapshot,

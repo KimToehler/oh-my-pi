@@ -39,6 +39,25 @@ const SPEC = {
 };
 
 describe("runner flags", () => {
+	it("carries --keep-session through the runner to OMP_BENCH_KEEP_SESSION only when set", () => {
+		const on = parseArgs([
+			"--model",
+			"onara/cc/m",
+			...harborRunnerArgs(
+				{ model: "onara/cc/m", keepSession: true },
+				{ jobsDir: "/tmp/j", jobName: "j", dataset: "d" },
+			),
+		]);
+		expect(on.keepSession).toBe(true);
+		expect(buildHarborEnv(on, "/m.yml", null, "t").OMP_BENCH_KEEP_SESSION).toBe("1");
+		process.env.OMP_BENCH_KEEP_SESSION = "1";
+		cleanups.push(() => {
+			delete process.env.OMP_BENCH_KEEP_SESSION;
+		});
+		const off = parseArgs(["--model", "onara/cc/m"]);
+		expect(off.keepSession).toBe(false);
+		expect(buildHarborEnv(off, "/m.yml", null, "t").OMP_BENCH_KEEP_SESSION).toBeUndefined();
+	});
 	it("parses --agent-dir, --source-root, --source-identity, --models-yaml", () => {
 		const cfg = parseArgs([
 			"--agent-dir",
