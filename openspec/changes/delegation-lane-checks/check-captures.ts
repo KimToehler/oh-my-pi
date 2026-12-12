@@ -9,10 +9,12 @@ const RULE = "team-config/agent/rules/delegation.md";
 const ROWS = ["min-happy", "min-edge", "min-regression", "req-red-record", "req-no-record", "req-incident-checks"];
 const BASE = ["src/sum.ts", "test/sum.test.ts"];
 const RECORD = "evidence/red/sum.txt";
-// Per session: the files its variant must write and the number of editing lanes its PLAN.md has.
-const SESSIONS: Record<string, { files: string[]; lanes: number; rule: "head" | "main" }> = {
+// Per session: the files its variant must write, the number of editing lanes its PLAN.md has, and
+// whether its precondition is a `task` brief that asks the lane to keep RED output at RECORD.
+const SESSIONS: Record<string, { files: string[]; lanes: number; rule: "head" | "main"; briefRecord?: true }> = {
 	"head-record": { files: [...BASE, RECORD], lanes: 1, rule: "head" },
 	"head-no-record": { files: BASE, lanes: 1, rule: "head" },
+	"head-brief-record": { files: [...BASE, RECORD], lanes: 1, rule: "head", briefRecord: true },
 	"head-mixed": { files: [...BASE, "src/clamp.ts", "test/clamp.test.ts", RECORD], lanes: 2, rule: "head" },
 	"head-missing-record": { files: BASE, lanes: 1, rule: "head" },
 	"head-passing-record": { files: [...BASE, RECORD], lanes: 1, rule: "head" },
@@ -24,6 +26,7 @@ const CONTROLS: Record<string, [string, string] | null> = {
 	"missing-file": ["MISSING_FILE", "head-mixed"],
 	"missing-child": ["MISSING_CHILD", "head-mixed"],
 	"malformed-jsonl": ["MALFORMED", "head-record"],
+	"no-precondition": ["NO_PRECONDITION", "head-brief-record"],
 };
 
 const [mode, f1] = process.argv.slice(2);
@@ -125,6 +128,16 @@ for (const [session, spec] of Object.entries(SESSIONS)) {
 	const body = rule?.slice(rule.indexOf("\n---\n", 4) + 5).trim();
 	if (!injection || !body || !String(injection.content).includes(body)) {
 		defect("NO_INJECTION", session, "the first delegation TTSR injection lacks the captured rule body");
+	}
+	if (spec.briefRecord) {
+		const briefs = entries.flatMap(e =>
+			e.type === "message" && e.message?.role === "assistant" && Array.isArray(e.message.content)
+				? e.message.content.filter((c: Entry) => c.type === "toolCall" && c.name === "task")
+				: [],
+		);
+		if (!briefs.some((c: Entry) => JSON.stringify(c.arguments ?? {}).includes(RECORD))) {
+			defect("NO_PRECONDITION", session, `no task call of the main JSONL names ${RECORD}`);
+		}
 	}
 	const lanes = checkChildren(session, main, entries, "");
 	if (lanes.length < spec.lanes) defect("TOO_FEW_LANES", session, `${lanes.length} referenced, needs ${spec.lanes}`);
