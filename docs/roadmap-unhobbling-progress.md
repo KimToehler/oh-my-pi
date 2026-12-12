@@ -22,3 +22,4 @@ Roadmap: `docs/roadmap-unhobbling.md`. One line per slice state change:
 2026-12-12T11:03Z S2b planned .worktrees/unhobbling-s2b/openspec/changes/seed-effort-calibration
 2026-12-12T11:17Z S2b applied c2a7333069
 2026-12-12T11:21Z S2b merged 3d2d6e9d32
+2026-12-12T12:41Z S6 planned .worktrees/instruction-audit/openspec/changes/instruction-audit
