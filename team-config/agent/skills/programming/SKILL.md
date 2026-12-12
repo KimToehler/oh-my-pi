@@ -309,7 +309,7 @@ After every code-writing session, check your diff against these before declaring
 
 ## Per-language jump table
 
-**Read the README for your language fully before writing code; load the other files the table names when the task needs them.**
+**Read the README for your language fully before writing code; load the other files the table names when the task needs them.** A read whose result ends in a `[Showing lines` notice delivered part of the file: read on from the line the notice names before you write code. Read each reference with its own `read` call, not one joined `cat`, whose output limit drops the middle of a long result.
 
 ### Python (`.py`, `.pyi`)
 
