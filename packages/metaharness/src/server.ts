@@ -189,6 +189,7 @@ async function resolveEvoInheritance(
 		"suiteHash",
 		"taskHash",
 		"thinking",
+		"settings",
 		"modelsYaml",
 		"noGateway",
 		"providerProxy",
@@ -228,7 +229,7 @@ async function resolveEvoInheritance(
 	const fields = variantLaunchFields(
 		store.jobsDir,
 		variant,
-		{ model: cfg.model, thinking: cfg.thinking },
+		{ model: cfg.model, thinking: cfg.thinking, settings: cfg.settings },
 		defaultSourceRoot,
 	);
 	return { ...inherited, ...fields };

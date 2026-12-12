@@ -11,6 +11,7 @@ import {
 	requiredString,
 	stringArray,
 } from "./boundary";
+import { canonicalJson } from "./overlay";
 import { assertSuiteTasksIntact, canonicalTaskHashes, pinSuiteTasks, taskKey, type TaskHashes } from "./suite-tasks";
 
 export { taskKey };
@@ -38,6 +39,8 @@ export interface SuiteManifest {
 	minAttemptsPerTask: number;
 	/** Evaluation concurrency, pre-declared so parent and child always run under the same load; see `compare.ts`. */
 	concurrency: number;
+	/** Executor-owned dotted omp settings, applied last over the overlay (after role pinning); part of the suite identity. */
+	settings?: Record<string, unknown>;
 }
 
 export interface StoredSuite {
@@ -65,12 +68,34 @@ const FIELDS = [
 	"minAttemptsPerTask",
 	"concurrency",
 ] as const;
+const SETTING_KEY = /^[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)*$/;
+
+function isJsonValue(value: unknown): boolean {
+	if (value === null || typeof value === "string" || typeof value === "boolean") return true;
+	if (typeof value === "number") return Number.isFinite(value);
+	if (Array.isArray(value)) return value.every(isJsonValue);
+	if (typeof value === "object" && Object.getPrototypeOf(value) === Object.prototype) {
+		return Object.values(value as Record<string, unknown>).every(isJsonValue);
+	}
+	return false;
+}
+
+function parseSettings(raw: unknown): Record<string, unknown> {
+	const settings = expectObject(raw, "suite.settings");
+	const entries = Object.entries(settings);
+	if (entries.length === 0) throw badRequest("suite.settings must not be empty when present");
+	for (const [key, value] of entries) {
+		if (!SETTING_KEY.test(key)) throw badRequest(`suite.settings key '${key}' must be a dotted identifier path`);
+		if (!isJsonValue(value)) throw badRequest(`suite.settings['${key}'] must be a JSON value`);
+	}
+	return settings;
+}
 const THINKING_LEVELS = ["off", "minimal", "low", "medium", "high", "xhigh", "max"];
 
 /** Parse a suite manifest; rejects unknown fields, implicit sampling, empty/duplicate includes. */
 export function parseSuiteManifest(raw: unknown): SuiteManifest {
 	const obj = expectObject(raw, "suite");
-	rejectUnknownKeys(obj, FIELDS, "suite");
+	rejectUnknownKeys(obj, [...FIELDS, "settings"], "suite");
 	const id = requiredString(obj, "id", "suite");
 	if (!/^[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(id)) throw badRequest("suite.id must match [A-Za-z0-9][A-Za-z0-9_.-]*");
 	const split = enumValue(obj, "split", "suite", SUITE_SPLITS);
@@ -113,6 +138,7 @@ export function parseSuiteManifest(raw: unknown): SuiteManifest {
 	const thinking = requiredString(obj, "thinking", "suite");
 	if (!THINKING_LEVELS.includes(thinking))
 		throw badRequest(`suite.thinking must be one of ${THINKING_LEVELS.join("|")}`);
+	const settings = obj.settings === undefined ? undefined : parseSettings(obj.settings);
 	return {
 		id,
 		split,
@@ -128,12 +154,16 @@ export function parseSuiteManifest(raw: unknown): SuiteManifest {
 		minPairedTasks,
 		minAttemptsPerTask,
 		concurrency,
+		...(settings === undefined ? {} : { settings }),
 	};
 }
 
 /** Canonical JSON: fixed field order so equal manifests hash equally. */
 export function canonicalSuiteJson(manifest: SuiteManifest): string {
-	return JSON.stringify(FIELDS.map(key => [key, manifest[key]]));
+	const entries: [string, unknown][] = FIELDS.map(key => [key, manifest[key]]);
+	// Appended only when present so manifests stored before this field existed re-hash to their recorded identity.
+	if (manifest.settings !== undefined) entries.push(["settings", JSON.parse(canonicalJson(manifest.settings))]);
+	return JSON.stringify(entries);
 }
 
 /** Suite identity: the manifest AND the evaluated task bytes, so equal manifests over different bytes differ. */

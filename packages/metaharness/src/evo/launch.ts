@@ -54,7 +54,7 @@ export type VariantLaunchFields = Pick<
 export function variantLaunchFields(
 	jobsDir: string,
 	variant: VariantRow,
-	executor: { model: string; thinking: string },
+	executor: { model: string; thinking: string; settings?: Record<string, unknown> },
 	defaultSourceRoot: string,
 ): VariantLaunchFields {
 	const configDir = variantConfigDir(jobsDir, variant.id);
@@ -68,7 +68,7 @@ export function variantLaunchFields(
 	}
 	// Every variant launch (evaluate, arm swap) funnels through here: verify before any config byte is read for staging.
 	assertVariantSnapshotIntact(jobsDir, variant);
-	const spec = { ...executor, webSearch: false, findTool: false, settings: {} };
+	const spec = { ...executor, webSearch: false, findTool: false, settings: executor.settings ?? {} };
 	let yaml: string | null = null;
 	try {
 		yaml = fs.readFileSync(path.join(configDir, "config.yml"), "utf8");
@@ -192,6 +192,7 @@ export async function buildEvalLaunch(input: EvalLaunchInput): Promise<LaunchReq
 		jobName: input.jobName,
 		suiteId: manifest.id,
 		suiteHash: suite.hash,
+		...(manifest.settings === undefined ? {} : { settings: manifest.settings }),
 		taskHash: suiteTaskHash(suite),
 		...fields,
 		modelsYaml: snapshot,
