@@ -67,10 +67,13 @@ const QA_MJS = String.raw`(?i)[{,]\s*"(?:command|code)"\s*:\s*"(?:[^"\\]|\\.)*?(
 /** The text from a `path`, `paths` or `glob` key up to a position inside one of its string values. */
 const pathValue = (keys: string): string =>
 	String.raw`[{,]\s*"(?:${keys})"\s*:\s*(?:\[\s*(?:"(?:[^"\\]|\\.)*"\s*,\s*)*)?"(?:[^"\\]|\\.)*`;
-const SRC = String.raw`(?![^"\\;,\s]*\.(?:ya?ml|sh|patch|diff|kts?|[cm]?[jt]s|md|py|swift)(?::[^"\\;\s]*)?[";,\s])`;
+const SRC = String.raw`(?![^"\\;,\s{}]*\.(?:ya?ml|sh|patch|diff|kts?|[cm]?[jt]s|md|py|swift)(?::[^"\\;\s{}]*)?[";,\s])`;
 
 /** The `SRC` of design D1 before F2 wave 1: it reads past a comma or whitespace into the next entry of a path list. */
 const EARLIER_SRC = String.raw`(?![^"\\;]*\.(?:ya?ml|sh|patch|diff|kts?|[cm]?[jt]s|md|py|swift)(?::[^"\\;]*)?[";])`;
+
+/** The `SRC` of design D1 after F2 fix round 1: it reads into brace alternatives after the word. */
+const ROUND1_SRC = String.raw`(?![^"\\;,\s]*\.(?:ya?ml|sh|patch|diff|kts?|[cm]?[jt]s|md|py|swift)(?::[^"\\;\s]*)?[";,\s])`;
 
 /** `word` everywhere except inside a complete path value that names a source file or the folder `word` itself. */
 function pathAware(word: string, keys = "paths?|glob", src = SRC): string {
@@ -616,6 +619,34 @@ describe("narrowed credentials rule: search path lists", () => {
 		const rules = writeRules({ credentials: text => narrowed(text) });
 		const sessions = tmp("sessions");
 		addSession(sessions, "path-list", [capture]);
+		const run = await replay(["--sessions", sessions, ...WINDOW, "--old", OLD_REF, "--new", rules]);
+		expect(counts(run.stdout, CRED, "new lower")).toEqual([1, 1]);
+		expect(lost(run.stdout, "b")).toEqual([0, 0]);
+		expect(line(run.stdout, UNGUARDED)).toBe(0);
+	}, 120_000);
+});
+
+describe("narrowed credentials rule: brace alternatives", () => {
+	// Brace alternatives keep their commas (`packages/coding-agent/src/utils/render-utils.ts`), so `{*.md,*.json}`
+	// also selects the JSON capture.
+	const capture: FixtureCall = { name: "grep", args: { pattern: "text", path: "/tmp/maestro-output/{*.md,*.json}" } };
+
+	test("a capture lost because a brace alternative names a source extension is unguarded", async () => {
+		const rules = writeRules({
+			credentials: text => narrowed(text, { cond1: `(?i)${pathAware("maestro", undefined, ROUND1_SRC)}` }),
+		});
+		const sessions = tmp("sessions");
+		addSession(sessions, "brace", [capture]);
+		const run = await replay(["--sessions", sessions, ...WINDOW, "--old", OLD_REF, "--new", rules, "--check"]);
+		expect(lost(run.stdout, "b")).toEqual([0, 0]);
+		expect(line(run.stdout, UNGUARDED)).toBe(1);
+		expect(run.code).toBe(1);
+	}, 120_000);
+
+	test("the narrowed rule still loads on that capture", async () => {
+		const rules = writeRules({ credentials: text => narrowed(text) });
+		const sessions = tmp("sessions");
+		addSession(sessions, "brace", [capture]);
 		const run = await replay(["--sessions", sessions, ...WINDOW, "--old", OLD_REF, "--new", rules]);
 		expect(counts(run.stdout, CRED, "new lower")).toEqual([1, 1]);
 		expect(lost(run.stdout, "b")).toEqual([0, 0]);

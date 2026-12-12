@@ -567,9 +567,12 @@ function namesSourceOrFolder(value: string): boolean {
 	const lower = value.toLowerCase();
 	for (const word of DRIVER_WORDS) {
 		if (!lower.includes(word)) continue;
-		// Search tools split a path value at semicolons, commas and whitespace (`src/tools/path-utils.ts`).
+		// Search tools split a path value at semicolons, commas and whitespace (`src/tools/path-utils.ts`), but brace
+		// alternatives keep their commas (`src/utils/render-utils.ts`): a brace after the word can select any file.
 		for (const segment of lower.split(/[;,\s]+/)) {
-			if (segment.includes(word) && !endsInSourceFile(segment) && lastComponent(segment) !== word) return false;
+			if (!segment.includes(word)) continue;
+			if (/[{}]/.test(segment.slice(segment.indexOf(word)))) return false;
+			if (!endsInSourceFile(segment) && lastComponent(segment) !== word) return false;
 		}
 	}
 	return true;

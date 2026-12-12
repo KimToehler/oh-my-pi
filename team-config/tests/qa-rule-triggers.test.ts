@@ -34,7 +34,7 @@ async function loadRule(name: string): Promise<Rule> {
 /** Path-value pattern PV of design D1: from a `path`, `paths` or `glob` key up to a position inside one of its strings. */
 const PV = String.raw`[{,]\s*"(?:paths?|glob)"\s*:\s*(?:\[\s*(?:"(?:[^"\\]|\\.)*"\s*,\s*)*)?"(?:[^"\\]|\\.)*`;
 /** Lookahead SRC of design D1: the rest of the path value names a source file. */
-const SRC = String.raw`(?![^"\\;,\s]*\.(?:ya?ml|sh|patch|diff|kts?|[cm]?[jt]s|md|py|swift)(?::[^"\\;\s]*)?[";,\s])`;
+const SRC = String.raw`(?![^"\\;,\s{}]*\.(?:ya?ml|sh|patch|diff|kts?|[cm]?[jt]s|md|py|swift)(?::[^"\\;\s{}]*)?[";,\s])`;
 /** IP(X) of design D1: X inside a complete path value that names neither a source file nor the folder X itself. */
 const IP = (word: string) => String.raw`(?<=${PV})(?=(?:[^"\\]|\\.)*")(?:(?<![/";])${word}|${word}(?!\/?[";]))${SRC}`;
 
@@ -288,6 +288,11 @@ const RU_DRIVER_WORD_TRIGGER: Row[] = [
 	grep({ pattern: "text", path: "/tmp/maestro-output/home.json src/version.ts" }),
 	grep({ pattern: "text", path: "/tmp/app-qa-drivers-output/home.json,src/version.ts" }),
 	glob({ path: "/tmp/maestro-output/*.json src/a.ts" }),
+	// Brace alternatives keep their commas (`src/utils/render-utils.ts`): a source extension in one exempts nothing.
+	grep({ pattern: "text", path: "/tmp/maestro-output/{*.md,*.json}" }),
+	grep({ pattern: "text", path: "/tmp/app-qa-drivers-output/{*.md,*.json}" }),
+	glob({ path: "/tmp/maestro-output/{home.md,home.json}" }),
+	read("app_kmp/maestro/a.yaml:{1,2}"),
 	bash('node "$D/qa.mjs" flow'),
 	bash("node qa.mjs desktop attach"),
 	bash("node qa.mjs preflight"),
@@ -310,6 +315,7 @@ const RU_SOURCE_READ_MUST_NOT: Row[] = [
 	read("app_kmp/scripts/maestro-cooking.test.sh:1-110"),
 	read("app_kmp/maestro/meal-plan.yaml:5-16,960-973"),
 	grep({ pattern: "x", path: "app_kmp/maestro/a.yaml,app_kmp/maestro/b.yaml" }),
+	glob({ path: "{a,b}/maestro/flow.yaml" }),
 	read("/tmp/p/app_kmp__maestro__a.yaml.patch"),
 	read("team-config/agent/skills/app-qa-drivers/scripts/qa.mjs"),
 	grep({ pattern: "x", path: "team-config/agent/skills/app-qa-drivers" }),
