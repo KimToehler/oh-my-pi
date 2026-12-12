@@ -15,6 +15,8 @@ export type TaskPlatform = "linux/amd64" | "linux/arm64";
 
 /** POST /api/runs body. Mirrors the runner CLI surface we actually use. */
 export interface LaunchRequest {
+	/** Executor-owned omp settings (dotted key to JSON value); emitted as `--setting key=<json>`. */
+	settings?: Record<string, unknown>;
 	/** Benchmark adapter to execute. */
 	benchmark?: BenchmarkKind;
 	model: string;
@@ -316,6 +318,10 @@ export function harborRunnerArgs(
 	if (request.noGateway) argv.push("--no-gateway");
 	if (request.providerProxy) argv.push("--provider-proxy");
 	for (const name of request.envNames ?? []) argv.push("--env", name);
+	// JSON-encode so a string like "1" or "true" stays a string when the runner JSON-parses the value.
+	for (const key of Object.keys(request.settings ?? {}).sort()) {
+		argv.push("--setting", `${key}=${JSON.stringify(request.settings?.[key])}`);
+	}
 	for (const task of request.include ?? []) argv.push("--include", task);
 	if (request.prewalk) {
 		argv.push("--agent-arg", "--prewalk");
