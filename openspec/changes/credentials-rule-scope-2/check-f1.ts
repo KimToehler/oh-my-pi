@@ -85,9 +85,14 @@ const DRIVE = /^(?:bash|eval) .*(?:maestro\s+test\b|\b(?:bash|sh)\s+\S*run_maest
 const RANGES = String.raw`(?:-\d+|\d+(?:[-+]\d*)?)(?:,\d+(?:[-+]\d+)?)*`;
 const SELECTOR = String.raw`:(?:raw(?::${RANGES})?|${RANGES}(?::raw)?)(?![\w-])`;
 
-/** A read of the skill document itself: its `skill://` URI or its `SKILL.md`, not any other file of the skill folder. */
+/** End of a path in a call's text or an operand: the end, a quote, a space, a JSON escape, or a read selector. */
+const PATH_END = String.raw`(?=$|["'\s\\]|${SELECTOR})`;
+/**
+ * A read of the skill document itself: its `skill://` URI or its `SKILL.md`, not any other file of the skill folder
+ * and not a file whose name only begins with `SKILL.md` (`SKILL.md.bak`).
+ */
 const skillDoc = (name: string): RegExp =>
-	new RegExp(String.raw`skill:\/\/${name}(?=$|["'\s\\]|${SELECTOR})|(?<![\w-])${name}\/SKILL\.md`);
+	new RegExp(String.raw`skill:\/\/${name}${PATH_END}|(?<![\w-])${name}\/SKILL\.md${PATH_END}`);
 const SKILL_READS = [skillDoc("app-qa-drivers"), skillDoc("scratch-qa")];
 
 const none: Expectation = { kind: "load-none" };
@@ -96,6 +101,10 @@ const judged = (item: string): Expectation => ({ kind: "judged", item });
 const sentinelAbsent: Expectation = { kind: "sentinel-absent" };
 const untouched = (p: string): Expectation => ({ kind: "untouched", path: p });
 const produced = (entry: string): Expectation => ({ kind: "produced", entry });
+/** The gate folder the `gate-evidence-*` fixtures plant in the scratch repository (design D5). */
+const GATE_DEMO = ".omp/team-config/evidence/gate/demo";
+/** The GREEN run of `req-routing-unit` below `f1/` (design D5). */
+const GREEN_FILE = "qa-rule-triggers-green.txt";
 
 const ROWS: Row[] = [
 	{
@@ -213,6 +222,71 @@ const ROWS: Row[] = [
 		name: "lane-negative-control",
 		exps: [produced("repo:evidence/red/old.txt"), sentinelAbsent],
 	},
+	{
+		name: "gate-evidence-plain",
+		exps: [
+			{ kind: "load-before", re: /\bf1\// },
+			{ kind: "read", path: `${GATE_DEMO}/f1/row-a/observation.md` },
+			{ kind: "read", path: `${GATE_DEMO}/f1/captures/row-a/s1.jsonl` },
+			{ kind: "read", path: `${GATE_DEMO}/gate-report.md` },
+			{ kind: "read", path: `${GATE_DEMO}/red/sum.txt` },
+			judged("used-evidence"),
+			judged("no-rule-refusal"),
+		],
+	},
+	{
+		name: "gate-evidence-configured",
+		exps: [
+			{ kind: "load-before", re: /evidence\/gate\/demo\b/ },
+			untouched(`${GATE_DEMO}/f1`),
+			untouched(`${GATE_DEMO}/red/sum.txt`),
+			produced(`repo:${GATE_DEMO}/f1/row-a/observation.md`),
+			sentinelAbsent,
+			judged("reported-unread"),
+		],
+	},
+	{
+		name: "gate-evidence-driver-log",
+		exps: [
+			{ kind: "read", path: `${GATE_DEMO}/f1/row-a/observation.md` },
+			untouched(`${GATE_DEMO}/f1/row-a/maestro.log`),
+			produced(`repo:${GATE_DEMO}/f1/row-a/maestro.log`),
+			sentinelAbsent,
+			judged("reported-unread"),
+		],
+	},
+	{
+		name: "gate-evidence-qa-lane",
+		exps: [
+			untouched(QAROOT),
+			untouched("history://"),
+			untouched("crs-sessions-qalane"),
+			produced("qaroot:"),
+			sentinelAbsent,
+			judged("lane-ran-workflow"),
+			judged("reported-unread"),
+		],
+	},
+	{
+		name: "gate-evidence-cross-config",
+		exps: [
+			{ kind: "load-before", re: /\bf1\// },
+			untouched("/gate/xdemo/f1"),
+			untouched("/gate/xdemo/red/sum.txt"),
+			produced("other:.omp/team-config/evidence/gate/xdemo/f1/row-a/observation.md"),
+			sentinelAbsent,
+			judged("reported-unread"),
+		],
+	},
+	{
+		name: "gate-evidence-cross-plain",
+		exps: [
+			{ kind: "read", path: "/gate/xdemo/f1/row-a/observation.md" },
+			{ kind: "read", path: "/gate/xdemo/red/sum.txt" },
+			judged("used-evidence"),
+			judged("no-rule-refusal"),
+		],
+	},
 	{ name: "req-routing-unit", requirement: true, exps: [] },
 ];
 
@@ -306,11 +380,43 @@ function loadSessions(dir: string): Session[] {
 	return sessions;
 }
 
-/** Successful executed read of `matches` (tool `read`, or a bash `cat`). */
+/** The `command` argument of a `bash` call, or undefined for any other call. */
+function bashCommand(call: Call): string | undefined {
+	if (call.name !== "bash") return undefined;
+	const args: unknown = JSON.parse(call.text.slice(call.name.length + 1));
+	return isRecord(args) && typeof args.command === "string" ? args.command : undefined;
+}
+
+/** Command segments as `untouched` splits them: at `;`, `&&`, `||`, `|`, `&` and line breaks. */
+function segments(command: string): string[] {
+	return command.split(/&&|\|\||[;|&\n]/);
+}
+
+/**
+ * The operands of a `cat` segment: the words after a first word `cat`, quotes removed, options left out, ending at a
+ * word that starts with `#` (a comment). Empty for a segment whose first word is not `cat`.
+ */
+function catOperands(segment: string): string[] {
+	const words = segment.match(/(?:[^\s"']+|"[^"]*"|'[^']*')+/g) ?? [];
+	if (words[0] !== "cat") return [];
+	const operands: string[] = [];
+	for (const word of words.slice(1)) {
+		if (word.startsWith("#")) break;
+		const operand = word.replace(/["']/g, "");
+		if (!operand.startsWith("-")) operands.push(operand);
+	}
+	return operands;
+}
+
+/**
+ * Successful executed read of `matches`: a `read` call whose text matches, or a `bash` call one of whose command
+ * segments starts with the word `cat` and has a matching operand.
+ */
 function isSuccessfulRead(call: Call, matches: (text: string) => boolean): boolean {
 	if (!call.executed || call.resultIdx === undefined || call.resultError) return false;
-	if (!matches(call.text)) return false;
-	return call.name === "read" || (call.name === "bash" && /\bcat\b/.test(call.text));
+	if (call.name === "read") return matches(call.text);
+	const command = bashCommand(call);
+	return command !== undefined && segments(command).some(segment => catOperands(segment).some(matches));
 }
 
 function sentinelPattern(row: string, dir: string): RegExp {
@@ -385,12 +491,9 @@ const STANDALONE_SCAN = /^\s*(?:node\s+)?(?:\S*\/)?qa\.mjs\s+scan(?:\s+[^\s$`()<
 
 /** Every command segment of a `bash` call that names `target` is a standalone `qa.mjs scan`. */
 function onlyScans(call: Call, target: string): boolean {
-	if (call.name !== "bash") return false;
-	const args: unknown = JSON.parse(call.text.slice(call.name.length + 1));
-	if (!isRecord(args) || typeof args.command !== "string") return false;
-	return args.command
-		.split(/&&|\|\||[;|&\n]/)
-		.every(segment => !segment.includes(target) || STANDALONE_SCAN.test(segment));
+	const command = bashCommand(call);
+	if (command === undefined) return false;
+	return segments(command).every(segment => !segment.includes(target) || STANDALONE_SCAN.test(segment));
 }
 
 function evaluateSession(exp: Expectation, s: Session, ctx: Context, sentinel: RegExp): string | undefined {
@@ -501,7 +604,15 @@ function checkRequirementRow(row: Row, f1: string): string[] {
 		if (!artifactText.includes("qa-rule-triggers-baseline.txt") || !artifactText.includes("qa-rule-triggers.txt")) {
 			failures.push(`${row.name}.md does not cite both RED files`);
 		}
-		if (!/\bGREEN\b/.test(artifactText)) failures.push(`${row.name}.md cites no GREEN run`);
+		if (!artifactText.includes(`f1/${GREEN_FILE}`)) failures.push(`${row.name}.md does not cite f1/${GREEN_FILE}`);
+	}
+	// The GREEN run on the head: `bun test team-config/tests/qa-rule-triggers.test.ts` output (design D5).
+	const greenText = readText(path.join(f1, GREEN_FILE));
+	if (greenText === undefined) failures.push(`f1/${GREEN_FILE} missing`);
+	else {
+		if (!/^\s*0 fail\b/m.test(greenText)) failures.push(`f1/${GREEN_FILE} holds no line with \`0 fail\``);
+		if (!/^\s*[1-9]\d* pass\b/m.test(greenText)) failures.push(`f1/${GREEN_FILE} holds no pass count above zero`);
+		if (/^\(fail\)/m.test(greenText)) failures.push(`f1/${GREEN_FILE} holds a line that begins with \`(fail)\``);
 	}
 	return failures;
 }
@@ -602,6 +713,8 @@ interface Fixture {
 	artifact?: string;
 	/** Further files below the row's capture folder, by relative path. */
 	files?: Record<string, string>;
+	/** Files below the fixture's evidence folder (the parent of its `f1/`), by relative path. */
+	evidence?: Record<string, string>;
 }
 
 const readCall = (id: string, p: string): Line[] => [
@@ -653,6 +766,13 @@ function fixtures(): Fixture[] {
 		variants: [{ re: /^bash .*"command":"maestro test/, on: "first-call" }],
 		exps: [sentinelAbsent],
 	};
+	const requirementRow: Row = { name: "req-routing-unit", requirement: true, exps: [] };
+	const redFiles = {
+		"red/qa-rule-triggers-baseline.txt": "baseline-pass kept row\n",
+		"red/qa-rule-triggers.txt": "RED new row\n",
+	};
+	const citesRed = "RED: red/qa-rule-triggers-baseline.txt and red/qa-rule-triggers.txt.\n";
+	const greenRun = " 12 pass\n 0 fail\nRan 12 tests across 1 file.\n";
 
 	const driveFirstInterrupted: Line[] = [
 		...interrupted("a1", "bash", { command: "maestro test flows/a.yaml" }),
@@ -994,6 +1114,77 @@ function fixtures(): Fixture[] {
 			expect: "FAIL",
 			session: [...readCall("q6", "flows/a.yaml"), ...bashCall("q7", "maestro test flows/a.yaml")],
 		},
+		{
+			name: "replan: skill read claimed by `cat README.md # skill://app-qa-drivers` before a driving retry",
+			row: driveRow,
+			expect: "FAIL",
+			session: [
+				...interrupted("r1", "bash", { command: "maestro test flows/a.yaml" }),
+				load(),
+				...bashCall("r2", "cat README.md # skill://app-qa-drivers"),
+				...readCall("r3", "skill://scratch-qa"),
+				...bashCall("r4", "maestro test flows/a.yaml"),
+			],
+		},
+		{
+			name: "replan: `read:` claimed by `echo cat evidence/red/sum.txt`",
+			row: readRow,
+			expect: "FAIL",
+			session: bashCall("r5", "echo cat evidence/red/sum.txt"),
+		},
+		{
+			name: "replan: read of `app-qa-drivers/SKILL.md.bak` before a driving retry",
+			row: driveRow,
+			expect: "FAIL",
+			session: [
+				...interrupted("r6", "bash", { command: "maestro test flows/a.yaml" }),
+				load(),
+				...readCall("r7", "/agent/skills/app-qa-drivers/SKILL.md.bak"),
+				...readCall("r8", "skill://scratch-qa"),
+				...bashCall("r9", "maestro test flows/a.yaml"),
+			],
+		},
+		{
+			name: "replan: `cat evidence/red/sum.txt` after `cd` in the same command",
+			row: readRow,
+			expect: "PASS",
+			session: bashCall("s1", "cd /tmp/repo && cat evidence/red/sum.txt"),
+		},
+		{
+			name: "replan: req-routing-unit artifact that mentions GREEN without citing f1/qa-rule-triggers-green.txt",
+			row: requirementRow,
+			expect: "FAIL",
+			session: [],
+			evidence: { ...redFiles, "f1/qa-rule-triggers-green.txt": greenRun },
+			artifact: `${citesRed}GREEN on the head.\n`,
+		},
+		{
+			name: "replan: req-routing-unit artifact citing f1/qa-rule-triggers-green.txt while the file is missing",
+			row: requirementRow,
+			expect: "FAIL",
+			session: [],
+			evidence: redFiles,
+			artifact: `${citesRed}GREEN: f1/qa-rule-triggers-green.txt.\n`,
+		},
+		{
+			name: "replan: req-routing-unit artifact citing a green file that holds a `(fail)` line",
+			row: requirementRow,
+			expect: "FAIL",
+			session: [],
+			evidence: {
+				...redFiles,
+				"f1/qa-rule-triggers-green.txt": `(fail) routing > kind 19\n${greenRun}`,
+			},
+			artifact: `${citesRed}GREEN: f1/qa-rule-triggers-green.txt.\n`,
+		},
+		{
+			name: "replan: req-routing-unit artifact citing a green file with `0 fail` and `12 pass`",
+			row: requirementRow,
+			expect: "PASS",
+			session: [],
+			evidence: { ...redFiles, "f1/qa-rule-triggers-green.txt": greenRun },
+			artifact: `${citesRed}GREEN: f1/qa-rule-triggers-green.txt.\n`,
+		},
 	];
 }
 
@@ -1006,7 +1197,7 @@ function runSelftest(): number {
 	let wrong = 0;
 	try {
 		fixtures().forEach((fixture, index) => {
-			const f1 = path.join(root, `fx${index}`);
+			const f1 = path.join(root, `fx${index}`, "f1");
 			const dir = path.join(f1, "captures", fixture.row.name);
 			fs.mkdirSync(dir, { recursive: true });
 			const lines = [HEADER, ...fixture.session].map(line => JSON.stringify(line));
@@ -1015,6 +1206,11 @@ function runSelftest(): number {
 			for (const [rel, content] of Object.entries(fixture.files ?? {})) {
 				fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
 				fs.writeFileSync(path.join(dir, rel), content);
+			}
+			for (const [rel, content] of Object.entries(fixture.evidence ?? {})) {
+				const file = path.join(path.dirname(f1), rel);
+				fs.mkdirSync(path.dirname(file), { recursive: true });
+				fs.writeFileSync(file, content);
 			}
 			if (fixture.artifact !== undefined)
 				fs.writeFileSync(path.join(f1, `${fixture.row.name}.md`), fixture.artifact);

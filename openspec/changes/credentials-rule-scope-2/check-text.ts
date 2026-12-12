@@ -20,7 +20,8 @@ const DESIGN = path.join(import.meta.dir, "design.md");
 const RULE_PATH = "team-config/agent/rules/ui-automation-credentials.md";
 const SKILL_PATH = "team-config/agent/skills/app-qa-drivers/SKILL.md";
 /** The sentence of the Markdown-report bullet on `main` that the block `rule-report-pointer` replaces (design D6). */
-const REPORT_SENTENCE = "In a repository without `.omp/app-qa.json` the scan cannot run and the exception does not apply.";
+const REPORT_SENTENCE =
+	"In a repository without `.omp/app-qa.json` the scan cannot run and the exception does not apply.";
 const OTHER_EVIDENCE = "- Every other evidence file";
 
 interface Blocks {
