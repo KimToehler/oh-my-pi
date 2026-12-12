@@ -356,6 +356,38 @@ const RU_SOURCE_READ_MUST_NOT: Row[] = [
 	row("read", { paths: ["app_kmp/maestro/a.yaml"] }),
 ];
 
+/** A change of the working directory into an evidence folder, then relative reads there (design D8, condition 17). */
+const RU_CD_TRIGGER: Row[] = [
+	bash("cd .omp/team-config/evidence/gate/demo/ && find . -type f | sort"),
+	bash(
+		'cd .omp/team-config/evidence/gate/demo/ && for f in f1/row-a/observation.md f1/captures/row-a/s1.jsonl gate-report.md red/sum.txt; do echo "=== $f"; cat -A "$f" | head -200; done',
+	),
+	bash("pushd docs/evidence/run >/dev/null && cat f1.log"),
+	bash('(cd "$W/evidence/red" && cat sum.txt)'),
+	bash("ls\ncd evidence/run && cat a.log"),
+	bash("cd -- /tmp/x/app-evidence/run && ls"),
+	bash("git -C .omo/evidence/x show HEAD:f1/a.log"),
+	bash("git\t-C evidence/run show HEAD:a.log"),
+	bash("bun --cwd=docs/evidence/s6 run check"),
+	bash("make --directory evidence/run all"),
+	evalCode("import os\nos.chdir('docs/evidence/run')\nprint(open('a.log').read())"),
+	row("eval", { language: "js", code: "process.chdir('evidence/run')" }),
+	evalCode('subprocess.run(["cat", "a.log"], cwd="docs/evidence/run")'),
+	bash("cd '/tmp/QA fixtures/repo/.omp/team-config/evidence/gate/demo' && cat f1/row-a/observation.md"),
+	bash('cd "/tmp/QA fixtures/repo/evidence/run" && cat a.log'),
+	bash("cd /tmp/QA\\ fixtures/repo/evidence/run && cat a.log"),
+];
+
+/** Directory changes and words that name no evidence folder: condition 17 stays silent. */
+const RU_CD_MUST_NOT: Row[] = [
+	bash("cd docs/evidence-viewer && ls"),
+	bash("cd my_evidence && ls"),
+	bash("cd packages/coding-agent && bun test"),
+	bash("cd '/tmp/QA fixtures/repo' && echo evidence done"),
+	bash('cd "/tmp/my evidence-viewer" && ls'),
+	evalCode("import os\nprint(os.getcwd(), 'evidence')"),
+];
+
 const F1_LOG_PROSE = `cat ${F1}/run.log`;
 
 const RU_MUST_NOT: Row[] = [
@@ -482,8 +514,8 @@ const RE_MUST_NOT: Row[] = [
 ];
 
 describe(`${RU} matcher`, () => {
-	mustTrigger(RU, [...RU_KEPT_TRIGGER, ...RU_DRIVER_WORD_TRIGGER, ...RU_CONDITION3_TRIGGER]);
-	mustNotTrigger(RU, [...RU_MUST_NOT, ...RU_SOURCE_READ_MUST_NOT]);
+	mustTrigger(RU, [...RU_KEPT_TRIGGER, ...RU_DRIVER_WORD_TRIGGER, ...RU_CONDITION3_TRIGGER, ...RU_CD_TRIGGER]);
+	mustNotTrigger(RU, [...RU_MUST_NOT, ...RU_SOURCE_READ_MUST_NOT, ...RU_CD_MUST_NOT]);
 });
 
 describe(`${RU} condition 3 alone`, () => {
