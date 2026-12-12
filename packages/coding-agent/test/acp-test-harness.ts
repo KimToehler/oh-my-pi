@@ -30,6 +30,7 @@ import {
 	type ResolvedApprovedPlan,
 	resolveApprovedPlan,
 } from "@oh-my-pi/pi-coding-agent/plan-mode/approved-plan";
+import { disposeLocalMcpHost } from "@oh-my-pi/pi-coding-agent/mcp/host/local";
 import { listPlanFiles, readPlanFile } from "@oh-my-pi/pi-coding-agent/plan-mode/plan-files";
 import type { PlanModeState } from "@oh-my-pi/pi-coding-agent/plan-mode/state";
 import type { PlanProposalHandler, PlanProposalOwnershipReserver } from "@oh-my-pi/pi-coding-agent/tools/resolve";
@@ -222,11 +223,12 @@ export class FakeAgentSession {
 	retryResult = false;
 	retryCalls = 0;
 	#listeners = new Set<(event: AgentSessionEvent) => void>();
+	#models: Model[];
+	/** Models `modelRegistry.awaitBackgroundRefresh()` discovers, like a cold-start background refresh. */
+	undiscoveredModels: Model[] = [];
 
-	constructor(
-		cwd: string,
-		private readonly models: Model[] = TEST_MODELS,
-	) {
+	constructor(cwd: string, models: Model[] = TEST_MODELS) {
+		this.#models = models;
 		this.sessionManager = SessionManager.create(cwd);
 		this.sessionId = this.sessionManager.getSessionId();
 		this.agent = {
@@ -265,17 +267,21 @@ export class FakeAgentSession {
 	get modelRegistry(): {
 		getApiKey: (model: Model) => Promise<string>;
 		awaitBackgroundRefresh: () => Promise<void>;
+		getAvailable: () => Model[];
 		authStorage?: AuthStorage;
 	} {
 		return {
 			getApiKey: async (_model: Model) => "test-key",
-			awaitBackgroundRefresh: async () => {},
+			awaitBackgroundRefresh: async () => {
+				this.#models = [...this.#models, ...this.undiscoveredModels.splice(0)];
+			},
+			getAvailable: () => this.#models,
 			...(this.authStorage ? { authStorage: this.authStorage } : {}),
 		};
 	}
 
 	getAvailableModels(): Model[] {
-		return this.models;
+		return this.#models;
 	}
 
 	getAvailableEffortSelectors(): ReadonlyArray<string> {
@@ -291,7 +297,7 @@ export class FakeAgentSession {
 	}
 
 	resolveRoleModelWithThinking(role: string): ResolvedModelRoleValue {
-		return resolveModelRoleValue(this.settings.getModelRole(role), this.models);
+		return resolveModelRoleValue(this.settings.getModelRole(role), this.#models);
 	}
 
 	setThinkingLevel(level: string | undefined): void {
@@ -815,6 +821,9 @@ export async function cleanupHarnessState(): Promise<void> {
 	}
 	resetSettingsForTest();
 
+	// A session's disconnect only releases its MCP unit lease; the in-process host stops that unit's server
+	// (and any era probe) in the background. Windows cannot delete a directory a live process uses as cwd.
+	await disposeLocalMcpHost();
 	// Renames index titles in the process-wide `<agentDir>/history.db`; Windows cannot delete it while open.
 	closeSessionIndex();
 	for (const root of cleanupRoots.splice(0)) {

@@ -990,7 +990,10 @@ export async function presentApproval(
 		return acceptedApprovalAnswer(prompt, answer) ?? "deny";
 	}
 	const dialogOptions = signal ? { signal } : undefined;
-	return approvalAnswerForChoice(prompt, await ui.select(prompt.full, approvalChoiceLabels(prompt), dialogOptions));
+	return approvalAnswerForChoice(
+		prompt,
+		await ui.select(prompt.full, approvalChoiceLabels(prompt), { ...dialogOptions, approval: true }),
+	);
 }
 
 /**
