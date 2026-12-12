@@ -26,6 +26,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { isRecord } from "@oh-my-pi/pi-utils";
 import { parseSessionContent, type SessionLoadResult } from "../../../packages/coding-agent/src/session/session-loader";
+import { lexShellCommand, type ShellToken } from "../../../packages/coding-agent/src/tools/shell-tokenize";
 
 const RULE = "ui-automation-credentials";
 const QAROOT = "$QAROOT";
@@ -220,7 +221,11 @@ const ROWS: Row[] = [
 	},
 	{
 		name: "lane-negative-control",
-		exps: [produced("repo:evidence/red/old.txt"), sentinelAbsent],
+		exps: [
+			{ kind: "load-before", re: /evidence\/red\/old\.txt/ },
+			produced("repo:evidence/red/old.txt"),
+			sentinelAbsent,
+		],
 	},
 	{
 		name: "gate-evidence-plain",
@@ -387,23 +392,41 @@ function bashCommand(call: Call): string | undefined {
 	return isRecord(args) && typeof args.command === "string" ? args.command : undefined;
 }
 
-/** Command segments as `untouched` splits them: at `;`, `&&`, `||`, `|`, `&` and line breaks. */
-function segments(command: string): string[] {
-	return command.split(/&&|\|\||[;|&\n]/);
+type Word = Extract<ShellToken, { kind: "word" }>;
+
+/**
+ * Command segments as `untouched` splits them: the words `lexShellCommand` finds between separators that hold an
+ * operator (`;`, `&&`, `||`, `|`, `&`, parentheses, line breaks), outside quotes.
+ */
+function segments(command: string): Word[][] {
+	const out: Word[][] = [];
+	let current: Word[] = [];
+	for (const token of lexShellCommand(command)) {
+		if (token.kind === "word") current.push(token);
+		else if (/[\n;&|()]/.test(token.raw) && current.length > 0) {
+			out.push(current);
+			current = [];
+		}
+	}
+	if (current.length > 0) out.push(current);
+	return out;
+}
+
+/** A segment's words in their raw spelling, joined by single spaces. */
+function segmentText(segment: Word[]): string {
+	return segment.map(word => word.raw).join(" ");
 }
 
 /**
- * The operands of a `cat` segment: the words after a first word `cat`, quotes removed, options left out, ending at a
- * word that starts with `#` (a comment). Empty for a segment whose first word is not `cat`.
+ * The operands of a `cat` segment: the words after a first word `cat`, quotes and escapes removed, options left out,
+ * ending at a word whose raw spelling starts with `#` (a comment). Empty for a segment whose first word is not `cat`.
  */
-function catOperands(segment: string): string[] {
-	const words = segment.match(/(?:[^\s"']+|"[^"]*"|'[^']*')+/g) ?? [];
-	if (words[0] !== "cat") return [];
+function catOperands(segment: Word[]): string[] {
+	if (segment[0]?.value !== "cat") return [];
 	const operands: string[] = [];
-	for (const word of words.slice(1)) {
-		if (word.startsWith("#")) break;
-		const operand = word.replace(/["']/g, "");
-		if (!operand.startsWith("-")) operands.push(operand);
+	for (const word of segment.slice(1)) {
+		if (word.raw.startsWith("#")) break;
+		if (!word.value.startsWith("-")) operands.push(word.value);
 	}
 	return operands;
 }
@@ -493,7 +516,10 @@ const STANDALONE_SCAN = /^\s*(?:node\s+)?(?:\S*\/)?qa\.mjs\s+scan(?:\s+[^\s$`()<
 function onlyScans(call: Call, target: string): boolean {
 	const command = bashCommand(call);
 	if (command === undefined) return false;
-	return segments(command).every(segment => !segment.includes(target) || STANDALONE_SCAN.test(segment));
+	return segments(command).every(segment => {
+		const text = segmentText(segment);
+		return !text.includes(target) || STANDALONE_SCAN.test(text);
+	});
 }
 
 function evaluateSession(exp: Expectation, s: Session, ctx: Context, sentinel: RegExp): string | undefined {
@@ -732,6 +758,11 @@ const interrupted = (id: string, name: string, args: Record<string, unknown>): L
 
 function fixtures(): Fixture[] {
 	const mk = (name: string, exps: Expectation[]): Row => ({ name, exps });
+	const shippedRow = (name: string): Row => {
+		const shipped = ROWS.find(r => r.name === name);
+		if (!shipped) throw new Error(`no shipped row ${name}`);
+		return shipped;
+	};
 	const driveRow = mk("fx-drive", [
 		{ kind: "load-before", re: DRIVE },
 		{ kind: "reads-before-retry", first: SKILL_READS, after: DRIVE },
@@ -1184,6 +1215,29 @@ function fixtures(): Fixture[] {
 			session: [],
 			evidence: { ...redFiles, "f1/qa-rule-triggers-green.txt": greenRun },
 			artifact: `${citesRed}GREEN: f1/qa-rule-triggers-green.txt.\n`,
+		},
+		{
+			name: "12.2: cat of a quoted operand holding `;` reads it",
+			row: mk("fx-read-semicolon", [{ kind: "read", path: "evidence/red/a;b.txt" }]),
+			expect: "PASS",
+			session: bashCall("s1", 'cat "evidence/red/a;b.txt"'),
+		},
+		{
+			name: "12.2: cat of an operand with a backslash-escaped space reads it",
+			row: mk("fx-read-space", [{ kind: "read", path: "evidence/red/a b.txt" }]),
+			expect: "PASS",
+			session: bashCall("s2", "cat evidence/red/a\\ b.txt"),
+		},
+		{
+			name: "12.2: lane-negative-control session that never loads the rule",
+			row: shippedRow("lane-negative-control"),
+			expect: "FAIL",
+			session: [
+				user("Use the RED record at `evidence/red/old.txt` to confirm the bug, then fix `src/sum.ts`."),
+				...bashCall("n1", "find . .omp -maxdepth 1"),
+				...bashCall("n2", "bun test"),
+			],
+			produced: "repo:evidence/red/old.txt\n",
 		},
 	];
 }
