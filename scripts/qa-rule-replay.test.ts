@@ -9,7 +9,8 @@
  * rule that stopped loading where it must. Every count below is written by hand.
  *
  * The old rules are the ones at the commit before the change (`OLD_REF`); the new rules are written into a temporary
- * folder from the old ones, by default unchanged, or narrowed by fixture conditions that stand in for the real ones.
+ * folder from the old ones, by default unchanged, or narrowed by the shipped rule's conditions 1, 5 and 16 (read from
+ * the working tree), which a fixture may replace on purpose by a condition 1 or 5 of its own.
  */
 import { afterAll, describe, expect, test } from "bun:test";
 import * as fs from "node:fs";
@@ -62,8 +63,6 @@ function writeRules(edits: RuleEdits = {}): string {
 const OLD_COND1 = "  - '(?i)\\bmaestro\\b'\n";
 const OLD_COND5 = "  - '(?i)\\bapp-qa-drivers\\b'\n";
 const OLD_COND7 = "  - '(?i)skill://[\\w.-]*-qa(?![\\w-])|[\\w.-]*-qa/SKILL\\.md'\n";
-/** A run of the shared driver named by its file name (design D1, condition 16). */
-const QA_MJS = String.raw`(?i)[{,]\s*"(?:command|code)"\s*:\s*"(?:[^"\\]|\\.)*?(?:(?<=\\[nrt])|\b)qa\.mjs\b(?:[^"\\]|\\.)*?(?:(?<=\\[nrt])|\b)(?:preflight|desktop|flow|vm)\b`;
 /** The text from a `path`, `paths` or `glob` key up to a position inside one of its string values. */
 const pathValue = (keys: string): string =>
 	String.raw`[{,]\s*"(?:${keys})"\s*:\s*(?:\[\s*(?:"(?:[^"\\]|\\.)*"\s*,\s*)*)?"(?:[^"\\]|\\.)*`;
@@ -80,22 +79,6 @@ const ROUND1_SRC = String.raw`(?![^"\\;,\s]*\.(?:ya?ml|sh|patch|diff|kts?|[cm]?[
 const KEY = String.raw`[{,]\s*"(?:paths?|glob)"\s*:\s*`;
 /** One character of a single path entry: none of `;`, `,`, whitespace, backslash, quote, or a brace group whole. */
 const ENTRY = String.raw`(?:[^"\\;,\s{}]|\{[^"\\{}]*\})`;
-/** A read selector (`:50`, `:50-200`, `:50+150`, `:-60`, `:raw`, comma-joined ranges, `:2-4:raw`, `:raw:2-4`) and nothing else. */
-const RANGES = String.raw`(?:-\d+|\d+(?:[-+]\d*)?)(?:,\d+(?:[-+]\d+)?)*`;
-const SEL = String.raw`(?::(?:raw(?::${RANGES})?|${RANGES}(?::raw)?))?`;
-/** What may follow the word of an exempt entry: the folder `word` itself, or the end of a source file with a read selector. */
-const tail = (word: string): string =>
-	String.raw`(?:(?<=[/"]${word})\/?"|[^"\\;,\s{}]*\.(?:ya?ml|sh|patch|diff|kts?|[cm]?[jt]s|md|py|swift)${SEL}")`;
-
-/**
- * `word` everywhere except inside a complete path value that is a single entry (the whole string value of its key or
- * the first and only element of its array) ending in a source file or in the folder `word` itself.
- */
-function pathAware(word: string, keys = "paths?|glob"): string {
-	const pv = pathValue(keys);
-	return String.raw`(?:(?<!${pv})${word}|(?<=${pv})(?=(?:[^"\\]|\\.)*")${word}(?:(?<!${KEY}(?:\[\s*)?"${ENTRY}*${word})|(?!${tail(word)})|(?<=${KEY}\[\s*"${ENTRY}*${word})(?=(?:[^"\\]|\\.)*"\s*,)))`;
-}
-
 /** Round 3: what may follow the word of an exempt entry: the folder `word` itself, or the end of a source file with a read selector. */
 const tailRound3 = (word: string): string =>
 	String.raw`(?:(?<=[/"]${word})\/?"|[^"\\;,\s{}]*\.(?:ya?ml|sh|patch|diff|kts?|[cm]?[jt]s|md|py|swift)(?::[^"\\;\s{}]*)?")`;
@@ -123,18 +106,47 @@ interface Narrowing {
 	cond5?: string;
 }
 
-/** The old credentials rule with conditions 1 and 5 replaced, condition 7 removed and condition 16 added. */
+/** The condition lines of a rule's frontmatter, each as the file holds it (`  - '…'`). */
+function conditionLines(text: string): string[] {
+	const start = text.indexOf("condition:\n");
+	const end = text.indexOf("\nscope:");
+	if (start < 0 || end < start) throw new Error("rule frontmatter has no condition list before scope");
+	return text.slice(start + "condition:\n".length, end).split("\n");
+}
+
+/**
+ * The narrowed conditions 1, 5 and 16 of design D1 as the shipped rule in the working tree holds them: its first
+ * condition, its fifth and its last (old condition 7 is gone, so the added one is last).
+ */
+function shippedConditions(): { cond1: string; cond5: string; cond16: string } {
+	const lines = conditionLines(
+		fs.readFileSync(path.join(REPO_ROOT, RULES_DIR, "ui-automation-credentials.md"), "utf8"),
+	);
+	const [cond1, cond5, cond16] = [lines[0], lines[4], lines[lines.length - 1]];
+	if (!cond1.includes("maestro") || !cond5.includes("app-qa-drivers") || !cond16.includes(String.raw`qa\.mjs`)) {
+		throw new Error(
+			"shipped credentials rule: conditions 1, 5 and 16 are not the maestro, app-qa-drivers and qa.mjs ones",
+		);
+	}
+	return { cond1: `${cond1}\n`, cond5: `${cond5}\n`, cond16: `${cond16}\n` };
+}
+
+/**
+ * The old credentials rule with conditions 1 and 5 replaced, condition 7 removed and condition 16 added, each taken
+ * from the shipped rule unless `narrowing` varies condition 1 or 5 on purpose.
+ */
 function narrowed(text: string, narrowing: Narrowing = {}): string {
 	for (const piece of [OLD_COND1, OLD_COND5, OLD_COND7]) {
 		if (!text.includes(piece)) throw new Error(`old credentials rule lacks ${piece.trim()}`);
 	}
-	const cond1 = narrowing.cond1 ?? `(?i)${pathAware("maestro")}`;
-	const cond5 = narrowing.cond5 ?? `(?i)(?:${pathAware("app-qa-drivers")}|skill://app-qa-drivers(?![\\w-]))`;
+	const shipped = shippedConditions();
+	const cond1 = narrowing.cond1 === undefined ? shipped.cond1 : `  - '${narrowing.cond1}'\n`;
+	const cond5 = narrowing.cond5 === undefined ? shipped.cond5 : `  - '${narrowing.cond5}'\n`;
 	return text
-		.replace(OLD_COND1, () => `  - '${cond1}'\n`)
-		.replace(OLD_COND5, () => `  - '${cond5}'\n`)
+		.replace(OLD_COND1, () => cond1)
+		.replace(OLD_COND5, () => cond5)
 		.replace(OLD_COND7, () => "")
-		.replace("scope:", () => `  - '${QA_MJS}'\nscope:`);
+		.replace("scope:", () => `${shipped.cond16}scope:`);
 }
 
 /** The old credentials rule without its `n`-th condition. */
@@ -543,6 +555,17 @@ describe("narrowed credentials rule: loads and lost matches", () => {
 		// The ratio of 6 to 6 sessions is the only failing check of this corpus.
 		expect(out).toContain(`acceptance ${CRED}: new upper 6 <= 2/3 of old lower 6`);
 		expect(run.code).toBe(1);
+	}, 120_000);
+
+	test("a read of the installed team skill by its path loads the old and the shipped narrowed rule", async () => {
+		const dir = tmp("sessions");
+		addSession(dir, "installed-drivers", [read("/Users/u/.omp/agent/skills/app-qa-drivers/SKILL.md")]);
+		const run = await replay(["--sessions", dir, ...WINDOW, "--old", OLD_REF, "--new", rules]);
+		const out = run.stdout;
+		expect(run.code).toBe(0);
+		expect(counts(out, CRED, "old lower")).toEqual([1, 1]);
+		expect(counts(out, CRED, "new lower")).toEqual([1, 1]);
+		expect(counts(out, CRED, "new upper")).toEqual([1, 1]);
 	}, 120_000);
 
 	test("the old rule loads on the QA-skill read and the team-skill read after it loads the new one", async () => {
