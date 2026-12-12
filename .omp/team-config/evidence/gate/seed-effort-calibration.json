@@ -1,0 +1,64 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/seed-effort-calibration",
+  "plan_sha256": "dd06597e4e2aca35235ae2a361fc1c22f5adfd1745ac1e33d30bf0090ef663b0",
+  "reviewed_sha": "c2a7333069751dc1595821c8d26767494f988901",
+  "diff_base": "10a2bf733f9ef068237c0275d53e8930881e9a07",
+  "reviewers_run": [
+    "implementation-audit"
+  ],
+  "decision_reason": "gate.md Depth standard, Mandatory class none, Risk tier product; the final diff changes one seed value, a README note and the change's own checker, so one implementation-audit",
+  "mandatory_class": "none",
+  "implementation_models": [
+    "anthropic/claude-opus-5-5",
+    "anthropic/claude-sonnet-5-5"
+  ],
+  "qa": [
+    {
+      "name": "Happy path: new agent directory gets the calibrated seed (default :medium, slow and plan :xhigh)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/seed-effort-calibration/f1/fresh-install.txt",
+      "artifact_sha256": "ec6269d74d77c6cf7c732398cf43ec6940413396c3848994f1cc8664dd181a2a"
+    },
+    {
+      "name": "Riskiest edge: agent directory with its own config.yml is not seeded, bytes and default :high kept",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/seed-effort-calibration/f1/existing-dir.txt",
+      "artifact_sha256": "f20e7e6e4ea89d0151196c8c70de1a9b5a9d1275f2a75ab145441814bdc02516"
+    },
+    {
+      "name": "Regression: bun run test:team-config",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/seed-effort-calibration/f1/test-team-config.txt",
+      "artifact_sha256": "3cc1dc45d4f2f4f8c485b8442f19849a9af048ab37463dbe222128839bcd5fa2"
+    },
+    {
+      "name": "Requirement: Seed default role runs at the measured effort (check-seed.ts selftest and check, RED record cited)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/seed-effort-calibration/f1/check-seed.txt",
+      "artifact_sha256": "0021f9cb9a06c9e2004a9203b9a79c09cfc8fb8b71f65471fbeba8a499ab11d0"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/seed-effort-calibration/f2/trailer-implementation-audit.txt",
+      "trailer_sha256": "fc0d19d3d149fe86a8037ece57ff50ee052235f2692efe6d60c38c0e2a8d06a9",
+      "note": "F2 wave 1 DECISION: PASS; no blockers; two non-blocking notes (README placement wording, --evidence does not require exit lines)"
+    }
+  ],
+  "blockers": []
+}

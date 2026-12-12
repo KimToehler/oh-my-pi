@@ -1,0 +1,24 @@
+head 27933a282e; commands: bun openspec/changes/seed-effort-calibration/check-seed.ts --selftest; bun openspec/changes/seed-effort-calibration/check-seed.ts (unchanged seed, PI_PROFILE/OMP_PROFILE unset in installs)
+== bun openspec/changes/seed-effort-calibration/check-seed.ts --selftest
+ok   selftest calibrated seed accepted
+ok   selftest default still :high refused
+ok   selftest slow changed refused
+ok   selftest plan changed refused
+ok   selftest modelRoles.task changed refused
+ok   selftest complete evidence set accepted
+ok   selftest non-zero exit refused
+ok   selftest non-zero exit refused (other files unaffected)
+ok   selftest FAIL assertion refused
+ok   selftest FAIL assertion refused (other files unaffected)
+ok   selftest missing required assertion refused
+ok   selftest missing required assertion refused (other files unaffected)
+ok   selftest missing END refused
+ok   selftest missing END refused (other files unaffected)
+ok   selftest missing file refused
+ok   selftest missing file refused (other files unaffected)
+PASS selftest
+exit 0
+== bun openspec/changes/seed-effort-calibration/check-seed.ts (labels: comparison=RED, new-directory=RED, existing-directory=baseline-pass)
+RED FAIL seed comparison against merge-base 10a2bf733f: modelRoles.default is anthropic/claude-opus-5-5:high, expected anthropic/claude-opus-5-5:medium
+RED FAIL install into a new agent directory seeds the calibrated default: seeded modelRoles.default is anthropic/claude-opus-5-5:high
+baseline-pass PASS install into an agent directory with a config.yml seeds nothing and keeps its bytes

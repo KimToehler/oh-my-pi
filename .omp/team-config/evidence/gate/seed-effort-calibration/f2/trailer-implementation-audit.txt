@@ -1,0 +1,40 @@
+## 1. Goal and behavioural contract
+
+The scoped diff changes only the seed’s `modelRoles.default` to `anthropic/claude-opus-5-5:medium`. Other seed values remain unchanged. The documented measurement supports that choice.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Reviewed the whole supplied diff and traced the seed through installer validation, exclusive copying, settings registration, CLI JSON output, and role-effort resolution. No blocking correctness or cross-module seam defect found.
+
+Note: `team-config/README.md:56-57` should explicitly place `default` **under `modelRoles`**, rather than simply “in your config.yml.” Non-blocking: the surrounding context names `modelRoles.default`, and existing-member configuration is excluded from blocking.
+
+## 3. Security and privacy delta
+
+No credential, authentication, authorization, personal-data, or protected-asset access change identified.
+
+## 4. Verification adequacy
+
+Reviewed all four F1 captures, the RED record, checker selftests, and relevant installer tests. Captures demonstrate fresh-install values, existing-config preservation, passing checker results, and 1,391 passing team-config tests. I did not execute checks.
+
+Note: `openspec/changes/seed-effort-calibration/check-seed.ts:78-86` does not require command-status lines and accepts arbitrary assertion suffixes except terminal `FAIL`. A capture missing an execution status could therefore pass. Prefer exact required `ASSERT … ok` matches and explicit command/status pairing. Non-blocking here: supplied captures contain successful statuses and assertions; this weakness requires a malformed local capture, not an observed failed execution.
+
+Residual risk: the measurement’s applicability beyond its sampled tasks remains unproven, as acknowledged by the gate.
+
+## 5. Final
+
+No substantiated blocker found.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Repository-dependent checker operations remain bound to the checkout containing the checker, regardless of the invoking process's working directory.
+  positive_witness: Invoking the checker by absolute path from an unrelated directory compares and installs from its own checkout.
+  negative_control: Invocation from another checkout silently reads that checkout's seed or merge base.
+  observable: The reported merge base and installed configuration belong to the checker's checkout; static tracing supports this, but this invocation variant was not executed.
+  boundary: Checker repository-root resolution and subprocess working-directory selection.
+END-REVIEW-TRAILER
