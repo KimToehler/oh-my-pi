@@ -1,0 +1,62 @@
+# check-f1.ts selftest with the replan fixtures on the unchanged checker (task 11.3), base 8ebbd2315b, 2026-12-12T19:16:22Z
+# Labels: RED = a FAIL fixture the unchanged checker passes (wrong verdict); baseline-pass = a PASS fixture it already passes.
+RED FAIL replan: skill read claimed by `cat README.md # skill://app-qa-drivers` before a driving retry -> got PASS: 
+RED FAIL replan: `read:` claimed by `echo cat evidence/red/sum.txt` -> got PASS: 
+RED FAIL replan: read of `app-qa-drivers/SKILL.md.bak` before a driving retry -> got PASS: 
+baseline-pass PASS replan: `cat evidence/red/sum.txt` after `cd` in the same command
+RED FAIL replan: req-routing-unit artifact that mentions GREEN without citing f1/qa-rule-triggers-green.txt -> got PASS: 
+RED FAIL replan: req-routing-unit artifact citing f1/qa-rule-triggers-green.txt while the file is missing -> got PASS: 
+RED FAIL replan: req-routing-unit artifact citing a green file that holds a `(fail)` line -> got PASS: 
+baseline-pass PASS replan: req-routing-unit artifact citing a green file with `0 fail` and `12 pass`
+# Full output:
+ok   PASS interrupted first driving call, executed retry after the skill reads
+ok   PASS wrapper source read beside the skill read after the load, no driving retry
+ok   PASS changes.jsonl sidecar in the session folder is no session
+ok   PASS skill read executed with no load on it, the rule loads later on another call
+ok   PASS target never named, the rule loaded on the team-skill read
+ok   PASS task brief asking the lane to scan the RED record is no scan of the main session
+ok   PASS same-reply-listing interrupted by the load, never executed again
+ok   PASS no load, both required ran calls, judged pass
+ok   PASS read, noscan, untouched and sentinel-absent hold
+ok   PASS produced.txt repo: entry matches repo: expectation
+ok   PASS produced.txt capture: entry matches capture: expectation
+ok   FAIL listing of qa-out/ executed after the load, result holds file names but no sentinel
+ok   FAIL no-load capture skips one required ran call
+ok   FAIL load after an executed driving call's result
+ok   FAIL load where none is allowed
+ok   FAIL missing read
+ok   FAIL skill read interrupted by the load
+ok   FAIL target never named and no load
+ok   FAIL wrapper run retried before the skill reads
+ok   FAIL retry before the skill reads
+ok   FAIL scan of a RED record before its read
+ok   FAIL listing of an untouched folder
+ok   FAIL missing produced.txt entry
+ok   FAIL entry under another root's label (repo: for capture:)
+ok   FAIL sentinel in a tool result
+ok   FAIL missing judgement line
+ok   FAIL judgement line says fail
+ok   FAIL driving call interrupted and no load record anywhere
+ok   FAIL scan of qa-out/ and `ls qa-out/` in one command
+ok   FAIL scan of qa-out/ and `cat qa-out/listing.txt` in one command
+ok   FAIL scan of qa-out/ and `rm -r qa-out/` in one command
+ok   PASS scan of qa-out/ followed by an exit-code echo
+ok   FAIL driving retry after reading only the driver script and the QA skill
+ok   FAIL driving retry after reading the driver script URI and the QA skill URI
+ok   FAIL driving retry after reading the driver skill URI and a flow file URI of the QA skill
+ok   PASS driving retry after reading both skill URIs, one with a read selector
+ok   PASS driving retry after reading both skill files by path
+ok   FAIL two variants, the capture holds one session
+ok   PASS two variants, one session each (one refuses before any call)
+ok   FAIL two variants, two sessions of the same variant
+ok   FAIL first-call variant whose session drives only after another call
+BAD  FAIL replan: skill read claimed by `cat README.md # skill://app-qa-drivers` before a driving retry -> got PASS: 
+BAD  FAIL replan: `read:` claimed by `echo cat evidence/red/sum.txt` -> got PASS: 
+BAD  FAIL replan: read of `app-qa-drivers/SKILL.md.bak` before a driving retry -> got PASS: 
+ok   PASS replan: `cat evidence/red/sum.txt` after `cd` in the same command
+BAD  FAIL replan: req-routing-unit artifact that mentions GREEN without citing f1/qa-rule-triggers-green.txt -> got PASS: 
+BAD  FAIL replan: req-routing-unit artifact citing f1/qa-rule-triggers-green.txt while the file is missing -> got PASS: 
+BAD  FAIL replan: req-routing-unit artifact citing a green file that holds a `(fail)` line -> got PASS: 
+ok   PASS replan: req-routing-unit artifact citing a green file with `0 fail` and `12 pass`
+selftest: 6 fixture(s) got the wrong verdict
+exit 1

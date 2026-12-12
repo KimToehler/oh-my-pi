@@ -1,0 +1,3 @@
+# F2 fix 9.2 amendment RED: selector fixture of scripts/qa-rule-replay.test.ts on the unchanged code (head d76fafe57d; RED = the test fails, baseline-pass = it passes)
+RED  narrowed credentials rule: read selector then another entry :: a capture lost because the selector suffix swallowed another entry is unguarded
+RED  narrowed credentials rule: read selector then another entry :: the narrowed rule still loads on that capture

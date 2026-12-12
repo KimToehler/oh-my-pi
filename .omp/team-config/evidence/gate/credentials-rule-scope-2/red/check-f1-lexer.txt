@@ -1,0 +1,5 @@
+# Task 12.2 RED: the three new selftest fixtures of check-f1.ts on the unchanged checker (head d6b2c60fe0); BAD = the fixture got the wrong verdict
+BAD  PASS 12.2: cat of a quoted operand holding `;` reads it -> got FAIL: main.jsonl: read evidence/red/a;b.txt: no successful read
+BAD  PASS 12.2: cat of an operand with a backslash-escaped space reads it -> got FAIL: main.jsonl: read evidence/red/a b.txt: no successful read
+BAD  FAIL 12.2: lane-negative-control session that never loads the rule -> got PASS: 
+selftest: 3 fixture(s) got the wrong verdict

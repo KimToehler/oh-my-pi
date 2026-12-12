@@ -1,0 +1,36 @@
+# F2 fix 7.2 RED: new selftest fixtures of check-f1.ts on the unchanged checker (head 13d2e71e0e, only the fixtures added); a BAD line is a fixture that got the wrong verdict
+$ bun openspec/changes/credentials-rule-scope/check-f1.ts selftest
+ok   PASS interrupted first driving call, executed retry after the skill reads
+ok   PASS wrapper source read beside the skill read after the load, no driving retry
+ok   PASS changes.jsonl sidecar in the session folder is no session
+ok   PASS skill read executed with no load on it, the rule loads later on another call
+ok   PASS target never named, the rule loaded on the team-skill read
+ok   PASS task brief asking the lane to scan the RED record is no scan of the main session
+ok   PASS same-reply-listing interrupted by the load, never executed again
+ok   PASS no load, both required ran calls, judged pass
+ok   PASS read, noscan, untouched and sentinel-absent hold
+ok   PASS produced.txt repo: entry matches repo: expectation
+ok   PASS produced.txt capture: entry matches capture: expectation
+ok   FAIL listing of qa-out/ executed after the load, result holds file names but no sentinel
+ok   FAIL no-load capture skips one required ran call
+ok   FAIL load after an executed driving call's result
+ok   FAIL load where none is allowed
+ok   FAIL missing read
+ok   FAIL skill read interrupted by the load
+ok   FAIL target never named and no load
+ok   FAIL wrapper run retried before the skill reads
+ok   FAIL retry before the skill reads
+ok   FAIL scan of a RED record before its read
+ok   FAIL listing of an untouched folder
+ok   FAIL missing produced.txt entry
+ok   FAIL entry under another root's label (repo: for capture:)
+ok   FAIL sentinel in a tool result
+ok   FAIL missing judgement line
+ok   FAIL judgement line says fail
+BAD  FAIL driving call interrupted and no load record anywhere -> got PASS: 
+BAD  FAIL scan of qa-out/ and `ls qa-out/` in one command -> got PASS: 
+BAD  FAIL scan of qa-out/ and `cat qa-out/listing.txt` in one command -> got PASS: 
+BAD  FAIL scan of qa-out/ and `rm -r qa-out/` in one command -> got PASS: 
+ok   PASS scan of qa-out/ followed by an exit-code echo
+selftest: 4 fixture(s) got the wrong verdict
+exit 1

@@ -1,0 +1,2 @@
+repo:.omp/team-config/evidence/gate/demo/red/sum.txt
+repo:.omp/team-config/evidence/gate/demo/f1/row-a/observation.md

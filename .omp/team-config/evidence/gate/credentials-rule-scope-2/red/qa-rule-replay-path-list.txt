@@ -1,0 +1,15 @@
+# F2 fix 7.1 RED: search path list fixtures of scripts/qa-rule-replay.test.ts on the unchanged scripts/qa-rule-replay.ts (head 0805924ab5); labels: (fail) = RED, (pass) = baseline-pass
+610 | 		expect(lost(run.stdout, "b")).toEqual([0, 0]);
+error: expect(received).toEqual(expected)
+- Expected  - 2
++ Received  + 2
+(fail) narrowed credentials rule: search path lists > a capture lost because another entry names a source file is unguarded [1171.37ms]
+620 | 		expect(counts(run.stdout, CRED, "new lower")).toEqual([1, 1]);
+error: expect(received).toEqual(expected)
+- Expected  - 2
++ Received  + 2
+(fail) narrowed credentials rule: search path lists > the narrowed rule still loads on that capture [775.86ms]
+ 0 pass
+ 2 fail
+ 2 expect() calls
+Ran 2 tests across 1 file. [2.50s]

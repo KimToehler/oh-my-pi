@@ -1,0 +1,333 @@
+# Rows of the changed test file run on the UNCHANGED rule (main frontmatter). RED = test failed; baseline-pass = test passed.
+baseline-pass  ui-automation-credentials triggers on task {"tasks":[{"task":"run maestro test"}]}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"run maestro test"}
+baseline-pass  ui-automation-credentials triggers on read {"path":"run maestro test"}
+baseline-pass  ui-automation-credentials triggers on write {"content":"run maestro test","path":"run.sh"}
+baseline-pass  ui-automation-credentials triggers on task {"tasks":[{"task":"adb shell input tap 1 1"}]}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"adb shell input tap 1 1"}
+baseline-pass  ui-automation-credentials triggers on read {"path":"adb shell input tap 1 1"}
+baseline-pass  ui-automation-credentials triggers on write {"content":"adb shell input tap 1 1","path":"run.sh"}
+baseline-pass  ui-automation-credentials triggers on task {"tasks":[{"task":"playwright.browser_snapshot({})"}]}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"playwright.browser_snapshot({})"}
+baseline-pass  ui-automation-credentials triggers on read {"path":"playwright.browser_snapshot({})"}
+baseline-pass  ui-automation-credentials triggers on write {"content":"playwright.browser_snapshot({})","path":"run.sh"}
+baseline-pass  ui-automation-credentials triggers on task {"tasks":[{"task":"osascript -e x"}]}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"osascript -e x"}
+baseline-pass  ui-automation-credentials triggers on read {"path":"osascript -e x"}
+baseline-pass  ui-automation-credentials triggers on write {"content":"osascript -e x","path":"run.sh"}
+baseline-pass  ui-automation-credentials triggers on task {"tasks":[{"task":"skill://app-qa-drivers"}]}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"skill://app-qa-drivers"}
+baseline-pass  ui-automation-credentials triggers on read {"path":"skill://app-qa-drivers"}
+baseline-pass  ui-automation-credentials triggers on write {"content":"skill://app-qa-drivers","path":"run.sh"}
+baseline-pass  ui-automation-credentials triggers on task {"tasks":[{"task":"computer.click"}]}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"computer.click"}
+baseline-pass  ui-automation-credentials triggers on read {"path":"computer.click"}
+baseline-pass  ui-automation-credentials triggers on write {"content":"computer.click","path":"run.sh"}
+baseline-pass  ui-automation-credentials triggers on grep {"pattern":"maestro","path":"docs","gitignore":"false"}
+baseline-pass  ui-automation-credentials triggers on read {"file":"docs/evidence/run/maestro.log"}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"maestro test"}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"maestro hierarchy"}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"maestro --device X test flows/a.yaml"}
+baseline-pass  ui-automation-credentials triggers on eval {"language":"py","code":"subprocess.run([\"maestro\", \"test\", \"f.yaml\"])"}
+baseline-pass  ui-automation-credentials triggers on eval {"language":"py","code":"subprocess.run([\"adb\", \"exec-out\", \"screencap\", \"-p\"])"}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"node ~/.omp/agent/skills/app-qa-drivers/scripts/qa.mjs preflight"}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"node ~/.omp/agent/skills/app-qa-drivers/scripts/qa.mjs desktop attach"}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"node ~/.omp/agent/skills/app-qa-drivers/scripts/qa.mjs flow ios"}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"node ~/.omp/agent/skills/app-qa-drivers/scripts/qa.mjs vm up"}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"node ~/.omp/agent/skills/app-qa-drivers/scripts/qa.mjs scan"}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"adb shell input tap 10 10"}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"adb exec-out screencap -p > s.png"}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"xcrun simctl io booted screenshot s.png"}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"osascript -e 'tell application \"Onara\" to activate'"}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"screencapture -x s.png"}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"spectre screenshot --app Onara"}
+baseline-pass  ui-automation-credentials triggers on eval {"language":"py","code":"computer.window(\"Onara\")"}
+baseline-pass  ui-automation-credentials triggers on eval {"language":"py","code":"await browser.open({ url: \"https://example.test\" })"}
+baseline-pass  ui-automation-credentials triggers on read {"path":"skill://app-qa-drivers"}
+baseline-pass  ui-automation-credentials triggers on eval {"language":"py","code":"playwright.browser_snapshot({})"}
+baseline-pass  ui-automation-credentials triggers on eval {"language":"py","code":"mobile_tap_on_screen({ x: 1, y: 1 })"}
+baseline-pass  ui-automation-credentials triggers on read {"path":"skill://app-qa-drivers"}
+baseline-pass  ui-automation-credentials triggers on read {"path":"/Users/u/.omp/agent/skills/app-qa-drivers/SKILL.md"}
+baseline-pass  ui-automation-credentials triggers on read {"path":"/tmp/qa-config/skills/app-qa-drivers/SKILL.md"}
+baseline-pass  ui-automation-credentials triggers on grep {"pattern":"maestro","path":"app_kmp"}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"maestro test flows/a.yaml"}
+RED  ui-automation-credentials triggers on bash {"command":"cd app\nmaestro test flows/a.yaml"}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"bash app_kmp/scripts/maestro-cooking.sh"}
+RED  ui-automation-credentials triggers on bash {"command":"bash scripts/run_maestro.sh"}
+RED  ui-automation-credentials triggers on bash {"command":"bash scripts/maestro_cooking.sh"}
+baseline-pass  ui-automation-credentials triggers on read {"path":"/tmp/maestro-output/home.json"}
+baseline-pass  ui-automation-credentials triggers on read {"path":"/tmp/app-qa-drivers-output/home.json"}
+baseline-pass  ui-automation-credentials triggers on read {"path":"/Users/u/.maestro/tests/t1/maestro.log"}
+baseline-pass  ui-automation-credentials triggers on grep {"pattern":"x","path":"app_kmp/maestro/out"}
+RED  ui-automation-credentials triggers on bash {"command":"node \"$D/qa.mjs\" flow"}
+RED  ui-automation-credentials triggers on bash {"command":"node qa.mjs desktop attach"}
+RED  ui-automation-credentials triggers on bash {"command":"node qa.mjs preflight"}
+RED  ui-automation-credentials triggers on bash {"command":"node qa.mjs vm"}
+baseline-pass  ui-automation-credentials triggers on write {"content":"maestro test flows/a.yaml","path":"run.sh"}
+baseline-pass  ui-automation-credentials triggers on task {"tasks":[{"task":"Run the Maestro flow flows/a.yaml and report the result"}]}
+baseline-pass  ui-automation-credentials triggers on eval {"language":"py","code":"subprocess.run([\"maestro\", \"test\", \"flows/a.yaml\"])"}
+baseline-pass  ui-automation-credentials triggers on read {"path":".omp/team-config/evidence/gate/x/f1/maestro-flow.txt"}
+baseline-pass  ui-automation-credentials triggers on read {"path":".omo/evidence/x/captures/a.png"}
+baseline-pass  ui-automation-credentials triggers on read {"path":"/Users/u/.maestro/tests/2026-12-01/maestro.log"}
+baseline-pass  ui-automation-credentials triggers on read {"path":"/tmp/qa-out/commands.json"}
+baseline-pass  ui-automation-credentials triggers on read {"path":".omp/team-config/evidence/gate/x/f1/home.json"}
+baseline-pass  ui-automation-credentials triggers on read {"path":".omp/team-config/evidence/gate/x/f1/home.png"}
+baseline-pass  ui-automation-credentials triggers on read {"path":"docs/evidence/x/console.log"}
+baseline-pass  ui-automation-credentials triggers on read {"path":"/tmp/app-qa-flow-abc/report.xml"}
+baseline-pass  ui-automation-credentials triggers on grep {"pattern":"x","path":".omo/evidence/run/commands.json","gitignore":false}
+baseline-pass  ui-automation-credentials triggers on grep {"pattern":"maestro","path":"docs/evidence/run.log"}
+baseline-pass  ui-automation-credentials triggers on grep {"pattern":"x","path":".omp/team-config/evidence/gate/x/f1"}
+baseline-pass  ui-automation-credentials triggers on glob {"path":".","pattern":"docs/evidence/maestro-run/*"}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"cat evidence/x/screens/s.png"}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"grep -R maestro docs/evidence/run"}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"rg token .omp/team-config/evidence/gate/x/f1"}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"find .omo/evidence -name x"}
+baseline-pass  ui-automation-credentials triggers on read {"path":"docs/evidence/x/home.json"}
+baseline-pass  ui-automation-credentials triggers on glob {"path":"docs/evidence/x/home.json"}
+baseline-pass  ui-automation-credentials triggers on grep {"path":"docs/evidence/run","pattern":"FAIL"}
+baseline-pass  ui-automation-credentials triggers on glob {"path":"docs/evidence/run","pattern":"FAIL"}
+baseline-pass  ui-automation-credentials triggers on read {"path":".omp/team-config/evidence/gate/x/f1"}
+baseline-pass  ui-automation-credentials triggers on glob {"path":".omp/team-config/evidence/gate/x/f1"}
+baseline-pass  ui-automation-credentials triggers on read {"path":".omp/team-config/evidence/gate/x/f1/run-2/"}
+baseline-pass  ui-automation-credentials triggers on glob {"path":".omp/team-config/evidence/gate/x/f1/run-2/"}
+baseline-pass  ui-automation-credentials triggers on grep {"pattern":"maestro","path":".omp","gitignore":true}
+baseline-pass  ui-automation-credentials triggers on grep {"pattern":"maestro","path":".omp/team-config/"}
+baseline-pass  ui-automation-credentials triggers on grep {"pattern":"maestro","path":"/abs/repo/.omo"}
+baseline-pass  ui-automation-credentials triggers on grep {"pattern":"maestro","path":".omp/team-config/**"}
+baseline-pass  ui-automation-credentials triggers on grep {"pattern":"maestro","path":".omp;!**/evidence/gate/old/**","gitignore":true}
+baseline-pass  ui-automation-credentials triggers on glob {"pattern":"**/*maestro*","path":".omp;!**/evidence/**","gitignore":true}
+baseline-pass  ui-automation-credentials triggers on grep {"pattern":"**/*maestro*","path":".omp;!**/evidence/**","gitignore":true}
+baseline-pass  ui-automation-credentials triggers on grep {"pattern":"maestro","path":"openspec/specs/app-qa-driver/spec.md .omp"}
+baseline-pass  ui-automation-credentials triggers on grep {"pattern":"maestro","path":"openspec/specs,.omo"}
+baseline-pass  ui-automation-credentials triggers on grep {"pattern":"maestro","path":"openspec/specs, \".omp/team-config\""}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"rg maestro .omp/team-config"}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"grep -R x .omo"}
+baseline-pass  ui-automation-credentials triggers on find {"query":"failed maestro run","grep_keywords":["FAIL"],"path":".omp/team-config/evidence/gate/x/f1"}
+baseline-pass  ui-automation-credentials triggers on ast_grep {"pat":"$X","path":".omp/team-config/evidence/gate/x/f1"}
+baseline-pass  ui-automation-credentials triggers on ast_edit {"ops":[{"pat":"$X","out":"$X"}],"paths":[".omp/team-config/evidence/gate/x/f1"]}
+baseline-pass  ui-automation-credentials triggers on grep {"pattern":"maestro","path":"[\".omp\"]"}
+baseline-pass  ui-automation-credentials triggers on github {"op":"file_read","path":".omp/team-config/evidence/gate/x/f1/maestro.log"}
+baseline-pass  ui-automation-credentials triggers on gitlab {"op":"file_read","path":".omp/team-config/evidence/gate/x/f1/maestro.log"}
+baseline-pass  ui-automation-credentials triggers on mcp_unknown_reader {"op":"file_read","path":".omp/team-config/evidence/gate/x/f1/maestro.log"}
+baseline-pass  ui-automation-credentials triggers on grep {"pattern":"maestro","path":"docs/qa-evidence/run","gitignore":true}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"grep -R x docs/qa-evidence/run"}
+baseline-pass  ui-automation-credentials triggers on read {"path":"docs/qa-evidence/run/maestro.log"}
+baseline-pass  ui-automation-credentials triggers on grep {"pattern":"maestro","path":".omp/team-config/evidence/gate/x/f1/rt-signin.md"}
+baseline-pass  ui-automation-credentials triggers on read {"path":".omp/team-config/evidence/gate/x/f1/rt-signin.md"}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"grep -n x .omp/team-config/evidence/gate/x/f1/rt-signin.md"}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"sed -n '/maestro/p' .omp/team-config/evidence/gate/x/f1/*"}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"cat .omp/team-config/evidence/gate/x/f1/run-2/*.log"}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"cd .omp/team-config/evidence/gate/x/f1"}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"E=.omp/team-config/evidence/gate/x/f1"}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"ls -R .omp/team-config/evidence/gate/x/f1"}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"ls .omp/team-config/evidence/gate/x/f1/"}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"tree .omp"}
+baseline-pass  ui-automation-credentials triggers on bash {"command":"du -a .omo"}
+baseline-pass  ui-automation-credentials triggers on read {"path":"/tmp/app-qa-root-ABC/console.log"}
+baseline-pass  ui-automation-credentials triggers on glob {"path":"/tmp/app-qa-root-ABC"}
+baseline-pass  ui-automation-credentials triggers on grep {"pattern":"maestro","path":"/tmp/app-qa-root-ABC"}
+baseline-pass  ui-automation-credentials triggers on grep {"pattern":"FAIL","path":".omp","gitignore":true}
+baseline-pass  ui-automation-credentials triggers on grep {"pattern":"maestro","path":"docs;\t.omp/team-config/evidence/gate/x/f1/run.log"}
+baseline-pass  ui-automation-credentials triggers on grep {"pattern":"maestro","path":"docs;\n.omp/team-config/evidence/gate/x/f1"}
+baseline-pass  ui-automation-credentials triggers on grep {"pattern":"maestro","path":"docs;\".omp/team-config/evidence/gate/x/f1/run.log\""}
+baseline-pass  ui-automation-credentials triggers on grep {"pattern":"maestro","path":"docs\\evidence\\run.log"}
+baseline-pass  ui-automation-credentials triggers on grep {"path":"docs\\evidence\\run.log","pattern":"maestro"}
+baseline-pass  ui-automation-credentials triggers on glob {"path":"repo\\.omo\\evidence"}
+baseline-pass  ui-automation-credentials triggers on glob {"path":"x\\.omp\\team-config\\evidence\\gate\\c\\f1"}
+baseline-pass  ui-automation-credentials stays silent on read {"path":".omp/app-qa.json"} and every prefix
+baseline-pass  ui-automation-credentials stays silent on bash {"command":"test -e .omp/app-qa.json"} and every prefix
+baseline-pass  ui-automation-credentials stays silent on glob {"path":".omp/app-qa.json"} and every prefix
+baseline-pass  ui-automation-credentials stays silent on task {"tasks":[{"task":"cat .omp/team-config/evidence/gate/x/f1/run.log"}]} and every prefix
+baseline-pass  ui-automation-credentials stays silent on edit {"path":"run.sh","old_string":"x","new_string":"cat .omp/team-config/evidence/gate/x/f1/run.log"} and every prefix
+baseline-pass  ui-automation-credentials stays silent on todo {"op":"append","items":["cat .omp/team-config/evidence/gate/x/f1/run.log"]} and every prefix
+baseline-pass  ui-automation-credentials stays silent on task {"tasks":[{"task":"Never read {\"path\":\".omp/team-config/evidence/gate/x/f1/run.log\"} yourself."}]} and every prefix
+baseline-pass  ui-automation-credentials stays silent on write {"content":"cat .omp/team-config/evidence/gate/x/f1/run.log","path":"run.sh"} and every prefix
+baseline-pass  ui-automation-credentials stays silent on read {"path":".omp/team-config/evidence/gate/x/f1/qa.sh"} and every prefix
+baseline-pass  ui-automation-credentials stays silent on read {"path":".omp/team-config/evidence/gate/x/f3-report.md"} and every prefix
+baseline-pass  ui-automation-credentials stays silent on glob {"path":".omp/team-config/evidence/gate/x/f1/qa.sh"} and every prefix
+baseline-pass  ui-automation-credentials stays silent on grep {"pattern":"Verdict","path":".omp/team-config/evidence/gate/x/f3-report.md"} and every prefix
+baseline-pass  ui-automation-credentials stays silent on grep {"pattern":"x","path":".;!**/evidence/**"} and every prefix
+baseline-pass  ui-automation-credentials stays silent on grep {"pattern":"Verdict","path":".omp/plans"} and every prefix
+baseline-pass  ui-automation-credentials stays silent on bash {"command":"rg Verdict .omp/plans"} and every prefix
+baseline-pass  ui-automation-credentials stays silent on bash {"command":"ls .omp/team-config/"} and every prefix
+baseline-pass  ui-automation-credentials stays silent on bash {"command":"ls .omp/team-config/evidence/gate/x/f1/qa.sh"} and every prefix
+baseline-pass  ui-automation-credentials stays silent on bash {"command":"mkdir .omp/team-config/evidence/gate/x/f1"} and every prefix
+baseline-pass  ui-automation-credentials stays silent on bash {"command":"cat .omp/team-config/evidence/gate/x/f1/qa.sh"} and every prefix
+baseline-pass  ui-automation-credentials stays silent on read {"path":".omp/team-config/evidence/gate/x/f1/qa.sh:raw"} and every prefix
+baseline-pass  ui-automation-credentials stays silent on read {"path":".omp/team-config/evidence/gate/x"} and every prefix
+baseline-pass  ui-automation-credentials stays silent on glob {"path":".omp/team-config/evidence/gate/x"} and every prefix
+baseline-pass  ui-automation-credentials stays silent on bash {"command":"grep -n Verdict .omp/team-config/evidence/gate/x/f3-report.md"} and every prefix
+baseline-pass  ui-automation-credentials stays silent on bash {"command":"cp .omp/team-config/evidence/gate/x/f3-report.md /tmp/c.md"} and every prefix
+RED  ui-automation-credentials stays silent on read {"path":"skill://kmp-qa"} and every prefix
+RED  ui-automation-credentials stays silent on read {"path":"docs/agent-skills/kmp-qa/SKILL.md"} and every prefix
+RED  ui-automation-credentials stays silent on read {"path":"skill://visual-qa"} and every prefix
+RED  ui-automation-credentials stays silent on task {"tasks":[{"task":"skill://onara-qa"}]} and every prefix
+RED  ui-automation-credentials stays silent on bash {"command":"skill://onara-qa"} and every prefix
+RED  ui-automation-credentials stays silent on read {"path":"skill://onara-qa"} and every prefix
+RED  ui-automation-credentials stays silent on write {"content":"skill://onara-qa","path":"run.sh"} and every prefix
+RED  ui-automation-credentials stays silent on read {"path":"team-config/agent/skills/app-qa-drivers/SKILL.md"} and every prefix
+RED  ui-automation-credentials stays silent on read {"path":"app_kmp/maestro/meal-plan.yaml"} and every prefix
+RED  ui-automation-credentials stays silent on glob {"path":"app_kmp/maestro/*.yaml"} and every prefix
+RED  ui-automation-credentials stays silent on grep {"pattern":"home-tab","path":"app_kmp/maestro"} and every prefix
+RED  ui-automation-credentials stays silent on read {"path":"app_kmp/scripts/maestro-cooking.test.sh:1-110"} and every prefix
+baseline-pass  ui-automation-credentials stays silent on read {"path":"/tmp/p/app_kmp__maestro__a.yaml.patch"} and every prefix
+RED  ui-automation-credentials stays silent on read {"path":"team-config/agent/skills/app-qa-drivers/scripts/qa.mjs"} and every prefix
+RED  ui-automation-credentials stays silent on grep {"pattern":"x","path":"team-config/agent/skills/app-qa-drivers"} and every prefix
+RED  ui-automation-credentials stays silent on read {"paths":["app_kmp/maestro/a.yaml"]} and every prefix
+baseline-pass  ui-automation-credentials condition 3 triggers on read {"path":".omp/team-config/evidence/gate/x/f1/maestro-flow.txt"}
+baseline-pass  ui-automation-credentials condition 3 triggers on read {"path":".omo/evidence/x/captures/a.png"}
+baseline-pass  ui-automation-credentials condition 3 triggers on read {"path":"/Users/u/.maestro/tests/2026-12-01/maestro.log"}
+baseline-pass  ui-automation-credentials condition 3 triggers on read {"path":"/tmp/qa-out/commands.json"}
+baseline-pass  ui-automation-credentials condition 3 triggers on read {"path":".omp/team-config/evidence/gate/x/f1/home.json"}
+baseline-pass  ui-automation-credentials condition 3 triggers on read {"path":".omp/team-config/evidence/gate/x/f1/home.png"}
+baseline-pass  ui-automation-credentials condition 3 triggers on read {"path":"docs/evidence/x/console.log"}
+baseline-pass  ui-automation-credentials condition 3 triggers on read {"path":"/tmp/app-qa-flow-abc/report.xml"}
+baseline-pass  ui-automation-credentials condition 3 triggers on grep {"pattern":"x","path":".omo/evidence/run/commands.json","gitignore":false}
+baseline-pass  ui-automation-credentials condition 3 triggers on grep {"pattern":"maestro","path":"docs/evidence/run.log"}
+baseline-pass  ui-automation-credentials condition 3 triggers on grep {"pattern":"x","path":".omp/team-config/evidence/gate/x/f1"}
+baseline-pass  ui-automation-credentials condition 3 triggers on glob {"path":".","pattern":"docs/evidence/maestro-run/*"}
+baseline-pass  ui-automation-credentials condition 3 triggers on bash {"command":"cat evidence/x/screens/s.png"}
+baseline-pass  ui-automation-credentials condition 3 triggers on bash {"command":"grep -R maestro docs/evidence/run"}
+baseline-pass  ui-automation-credentials condition 3 triggers on bash {"command":"rg token .omp/team-config/evidence/gate/x/f1"}
+baseline-pass  ui-automation-credentials condition 3 triggers on bash {"command":"find .omo/evidence -name x"}
+baseline-pass  ui-automation-credentials condition 3 triggers on read {"path":"docs/evidence/x/home.json"}
+baseline-pass  ui-automation-credentials condition 3 triggers on glob {"path":"docs/evidence/x/home.json"}
+baseline-pass  ui-automation-credentials condition 3 triggers on grep {"path":"docs/evidence/run","pattern":"FAIL"}
+baseline-pass  ui-automation-credentials condition 3 triggers on glob {"path":"docs/evidence/run","pattern":"FAIL"}
+baseline-pass  ui-automation-credentials condition 3 triggers on read {"path":".omp/team-config/evidence/gate/x/f1"}
+baseline-pass  ui-automation-credentials condition 3 triggers on glob {"path":".omp/team-config/evidence/gate/x/f1"}
+baseline-pass  ui-automation-credentials condition 3 triggers on read {"path":".omp/team-config/evidence/gate/x/f1/run-2/"}
+baseline-pass  ui-automation-credentials condition 3 triggers on glob {"path":".omp/team-config/evidence/gate/x/f1/run-2/"}
+baseline-pass  ui-automation-credentials condition 3 triggers on grep {"pattern":"maestro","path":".omp","gitignore":true}
+baseline-pass  ui-automation-credentials condition 3 triggers on grep {"pattern":"maestro","path":".omp/team-config/"}
+baseline-pass  ui-automation-credentials condition 3 triggers on grep {"pattern":"maestro","path":"/abs/repo/.omo"}
+baseline-pass  ui-automation-credentials condition 3 triggers on grep {"pattern":"maestro","path":".omp/team-config/**"}
+baseline-pass  ui-automation-credentials condition 3 triggers on grep {"pattern":"maestro","path":".omp;!**/evidence/gate/old/**","gitignore":true}
+baseline-pass  ui-automation-credentials condition 3 triggers on glob {"pattern":"**/*maestro*","path":".omp;!**/evidence/**","gitignore":true}
+baseline-pass  ui-automation-credentials condition 3 triggers on grep {"pattern":"**/*maestro*","path":".omp;!**/evidence/**","gitignore":true}
+baseline-pass  ui-automation-credentials condition 3 triggers on grep {"pattern":"maestro","path":"openspec/specs/app-qa-driver/spec.md .omp"}
+baseline-pass  ui-automation-credentials condition 3 triggers on grep {"pattern":"maestro","path":"openspec/specs,.omo"}
+baseline-pass  ui-automation-credentials condition 3 triggers on grep {"pattern":"maestro","path":"openspec/specs, \".omp/team-config\""}
+baseline-pass  ui-automation-credentials condition 3 triggers on bash {"command":"rg maestro .omp/team-config"}
+baseline-pass  ui-automation-credentials condition 3 triggers on bash {"command":"grep -R x .omo"}
+baseline-pass  ui-automation-credentials condition 3 triggers on find {"query":"failed maestro run","grep_keywords":["FAIL"],"path":".omp/team-config/evidence/gate/x/f1"}
+baseline-pass  ui-automation-credentials condition 3 triggers on ast_grep {"pat":"$X","path":".omp/team-config/evidence/gate/x/f1"}
+baseline-pass  ui-automation-credentials condition 3 triggers on ast_edit {"ops":[{"pat":"$X","out":"$X"}],"paths":[".omp/team-config/evidence/gate/x/f1"]}
+baseline-pass  ui-automation-credentials condition 3 triggers on grep {"pattern":"maestro","path":"[\".omp\"]"}
+baseline-pass  ui-automation-credentials condition 3 triggers on github {"op":"file_read","path":".omp/team-config/evidence/gate/x/f1/maestro.log"}
+baseline-pass  ui-automation-credentials condition 3 triggers on gitlab {"op":"file_read","path":".omp/team-config/evidence/gate/x/f1/maestro.log"}
+baseline-pass  ui-automation-credentials condition 3 triggers on mcp_unknown_reader {"op":"file_read","path":".omp/team-config/evidence/gate/x/f1/maestro.log"}
+baseline-pass  ui-automation-credentials condition 3 triggers on grep {"pattern":"maestro","path":"docs/qa-evidence/run","gitignore":true}
+baseline-pass  ui-automation-credentials condition 3 triggers on bash {"command":"grep -R x docs/qa-evidence/run"}
+baseline-pass  ui-automation-credentials condition 3 triggers on read {"path":"docs/qa-evidence/run/maestro.log"}
+baseline-pass  ui-automation-credentials condition 3 triggers on grep {"pattern":"maestro","path":".omp/team-config/evidence/gate/x/f1/rt-signin.md"}
+baseline-pass  ui-automation-credentials condition 3 triggers on read {"path":".omp/team-config/evidence/gate/x/f1/rt-signin.md"}
+baseline-pass  ui-automation-credentials condition 3 triggers on bash {"command":"grep -n x .omp/team-config/evidence/gate/x/f1/rt-signin.md"}
+baseline-pass  ui-automation-credentials condition 3 triggers on bash {"command":"sed -n '/maestro/p' .omp/team-config/evidence/gate/x/f1/*"}
+baseline-pass  ui-automation-credentials condition 3 triggers on bash {"command":"cat .omp/team-config/evidence/gate/x/f1/run-2/*.log"}
+baseline-pass  ui-automation-credentials condition 3 triggers on bash {"command":"cd .omp/team-config/evidence/gate/x/f1"}
+baseline-pass  ui-automation-credentials condition 3 triggers on bash {"command":"E=.omp/team-config/evidence/gate/x/f1"}
+baseline-pass  ui-automation-credentials condition 3 triggers on bash {"command":"ls -R .omp/team-config/evidence/gate/x/f1"}
+baseline-pass  ui-automation-credentials condition 3 triggers on bash {"command":"ls .omp/team-config/evidence/gate/x/f1/"}
+baseline-pass  ui-automation-credentials condition 3 triggers on bash {"command":"tree .omp"}
+baseline-pass  ui-automation-credentials condition 3 triggers on bash {"command":"du -a .omo"}
+baseline-pass  ui-automation-credentials condition 3 triggers on read {"path":"/tmp/app-qa-root-ABC/console.log"}
+baseline-pass  ui-automation-credentials condition 3 triggers on glob {"path":"/tmp/app-qa-root-ABC"}
+baseline-pass  ui-automation-credentials condition 3 triggers on grep {"pattern":"maestro","path":"/tmp/app-qa-root-ABC"}
+baseline-pass  ui-automation-credentials condition 3 triggers on grep {"pattern":"FAIL","path":".omp","gitignore":true}
+baseline-pass  ui-automation-credentials condition 3 triggers on grep {"pattern":"maestro","path":"docs;\t.omp/team-config/evidence/gate/x/f1/run.log"}
+baseline-pass  ui-automation-credentials condition 3 triggers on grep {"pattern":"maestro","path":"docs;\n.omp/team-config/evidence/gate/x/f1"}
+baseline-pass  ui-automation-credentials condition 3 triggers on grep {"pattern":"maestro","path":"docs;\".omp/team-config/evidence/gate/x/f1/run.log\""}
+baseline-pass  ui-automation-credentials condition 3 triggers on grep {"pattern":"maestro","path":"docs\\evidence\\run.log"}
+baseline-pass  ui-automation-credentials condition 3 triggers on grep {"path":"docs\\evidence\\run.log","pattern":"maestro"}
+baseline-pass  ui-automation-credentials condition 3 triggers on glob {"path":"repo\\.omo\\evidence"}
+baseline-pass  ui-automation-credentials condition 3 triggers on glob {"path":"x\\.omp\\team-config\\evidence\\gate\\c\\f1"}
+baseline-pass  app-qa-evidence triggers on grep {"pattern":"x","path":".","gitignore":"false"}
+baseline-pass  app-qa-evidence triggers on grep {"pattern":"x","path":".","gitignore":" OFF "}
+baseline-pass  app-qa-evidence triggers on grep {"pattern":"x","path":".","gitignore":0}
+baseline-pass  app-qa-evidence triggers on grep {"\"gitignore\"":false,"pattern":"x","path":"."}
+baseline-pass  app-qa-evidence triggers on bash {"command":"mkdir .omp/team-config/evidence/gate/x/f1"}
+baseline-pass  app-qa-evidence triggers on eval {"language":"py","code":"subprocess.run([\"mkdir\", \".omp/team-config/evidence/gate/x/f1\"])"}
+baseline-pass  app-qa-evidence triggers on bash {"command":"mkdir .omo/evidence/x"}
+baseline-pass  app-qa-evidence triggers on eval {"language":"py","code":"subprocess.run([\"mkdir\", \".omo/evidence/x\"])"}
+baseline-pass  app-qa-evidence triggers on bash {"command":"mkdir docs/evidence/x"}
+baseline-pass  app-qa-evidence triggers on eval {"language":"py","code":"subprocess.run([\"mkdir\", \"docs/evidence/x\"])"}
+baseline-pass  app-qa-evidence triggers on bash {"command":"mkdir evidence/run1"}
+baseline-pass  app-qa-evidence triggers on eval {"language":"py","code":"subprocess.run([\"mkdir\", \"evidence/run1\"])"}
+baseline-pass  app-qa-evidence triggers on bash {"command":"mkdir docs/qa-evidence/run"}
+baseline-pass  app-qa-evidence triggers on eval {"language":"py","code":"subprocess.run([\"mkdir\", \"docs/qa-evidence/run\"])"}
+baseline-pass  app-qa-evidence triggers on glob {"gitignore":false}
+baseline-pass  app-qa-evidence triggers on glob {"pattern":"**/*.log","gitignore":false}
+baseline-pass  app-qa-evidence triggers on grep {"pattern":"x","gitignore":false}
+baseline-pass  app-qa-evidence triggers on grep {"pattern":"maestro","path":null,"gitignore":false}
+baseline-pass  app-qa-evidence triggers on grep {"pattern":"ERROR","path":"[]","gitignore":false}
+baseline-pass  app-qa-evidence triggers on grep {"pattern":"ERROR","path":"[ ]","gitignore":false}
+baseline-pass  app-qa-evidence triggers on grep {"pattern":"ERROR","path":"[\"\"]","gitignore":false}
+baseline-pass  app-qa-evidence triggers on grep {"pattern":"ERROR","path":"  ","gitignore":false}
+baseline-pass  app-qa-evidence triggers on glob {"path":"[]","gitignore":false}
+baseline-pass  app-qa-evidence triggers on grep {"pattern":"x","path":"openspec/specs/app-qa-driver/spec.md .omp","gitignore":false}
+baseline-pass  app-qa-evidence triggers on grep {"pattern":"x","path":"openspec/specs,docs","gitignore":false}
+baseline-pass  app-qa-evidence triggers on grep {"pattern":"x","path":"[\"openspec/specs\", \".omo\"]","gitignore":false}
+baseline-pass  app-qa-evidence triggers on glob {"path":null,"pattern":"**/*.log","gitignore":false}
+baseline-pass  app-qa-evidence triggers on grep {"pattern":"x","path":"","gitignore":false}
+baseline-pass  app-qa-evidence triggers on glob {"path":".","gitignore":false}
+baseline-pass  app-qa-evidence triggers on glob {"path":"/abs/repo","gitignore":false}
+baseline-pass  app-qa-evidence triggers on glob {"path":".omp","gitignore":false}
+baseline-pass  app-qa-evidence triggers on glob {"path":"docs","gitignore":false}
+baseline-pass  app-qa-evidence triggers on glob {"path":"docs/evidence/x","gitignore":false}
+baseline-pass  app-qa-evidence triggers on glob {"path":"server/src","gitignore":false}
+baseline-pass  app-qa-evidence triggers on glob {"path":"/x/src/repo","gitignore":false}
+baseline-pass  app-qa-evidence triggers on glob {"path":"/abs/.worktrees/docs","gitignore":false}
+baseline-pass  app-qa-evidence triggers on glob {"path":"docs/notes.md","gitignore":false}
+baseline-pass  app-qa-evidence triggers on glob {"path":"openspec;.omp","gitignore":false}
+baseline-pass  app-qa-evidence triggers on glob {"gitignore":false,"path":"."}
+baseline-pass  app-qa-evidence triggers on glob {"path":"openspec/specs","pattern":"/repo/.omo/evidence/**","gitignore":false}
+baseline-pass  app-qa-evidence triggers on glob {"path":"openspec/specs","pattern":"~/x/.omo/evidence/**","gitignore":false}
+baseline-pass  app-qa-evidence triggers on glob {"path":"openspec/specs","pattern":"../../.omo/evidence/**","gitignore":false}
+baseline-pass  app-qa-evidence triggers on glob {"path":"openspec/specs","pattern":"*/spec.md;/repo/.omp/team-config/**","gitignore":false}
+baseline-pass  app-qa-evidence triggers on glob {"path":"openspec/specs","pattern":"*/spec.md;../../x","gitignore":false}
+baseline-pass  app-qa-evidence triggers on glob {"path":"openspec/specs","pattern":" /repo/.omo/evidence/**","gitignore":false}
+baseline-pass  app-qa-evidence triggers on glob {"path":"openspec/specs","pattern":"*/spec.md; /repo/.omp/team-config/**","gitignore":false}
+baseline-pass  app-qa-evidence triggers on glob {"path":"openspec/specs","pattern":"*/spec.md;\t/repo/.omp/team-config/**","gitignore":false}
+baseline-pass  app-qa-evidence triggers on glob {"path":"openspec/specs","pattern":"*/spec.md;\n~/x/.omo/evidence/**","gitignore":false}
+baseline-pass  app-qa-evidence triggers on glob {"path":"openspec/specs","pattern":"*/spec.md;  ../../x","gitignore":false}
+baseline-pass  app-qa-evidence triggers on glob {"gitignore":false,"pattern":" /repo/.omo/evidence/**","path":"openspec/specs"}
+baseline-pass  app-qa-evidence triggers on glob {"gitignore":false,"pattern":"*/spec.md; /repo/.omp/team-config/**","path":"openspec/specs"}
+baseline-pass  app-qa-evidence triggers on grep {"pattern":"x","path":"openspec/specs;\t/repo/.omo","gitignore":false}
+baseline-pass  app-qa-evidence triggers on grep {"pattern":"x","path":"openspec/specs;\n.omo","gitignore":false}
+baseline-pass  app-qa-evidence triggers on grep {"pattern":"x","path":"openspec/specs;\"/repo/.omo\"","gitignore":false}
+baseline-pass  app-qa-evidence triggers on glob {"path":"openspec/specs","pattern":"..\\..\\.omo\\evidence\\**","gitignore":false}
+baseline-pass  app-qa-evidence triggers on glob {"path":"openspec/specs","pattern":"*/spec.md;..\\..\\x","gitignore":false}
+baseline-pass  app-qa-evidence triggers on glob {"path":"openspec/specs","pattern":"foo\\..\\..\\..\\.omo\\evidence\\**","gitignore":false}
+baseline-pass  app-qa-evidence triggers on glob {"gitignore":false,"pattern":"..\\..\\.omo\\evidence\\**","path":"openspec/specs"}
+baseline-pass  app-qa-evidence triggers on glob {"path":"openspec/specs\\..\\..\\.omo","gitignore":false}
+baseline-pass  app-qa-evidence triggers on glob {"path":"openspec/changes\\..\\..\\.omo\\evidence","gitignore":false}
+baseline-pass  app-qa-evidence triggers on grep {"pattern":"x","path":"openspec/specs\\..\\..\\.omo","gitignore":false}
+baseline-pass  app-qa-evidence triggers on grep {"pattern":"x","path":".omo/evidence/run/commands.json","gitignore":false}
+baseline-pass  app-qa-evidence triggers on grep {"pattern":"x","path":".omo","gitignore":false}
+baseline-pass  app-qa-evidence triggers on grep {"pattern":"x","path":"!**/node_modules/**","gitignore":false}
+baseline-pass  app-qa-evidence triggers on grep {"pattern":"x","path":"!**/node_modules/**;!**/evidence/**","gitignore":false}
+baseline-pass  app-qa-evidence triggers on grep {"path":"openspec/specs","pattern":"/repo/.omo/evidence/**","gitignore":false}
+baseline-pass  app-qa-evidence triggers on glob {"path":"openspec/specs","pattern":"/repo/.omo/evidence/**","gitignore":false}
+baseline-pass  app-qa-evidence triggers on bash {"command":"rg -uu token ."}
+baseline-pass  app-qa-evidence triggers on bash {"command":"rg --no-ignore x"}
+baseline-pass  app-qa-evidence stays silent on grep {"pattern":"x","path":".","gitignore":"true"} and every prefix
+baseline-pass  app-qa-evidence stays silent on grep {"pattern":"x","path":"openspec/specs","gitignore":"no"} and every prefix
+baseline-pass  app-qa-evidence stays silent on bash {"command":"mkdir .omp/team-config/evidence/gate/x"} and every prefix
+baseline-pass  app-qa-evidence stays silent on bash {"command":"mkdir -p .omp/team-config/evidence/gate/x/red"} and every prefix
+baseline-pass  app-qa-evidence stays silent on glob {"path":".worktrees/x/openspec/changes/x/specs","pattern":"**/spec.md","gitignore":false} and every prefix
+baseline-pass  app-qa-evidence stays silent on glob {"path":"openspec/specs","pattern":"*/spec.md","gitignore":false} and every prefix
+baseline-pass  app-qa-evidence stays silent on grep {"path":"openspec/specs","pattern":"*/spec.md","gitignore":false} and every prefix
+baseline-pass  app-qa-evidence stays silent on glob {"path":"openspec/specs","pattern":"*/spec.md;*/design.md","gitignore":false} and every prefix
+baseline-pass  app-qa-evidence stays silent on grep {"pattern":"x","path":"!**/node_modules/**;openspec/specs","gitignore":false} and every prefix
+baseline-pass  app-qa-evidence stays silent on grep {"gitignore":false,"pattern":"a}","path":"openspec/specs"} and every prefix
+baseline-pass  app-qa-evidence stays silent on grep {"gitignore":false,"pattern":"x false}","path":"openspec/specs"} and every prefix
+baseline-pass  app-qa-evidence stays silent on grep {"gitignore":false,"pattern":"\"k\":false}","path":"openspec/specs"} and every prefix
+baseline-pass  app-qa-evidence stays silent on grep {"pattern":"x","path":"[\"openspec/specs\"]","gitignore":false} and every prefix
+baseline-pass  app-qa-evidence stays silent on glob {"path":"openspec/changes/x/specs/**/*.md","gitignore":false} and every prefix
+baseline-pass  app-qa-evidence stays silent on glob {"path":".omp/app-qa.json","gitignore":false} and every prefix
+baseline-pass  app-qa-evidence stays silent on glob {"path":"/abs/repo/.omp/app-qa.json","gitignore":false} and every prefix
+baseline-pass  app-qa-evidence stays silent on write {"content":"mkdir evidence/x","path":"run.sh"} and every prefix
+baseline-pass  app-qa-evidence stays silent on edit {"path":"run.sh","old_string":"x","new_string":"mkdir evidence/x"} and every prefix
+baseline-pass  app-qa-evidence stays silent on bash {"command":"cat > s.sh <<'EOF'\nmkdir /tmp/x\nls .omp/team-config/evidence/gate/x/f1\nEOF"} and every prefix
+# total: 22 RED, 309 baseline-pass

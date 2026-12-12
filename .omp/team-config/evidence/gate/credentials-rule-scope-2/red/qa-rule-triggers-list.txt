@@ -1,0 +1,11 @@
+# F2 fix 9.2 RED: new rows of team-config/tests/qa-rule-triggers.test.ts on the unchanged rule (head 881692cbf0); one line per row, RED = the test fails, baseline-pass = it passes
+RED  ui-automation-credentials triggers on grep {"pattern":"text","path":"app_kmp/maestro/a.yaml;/tmp/mobile-run/home.json"}
+RED  ui-automation-credentials triggers on grep {"pattern":"text","path":"/tmp/mobile-run/home.json;app_kmp/maestro/a.yaml"}
+RED  ui-automation-credentials triggers on grep {"pattern":"text","path":"app_kmp/maestro/a.yaml /tmp/mobile-run"}
+RED  ui-automation-credentials triggers on grep {"pattern":"text","path":"app_kmp/maestro;/tmp/mobile-run/home.json"}
+RED  ui-automation-credentials triggers on grep {"pattern":"text","path":"app-qa-drivers/scripts/qa.mjs,/tmp/mobile-run/home.json"}
+RED  ui-automation-credentials triggers on grep {"pattern":"x","path":"app_kmp/maestro/a.yaml,app_kmp/maestro/b.yaml"}
+RED  ui-automation-credentials triggers on read {"paths":["app_kmp/maestro/a.yaml","/tmp/mobile-run/home.json"]}
+RED  ui-automation-credentials triggers on read {"paths":["/tmp/mobile-run/home.json","app_kmp/maestro/a.yaml"]}
+baseline-pass  ui-automation-credentials stays silent on grep {"pattern":"x","path":"app_kmp/maestro/a.yaml"} and every prefix
+baseline-pass  ui-automation-credentials stays silent on glob {"path":"app_kmp/maestro/"} and every prefix

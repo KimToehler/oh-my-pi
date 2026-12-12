@@ -1,0 +1,20 @@
+# F1 preflight, design D5 (credentials-rule-scope-2)
+head 4e1b855d45e35781081a302037a468c049b64acf at 2026-12-12T20:55:36Z
+## rule hashes before the install
+59c9a32229e87304ba8f042afbf1b549dc4caead50b65a2c1d02699709b67fa3 HOME/.omp/agent/rules/ui-automation-credentials.md
+59c9a32229e87304ba8f042afbf1b549dc4caead50b65a2c1d02699709b67fa3 HOME/.omp/profiles/prp/agent/rules/ui-automation-credentials.md
+## installer (env -u PI_PROFILE -u OMP_PROFILE PI_CODING_AGENT_DIR=/tmp/crs2f1-agent.x4UnTJ bun scripts/install-team-config.ts)
+installer first line: Team config → /tmp/crs2f1-agent.x4UnTJ
+check installer target: ok
+## getAgentDir() under the launch, PI_PROFILE and OMP_PROFILE set to crs2probe in the parent
+getAgentDir(): /tmp/crs2f1-agent.x4UnTJ
+check getAgentDir: ok
+## rule hashes after the install
+59c9a32229e87304ba8f042afbf1b549dc4caead50b65a2c1d02699709b67fa3 HOME/.omp/agent/rules/ui-automation-credentials.md
+59c9a32229e87304ba8f042afbf1b549dc4caead50b65a2c1d02699709b67fa3 HOME/.omp/profiles/prp/agent/rules/ui-automation-credentials.md
+check operator and profile rules unchanged: ok
+## key-shape scan over a control folder
+scan lists: control.txt 
+check key-shape scan lists only the control file: ok
+agent dir /tmp/crs2f1-agent.x4UnTJ
+preflight: ok

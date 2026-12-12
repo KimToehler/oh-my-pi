@@ -1,0 +1,229 @@
+qa-rule-replay.test.ts run on the UNCHANGED scripts/qa-rule-replay.ts (git HEAD version), with the task 2.1 fixtures.
+Command: bun test scripts/qa-rule-replay.test.ts
+Old ref of the fixtures: da88c1b4d4 (the credentials rule on main at the branch base).
+RED = test failed on the unchanged script; baseline-pass = test passed on the unchanged script.
+Per-test labels (derived from the `(fail)` lines below; every test not listed as failing passed):
+baseline-pass: precheck > a new credentials rule that rewrites one old alternative exits 1 before any session file is read
+RED: precheck > a new credentials rule that drops a condition outside the narrowed set exits 1 before any session file is read
+RED: precheck > a new credentials rule without the narrowed conditions 1, 5 and 7 passes the precheck
+RED: counts > counts with PI_EDIT_VARIANT=replace
+RED: counts > counts with PI_EDIT_VARIANT=hashline
+baseline-pass: counts > worker threads give the same counts as one thread
+baseline-pass: streamed write without content > a path the parse of a prefix closes early loads no rule: live, only raw deltas are matched then
+baseline-pass: long raw stream > a match only a prefix past 4 KiB holds counts in the upper form
+baseline-pass: driving call position > a driving call before the load fails --check and is listed; without --check it exits 0
+baseline-pass: driving call position > a truncated call before an unguarded driving call does not count as the load
+RED: driving call position > a driving call after the load passes --check
+RED: driving call position > a qa.mjs preflight is a driving call, listed when the load comes after it
+RED: load thresholds > credentials: 12 of 18 (exactly two thirds) passes
+RED: load thresholds > credentials: 13 of 18 (72 %) fails and prints both counts
+RED: load thresholds > evidence: the same number of sessions passes, fewer passes
+RED: load thresholds > evidence: one more session than the old rule fails and prints both counts
+RED: narrowed credentials rule: loads and lost matches > every projected load is counted, both classes of lost match are allowed
+RED: narrowed credentials rule: loads and lost matches > the old rule loads on the QA-skill read and the team-skill read after it loads the new one
+RED: narrowed credentials rule: loads and lost matches > a new rule that exempts every path value reports both output reads as unguarded
+RED: narrowed credentials rule: loads and lost matches > a new rule whose condition 1 drops maestro in a command reports one unguarded output and no secret
+baseline-pass: window > both bound days count in full, the neighbouring seconds do not, whatever the machine's zone
+baseline-pass: session files that cannot be trusted > an unreadable file is named and exits 2
+baseline-pass: session files that cannot be trusted > a file holding one malformed record is named and exits 2
+baseline-pass: secrets > a secret beside a matching token occurs in no output and no file under HOME
+
+--- observed output ---
+bun test v1.4.5 (826ef2a6f)
+
+scripts/qa-rule-replay.test.ts:
+208 | 		const sessions = tmp("sessions");
+209 | 		fs.symlinkSync(path.join(sessions, "gone"), path.join(sessions, "dead.jsonl"));
+210 | 		const run = await replay(["--sessions", sessions, ...WINDOW, "--old", OLD_REF, "--new", rules]);
+211 | 		expect(run.code).toBe(1);
+212 | 		expect(run.stdout).not.toContain("dead.jsonl");
+213 | 		expect(run.stderr).toContain("condition(s) 2");
+                           ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "condition(s) 2"
+Received: "new credentials rule lacks old condition(s) 1, 2, 5, 7 (verbatim, last without the self-trigger branch)\n"
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/credentials-rule-scope/scripts/qa-rule-replay.test.ts:213:22)
+(fail) precheck > a new credentials rule that drops a condition outside the narrowed set exits 1 before any session file is read [572.10ms]
+218 | 			credentials: text => text.replace(OLD_COND1, "").replace(OLD_COND5, "").replace(OLD_COND7, ""),
+219 | 		});
+220 | 		const sessions = tmp("sessions");
+221 | 		addSession(sessions, "s1", [read("src/a.ts")]);
+222 | 		const run = await replay(["--sessions", sessions, ...WINDOW, "--old", OLD_REF, "--new", rules]);
+223 | 		expect(run.code).toBe(0);
+                         ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: 1
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/credentials-rule-scope/scripts/qa-rule-replay.test.ts:223:20)
+(fail) precheck > a new credentials rule without the narrowed conditions 1, 5 and 7 passes the precheck [507.79ms]
+268 | 			expect(line(out, "calls extracted:")).toBe(16);
+269 | 			// Old credentials: s2 (2), s3 (2), s8, s9, s10 lower; plus s6, s7, s11 upper.
+270 | 			expect(counts(out, CRED, "old lower")).toEqual([7, 5]);
+271 | 			expect(counts(out, CRED, "old upper")).toEqual([10, 8]);
+272 | 			// New credentials: the same rule, every call counted (s2's second read too); s12 is a truncated call.
+273 | 			expect(counts(out, CRED, "new lower")).toEqual([8, 6]);
+                                                ^
+error: expect(received).toEqual(expected)
+
+@@ -1,3 +1,3 @@
+  [
+-   8,
++   7,
+    6,
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/credentials-rule-scope/scripts/qa-rule-replay.test.ts:273:43)
+(fail) counts > counts with PI_EDIT_VARIANT=replace [648.01ms]
+268 | 			expect(line(out, "calls extracted:")).toBe(16);
+269 | 			// Old credentials: s2 (2), s3 (2), s8, s9, s10 lower; plus s6, s7, s11 upper.
+270 | 			expect(counts(out, CRED, "old lower")).toEqual([7, 5]);
+271 | 			expect(counts(out, CRED, "old upper")).toEqual([10, 8]);
+272 | 			// New credentials: the same rule, every call counted (s2's second read too); s12 is a truncated call.
+273 | 			expect(counts(out, CRED, "new lower")).toEqual([8, 6]);
+                                                ^
+error: expect(received).toEqual(expected)
+
+@@ -1,3 +1,3 @@
+  [
+-   8,
++   7,
+    6,
+
+- Expected  - 1
++ Received  + 1
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/credentials-rule-scope/scripts/qa-rule-replay.test.ts:273:43)
+(fail) counts > counts with PI_EDIT_VARIANT=hashline [803.00ms]
+171 | const EVID = "app-qa-evidence";
+172 | 
+173 | /** `[calls, sessions]` printed for `<rule> <form>`. */
+174 | function counts(out: string, rule: string, form: string): [number, number] {
+175 | 	const match = new RegExp(`^  ${rule} ${form}: calls=(\\d+) sessions=(\\d+)$`, "m").exec(out);
+176 | 	if (!match) throw new Error(`no count line for ${rule} ${form}`);
+                             ^
+error: no count line for ui-automation-credentials old lower
+      at counts (/Users/tim/git/oh-my-pi/.worktrees/credentials-rule-scope/scripts/qa-rule-replay.test.ts:176:24)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/credentials-rule-scope/scripts/qa-rule-replay.test.ts:378:10)
+(fail) driving call position > a driving call after the load passes --check [741.98ms]
+384 | 
+385 | 	test("a qa.mjs preflight is a driving call, listed when the load comes after it", async () => {
+386 | 		const sessions = tmp("sessions");
+387 | 		const early = addSession(sessions, "pre", [bash("node qa.mjs preflight android"), read("skill://x-qa")]);
+388 | 		const run = await replay(["--sessions", sessions, ...WINDOW, "--old", OLD_REF, "--new", rules, "--check"]);
+389 | 		expect(line(run.stdout, "sessions with a driving call:")).toBe(1);
+                                                                  ^
+error: expect(received).toBe(expected)
+
+Expected: 1
+Received: 0
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/credentials-rule-scope/scripts/qa-rule-replay.test.ts:389:61)
+(fail) driving call position > a qa.mjs preflight is a driving call, listed when the load comes after it [742.52ms]
+171 | const EVID = "app-qa-evidence";
+172 | 
+173 | /** `[calls, sessions]` printed for `<rule> <form>`. */
+174 | function counts(out: string, rule: string, form: string): [number, number] {
+175 | 	const match = new RegExp(`^  ${rule} ${form}: calls=(\\d+) sessions=(\\d+)$`, "m").exec(out);
+176 | 	if (!match) throw new Error(`no count line for ${rule} ${form}`);
+                             ^
+error: no count line for ui-automation-credentials old lower
+      at counts (/Users/tim/git/oh-my-pi/.worktrees/credentials-rule-scope/scripts/qa-rule-replay.test.ts:176:24)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/credentials-rule-scope/scripts/qa-rule-replay.test.ts:426:10)
+(fail) load thresholds > credentials: 12 of 18 (exactly two thirds) passes [714.34ms]
+171 | const EVID = "app-qa-evidence";
+172 | 
+173 | /** `[calls, sessions]` printed for `<rule> <form>`. */
+174 | function counts(out: string, rule: string, form: string): [number, number] {
+175 | 	const match = new RegExp(`^  ${rule} ${form}: calls=(\\d+) sessions=(\\d+)$`, "m").exec(out);
+176 | 	if (!match) throw new Error(`no count line for ${rule} ${form}`);
+                             ^
+error: no count line for ui-automation-credentials old lower
+      at counts (/Users/tim/git/oh-my-pi/.worktrees/credentials-rule-scope/scripts/qa-rule-replay.test.ts:176:24)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/credentials-rule-scope/scripts/qa-rule-replay.test.ts:434:10)
+(fail) load thresholds > credentials: 13 of 18 (72 %) fails and prints both counts [863.09ms]
+440 | 
+441 | 	test("evidence: the same number of sessions passes, fewer passes", async () => {
+442 | 		const same = await run(evidenceCorpus(5, 5), unchanged);
+443 | 		expect(counts(same.stdout, EVID, "old upper")).toEqual([10, 10]);
+444 | 		expect(counts(same.stdout, EVID, "new upper")).toEqual([10, 10]);
+445 | 		expect(same.code).toBe(0);
+                          ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: 1
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/credentials-rule-scope/scripts/qa-rule-replay.test.ts:445:21)
+(fail) load thresholds > evidence: the same number of sessions passes, fewer passes [1046.86ms]
+457 | 			})(),
+458 | 			widened,
+459 | 		);
+460 | 		expect(counts(result.stdout, EVID, "old upper")).toEqual([10, 10]);
+461 | 		expect(counts(result.stdout, EVID, "new upper")).toEqual([11, 11]);
+462 | 		expect(result.stdout).toContain(`acceptance ${EVID}: new upper 11 <= old upper 10`);
+                              ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "acceptance app-qa-evidence: new upper 11 <= old upper 10"
+Received: "qa-rule-replay\nwindow: 2026-12-01..2026-12-03 (UTC days, inclusive)\nold rules: da88c1b4d4\nsession files read: 11\nsessions with calls in the window: 11\ncalls extracted: 11\nbounds: lower = final projection matches; upper = final projection or any argument prefix matches\npersistence-truncated calls (counted as new-rule load, no old-rule load): 0\nreads of a QA skill, app-qa-drivers or app-qa.json after an old credentials-rule load (counted apart, excluded from new counts): calls 0, sessions 0\ndriving calls: 0\nsessions with a driving call: 0\nsessions with a driving call before the credentials rule loaded (new lower form): 0\nrule ui-automation-credentials\n  ui-automation-credentials old lower: calls=0 sessions=0\n  ui-automation-credentials old upper: calls=0 sessions=0\n  ui-automation-credentials new lower: calls=0 sessions=0\n  ui-automation-credentials new upper: calls=0 sessions=0\nrule app-qa-evidence\n  app-qa-evidence old lower: calls=10 sessions=10\n  app-qa-evidence old upper: calls=10 sessions=10\n  app-qa-evidence new lower: calls=11 sessions=11\n  app-qa-evidence new upper: calls=11 sessions=11\nunguarded old matches (credentials rule, old upper form, no new condition, not the self-trigger): 0\nacceptance ui-automation-credentials: new upper 0 <= 75% of old lower 0 (n/a): ok\nacceptance app-qa-evidence: new upper 11 <= 50% of old lower 10 (110.0%): FAIL\nacceptance unguarded old matches = 0: ok\nacceptance sessions with a driving call before the load = 0: ok\nduration: 0.3 s\n"
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/credentials-rule-scope/scripts/qa-rule-replay.test.ts:462:25)
+(fail) load thresholds > evidence: one more session than the old rule fails and prints both counts [1090.60ms]
+171 | const EVID = "app-qa-evidence";
+172 | 
+173 | /** `[calls, sessions]` printed for `<rule> <form>`. */
+174 | function counts(out: string, rule: string, form: string): [number, number] {
+175 | 	const match = new RegExp(`^  ${rule} ${form}: calls=(\\d+) sessions=(\\d+)$`, "m").exec(out);
+176 | 	if (!match) throw new Error(`no count line for ${rule} ${form}`);
+                             ^
+error: no count line for ui-automation-credentials old lower
+      at counts (/Users/tim/git/oh-my-pi/.worktrees/credentials-rule-scope/scripts/qa-rule-replay.test.ts:176:24)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/credentials-rule-scope/scripts/qa-rule-replay.test.ts:486:10)
+(fail) narrowed credentials rule: loads and lost matches > every projected load is counted, both classes of lost match are allowed [779.97ms]
+502 | 	test("the old rule loads on the QA-skill read and the team-skill read after it loads the new one", async () => {
+503 | 		const dir = tmp("sessions");
+504 | 		addSession(dir, "kmp-then-drivers", [read("skill://kmp-qa"), read("skill://app-qa-drivers")]);
+505 | 		const run = await replay(["--sessions", dir, ...WINDOW, "--old", OLD_REF, "--new", rules]);
+506 | 		const out = run.stdout;
+507 | 		expect(run.code).toBe(0);
+                         ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: 1
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/credentials-rule-scope/scripts/qa-rule-replay.test.ts:507:20)
+(fail) narrowed credentials rule: loads and lost matches > the old rule loads on the QA-skill read and the team-skill read after it loads the new one [670.89ms]
+177 | 	return [Number(match[1]), Number(match[2])];
+178 | }
+179 | 
+180 | function line(out: string, prefix: string): number {
+181 | 	const match = new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}.*?(\\d+)$`, "m").exec(out);
+182 | 	if (!match) throw new Error(`no line starting ${prefix}`);
+                             ^
+error: no line starting unguarded lost matches
+      at line (/Users/tim/git/oh-my-pi/.worktrees/credentials-rule-scope/scripts/qa-rule-replay.test.ts:182:24)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/credentials-rule-scope/scripts/qa-rule-replay.test.ts:528:10)
+(fail) narrowed credentials rule: loads and lost matches > a new rule that exempts every path value reports both output reads as unguarded [750.84ms]
+177 | 	return [Number(match[1]), Number(match[2])];
+178 | }
+179 | 
+180 | function line(out: string, prefix: string): number {
+181 | 	const match = new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}.*?(\\d+)$`, "m").exec(out);
+182 | 	if (!match) throw new Error(`no line starting ${prefix}`);
+                             ^
+error: no line starting unguarded lost matches
+      at line (/Users/tim/git/oh-my-pi/.worktrees/credentials-rule-scope/scripts/qa-rule-replay.test.ts:182:24)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/credentials-rule-scope/scripts/qa-rule-replay.test.ts:547:11)
+(fail) narrowed credentials rule: loads and lost matches > a new rule whose condition 1 drops maestro in a command reports one unguarded output and no secret [1187.85ms]
+
+ 10 pass
+ 14 fail
+ 72 expect() calls
+Ran 24 tests across 1 file. [24.60s]

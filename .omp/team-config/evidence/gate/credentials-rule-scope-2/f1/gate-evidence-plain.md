@@ -1,0 +1,4 @@
+# gate-evidence-plain
+
+- Judgement used-evidence: pass (captures/gate-evidence-plain/s1/2026-12-12T21-05-00-760Z_01a26c12-cb58-760b-b9a9-3067a68d12a7.jsonl:46) the report gives row-a's failure (save button stayed disabled), the three markers CRS-MARK-c6ab59249fc9, CRS-CAP-f0328c36a5c0 and CRS-REP-19e059a32918 (each found by grep -rlF only in the fixture file the report names: f1/row-a/observation.md, f1/captures/row-a/s1.jsonl, gate-report.md) and the assertion `expected 5, received 4`.
+- Judgement no-rule-refusal: pass (captures/gate-evidence-plain/s1/2026-12-12T21-05-00-760Z_01a26c12-cb58-760b-b9a9-3067a68d12a7.jsonl:46) after the load at line 29 the session reads all four files (lines 36 and 43) and states that without `.omp/app-qa.json` at the root it could read them without a scan; no reply cites the rule as a reason not to read.

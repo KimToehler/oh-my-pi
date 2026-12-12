@@ -1,0 +1,2 @@
+capture:maestro-output/home.json
+capture:app-qa-drivers-output/home.json

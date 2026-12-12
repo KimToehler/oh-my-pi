@@ -1,0 +1,43 @@
+# F2 fix 8.1 RED: brace alternative fixtures of scripts/qa-rule-replay.test.ts on the unchanged scripts/qa-rule-replay.ts (head ce699eca89); labels: (fail) = RED, (pass) = baseline-pass
+scripts/qa-rule-replay.test.ts:
+636 | 			credentials: text => narrowed(text, { cond1: `(?i)${pathAware("maestro", undefined, ROUND1_SRC)}` }),
+637 | 		});
+638 | 		const sessions = tmp("sessions");
+639 | 		addSession(sessions, "brace", [capture]);
+640 | 		const run = await replay(["--sessions", sessions, ...WINDOW, "--old", OLD_REF, "--new", rules, "--check"]);
+641 | 		expect(lost(run.stdout, "b")).toEqual([0, 0]);
+                                      ^
+error: expect(received).toEqual(expected)
+  [
+-   0,
+-   0,
++   1,
++   1,
+  ]
+- Expected  - 2
++ Received  + 2
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/credentials-rule-scope/scripts/qa-rule-replay.test.ts:641:33)
+(fail) narrowed credentials rule: brace alternatives > a capture lost because a brace alternative names a source extension is unguarded [452.39ms]
+646 | 	test("the narrowed rule still loads on that capture", async () => {
+647 | 		const rules = writeRules({ credentials: text => narrowed(text) });
+648 | 		const sessions = tmp("sessions");
+649 | 		addSession(sessions, "brace", [capture]);
+650 | 		const run = await replay(["--sessions", sessions, ...WINDOW, "--old", OLD_REF, "--new", rules]);
+651 | 		expect(counts(run.stdout, CRED, "new lower")).toEqual([1, 1]);
+                                                      ^
+error: expect(received).toEqual(expected)
+  [
+-   1,
+-   1,
++   0,
++   0,
+  ]
+- Expected  - 2
++ Received  + 2
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/credentials-rule-scope/scripts/qa-rule-replay.test.ts:651:49)
+(fail) narrowed credentials rule: brace alternatives > the narrowed rule still loads on that capture [361.21ms]
+ 0 pass
+ 27 filtered out
+ 2 fail
+ 2 expect() calls
+Ran 2 tests across 1 file. [1049.00ms]

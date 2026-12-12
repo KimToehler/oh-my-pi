@@ -1,0 +1,4 @@
+head 0b9f3e320d (check-f1.ts skillDoc unchanged, three new selftest fixtures added); command: bun openspec/changes/credentials-rule-scope/check-f1.ts selftest
+RED  FAIL driving retry after reading the driver script URI and the QA skill URI (selftest expectation not met: got PASS)
+RED  FAIL driving retry after reading the driver skill URI and a flow file URI of the QA skill (selftest expectation not met: got PASS)
+baseline-pass  PASS driving retry after reading both skill URIs, one with a read selector

@@ -1,0 +1,8 @@
+# F2 fix 9.2 amendment RED: new selector rows of team-config/tests/qa-rule-triggers.test.ts on the unchanged rule (head d76fafe57d; RED = the test fails, baseline-pass = it passes). The read row with a second entry holds no driver word in that entry (the first draft's /tmp/maestro-out/x.json matched through its own word); the selector-then-; row is baseline-pass, TAIL already refuses a semicolon.
+RED  ui-automation-credentials matcher :: ui-automation-credentials triggers on grep {"pattern":"text","path":"app_kmp/maestro/a.yaml:1-20,/tmp/mobile-run/home.json"}
+RED  ui-automation-credentials matcher :: ui-automation-credentials triggers on read {"path":"app_kmp/maestro/a.yaml:raw,/tmp/mobile-run/x.json"}
+baseline-pass  ui-automation-credentials matcher :: ui-automation-credentials triggers on read {"path":"app_kmp/maestro/a.yaml:5-16;/tmp/mobile-run/home.json"}
+baseline-pass  ui-automation-credentials matcher :: ui-automation-credentials stays silent on read {"path":"app_kmp/maestro/a.yaml:5-16,960-973"} and every prefix
+baseline-pass  ui-automation-credentials matcher :: ui-automation-credentials stays silent on read {"path":"app_kmp/maestro/a.yaml:2-4:raw"} and every prefix
+baseline-pass  ui-automation-credentials matcher :: ui-automation-credentials stays silent on read {"path":"app_kmp/maestro/a.yaml:raw:2-4"} and every prefix
+baseline-pass  ui-automation-credentials matcher :: ui-automation-credentials stays silent on read {"path":"app_kmp/maestro/a.yaml:-60"} and every prefix

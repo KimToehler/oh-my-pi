@@ -31,16 +31,39 @@ async function loadRule(name: string): Promise<Rule> {
 	});
 }
 
-/** Conditions 1 and 2 of design D1: the old alternatives, the QA-skill one with and without its self-trigger. */
+/** Path-value pattern PV of design D1: from a `path`, `paths` or `glob` key up to a position inside one of its strings. */
+const PV = String.raw`[{,]\s*"(?:paths?|glob)"\s*:\s*(?:\[\s*(?:"(?:[^"\\]|\\.)*"\s*,\s*)*)?"(?:[^"\\]|\\.)*`;
+/** Start of a path value: the `path`, `paths` or `glob` key and its colon. */
+const KEY = String.raw`[{,]\s*"(?:paths?|glob)"\s*:\s*`;
+/** One character of a single path entry: none of `;`, `,`, whitespace, backslash, quote, or a brace group whole. */
+const ENTRY = String.raw`(?:[^"\\;,\s{}]|\{[^"\\{}]*\})`;
+/** A read selector (`:50`, `:50-200`, `:50+150`, `:-60`, `:raw`, comma-joined ranges, `:2-4:raw`, `:raw:2-4`) and nothing else. */
+const RANGES = String.raw`(?:-\d+|\d+(?:[-+]\d*)?)(?:,\d+(?:[-+]\d+)?)*`;
+const SEL = String.raw`(?::(?:raw(?::${RANGES})?|${RANGES}(?::raw)?))?`;
+/** What may follow the word X of an exempt entry: the folder X itself, or the end of a source file with a read selector. */
+const TAIL = (word: string) =>
+	String.raw`(?:(?<=[/"]${word})\/?"|[^"\\;,\s{}]*\.(?:ya?ml|sh|patch|diff|kts?|[cm]?[jt]s|md|py|swift)${SEL}")`;
+/**
+ * IP(X) of design D1: X inside a complete path value, unless the value is a single entry (the whole string value of its
+ * key, or the first element of its array with no element after it) that ends in a source file or in the folder X itself.
+ */
+const IP = (word: string) =>
+	String.raw`(?<=${PV})(?=(?:[^"\\]|\\.)*")${word}(?:(?<!${KEY}(?:\[\s*)?"${ENTRY}*${word})|(?!${TAIL(word)})|(?<=${KEY}\[\s*"${ENTRY}*${word})(?=(?:[^"\\]|\\.)*"\s*,))`;
+
+/** Conditions 1, 5 and 16 of design D1: the driver-word conditions; every other condition stays as on main. */
+const DRIVER_WORD_CONDITIONS = [
+	String.raw`(?i)(?<!${PV})maestro|${IP("maestro")}`,
+	String.raw`(?i)(?<!${PV})(?:(?<=\\[nrt])|\b)app-qa-drivers\b|${IP("app-qa-drivers")}|skill://app-qa-drivers(?![\w-])|(?<!team-config/agent/)skills/app-qa-drivers/SKILL\.md`,
+	String.raw`(?i)[{,]\s*"(?:command|code)"\s*:\s*"(?:[^"\\]|\\.)*?(?:(?<=\\[nrt])|\b)qa\.mjs\b(?:[^"\\]|\\.)*?(?:(?<=\\[nrt])|\b)(?:preflight|desktop|flow|vm)\b`,
+];
+
+/** The unchanged non-evidence conditions plus the driver-word ones: what "condition 3 alone" removes. */
 const KEPT_OLD_CONDITIONS = [
-	"(?i)\\bmaestro\\b",
 	"(?i)\\buiautomator\\b|\\badb\\b[^\\n]*\\b(input|screencap)\\b|\\bsimctl\\b[^\\n]*\\bio\\b",
 	"\\bbrowser\\.open\\b|browser_(snapshot|find|type|fill)|inspect_screen|mobile_(list|tap|type)",
 	"(?i)\\bspectre\\b|\\bosascript\\b|System Events|\\bscreencapture\\b",
-	"(?i)\\bapp-qa-drivers\\b",
 	"\\bcomputer\\.[A-Za-z]",
-	"(?i)skill://[\\w.-]*-qa(?![\\w-])|[\\w.-]*-qa/SKILL\\.md",
-	"(?i)skill://[\\w.-]*-qa(?![\\w-])|[\\w.-]*-qa/SKILL\\.md|\\bapp-qa\\.json\\b",
+	...DRIVER_WORD_CONDITIONS,
 ];
 
 const credentialsRule = await loadRule(RU);
@@ -162,7 +185,6 @@ const RU_KEPT_TRIGGER: Row[] = [
 		"osascript -e x",
 		"skill://app-qa-drivers",
 		"computer.click",
-		"skill://onara-qa",
 	].flatMap(text => [task(text), bash(text), read(text), write(text)]),
 	grep({ pattern: "maestro", path: "docs", gitignore: "false" }),
 	row("read", { file: "docs/evidence/run/maestro.log" }),
@@ -183,8 +205,6 @@ const RU_KEPT_TRIGGER: Row[] = [
 	evalCode('computer.window("Onara")'),
 	evalCode('await browser.open({ url: "https://example.test" })'),
 	read("skill://app-qa-drivers"),
-	read("skill://kmp-qa"),
-	read("docs/agent-skills/kmp-qa/SKILL.md"),
 	evalCode("playwright.browser_snapshot({})"),
 	evalCode("mobile_tap_on_screen({ x: 1, y: 1 })"),
 ];
@@ -258,6 +278,114 @@ const RU_CONDITION3_TRIGGER: Row[] = [
 	grep({ path: "docs\\evidence\\run.log", pattern: "maestro" }),
 	glob({ path: "repo\\.omo\\evidence" }),
 	glob({ path: "x\\.omp\\team-config\\evidence\\gate\\c\\f1" }),
+];
+
+/** Design D1: loads on a command that runs Maestro or the driver, on a read of the team skill or of driver output. */
+const RU_DRIVER_WORD_TRIGGER: Row[] = [
+	read("skill://app-qa-drivers"),
+	read("/Users/u/.omp/agent/skills/app-qa-drivers/SKILL.md"),
+	read("/tmp/qa-config/skills/app-qa-drivers/SKILL.md"),
+	grep({ pattern: "maestro", path: "app_kmp" }),
+	bash("maestro test flows/a.yaml"),
+	bash("cd app\nmaestro test flows/a.yaml"),
+	bash("bash app_kmp/scripts/maestro-cooking.sh"),
+	bash("bash scripts/run_maestro.sh"),
+	bash("bash scripts/maestro_cooking.sh"),
+	read("/tmp/maestro-output/home.json"),
+	read("/tmp/app-qa-drivers-output/home.json"),
+	read("/Users/u/.maestro/tests/t1/maestro.log"),
+	grep({ pattern: "x", path: "app_kmp/maestro/out" }),
+	// Search tools split a path value at commas and whitespace: a source file in another entry exempts nothing.
+	grep({ pattern: "text", path: "/tmp/maestro-output/home.json,src/version.ts" }),
+	grep({ pattern: "text", path: "/tmp/maestro-output/home.json src/version.ts" }),
+	grep({ pattern: "text", path: "/tmp/app-qa-drivers-output/home.json,src/version.ts" }),
+	glob({ path: "/tmp/maestro-output/*.json src/a.ts" }),
+	// Brace alternatives keep their commas (`src/utils/render-utils.ts`): a source extension in one exempts nothing.
+	grep({ pattern: "text", path: "/tmp/maestro-output/{*.md,*.json}" }),
+	grep({ pattern: "text", path: "/tmp/app-qa-drivers-output/{*.md,*.json}" }),
+	glob({ path: "/tmp/maestro-output/{home.md,home.json}" }),
+	read("app_kmp/maestro/a.yaml:{1,2}"),
+	bash('node "$D/qa.mjs" flow'),
+	bash("node qa.mjs desktop attach"),
+	bash("node qa.mjs preflight"),
+	bash("node qa.mjs vm"),
+	// An escaped tab or line break right before the subcommand has no word boundary in the serialized arguments.
+	bash('node "$D/qa.mjs"\tflow android flows/a.yaml'),
+	bash('node "$D/qa.mjs" \\\nflow android flows/a.yaml'),
+	bash("node qa.mjs\ndesktop capture --out /tmp/x"),
+	// A path list is never exempt: any entry can be driver output, whatever source file or folder another entry names.
+	grep({ pattern: "text", path: "app_kmp/maestro/a.yaml;/tmp/mobile-run/home.json" }),
+	grep({ pattern: "text", path: "/tmp/mobile-run/home.json;app_kmp/maestro/a.yaml" }),
+	// A read selector is no list: text after it that is not selector grammar is another entry.
+	grep({ pattern: "text", path: "app_kmp/maestro/a.yaml:1-20,/tmp/mobile-run/home.json" }),
+	read("app_kmp/maestro/a.yaml:raw,/tmp/mobile-run/x.json"),
+	read("app_kmp/maestro/a.yaml:5-16;/tmp/mobile-run/home.json"),
+	grep({ pattern: "text", path: "app_kmp/maestro/a.yaml /tmp/mobile-run" }),
+	grep({ pattern: "text", path: "app_kmp/maestro;/tmp/mobile-run/home.json" }),
+	grep({ pattern: "text", path: "app-qa-drivers/scripts/qa.mjs,/tmp/mobile-run/home.json" }),
+	grep({ pattern: "x", path: "app_kmp/maestro/a.yaml,app_kmp/maestro/b.yaml" }),
+	row("read", { paths: ["app_kmp/maestro/a.yaml", "/tmp/mobile-run/home.json"] }),
+	row("read", { paths: ["/tmp/mobile-run/home.json", "app_kmp/maestro/a.yaml"] }),
+	write("maestro test flows/a.yaml"),
+	task("Run the Maestro flow flows/a.yaml and report the result"),
+	evalCode('subprocess.run(["maestro", "test", "flows/a.yaml"])'),
+];
+
+/** Design D1: reads, globs and greps of repository QA skills, flow files and driver sources load nothing. */
+const RU_SOURCE_READ_MUST_NOT: Row[] = [
+	read("skill://kmp-qa"),
+	read("docs/agent-skills/kmp-qa/SKILL.md"),
+	read("skill://visual-qa"),
+	...[task, bash, read, write].map(make => make("skill://onara-qa")),
+	read("team-config/agent/skills/app-qa-drivers/SKILL.md"),
+	read("app_kmp/maestro/meal-plan.yaml"),
+	glob({ path: "app_kmp/maestro/*.yaml" }),
+	grep({ pattern: "home-tab", path: "app_kmp/maestro" }),
+	read("app_kmp/scripts/maestro-cooking.test.sh:1-110"),
+	read("app_kmp/maestro/meal-plan.yaml:5-16,960-973"),
+	read("app_kmp/maestro/a.yaml:5-16,960-973"),
+	read("app_kmp/maestro/a.yaml:2-4:raw"),
+	read("app_kmp/maestro/a.yaml:raw:2-4"),
+	read("app_kmp/maestro/a.yaml:-60"),
+	grep({ pattern: "x", path: "app_kmp/maestro/a.yaml" }),
+	glob({ path: "app_kmp/maestro/" }),
+	glob({ path: "{a,b}/maestro/flow.yaml" }),
+	read("/tmp/p/app_kmp__maestro__a.yaml.patch"),
+	read("team-config/agent/skills/app-qa-drivers/scripts/qa.mjs"),
+	grep({ pattern: "x", path: "team-config/agent/skills/app-qa-drivers" }),
+	row("read", { paths: ["app_kmp/maestro/a.yaml"] }),
+];
+
+/** A change of the working directory into an evidence folder, then relative reads there (design D8, condition 17). */
+const RU_CD_TRIGGER: Row[] = [
+	bash("cd .omp/team-config/evidence/gate/demo/ && find . -type f | sort"),
+	bash(
+		'cd .omp/team-config/evidence/gate/demo/ && for f in f1/row-a/observation.md f1/captures/row-a/s1.jsonl gate-report.md red/sum.txt; do echo "=== $f"; cat -A "$f" | head -200; done',
+	),
+	bash("pushd docs/evidence/run >/dev/null && cat f1.log"),
+	bash('(cd "$W/evidence/red" && cat sum.txt)'),
+	bash("ls\ncd evidence/run && cat a.log"),
+	bash("cd -- /tmp/x/app-evidence/run && ls"),
+	bash("git -C .omo/evidence/x show HEAD:f1/a.log"),
+	bash("git\t-C evidence/run show HEAD:a.log"),
+	bash("bun --cwd=docs/evidence/s6 run check"),
+	bash("make --directory evidence/run all"),
+	evalCode("import os\nos.chdir('docs/evidence/run')\nprint(open('a.log').read())"),
+	row("eval", { language: "js", code: "process.chdir('evidence/run')" }),
+	evalCode('subprocess.run(["cat", "a.log"], cwd="docs/evidence/run")'),
+	bash("cd '/tmp/QA fixtures/repo/.omp/team-config/evidence/gate/demo' && cat f1/row-a/observation.md"),
+	bash('cd "/tmp/QA fixtures/repo/evidence/run" && cat a.log'),
+	bash("cd /tmp/QA\\ fixtures/repo/evidence/run && cat a.log"),
+];
+
+/** Directory changes and words that name no evidence folder: condition 17 stays silent. */
+const RU_CD_MUST_NOT: Row[] = [
+	bash("cd docs/evidence-viewer && ls"),
+	bash("cd my_evidence && ls"),
+	bash("cd packages/coding-agent && bun test"),
+	bash("cd '/tmp/QA fixtures/repo' && echo evidence done"),
+	bash('cd "/tmp/my evidence-viewer" && ls'),
+	evalCode("import os\nprint(os.getcwd(), 'evidence')"),
 ];
 
 const F1_LOG_PROSE = `cat ${F1}/run.log`;
@@ -386,8 +514,8 @@ const RE_MUST_NOT: Row[] = [
 ];
 
 describe(`${RU} matcher`, () => {
-	mustTrigger(RU, [...RU_KEPT_TRIGGER, ...RU_CONDITION3_TRIGGER]);
-	mustNotTrigger(RU, RU_MUST_NOT);
+	mustTrigger(RU, [...RU_KEPT_TRIGGER, ...RU_DRIVER_WORD_TRIGGER, ...RU_CONDITION3_TRIGGER, ...RU_CD_TRIGGER]);
+	mustNotTrigger(RU, [...RU_MUST_NOT, ...RU_SOURCE_READ_MUST_NOT, ...RU_CD_MUST_NOT]);
 });
 
 describe(`${RU} condition 3 alone`, () => {

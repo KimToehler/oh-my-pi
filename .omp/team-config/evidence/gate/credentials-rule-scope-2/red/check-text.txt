@@ -1,0 +1,4 @@
+# RED: check on the unchanged rule body and SKILL.md (before tasks 1.3 and 3.1)
+FAIL team-config/agent/rules/ui-automation-credentials.md: line 6: have "This rule loaded because a call drives or captures a UI, names a QA skill or the driver, or reaches driver output. A call that drives or captures a UI, also a `", want "This rule loaded because a call drives or captures a UI, reads the team skill `app-qa-drivers`, runs Maestro or the shared driver, or reaches driver output. A c"
+FAIL team-config/agent/skills/app-qa-drivers/SKILL.md: line 176: have "", want "17. A non-QA session in a repository with `.omp/app-qa.json` that reads the repository's QA skill and a Maestro flow file, lists the flow folder with the `glob`"
+exit 1
