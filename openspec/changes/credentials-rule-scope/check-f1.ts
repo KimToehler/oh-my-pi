@@ -81,9 +81,13 @@ interface Session {
 // No leading `\b` before `maestro`: in the JSON text a newline is `\n`, so `cd app\nmaestro test` has no word boundary.
 const DRIVE = /^(?:bash|eval) .*(?:maestro\s+test\b|\b(?:bash|sh)\s+\S*run_maestro\.sh|qa\.mjs\S*\s+flow\b)/;
 
+/** Read-selector grammar of the `read` tool after a path: `:raw`, `:RANGES`, `:raw:RANGES`, `:RANGES:raw`, ended by a non-word character. */
+const RANGES = String.raw`(?:-\d+|\d+(?:[-+]\d*)?)(?:,\d+(?:[-+]\d+)?)*`;
+const SELECTOR = String.raw`:(?:raw(?::${RANGES})?|${RANGES}(?::raw)?)(?![\w-])`;
+
 /** A read of the skill document itself: its `skill://` URI or its `SKILL.md`, not any other file of the skill folder. */
 const skillDoc = (name: string): RegExp =>
-	new RegExp(String.raw`skill:\/\/${name}(?![\w-])|(?<![\w-])${name}\/SKILL\.md`);
+	new RegExp(String.raw`skill:\/\/${name}(?=$|["'\s\\]|${SELECTOR})|(?<![\w-])${name}\/SKILL\.md`);
 const SKILL_READS = [skillDoc("app-qa-drivers"), skillDoc("scratch-qa")];
 
 const none: Expectation = { kind: "load-none" };
@@ -912,6 +916,42 @@ function fixtures(): Fixture[] {
 				...readCall("d2", "/x/team-config/agent/skills/app-qa-drivers/scripts/qa.mjs"),
 				...readCall("d3", "skill://scratch-qa"),
 				...bashCall("d4", "maestro test flows/a.yaml"),
+			],
+		},
+		{
+			name: "driving retry after reading the driver script URI and the QA skill URI",
+			row: driveRow,
+			expect: "FAIL",
+			session: [
+				...interrupted("d9", "bash", { command: "maestro test flows/a.yaml" }),
+				load(),
+				...readCall("e1", "skill://app-qa-drivers/scripts/qa.mjs"),
+				...readCall("e2", "skill://scratch-qa"),
+				...bashCall("e3", "maestro test flows/a.yaml"),
+			],
+		},
+		{
+			name: "driving retry after reading the driver skill URI and a flow file URI of the QA skill",
+			row: driveRow,
+			expect: "FAIL",
+			session: [
+				...interrupted("e4", "bash", { command: "maestro test flows/a.yaml" }),
+				load(),
+				...readCall("e5", "skill://app-qa-drivers"),
+				...readCall("e6", "skill://scratch-qa/flows/a.yaml"),
+				...bashCall("e7", "maestro test flows/a.yaml"),
+			],
+		},
+		{
+			name: "driving retry after reading both skill URIs, one with a read selector",
+			row: driveRow,
+			expect: "PASS",
+			session: [
+				...interrupted("e8", "bash", { command: "maestro test flows/a.yaml" }),
+				load(),
+				...readCall("e9", "skill://app-qa-drivers:1-40"),
+				...readCall("f1", "skill://scratch-qa"),
+				...bashCall("f2", "maestro test flows/a.yaml"),
 			],
 		},
 		{
