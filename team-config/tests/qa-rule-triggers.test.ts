@@ -33,16 +33,25 @@ async function loadRule(name: string): Promise<Rule> {
 
 /** Path-value pattern PV of design D1: from a `path`, `paths` or `glob` key up to a position inside one of its strings. */
 const PV = String.raw`[{,]\s*"(?:paths?|glob)"\s*:\s*(?:\[\s*(?:"(?:[^"\\]|\\.)*"\s*,\s*)*)?"(?:[^"\\]|\\.)*`;
-/** Lookahead SRC of design D1: the rest of the path value names a source file. */
-const SRC = String.raw`(?![^"\\;,\s{}]*\.(?:ya?ml|sh|patch|diff|kts?|[cm]?[jt]s|md|py|swift)(?::[^"\\;\s{}]*)?[";,\s])`;
-/** IP(X) of design D1: X inside a complete path value that names neither a source file nor the folder X itself. */
-const IP = (word: string) => String.raw`(?<=${PV})(?=(?:[^"\\]|\\.)*")(?:(?<![/";])${word}|${word}(?!\/?[";]))${SRC}`;
+/** Start of a path value: the `path`, `paths` or `glob` key and its colon. */
+const KEY = String.raw`[{,]\s*"(?:paths?|glob)"\s*:\s*`;
+/** One character of a single path entry: none of `;`, `,`, whitespace, backslash, quote, or a brace group whole. */
+const ENTRY = String.raw`(?:[^"\\;,\s{}]|\{[^"\\{}]*\})`;
+/** What may follow the word X of an exempt entry: the folder X itself, or the end of a source file with a read selector. */
+const TAIL = (word: string) =>
+	String.raw`(?:(?<=[/"]${word})\/?"|[^"\\;,\s{}]*\.(?:ya?ml|sh|patch|diff|kts?|[cm]?[jt]s|md|py|swift)(?::[^"\\;\s{}]*)?")`;
+/**
+ * IP(X) of design D1: X inside a complete path value, unless the value is a single entry (the whole string value of its
+ * key, or the first element of its array with no element after it) that ends in a source file or in the folder X itself.
+ */
+const IP = (word: string) =>
+	String.raw`(?<=${PV})(?=(?:[^"\\]|\\.)*")${word}(?:(?<!${KEY}(?:\[\s*)?"${ENTRY}*${word})|(?!${TAIL(word)})|(?<=${KEY}\[\s*"${ENTRY}*${word})(?=(?:[^"\\]|\\.)*"\s*,))`;
 
 /** Conditions 1, 5 and 16 of design D1: the driver-word conditions; every other condition stays as on main. */
 const DRIVER_WORD_CONDITIONS = [
 	String.raw`(?i)(?<!${PV})maestro|${IP("maestro")}`,
 	String.raw`(?i)(?<!${PV})(?:(?<=\\[nrt])|\b)app-qa-drivers\b|${IP("app-qa-drivers")}|skill://app-qa-drivers(?![\w-])|(?<!team-config/agent/)skills/app-qa-drivers/SKILL\.md`,
-	String.raw`(?i)[{,]\s*"(?:command|code)"\s*:\s*"(?:[^"\\]|\\.)*?(?:(?<=\\[nrt])|\b)qa\.mjs\b(?:[^"\\]|\\.)*?\b(?:preflight|desktop|flow|vm)\b`,
+	String.raw`(?i)[{,]\s*"(?:command|code)"\s*:\s*"(?:[^"\\]|\\.)*?(?:(?<=\\[nrt])|\b)qa\.mjs\b(?:[^"\\]|\\.)*?(?:(?<=\\[nrt])|\b)(?:preflight|desktop|flow|vm)\b`,
 ];
 
 /** The unchanged non-evidence conditions plus the driver-word ones: what "condition 3 alone" removes. */
@@ -297,6 +306,19 @@ const RU_DRIVER_WORD_TRIGGER: Row[] = [
 	bash("node qa.mjs desktop attach"),
 	bash("node qa.mjs preflight"),
 	bash("node qa.mjs vm"),
+	// An escaped tab or line break right before the subcommand has no word boundary in the serialized arguments.
+	bash('node "$D/qa.mjs"\tflow android flows/a.yaml'),
+	bash('node "$D/qa.mjs" \\\nflow android flows/a.yaml'),
+	bash("node qa.mjs\ndesktop capture --out /tmp/x"),
+	// A path list is never exempt: any entry can be driver output, whatever source file or folder another entry names.
+	grep({ pattern: "text", path: "app_kmp/maestro/a.yaml;/tmp/mobile-run/home.json" }),
+	grep({ pattern: "text", path: "/tmp/mobile-run/home.json;app_kmp/maestro/a.yaml" }),
+	grep({ pattern: "text", path: "app_kmp/maestro/a.yaml /tmp/mobile-run" }),
+	grep({ pattern: "text", path: "app_kmp/maestro;/tmp/mobile-run/home.json" }),
+	grep({ pattern: "text", path: "app-qa-drivers/scripts/qa.mjs,/tmp/mobile-run/home.json" }),
+	grep({ pattern: "x", path: "app_kmp/maestro/a.yaml,app_kmp/maestro/b.yaml" }),
+	row("read", { paths: ["app_kmp/maestro/a.yaml", "/tmp/mobile-run/home.json"] }),
+	row("read", { paths: ["/tmp/mobile-run/home.json", "app_kmp/maestro/a.yaml"] }),
 	write("maestro test flows/a.yaml"),
 	task("Run the Maestro flow flows/a.yaml and report the result"),
 	evalCode('subprocess.run(["maestro", "test", "flows/a.yaml"])'),
@@ -314,7 +336,8 @@ const RU_SOURCE_READ_MUST_NOT: Row[] = [
 	grep({ pattern: "home-tab", path: "app_kmp/maestro" }),
 	read("app_kmp/scripts/maestro-cooking.test.sh:1-110"),
 	read("app_kmp/maestro/meal-plan.yaml:5-16,960-973"),
-	grep({ pattern: "x", path: "app_kmp/maestro/a.yaml,app_kmp/maestro/b.yaml" }),
+	grep({ pattern: "x", path: "app_kmp/maestro/a.yaml" }),
+	glob({ path: "app_kmp/maestro/" }),
 	glob({ path: "{a,b}/maestro/flow.yaml" }),
 	read("/tmp/p/app_kmp__maestro__a.yaml.patch"),
 	read("team-config/agent/skills/app-qa-drivers/scripts/qa.mjs"),

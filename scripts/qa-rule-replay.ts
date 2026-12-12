@@ -56,7 +56,7 @@ const NON_SESSION_FILE = "changes.jsonl";
 const CRED_MAX_RATIO = [2, 3] as const; // new upper sessions <= 2/3 of old lower sessions
 /**
  * The old credentials conditions this change narrows, by text. The new rule need not hold them verbatim: condition 7
- * (a repository QA skill) is removed, conditions 1 and 5 no longer match inside a path value naming a source file.
+ * (a repository QA skill) is removed, conditions 1 and 5 no longer match inside a single-entry path value naming a source file or folder.
  */
 const NARROWED = [
 	String.raw`(?i)\bmaestro\b`,
@@ -67,13 +67,14 @@ const NARROWED = [
 const QA_SKILL_CONDITION = NARROWED[2];
 /**
  * Calls whose `path`, `paths` and `glob` values name what they read, search or write (class b). A written source file
- * such as a Maestro flow is authoring, not driving: the old rule matched only its streamed path key.
+ * such as a Maestro flow is authoring, not driving: the old rule matched only its streamed path key. A call is class b
+ * only when every path value holding a driver word is a single entry naming a source file or the folder of the word.
  */
 const PATH_VALUE_TOOLS: ReadonlySet<string> = new Set(["read", "grep", "glob", "find", "ast_grep", "write", "edit"]);
 const PATH_KEYS = ["path", "paths", "glob"] as const;
 /** The words the narrowed conditions 1 and 5 match. */
 const DRIVER_WORDS = ["maestro", "app-qa-drivers"] as const;
-/** Extensions of a source file (flow, script, patch): D1's list, tested as plain strings. */
+/** Extensions of a source file (flow, script, patch): D1's list. */
 const SOURCE_EXTENSIONS = [
 	"yaml",
 	"yml",
@@ -522,13 +523,22 @@ function isQaRead(name: string, args: unknown): boolean {
 
 // ───────────────────────────── lost matches ─────────────────────────────
 
+/** A string value of a call's `path`, `paths` or `glob` key; `alone` when no other entry shares its key's array. */
+interface PathValue {
+	text: string;
+	alone: boolean;
+}
+
 /** The string values of a call's `path`, `paths` and `glob` keys. */
-function pathValues(args: Record<string, unknown>): string[] {
-	const values: string[] = [];
+function pathValues(args: Record<string, unknown>): PathValue[] {
+	const values: PathValue[] = [];
 	for (const key of PATH_KEYS) {
 		const value = args[key];
-		if (typeof value === "string") values.push(value);
-		else if (Array.isArray(value)) for (const item of value) if (typeof item === "string") values.push(item);
+		if (typeof value === "string") values.push({ text: value, alone: true });
+		else if (Array.isArray(value)) {
+			const alone = value.length === 1;
+			for (const item of value) if (typeof item === "string") values.push({ text: item, alone });
+		}
 	}
 	return values;
 }
@@ -544,35 +554,26 @@ function blankPathValues(args: Record<string, unknown>): Record<string, unknown>
 	return blanked;
 }
 
-/** A path segment ends in a source extension, optionally followed by a `:range` (a plain string test of D1's list). */
-function endsInSourceFile(segment: string): boolean {
-	for (const extension of SOURCE_EXTENSIONS) {
-		const needle = `.${extension}`;
-		for (let at = segment.indexOf(needle); at >= 0; at = segment.indexOf(needle, at + 1)) {
-			const rest = segment.slice(at + needle.length);
-			if (rest === "" || rest.startsWith(":")) return true;
-		}
-	}
-	return false;
-}
+const SOURCE_END = new RegExp(String.raw`^[^"\\;,\s{}]*\.(?:${SOURCE_EXTENSIONS.join("|")})(?::[^"\\;\s{}]*)?$`);
+/** The text before the word of one entry: none of `;`, `,`, whitespace, backslash or quote outside a brace group. */
+const SINGLE_ENTRY_HEAD = /^(?:[^"\\;,\s{}]|\{[^"\\{}]*\})*$/;
 
-/** The last path component of a segment, ignoring one trailing slash. */
-function lastComponent(segment: string): string {
-	const trimmed = segment.endsWith("/") ? segment.slice(0, -1) : segment;
-	return trimmed.slice(trimmed.lastIndexOf("/") + 1);
-}
-
-/** Every driver word a path value holds sits in a segment that names a source file or the folder of that word. */
-function namesSourceOrFolder(value: string): boolean {
-	const lower = value.toLowerCase();
+/**
+ * Every driver word a path value holds sits in a single entry (D1): the value is the whole string of its key or the
+ * only element of its array, nothing separates the word from the start of the value except inside a brace group, and
+ * the value ends right after the word in a source file (a read selector allowed, no brace after the word) or is the
+ * folder of the word. A value without a driver word does not matter.
+ */
+function namesSourceOrFolder({ text, alone }: PathValue): boolean {
+	const lower = text.toLowerCase();
 	for (const word of DRIVER_WORDS) {
-		if (!lower.includes(word)) continue;
-		// Search tools split a path value at semicolons, commas and whitespace (`src/tools/path-utils.ts`), but brace
-		// alternatives keep their commas (`src/utils/render-utils.ts`): a brace after the word can select any file.
-		for (const segment of lower.split(/[;,\s]+/)) {
-			if (!segment.includes(word)) continue;
-			if (/[{}]/.test(segment.slice(segment.indexOf(word)))) return false;
-			if (!endsInSourceFile(segment) && lastComponent(segment) !== word) return false;
+		for (let at = lower.indexOf(word); at >= 0; at = lower.indexOf(word, at + 1)) {
+			if (!alone) return false;
+			const before = lower.slice(0, at);
+			const after = lower.slice(at + word.length);
+			if (!SINGLE_ENTRY_HEAD.test(before)) return false;
+			const folder = (before === "" || before.endsWith("/")) && (after === "" || after === "/");
+			if (!folder && !SOURCE_END.test(after)) return false;
 		}
 	}
 	return true;
@@ -907,7 +908,7 @@ async function main(): Promise<void> {
 		`  lost class a (repository QA skill named only): calls=${lostClass.a.calls} sessions=${lostClass.a.sessions.size}`,
 	);
 	out.push(
-		`  lost class b (path value of a read, search or write call naming a source file or the folder of the word): calls=${lostClass.b.calls} sessions=${lostClass.b.sessions.size}`,
+		`  lost class b (single-entry path value of a read, search or write call naming a source file or the folder of the word): calls=${lostClass.b.calls} sessions=${lostClass.b.sessions.size}`,
 	);
 	out.push(
 		`unguarded lost matches (credentials rule, old upper form, new rule no match, not class a or b): ${unguarded.length}`,

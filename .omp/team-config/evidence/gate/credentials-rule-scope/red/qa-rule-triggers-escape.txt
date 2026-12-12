@@ -1,0 +1,4 @@
+# F2 fix 9.1 RED: new rows of team-config/tests/qa-rule-triggers.test.ts on the unchanged rule (head 881692cbf0); one line per row, RED = the test fails, baseline-pass = it passes
+RED  ui-automation-credentials triggers on bash {"command":"node \"$D/qa.mjs\"\tflow android flows/a.yaml"}
+RED  ui-automation-credentials triggers on bash {"command":"node \"$D/qa.mjs\" \\\nflow android flows/a.yaml"}
+RED  ui-automation-credentials triggers on bash {"command":"node qa.mjs\ndesktop capture --out /tmp/x"}
