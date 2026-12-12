@@ -7,6 +7,7 @@
  */
 import type { AssistantMessage } from "@oh-my-pi/pi-ai";
 import * as AIError from "@oh-my-pi/pi-ai/error";
+import { stripRawHttpRequestDiagnostics } from "@oh-my-pi/pi-ai/utils/http-inspector";
 import { type PromptResponse, RequestError, type Usage } from "@oh-my-pi/pi-utils/acp";
 import type { AgentSession, AgentSessionEvent } from "../../session/agent-session";
 import type { SubmissionOutcome } from "../../session/agent-session-types";
@@ -231,9 +232,10 @@ export function resolveTurnFailure(work: ForegroundWork): string | undefined {
 export function resolveProviderFailure(work: ForegroundWork): RequestError | undefined {
 	const failed = lastFailedReply(work);
 	if (!failed || failed.errorFromAgentLoop) return undefined;
+	const failure = failed.errorInternal ? "Agent run failed" : "Provider request failed";
 	return RequestError.internalError(
 		{ provider: failed.provider, model: failed.model, httpStatus: failed.errorStatus },
-		failed.errorInternal ? "Agent run failed" : "Provider request failed",
+		failed.errorMessage ? `${failure}: ${stripRawHttpRequestDiagnostics(failed.errorMessage)}` : failure,
 	);
 }
 
