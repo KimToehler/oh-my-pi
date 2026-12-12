@@ -2093,7 +2093,7 @@ describe("ACP agent", () => {
 		});
 
 		expect(steered).toEqual({ outcome: "injected" });
-		await waitUntil(() => hasChunk(harness, created.sessionId, "Compaction complete."));
+		await waitUntil(() => hasChunk(harness, created.sessionId, "Compacted."));
 		expect(session.compactCalls).toEqual([undefined]);
 		expect(session.steerCalls).toEqual([]);
 		// The run is still streaming (models the resumed turn): the prompt stays open.
@@ -2177,7 +2177,7 @@ describe("ACP agent", () => {
 		});
 
 		expect(steered).toEqual({ outcome: "startedNewTurn" });
-		await waitUntil(() => hasChunk(harness, created.sessionId, "Compaction complete."));
+		await waitUntil(() => hasChunk(harness, created.sessionId, "Compacted."));
 		expect(session.compactCalls).toEqual([undefined]);
 		expect(session.promptCalls).toEqual([]);
 
@@ -2201,7 +2201,7 @@ describe("ACP agent", () => {
 				if (
 					update.sessionUpdate === "agent_message_chunk" &&
 					update.content.type === "text" &&
-					update.content.text === "Compaction complete."
+					update.content.text === "Compacted."
 				) {
 					throw new Error("client gone");
 				}
@@ -2271,7 +2271,7 @@ describe("ACP agent", () => {
 		await eventLoopTurns(10);
 		expect(session.compactCalls).toEqual(["first"]);
 		expect(settledB).toBe(false);
-		expect(hasChunk(harness, created.sessionId, "Compaction complete.")).toBe(false);
+		expect(hasChunk(harness, created.sessionId, "Compacted.")).toBe(false);
 
 		gateB.resolve();
 		expect((await promptB).stopReason).toBe("end_turn");

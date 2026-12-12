@@ -806,6 +806,8 @@ export function expectAcpNotifications(updates: SessionNotification[]): void {
 }
 
 export const cleanupRoots: string[] = [];
+/** Harnesses `createHarness` built in the current test; teardown closes their connections. */
+const liveHarnesses: AgentHarness[] = [];
 const originalAgentDir = process.env.PI_CODING_AGENT_DIR;
 const fallbackAgentDir = path.join(getConfigRootDir(), "agent");
 
@@ -821,6 +823,11 @@ export async function cleanupHarnessState(): Promise<void> {
 	}
 	resetSettingsForTest();
 
+	// Aborting the connection cancels pending bootstrap updates, which would otherwise load commands from disk
+	// into the next test; the dispose stops MCP server children started in the test's cwd.
+	const closing = liveHarnesses.splice(0);
+	for (const harness of closing) harness.abortController.abort();
+	await Promise.all(closing.map(harness => harness.agent.dispose()));
 	// A session's disconnect only releases its MCP unit lease; the in-process host stops that unit's server
 	// (and any era probe) in the background. Windows cannot delete a directory a live process uses as cwd.
 	await disposeLocalMcpHost();
@@ -962,7 +969,7 @@ export async function createHarness(
 		} as Parameters<typeof agent.initialize>[0]);
 	}
 
-	return {
+	const harness: AgentHarness = {
 		agent,
 		updates,
 		abortController,
@@ -974,6 +981,8 @@ export async function createHarness(
 		findSession: (sessionId: string) => sessions.find(session => session.sessionId === sessionId),
 		extNotifications,
 	};
+	liveHarnesses.push(harness);
+	return harness;
 }
 
 /**
