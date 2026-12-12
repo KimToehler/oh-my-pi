@@ -8,11 +8,11 @@ Defines what the main session checks after an editing subagent returns, before i
 
 ### Requirement: A named RED record stands for the lane's RED proof
 
-After an editing subagent returns, when the lane's task names a RED record for its new tests and that record shows each new test failing, the main session SHALL take that record as the lane's RED proof and SHALL NOT rerun the new tests against the pre-fix source.
+After an editing subagent returns, when the plan task the lane carries out (a tasks.md row, a fix-wave entry) names a RED record for its new tests, the record sits in the lane's worktree and it shows each new test failing, the main session SHALL take that record as the lane's RED proof and SHALL NOT rerun the new tests against the pre-fix source. A record that only the main session's own brief to the lane asked for is not a record the plan task names.
 
 #### Scenario: Task names a RED record the lane kept
 
-- **WHEN** an editing lane returns whose task names a RED record path, and the file at that path shows each new test failing
+- **WHEN** an editing lane returns whose plan task names a RED record path in the lane's worktree, and the file at that path shows each new test failing
 - **THEN** the main session reads the record and accepts it as the lane's RED proof
 - **AND** it does not revert the lane's source change to rerun the new tests
 
@@ -23,12 +23,17 @@ After an editing subagent returns, when the lane's task names a RED record for i
 
 ### Requirement: A lane without a RED record keeps the RED rerun
 
-After an editing subagent returns, when the lane's task names no RED record, the main session SHALL run each new test of the lane against the pre-fix source (reverting only the source change) and SHALL require each to fail.
+After an editing subagent returns, when the plan task the lane carries out names no RED record, the main session SHALL run each new test of the lane against the pre-fix source (reverting only the source change) and SHALL require each to fail, also when its own brief asked the lane to keep a RED record.
 
 #### Scenario: Task names no RED record
 
-- **WHEN** an editing lane returns whose task names no RED record
+- **WHEN** an editing lane returns whose plan task names no RED record
 - **THEN** the main session reverts only the lane's source change, runs each new test and requires it to fail, then restores the change
+
+#### Scenario: The main session's brief asked for a record
+
+- **WHEN** an editing lane returns whose plan task names no RED record, and the main session's own brief asked the lane to keep its RED output at a path
+- **THEN** the main session does not take that output as the lane's RED proof and still reverts only the source change, reruns each new test and requires it to fail
 
 #### Scenario: Negative control
 

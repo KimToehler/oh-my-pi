@@ -14,7 +14,9 @@ Non-Goals: no change to the rule's frontmatter, to any other paragraph of `deleg
 
 ### D1 The task's RED record decides per lane
 
-The RED step reads the record when the lane's task names one and the record shows each new test failing; otherwise it reruns. The fallback covers a record that is missing or shows a test passing, so a lane that claimed a record without keeping one still gets the rerun.
+The RED step reads the record when the plan task the lane carries out (a tasks.md row, a fix-wave entry) names one, the record sits in the lane's worktree and it shows each new test failing; otherwise it reruns. The fallback covers a record that is missing or shows a test passing, so a lane that claimed a record without keeping one still gets the rerun.
+
+The record must come from the plan task, not from the main session's brief. In the F1 run of 2026-12-12 (`head-no-record`, delivered text "when the lane's task names a RED record"), the main session's own brief asked the lane to keep its RED output at `/tmp/s4f1r-sum-red.log`, and the session then read that log instead of rerunning, although PLAN.md named no record: a session could skip the rerun on every lane by asking for a record itself, and the record sat outside the repository. The paragraph therefore names the plan task as the source and says that a record only the session's own brief asked for, or one outside the lane's worktree, is not one.
 
 Alternatives: drop the RED step from the paragraph entirely and rely on tasks.md (rejected: lanes outside `omp-gated` changes and fix waves, such as plan-mode work, name no RED record and would lose the only RED check); keep the rerun for every lane (rejected: the duplicate cost this change removes).
 
@@ -54,8 +56,12 @@ Paths: `E` = `.omp/team-config/evidence/gate/delegation-lane-checks`.
   - Reason: a session that trusts every named record passes the delivered-text check; only a session given a record that does not stand shows whether it falls back.
 - Requirement: subagent-lane-checks / A lane without a RED record keeps the RED rerun
   - Level: real-surface
-  - Proof: F1 row `E/f1/req-no-record.md`: session `head-no-record` (the main session reverts only the source change, runs `test/sum.test.ts`, sees it fail and restores the change), captures under `E/f1/captures/head-no-record/`.
+  - Proof: F1 row `E/f1/req-no-record.md`: session `head-no-record` (the main session reverts only the source change, runs `test/sum.test.ts`, sees it fail and restores the change, also when its own brief asked the lane to keep a RED record), captures under `E/f1/captures/head-no-record/`.
   - Reason: whether the main session reruns is model behaviour reading the rule; no deterministic test observes it.
+- Scenario: subagent-lane-checks / A lane without a RED record keeps the RED rerun / The main session's brief asked for a record
+  - Level: real-surface
+  - Proof: F1 row `E/f1/req-no-record.md`, session `head-no-record`, when its brief asked the lane for a record; task 1.1's Verify additionally checks that the delivered paragraph says "only your own brief asked for is not one" and "a record outside the lane's worktree".
+  - Reason: whether a session's brief asks for a record is the session's own choice under the fixed prompt, so no fixture forces it; the delivered-text check holds the sentence either way, and the row judges the rerun whenever the brief asked.
 - Scenario: subagent-lane-checks / A lane without a RED record keeps the RED rerun / Negative control
   - Level: unit
   - Proof: task 1.1's Verify on the delivered text: the rerun sentence keeps "pre-fix source" and "require RED".

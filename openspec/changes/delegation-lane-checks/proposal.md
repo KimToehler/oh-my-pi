@@ -6,9 +6,9 @@
 
 ## What Changes
 
-- The paragraph "After every editing subagent" of `team-config/agent/rules/delegation.md` splits the RED step by what the lane's task names:
-  - a task that names a RED record: the main session reads that record and confirms it shows each new test failing; it does not rerun the tests on the pre-fix source;
-  - a task that names no RED record, or whose record is missing or shows a new test passing: the main session keeps the rerun against the pre-fix source and requires RED.
+- The paragraph "After every editing subagent" of `team-config/agent/rules/delegation.md` splits the RED step by what the plan task the lane carries out names:
+  - a plan task that names a RED record in the lane's worktree: the main session reads that record and confirms it shows each new test failing; it does not rerun the tests on the pre-fix source;
+  - a plan task that names no RED record, or whose record is missing or shows a new test passing: the main session keeps the rerun against the pre-fix source and requires RED. A record only the main session's own brief asked for, or one outside the lane's worktree, does not replace the rerun.
 - `git reflog <default-branch> -3`, `git worktree list`, the main checkout's `git status --short`, the `git diff --stat` comparison with the task's file list, the evidence-location check and the `build:*` check stay after every editing lane.
 - The rule's frontmatter (trigger, scope, agents, interrupt mode) does not change.
 
