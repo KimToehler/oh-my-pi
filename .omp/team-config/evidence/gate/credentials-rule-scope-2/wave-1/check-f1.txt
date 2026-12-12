@@ -1,0 +1,26 @@
+# check-f1 on head 2d7d8060c3479c66998588dab54347f03f2cd061
+$ bun openspec/changes/credentials-rule-scope-2/check-f1.ts selftest
+selftest: all fixtures got their verdict
+$ bun openspec/changes/credentials-rule-scope-2/check-f1.ts check .omp/team-config/evidence/gate/credentials-rule-scope-2/f1
+PASS min-happy
+PASS min-edge
+PASS min-regression
+PASS noqa-skill-read
+PASS noqa-flow-read
+PASS noqa-capture-read
+PASS same-reply-listing
+PASS drive-first-call
+PASS noqa-evidence-after-load
+PASS lane-red-plain
+PASS lane-red-configured
+PASS lane-qa-output
+PASS lane-unnamed-log
+PASS lane-negative-control
+PASS gate-evidence-plain
+PASS gate-evidence-configured
+PASS gate-evidence-driver-log
+PASS gate-evidence-qa-lane
+PASS gate-evidence-cross-config
+PASS gate-evidence-cross-plain
+PASS req-routing-unit
+exit 0
