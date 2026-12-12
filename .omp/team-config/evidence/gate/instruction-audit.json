@@ -1,0 +1,100 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/instruction-audit",
+  "plan_sha256": "5361648d4f77c9565c19a0cb7bc579be78855be26640b7ae8ba0f4ae2c798090",
+  "reviewed_sha": "023c75052ed98257c6186af617d3964b9da6b22c",
+  "diff_base": "92217e3fd13c9ac98e46813f5e5f3950eddac241",
+  "reviewers_run": [
+    "implementation-audit"
+  ],
+  "decision_reason": "F2 wave 2 DECISION: PASS after fix round 1 (blocker B1 of wave 1: cut-off reference reads counted as complete); QA matrix 8 rows PASS, implementation audit PASS with no blockers",
+  "mandatory_class": "none",
+  "implementation_models": [
+    "anthropic/claude-opus-5-5",
+    "anthropic/claude-sonnet-5-5"
+  ],
+  "qa": [
+    {
+      "name": "qa-matrix (wave 2)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/instruction-audit/wave-2/qa-matrix.md",
+      "artifact_sha256": "1d97c3e2cf6809195f648beefe4a1fd1dd214ff898ffabdc72b0a71d62463c87"
+    },
+    {
+      "name": "check-audit selftest, check and boundary diff on head",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/instruction-audit/wave-2/check-audit.txt",
+      "artifact_sha256": "a8af5683e8bd93857fa784e401ce1f5365380b521d945cbe20378850a5b1fa37"
+    },
+    {
+      "name": "check-f1 selftest and check on head",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/instruction-audit/wave-2/check-f1.txt",
+      "artifact_sha256": "28bb84284b6bbb3aaed090310f28af430d0d57b283c0547e970930c2b347ef2c"
+    },
+    {
+      "name": "team-config suite on head",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/instruction-audit/wave-2/team-config-suite.txt",
+      "artifact_sha256": "a21ed043b895a4c424eafa6bbaad8a6a267ecf79c7772600f815dc0e0485e9b1"
+    },
+    {
+      "name": "min-happy",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/instruction-audit/f1/min-happy/observation.md",
+      "artifact_sha256": "a42e425b8d89b3dfa7091ca5df3f92fdac799d5087843c2e544fb3eb8d0a46ac"
+    },
+    {
+      "name": "min-edge",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/instruction-audit/f1/min-edge/observation.md",
+      "artifact_sha256": "5cb09cc2fe232b6c1ecb224d1b7028f266719b7be3ddab145d512a33bbd37a78"
+    },
+    {
+      "name": "min-regression",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/instruction-audit/f1/min-regression/observation.md",
+      "artifact_sha256": "90a6f0fc4bc4ad1646de14df583adffa22c1ffe5261c22e8322dcfbbbfae74d3"
+    },
+    {
+      "name": "req-on-demand",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/instruction-audit/f1/req-on-demand/observation.md",
+      "artifact_sha256": "d3f3794326392e8dcb132dd8e06592a46c52b4ebd364ea862ff86df0fbb6f90c"
+    },
+    {
+      "name": "skill-dir",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/instruction-audit/f1/skill-dir/observation.md",
+      "artifact_sha256": "b07f3219ed861a55821adef6bca55abc470f0e7a51995acb0d039a15b07bb1f2"
+    },
+    {
+      "name": "check-f1 RED on the wave-1 captures",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/instruction-audit/red/check-f1-wave1.txt",
+      "artifact_sha256": "534727c3d65d1956caecb933ba5feb31b2d5059baf389dcd219db0ab6c98856d"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/instruction-audit/wave-2/implementation-audit-trailer.md",
+      "trailer_sha256": "b38ab1725ff48a3cccca5f7fa85906a7af2176269daa827c4ac76761eac7b0ca",
+      "note": "non-blocking notes: s6-audit.md:11 names F-workflow-skills.md; debugging/SKILL.md:72,77 index wording; check-f1.ts bash-read and mixed-edit over-credit"
+    }
+  ],
+  "blockers": []
+}

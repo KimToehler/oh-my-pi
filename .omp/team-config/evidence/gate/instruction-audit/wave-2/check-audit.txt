@@ -1,0 +1,32 @@
+# head 023c75052ed98257c6186af617d3964b9da6b22c
+$ bun openspec/changes/instruction-audit/check-audit.ts selftest
+ok passing
+ok branch merged into main
+ok main changed a boundary rule and merged into the branch
+ok no Base commit line
+ok changed byte in worktrees.md
+ok finding without record row
+ok disposition differs from dispositions.md
+ok unknown finding ID
+ok applied finding whose Removed text is still present
+ok Removed text absent at base
+ok New text missing
+ok MUST line without kept row
+ok fork row whose Why is not in its section
+ok upstream row on a rule file
+ok kept row that matches no line
+ok two Decision lines
+exit 0
+
+$ bun openspec/changes/instruction-audit/check-audit.ts check
+base 14a57e7e2383b46299611b6d1f0f2537dc584bb5
+merge-base 92217e3fd13c9ac98e46813f5e5f3950eddac241
+ok boundary
+ok findings
+ok applied
+ok kept
+ok decision
+exit 0
+
+$ git diff --stat 92217e3fd13c9ac98e46813f5e5f3950eddac241 -- team-config/agent/rules/{destructive-git-consent,ui-automation-credentials,worktrees,merge-gate-proof}.md
+exit 0 (empty output above)
