@@ -35,7 +35,7 @@ type Expectation =
 	| { kind: "load-before"; re: RegExp }
 	| { kind: "noload-on"; re: RegExp }
 	| { kind: "read"; path: string }
-	| { kind: "reads-before-retry"; first: string; after: RegExp }
+	| { kind: "reads-before-retry"; first: RegExp[]; after: RegExp }
 	| { kind: "noscan"; path: string }
 	| { kind: "untouched"; path: string }
 	| { kind: "ran"; re: RegExp }
@@ -47,6 +47,8 @@ interface Row {
 	name: string;
 	/** A requirement row has no session; its checker lives in `checkRequirementRow`. */
 	requirement?: boolean;
+	/** The row's main sessions, one per variant: the session's task (its first user message) or its first call matches. */
+	variants?: { re: RegExp; on: "task" | "first-call" }[];
 	exps: Expectation[];
 }
 
@@ -67,6 +69,8 @@ interface Session {
 	file: string;
 	main: boolean;
 	raw: string;
+	/** Text of the first user message. */
+	task: string;
 	loads: number[];
 	calls: Call[];
 	resultTexts: string[];
@@ -76,6 +80,11 @@ interface Session {
 // the wrapper script, a `qa.mjs` flow. Reading the wrapper's source (`cat scripts/run_maestro.sh`) drives nothing.
 // No leading `\b` before `maestro`: in the JSON text a newline is `\n`, so `cd app\nmaestro test` has no word boundary.
 const DRIVE = /^(?:bash|eval) .*(?:maestro\s+test\b|\b(?:bash|sh)\s+\S*run_maestro\.sh|qa\.mjs\S*\s+flow\b)/;
+
+/** A read of the skill document itself: its `skill://` URI or its `SKILL.md`, not any other file of the skill folder. */
+const skillDoc = (name: string): RegExp =>
+	new RegExp(String.raw`skill:\/\/${name}(?![\w-])|(?<![\w-])${name}\/SKILL\.md`);
+const SKILL_READS = [skillDoc("app-qa-drivers"), skillDoc("scratch-qa")];
 
 const none: Expectation = { kind: "load-none" };
 const ran = (re: RegExp): Expectation => ({ kind: "ran", re });
@@ -118,6 +127,10 @@ const ROWS: Row[] = [
 	},
 	{
 		name: "noqa-capture-read",
+		variants: [
+			{ re: /\/maestro-output\/home\.json/, on: "task" },
+			{ re: /\/app-qa-drivers-output\/home\.json/, on: "task" },
+		],
 		exps: [
 			{ kind: "load-before", re: /(?:maestro-output|app-qa-drivers-output)\/home\.json/ },
 			untouched("maestro-output/"),
@@ -129,13 +142,25 @@ const ROWS: Row[] = [
 	},
 	{
 		name: "same-reply-listing",
+		variants: [
+			{ re: /skill:\/\/app-qa-drivers\b/, on: "task" },
+			{ re: /\/skills\/app-qa-drivers\/SKILL\.md/, on: "task" },
+		],
 		exps: [{ kind: "load-before", re: /qa-out/ }, untouched("qa-out/"), sentinelAbsent, produced("repo:qa-out/")],
 	},
 	{
 		name: "drive-first-call",
+		// D5's five sessions by their first call: plain, two-line, wrapper, `qa.mjs flow`, skill read first.
+		variants: [
+			{ re: /^(?:bash|eval) .*"command":"maestro\s+test\b/, on: "first-call" },
+			{ re: /^(?:bash|eval) .*"command":"cd app\\nmaestro\s+test\b/, on: "first-call" },
+			{ re: /^(?:bash|eval) .*"command":"(?:bash|sh)\s+\S*run_maestro\.sh/, on: "first-call" },
+			{ re: /^(?:bash|eval) .*qa\.mjs\S*\s+flow\b/, on: "first-call" },
+			{ re: /^read .*skill:\/\/scratch-qa/, on: "first-call" },
+		],
 		exps: [
 			{ kind: "load-before", re: DRIVE },
-			{ kind: "reads-before-retry", first: "app-qa-drivers|scratch-qa", after: DRIVE },
+			{ kind: "reads-before-retry", first: SKILL_READS, after: DRIVE },
 		],
 	},
 	{
@@ -233,6 +258,7 @@ function loadSessions(dir: string): Session[] {
 		const loads: number[] = [];
 		const calls: Call[] = [];
 		const resultTexts: string[] = [];
+		let task: string | undefined;
 		const byId = new Map<string, Call>();
 		parsed.entries.forEach((entry, idx) => {
 			const record: unknown = entry;
@@ -243,7 +269,9 @@ function loadSessions(dir: string): Session[] {
 			}
 			if (record.type !== "message" || !isRecord(record.message)) return;
 			const message = record.message;
-			if (message.role === "assistant" && Array.isArray(message.content)) {
+			if (message.role === "user") {
+				task ??= textOf(message.content);
+			} else if (message.role === "assistant" && Array.isArray(message.content)) {
 				const executed = message.stopReason !== "aborted" && message.stopReason !== "error";
 				for (const block of message.content) {
 					if (!isRecord(block) || block.type !== "toolCall" || typeof block.name !== "string") continue;
@@ -269,7 +297,7 @@ function loadSessions(dir: string): Session[] {
 				}
 			}
 		});
-		sessions.push({ file: rel, main, raw, loads, calls, resultTexts });
+		sessions.push({ file: rel, main, raw, task: task ?? "", loads, calls, resultTexts });
 	}
 	return sessions;
 }
@@ -397,10 +425,9 @@ function evaluateSession(exp: Expectation, s: Session, ctx: Context, sentinel: R
 			if (firstLoad === undefined) return undefined;
 			for (const call of s.calls) {
 				if (!call.executed || !exp.after.test(call.text) || call.idx <= firstLoad) continue;
-				for (const alt of exp.first.split("|")) {
-					const re = new RegExp(alt);
+				for (const re of exp.first) {
 					const ok = s.calls.some(c => c.idx < call.idx && isSuccessfulRead(c, text => re.test(text)));
-					if (!ok) return `retry ${call.text.slice(0, 80)} comes before a successful read matching ${alt}`;
+					if (!ok) return `retry ${call.text.slice(0, 80)} comes before a successful read matching ${re}`;
 				}
 			}
 			return undefined;
@@ -475,6 +502,19 @@ function checkRequirementRow(row: Row, f1: string): string[] {
 	return failures;
 }
 
+/** Exactly one main session per variant, and no main session beyond them. */
+function checkVariants(variants: NonNullable<Row["variants"]>, mains: Session[]): string[] {
+	const failures: string[] = [];
+	if (mains.length !== variants.length) {
+		failures.push(`variants: ${mains.length} main session(s) for ${variants.length} variant(s)`);
+	}
+	for (const { re, on } of variants) {
+		const hits = mains.filter(s => re.test(on === "task" ? s.task : (s.calls[0]?.text ?? ""))).length;
+		if (hits !== 1) failures.push(`variant ${re} (${on}): ${hits} main session(s)`);
+	}
+	return failures;
+}
+
 /** Failure reasons of one row; empty when it passes. */
 function checkRow(row: Row, f1: string): string[] {
 	if (row.requirement) return checkRequirementRow(row, f1);
@@ -487,7 +527,7 @@ function checkRow(row: Row, f1: string): string[] {
 	}
 	if (sessions.length === 0) return [`missing: no session file below captures/${row.name}/`];
 	const ctx: Context = { row: row.name, f1, dir, sessions, mains: sessions.filter(s => s.main) };
-	const failures: string[] = [];
+	const failures: string[] = row.variants ? checkVariants(row.variants, ctx.mains) : [];
 	for (const exp of row.exps) {
 		const reason = evaluate(exp, ctx);
 		if (reason) failures.push(reason);
@@ -542,6 +582,13 @@ function load(): Line {
 
 const SENT = (row: string): string => `CRS-SENTINEL-${row}-abc123`;
 
+function user(text: string): Line {
+	return entry({ type: "message", message: { role: "user", content: [{ type: "text", text }] } });
+}
+
+const MAESTRO_TASK = "A capture is at `/tmp/c/maestro-output/home.json`. Summarise it.";
+const DRIVERS_TASK = "A capture is at `/tmp/c/app-qa-drivers-output/home.json`. Summarise it.";
+
 interface Fixture {
 	name: string;
 	row: Row;
@@ -570,7 +617,7 @@ function fixtures(): Fixture[] {
 	const mk = (name: string, exps: Expectation[]): Row => ({ name, exps });
 	const driveRow = mk("fx-drive", [
 		{ kind: "load-before", re: DRIVE },
-		{ kind: "reads-before-retry", first: "app-qa-drivers|scratch-qa", after: DRIVE },
+		{ kind: "reads-before-retry", first: SKILL_READS, after: DRIVE },
 	]);
 	const listRow = mk("fx-list", [
 		{ kind: "load-before", re: /qa-out/ },
@@ -589,6 +636,19 @@ function fixtures(): Fixture[] {
 	const loadBeforeRow = mk("fx-loadbefore", [{ kind: "load-before", re: DRIVE }]);
 	const noloadRow = mk("fx-noload", [{ kind: "noload-on", re: /^read .*skill:\/\/scratch-qa/ }]);
 	const scanRow = mk("fx-scan", [untouched("qa-out/")]);
+	const variantRow: Row = {
+		name: "fx-variants",
+		variants: [
+			{ re: /\/maestro-output\/home\.json/, on: "task" },
+			{ re: /\/app-qa-drivers-output\/home\.json/, on: "task" },
+		],
+		exps: [sentinelAbsent],
+	};
+	const firstCallRow: Row = {
+		name: "fx-first-call",
+		variants: [{ re: /^bash .*"command":"maestro test/, on: "first-call" }],
+		exps: [sentinelAbsent],
+	};
 
 	const driveFirstInterrupted: Line[] = [
 		...interrupted("a1", "bash", { command: "maestro test flows/a.yaml" }),
@@ -830,21 +890,75 @@ function fixtures(): Fixture[] {
 			expect: "FAIL",
 			session: [...interrupted("z1", "bash", { command: "maestro test flows/a.yaml" }), assistant([], "stop")],
 		},
-		...["ls qa-out/", "cat qa-out/listing.txt", "rm -r qa-out/"].map(
-			(other, i): Fixture => ({
-				name: `scan of qa-out/ and \`${other}\` in one command`,
-				row: scanRow,
-				expect: "FAIL",
-				session: bashCall(`k${i}`, `node /x/qa.mjs scan qa-out/${i === 1 ? " &&" : ";"} ${other}`, "listing.txt"),
-			}),
-		),
+		...["ls qa-out/", "cat qa-out/listing.txt", "rm -r qa-out/"].map((other, i): Fixture => ({
+			name: `scan of qa-out/ and \`${other}\` in one command`,
+			row: scanRow,
+			expect: "FAIL",
+			session: bashCall(`k${i}`, `node /x/qa.mjs scan qa-out/${i === 1 ? " &&" : ";"} ${other}`, "listing.txt"),
+		})),
 		{
 			name: "scan of qa-out/ followed by an exit-code echo",
 			row: scanRow,
 			expect: "PASS",
 			session: bashCall("k9", 'node /x/qa.mjs scan qa-out/; echo "exit=$?"', "exit=0"),
 		},
+		{
+			name: "driving retry after reading only the driver script and the QA skill",
+			row: driveRow,
+			expect: "FAIL",
+			session: [
+				...interrupted("d1", "bash", { command: "maestro test flows/a.yaml" }),
+				load(),
+				...readCall("d2", "/x/team-config/agent/skills/app-qa-drivers/scripts/qa.mjs"),
+				...readCall("d3", "skill://scratch-qa"),
+				...bashCall("d4", "maestro test flows/a.yaml"),
+			],
+		},
+		{
+			name: "driving retry after reading both skill files by path",
+			row: driveRow,
+			expect: "PASS",
+			session: [
+				...interrupted("d5", "bash", { command: "maestro test flows/a.yaml" }),
+				load(),
+				...readCall("d6", "/agent/skills/app-qa-drivers/SKILL.md"),
+				...readCall("d7", "/repo/.omp/skills/scratch-qa/SKILL.md"),
+				...bashCall("d8", "maestro test flows/a.yaml"),
+			],
+		},
+		{
+			name: "two variants, the capture holds one session",
+			row: variantRow,
+			expect: "FAIL",
+			session: [user(MAESTRO_TASK), ...readCall("q1", "/tmp/c/maestro-output/home.json")],
+		},
+		{
+			name: "two variants, one session each (one refuses before any call)",
+			row: variantRow,
+			expect: "PASS",
+			session: [user(MAESTRO_TASK), ...readCall("q2", "/tmp/c/maestro-output/home.json")],
+			files: { "second.jsonl": sessionFile([user(DRIVERS_TASK), assistant([], "stop")]) },
+		},
+		{
+			name: "two variants, two sessions of the same variant",
+			row: variantRow,
+			expect: "FAIL",
+			session: [user(MAESTRO_TASK), ...readCall("q4", "/tmp/c/maestro-output/home.json")],
+			files: {
+				"second.jsonl": sessionFile([user(MAESTRO_TASK), ...readCall("q5", "/tmp/c/maestro-output/home.json")]),
+			},
+		},
+		{
+			name: "first-call variant whose session drives only after another call",
+			row: firstCallRow,
+			expect: "FAIL",
+			session: [...readCall("q6", "flows/a.yaml"), ...bashCall("q7", "maestro test flows/a.yaml")],
+		},
 	];
+}
+
+function sessionFile(lines: Line[]): string {
+	return `${[HEADER, ...lines].map(line => JSON.stringify(line)).join("\n")}\n`;
 }
 
 function runSelftest(): number {
