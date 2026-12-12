@@ -98,7 +98,7 @@ One row per finding of the seven area reports in this folder. `applied` findings
 | G-01 | `audit/G-small-skills.md` | High | flag | fork | rejected | rejected: `flag` finding, no edit proposed; it needs an owner decision: credential-safety prohibition in `app-qa-drivers/SKILL.md`, a file the open `credentials-rule-scope` change edits |
 | G-02 | `audit/G-small-skills.md` | High | rewrite | fork | applied | the CLI finds `data/` itself (`core.py:14`) |
 | G-03 | `audit/G-small-skills.md` | High | rewrite | fork | applied | hardcoded counts (70, 83) contradicted by the directory |
-| G-04 | `audit/G-small-skills.md` | Medium | add | fork | applied | `$SKILL_DIR` is used and never defined, so the commands resolve to `/scripts/...` |
+| G-04 | `audit/G-small-skills.md` | Medium | add | fork | applied | `$SKILL_DIR` is used and never defined, so the commands resolve to `/scripts/...`; applied with `SKILL_DIR=$(realpath skill://frontend)` instead of the report's fixed `~/.omp/agent/skills/frontend`, which points at the wrong copy under a profile, a `PI_CODING_AGENT_DIR` root or a project skill (design.md, Decision 5) |
 | G-05 | `audit/G-small-skills.md` | Medium | rewrite | fork | applied | the axiom contradicts the file's own branch 4 |
 | G-06 | `audit/G-small-skills.md` | Medium | move | fork | rejected | rejected for this change: `app-qa-drivers/SKILL.md` is edited by the open `credentials-rule-scope` change; the move waits for that merge |
 | G-07 | `audit/G-small-skills.md` | Medium | remove | fork | applied | trigger restatement in the body, duplicate of the description (Group 3 split) |

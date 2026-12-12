@@ -41,12 +41,17 @@ Every finding of the seven area reports SHALL appear once in `docs/roadmap-unhob
 
 ### Requirement: Boundary rules stay byte-identical
 
-The rules `destructive-git-consent.md`, `ui-automation-credentials.md`, `worktrees.md` and `merge-gate-proof.md` under `team-config/agent/rules/` SHALL be byte-identical to the base the change branched from.
+The change SHALL NOT edit the rules `destructive-git-consent.md`, `ui-automation-credentials.md`, `worktrees.md` and `merge-gate-proof.md` under `team-config/agent/rules/`: on the work branch each is byte-identical to its version at the merge base with `main`, so an edit that reached the branch from `main` is not counted as the change's.
 
 #### Scenario: Untouched boundary rules
 
 - **WHEN** the change edits other rules and skills only
-- **THEN** `git diff --stat <base> -- team-config/agent/rules/{destructive-git-consent,ui-automation-credentials,worktrees,merge-gate-proof}.md` prints nothing and the audit check passes
+- **THEN** `git diff --stat $(git merge-base HEAD main) -- team-config/agent/rules/{destructive-git-consent,ui-automation-credentials,worktrees,merge-gate-proof}.md` prints nothing and the audit check passes
+
+#### Scenario: Boundary rule changed on main
+
+- **WHEN** `main` changes `ui-automation-credentials.md` after the change branched and `main` is merged into the work branch
+- **THEN** the audit check still passes, because the change itself did not edit the rule
 
 #### Scenario: Negative control
 

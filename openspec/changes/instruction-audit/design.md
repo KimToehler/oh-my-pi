@@ -40,7 +40,7 @@ Alternative considered: applying every High and Medium `rewrite` regardless of o
 
 `docs/roadmap-unhobbling/s6-audit.md` has these sections, in order:
 
-- `## Inputs`: the pinned commit and files, the target model, the scope list, `audit/BRIEF.md`, the base commit.
+- `## Inputs`: the pinned commit and files, the target model, the scope list, `audit/BRIEF.md`, and one line `Base commit: <40-hex>`, the commit the audit read and the work branch started from (`14a57e7e2383b46299611b6d1f0f2537dc584bb5`); it never moves, so the record stays checkable after `main` advances and after the merge.
 - `## Numbers`: one row per area (findings, applied, rejected), the totals, the count of all-caps `MUST`/`NEVER` lines in scope at the base and on the head, and the word count of the in-scope files at the base and on the head.
 - `## Findings`: `| ID | Disposition | Reason |`, one row per finding of the seven reports plus one row per finding `M-NN` that Decision 3 adds.
 - `## Applied texts`: `| ID | File | Removed | New |`, one or more rows per applied finding, each one contiguous edit: the exact removed text and the exact new text (`(none)` for a pure insertion or deletion side), repository-relative file paths.
@@ -50,19 +50,35 @@ Alternative considered: applying every High and Medium `rewrite` regardless of o
 `check-audit.ts` (this folder) runs with Bun, reads the tree and git, and has two modes:
 
 - `bun check-audit.ts selftest` builds each fixture as a temporary git repository (a base commit, then the head edits and a record), runs the check on it and compares the outcome: a passing fixture, and one failing fixture for each check below.
-- `bun check-audit.ts check [--base <rev>] [--ids <ID,...>]` checks the repository it runs in against `--base` (default `git merge-base HEAD main`) and prints one line per check, `ok <name>` or `FAIL <name>: <reason>` (names `boundary`, `findings`, `applied`, `kept`, `decision`), then exits 0 when all pass. With `--ids` it runs only `boundary` and `applied`, the latter for the named findings: the per-task check while the record is still incomplete.
+- `bun check-audit.ts check [--ids <ID,...>]` checks the repository it runs in and prints its two baselines (`base <recorded base commit>`, `merge-base <git merge-base HEAD main>`), then one line per check, `ok <name>` or `FAIL <name>: <reason>` (names `boundary`, `findings`, `applied`, `kept`, `decision`), and exits 0 when all pass. A record without a `Base commit:` line, or whose base is not a commit that is an ancestor of `HEAD`, fails every check. With `--ids` it runs only `boundary` and `applied`, the latter for the named findings: the per-task check while the record is still incomplete.
 
 The checks, with whitespace runs collapsed to one space before every text comparison and Markdown cell escapes (`\|`) undone:
 
-1. Boundary: `git diff --quiet <base> -- <the four boundary rules>` (working tree against the base) succeeds.
+1. Boundary: `git diff --quiet $(git merge-base HEAD main) -- <the four boundary rules>` (working tree against the merge base with `main`) succeeds. The merge base, not the recorded base, is the baseline here: the requirement is that this change edits none of the four rules, and an edit `main` made after the branch started (the open `credentials-rule-scope` change edits `ui-automation-credentials.md`) reaches the branch only through a merge of `main`, which moves the merge base past it. After the merge into `main` the merge base is `HEAD` and the check holds trivially; the proof that counts is the run on the merging head (F1).
 2. Findings: every ID in the first column of the Findings tables of `audit/[A-G]-*.md` has exactly one row in the record's Findings table, its disposition equals `audit/dispositions.md`, and its reason is non-empty; `M-NN` rows are `applied`; no other ID appears.
-3. Applied texts: every `applied` finding has at least one Applied texts row; each row's file is in scope; its Removed text occurs in the file at the base (`git show <base>:<file>`); after deleting every occurrence of its New text from the head file, the Removed text no longer occurs; and its New text occurs in the head file.
+3. Applied texts: every `applied` finding has at least one Applied texts row; each row's file is in scope; its Removed text occurs in the file at the recorded base (`git show <base commit>:<file>`); after deleting every occurrence of its New text from the head file, the Removed text no longer occurs; and its New text occurs in the head file. Because the base is recorded, the result is the same before the merge, after `main` advanced, and after the merge.
 4. Kept `MUST`/`NEVER`: every head line in scope that matches `\b(MUST|NEVER)\b` (case-sensitive) is matched by a row whose File is that file and whose Clause occurs in that line; every row matches at least one such line; Owner is `fork`, `upstream` or `boundary`; `upstream` only for root `AGENTS.md` and `team-config/agent/commands/opsx-*.md`, `boundary` only for the four boundary rules; a `fork` row's When and Why are non-empty, are not `missing`, and each occurs in the line's section. A Markdown section runs from the nearest heading line above (`#` to `######`, outside fenced code) to the next one; in a YAML file it runs between lines that start at column 0 or with `  - id:`.
 5. Decision: exactly one line matches `^Decision: (adopt|reject|no decision) \(.+\)$`.
 
 The scope of checks 3 and 4 is the 152 instruction files of Context (the extension code is out: no applied finding edits it), held as globs in the checker.
 
 Alternative considered: checking applied edits by the area reports' Evidence cells. Rejected: those cells cut long quotes with `[...]` and some Replacement cells describe the edit instead of giving it, so only an explicit Removed/New pair can be checked exactly.
+
+The selftest covers the baselines too: a fixture where the branch is merged into `main` (every check still passes), one where `main` changes a boundary rule after the base and is merged into the branch (`boundary` passes), one where the branch edits a boundary rule (`boundary` fails), and one whose record has no `Base commit:` line (every check fails).
+
+### Build vs. adopt: GFM table parsing
+
+- Repository: `packages/utils/src/marked/core.ts:1325` (`Lexer`, exported as `@oh-my-pi/pi-utils/marked` through the package's `./*` export) lexes GFM tables into `Tokens.Table` with `header` and `rows` of cells (`core.ts:164-177`) and undoes `\|` escapes in cells (`splitTableRow`, `core.ts:754-768`)
+- Platform: not searched, covered above
+- Candidates: not searched, covered above
+- Decision: adopt `Lexer` from `@oh-my-pi/pi-utils/marked` for every table the checker reads (the area reports, `audit/dispositions.md`, the record)
+
+### Build vs. adopt: Markdown fences and sections
+
+- Repository: `team-config/agent/skills/review-work/scripts/plan-contract.mjs:6-51` (`scanMarkdown`) returns every line with a `content` flag that is false inside fenced code and HTML comments, keeping line positions; `validate-openspec-change.mjs:424-468` (`markdownBlocks`) drops positions, so it cannot place a `MUST` line in its section
+- Platform: not searched, covered above
+- Candidates: not searched, covered above
+- Decision: adopt `scanMarkdown` from `plan-contract.mjs`; a section is the run of lines between two content lines that are ATX headings, the only glue the checker adds
 
 ### 3. Obligations without a reason
 
@@ -74,7 +90,11 @@ The edits touch rules, two agent definitions and six skills, more than two areas
 
 ### 5. Model-behaviour proof
 
-The text edits are proven deterministically by `check-audit.ts`. What sessions do under the changed text is judged in fresh sessions (`skill://review-work/references/change-verification.md`): `omp -p --mode json` sessions with no authoring context, the head's team config installed into a throwaway agent dir (`PI_CODING_AGENT_DIR=$(mktemp -d)`, `bun scripts/install-team-config.ts` from the head, `PI_PROFILE` and `OMP_PROFILE` unset), in scratch git repositories under `mktemp -d`, `--session-dir` outside the repository, the session JSONL kept as the capture. The rows exercise the riskiest changed mechanisms: the on-demand reference loading of `programming` (E-04, with the boosters of E-05 gone), its one exception for Rust `unsafe` (the `rust-ub` set must still load whole), and the de-shouted `debugging` gate and fan-out rule (F-08, F-09, F-11, F-13).
+The text edits are proven deterministically by `check-audit.ts`. What sessions do under the changed text is judged in fresh sessions (`skill://review-work/references/change-verification.md`): `omp -p --mode json` sessions with no authoring context, in scratch git repositories under `mktemp -d`, `--session-dir` outside the repository, the session JSONL kept as the capture.
+
+The sessions run with the operator's ordinary agent dir, so they use its existing authentication unchanged (no credential is copied, moved or proxied). The head's text reaches them as project skills: each fixture holds `.omp/skills/<name>/`, a copy of the head's `team-config/agent/skills/<name>/` for the skills its row exercises. Project skills shadow installed ones of the same name: `loadSkills` scans the project's `.omp/skills` before the agent dir's `skills/` (`packages/coding-agent/src/discovery/builtin.ts:320-343`), a skill's key is its name (`capability/skill.ts:62`), and the capability keeps the first item per key (`capability/index.ts:267`). The rest of the loaded configuration is the installed one from `main`; the rows observe only behaviour the copied skills drive. Each session row first checks the launch: the session's reads of the exercised skill resolve under the fixture's `.omp/skills/`, and a read under the agent dir's `skills/` makes the row a harness failure, so a launch that does not load the head's text never counts as a product result.
+
+The rows exercise the riskiest changed mechanisms: the on-demand reference loading of `programming` (E-04, with the boosters of E-05 gone), its one exception for Rust `unsafe` (the `rust-ub` set must still load whole), the de-shouted `debugging` gate and fan-out rule (F-08, F-09, F-11, F-13), and the repaired `frontend` command path (G-04): the new text sets `SKILL_DIR=$(realpath skill://frontend)`, which omp's bash resolves through the loaded skill's `baseDir` (`internal-urls/skill-protocol.ts:113`) whichever root loaded it, the default agent dir, a profile, a `PI_CODING_AGENT_DIR` root or a project; the row runs it from a project copy, a root other than the default agent dir.
 
 ## Verification plan
 
@@ -89,15 +109,15 @@ The text edits are proven deterministically by `check-audit.ts`. What sessions d
   - Proof: `check-audit.ts` selftest fixture for check 1 (one changed byte in `worktrees.md`); the behaviour is preserved, so the unchanged-text run in `red/check-audit.txt` is its baseline-pass (check 1 `ok`), and the head run is its GREEN
 - Requirement: team-instruction-text / Programming references load on demand
   - Level: real-surface
-  - Proof: F1 row `req-on-demand` (tasks.md 4.1), capture under `.omp/team-config/evidence/gate/instruction-audit/f1/`
+  - Proof: F1 row `req-on-demand` (tasks.md 3.1), capture under `.omp/team-config/evidence/gate/instruction-audit/f1/`
   - Reason: which files a session reads before its first edit is model behaviour under the reworded skill; only a real session shows it
-- Expensive runs: the F1 sessions run once on the head that merges and their captures stand for the merging tree; a capture taken before a later commit is carried only with a one-line reason when that commit cannot change what it observed (for example a record-only edit); no second run follows on `main`. Rows run in the order of tasks.md 4.1 and a row stops at its first failing step; no row is declared independent. A session that did not start, an install or capture script error, or a provider error is a harness failure, recorded apart from a product failure and rerun.
+- Expensive runs: the F1 sessions run once on the head that merges and their captures stand for the merging tree; a capture taken before a later commit is carried only with a one-line reason when that commit cannot change what it observed (for example a record-only edit); no second run follows on `main`. Rows run in the order of tasks.md 3.1 and a row stops at its first failing step; no row is declared independent. A session that did not start, an install or capture script error, or a provider error is a harness failure, recorded apart from a product failure and rerun.
 
 ## Risks / Trade-offs
 
 - [Rewritten text steers worse than the old] → each rewrite keeps the obligation and removes only the emphasis, history or broken reference; F1 exercises the largest behavioural edit (E-04) and its exception; S7 measures cost and gates after the deploy; the rejected findings stay listed for a later pass.
 - [Auditors on `claude-sonnet-5-5` missed findings or misjudged ownership] → dispositions were checked against the repository by the author (Decision 1); Low-confidence edits are rejected unless they add a reason; check 4 enumerates every `MUST`/`NEVER` line itself instead of trusting the inventories.
-- [Text the checker matches on drifts on `main` before merge] → check 3 compares against the merge base; F1 merges `main` first and reruns the check.
+- [Text the checker matches on drifts on `main` before merge] → check 3 compares against the recorded base; F1 merges `main` first and reruns the check.
 - [Rejected extension findings leave the stop gate failing open (B-01, B-03)] → reported to the owner as a follow-up change; the stop gate is a second layer behind `rule://merge-gate-proof`.
 
 ## Migration Plan
