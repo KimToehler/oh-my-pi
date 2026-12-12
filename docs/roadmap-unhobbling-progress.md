@@ -18,3 +18,4 @@ Roadmap: `docs/roadmap-unhobbling.md`. One line per slice state change:
 2026-12-11T19:36Z S4 paused .worktrees/unhobbling-s4/openspec/changes/delegation-lane-checks
 2026-12-11T19:52Z S4 stopped .worktrees/unhobbling-s4/.omp/team-config/evidence/gate/delegation-lane-checks/f1/req-red-record.md
 2026-12-12T08:48Z S2 merged e21d09e484
+2026-12-12T09:18Z S3 planned .worktrees/unhobbling-s3/.omp/plans/unhobbling-s3-advisor.md
