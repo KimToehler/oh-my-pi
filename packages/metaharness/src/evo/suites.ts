@@ -41,6 +41,8 @@ export interface SuiteManifest {
 	concurrency: number;
 	/** Executor-owned dotted omp settings, applied last over the overlay (after role pinning); part of the suite identity. */
 	settings?: Record<string, unknown>;
+	/** Keep omp's session files (incl. advisor transcripts) under each trial's `agent/sessions/`; only `true` is meaningful and part of the suite identity. */
+	keepSession?: true;
 }
 
 export interface StoredSuite {
@@ -95,7 +97,7 @@ const THINKING_LEVELS = ["off", "minimal", "low", "medium", "high", "xhigh", "ma
 /** Parse a suite manifest; rejects unknown fields, implicit sampling, empty/duplicate includes. */
 export function parseSuiteManifest(raw: unknown): SuiteManifest {
 	const obj = expectObject(raw, "suite");
-	rejectUnknownKeys(obj, [...FIELDS, "settings"], "suite");
+	rejectUnknownKeys(obj, [...FIELDS, "settings", "keepSession"], "suite");
 	const id = requiredString(obj, "id", "suite");
 	if (!/^[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(id)) throw badRequest("suite.id must match [A-Za-z0-9][A-Za-z0-9_.-]*");
 	const split = enumValue(obj, "split", "suite", SUITE_SPLITS);
@@ -139,6 +141,10 @@ export function parseSuiteManifest(raw: unknown): SuiteManifest {
 	if (!THINKING_LEVELS.includes(thinking))
 		throw badRequest(`suite.thinking must be one of ${THINKING_LEVELS.join("|")}`);
 	const settings = obj.settings === undefined ? undefined : parseSettings(obj.settings);
+	if (obj.keepSession !== undefined && typeof obj.keepSession !== "boolean") {
+		throw badRequest("suite.keepSession must be a boolean");
+	}
+	const keepSession = obj.keepSession === true;
 	return {
 		id,
 		split,
@@ -155,6 +161,7 @@ export function parseSuiteManifest(raw: unknown): SuiteManifest {
 		minAttemptsPerTask,
 		concurrency,
 		...(settings === undefined ? {} : { settings }),
+		...(keepSession ? { keepSession } : {}),
 	};
 }
 
@@ -163,6 +170,7 @@ export function canonicalSuiteJson(manifest: SuiteManifest): string {
 	const entries: [string, unknown][] = FIELDS.map(key => [key, manifest[key]]);
 	// Appended only when present so manifests stored before this field existed re-hash to their recorded identity.
 	if (manifest.settings !== undefined) entries.push(["settings", JSON.parse(canonicalJson(manifest.settings))]);
+	if (manifest.keepSession === true) entries.push(["keepSession", true]);
 	return JSON.stringify(entries);
 }
 

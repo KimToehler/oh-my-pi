@@ -102,6 +102,8 @@ export interface Config {
 	tools: string[] | null;
 	/** Extra omp settings written into the container config (dotted key → JSON value). */
 	settings: Record<string, unknown>;
+	/** Keep omp session files under `<trial>/agent/sessions/` instead of `--no-session`. */
+	keepSession: boolean;
 
 	agent: string;
 	install: "source" | "local" | "published";
@@ -184,6 +186,7 @@ function defaultConfig(): Config {
 		agentArgs: [],
 		tools: null,
 		settings: {},
+		keepSession: false,
 
 		agent: "omp",
 		install: "source",
@@ -271,6 +274,7 @@ Gateway (auth, no keys in container):
       --gateway-token <tok>      Default "no-auth" (gateway runs --no-auth)
       --providers <csv>          Providers to route (default: model provider + anthropic,openai-codex)
       --provider-proxy           Route provider traffic through the manager's host proxy (env OMP_EVO_PROXY_PORT/TOKEN); no key enters the agent
+      --keep-session             Keep omp session files (incl. advisor transcripts) in <trial>/agent/sessions/
       --no-gateway               Pass host provider API keys into containers instead
       --web-search               Enable omp web_search (off by default; can't auth via gateway)
       --allow-host <host>        harbor --allow-agent-host (repeatable)
@@ -375,6 +379,9 @@ export function parseArgs(argv: string[]): Config {
 				cfg.settings[spec.slice(0, eq)] = value;
 				break;
 			}
+			case "--keep-session":
+				cfg.keepSession = true;
+				break;
 			case "--tools":
 				cfg.tools = take(arg)
 					.split(",")
@@ -1724,6 +1731,8 @@ export function buildHarborEnv(
 	if (cfg.agentArgs.length > 0) env.OMP_BENCH_AGENT_ARGS = JSON.stringify(cfg.agentArgs);
 	if (cfg.tools) env.OMP_BENCH_TOOLS = cfg.tools.join(",");
 	env.OMP_BENCH_SETTINGS = JSON.stringify({ ...BENCH_SETTINGS, ...cfg.settings });
+	delete env.OMP_BENCH_KEEP_SESSION;
+	if (cfg.keepSession) env.OMP_BENCH_KEEP_SESSION = "1";
 	if (cfg.webSearch) env.OMP_BENCH_WEB_SEARCH = "1";
 	env.OMP_BENCH_GATEWAY = cfg.gateway ? "1" : "0";
 	env.OMP_BENCH_PROVIDER_PROXY = cfg.providerProxy ? "1" : "0";

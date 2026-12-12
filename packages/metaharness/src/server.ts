@@ -190,6 +190,7 @@ async function resolveEvoInheritance(
 		"taskHash",
 		"thinking",
 		"settings",
+		"keepSession",
 		"modelsYaml",
 		"noGateway",
 		"providerProxy",
