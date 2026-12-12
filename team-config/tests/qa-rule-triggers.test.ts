@@ -37,9 +37,12 @@ const PV = String.raw`[{,]\s*"(?:paths?|glob)"\s*:\s*(?:\[\s*(?:"(?:[^"\\]|\\.)*
 const KEY = String.raw`[{,]\s*"(?:paths?|glob)"\s*:\s*`;
 /** One character of a single path entry: none of `;`, `,`, whitespace, backslash, quote, or a brace group whole. */
 const ENTRY = String.raw`(?:[^"\\;,\s{}]|\{[^"\\{}]*\})`;
+/** A read selector (`:50`, `:50-200`, `:50+150`, `:-60`, `:raw`, comma-joined ranges, `:2-4:raw`, `:raw:2-4`) and nothing else. */
+const RANGES = String.raw`(?:-\d+|\d+(?:[-+]\d*)?)(?:,\d+(?:[-+]\d+)?)*`;
+const SEL = String.raw`(?::(?:raw(?::${RANGES})?|${RANGES}(?::raw)?))?`;
 /** What may follow the word X of an exempt entry: the folder X itself, or the end of a source file with a read selector. */
 const TAIL = (word: string) =>
-	String.raw`(?:(?<=[/"]${word})\/?"|[^"\\;,\s{}]*\.(?:ya?ml|sh|patch|diff|kts?|[cm]?[jt]s|md|py|swift)(?::[^"\\;\s{}]*)?")`;
+	String.raw`(?:(?<=[/"]${word})\/?"|[^"\\;,\s{}]*\.(?:ya?ml|sh|patch|diff|kts?|[cm]?[jt]s|md|py|swift)${SEL}")`;
 /**
  * IP(X) of design D1: X inside a complete path value, unless the value is a single entry (the whole string value of its
  * key, or the first element of its array with no element after it) that ends in a source file or in the folder X itself.
@@ -313,6 +316,10 @@ const RU_DRIVER_WORD_TRIGGER: Row[] = [
 	// A path list is never exempt: any entry can be driver output, whatever source file or folder another entry names.
 	grep({ pattern: "text", path: "app_kmp/maestro/a.yaml;/tmp/mobile-run/home.json" }),
 	grep({ pattern: "text", path: "/tmp/mobile-run/home.json;app_kmp/maestro/a.yaml" }),
+	// A read selector is no list: text after it that is not selector grammar is another entry.
+	grep({ pattern: "text", path: "app_kmp/maestro/a.yaml:1-20,/tmp/mobile-run/home.json" }),
+	read("app_kmp/maestro/a.yaml:raw,/tmp/mobile-run/x.json"),
+	read("app_kmp/maestro/a.yaml:5-16;/tmp/mobile-run/home.json"),
 	grep({ pattern: "text", path: "app_kmp/maestro/a.yaml /tmp/mobile-run" }),
 	grep({ pattern: "text", path: "app_kmp/maestro;/tmp/mobile-run/home.json" }),
 	grep({ pattern: "text", path: "app-qa-drivers/scripts/qa.mjs,/tmp/mobile-run/home.json" }),
@@ -336,6 +343,10 @@ const RU_SOURCE_READ_MUST_NOT: Row[] = [
 	grep({ pattern: "home-tab", path: "app_kmp/maestro" }),
 	read("app_kmp/scripts/maestro-cooking.test.sh:1-110"),
 	read("app_kmp/maestro/meal-plan.yaml:5-16,960-973"),
+	read("app_kmp/maestro/a.yaml:5-16,960-973"),
+	read("app_kmp/maestro/a.yaml:2-4:raw"),
+	read("app_kmp/maestro/a.yaml:raw:2-4"),
+	read("app_kmp/maestro/a.yaml:-60"),
 	grep({ pattern: "x", path: "app_kmp/maestro/a.yaml" }),
 	glob({ path: "app_kmp/maestro/" }),
 	glob({ path: "{a,b}/maestro/flow.yaml" }),

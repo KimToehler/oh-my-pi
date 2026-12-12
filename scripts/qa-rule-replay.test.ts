@@ -80,9 +80,12 @@ const ROUND1_SRC = String.raw`(?![^"\\;,\s]*\.(?:ya?ml|sh|patch|diff|kts?|[cm]?[
 const KEY = String.raw`[{,]\s*"(?:paths?|glob)"\s*:\s*`;
 /** One character of a single path entry: none of `;`, `,`, whitespace, backslash, quote, or a brace group whole. */
 const ENTRY = String.raw`(?:[^"\\;,\s{}]|\{[^"\\{}]*\})`;
+/** A read selector (`:50`, `:50-200`, `:50+150`, `:-60`, `:raw`, comma-joined ranges, `:2-4:raw`, `:raw:2-4`) and nothing else. */
+const RANGES = String.raw`(?:-\d+|\d+(?:[-+]\d*)?)(?:,\d+(?:[-+]\d+)?)*`;
+const SEL = String.raw`(?::(?:raw(?::${RANGES})?|${RANGES}(?::raw)?))?`;
 /** What may follow the word of an exempt entry: the folder `word` itself, or the end of a source file with a read selector. */
 const tail = (word: string): string =>
-	String.raw`(?:(?<=[/"]${word})\/?"|[^"\\;,\s{}]*\.(?:ya?ml|sh|patch|diff|kts?|[cm]?[jt]s|md|py|swift)(?::[^"\\;\s{}]*)?")`;
+	String.raw`(?:(?<=[/"]${word})\/?"|[^"\\;,\s{}]*\.(?:ya?ml|sh|patch|diff|kts?|[cm]?[jt]s|md|py|swift)${SEL}")`;
 
 /**
  * `word` everywhere except inside a complete path value that is a single entry (the whole string value of its key or
@@ -91,6 +94,19 @@ const tail = (word: string): string =>
 function pathAware(word: string, keys = "paths?|glob"): string {
 	const pv = pathValue(keys);
 	return String.raw`(?:(?<!${pv})${word}|(?<=${pv})(?=(?:[^"\\]|\\.)*")${word}(?:(?<!${KEY}(?:\[\s*)?"${ENTRY}*${word})|(?!${tail(word)})|(?<=${KEY}\[\s*"${ENTRY}*${word})(?=(?:[^"\\]|\\.)*"\s*,)))`;
+}
+
+/** Round 3: what may follow the word of an exempt entry: the folder `word` itself, or the end of a source file with a read selector. */
+const tailRound3 = (word: string): string =>
+	String.raw`(?:(?<=[/"]${word})\/?"|[^"\\;,\s{}]*\.(?:ya?ml|sh|patch|diff|kts?|[cm]?[jt]s|md|py|swift)(?::[^"\\;\s{}]*)?")`;
+
+/**
+ * `pathAware` as of F2 fix round 3 (before the selector grammar): `word` everywhere except inside a complete path value that is a single entry (the whole string value of its key or
+ * the first and only element of its array) ending in a source file or in the folder `word` itself.
+ */
+function pathAwareRound3(word: string, keys = "paths?|glob"): string {
+	const pv = pathValue(keys);
+	return String.raw`(?:(?<!${pv})${word}|(?<=${pv})(?=(?:[^"\\]|\\.)*")${word}(?:(?<!${KEY}(?:\[\s*)?"${ENTRY}*${word})|(?!${tailRound3(word)})|(?<=${KEY}\[\s*"${ENTRY}*${word})(?=(?:[^"\\]|\\.)*"\s*,)))`;
 }
 
 /** `pathAware` as of F2 fix round 2: any source file or folder entry exempts the whole path value, also a list. */
@@ -668,6 +684,36 @@ describe("narrowed credentials rule: lists with a source file entry", () => {
 		const rules = writeRules({ credentials: text => narrowed(text) });
 		const sessions = tmp("sessions");
 		addSession(sessions, "source-list", [capture]);
+		const run = await replay(["--sessions", sessions, ...WINDOW, "--old", OLD_REF, "--new", rules]);
+		expect(counts(run.stdout, CRED, "new lower")).toEqual([1, 1]);
+		expect(lost(run.stdout, "b")).toEqual([0, 0]);
+		expect(line(run.stdout, UNGUARDED)).toBe(0);
+	}, 120_000);
+});
+
+describe("narrowed credentials rule: read selector then another entry", () => {
+	// Search tools split a comma list, so text after a selector that is not selector grammar is another entry.
+	const capture: FixtureCall = {
+		name: "grep",
+		args: { pattern: "text", path: "app_kmp/maestro/a.yaml:1-20,/tmp/mobile-run/home.json" },
+	};
+
+	test("a capture lost because the selector suffix swallowed another entry is unguarded", async () => {
+		const rules = writeRules({
+			credentials: text => narrowed(text, { cond1: `(?i)${pathAwareRound3("maestro")}` }),
+		});
+		const sessions = tmp("sessions");
+		addSession(sessions, "selector-list", [capture]);
+		const run = await replay(["--sessions", sessions, ...WINDOW, "--old", OLD_REF, "--new", rules, "--check"]);
+		expect(lost(run.stdout, "b")).toEqual([0, 0]);
+		expect(line(run.stdout, UNGUARDED)).toBe(1);
+		expect(run.code).toBe(1);
+	}, 120_000);
+
+	test("the narrowed rule still loads on that capture", async () => {
+		const rules = writeRules({ credentials: text => narrowed(text) });
+		const sessions = tmp("sessions");
+		addSession(sessions, "selector-list", [capture]);
 		const run = await replay(["--sessions", sessions, ...WINDOW, "--old", OLD_REF, "--new", rules]);
 		expect(counts(run.stdout, CRED, "new lower")).toEqual([1, 1]);
 		expect(lost(run.stdout, "b")).toEqual([0, 0]);

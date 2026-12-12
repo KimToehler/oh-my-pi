@@ -554,7 +554,11 @@ function blankPathValues(args: Record<string, unknown>): Record<string, unknown>
 	return blanked;
 }
 
-const SOURCE_END = new RegExp(String.raw`^[^"\\;,\s{}]*\.(?:${SOURCE_EXTENSIONS.join("|")})(?::[^"\\;\s{}]*)?$`);
+/** A read selector: `:50`, `:50-200`, `:50+150`, `:-60`, `:raw`, comma-joined ranges, `:2-4:raw`, `:raw:2-4`. */
+const RANGES = String.raw`(?:-\d+|\d+(?:[-+]\d*)?)(?:,\d+(?:[-+]\d+)?)*`;
+const SOURCE_END = new RegExp(
+	String.raw`^[^"\\;,\s{}]*\.(?:${SOURCE_EXTENSIONS.join("|")})(?::(?:raw(?::${RANGES})?|${RANGES}(?::raw)?))?$`,
+);
 /** The text before the word of one entry: none of `;`, `,`, whitespace, backslash or quote outside a brace group. */
 const SINGLE_ENTRY_HEAD = /^(?:[^"\\;,\s{}]|\{[^"\\{}]*\})*$/;
 
