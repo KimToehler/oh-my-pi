@@ -8,7 +8,7 @@ What is forbidden is the fan-out copy: the same brief sent to several reviewers 
 
 The second lane, `strategic-risk-review`, is welcome only because its brief differs: it asks whole-diff questions the audit's line-level brief does not, and it is not fed the audit's findings. Both lanes run on one model (`auditor`, Phase 3 model check), so they share its blind spots; that is a recorded residual, not independence, and the second lane is never a replica of the audit. Folded scopes are recorded as **covered by one invocation**, never `SKIPPED`.
 
-**Send the brief below verbatim.** Folding five lanes into one brief removed the trace a dropped lane used to leave: an omitted section produces no missing row, so the reviewer answers what it received, returns `PASS`, and nothing on disk records that a third of the assignment was absent. Paraphrasing or summarising the section list reintroduces exactly that hole. Substitute the `{...}` inputs and change nothing else. Put the diff, changed-file list, and QA matrix into the brief itself: `auditor` has no shell, so it cannot run `git diff`. A brief soliciting `APPROVE` or `REJECT` instead of the verdict token breaks the mapping the record depends on.
+**Send the brief below verbatim.** An omitted section leaves no missing row: the reviewer answers what it received, returns `PASS`, and nothing on disk records that part of the assignment was absent. Paraphrasing or summarising the section list creates exactly that hole. Substitute the `{...}` inputs and change nothing else. Put the diff, changed-file list, and QA matrix into the brief itself: `auditor` has no shell, so it cannot run `git diff`. A brief soliciting `APPROVE` or `REJECT` instead of the verdict token breaks the mapping the record depends on.
 
 Dispatch: `task` with one item: `agent: "auditor"`, `solutionSpace: "Review of a finished diff; defects unknown"`, `task:` the brief below (the text between the fences).
 
@@ -36,7 +36,7 @@ Review exactly these five sections:
 
 In section 2, read the whole diff and not only line by line: look for cross-module seams, consistency, duplication and simplification across files.
 
-Generate at least one adversarial behavioural criterion of your own using Phase 2.5 fields, and make every criterion you emit your own - the validator rejects a trailer carrying any criterion whose invariant is restated from the plan, so quoting one back beside an original does not satisfy the rule. Author-supplied criteria are inputs, never complete review scope.
+Generate at least one adversarial behavioural criterion of your own, with the five fields of the `adversarial_criteria` block in the trailer below, and make every criterion you emit your own - the validator rejects a trailer carrying any criterion whose invariant is restated from the plan, so quoting one back beside an original does not satisfy the rule. Author-supplied criteria are inputs, never complete review scope.
 
 Security scope: a finding blocks only when it cites changed lines in DIFF_RANGE, or shows change altered exploitability or exposure of pre-existing code. Otherwise label it `PRE-EXISTING / OUT-OF-SCOPE` as a note.
 
@@ -150,6 +150,6 @@ Observable:       the rendered sentence assigns no item both omitted and include
 Boundary:         rendered UI copy, not source-key containment.
 ```
 
-Root cause: each verification was built by same person, in same sitting, from same mental model as fix. A test derived from a belief tests belief. Those defects survived 15,715 green tests, clean typecheck, mutation testing, and real-harness probe.
+Reason: a verification built by the same person, in the same sitting, from the same mental model as the fix tests that belief, so a defect the model shares passes unit tests, typecheck, mutation testing and a real-harness probe alike.
 
 Five fields are mandatory for semantic, policy, authorization, transformation, fallback, and boundary criteria. They are not required for mechanical criteria. "Generated file byte-equals canonical artifact" already discriminates. Reviewer must generate at least one adversarial criterion of its own. Author-supplied criteria are inputs, never complete review scope.

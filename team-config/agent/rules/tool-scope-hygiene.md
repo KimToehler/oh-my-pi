@@ -27,11 +27,14 @@ config had been harmless for six months; the data dir arrived later.
   run output MUST name its sources with `include`.
 - A script or tool you add that writes bulk output (eval runs, clones, benchmarks, caches,
   fixtures) MUST write outside the repo, or under a directory every tool already excludes
-  (`node_modules`, the build output dir). Adding the dir to `.gitignore` alone is not enough.
+  (`node_modules`, the build output dir), because every tool that walks the tree loads it,
+  gitignored or not. Adding the dir to `.gitignore` alone is not enough.
 - When adding such an output dir inside the repo, exclude it per tool in the same change: the
   owning `tsconfig` (`exclude`), and tell the user to mark it Excluded in IntelliJ.
 
 ## CHECK IT
 
-`tsc -p <config> --showConfig` lists the files a project really contains. Count them before
-and after the change. For an audit across processes and repos, use the `workspace-health` skill.
+`tsc -p <config> --showConfig` prints the resolved file list and does not type-check, so a
+repository rule that forbids calling `tsc` for checking (oh-my-pi: "always `bun check`") does not
+cover it. Count the files before and after the change. For an audit across processes and repos,
+use the `workspace-health` skill.

@@ -12,7 +12,7 @@ coding-agent-sessions/
 ├── references/                   # codex, claude, opencode, senpi, all-platforms (store layouts per platform)
 ├── scripts/
 │   ├── find-agent-sessions.py    # thin shebang entry (PEP 723, >=3.11); runpy → agent_sessions.cli
-│   ├── agent_sessions/           # the package (12 modules)
+│   ├── agent_sessions/           # the package (one module per platform scanner plus shared helpers)
 │   └── tests/                    # 6 pytest modules
 └── pyrightconfig.json            # extraPaths scripts/, excludes scripts/tests
 ```

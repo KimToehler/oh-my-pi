@@ -13,7 +13,25 @@ Base commit: 14a57e7e2383b46299611b6d1f0f2537dc584bb5
 
 ## Numbers
 
-Filled by tasks.md 2.6 after the apply.
+|Area|Findings|Applied|Rejected|
+|---|---|---|---|
+|A rules and AGENTS.md|10|3|7|
+|B agents and extensions|13|2|11|
+|C commands|8|0|8|
+|D review-work|19|13|6|
+|E programming|12|8|4|
+|F workflow skills|29|13|16|
+|G small skills|13|6|7|
+|M obligations without a reason (Decision 3)|21|21|0|
+|Total|125|66|59|
+
+|Measure|Base `14a57e7e23`|Head|
+|---|---|---|
+|Lines with an all-caps `MUST`/`NEVER` in scope|104|95|
+|Words in the 152 in-scope files|193,456|193,648|
+|Kept `MUST`/`NEVER` rows (fork, upstream, boundary)|-|94 (65, 28, 1)|
+
+The head adds 192 words net: the reasons the M rows and A-04/B-07 add outweigh the dated text the other findings remove. The audit's aim was explained obligations and no dated or contradictory text, not a shorter text.
 
 ## Findings
 
@@ -123,6 +141,27 @@ Filled by tasks.md 2.6 after the apply.
 | G-11 | rejected | rejected: `flag` finding, no edit proposed; it needs an owner decision: roadmap execution-policy lines; recurrence unknown |
 | G-12 | rejected | rejected: `flag` finding, no edit proposed; it needs an owner decision: external counts; harmless |
 | G-13 | rejected | rejected: `flag` finding, no edit proposed; it needs an owner decision: approval gate whose setter is unrecorded |
+| M-01 | applied | Line 66 (`MUST NOT block a gate wave`) gave no reason; the section only says the criteria are the abort rule. Added: the plan's own template (line 22) defines accepted residual risks as risks "that may not block a gate wave", i.e. already accepted by the plan. |
+| M-02 | applied | Line 87 (`MUST NOT carry both`) gave no reason. Added the reason from `team-config/agent/skills/review-work/scripts/validate-gate-record.mjs:444`, which blocks a plan that declares the opt-out and Feature-specific criteria (tested at `validate-gate-record.test.mjs:576`). |
+| M-03 | applied | Line 29 (`MUST write outside the repo`) gave only "adding to .gitignore is not enough". Added the stated mechanism from the file's first paragraph (lines 13-15): tools walk the directory tree themselves, so a gitignored directory inside the repo is still loaded. |
+| M-20 | applied | Kept line 5 (`Every requirement has exactly one Scenario named "Negative control"`) gave no reason in its section (the `rules:` block); added the reason, taken from schema.yaml:111 ("a restatement of a happy path is invalid"). |
+| M-21 | applied | spec.md:17 (`outcome that MUST fail`) sat in a section of two lines with no condition or reason; added the reason from schema.yaml:111. Inserted after the THEN line because validate-gate-record.test.mjs:1777 replaces the exact WHEN/THEN template lines. |
+| M-22 | applied | schema.yaml:99 (`REMOVED ... MUST include **Reason** and **Migration**`) named no reason; added what the two fields tell its users, from the example at schema.yaml:150-155. |
+| M-23 | applied | schema.yaml:107 gave no reason; added it from OpenSpec's own validator message `Requirement must contain SHALL or MUST keyword` (@fission-ai/openspec dist/core/validation/constants.js:24). |
+| M-24 | applied | schema.yaml:110 gave no reason; added it from OpenSpec's validator message `Requirement must have at least one scenario` (constants.js:25). |
+| M-40 | applied | SKILL.md line 71 (Integration row of the test pyramid): The row says what an integration test is but not why a unit test cannot stand in for it. Added reason follows from the row's own definition ("The real adapter against the real downstream"). |
+| M-41 | applied | SKILL.md lines 150-151 (Cross-language iron list): Lines 150 (`NEVER bare asyncio`) and 151 (`NEVER bare fetch in prod`) give no reason in their section. Reasons added from `references/python/async-anyio.md:9` (task groups guarantee child tasks finish) and `references/python/README.md:167` (never fire-and-forget with `asyncio.create_task`), and from `references/typescript/README.md:114` (the HTTP client rule). |
+| M-42 | applied | SKILL.md lines 170, 172 (Modern ecosystem table): Lines 170 and 172 give no reason in their section. Reasons added from `references/go/libraries.md:142` ("superseded", for new code) and `references/python/data-processing.md:5` (weaker types, slower; the 10-50x figure is left out because it cannot be verified here). |
+| M-43 | applied | SKILL.md line 185 (Modern toolchain table): Line 185 (`NEVER pip/poetry/conda`) gives no reason. The added reason is the repository's own: `references/python/README.md:233-237` makes PEP 723 inline metadata mandatory for all scripts and runs them with `uv run`. |
+| M-44 | applied | SKILL.md line 331 (Python jump table): Line 331 is a pointer label in the Python jump table; the capitals only repeat the rule stated with its reason at line 172 and in `references/python/data-processing.md:5`. Rewritten as ordinary wording, the obligation stays in those two places. |
+| M-45 | applied | go/bootstrap.md line 53: The capitals stress a statement of fact (the Go compiler enforces `internal/` visibility), not an instruction to the agent. Ordinary wording. |
+| M-46 | applied | go/concurrency.md line 59: Line 59 gives no reason in its section. Added reason is visible in the section's own code (`ctx.Value(requestIDKey).(string)` asserts out of `any`). |
+| M-47 | applied | logging.md line 16: Row says "Irrelevant" but not why a second framework is bad. Reason from the same section (line 22): bypassing the project's logger escapes stage routing, formatting, redaction and shipping. |
+| M-48 | applied | python/README.md line 255: Line 255 is a loading-table row without a reason. Added the reason already stated in the section below it (`python/README.md:265`: "A bare `httpx2.AsyncClient()` is a bug"). |
+| M-49 | applied | python/one-liners.md line 63: No reason in the section. Added the reason stated at `python/one-liners.md:5` ("The script IS the environment spec. No venv, no requirements.txt, no setup.py"). |
+| M-50 | applied | python/textual-tui.md line 96: Reason not written. Added the general asyncio fact (a blocked event loop stops input handling and redraw); the file's own remedy (`@work`, `run_worker`) exists for this reason. |
+| M-60 | applied | The ANTI-PATTERNS line forbade a hand edit of `visual-qa.mjs` but its section gave no reason; the reason (the file is the bun-build bundle of `cli.ts`; editing one without the other makes tests and runtime disagree) comes from the BUNDLE/SOURCE DUALITY section of the same file. |
+| M-80 | applied | Line 69 (Layer A table, imagegen row): the all-caps NEVER has no when or why in its section and only states what the imagegen files do (they produce images, and the row itself says "Image-only output"; the redirect to `image-to-code-skill.md` stays). Rewritten as a statement of fact; the fact comes from the row text itself. |
 
 ## Applied texts
 
@@ -133,6 +172,9 @@ Filled by tasks.md 2.6 after the apply.
 | A-04 | `team-config/agent/rules/plan-merge-gate.md` | before implementation; the plan records the decision and who made it. | before implementation, because an open assumption only defers the decision into execution; the plan records the decision and who made it. |
 | A-04 | `team-config/agent/rules/plan-merge-gate.md` | this plan or become its own plan. | this plan or become its own plan, because plan review rejects a fallback subsystem that no plan designs (`plan-review-process.md`, PROCESS 2). |
 | A-04 | `team-config/agent/rules/plan-merge-gate.md` | the parts cannot ship separately. | the parts cannot ship separately, because plan review rejects such a plan without the cut or that reason (`plan-review-process.md`, PROCESS 3). |
+| M-01 | `team-config/agent/rules/plan-merge-gate.md` | MUST NOT block a gate wave. | MUST NOT block a gate wave, because the plan already accepted that risk or put that area out of scope. |
+| M-02 | `team-config/agent/rules/plan-merge-gate.md` | A plan MUST NOT carry both the opt-out and feature-specific criteria. | A plan MUST NOT carry both the opt-out and feature-specific criteria, because the validator rejects the combination. |
+| M-03 | `team-config/agent/rules/tool-scope-hygiene.md` | the build output dir). Adding the dir to `.gitignore` alone is not enough. | the build output dir), because every tool that walks the tree loads it, gitignored or not. Adding the dir to `.gitignore` alone is not enough. |
 | B-07 | `team-config/agent/agents/architecture-oracle.md` | You MUST read the supplied plan and the relevant existing implementation. You MUST ground findings in the supplied files, with path:line evidence. You NEVER edit, run code, delegate, browse the web, or access files outside the repository root and change directory the brief names; those are your only read roots. | You MUST read the supplied plan and the relevant existing implementation, because the advice has to rest on the code as it is. You MUST ground each finding in the supplied files with path:line evidence, so a reader can verify it without a follow-up conversation. You are read-only (your tools are read, grep and glob): you NEVER edit, run code, delegate, browse the web, or access files outside the repository root and change directory the brief names, because those are your only read roots. |
 | B-07 | `team-config/agent/agents/architecture-oracle.md` | You NEVER invent a finding to fill a quota. A useful simplification MUST preserve the requirements and name the unnecessary mechanism it removes. | There is no finding quota: report only what you can substantiate, and a plan with no substantiated defect gets zero findings, so you NEVER invent a finding. A useful simplification MUST preserve the requirements and name the unnecessary mechanism it removes, because a simplification that drops a requirement is a defect. |
 | B-07 | `team-config/agent/agents/architecture-oracle.md` | NEVER submit it as incremental sections. | NEVER submit it as incremental sections: `yield` is terminal, so a section sent alone would end the run without the rest. |
@@ -147,6 +189,7 @@ Filled by tasks.md 2.6 after the apply.
 | G-05 | `team-config/agent/skills/frontend/SKILL.md` | **No design system = no UI work.** `DESIGN.md` exists before components do; every color, font size, and spacing value traces back to a token in it. | **No design system, no new UI.** `DESIGN.md` exists before components do; every color, font size, and spacing value traces back to a token in it. The one exception is an existing project with UI and no `DESIGN.md` where the user chose to preserve the current look (branch 4 of Design System and Component Workflow). |
 | G-07 | `team-config/agent/skills/frontend/SKILL.md` | ## Activation Use for any frontend, web UI, UX, visual, design, styling, layout, animation, performance, accessibility, or SEO work — building, redesigning, auditing, or generating mockups. Not for backend, CLI, or pure-logic tasks with no visual surface. | (none) |
 | G-08 | `team-config/agent/skills/frontend/SKILL.md` | named deliverables — not exploration to be budgeted. Exploration-stop instincts ("enough exploration", two-wave caps) do not apply here. Fire every research lane IN PARALLEL before | named deliverables. Fire every research lane in parallel before |
+| M-80 | `team-config/agent/skills/frontend/SKILL.md` | These NEVER write code — switch to | These produce images, not code — switch to |
 | D-01 | `team-config/agent/skills/review-work/references/phase-0-context-and-depth.md` | `gate.md`, the same field and rules as `openspec-plan-review` "Review depth follows the change's risk". A plan-mode plan has no such field: derive it here by the same rule. | `gate.md`; the `gate` artifact instruction of the `omp-gated` schema defines the field. A plan-mode plan has no such field: derive it here. |
 | D-02 | `team-config/agent/skills/review-work/references/phase-5-record.md` | Write no human-readable summary of the gate: the record | Write no Markdown summary file of the gate (the Phase 4 final report is your reply, not a file): the record |
 | D-03 | `team-config/agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml` | Each task MUST state how to verify completion (a test, command, observable behavior, or delivered artifact). Put the verification in that task's checkbox description. | Each task states how to verify completion in its own `Verify:` command. |
@@ -168,6 +211,11 @@ Filled by tasks.md 2.6 after the apply.
 | D-13 | `team-config/agent/skills/review-work/references/phase-0-context-and-depth.md` | directory (the team definition says `openai-codex/gpt-6.1-sol:high`), with | directory, with |
 | D-13 | `team-config/agent/skills/review-work/references/phase-0-context-and-depth.md` | On the team definition, a diff written by Claude models (main model or `task` subagents) therefore yields `cross-provider`, while a diff written by a GPT model yields `same-model` or `same-provider`; a member who pins `auditor` to Claude gets the reverse. | The label follows from that pin and from the models that wrote the diff: a GPT pin on a diff written by Claude models (main model or `task` subagents) yields `cross-provider`, a GPT pin on a diff a GPT model wrote yields `same-model` or `same-provider`, and a member who pins `auditor` to Claude gets the reverse. |
 | D-14 | `team-config/agent/skills/review-work/references/phase-5-record.md` | an omitted brief section used to leave no trace at all, and now producing a passing record | producing a passing record |
+| M-20 | `team-config/agent/skills/review-work/openspec/config.yaml` | whose outcome MUST fail. | whose outcome MUST fail, so the spec proves the requirement rejects bad input and not only that the happy path works. |
+| M-21 | `team-config/agent/skills/review-work/openspec/schemas/omp-gated/templates/spec.md` | (none) | <!-- A restatement of the happy path is invalid: the outcome above is one the requirement must reject. --> |
+| M-22 | `team-config/agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml` | Deprecated features - MUST include **Reason** and **Migration** | Deprecated features - MUST include **Reason** and **Migration**, so its users learn why it goes away and where to go instead |
+| M-23 | `team-config/agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml` | Use SHALL/MUST for normative requirements (avoid should/may) | Write normative requirements with SHALL or MUST and avoid should/may: `openspec validate` rejects a requirement that has neither |
+| M-24 | `team-config/agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml` | - Every requirement MUST have at least one scenario. | - Every requirement MUST have at least one scenario (`openspec validate` rejects one without) |
 | E-01 | `team-config/agent/skills/programming/SKILL.md` | the file needs splitting. Load `/refactor` and split by responsibility. | the file needs splitting: split by responsibility, with tests green after each step. |
 | E-01 | `team-config/agent/skills/programming/SKILL.md` | ### Step 4 — if you need to refactor right now, invoke the right skill | ### Step 4 — if you need to refactor right now |
 | E-01 | `team-config/agent/skills/programming/SKILL.md` | : **load the `refactor` skill** and execute its safe-refactor protocol (codemap, plan, LSP-driven edits, test after each step). Do not improvise a refactor under time pressure — the refactor skill exists precisely so you do not corrupt behavior while reshaping structure. | : refactor in small steps, run the tests after each step, and use LSP rename and reference tools for edits that touch more than one file. A `refactor` skill, if installed, carries a fuller protocol. |
@@ -215,6 +263,17 @@ Filled by tasks.md 2.6 after the apply.
 | E-09 | `team-config/agent/skills/programming/references/python/pydantic-ai.md` | Agent('openai:gpt-5.5', deps_type=str) | Agent('openai:<model-id>', deps_type=str) |
 | E-09 | `team-config/agent/skills/programming/references/python/pydantic-ai.md` | Agent('openai:gpt-5.5', output_type=City) result = agent.run_sync('Tell me about Tokyo') | Agent('openai:<model-id>', output_type=City) result = agent.run_sync('Tell me about Tokyo') |
 | E-10 | `team-config/agent/skills/programming/SKILL.md` | ## Shared philosophy (all three languages) | ## Shared philosophy (all four languages) |
+| M-40 | `team-config/agent/skills/programming/SKILL.md` | NEVER a unit test pretending to be integration. | NEVER a unit test pretending to be integration: a fake downstream cannot show the failures only the real adapter and downstream produce. |
+| M-41 | `team-config/agent/skills/programming/SKILL.md` | Apply unless the per-language reference overrides with something stricter. | Apply unless the per-language reference overrides a row with something stricter. The bans in this table each prevent a documented failure: AnyIO task groups guarantee all child tasks finish before the block exits, which fire-and-forget `asyncio.create_task` does not (`references/python/async-anyio.md`); bare `fetch` has no retry, timeout or error-handling policy and causes silent failures during incidents (`references/typescript/README.md`). |
+| M-42 | `team-config/agent/skills/programming/SKILL.md` | Use these unless the project's manifest explicitly picks something else. | Use these unless the project's manifest explicitly picks something else; the libraries banned in this table are banned for these reasons: logrus, zap and zerolog are superseded by stdlib `log/slog` (`references/go/libraries.md`), and pandas is slower and has weaker types than polars (`references/python/data-processing.md`). |
+| M-43 | `team-config/agent/skills/programming/SKILL.md` | **uv** (NEVER pip/poetry/conda) | **uv** (NEVER pip/poetry/conda: `uv run` reads the PEP 723 inline metadata every script carries, so one tool covers projects and scripts) |
+| M-44 | `team-config/agent/skills/programming/SKILL.md` | Data processing with polars + duckdb (NEVER pandas) | Data processing with polars + duckdb (not pandas) |
+| M-45 | `team-config/agent/skills/programming/references/go/bootstrap.md` | # NEVER importable from outside this module | # not importable from outside this module |
+| M-46 | `team-config/agent/skills/programming/references/go/concurrency.md` | NEVER for application-scoped dependencies. | NEVER for application-scoped dependencies, because `context.Value` returns `any` and a missing or mistyped value shows up only at runtime. |
+| M-47 | `team-config/agent/skills/programming/references/logging.md` | Irrelevant. NEVER introduce a second logging framework into a project that already has one. | Irrelevant. NEVER introduce a second logging framework into a project that already has one: its output skips the project's stage routing, formatting, redaction and shipping. |
+| M-48 | `team-config/agent/skills/programming/references/python/README.md` | (MUST load for any network code) | (MUST load for any network code: a bare `httpx2.AsyncClient()` is a bug) |
+| M-49 | `team-config/agent/skills/programming/references/python/one-liners.md` | Every PEP 723 script MUST include these, in order: | Every PEP 723 script MUST include these, in order (the script is its own environment spec, with no venv or requirements.txt beside it): |
+| M-50 | `team-config/agent/skills/programming/references/python/textual-tui.md` | NEVER block the event loop. | NEVER block the event loop: while it is blocked the app cannot handle input or redraw. |
 | F-01 | `team-config/agent/skills/debugging/references/tools/dap.md` | Translated from oh-my-pi's `builtin_adapters()` (omp2 `crates/docserver/src/dap_adapter.rs`). | Adapter defaults match oh-my-pi's `packages/coding-agent/src/dap/defaults.json`. |
 | F-02 | `team-config/agent/skills/integration-review/SKILL.md` | No, use the `security-research` skill, or `review-work`, which includes a security lane | No, use `review-work`, whose reviewers include a security lane |
 | F-03 | `team-config/agent/skills/integration-review/SKILL.md` | Not a security review (use the `security-research` skill, or `review-work`, whose security lane covers it). | Not a security review (use `review-work`, whose security lane covers it). |
@@ -235,6 +294,7 @@ Filled by tasks.md 2.6 after the apply.
 | F-19 | `team-config/agent/skills/debugging/references/tools/playwright-cli.md` | For any browser-served web UI bug, this is the correct tool. Not curl. | For a browser-served web UI bug, use a real browser, not curl. Use this reference when you need Playwright traces, codegen, or a test runner; for ordinary browser QA prefer omp's `browser`. |
 | F-19 | `team-config/agent/skills/debugging/references/tools/playwright-cli.md` | **In Phase 8 Manual QA for browser products, using Playwright is not optional.** | In Phase 8 Manual QA for browser products, drive a real browser. |
 | F-19 | `team-config/agent/skills/debugging/references/tools/playwright-cli.md` | Always add `--headed` when debugging. Headless browsers sometimes behave subtly differently (font rendering, viewport, media permissions). | Prefer `--headed` when debugging: headless browsers sometimes behave subtly differently (font rendering, viewport, media permissions). |
+| M-60 | `team-config/agent/skills/visual-qa/AGENTS.md` | NEVER hand-edit `visual-qa.mjs`; regenerate from source. | NEVER hand-edit `visual-qa.mjs`: it is the bun-build bundle of `cli.ts`, and editing it without the source makes tests and runtime disagree; regenerate from source. |
 
 ## Kept MUST and NEVER
 
@@ -334,3 +394,5 @@ Filled by tasks.md 2.6 after the apply.
 | `team-config/agent/skills/coding-agent-sessions/AGENTS.md` | NEVER answer from normalized previews alone | answer from normalized previews alone | for exact evidence | fork |
 | `team-config/agent/skills/visual-qa/AGENTS.md` | NEVER hand-edit `visual-qa.mjs` | hand-edit `visual-qa.mjs` | editing it without the source makes tests and runtime disagree | fork |
 | `team-config/agent/skills/visual-qa/SKILL.md` | NEVER `tmux capture-pane` | Render the TUI through a real xterm.js terminal in a browser and screenshot it | which degrades truecolor and misaligns wide (CJK) glyphs | fork |
+
+Decision: adopt (66 edits applied: 45 audit findings and 21 M rewrites; every kept fork-owned MUST/NEVER line now states when and why in its section, boundary rules unchanged, checker passes all five checks)

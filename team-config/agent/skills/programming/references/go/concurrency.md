@@ -56,7 +56,7 @@ func RequestID(ctx context.Context) string {
 
 **Rules**:
 - Keys are unexported struct types, not strings. Prevents collisions across packages.
-- `context.Value` is for *request-scoped metadata* (request ID, auth subject, trace span), NEVER for application-scoped dependencies.
+- `context.Value` is for *request-scoped metadata* (request ID, auth subject, trace span), NEVER for application-scoped dependencies, because `context.Value` returns `any` and a missing or mistyped value shows up only at runtime.
 - Dependencies (loggers, DB pools, config) go in your service struct, not in `context.Value`.
 
 ### `WithTimeout` / `WithCancel` — always pair with `defer cancel()`

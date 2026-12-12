@@ -63,7 +63,8 @@ Every class is derived from the behaviour and reach of the delivered change, nev
 
 - The feature-specific criteria are the F2 blocking invariants. Write each one so a reviewer can
   decide whether a given finding violates it.
-- A finding about an accepted residual risk or an out-of-scope area MUST NOT block a gate wave.
+- A finding about an accepted residual risk or an out-of-scope area MUST NOT block a gate wave,
+  because the plan already accepted that risk or put that area out of scope.
 - Both abort-rule fields MUST be top-level bullets in `## Merge gate` with concrete text or
   `none (<reason>)`. The validator refuses a missing or duplicate field, an empty value, template
   text, `TBD`/`TODO`/`n/a`, and a bare `none`.
@@ -71,12 +72,15 @@ Every class is derived from the behaviour and reach of the delivered change, nev
 ## Decide before code
 
 - An assumption of the form "if this is not acceptable, then X" MUST be decided with the user
-  before implementation; the plan records the decision and who made it.
+  before implementation, because an open assumption only defers the decision into execution; the
+  plan records the decision and who made it.
 - An X that adds a subsystem (proxy, staging tree, daemon, store, endpoint) MUST be designed in
-  this plan or become its own plan.
+  this plan or become its own plan, because plan review rejects a fallback subsystem that no plan
+  designs (`plan-review-process.md`, PROCESS 2).
 - A plan that changes more than two subsystems (packages, services, independently testable
   mechanisms) MUST be cut into plans with their own gates, or state why the parts cannot ship
-  separately.
+  separately, because plan review rejects such a plan without the cut or that reason
+  (`plan-review-process.md`, PROCESS 3).
 
 ## Opting out
 
@@ -84,7 +88,8 @@ Small changes that will not go through a merge gate (spikes, one-file fixes merg
 direct-commit exception) skip both sections and carry this one line instead:
 `- Merge gate: not applicable (<reason>)`. It counts only as a top-level bullet outside code fences
 and HTML comments; quoting it inside a fence or nesting it under another bullet does not opt out.
-A plan MUST NOT carry both the opt-out and feature-specific criteria.
+A plan MUST NOT carry both the opt-out and feature-specific criteria, because the validator rejects
+the combination.
 
 ## OpenSpec change folders
 

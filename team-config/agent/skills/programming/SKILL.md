@@ -13,25 +13,25 @@ This skill is an index. The hard per-language rules live under `references/`. Lo
 
 ## PHASE 0 — LANGUAGE GATE (RUN THIS FIRST, EVERY TIME)
 
-**DO NOT WRITE OR EDIT A SINGLE LINE OF CODE BEFORE COMPLETING THIS GATE.**
+Read the matching reference before writing or editing code in these languages: it holds this project's choices that you cannot infer from the language.
 
 1. **Identify the language** from the file extension or the user's request.
 2. **STOP** and read the matching reference set:
 
-   | File / Language | MANDATORY reading (load `Read` tool on every file below) |
+   | File / Language | Read first (with the `read` tool) |
    |---|---|
-   | `.py`, `.pyi`, "Python" | `references/python/README.md` + every file under `references/python/` that the README tells you to load on demand |
-   | `.rs`, `Cargo.toml`, "Rust" | `references/rust/README.md` + every file under `references/rust/` that the README tells you to load on demand. **IF the change touches `unsafe`, `*mut`, `*const`, `MaybeUninit`, FFI, `unsafe impl Send/Sync`, or a custom lock-free primitive: ALSO load `references/rust-ub/README.md` plus every file under `references/rust-ub/`.** |
-   | `.ts`, `.tsx`, `.mts`, `.cts`, "TypeScript" | `references/typescript/README.md` + every file under `references/typescript/` that the README tells you to load on demand |
-   | `.go`, `go.mod`, `go.sum`, `.golangci.yml`, `*.proto` next to a Go module, "Go" / "Golang" | `references/go/README.md` + every file under `references/go/` that the README tells you to load on demand |
+   | `.py`, `.pyi`, "Python" | `references/python/README.md`, then the files its "Reference loading" table names for this task |
+   | `.rs`, `Cargo.toml`, "Rust" | `references/rust/README.md`, then the files its "Reference Index" names for this task. **IF the change touches `unsafe`, `*mut`, `*const`, `MaybeUninit`, FFI, `unsafe impl Send/Sync`, or a custom lock-free primitive: ALSO load `references/rust-ub/README.md` plus every file under `references/rust-ub/`.** |
+   | `.ts`, `.tsx`, `.mts`, `.cts`, "TypeScript" | `references/typescript/README.md`, then the files its "Reference loading" table names for this task |
+   | `.go`, `go.mod`, `go.sum`, `.golangci.yml`, `*.proto` next to a Go module, "Go" / "Golang" | `references/go/README.md`, then the files it names for this task |
 
-3. Only after the references are loaded, apply the **shared philosophy** below plus the per-language iron list from the reference.
+3. Once the README is read, apply the **shared philosophy** below plus the per-language iron list from the reference.
 
-**No exceptions for "small" or "one-off" code.** The whole point of the modern toolchain (uv + PEP 723, `rust-script`, Bun) is that disposable scripts cost nothing to write with full discipline.
+Small and one-off code gets the same discipline: the modern toolchain (uv + PEP 723, `rust-script`, Bun) makes disposable scripts cost nothing to write properly.
 
 ---
 
-## Shared philosophy (all three languages)
+## Shared philosophy (all four languages)
 
 These are not style preferences. They are the seven axioms every recipe in `references/` derives from.
 
@@ -51,7 +51,7 @@ These are not style preferences. They are the seven axioms every recipe in `refe
 
 ---
 
-## TDD DISCIPLINE — NON-NEGOTIABLE
+## TDD discipline
 
 **Every change follows the red → green → refactor loop.** The order is mandatory; reverse it and you have written speculative code.
 
@@ -68,7 +68,7 @@ Every feature ships with all three rungs, sized in this proportion:
 | Rung | Count | Purpose | Speed budget |
 |---|---|---|---|
 | **Unit** | many | Pure-function correctness for every meaningful input class (happy + edges + boundaries + error paths) | < 10 ms each |
-| **Integration** | some | The real adapter against the real downstream (DB, queue, HTTP) — via `testcontainers`, `httptest`, or equivalent. NEVER a unit test pretending to be integration. | < 1 s each |
+| **Integration** | some | The real adapter against the real downstream (DB, queue, HTTP) — via `testcontainers`, `httptest`, or equivalent. NEVER a unit test pretending to be integration: a fake downstream cannot show the failures only the real adapter and downstream produce. | < 1 s each |
 | **E2E scenario** | few | One narrative per user-visible outcome. Spins the binary or the full app; drives it through its real surface (HTTP route, CLI invocation, TUI keystroke). Asserts the *observable outcome*, not internal state. | seconds, run on CI |
 
 If a feature has zero E2E coverage, it is undone — even if every unit test passes.
@@ -106,7 +106,7 @@ Mocks are a last resort, not a default. The priority order:
 
 ### Prompt tests: NEVER assert prose
 
-**FORBIDDEN — NO EXCEPTIONS: a test MUST NOT assert natural-language prompt text.** `expect(prompt).toContain("based on GPT-5.6")`, `not.toContain("old wording")`, `toMatchSnapshot()` on prose, grepping a sentence fragment — every one of these is pretend-coverage. It stays green while the behavior it claims to guard breaks, then blocks every legitimate rewording until someone bumps the pinned string. A reviewer MUST block it as HIGH; deleting such a test is a fix, not a coverage loss. "A nearby test already does it" is not a defense — that test is the disease, not the convention.
+A test must not assert natural-language prompt text. `expect(prompt).toContain("based on GPT-5.6")`, `not.toContain("old wording")`, `toMatchSnapshot()` on prose, grepping a sentence fragment — every one of these is pretend-coverage. It stays green while the behavior it claims to guard breaks, then blocks every legitimate rewording until someone bumps the pinned string. A reviewer MUST block it as HIGH; deleting such a test is a fix, not a coverage loss. "A nearby test already does it" is not a defense — that test is the disease, not the convention.
 
 Assert ONLY what a machine consumes:
 
@@ -136,7 +136,7 @@ If no machine consumes the text, there is no seam: write NO test and say so in t
 
 ## Cross-language iron list
 
-Apply unless the per-language reference overrides with something stricter.
+Apply unless the per-language reference overrides a row with something stricter. The bans in this table each prevent a documented failure: AnyIO task groups guarantee all child tasks finish before the block exits, which fire-and-forget `asyncio.create_task` does not (`references/python/async-anyio.md`); bare `fetch` has no retry, timeout or error-handling policy and causes silent failures during incidents (`references/typescript/README.md`).
 
 | Rule | Python | Rust | TypeScript | Go |
 |---|---|---|---|---|
@@ -156,7 +156,7 @@ Apply unless the per-language reference overrides with something stricter.
 
 ## Modern ecosystem - canonical libraries (2026)
 
-Use these unless the project's manifest explicitly picks something else.
+Use these unless the project's manifest explicitly picks something else; the libraries banned in this table are banned for these reasons: logrus, zap and zerolog are superseded by stdlib `log/slog` (`references/go/libraries.md`), and pandas is slower and has weaker types than polars (`references/python/data-processing.md`).
 
 | Domain | Python | Rust | TypeScript | Go |
 |---|---|---|---|---|
@@ -182,7 +182,7 @@ A bare default constructor for any of these (no timeouts, no pool tuning, no sch
 
 | Tool category | Python | Rust | TypeScript | Go |
 |---|---|---|---|---|
-| Package / project manager | **uv** (NEVER pip/poetry/conda) | **cargo** + `cargo-nextest` + `cargo-machete` + `cargo-deny` | **Bun** (runtime + package manager); pnpm if Node is forced | **`go modules`** + `go work` for monorepos |
+| Package / project manager | **uv** (NEVER pip/poetry/conda: `uv run` reads the PEP 723 inline metadata every script carries, so one tool covers projects and scripts) | **cargo** + `cargo-nextest` + `cargo-machete` + `cargo-deny` | **Bun** (runtime + package manager); pnpm if Node is forced | **`go modules`** + `go work` for monorepos |
 | Type checker | **basedpyright** with `typeCheckingMode = "all"` | the Rust compiler with `-D warnings` + clippy `pedantic` + `nursery` + `cargo` groups | `tsc --noEmit` (or `tsgo` when available) with `strict` + `noUncheckedIndexedAccess` + `exactOptionalPropertyTypes` + `verbatimModuleSyntax` | the Go compiler + **`golangci-lint v2`** with the strict bundle + **`nilaway`** (nil-deref static analysis) |
 | Linter + formatter | **ruff** with `select = ["ALL"]` | `clippy` + `rustfmt` | **Biome** (single binary - replaces ESLint + Prettier) | **`gofumpt`** (stricter gofmt) + `goimports -local` + `golangci-lint v2` |
 | Test runner | **pytest** | **cargo-nextest** | `bun test` / `vitest` | stdlib `go test -race -shuffle=on -count=1` + `goleak` |
@@ -205,7 +205,7 @@ Full rationale, measurement methods, workaround detection, and split examples: *
 
 A source file past 250 non-blank, non-comment lines has outgrown a single reviewer's working memory. The module is almost certainly doing more than one thing. Measure: `awk '!/^[[:space:]]*$/ && !/^[[:space:]]*(\/\/|#|--)/' <file> | wc -l`.
 
-**When detected:** Name what the file owns in one short noun phrase. If the answer needs "and", the file needs splitting. Load `/refactor` and split by responsibility. If the file genuinely cannot be split (generated parser, indivisible state machine), mark with `// allow: SIZE_OK — <reason>`.
+**When detected:** Name what the file owns in one short noun phrase. If the answer needs "and", the file needs splitting: split by responsibility, with tests green after each step. If the file genuinely cannot be split (generated parser, indivisible state machine), mark with `// allow: SIZE_OK — <reason>`.
 
 ### Smell 2 — Function with more than 3 parameters
 
@@ -243,9 +243,9 @@ Logging is part of the code you ship, and it has iron rules of its own: levels c
 
 ---
 
-## MANDATORY POST-WRITE REVIEW LOOP
+## Post-write review loop
 
-**This runs EVERY time you finish writing or substantively editing code, before you claim the task is done.** No exceptions.
+**Run this each time you finish writing or substantively editing code, before you say the task is done.**
 
 ### Step 1 — measure
 
@@ -276,7 +276,7 @@ bun run scripts/typescript/check-no-excuse-rules.ts <changed paths>
 
 ### Step 3 — architectural self-review (always, even at 80 LOC)
 
-After every code-writing session, answer these out loud (in your reply) before declaring done:
+After every code-writing session, check your diff against these before declaring done. In the reply, name only the checks that failed and what you changed:
 
 1. **Single responsibility?** Can I name what this file owns in one short noun phrase? If the answer needs the word "and", split.
 2. **Boundary purity?** Did I parse untrusted input into a typed value at the boundary, or did I pass `dict[str, Any]` / `serde_json::Value` / `unknown` past the boundary? If the latter, fix it.
@@ -292,12 +292,10 @@ After every code-writing session, answer these out loud (in your reply) before d
 
 **If any answer fails, fix it before declaring done.** This loop is the difference between "the code compiles" and "the code is correct."
 
-### Step 4 — if you need to refactor right now, invoke the right skill
+### Step 4 — if you need to refactor right now
 
-- Any code smell from the [CODE SMELLS section](#code-smells--automatic-review-triggers) fired (250+ LOC, >3 params, redundant verification, negative naming), or step 3 surfaced more than two issues: **load the `refactor` skill** and execute its safe-refactor protocol (codemap, plan, LSP-driven edits, test after each step). Do not improvise a refactor under time pressure — the refactor skill exists precisely so you do not corrupt behavior while reshaping structure.
-- You inherited a branch with AI-generated patterns (broad `except`, redundant null checks, vague TODOs, oversized modules, dead helpers, redundant post-action verification): **load the `remove-ai-slops` skill** to do a categorized branch-scope cleanup with regression tests pinned first.
-
-These two skills are not optional cosmetics. They are the recovery path for the smells this loop is designed to catch.
+- Any code smell from the [CODE SMELLS section](#code-smells--automatic-review-triggers) fired (250+ LOC, >3 params, redundant verification, negative naming), or step 3 surfaced more than two issues: refactor in small steps, run the tests after each step, and use LSP rename and reference tools for edits that touch more than one file. A `refactor` skill, if installed, carries a fuller protocol.
+- You inherited a branch with AI-generated patterns (broad `except`, redundant null checks, vague TODOs, oversized modules, dead helpers, redundant post-action verification): pin the current behavior with tests first, then clean up one category at a time.
 
 ---
 
@@ -305,15 +303,13 @@ These two skills are not optional cosmetics. They are the recovery path for the 
 
 | Trigger | Skill to load | Why |
 |---|---|---|
-| Any [code smell](#code-smells--automatic-review-triggers) fires (250+ LOC, >3 params, redundant verification), OR the post-write loop surfaces 2+ issues, OR the user says "reshape this", "extract this", "clean this up" | `refactor` | Safe codemap-driven multi-step refactor with LSP + tests after each step. Never improvise a structural change. |
-| Recent branch contains AI-authored patterns (broad except, dead helpers, vague comments, oversized files, redundant post-action verification), OR the user says "remove slop", "clean AI code", "deslop" | `remove-ai-slops` | Tests pinned FIRST, then categorized parallel cleanup, then quality gates. Behavior-preserving. |
 | Rust code touches `unsafe`, `*mut`, `*const`, `MaybeUninit`, FFI, `unsafe impl Send/Sync`, or a custom lock-free primitive | `references/rust-ub/` | Full UB taxonomy + Miri strictness escalation. Every `unsafe` block must survive Miri Level 3 (strict provenance + symbolic alignment + preemption) before it ships. |
 
 ---
 
 ## Per-language jump table
 
-**Stop. Read the matching reference fully before writing code.**
+**Read the README for your language fully before writing code; load the other files the table names when the task needs them.**
 
 ### Python (`.py`, `.pyi`)
 
@@ -328,7 +324,7 @@ These two skills are not optional cosmetics. They are the recovery path for the 
 | Async with anyio (task groups, cancel scopes, channels) | `references/python/async-anyio.md` |
 | httpx2 production defaults (HTTP/2, brotli+zstd, pool tuning) | `references/python/httpx2-optimization.md` |
 | **orjson** in hot paths (FastAPI integration, Pydantic v2 `model_dump_json` vs orjson, Redis/queue/log) | `references/python/orjson-stack.md` |
-| Data processing with polars + duckdb (NEVER pandas) | `references/python/data-processing.md` |
+| Data processing with polars + duckdb (not pandas) | `references/python/data-processing.md` |
 | FastAPI + SQLAlchemy 2.x async stack | `references/python/fastapi-stack.md` |
 | pydantic-ai agents | `references/python/pydantic-ai.md` |
 | Textual TUI | `references/python/textual-tui.md` |
@@ -394,4 +390,4 @@ These two skills are not optional cosmetics. They are the recovery path for the 
 
 This skill activates whenever you are writing or modifying any `.py`, `.pyi`, `.rs`, `.ts`, `.tsx`, `.mts`, `.cts`, `.go` file, or any project manifest (`pyproject.toml`, `Cargo.toml`, `package.json`, `tsconfig.json`, `biome.json`, `go.mod`, `go.sum`, `.golangci.yml`, `Taskfile.yml`, `buf.yaml`, `sqlc.yaml`). **Even one-off scripts get the full treatment** - that is the whole point of `uv run` + PEP 723, `rust-script`, `bun run`, and `go run` + `//go:build ignore`: production hygiene with throwaway ergonomics.
 
-The references contain the recipes. **Read them before writing code. Re-read them when the model drifts.** The post-write review loop is non-negotiable.
+The references contain the recipes. Read them before writing code. The post-write review loop applies to every change.

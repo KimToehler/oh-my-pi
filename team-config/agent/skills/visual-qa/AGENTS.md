@@ -39,7 +39,7 @@ visual-qa/
 
 ## ANTI-PATTERNS
 
-- NEVER hand-edit `visual-qa.mjs`; regenerate from source.
+- NEVER hand-edit `visual-qa.mjs`: it is the bun-build bundle of `cli.ts`, and editing it without the source makes tests and runtime disagree; regenerate from source.
 - Don't add an npm dependency to make PNG/diff easier — the no-dep bundle is the point.
 - Column math that ignores CJK width or ANSI escapes is wrong by construction; `tui-check` exists because text-diff tools get terminal grids wrong.
 - Skill-level rule worth repeating for code changes: `tmux capture-pane` is forbidden as a capture mechanism.

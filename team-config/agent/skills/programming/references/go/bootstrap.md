@@ -1,6 +1,6 @@
 # Bootstrap — Project Layout, Toolchain, Taskfile, CI
 
-What every new Go project gets in the first 60 seconds. Drop the script in `scripts/go/new-project.go` does all of this — this document explains *what* it produces and *why*.
+What every new Go project gets in the first 60 seconds. The script `scripts/go/new-project.py` does all of this — this document explains *what* it produces and *why*.
 
 ## Toolchain pin
 
@@ -50,7 +50,7 @@ myservice/
 ├── cmd/
 │   └── server/
 │       └── main.go            # ONLY: parse flags, call cmd.Execute(); ≤ 50 LOC
-├── internal/                  # NEVER importable from outside this module
+├── internal/                  # not importable from outside this module
 │   ├── api/                   # transport layer (gin/connect routers)
 │   │   ├── server.go          # gin engine setup, route registration
 │   │   ├── middleware/
@@ -318,7 +318,7 @@ Go 1.23+ HTTP service for {one-line purpose}.
 - 250 pure LOC ceiling per file — split before adding lines
 ```
 
-The skill's `cmd/new-project.go` writes this file with project-specific values filled in.
+`scripts/go/new-project.py` writes this file (from `scripts/go/templates/`) with project-specific values filled in.
 
 ## Sources
 

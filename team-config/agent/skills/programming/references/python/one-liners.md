@@ -60,7 +60,7 @@ if __name__ == "__main__":
 
 ### Mandatory elements
 
-Every PEP 723 script MUST include these, in order:
+Every PEP 723 script MUST include these, in order (the script is its own environment spec, with no venv or requirements.txt beside it):
 
 1. **Shebang**: `#!/usr/bin/env -S uv run --script`
 2. **PEP 723 metadata block**: `# /// script` ... `# ///` with `requires-python` and `dependencies`
@@ -87,17 +87,17 @@ Replace `<SCRIPT_NAME>` with the actual filename. Add argument descriptions if t
 
 ## Template generator
 
-Use `scripts/new-script.py` to scaffold a new PEP 723 script with all boilerplate pre-filled:
+Use `scripts/python/new-script.py` (in this skill's directory) to scaffold a new PEP 723 script with all boilerplate pre-filled:
 
 ```bash
 # Generate to temp directory (default)
-uv run scripts/new-script.py my_tool
+uv run scripts/python/new-script.py my_tool
 
 # Generate to specific path
-uv run scripts/new-script.py my_tool --output ./scripts/my_tool.py
+uv run scripts/python/new-script.py my_tool --output ./scripts/my_tool.py
 
 # With extra dependencies
-uv run scripts/new-script.py my_tool --deps "polars" "duckdb" "rich"
+uv run scripts/python/new-script.py my_tool --deps "polars" "duckdb" "rich"
 ```
 
 ## Common dependency sets
