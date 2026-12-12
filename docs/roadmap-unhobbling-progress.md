@@ -23,3 +23,5 @@ Roadmap: `docs/roadmap-unhobbling.md`. One line per slice state change:
 2026-12-12T11:17Z S2b applied c2a7333069
 2026-12-12T11:21Z S2b merged 3d2d6e9d32
 2026-12-12T12:41Z S6 planned .worktrees/instruction-audit/openspec/changes/instruction-audit
+2026-12-12T17:48Z S3 merged 3e42820ef0
+2026-12-12T17:48Z S3b stopped docs/roadmap-unhobbling/s3-advisor.md
