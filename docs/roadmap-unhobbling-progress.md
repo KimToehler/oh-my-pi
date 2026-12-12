@@ -27,3 +27,4 @@ Roadmap: `docs/roadmap-unhobbling.md`. One line per slice state change:
 2026-12-12T17:48Z S3b stopped docs/roadmap-unhobbling/s3-advisor.md
 2026-12-12T18:07Z S6 applied 2f98fb4ff2
 2026-12-12T22:03Z S6 merged c342632f0d
+2026-12-12T22:04Z S7 planned .worktrees/unhobbling-s7/.omp/plans/unhobbling-s7-after.md
