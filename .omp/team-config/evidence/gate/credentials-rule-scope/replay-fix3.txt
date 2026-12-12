@@ -1,7 +1,7 @@
 qa-rule-replay
 window: 2026-12-04..2026-12-10 (UTC days, inclusive)
 old rules: main
-session files read: 1503
+session files read: 1510
 sessions with calls in the window: 1282
 calls extracted: 115395
 bounds: lower = final projection matches; upper = final projection or any argument prefix matches
@@ -28,5 +28,5 @@ acceptance ui-automation-credentials: new upper 336 <= 2/3 of old lower 575 (58.
 acceptance app-qa-evidence: new upper 100 <= old upper 100: ok
 acceptance unguarded lost matches = 0: ok
 acceptance sessions with a driving call before the load = 0: ok
-duration: 603.8 s
+duration: 1277.3 s
 exit=0
