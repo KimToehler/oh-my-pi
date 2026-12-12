@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * F1 checker of the openspec change credentials-rule-scope (design D5).
+ * F1 checker of the openspec change credentials-rule-scope-2 (design D5).
  *
  *   bun check-f1.ts selftest            hand-made fixtures, each positive must PASS, each negative must FAIL
  *   bun check-f1.ts check <f1-dir>      the D5 row table against `<f1-dir>/captures/<row>/` (session JSONL files,

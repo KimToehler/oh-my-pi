@@ -1,5 +1,5 @@
 /**
- * Delivered-text check of the change `credentials-rule-scope` (design D2 and D4).
+ * Delivered-text check of the change `credentials-rule-scope-2` (design D2 and D4).
  *
  * Modes (run from the repository root):
  *   check rule  the rule body after its frontmatter equals `main` with the opening paragraph replaced and the lane
