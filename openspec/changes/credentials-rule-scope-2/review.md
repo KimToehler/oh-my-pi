@@ -8,7 +8,7 @@
 - **Models**: PlanRevA412b19 openai-codex/gpt-6.1-sol, PlanRevB412b19 openai-codex/gpt-6.1-sol, TriageCrs2R2 openai-codex/gpt-6.1-sol
 - **Round**: 2
 - **Warnings**: PlanRevA412b19 unprovable (openai-codex/gpt-6.1-sol vs none), PlanRevB412b19 unprovable (openai-codex/gpt-6.1-sol vs none), TriageCrs2R2 unprovable (openai-codex/gpt-6.1-sol vs none)
-- **Awaiting**: exception
+- **Awaiting**: none
 - **Override**: none
 
 ## Blockers
