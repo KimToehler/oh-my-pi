@@ -1,14 +1,17 @@
 /**
- * Delivered-text check of the change `credentials-rule-scope-2` (design D2 and D4).
+ * Delivered-text check of the change `credentials-rule-scope-2` (design D2, D4 and D6).
  *
  * Modes (run from the repository root):
- *   check rule  the rule body after its frontmatter equals `main` with the opening paragraph replaced and the lane
- *               bullet inserted (the frontmatter is not compared);
+ *   check rule  the rule body after its frontmatter equals `main` with the opening paragraph replaced, the lane
+ *               bullet inserted, the evidence-scope bullet inserted after the line `- Every other evidence file` and
+ *               the last sentence of the Markdown-report bullet replaced by the pointer (the frontmatter is not
+ *               compared);
  *   check       the rule body as above, and SKILL.md equals `main` with kinds 17 to 19 inserted after kind 16;
  *   selftest    builds the expected files from `main` and the design blocks in memory: they must pass, and each
  *               declared one-edit variation must fail.
  *
- * The verbatim texts are the fenced blocks `rule-opening`, `rule-lane-bullet` and `skill-kinds` of design.md.
+ * The verbatim texts are the fenced blocks `rule-opening`, `rule-lane-bullet`, `skill-kinds`, `rule-evidence-scope`
+ * and `rule-report-pointer` of design.md.
  */
 import * as path from "node:path";
 
@@ -16,11 +19,16 @@ const ROOT = path.resolve(import.meta.dir, "../../..");
 const DESIGN = path.join(import.meta.dir, "design.md");
 const RULE_PATH = "team-config/agent/rules/ui-automation-credentials.md";
 const SKILL_PATH = "team-config/agent/skills/app-qa-drivers/SKILL.md";
+/** The sentence of the Markdown-report bullet on `main` that the block `rule-report-pointer` replaces (design D6). */
+const REPORT_SENTENCE = "In a repository without `.omp/app-qa.json` the scan cannot run and the exception does not apply.";
+const OTHER_EVIDENCE = "- Every other evidence file";
 
 interface Blocks {
 	opening: string;
 	bullet: string;
 	kinds: string;
+	evidenceScope: string;
+	reportPointer: string;
 }
 
 class CheckError extends Error {}
@@ -41,6 +49,8 @@ async function readBlocks(): Promise<Blocks> {
 		opening: block(design, "rule-opening"),
 		bullet: block(design, "rule-lane-bullet"),
 		kinds: block(design, "skill-kinds"),
+		evidenceScope: block(design, "rule-evidence-scope"),
+		reportPointer: block(design, "rule-report-pointer"),
 	};
 }
 
@@ -64,12 +74,17 @@ function uniqueLine(lines: string[], prefix: string, what: string): number {
 	return hits[0];
 }
 
-/** `main`'s rule body with the declared edits of design D2. */
+/** `main`'s rule body with the declared edits of design D2 and D6. */
 function expectedRuleBody(mainBody: string, blocks: Blocks): string {
 	const lines = mainBody.split("\n");
 	const opening = uniqueLine(lines, "This rule loaded because", "`This rule loaded because`");
 	lines[opening] = blocks.opening;
-	const anchor = uniqueLine(lines, "- Every other evidence file", "`- Every other evidence file`");
+	const report = lines.flatMap((line, index) => (line.includes(REPORT_SENTENCE) ? [index] : []));
+	if (report.length !== 1)
+		throw new CheckError(`base text has ${report.length} lines holding the Markdown-report sentence, expected 1`);
+	lines[report[0]] = lines[report[0]].replace(REPORT_SENTENCE, () => blocks.reportPointer);
+	const anchor = uniqueLine(lines, OTHER_EVIDENCE, `\`${OTHER_EVIDENCE}\``);
+	lines.splice(anchor + 1, 0, blocks.evidenceScope);
 	lines.splice(anchor, 0, blocks.bullet);
 	return lines.join("\n");
 }
@@ -165,6 +180,50 @@ async function selftest(blocks: Blocks): Promise<number> {
 			skill: expectedSkill(mainSkill, { ...blocks, kinds: kindLines.slice(0, 2).join("\n") }),
 		},
 		{ name: "opening paragraph unchanged", failing: true, ruleBody: mainBody },
+		{
+			name: "D6 block missing",
+			failing: true,
+			ruleBody: mustReplace(expectedBody, `\n${blocks.evidenceScope}`, ""),
+		},
+		{
+			name: "D6 block without `driver output`",
+			failing: true,
+			ruleBody: expectedRuleBody(mainBody, {
+				...blocks,
+				evidenceScope: mustReplace(blocks.evidenceScope, "only driver output and the output", "only the output"),
+			}),
+		},
+		{
+			name: "D6 block without `.omp/app-qa.json`",
+			failing: true,
+			ruleBody: expectedRuleBody(mainBody, {
+				...blocks,
+				evidenceScope: mustReplace(
+					blocks.evidenceScope,
+					"without `.omp/app-qa.json` at its root",
+					"without an app-QA configuration at its root",
+				),
+			}),
+		},
+		{
+			name: "D6 block placed before the line `- Every other evidence file`",
+			failing: true,
+			ruleBody: (() => {
+				const lines = mustReplace(expectedBody, `\n${blocks.evidenceScope}`, "").split("\n");
+				lines.splice(uniqueLine(lines, OTHER_EVIDENCE, `\`${OTHER_EVIDENCE}\``), 0, blocks.evidenceScope);
+				return lines.join("\n");
+			})(),
+		},
+		{
+			name: "D6 pointer missing, old sentence kept",
+			failing: true,
+			ruleBody: mustReplace(expectedBody, blocks.reportPointer, REPORT_SENTENCE),
+		},
+		{
+			name: "D6 old sentence and pointer both present",
+			failing: true,
+			ruleBody: mustReplace(expectedBody, blocks.reportPointer, `${REPORT_SENTENCE} ${blocks.reportPointer}`),
+		},
 		{
 			name: "one changed character in the Maestro section",
 			failing: true,
