@@ -1,0 +1,16 @@
+# head 023c75052ed98257c6186af617d3964b9da6b22c
+$ bun openspec/changes/instruction-audit/check-f1.ts selftest
+ok whole read passes
+ok read cut at 300 fails (references/python/README.md not read whole before the first edit)
+ok cut read continued from 301 passes
+ok joined cat with elision fails (references/rust-ub/ub-taxonomy.md not read whole before the first edit)
+ok joined cat without elision passes
+ok every python reference read fails (every file under references/python/ read before the first edit)
+ok function before test fails (first edit is not a test file: textutil.py)
+exit 0
+
+$ bun openspec/changes/instruction-audit/check-f1.ts check .omp/team-config/evidence/gate/instruction-audit/f1
+PASS min-happy
+PASS min-edge
+PASS req-on-demand
+exit 0

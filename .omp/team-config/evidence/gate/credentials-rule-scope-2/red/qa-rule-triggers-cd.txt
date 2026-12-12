@@ -1,0 +1,23 @@
+# Task 12.1 RED: new rows of team-config/tests/qa-rule-triggers.test.ts on the unchanged rule (head e949430cb2); one line per row, RED = the test fails, baseline-pass = it passes
+RED  ui-automation-credentials triggers on bash {"command":"cd .omp/team-config/evidence/gate/demo/ && find . -type f | sort"}
+RED  ui-automation-credentials triggers on bash {"command":"cd .omp/team-config/evidence/gate/demo/ && for f in f1/row-a/observation.md f1/captures/row-a/s1.jsonl gate-report.md red/sum.txt; do echo \"=== $f\"; cat -A \"$f\" | head -200; done"}
+RED  ui-automation-credentials triggers on bash {"command":"pushd docs/evidence/run >/dev/null && cat f1.log"}
+RED  ui-automation-credentials triggers on bash {"command":"(cd \"$W/evidence/red\" && cat sum.txt)"}
+RED  ui-automation-credentials triggers on bash {"command":"ls\ncd evidence/run && cat a.log"}
+RED  ui-automation-credentials triggers on bash {"command":"cd -- /tmp/x/app-evidence/run && ls"}
+RED  ui-automation-credentials triggers on bash {"command":"git -C .omo/evidence/x show HEAD:f1/a.log"}
+RED  ui-automation-credentials triggers on bash {"command":"git\t-C evidence/run show HEAD:a.log"}
+RED  ui-automation-credentials triggers on bash {"command":"bun --cwd=docs/evidence/s6 run check"}
+RED  ui-automation-credentials triggers on bash {"command":"make --directory evidence/run all"}
+RED  ui-automation-credentials triggers on eval {"language":"py","code":"import os\nos.chdir('docs/evidence/run')\nprint(open('a.log').read())"}
+RED  ui-automation-credentials triggers on eval {"language":"js","code":"process.chdir('evidence/run')"}
+RED  ui-automation-credentials triggers on eval {"language":"py","code":"subprocess.run([\"cat\", \"a.log\"], cwd=\"docs/evidence/run\")"}
+RED  ui-automation-credentials triggers on bash {"command":"cd '/tmp/QA fixtures/repo/.omp/team-config/evidence/gate/demo' && cat f1/row-a/observation.md"}
+RED  ui-automation-credentials triggers on bash {"command":"cd \"/tmp/QA fixtures/repo/evidence/run\" && cat a.log"}
+RED  ui-automation-credentials triggers on bash {"command":"cd /tmp/QA\\ fixtures/repo/evidence/run && cat a.log"}
+baseline-pass  ui-automation-credentials stays silent on bash {"command":"cd docs/evidence-viewer && ls"} and every prefix
+baseline-pass  ui-automation-credentials stays silent on bash {"command":"cd my_evidence && ls"} and every prefix
+baseline-pass  ui-automation-credentials stays silent on bash {"command":"cd packages/coding-agent && bun test"} and every prefix
+baseline-pass  ui-automation-credentials stays silent on bash {"command":"cd '/tmp/QA fixtures/repo' && echo evidence done"} and every prefix
+baseline-pass  ui-automation-credentials stays silent on bash {"command":"cd \"/tmp/my evidence-viewer\" && ls"} and every prefix
+baseline-pass  ui-automation-credentials stays silent on eval {"language":"py","code":"import os\nprint(os.getcwd(), 'evidence')"} and every prefix

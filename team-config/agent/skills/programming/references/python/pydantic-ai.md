@@ -11,7 +11,7 @@
 from pydantic_ai import Agent
 
 agent = Agent(
-    'openai:gpt-5.5',               # model (str | Model | None)
+    'openai:<model-id>',               # model (str | Model | None)
     output_type=MyOutputModel,       # structured output type; default=str
     instructions='You are a...',     # static or callable instructions
     system_prompt='Be concise.',     # static system prompt(s)
@@ -31,21 +31,21 @@ agent = Agent(
 
 ## 2. Model Strings
 
-Format: `provider:model-name`. The framework infers the provider from the prefix.
+Format: `provider:model-name`. The framework infers the provider from the prefix; use the model id the project already configures and do not invent one.
 
 | Provider prefix | Example |
 |---|---|
-| `openai:` | `'openai:gpt-5.5'`, `'openai:gpt-4o'` |
-| `anthropic:` | `'anthropic:claude-sonnet-4-6'`, `'anthropic:claude-opus-4-1'` |
-| `google-gla:` | `'google-gla:gemini-3-flash-preview'` |
-| `google-vertex:` | `'google-vertex:gemini-3-pro-preview'` |
-| `bedrock:` | `'bedrock:anthropic.claude-sonnet-4-6'` |
-| `xai:` / `grok:` | `'xai:grok-3'`, `'grok:grok-3-fast'` |
-| `deepseek:` | `'deepseek:deepseek-chat'` |
-| `cohere:` | `'cohere:command-r-08-2024'` |
-| `gateway/...` | `'gateway/openai:gpt-5.5'` (PydanticAI Gateway) |
+| `openai:` | `'openai:<model-id>'` |
+| `anthropic:` | `'anthropic:<model-id>'` |
+| `google-gla:` | `'google-gla:<model-id>'` |
+| `google-vertex:` | `'google-vertex:<model-id>'` |
+| `bedrock:` | `'bedrock:<bedrock-model-id>'` |
+| `xai:` / `grok:` | `'xai:<model-id>'` |
+| `deepseek:` | `'deepseek:<model-id>'` |
+| `cohere:` | `'cohere:<model-id>'` |
+| `gateway/...` | `'gateway/openai:<model-id>'` (PydanticAI Gateway) |
 
-Model can also be omitted at construction and passed per-run: `agent.run(prompt, model='openai:gpt-5.5')`.
+Model can also be omitted at construction and passed per-run: `agent.run(prompt, model='openai:<model-id>')`.
 
 ---
 
@@ -56,7 +56,7 @@ Model can also be omitted at construction and passed per-run: `agent.run(prompt,
 ```python
 from pydantic_ai import Agent, RunContext
 
-agent = Agent('openai:gpt-5.5', deps_type=str)
+agent = Agent('openai:<model-id>', deps_type=str)
 
 @agent.tool                    # default: receives RunContext as first arg
 async def greet(ctx: RunContext[str], name: str) -> str:
@@ -96,7 +96,7 @@ class City(BaseModel):
     country: str
     population_millions: float
 
-agent = Agent('openai:gpt-5.5', output_type=City)
+agent = Agent('openai:<model-id>', output_type=City)
 result = agent.run_sync('Tell me about Tokyo')
 print(result.output)            # City(name='Tokyo', country='Japan', ...)
 print(result.output.name)       # 'Tokyo'

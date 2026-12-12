@@ -1,0 +1,3 @@
+# F2 fix 9.2 RED: new fixture of scripts/qa-rule-replay.test.ts on the unchanged code (head 881692cbf0); RED = the test fails, baseline-pass = it passes
+RED  narrowed credentials rule: lists with a source file entry :: a capture lost because another entry names a source file is unguarded
+RED  narrowed credentials rule: lists with a source file entry :: the narrowed rule still loads on that capture

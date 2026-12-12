@@ -1,0 +1,29 @@
+qa-rule-replay.test.ts, test 'narrowed credentials rule: written flow file', run on scripts/qa-rule-replay.ts at dcce8a8758 (class b limited to read and search calls), before the A2 change (owner decision 2026-12-11: a write of a Maestro flow file is class b).
+Command: bun test scripts/qa-rule-replay.test.ts -t "written flow file"
+RED: narrowed credentials rule: written flow file > a write of a Maestro flow whose content names no driver is class b, not unguarded
+--- output ---
+bun test v1.4.5 (826ef2a6f)
+scripts/qa-rule-replay.test.ts:
+579 | 		const sessions = tmp("sessions");
+580 | 		addSession(sessions, "flow-write", [
+581 | 			{ name: "write", args: { path: "app_kmp/maestro/meal-plan.yaml", content: "appId: x\n---\n- tapOn: home_tab\n" } },
+582 | 		]);
+583 | 		const run = await replay(["--sessions", sessions, ...WINDOW, "--old", OLD_REF, "--new", rules, "--check"]);
+584 | 		expect(lost(run.stdout, "b")).toEqual([1, 1]);
+                                      ^
+error: expect(received).toEqual(expected)
+  [
+-   1,
+-   1,
++   0,
++   0,
+  ]
+- Expected  - 2
++ Received  + 2
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/credentials-rule-scope/scripts/qa-rule-replay.test.ts:584:33)
+(fail) narrowed credentials rule: written flow file > a write of a Maestro flow whose content names no driver is class b, not unguarded [997.99ms]
+ 0 pass
+ 24 filtered out
+ 1 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [1.60s]

@@ -14,7 +14,7 @@ The rest of this file is a map. **The knowledge is in `references/`.** This file
 
 ---
 
-# 🚨 READ THE REFERENCES. THIS IS NOT OPTIONAL.
+# Read the references
 
 > **This skill is intentionally small.** Ninety percent of what you need to know lives in `references/`. If you skim this file and start working without opening the references, you will reattach a debugger the wrong way, miss a silent-failure pattern you've never seen before, waste an hour on a source-map gotcha, or invent a worse version of a tool that already solves your problem.
 >
@@ -24,11 +24,11 @@ The rest of this file is a map. **The knowledge is in `references/`.** This file
 
 ---
 
-## Runtime Setup — MANDATORY READING BEFORE ATTACHING
+## Runtime setup: read before attaching
 
 The methodology is language-agnostic. The commands to launch, attach, breakpoint, and inspect are not. **Open the matching reference before Phase 0. Not during. Not after.**
 
-| Your runtime is… | Open this before attaching anything | Non-negotiable because… |
+| Your runtime is… | Open this before attaching anything | Why |
 |---|---|---|
 | Python (CPython, pytest, asyncio, Django, FastAPI) | 📖 **[references/runtimes/python.md](references/runtimes/python.md)** | pdb vs ipdb vs debugpy vs pytest --pdb all have different attach semantics. Async code needs special breakpoint handling. Wrappers like `poetry run` swallow flags. |
 | Node.js / tsx / ts-node / Bun / Deno (running source) | 📖 **[references/runtimes/node.md](references/runtimes/node.md)** | `tsx` + `node inspect` CLI has a **silent source-map failure** — breakpoints by line number do not fire. You will not notice unless you read this first. |
@@ -37,7 +37,7 @@ The methodology is language-agnostic. The commands to launch, attach, breakpoint
 | Native binary / stripped C/C++ / no source | 📖 **[references/runtimes/native-binary.md](references/runtimes/native-binary.md)** | The workflow (triage → dynamic → static → scripted repro) is counterintuitive if you've never done it. `strings -n 8` silently drops short interpolations like `${x}` — read bytes directly for any extraction that matters. macOS adds SIP / Mach-O / lldb specifics that don't apply on Linux. |
 | **Bundled-app binary** (Bun SEA, Node SEA, Deno compile, pkg, nexe, Electron, Tauri, PyInstaller) | 📖 **[references/runtimes/bundled-js-binary.md](references/runtimes/bundled-js-binary.md)** | These look like Mach-O / ELF but their *high-level* source is recoverable with the right per-bundler tool — Ghidra is overkill. Source-format reality varies: Bun/pkg/nexe/Electron-asar are usually plaintext; Node SEA with code-cache, PyInstaller `.pyc`, and Deno eszip need extra tooling; Tauri's Rust core still needs native-binary.md. Workflow: identify bundler → locate bundle → extract with the bundler-specific tool → grep. |
 
-**If you cannot honestly say you just opened the reference for your runtime, open it now.**
+Read the runtime reference before attaching to anything.
 
 > 🚨 **Native binary vs bundled binary — check before committing**: `file ./target` calls them both Mach-O / ELF. The 30-second discriminator is `du -h ./target` (50 MB+ suspect bundled) plus `strings -n 12 ./target | rg -iE 'bun|node_modules|webpack|esbuild|deno|pkg/lib|electron|pyinstaller|nexe|NODE_SEA_FUSE|tauri'`. If hits → bundled-js-binary.md. If clean → native-binary.md.
 
@@ -45,40 +45,40 @@ The methodology is language-agnostic. The commands to launch, attach, breakpoint
 
 ## Specialist Tools — ACTIVELY USE WHEN THE SCENARIO FITS
 
-These are not "optional extras". They are the correct tool in their domain, and anything else is slower and less reliable. **If the bug fits the domain, you MUST use the tool. Read the reference first to know how.**
+They are the correct tool in their domain. If the bug fits the domain, use the tool; read its reference first.
 
 | Tool | Use when | Reference |
 |---|---|---|
-| **Browser (omp `browser` in `eval`; Playwright CLI fallback)** | Any browser-served web UI bug. Any flow that requires clicking/typing/navigating. Any "works locally, breaks in prod" where the browser or viewport is the variable. **For Phase 8 QA of any browser product, you MUST drive a real browser — not curl, not imagination.** Prefer omp's global `browser` object in the `eval` tool (docs: `help://eval/browser`); use the Playwright CLI reference when you need traces, codegen, or a standalone spec file. | 📖 **[references/tools/playwright-cli.md](references/tools/playwright-cli.md)** |
+| **Browser (omp `browser` in `eval`; Playwright CLI fallback)** | Any browser-served web UI bug. Any flow that requires clicking/typing/navigating. Any "works locally, breaks in prod" where the browser or viewport is the variable. For Phase 8 QA of a browser product, drive a real browser (omp `browser`, or the Playwright CLI reference), not curl. Prefer omp's global `browser` object in the `eval` tool (docs: `help://eval/browser`); use the Playwright CLI reference when you need traces, codegen, or a standalone spec file. | 📖 **[references/tools/playwright-cli.md](references/tools/playwright-cli.md)** |
 | **Ghidra** | Any binary without trustworthy source — third-party closed libs, malware, vendored binaries whose behavior contradicts docs, CTF, firmware. **Use Ghidra's decompiler before `strings`/`objdump` guessing. It turns machine code into readable C.** | 📖 **[references/tools/ghidra.md](references/tools/ghidra.md)** |
 | **pwndbg** | Any native binary debugging session. It is GDB with the useful views (registers, stack, disasm, heap) always visible. **If you'd reach for plain `gdb`, reach for `pwndbg` instead — it is strictly a superset.** | 📖 **[references/tools/pwndbg.md](references/tools/pwndbg.md)** |
 | **pwntools** | Any time you need a reproducible interaction with a binary or network service — crafted payloads, exploit automation, fuzz harness, CTF scripting. | 📖 **[references/tools/pwntools.md](references/tools/pwntools.md)** |
 | **Frida** | Any running process you must instrument live without source or symbols — hook a function and print real argument values, trace calls, stub a return. Complements Ghidra: Ghidra reads the bytes, Frida watches them execute. **If Ghidra's static decompile has hit its limit, reach for Frida.** | 📖 **[references/tools/frida.md](references/tools/frida.md)** |
 | **DAP debugging (omp `debug` tool; `dap.mjs` fallback)** | Any time you would drive a debugger through a PTY and screen-scrape its text. Debuggers already speak the machine-readable Debug Adapter Protocol (debugpy, `dlv dap`, lldb-dap, gdb, rdbg). **First choice: omp's native `debug` tool — call it directly, or as the `debug` command in `bash` when tool commands are on (`debug --help` prints the schema).** Fallback for shells without it: the bundled `dap.mjs` REPL. **Prefer either over scraping `gdb`/`pdb` whenever the debugger speaks DAP.** | 📖 **[references/tools/dap.md](references/tools/dap.md)** |
 
-**Failing to use these tools in their domain is a process failure, not a stylistic choice.** If the bug is in a browser and you did Phase 8 without a real browser, you are doing it wrong. If the bug is in a stripped binary and you read hex with `xxd`, you are doing it wrong. The references tell you how. Read them.
+For a browser bug, do Phase 8 in a real browser; for a stripped binary, use Ghidra or a debugger rather than reading hex with `xxd`. The references tell you how.
 
 ---
 
 ## The Phase Loop — READ THE REFERENCE FOR THE PHASE YOU ARE ENTERING
 
-Each phase has exactly one reference. Read it as you enter the phase — not in advance, not from memory. The references are self-contained and short.
+Each phase has exactly one reference. Read it as you enter the phase — not in advance, not from memory. Each reference is self-contained.
 
 | # | Phase | 📖 Open this when entering |
 |---|---|---|
 | 0 | **Environment assessment** — know the runtime, ports, symbols, env vars, watchers before attaching | [references/methodology/00-setup.md](references/methodology/00-setup.md) |
 | 1 | **Journal setup** — single `.debug-journal.md` tracks every artifact for guaranteed revert | [references/methodology/00-setup.md](references/methodology/00-setup.md) |
 | 2 | **Hypothesis formation** — minimum three, across orthogonal axes, each with distinguishing evidence | [references/methodology/02-investigate.md](references/methodology/02-investigate.md) |
-| 3 | **Parallel investigation** — one `task` batch, one item per hypothesis / evidence source | [references/methodology/02-investigate.md](references/methodology/02-investigate.md) |
+| 3 | **Parallel investigation** — investigate one or two hypotheses yourself; a `task` batch only for independent hypotheses that each need real investigation | [references/methodology/02-investigate.md](references/methodology/02-investigate.md) |
 | 4 | **Oracle Triple** — after 2 consecutive failed rounds, spawn three oracle `task` items with orthogonal framings and synthesize | [references/methodology/04-oracle-triple.md](references/methodology/04-oracle-triple.md) |
 | 5 | **User decision escalation** — only when evidence exhausted and the call has policy implications | [references/methodology/05-escalate.md](references/methodology/05-escalate.md) |
 | 6 | **Root cause confirmation** — confirmed only when toggling the suspected cause toggles the bug | [references/methodology/06-fix.md](references/methodology/06-fix.md) |
 | 7 | **TDD fix** — red test first, minimal green, no scope expansion | [references/methodology/06-fix.md](references/methodology/06-fix.md) |
-| 8 | **Manual QA** — actually use the system (tmux for CLI, Playwright for browser, real curl for API, real repro for binary) | [references/methodology/08-qa.md](references/methodology/08-qa.md) |
+| 8 | **Manual QA** — actually use the system (tmux for CLI, a real browser for web UI: omp's `browser`, Playwright CLI as fallback; real curl for API, real repro for binary) | [references/methodology/08-qa.md](references/methodology/08-qa.md) |
 | 9 | **Cleanup** — walk the journal, revert every artifact, verify `git diff` shows only fix + test | [references/methodology/09-cleanup.md](references/methodology/09-cleanup.md) |
 | 10 | **Final verification** — four evidence gates before declaring done | [references/methodology/09-cleanup.md](references/methodology/09-cleanup.md) |
 
-**Phase references are short by design.** Reading one takes a minute. Skipping one costs an hour.
+Read the phase reference as you enter the phase; skipping one costs more than reading it.
 
 ### Cross-cutting methodology references
 

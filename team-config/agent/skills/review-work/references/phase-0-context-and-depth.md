@@ -7,8 +7,8 @@ Before running anything, collect these inputs. Extract from conversation history
 - **GOAL**: The original objective. What was the user trying to achieve? Pull from the initial request in this conversation.
 - **CONSTRAINTS**: Rules, requirements, or limitations. Tech stack restrictions, performance targets, API contracts, design patterns to follow, backward compatibility needs.
 - **BACKGROUND**: Why this work was needed. Business context, user stories, related systems, prior decisions that informed the approach.
-- **CHANGED_FILES**: Auto-collect via `git diff --name-only HEAD~1` or against the appropriate base (branch point, specific commit).
-- **DIFF**: Auto-collect via `git diff HEAD~1` or against the appropriate base.
+- **CHANGED_FILES**: Auto-collect via `git diff --name-only <diff_base>...HEAD`, where `<diff_base>` is the merge-base with the default branch (the record's `diff_base`).
+- **DIFF**: Auto-collect via `git diff <diff_base>...HEAD`.
 - **FILE_CONTENTS**: The full content of each changed file plus the neighboring files that show the established patterns. Required verbatim when the resolved reviewer cannot read files; when your surface's gate reviewer can read files and run commands, pass the paths and the diff instead of pasting everything.
 - **RUN_COMMAND**: How to start/run the application. Check `package.json` scripts, `Makefile`, `docker-compose.yml`, or ask the user.
 - **CONTEXT_MINING**: What the history and the trackers say about this area (collected below).
@@ -21,10 +21,10 @@ Review PRs and branches from a dedicated review worktree only: create or attach 
 
 ```bash
 # 1. Get changed files
-git diff --name-only HEAD~1  # or: git diff --name-only main...HEAD
+git diff --name-only <diff_base>...HEAD
 
 # 2. Get diff
-git diff HEAD~1  # or: git diff main...HEAD
+git diff <diff_base>...HEAD
 
 # 3. Detect run command
 # Check package.json -> "scripts.dev" or "scripts.start"
@@ -51,7 +51,7 @@ For GOAL, CONSTRAINTS, BACKGROUND - review the full conversation history. The us
 
 Read plan's `## Merge gate` section as input, not a command. The change's depth decides which invocations run; record a one-line `decision_reason`.
 
-**Depth.** An OpenSpec change reads `Depth` from its `gate.md`, the same field and rules as `openspec-plan-review` "Review depth follows the change's risk". A plan-mode plan has no such field: derive it here by the same rule. It is `risky` when the Mandatory class is not `none`, otherwise `standard`; the class alone sets the depth, so a plan with class `none` that changes a review, gate or release mechanism is `standard`. When the final diff shows a mandatory class the plan lacks, reclassify, record why in `decision_reason`, and the class sets the depth; never raise without a class, never lower. The depth is never lowered: not because the final diff looks small, not because a lane is costly. A `risky` gate that ran only `implementation-audit` fails.
+**Depth.** An OpenSpec change reads `Depth` from its `gate.md`; the `gate` artifact instruction of the `omp-gated` schema defines the field. A plan-mode plan has no such field: derive it here. It is `risky` when the Mandatory class is not `none`, otherwise `standard`; the class alone sets the depth, so a plan with class `none` that changes a review, gate or release mechanism is `standard`. When the final diff shows a mandatory class the plan lacks, reclassify, record why in `decision_reason`, and the class sets the depth; never raise without a class, never lower. The depth is never lowered: not because the final diff looks small, not because a lane is costly. A `risky` gate that ran only `implementation-audit` fails.
 
 | Depth | Invocations |
 |---|---|
@@ -101,7 +101,7 @@ cross-provider = it does not
 unprovable     = any model ID is `unresolved` or matches no known family
 ```
 
-`auditor` runs on the member's resolved pin: `node $SKILL_DIR/scripts/reviewer-pin.mjs auditor` resolves `task.agentModelOverrides.auditor`, else the `model` of `auditor.md` in the active agent directory (the team definition says `openai-codex/gpt-6.1-sol:high`), with an `@role` value expanded through the member's `modelRoles` only, and Phase 3 checks that every dispatch ran on that pin. On the team definition, a diff written by Claude models (main model or `task` subagents) therefore yields `cross-provider`, while a diff written by a GPT model yields `same-model` or `same-provider`; a member who pins `auditor` to Claude gets the reverse. This records, it does not block: the final report lists every invocation whose label is not `cross-provider` under `## Warnings`. Purpose-built reviewer contract matters more than diversity alone. Same-model review is labelled `same-model`, never "cross-engine". When both model families materially implemented, record independence as unprovable rather than fabricating it.
+`auditor` runs on the member's resolved pin: `node $SKILL_DIR/scripts/reviewer-pin.mjs auditor` resolves `task.agentModelOverrides.auditor`, else the `model` of `auditor.md` in the active agent directory, with an `@role` value expanded through the member's `modelRoles` only, and Phase 3 checks that every dispatch ran on that pin. The label follows from that pin and from the models that wrote the diff: a GPT pin on a diff written by Claude models (main model or `task` subagents) yields `cross-provider`, a GPT pin on a diff a GPT model wrote yields `same-model` or `same-provider`, and a member who pins `auditor` to Claude gets the reverse. This records, it does not block: the final report lists every invocation whose label is not `cross-provider` under `## Warnings`. Purpose-built reviewer contract matters more than diversity alone. Same-model review is labelled `same-model`, never "cross-engine". When both model families materially implemented, record independence as unprovable rather than fabricating it.
 
 Take the model ID from the reviewer's trailer, never from a config file. The harness states the exact resolved model in the subagent's own context and the trailer asks the reviewer to echo it; Phase 3's model check then holds that `model_id` to the one `provider/model` the dispatch's session file shows, so the record carries the route the session proves. An agent name or alias such as `auditor` or `@review` is a roster entry, not a model ID, and recording one produces an independence claim nothing can check. A trailer whose `model_id` is an alias, `unresolved` or any other value than that route fails the model check, and its dispatch does not count (Phase 3). Never substitute a plausible-looking alias.
 

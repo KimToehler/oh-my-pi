@@ -49,7 +49,7 @@ A blocker is `confirmed` only when all four hold:
 
 Conditions 1-3 decide `confirmed` versus `refuted`; condition 4 sets `blocking` for a confirmed blocker. `refuted` names the condition that fails and the line that shows it. `undecided` only when the repository cannot settle a condition (the evidence lies outside it, or two readings of the cited code remain); never use it to avoid a judgement you can make by reading.
 
-`protected` is true when the finding names a security or privacy path, a credential, or another protected asset, or its area is review_scope item 4 or CHECK 1, independent of the result.
+`protected` is true when the finding names a security or privacy path, a credential, or another protected asset, or when its area is security and privacy (the reviewers' review_scope item 4) or the holders and sinks of a protected value (the reviewers' CHECK 1), independent of the result.
 </conditions>
 
 <method>

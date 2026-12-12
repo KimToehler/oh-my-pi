@@ -64,7 +64,7 @@ Every execution-control answer prints a single snapshot line beginning with `STO
 
 ## Adapter matrix
 
-Translated from oh-my-pi's `builtin_adapters()` (omp2 `crates/docserver/src/dap_adapter.rs`). Install the one matching your runtime; the client speaks to all of them the same way.
+Adapter defaults match oh-my-pi's `packages/coding-agent/src/dap/defaults.json`. Install the one matching your runtime; the client speaks to all of them the same way.
 
 | Runtime | Adapter | Install | Launch mode |
 |---|---|---|---|

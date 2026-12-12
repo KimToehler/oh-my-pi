@@ -252,7 +252,7 @@ Load on demand — not all at once.
 | Data processing (polars / duckdb) | `data-processing.md` |
 | FastAPI + SQLAlchemy stack | `fastapi-stack.md` |
 | Library decision tree | `libraries.md` |
-| **httpx2 optimization** (MUST load for any network code) | `httpx2-optimization.md` |
+| **httpx2 optimization** (MUST load for any network code: a bare `httpx2.AsyncClient()` is a bug) | `httpx2-optimization.md` |
 | **orjson** (when JSON is in the hot path; FastAPI/Pydantic v2 integration) | `orjson-stack.md` |
 | One-liner scripts (PEP 723) | `one-liners.md` |
 | PydanticAI agents | `pydantic-ai.md` |
@@ -264,7 +264,7 @@ Every outgoing HTTP call MUST use [`httpx2`](https://github.com/pydantic/httpx2)
 
 **ALL optimizations are ON by default — not optional, not progressive, not "nice to have".** A bare `httpx2.AsyncClient()` is a bug — treat it like a lint violation. The correct way is the factory pattern in `httpx2-optimization.md` with: HTTP/2 enabled, tuned connection pool (200/40/30s), split timeouts (5/30/10/10), transport retries (3), TCP_NODELAY, follow_redirects, and event hooks for observability.
 
-When writing or reviewing ANY network code, **ALWAYS load `httpx2-optimization.md`** and use the factory pattern verbatim. No exceptions.
+When writing or reviewing network code, load `httpx2-optimization.md` and use the factory pattern from it.
 
 ## No-excuse audit
 

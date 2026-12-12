@@ -18,7 +18,7 @@ The whole-branch review that catches what per-slice / per-component review canno
 | Manual quality pass mid-development | Yes |
 | Single-file fix, typo, dependency bump | No |
 | Per-slice review during execution | No, that is the implementation-audit reviewer on that slice's diff |
-| Security audit | No, use the `security-research` skill, or `review-work`, which includes a security lane |
+| Security audit | No, use `review-work`, whose reviewers include a security lane |
 | Performance review | No, separate concern |
 
 **This skill is not a code-quality scoring rubric.** It's a checklist of failure modes that show up only when you read the whole change at once. Findings are actionable, not graded.
@@ -37,7 +37,7 @@ The caller prepares the inputs. The reviewer does the reading. The reviewer has 
 
 The reviewer must hold the *whole* change in working memory before forming opinions. Per-slice review optimizes for local quality; integration review catches the failures *of composition*: when each slice is fine on its own but the assembly isn't.
 
-The reviewer must also be **slightly hostile** to the implementation. If something looks weird, flag it; let the user dismiss what's intentional. Findings are cheap; blockers are not: the blocking threshold in the brief decides what is Must-fix. Per the writing-plans skill's "trust but verify" principle: verify, don't defer.
+The reviewer must also be **slightly hostile** to the implementation. If something looks weird, flag it; let the user dismiss what's intentional. Findings are cheap; blockers are not: the blocking threshold in the brief decides what is Must-fix. Verify, don't defer.
 
 ## The process
 
@@ -48,7 +48,7 @@ git diff <base>...HEAD > /tmp/integration-review-<slug>.patch
 git diff --name-only <base>...HEAD > /tmp/integration-review-<slug>.files
 ```
 
-- `<base>` = the divergence point with the repository's integration branch (`dev` here; `main` in many repos), or the branch point if work was rebased. For features stacked on another feature, it's the parent branch.
+- `<base>` = the divergence point with the repository's integration branch (`main` here), or the branch point if work was rebased. For features stacked on another feature, it's the parent branch.
 - For uncommitted work, use `git diff <base>` (two-dot, picks up staged and unstaged changes) for the patch file. When a plan exists, commit the work first; with a plan the review covers committed state only.
 - If the diff is large (>3000 lines), still keep it whole. The reviewer may chunk its *findings*, but it must see the whole change.
 - Locate the plan if one exists: `.omp/plans/<slug>.md`. If the plan is gitignored and absent from the reviewer's working tree, use the path the reviewer can actually read.
@@ -196,7 +196,7 @@ When invoked for a plan, this skill **inherits** the plan at `.omp/plans/<slug>.
 ## What this skill is NOT
 
 - Not a replacement for per-slice review during execution (that is the implementation-audit reviewer on the slice diff).
-- Not a security review (use the `security-research` skill, or `review-work`, whose security lane covers it).
+- Not a security review (use `review-work`, whose security lane covers it).
 - Not a performance audit.
 - Not a graded score. It's a checklist with actionable findings.
 - Not a substitute for the user's own taste; the report surfaces issues, the user decides what to apply.

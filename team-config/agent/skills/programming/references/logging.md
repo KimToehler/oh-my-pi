@@ -13,7 +13,7 @@ This reference is deliberately stack-agnostic. It never tells you which logging 
 | What you find | Required behavior |
 |---|---|
 | A designated logger or wrapper | Use it exactly — its levels, its field conventions, its error-passing shape. Copy the call shape of the nearest well-written call site, not your habit. |
-| A logging lib you like better | Irrelevant. NEVER introduce a second logging framework into a project that already has one. |
+| A logging lib you like better | Irrelevant. NEVER introduce a second logging framework into a project that already has one: its output skips the project's stage routing, formatting, redaction and shipping. |
 | Raw `console.*` / `print` culture | Follow it for user-facing CLI output. For diagnostics, propose structured logging in your reply — do not unilaterally convert the project. |
 | **No logging at all** (library, small CLI, script) | **Respect the absence.** A library that suddenly logs is a behavior change its consumers never asked for; a 40-line script does not need a logging framework. If logging would genuinely help, say so in your reply — add it only when the user asks or the task itself is about observability. |
 

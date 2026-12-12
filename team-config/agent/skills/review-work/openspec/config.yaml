@@ -2,7 +2,7 @@ schema: omp-gated
 
 rules:
   specs:
-    - Every requirement has exactly one Scenario named "Negative control" with a plausible broken input or state whose outcome MUST fail.
+    - Every requirement has exactly one Scenario named "Negative control" with a plausible broken input or state whose outcome MUST fail, so the spec proves the requirement rejects bad input and not only that the happy path works.
   gate:
     - Classify risk of the delivered change from realistic consequence and a real trust, process or release boundary, never the tools used to verify it.
     - Use full review for auth/secrets/PII, schema/migration, externally supported wire/API, or concurrency/state-machine changes.

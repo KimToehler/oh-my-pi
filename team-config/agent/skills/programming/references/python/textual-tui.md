@@ -93,7 +93,7 @@ class CounterApp(App[None]):
 
 ## Async work — workers
 
-NEVER block the event loop. For network/disk/CPU work, use `@work` (creates a worker) or `run_worker`.
+NEVER block the event loop: while it is blocked the app cannot handle input or redraw. For network/disk/CPU work, use `@work` (creates a worker) or `run_worker`.
 
 ```python
 import httpx

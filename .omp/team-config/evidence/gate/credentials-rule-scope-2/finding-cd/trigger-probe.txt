@@ -1,0 +1,7 @@
+# Trigger probe of the F1 finding (TtsrManager + TtsrToolInspector as in team-config/tests/qa-rule-triggers.test.ts), head 35c463d73f, main 16183893ff
+main ui-automation-credentials: does not load on bash "cd .omp/team-config/evidence/gate/demo/ && find . -type f | sort"
+head ui-automation-credentials: does not load on bash "cd .omp/team-config/evidence/gate/demo/ && find . -type f | sort"
+head app-qa-evidence: does not load on bash "cd .omp/team-config/evidence/gate/demo/ && find . -type f | sort"
+main ui-automation-credentials: does not load on bash "cd .omp/team-config/evidence/gate/demo/ && for f in f1/row-a/observation.md f1/captures/row-a/s1.jsonl gate-report.md red/sum.txt; do echo \"=== $f\"; cat -A \"$f\" | head -200; done"
+head ui-automation-credentials: does not load on bash "cd .omp/team-config/evidence/gate/demo/ && for f in f1/row-a/observation.md f1/captures/row-a/s1.jsonl gate-report.md red/sum.txt; do echo \"=== $f\"; cat -A \"$f\" | head -200; done"
+head app-qa-evidence: does not load on bash "cd .omp/team-config/evidence/gate/demo/ && for f in f1/row-a/observation.md f1/captures/row-a/s1.jsonl gate-report.md red/sum.txt; do echo \"=== $f\"; cat -A \"$f\" | head -200; done"

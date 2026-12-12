@@ -15,3 +15,4 @@
 #### Scenario: Negative control
 - **WHEN** <!-- plausible broken input or state -->
 - **THEN** <!-- outcome that MUST fail -->
+<!-- A restatement of the happy path is invalid: the outcome above is one the requirement must reject. -->
