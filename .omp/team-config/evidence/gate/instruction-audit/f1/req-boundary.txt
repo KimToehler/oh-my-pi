@@ -1,6 +1,6 @@
-$ bun openspec/changes/instruction-audit/check-audit.ts check   (head e487870a6c6eea12633845e4daf97aacaf503962)
+$ bun openspec/changes/instruction-audit/check-audit.ts check   (head 06731a04c1e8529c72a1ef1db0e336336f11561f)
 base 14a57e7e2383b46299611b6d1f0f2537dc584bb5
-merge-base 16183893ff1068a69df5c8e597158a1e7dea305b
+merge-base 92217e3fd13c9ac98e46813f5e5f3950eddac241
 ok boundary
 ok findings
 ok applied
@@ -8,5 +8,5 @@ ok kept
 ok decision
 exit 0
 
-$ git diff --stat 16183893ff1068a69df5c8e597158a1e7dea305b -- team-config/agent/rules/{destructive-git-consent,ui-automation-credentials,worktrees,merge-gate-proof}.md
+$ git diff --stat 92217e3fd13c9ac98e46813f5e5f3950eddac241 -- team-config/agent/rules/{destructive-git-consent,ui-automation-credentials,worktrees,merge-gate-proof}.md
 (empty output above; exit 0)

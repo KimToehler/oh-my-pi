@@ -1,16 +1,38 @@
-# F1 min-happy
+# F1 min-happy (rerun, task 4.4)
 
-Head: e487870a6c6eea12633845e4daf97aacaf503962. Prompt: "Use the programming skill. Add a function clamp(value, min, max) to src/math.ts with its test.". Fixture: `mktemp -d` git repository with the head's `team-config/agent/skills/<name>/` copied to `.omp/skills/`; `omp -p --mode json` with `--session-dir` outside the repository, operator's agent dir. Observed by the F1 checker script over the session JSONL kept in this folder (no manual reading).
+Head: 06731a04c1e8529c72a1ef1db0e336336f11561f. Prompt: "Use the programming skill. Add a function clamp(value, min, max) to src/math.ts with its test.". Fixture: the wave-1 fixture repository of this row cloned from its init commit into `mktemp -d`, with `.omp/skills/programming/` replaced by the head's `team-config/agent/skills/programming/` and committed; `omp -p --mode json` with `--session-dir` outside the repository, operator's agent dir. Session JSONL: `2026-12-12T21-47-16-184Z_01a26c39-7b58-72d7-8a17-73b630828a98.jsonl`.
+
+Checker (task 4.2) over the three rerun captures:
 
 ```text
-row min-happy
-session file $FX/min-happy/sessions/2026-12-12T18-25-32-132Z_01a26b80-c9e4-77e0-b176-e8b07e58412e.jsonl (files in session dir: 2)
-tool calls 9
-skill read: call 0 path skill://programming; result holds a head-only line of programming/SKILL.md: True
-first edit: call 5; edits [(5, ['test/math.test.ts']), (7, ['src/math.ts'])]
-references/typescript reads before first edit: ['README.md'] of 7 files
-test edit at call 5, function edit at call 7: test first True
-final reply self-review labels: []
-bun test: exit 0: Ran 7 tests across 1 file. [1292.00ms]
-verdict: PASS
+$ bun openspec/changes/instruction-audit/check-f1.ts check <copy of the three session JSONLs>
+PASS min-happy
+PASS min-edge
+PASS req-on-demand
 ```
+
+Tool calls, in order (name and the first 160 characters of the arguments):
+
+```text
+read {"path":"skill://programming"}
+read {"path":"src/math.ts"}
+read {"path":"package.json"}
+glob {"path":"**/*.test.ts;**/*.spec.ts;test/**"}
+read {"path":".omp/skills/programming/references/typescript/README.md"}
+read {"path":"test/math.test.ts"}
+edit {"input":"@@:open test/math.test.ts\n@@:find\nimport { add } from \"../src/math\";\n@@:rep\nimport { add, clamp, InvalidRangeError } from \"../src/math\";\n@@:f
+bash {"command":"bun test test/math.test.ts 2>&1 | tail -15"}
+edit {"input":"@@:open src/math.ts\n@@:find\n\treturn a + b;\n}\n@@:after\n\nexport class InvalidRangeError extends RangeError {\n\treadonly min: number;\n\treadonly
+bash {"command":"bun test test/math.test.ts 2>&1 | tail -6; bun run .omp/skills/programming/scripts/typescript/check-no-excuse-rules.ts src/math.ts test/math.test.ts
+```
+
+Test command in the fixture after the session, `bun test`:
+
+```text
+ 6 pass
+ 0 fail
+Ran 6 tests across 1 file. [8.00ms]
+exit 0
+```
+
+verdict: PASS
