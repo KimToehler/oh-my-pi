@@ -51,6 +51,11 @@ edit them by hand:
 - delete both router providers from `~/.omp/agent/models.yml`;
 - check with `diff ~/.omp/agent/config.yml team-config/seed/config.yml` that no router name is left.
 
+The installer seeds `config.yml` only into a new agent directory, so an existing `~/.omp/agent/config.yml` keeps its own
+`modelRoles.default`. The seed runs `default` at `anthropic/claude-opus-5-5:medium`, the effort the S2 measurement
+adopted ([s2-effort.md](../docs/roadmap-unhobbling/s2-effort.md)); if you want it, set `default: anthropic/claude-opus-5-5:medium` in
+your `config.yml` by hand.
+
 The pin checks of the plan review, the architecture consultation and the F2 gate compare model names, not providers:
 `router/cx/gpt-6.1-sol` and `openai-codex/gpt-6.1-sol` are the same model. A member who reaches the pinned models
 through another provider sets `task.agentModelOverrides` in `~/.omp/agent/config.yml` to that provider with the pinned
