@@ -6,9 +6,10 @@
  * `emitToolCall` against disposable git fixtures under a temporary directory. `OMP_GATE_VALIDATOR` points at a
  * wrapper that runs the real validator unless the mode file selects a stall or a long rejection; a PATH shim `git`
  * delegates to the real git unless its mode file makes `rev-parse --show-toplevel` die by a signal or answer with
- * dubious ownership. Each row writes ROW.md next to this file; the deadline row also measures B-02.
+ * dubious ownership. Each row writes ROW.md next to this file, or into `--out` (relative to the repository root);
+ * `--rows a,b` runs those rows alone. The deadline row also measures B-02.
  *
- *   bun .omp/team-config/evidence/gate/merge-gate-fail-closed/f1/run-f1.ts
+ *   bun .omp/team-config/evidence/gate/merge-gate-fail-closed/f1/run-f1.ts [--rows a,b] [--out dir]
  */
 import * as fs from "node:fs/promises";
 import * as os from "node:os";
@@ -35,7 +36,14 @@ const SCRIPTS = path.join(REPO, "team-config", "agent", "skills", "review-work",
 const REAL_VALIDATOR = path.join(SCRIPTS, "validate-gate-record.mjs");
 const VALIDATOR_TEST = path.join(SCRIPTS, "validate-gate-record.test.mjs");
 const VALIDATOR_TEST_NAME = "#given an untouched OpenSpec change folder #when its record is validated #then it passes";
-const COMMAND = "bun .omp/team-config/evidence/gate/merge-gate-fail-closed/f1/run-f1.ts";
+const ARGS = process.argv.slice(2);
+const flag = (name: string): string | undefined => {
+	const at = ARGS.indexOf(name);
+	return at < 0 ? undefined : ARGS[at + 1];
+};
+const OUT = path.resolve(REPO, flag("--out") ?? F1);
+const ONLY = flag("--rows")?.split(",");
+const COMMAND = ["bun .omp/team-config/evidence/gate/merge-gate-fail-closed/f1/run-f1.ts", ...ARGS].join(" ");
 
 const realGit = $which("git");
 if (!realGit) throw new Error("git not found on PATH");
@@ -329,7 +337,7 @@ async function writeRow(row: string, result: RowResult): Promise<void> {
 		`Verdict: ${result.pass ? "PASS" : "FAIL"}`,
 		"",
 	];
-	await Bun.write(path.join(F1, `${row}.md`), lines.join("\n"));
+	await Bun.write(path.join(OUT, `${row}.md`), lines.join("\n"));
 	verdicts.push(`${row}: ${result.pass ? "PASS" : "FAIL"}`);
 }
 
@@ -599,16 +607,21 @@ async function rowCauses(): Promise<void> {
 	});
 }
 
+const ROWS: ReadonlyArray<readonly [string, () => Promise<void>]> = [
+	["happy", rowHappy],
+	["edge", rowEdge],
+	["regression", rowRegression],
+	["step-fails", rowStepFails],
+	["repository-answer", rowRepositoryAnswer],
+	["deadline", rowDeadline],
+	["opt-out", rowOptOut],
+	["marker", rowMarker],
+	["causes", rowCauses],
+];
 try {
-	await rowHappy();
-	await rowEdge();
-	await rowRegression();
-	await rowStepFails();
-	await rowRepositoryAnswer();
-	await rowDeadline();
-	await rowOptOut();
-	await rowMarker();
-	await rowCauses();
+	const unknown = ONLY?.filter(name => !ROWS.some(([row]) => row === name)) ?? [];
+	if (unknown.length > 0) throw new Error(`unknown rows: ${unknown.join(", ")}`);
+	for (const [row, run] of ROWS) if (!ONLY || ONLY.includes(row)) await run();
 } finally {
 	authStorage.close();
 	await fs.rm(ROOT, { recursive: true, force: true });
