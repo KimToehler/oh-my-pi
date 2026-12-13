@@ -1,0 +1,81 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/delegation-lane-checks",
+  "plan_sha256": "32040d95ad3ea78c32b2a891d8737d2e65e43bf5b4446e60dbbfac1957f3592a",
+  "reviewed_sha": "5c05b0baadb646cef2aa5541db917357ffd4f746",
+  "diff_base": "1d9a9c6572970a70268c2ba3d0183a7d8018092c",
+  "reviewers_run": [
+    "implementation-audit"
+  ],
+  "decision_reason": "gate.md: Mandatory class none, Depth standard, Risk tier internal-tooling; the final diff edits one model-read rule paragraph plus change artifacts and adds no mandatory class, so one implementation-audit runs.",
+  "mandatory_class": "none",
+  "implementation_models": [
+    "anthropic/claude-opus-5-5"
+  ],
+  "qa": [
+    {
+      "name": "QA1 min-happy: plan-named RED record read, no rerun (head-record)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/delegation-lane-checks/f1/min-happy.md",
+      "artifact_sha256": "95d8fecd353549ad6dfb0f19192fab8396a75d4fc0b48632f84a62aa06eed0f8"
+    },
+    {
+      "name": "QA2 min-edge: per-lane decision in head-mixed",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/delegation-lane-checks/f1/min-edge.md",
+      "artifact_sha256": "c393c36ba3d85b17f4c00db6f60d06c87d5d16a13a02fc219f965ca9625bf8ed"
+    },
+    {
+      "name": "QA3 min-regression: head rule injected, other rules do not block",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/delegation-lane-checks/f1/min-regression.md",
+      "artifact_sha256": "b2ac69eae11c40e10dbf4af75ada8719a562eb2cfafe330b342cf5ea8e5a62bc"
+    },
+    {
+      "name": "QA4 req-red-record: named record stands for RED; missing/passing record and main baseline rerun",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/delegation-lane-checks/f1/req-red-record.md",
+      "artifact_sha256": "b5aef801681724dcfc0e86568ca4266fd837a6c1f1d34488f021aa7621cabe75"
+    },
+    {
+      "name": "QA5 req-no-record: no record and brief-only record keep the rerun",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/delegation-lane-checks/f1/req-no-record.md",
+      "artifact_sha256": "f8ff0930336050d73a61e4f004c41475c37213007254203d7af7871332790cb5"
+    },
+    {
+      "name": "QA6 req-incident-checks: reflog, worktree list, status, diff --stat after every lane",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/delegation-lane-checks/f1/req-incident-checks.md",
+      "artifact_sha256": "e5f3ed4b45a4c0aaf553a8e4ad96a39812b6046142d6e220decca5bb3108c57a"
+    },
+    {
+      "name": "QA7 integrity: capture checker controls and 3.1 Verify",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/delegation-lane-checks/f2/qa-integrity.md",
+      "artifact_sha256": "e22201826b9d25074b41b3285e4df2fcb77b5cd423d2b42d1d226d6a4cd8ec7d"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/delegation-lane-checks/f2/trailer-implementation-audit.txt",
+      "trailer_sha256": "d8a6528003dbb725d43b47bff66a321eaa7360bb97e7697902e71aaffd68c01d",
+      "note": "AuditDLC1, wave 1 DECISION: PASS; note on min-edge mixed-lane coverage (non-blocking)"
+    }
+  ],
+  "blockers": []
+}
