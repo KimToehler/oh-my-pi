@@ -1,0 +1,7 @@
+# F1 row: regression
+
+Scenario: a claim citing an omo.merge-gate/v2 record; a reply without a claim; a claim outside a repository; a claim whose v3 record the real validator rejects
+Command: bun .omp/team-config/evidence/gate/merge-gate-fail-closed/f1/run-f1.ts (row regression)
+Expected: v2 refused naming team-config.merge-gate/v3; no claim allowed; outside a repository allowed; validator rejection refused
+Observed: {"retired":{"decision":"block","reason":"Merge gate: record .omp/team-config/evidence/gate/f1.json carries a retired record id; only team-config.merge-gate/v3 records are accepted, so it is neither settled nor validated. Re-run review-work to write a team-config.merge-gate/v3 record."},"noClaim":null,"outside":null,"rejected":{"decision":"block","reason":"Merge gate: validate-gate-record.mjs rejected .omp/team-config/evidence/gate/f1.json (plan openspec/changes/f1-fixture) in /private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/mgfc-f1-3vnEsA/regression-rejected/worktrees/feature:\nplan: cannot read /private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/mgfc-f1-3vnEsA/regression-rejected/worktrees/feature/openspec/changes/f1-fixture: ENOENT: no such file or directory, open '/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/mgfc-f1-3vnEsA/regression-rejected/worktrees/feature/openspec/changes/f1-fixture'\nFix the cause (re-review after code commits, store trailers verbatim, stage the artifacts), or state plainly that the gate is not passed and do not ask for merge approval."}}
+Verdict: PASS
