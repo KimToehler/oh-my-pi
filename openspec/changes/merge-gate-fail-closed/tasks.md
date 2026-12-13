@@ -12,7 +12,7 @@ Paths: `X` = `team-config/agent/extensions/merge-gate.ts` with its `lib/gate-rec
 
 ## 3. Team-config suite
 
-- [ ] 3.1 Run the team-config suite on the head after 2.1; it holds the merge-gate tests and the validator and installer tests that load the extension's directory. Verify: `bun run test:team-config`
+- [x] 3.1 Run the team-config suite on the head after 2.1; it holds the merge-gate tests and the validator and installer tests that load the extension's directory. Verify: `bun run test:team-config`
 
 ## 4. Final verification
 
