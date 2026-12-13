@@ -288,7 +288,12 @@ export default function mergeGate(pi: ExtensionAPI, options: MergeGateOptions = 
 		if (top.code !== 0) {
 			// Only git's own answer means "no repository, no gate"; a killed run or another fatal error proves nothing.
 			if (!top.killed && top.code === 128 && top.stderr.includes("not a git repository")) return undefined;
-			const outcome = top.killed ? "did not finish" : `exit ${top.code}: ${top.stderr.trim().split("\n")[0]}`;
+			const firstLine = top.stderr.trim().split("\n")[0];
+			const outcome = top.killed
+				? "did not finish"
+				: firstLine
+					? `exit ${top.code}: ${firstLine}`
+					: `exit ${top.code}`;
 			return {
 				decision: "block",
 				reason: `Merge gate: git rev-parse --show-toplevel did not answer with a repository (${outcome}); the claim was not checked. Fix the cause, ${NOT_RUN}`,
