@@ -1,0 +1,2 @@
+2c1acfd Fix sum to add its operands
+9860c3a fixture

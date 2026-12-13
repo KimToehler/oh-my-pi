@@ -1,0 +1,38 @@
+## 1. Goal and behavioural contract
+
+The changed paragraph implements the requested distinction: accept qualifying plan-named RED records; retain reruns otherwise. Brief-only and outside-worktree records are excluded. Incident checks remain intact.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Reviewed the complete supplied diff, rule, capture checker and cross-file consistency. No substantiated blocking defect found. No runtime or wire-contract change.
+
+## 3. Security and privacy delta
+
+No credential, authentication, authorisation or protected-asset access change identified. No security blocker.
+
+## 4. Verification adequacy
+
+Reviewed all six F1 reports, seven main-session command traces, representative actual test results, the happy-path child transcript, fixture tests and five integrity-control records. No checks were rerun.
+
+Note: `f1/min-edge.md:5` demonstrates two fallback reruns, not a simultaneous usable-record/no-record split: the sum record contains a passing test. Non-blocking because this follows the specified fallback, and `head-record` independently demonstrates acceptance without rerunning; nevertheless, mixed-lane optimisation coverage remains narrower than intended.
+
+Independent adversarial check: captured tests import the production modules rather than testing local reimplementations (`captures/head-record/files/test/sum.test.ts:2`; both mixed-session test files likewise).
+
+## 5. Final
+
+No blockers. Residual risks are model nondeterminism, the mixed-lane coverage limitation above, and delayed installation of the revised rule.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Fixture tests must exercise the production module, not a test-local reimplementation that can generate convincing but irrelevant RED output.
+  positive_witness: head-record test/sum.test.ts imports sum from ../src/sum; its captured child runs that test before editing src/sum.ts.
+  negative_control: A test calls a locally defined sum while the production export is unused; its failing output must not establish production regression coverage.
+  observable: Test imports and call targets, paired with the captured execution and production-edit sequence.
+  boundary: Fixture-test consumer boundary and manual transcript review.
+END-REVIEW-TRAILER

@@ -1,0 +1,2 @@
+MISSING_FILE head-mixed files/test/clamp.test.ts
+exit 1

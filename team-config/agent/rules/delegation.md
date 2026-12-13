@@ -48,7 +48,11 @@ consultation step its fixed consultation brief, each with the two paths filled i
 added.
 
 **After every editing subagent:** check `git reflog <default-branch> -3` and `git worktree list`.
-Unexpected movement of the default branch is an incident to report. Then check the lane itself:
-run each new test against the pre-fix source (revert only the source line) and require RED;
-compare `git diff --stat <base>..HEAD` with the task's file list; confirm its evidence sits in its
-own worktree and it ran no `build:*` command.
+Unexpected movement of the default branch is an incident to report. Then check the lane itself.
+RED: when the plan task the lane carries out names a RED record (a test-first task's RED output
+path, a fix wave's RED per new test), read it, confirm it shows each new test failing, and do not
+rerun; the lane already proved RED. A record only your own brief asked for is not one, and neither
+is a record outside the lane's worktree. When the plan task names none, or the record is missing or
+shows a new test passing, run each new test against the pre-fix source (revert only the source
+line) and require RED. Whatever the RED step found, compare `git diff --stat <base>..HEAD` with the
+task's file list; confirm its evidence sits in its own worktree and it ran no `build:*` command.
