@@ -8,7 +8,7 @@ Paths: `X` = `team-config/agent/extensions/merge-gate.ts` with its `lib/gate-rec
 
 ## 2. Plan check at propose
 
-- [ ] 2.1 Write in `T` the plan-check tests of the plan (the propose test of "check deadline", "offers the opt-out line only to a small change outside a merge gate", the propose test of "validator detail", "blocks a propose whose plan file cannot be read with the read error"), run them on the code after 1.1 and keep their RED output at `E/red/plan-check.txt`. Then implement in `X` D2 for the plan check (the plan validator call runs under the deadline signal, its 30 s timeout removed), D4, D5 at propose and the plan half of D6 (`proposedPlan` classifies the host's `ToolError` as missing and any other error as unreadable). Verify: `bun test team-config/tests/merge-gate.test.ts`
+- [x] 2.1 Write in `T` the plan-check tests of the plan (the propose test of "check deadline", "offers the opt-out line only to a small change outside a merge gate", the propose test of "validator detail", "blocks a propose whose plan file cannot be read with the read error"), run them on the code after 1.1 and keep their RED output at `E/red/plan-check.txt`. Then implement in `X` D2 for the plan check (the plan validator call runs under the deadline signal, its 30 s timeout removed), D4, D5 at propose and the plan half of D6 (`proposedPlan` classifies the host's `ToolError` as missing and any other error as unreadable). Verify: `bun test team-config/tests/merge-gate.test.ts`
 
 ## 3. Team-config suite
 

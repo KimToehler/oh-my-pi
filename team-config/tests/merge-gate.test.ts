@@ -307,6 +307,21 @@ describe("plan-only validator", () => {
 		);
 	});
 
+	it("offers the opt-out line only to a small change outside a merge gate", async () => {
+		// Given
+		await planOnDisk(GOOD_PLAN);
+		h.validator = INVALID;
+		// When
+		const result = await propose();
+		// Then: the opt-out is limited to a spike or a one-file direct-commit fix, not any refused plan
+		expect(result?.block).toBe(true);
+		expect(result?.reason).toContain(
+			"Only a small change that will not go through a merge gate (a spike, or a one-file fix merged under the direct-commit exception) opts out",
+		);
+		expect(result?.reason).toContain("`- Merge gate: not applicable (<reason>)`");
+		expect(result?.reason).not.toContain("If this work will not go through a merge gate");
+	});
+
 	it("blocks an opt-out plan the validator refuses: the validator owns the opt-out decision", async () => {
 		const file = await planOnDisk(OPT_OUT_PLAN);
 		h.validator = INVALID;
@@ -598,6 +613,18 @@ describe("validator detail", () => {
 		expect(result?.reason).toContain(`${rejection(6).stderr}\n(4 more lines not shown)\n`);
 		expect(result?.reason).not.toContain("rule 7");
 	});
+
+	it("marks the lines not shown in a plan refusal", async () => {
+		// Given
+		await planOnDisk(GOOD_PLAN);
+		h.validator = rejection(7);
+		// When
+		const result = await propose();
+		// Then: the first 4 lines, then the count of the 3 left out
+		expect(result?.block).toBe(true);
+		expect(result?.reason).toContain(`${rejection(4).stderr}\n(3 more lines not shown)\n`);
+		expect(result?.reason).not.toContain("rule 5");
+	});
 });
 
 describe("fail-closed claim check", () => {
@@ -723,9 +750,36 @@ describe("check deadline", () => {
 		expect(validator.signals).toHaveLength(1);
 		expect(validator.signals[0]?.aborted).toBeTrue();
 	});
+
+	it("blocks the propose when the plan check passes its deadline", async () => {
+		// Given
+		await planOnDisk(GOOD_PLAN);
+		shortDeadline();
+		const validator = stalledValidator();
+		// When
+		const result = await proposeCall("p1");
+		// Then: the extension's own reason, not the host's timeout
+		expect(result?.block).toBe(true);
+		expect(result?.reason).toContain("the plan check did not finish within");
+		expect(validator.signals).toHaveLength(1);
+		expect(validator.signals[0]?.aborted).toBeTrue();
+	});
 });
 
 describe("refusal causes", () => {
+	it("blocks a propose whose plan file cannot be read with the read error", async () => {
+		// Given: the slug's plan path is a directory
+		await fs.mkdir(path.join(h.localRoot, "x-plan.md"), { recursive: true });
+		// When
+		const result = await proposeCall("p1");
+		// Then
+		expect(result?.block).toBe(true);
+		expect(result?.reason).toContain("could not read the proposed plan");
+		expect(result?.reason).toContain("EISDIR");
+		expect(result).not.toEqual(NO_SLUG_PLAN);
+		expect(validatorRuns()).toBe(0);
+	});
+
 	it("names a cited record that is not valid JSON", async () => {
 		// Given: the cited record file holds truncated JSON
 		await fakeClaimRepo();

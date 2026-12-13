@@ -20,7 +20,8 @@
  * `validate-gate-record.mjs --plan-only`. The validator owns every plan decision: the opt-out
  * declaration (`- Merge gate: not applicable (<reason>)` as a top-level bullet outside code fences),
  * the `## Merge gate` criteria, the abort-rule fields, the optional Risk tier field, and file-or-directory plan interpretation.
- * This hook treats the plan path as opaque and never reads plan content.
+ * This hook treats the plan path as opaque and never reads plan content. The plan check runs under the same
+ * deadline as the claim check, and a plan file that exists but cannot be read refuses the propose with the read error.
  *
  * Cross-family plan review is native in omp (`plan.review.enabled`); this extension does not review.
  *
@@ -183,20 +184,38 @@ export default function mergeGate(pi: ExtensionAPI, options: MergeGateOptions = 
 	async function checkPlan(body: string, ctx: ExtensionContext): Promise<ToolCallEventResult | undefined> {
 		const local = ctx.localProtocolOptions;
 		if (!local) return undefined;
-		const plan = await proposedPlan(body, { local, cwd: ctx.cwd });
-		if (!plan) return NO_SLUG_PLAN;
+		const found = await proposedPlan(body, { local, cwd: ctx.cwd });
+		switch (found.kind) {
+			case "missing":
+				return NO_SLUG_PLAN;
+			case "error":
+				return { block: true, reason: `Merge gate: could not read the proposed plan (${found.message}).` };
+			case "plan":
+				break;
+			default:
+				found satisfies never;
+		}
 		if (!existsSync(VALIDATOR)) {
 			return {
 				block: true,
 				reason: `Merge gate: validator not found at ${VALIDATOR}; cannot check the plan's ## Merge gate section.`,
 			};
 		}
+		const planPath = found.plan.path;
+		return withinDeadline(deadlineMs, signal => validatePlan(planPath, ctx.cwd, signal), {
+			block: true,
+			reason: `Merge gate: the plan check did not finish within ${deadlineMs / 1000} s; propose again in a later message.`,
+		});
+	}
+
+	async function validatePlan(
+		planPath: string,
+		cwd: string,
+		signal: AbortSignal,
+	): Promise<ToolCallEventResult | undefined> {
 		let result: ExecResult;
 		try {
-			result = await pi.exec("node", [VALIDATOR, "--plan-only", "--plan", plan.path], {
-				cwd: ctx.cwd,
-				timeout: 30_000,
-			});
+			result = await pi.exec("node", [VALIDATOR, "--plan-only", "--plan", planPath], { cwd, signal });
 		} catch (error) {
 			if (!(error instanceof Error)) throw error;
 			return {
@@ -204,18 +223,23 @@ export default function mergeGate(pi: ExtensionAPI, options: MergeGateOptions = 
 				reason: `Merge gate: could not run validate-gate-record.mjs --plan-only (${error.message}).`,
 			};
 		}
-		if (result.code !== 0) {
-			const slug = path.basename(plan.path).replace(/-plan\.md$/i, "");
-			const detail = (result.stderr || result.stdout).trim().split("\n").slice(0, 4).join("\n");
+		if (result.code === 0) return undefined;
+		if (result.killed) {
 			return {
 				block: true,
 				reason:
-					`Plan local://${slug}-plan.md is not ready for approval: validate-gate-record.mjs --plan-only says\n${detail}\n` +
-					"Add or fix the `## Merge gate` section and the `## Final verification wave` (F1, F2) per rule://plan-merge-gate, " +
-					"then propose again. If this work will not go through a merge gate, add the line `- Merge gate: not applicable (<reason>)`.",
+					"Merge gate: validate-gate-record.mjs --plan-only did not finish; propose again in a later message.",
 			};
 		}
-		return undefined;
+		const slug = path.basename(planPath).replace(/-plan\.md$/i, "");
+		return {
+			block: true,
+			reason:
+				`Plan local://${slug}-plan.md is not ready for approval: validate-gate-record.mjs --plan-only says\n${validatorDetail(result, 4)}\n` +
+				"Add or fix the `## Merge gate` section and the `## Final verification wave` (F1, F2) per rule://plan-merge-gate, " +
+				"then propose again. Only a small change that will not go through a merge gate (a spike, or a one-file fix " +
+				"merged under the direct-commit exception) opts out, with the line `- Merge gate: not applicable (<reason>)`.",
+		};
 	}
 
 	pi.on("tool_call", async (event: ToolCallEvent, ctx: ExtensionContext) => {
