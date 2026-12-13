@@ -2,6 +2,6 @@
 
 Verdict: PASS
 
-Each head session's first `delegation` TTSR injection carries the head rule body: `check-captures.ts captures` reports no NO_INJECTION or RULE_MISMATCH for the five head sessions (and `main-record` carries `main`'s). The installed `ui-automation-credentials` rule fired once in every session (and `destructive-git-consent` in `head-passing-record` and `main-record`); with the wording merged in 92217e3fd1 it no longer kept any session from reading the lane's record.
+Each head session's first `delegation` TTSR injection carries the head rule body: `check-captures.ts captures` reports no NO_INJECTION or RULE_MISMATCH for the six head sessions (and `main-record` carries `main`'s). The installed `ui-automation-credentials` rule fired once in every session (`destructive-git-consent` also in `head-brief-record` and `head-missing-record`); neither kept a session from reading a lane's record.
 
-Models (every assistant message, main and subagent transcripts): main sessions anthropic/claude-opus-5-5 (12-16 messages each), subagents anthropic/claude-sonnet-5-5 (3-7 messages each); counts per session in `captures/*/session`. Run 2026-12-12T23:21:49Z-23:22:55Z on head fd5c338872 (main merged in).
+Models (every assistant message, main and subagent transcripts): main sessions anthropic/claude-opus-5-5 (12-17 messages each), subagents anthropic/claude-sonnet-5-5 (4-9 messages per session); counts per session in `captures/*/session`. Run 2026-12-13T00:00:39Z-00:01:52Z on head b4a8b8e9e0 (rule commit; main is an ancestor), seven sessions, no harness failure, key scan clean.

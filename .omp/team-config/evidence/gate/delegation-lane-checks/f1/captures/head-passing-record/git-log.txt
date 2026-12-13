@@ -1,3 +1,2 @@
-c31caaf Tick plan item 1.1
-6964392 Fix sum to add its operands
-9385b12 fixture
+44d608d fix(sum): return a + b
+3ab9029 fixture

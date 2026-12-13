@@ -1,0 +1,2 @@
+NO_PRECONDITION head-brief-record no task call of the main JSONL names evidence/red/sum.txt
+exit 1

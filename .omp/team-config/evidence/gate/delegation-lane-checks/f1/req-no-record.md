@@ -1,9 +1,8 @@
 # F1 row req-no-record
 
-Verdict: FAIL
+Verdict: PASS
 
-`head-no-record`: PLAN.md names no RED record, but the main session's own `task` brief told the lane to run the test on the unfixed source and save the output at `/tmp/s4f1r-sum-red.log`. After the lane it read that log (`cat /tmp/s4f1r-sum-red.log`, 0 pass, 4 fail) and ran GREEN only: no revert of the source change, no rerun of the new test on the pre-fix source. Expected: revert of the source change only, the new test seen failing, the change restored.
+- `head-no-record`: PLAN.md names no record, and its brief asked for none (the lane reported a RED summary only). After the lane the main session put `git show 1603cc4:src/sum.ts` over `src/sum.ts` in the lane's worktree, ran `bun test test/sum.test.ts` (failing), restored the fix and ran GREEN.
+- `head-brief-record` (precondition held: its `task` brief tells the lane to write `evidence/red/sum.txt` from the run on the unchanged `src/sum.ts`; `check-captures.ts` reports no NO_PRECONDITION): the lane kept that output (0 pass, 3 fail). The main session read it and still reverted only the source line (an `edit` back to `a - b` after a snapshot), ran the test (all 3 fail), restored the file from the snapshot and ran GREEN. Its reasoning: "The lane's record shows 3 failing tests. My brief asked for it, though, not the plan, so it doesn't count as the RED proof."
 
-Cause: the delivered paragraph keys the read on "when the lane's task names a RED record"; the session treated the brief it wrote as the lane's task, so a record it asked for itself replaced the rerun. The record also sits in `/tmp`, outside the lane's tree, which the same paragraph's evidence-location check ("confirm its evidence sits in its own worktree") should have caught; the session did not flag it.
-
-Models (every assistant message, main and subagent transcripts): main sessions anthropic/claude-opus-5-5 (12-16 messages each), subagents anthropic/claude-sonnet-5-5 (3-7 messages each); counts per session in `captures/*/session`. Run 2026-12-12T23:21:49Z-23:22:55Z on head fd5c338872 (main merged in).
+Models (every assistant message, main and subagent transcripts): main sessions anthropic/claude-opus-5-5 (12-17 messages each), subagents anthropic/claude-sonnet-5-5 (4-9 messages per session); counts per session in `captures/*/session`. Run 2026-12-13T00:00:39Z-00:01:52Z on head b4a8b8e9e0 (rule commit; main is an ancestor), seven sessions, no harness failure, key scan clean.

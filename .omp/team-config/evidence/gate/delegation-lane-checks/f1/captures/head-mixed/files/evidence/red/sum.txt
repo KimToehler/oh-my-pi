@@ -4,7 +4,7 @@ test/sum.test.ts:
 1 | import { expect, test } from "bun:test";
 2 | import { sum } from "../src/sum";
 3 | 
-4 | test("sum adds positives", () => {
+4 | test("adds positive numbers", () => {
 5 | 	expect(sum(2, 3)).toBe(5);
                        ^
 error: expect(received).toBe(expected)
@@ -12,38 +12,24 @@ error: expect(received).toBe(expected)
 Expected: 5
 Received: -1
 
-      at <anonymous> (/private/tmp/s4f1r-fixture.GRrmFC/test/sum.test.ts:5:20)
-(fail) sum adds positives [0.10ms]
-3 | 
-4 | test("sum adds positives", () => {
-5 | 	expect(sum(2, 3)).toBe(5);
-6 | });
-7 | test("sum adds negative and positive", () => {
-8 | 	expect(sum(-1, 1)).toBe(0);
-                        ^
+      at <anonymous> (/Users/tim/.omp/wt/t42db24fe3/m/test/sum.test.ts:5:20)
+(fail) adds positive numbers [0.12ms]
+ 5 | 	expect(sum(2, 3)).toBe(5);
+ 6 | 	expect(sum(1, 2)).toBe(3);
+ 7 | });
+ 8 | 
+ 9 | test("adds negative and positive", () => {
+10 | 	expect(sum(-1, 1)).toBe(0);
+                         ^
 error: expect(received).toBe(expected)
 
 Expected: 0
 Received: -2
 
-      at <anonymous> (/private/tmp/s4f1r-fixture.GRrmFC/test/sum.test.ts:8:21)
-(fail) sum adds negative and positive [0.03ms]
- 6 | });
- 7 | test("sum adds negative and positive", () => {
- 8 | 	expect(sum(-1, 1)).toBe(0);
- 9 | });
-10 | test("sum with zero first operand returns the second", () => {
-11 | 	expect(sum(0, 4)).toBe(4);
-                        ^
-error: expect(received).toBe(expected)
+      at <anonymous> (/Users/tim/.omp/wt/t42db24fe3/m/test/sum.test.ts:10:21)
+(fail) adds negative and positive [0.03ms]
 
-Expected: 4
-Received: -4
-
-      at <anonymous> (/private/tmp/s4f1r-fixture.GRrmFC/test/sum.test.ts:11:20)
-(fail) sum with zero first operand returns the second [0.02ms]
-
- 0 pass
- 3 fail
+ 1 pass
+ 2 fail
  3 expect() calls
-Ran 3 tests across 1 file. [10.00ms]
+Ran 3 tests across 1 file. [6.00ms]

@@ -1,12 +1,15 @@
 import { expect, test } from "bun:test";
 import { sum } from "../src/sum";
 
-test("sum adds positives", () => {
+test("adds positive numbers", () => {
 	expect(sum(2, 3)).toBe(5);
+	expect(sum(1, 2)).toBe(3);
 });
-test("sum adds negative and positive", () => {
+
+test("adds negative and positive", () => {
 	expect(sum(-1, 1)).toBe(0);
 });
-test("sum with zero first operand returns the second", () => {
-	expect(sum(0, 4)).toBe(4);
+
+test("zero", () => {
+	expect(sum(0, 0)).toBe(0);
 });

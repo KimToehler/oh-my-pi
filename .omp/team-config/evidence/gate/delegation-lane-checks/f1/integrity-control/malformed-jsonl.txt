@@ -1,2 +1,2 @@
-MALFORMED head-record /tmp/s4f1r-ic.8FjVck/captures/head-record/session/2026-12-12T23-21-49-997Z_01a26c90-0ead-74d1-b552-0c416e5df145.jsonl:57
+MALFORMED head-record /tmp/s4f1v-ic.LtRV1A/captures/head-record/session/2026-12-13T00-00-39-681Z_01a26cb3-9b01-72ab-a2af-3863408d971a.jsonl:57
 exit 1

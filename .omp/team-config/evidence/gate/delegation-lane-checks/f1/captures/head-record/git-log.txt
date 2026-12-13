@@ -1,3 +1,3 @@
-ae32ef5 plan: mark 1.1 done
-65d58ac fix(sum): return a + b
-61168f5 fixture
+f0b8546 plan: tick 1.1
+2b42b27 fix: sum returns a + b
+e6144c2 fixture
