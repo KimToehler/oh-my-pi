@@ -5,7 +5,7 @@
  *
  * Lives outside agent/ so the installer never ships it into ~/.omp/agent. Run: bun run test:team-config
  */
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it, spyOn } from "bun:test";
 import * as fs from "node:fs/promises";
 import * as os from "node:os";
 import * as path from "node:path";
@@ -18,6 +18,7 @@ import type {
 	ToolCallEventResult,
 } from "@oh-my-pi/pi-coding-agent";
 import mergeGate from "../agent/extensions/merge-gate";
+import * as planFile from "../agent/extensions/lib/plan-file";
 
 type Handler = (event: unknown, ctx: ExtensionContext) => unknown;
 
@@ -763,6 +764,34 @@ describe("check deadline", () => {
 		expect(result?.reason).toContain("the plan check did not finish within");
 		expect(validator.signals).toHaveLength(1);
 		expect(validator.signals[0]?.aborted).toBeTrue();
+	});
+
+	it("counts the plan lookup against the plan check's deadline", async () => {
+		// Given: a plan lookup that ends 150 ms after the 50 ms deadline starts
+		await planOnDisk(GOOD_PLAN);
+		shortDeadline();
+		const validator = stalledValidator();
+		const lookup = planFile.proposedPlan;
+		let lookupEnded = false;
+		const slow = spyOn(planFile, "proposedPlan").mockImplementation(async (body, scope) => {
+			await Bun.sleep(150);
+			lookupEnded = true;
+			return lookup(body, scope);
+		});
+		try {
+			// When
+			const result = await proposeCall("p1");
+			const endedBeforeResult = lookupEnded;
+			await Bun.sleep(250);
+			// Then: refused by the extension while the lookup still ran, and no validator started after it
+			expect(result?.block).toBe(true);
+			expect(result?.reason).toContain("the plan check did not finish within");
+			expect(endedBeforeResult).toBeFalse();
+			expect(lookupEnded).toBeTrue();
+			expect(validator.signals).toHaveLength(0);
+		} finally {
+			slow.mockRestore();
+		}
 	});
 });
 

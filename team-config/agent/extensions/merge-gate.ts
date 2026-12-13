@@ -47,7 +47,7 @@ import type {
 	TurnEndEvent,
 } from "@oh-my-pi/pi-coding-agent";
 import { untilAborted } from "@oh-my-pi/pi-utils";
-import { classifyCall, proposedPlan } from "./lib/plan-file";
+import { classifyCall, type PathScope, proposedPlan } from "./lib/plan-file";
 import { type Git, gateBinding, RECORD_SCHEMA, recordIsSettled, recordsForBinding } from "./lib/gate-record";
 
 // The validator ships in the same agent dir as this extension (skills/review-work), so resolve it
@@ -184,7 +184,21 @@ export default function mergeGate(pi: ExtensionAPI, options: MergeGateOptions = 
 	async function checkPlan(body: string, ctx: ExtensionContext): Promise<ToolCallEventResult | undefined> {
 		const local = ctx.localProtocolOptions;
 		if (!local) return undefined;
-		const found = await proposedPlan(body, { local, cwd: ctx.cwd });
+		// One deadline for the whole check: the host's plan lookup reads the disk too.
+		return withinDeadline(deadlineMs, signal => planVerdict(body, { local, cwd: ctx.cwd }, signal), {
+			block: true,
+			reason: `Merge gate: the plan check did not finish within ${deadlineMs / 1000} s; propose again in a later message.`,
+		});
+	}
+
+	async function planVerdict(
+		body: string,
+		scope: PathScope,
+		signal: AbortSignal,
+	): Promise<ToolCallEventResult | undefined> {
+		const found = await proposedPlan(body, scope);
+		// A lookup that outlived the deadline was already refused: start no validator for it.
+		signal.throwIfAborted();
 		switch (found.kind) {
 			case "missing":
 				return NO_SLUG_PLAN;
@@ -201,11 +215,7 @@ export default function mergeGate(pi: ExtensionAPI, options: MergeGateOptions = 
 				reason: `Merge gate: validator not found at ${VALIDATOR}; cannot check the plan's ## Merge gate section.`,
 			};
 		}
-		const planPath = found.plan.path;
-		return withinDeadline(deadlineMs, signal => validatePlan(planPath, ctx.cwd, signal), {
-			block: true,
-			reason: `Merge gate: the plan check did not finish within ${deadlineMs / 1000} s; propose again in a later message.`,
-		});
+		return validatePlan(found.plan.path, scope.cwd, signal);
 	}
 
 	async function validatePlan(
