@@ -1,25 +1,19 @@
 # Review
 
-- **Verdict**: REJECT
-- **Reviewed digest**: bbfdc1449648b6904f6832e0c31fa7bcc61c0cc2e2c396a48aceba41e9114365
+- **Verdict**: OKAY
+- **Reviewed digest**: 5d66cfed16474b277ce7cff997c1cefc0ae77ddeca0ec14d1673545f7a40a943
 - **Depth**: standard
-- **Reviewer**: plan-reviewer, PlanReviewMGFC1
-- **Verifier**: blocker-verifier, TriageMGFC1
-- **Models**: PlanReviewMGFC1 openai-codex/gpt-6.1-sol; TriageMGFC1 openai-codex/gpt-6.1-sol
-- **Round**: 1
-- **Warnings**: PlanReviewMGFC1 unprovable (openai-codex/gpt-6.1-sol vs none); TriageMGFC1 unprovable (openai-codex/gpt-6.1-sol vs none)
+- **Reviewer**: plan-reviewer, PlanDeltaMGFC2
+- **Verifier**: blocker-verifier, none
+- **Models**: PlanDeltaMGFC2 openai-codex/gpt-6.1-sol
+- **Round**: 2
+- **Warnings**: PlanDeltaMGFC2 unprovable (openai-codex/gpt-6.1-sol vs none)
 - **Awaiting**: none
 - **Override**: none
 
 ## Blockers
 
-### All scopes (PlanReviewMGFC1)
-
-1. **Area**: Build vs. adopt — design.md / check deadline
-   **Defect**: D2 plans another generic abort race without establishing a capability gap in the repository's existing implementation. Applying this design therefore breaks the schema's adopt-first value proof; the unnecessary implementation is reversible.
-   **Evidence**: design.md:36-39 justifies building the race because existing mechanisms do not return an extension refusal. However, packages/utils/src/abortable.ts:70-95 already provides untilAborted(signal, work), including racing, rejection observation and listener cleanup; packages/utils/src/index.ts:1 exports it. Returning the extension-specific refusal is glue around that existing mechanism, not a missing race capability. openspec/schemas/omp-gated/schema.yaml:263-274 requires searching repository offerings first and substantiating the built portion's gap.
-   **Change**: Record and adopt untilAborted for the race, retaining only extension-specific refusal conversion, or document a concrete required capability the existing helper cannot provide.
-   - confirmed, blocking: D2 and design.md's Build vs. adopt subsection explicitly build an abort race, claiming the missing capability is returning an extension refusal. packages/utils/src/abortable.ts:70-95 already supplies the abort race and observes subsequent rejection; packages/utils/src/index.ts:1 exports it. Converting its abort rejection to the extension's refusal is domain-specific glue, not a gap requiring another race. This fails the adopt-first value proof required by openspec/schemas/omp-gated/schema.yaml:258-274.
+none
 
 ## Residuals
 
