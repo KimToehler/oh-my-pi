@@ -129,3 +129,9 @@ S2 and S3 run metaharness arms for hours.
   - tracked files in the main checkout changed without this run;
   - a slice needs a design decision its artifacts leave open.
 - Shared resources: the Anthropic Max account (weekly limit, shared with interactive sessions and the weaver and onara goal runs), the Codex account (advisor arms), docker and the metaharness server port. On a rate-limit error (not a usage limit), wait and retry the same step.
+
+## Follow-ups
+
+Open items from finished slices; none blocks a slice.
+
+- S4 (`delegation-lane-checks`): the `head-mixed` session does not show the case "usable record for one lane, none for the other"; task 1.1's record held `sum(0,0)` passing against the old code, so it was retested too. Evidence: `.omp/team-config/evidence/gate/delegation-lane-checks/f1/min-edge.md:5`; source: the S4 implementation-audit trailer, note 1. Close it with a QA session that has one lane with a usable RED record and one without.
