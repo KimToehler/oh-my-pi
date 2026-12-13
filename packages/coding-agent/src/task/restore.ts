@@ -41,11 +41,11 @@ import { collectSubSessions } from "../session/sub-sessions";
 import type { EventBus } from "../utils/event-bus";
 import { runSubagentFollowUpTurn, softRequestBudgetFor } from "./executor";
 import { persistedAgentDefinition, persistedAgentName } from "./persisted-revive";
-import { isTerminalYieldResult } from "../tools/yield";
 import { readStepProgress } from "./steps";
 import { formatTaskResultSummary } from "./result-summary";
 import { cfgTaskMaxRuntimeMs } from "./settings";
 import { buildWorkPoolOutputSchema } from "./workpool-yield";
+import { endsRunOnYield, yieldItem } from "./yield-sections";
 
 const SUBAGENT_REACTIVATION_CUSTOM_TYPE = "subagent_reactivation";
 
@@ -245,7 +245,9 @@ function endedInTerminalYield(entries: readonly SessionEntry[]): boolean {
 		if (entry.type !== "message") continue;
 		const message = entry.message;
 		if (message.role !== "toolResult") return false;
-		if (message.toolName === "yield" && isTerminalYieldResult(message.isError, message.details)) return true;
+		if (message.toolName === "yield" && !message.isError && endsRunOnYield(yieldItem(message.details), false)) {
+			return true;
+		}
 	}
 	return false;
 }

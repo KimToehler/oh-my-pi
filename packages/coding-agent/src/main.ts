@@ -617,6 +617,8 @@ export function createAcpSessionFactory(args: AcpSessionFactoryOptions): AcpSess
 		apiKeyProvider = provider;
 	};
 	return async (cwd, factoryOptions) => {
+		// A long-running ACP server outlives rule and context-file edits; each session/new re-reads them.
+		resetCapabilities();
 		const nextSettings = await args.settings.cloneForCwd(cwd);
 		// An unconfigured ACP session asks before exec-tier calls instead of running them under the
 		// schema default `yolo`. This is a host default, not an override: env, global, project and

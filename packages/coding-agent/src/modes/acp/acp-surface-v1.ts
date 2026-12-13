@@ -247,8 +247,8 @@ export class AcpSurfaceV1 implements AcpSurface<AcpWireV1> {
 			release: releaseQueue,
 		};
 		await previousQueue.promise;
-		this.#host.throwIfRecordClosed(record);
 		try {
+			this.#host.throwIfRecordClosed(record);
 			return await run();
 		} finally {
 			releaseQueue();
