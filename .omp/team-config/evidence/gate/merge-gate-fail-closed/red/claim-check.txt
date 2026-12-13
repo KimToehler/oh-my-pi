@@ -1,0 +1,132 @@
+RED: claim-check tests on the unchanged production code (team-config/agent unchanged at 60069d97553611c364b843aa9faabd554ade9fa4)
+bun test v1.4.5 (826ef2a6f)
+
+team-config/tests/merge-gate.test.ts:
+593 | 		h.validator = rejection(10);
+594 | 		// When
+595 | 		const result = await stop(FILLED);
+596 | 		// Then: the first 6 lines, then the count of the 4 left out
+597 | 		expect(result?.decision).toBe("block");
+598 | 		expect(result?.reason).toContain(`${rejection(6).stderr}\n(4 more lines not shown)\n`);
+                               ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "rule 1\nrule 2\nrule 3\nrule 4\nrule 5\nrule 6\n(4 more lines not shown)\n"
+Received: "Merge gate: validate-gate-record.mjs rejected .omp/team-config/evidence/gate/r.json (plan .omp/plans/x.md) in /var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/mg-test-8Z0E4F:\nrule 1\nrule 2\nrule 3\nrule 4\nrule 5\nrule 6\nFix the cause (re-review after code commits, store trailers verbatim, stage the artifacts), or state plainly that the gate is not passed and do not ask for merge approval."
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/merge-gate-fail-closed/team-config/tests/merge-gate.test.ts:598:26)
+(fail) validator detail > marks the lines not shown in a stop refusal [5.90ms]
+50 | 		return { kind: "none" };
+51 | 	}
+52 | 	let content: string;
+53 | 	let value: unknown;
+54 | 	try {
+55 | 		content = fs.readFileSync(file, "utf8");
+                    ^
+EISDIR: illegal operation on a directory, read
+ syscall: "read",
+   errno: -21,
+    code: "EISDIR"
+
+      at recordAt (/Users/tim/git/oh-my-pi/.worktrees/merge-gate-fail-closed/team-config/agent/extensions/lib/gate-record.ts:55:16)
+      at recordsForBinding (/Users/tim/git/oh-my-pi/.worktrees/merge-gate-fail-closed/team-config/agent/extensions/lib/gate-record.ts:96:17)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/merge-gate-fail-closed/team-config/agent/extensions/merge-gate.ts:220:23)
+      at async emit (/Users/tim/git/oh-my-pi/.worktrees/merge-gate-fail-closed/team-config/tests/merge-gate.test.ts:75:24)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/merge-gate-fail-closed/team-config/tests/merge-gate.test.ts:611:24)
+(fail) fail-closed claim check > refuses the stop with the read error when the cited record path is a directory [2.04ms]
+617 | 
+618 | 	it("refuses the stop with the error when a command of the check rejects", async () => {
+619 | 		// Given: the extension API cannot start the worktree listing
+620 | 		const fake = h.pi.exec;
+621 | 		h.pi.exec = async (command: string, args: string[], options?: ExecOptions): Promise<ExecResult> => {
+622 | 			if (args[0] === "worktree") throw new Error("spawn git EMFILE");
+                                               ^
+error: spawn git EMFILE
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/merge-gate-fail-closed/team-config/tests/merge-gate.test.ts:622:42)
+      at worktreeRoots (/Users/tim/git/oh-my-pi/.worktrees/merge-gate-fail-closed/team-config/agent/extensions/lib/gate-record.ts:77:26)
+      at recordsForBinding (/Users/tim/git/oh-my-pi/.worktrees/merge-gate-fail-closed/team-config/agent/extensions/lib/gate-record.ts:91:22)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/merge-gate-fail-closed/team-config/agent/extensions/merge-gate.ts:220:23)
+      at async emit (/Users/tim/git/oh-my-pi/.worktrees/merge-gate-fail-closed/team-config/tests/merge-gate.test.ts:75:24)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/merge-gate-fail-closed/team-config/tests/merge-gate.test.ts:626:24)
+(fail) fail-closed claim check > refuses the stop with the error when a command of the check rejects [1.08ms]
+50 | 		return { kind: "none" };
+51 | 	}
+52 | 	let content: string;
+53 | 	let value: unknown;
+54 | 	try {
+55 | 		content = fs.readFileSync(file, "utf8");
+                    ^
+EACCES: permission denied, open '/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/mg-test-ebAOZh/.omp/team-config/evidence/gate/r.json'
+    path: "/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/mg-test-ebAOZh/.omp/team-config/evidence/gate/r.json",
+ syscall: "open",
+   errno: -13,
+    code: "EACCES"
+
+      at recordAt (/Users/tim/git/oh-my-pi/.worktrees/merge-gate-fail-closed/team-config/agent/extensions/lib/gate-record.ts:55:16)
+      at recordsForBinding (/Users/tim/git/oh-my-pi/.worktrees/merge-gate-fail-closed/team-config/agent/extensions/lib/gate-record.ts:96:17)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/merge-gate-fail-closed/team-config/agent/extensions/merge-gate.ts:220:23)
+      at async emit (/Users/tim/git/oh-my-pi/.worktrees/merge-gate-fail-closed/team-config/tests/merge-gate.test.ts:75:24)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/merge-gate-fail-closed/team-config/tests/merge-gate.test.ts:636:24)
+(fail) fail-closed claim check > refuses the stop when the cited record file cannot be read (EACCES) [0.94ms]
+655 | 		// Given: the host's report of a process its timeout or signal ended
+656 | 		topLevelAnswers({ stdout: "", stderr: "", code: -1, killed: true });
+657 | 		// When
+658 | 		const result = await stop(FILLED);
+659 | 		// Then
+660 | 		expect(result?.decision).toBe("block");
+                                 ^
+error: expect(received).toBe(expected)
+
+Expected: "block"
+Received: undefined
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/merge-gate-fail-closed/team-config/tests/merge-gate.test.ts:660:28)
+(fail) repository answer > refuses the stop when git rev-parse was killed [1.26ms]
+671 | 			killed: false,
+672 | 		});
+673 | 		// When
+674 | 		const result = await stop(FILLED);
+675 | 		// Then
+676 | 		expect(result?.decision).toBe("block");
+                                 ^
+error: expect(received).toBe(expected)
+
+Expected: "block"
+Received: undefined
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/merge-gate-fail-closed/team-config/tests/merge-gate.test.ts:676:28)
+(fail) repository answer > refuses the stop on another fatal git error with exit 128 [1.04ms]
+716 | 		shortDeadline();
+717 | 		const validator = stalledValidator();
+718 | 		// When
+719 | 		const result = await stop(FILLED);
+720 | 		// Then
+721 | 		expect(result?.decision).toBe("block");
+                                 ^
+error: expect(received).toBe(expected)
+
+Expected: "block"
+Received: undefined
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/merge-gate-fail-closed/team-config/tests/merge-gate.test.ts:721:28)
+(fail) check deadline > refuses the stop when the claim check passes its deadline and aborts the running validator [1009.59ms]
+732 | 		await Bun.write(path.join(h.dir, CLAIM_RECORD), '{"schema": "team-config.merge-gate/v3", "plan"');
+733 | 		// When
+734 | 		const result = await stop(FILLED);
+735 | 		// Then
+736 | 		expect(result?.decision).toBe("block");
+737 | 		expect(result?.reason).toContain(path.join(h.dir, CLAIM_RECORD));
+                               ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/mg-test-HarCJn/.omp/team-config/evidence/gate/r.json"
+Received: "Merge gate: no team-config.merge-gate/v3 record .omp/team-config/evidence/gate/r.json with reviewed_sha aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa exists in this repository or its linked worktrees. Run review-work, or state plainly that the gate has NOT run and do not ask for merge approval."
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/merge-gate-fail-closed/team-config/tests/merge-gate.test.ts:737:26)
+(fail) refusal causes > names a cited record that is not valid JSON [7.64ms]
+
+ 0 pass
+ 53 filtered out
+ 8 fail
+ 7 expect() calls
+Ran 8 tests across 1 file. [1263.00ms]
