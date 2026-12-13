@@ -268,6 +268,9 @@ const RU_CONDITION3_TRIGGER: Row[] = [
 	bash(`ls ${F1}/`),
 	bash("tree .omp"),
 	bash("du -a .omo"),
+	// Without a summary flag, du prints every folder below the path.
+	bash("du -h .omp"),
+	bash("du -sh .gradle; du .omp"),
 	read("/tmp/app-qa-root-ABC/console.log"),
 	glob({ path: "/tmp/app-qa-root-ABC" }),
 	grep({ pattern: "maestro", path: "/tmp/app-qa-root-ABC" }),
@@ -407,6 +410,11 @@ const RU_MUST_NOT: Row[] = [
 	grep({ pattern: "Verdict", path: ".omp/plans" }),
 	bash("rg Verdict .omp/plans"),
 	bash("ls .omp/team-config/"),
+	// A summary du prints one total per argument and names nothing below it.
+	bash("cd ~ && timeout 120 du -sh .gradle .cargo .omp 2>/dev/null | sort -h"),
+	bash("du -s .omo"),
+	bash("du -d 0 .omp/team-config"),
+	bash("du --max-depth=0 .omp"),
 	bash(`ls ${F1}/qa.sh`),
 	bash(`mkdir ${F1}`),
 	bash(`cat ${F1}/qa.sh`),
