@@ -1,0 +1,66 @@
+RED: plan-check tests on the code after 1.1 (team-config/agent unchanged since 0f6090568a9dbc7d9edae45b155c67767f61f35a)
+bun test v1.4.5 (826ef2a6f)
+
+team-config/tests/merge-gate.test.ts:
+313 | 		h.validator = INVALID;
+314 | 		// When
+315 | 		const result = await propose();
+316 | 		// Then: the opt-out is limited to a spike or a one-file direct-commit fix, not any refused plan
+317 | 		expect(result?.block).toBe(true);
+318 | 		expect(result?.reason).toContain(
+                               ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "Only a small change that will not go through a merge gate (a spike, or a one-file fix merged under the direct-commit exception) opts out"
+Received: "Plan local://x-plan.md is not ready for approval: validate-gate-record.mjs --plan-only says\nplan has no ## Merge gate section\nline2\nAdd or fix the `## Merge gate` section and the `## Final verification wave` (F1, F2) per rule://plan-merge-gate, then propose again. If this work will not go through a merge gate, add the line `- Merge gate: not applicable (<reason>)`."
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/merge-gate-fail-closed/team-config/tests/merge-gate.test.ts:318:26)
+(fail) plan-only validator > offers the opt-out line only to a small change outside a merge gate [6.31ms]
+620 | 		h.validator = rejection(7);
+621 | 		// When
+622 | 		const result = await propose();
+623 | 		// Then: the first 4 lines, then the count of the 3 left out
+624 | 		expect(result?.block).toBe(true);
+625 | 		expect(result?.reason).toContain(`${rejection(4).stderr}\n(3 more lines not shown)\n`);
+                               ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "rule 1\nrule 2\nrule 3\nrule 4\n(3 more lines not shown)\n"
+Received: "Plan local://x-plan.md is not ready for approval: validate-gate-record.mjs --plan-only says\nrule 1\nrule 2\nrule 3\nrule 4\nAdd or fix the `## Merge gate` section and the `## Final verification wave` (F1, F2) per rule://plan-merge-gate, then propose again. If this work will not go through a merge gate, add the line `- Merge gate: not applicable (<reason>)`."
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/merge-gate-fail-closed/team-config/tests/merge-gate.test.ts:625:26)
+(fail) validator detail > marks the lines not shown in a plan refusal [1.04ms]
+757 | 		shortDeadline();
+758 | 		const validator = stalledValidator();
+759 | 		// When
+760 | 		const result = await proposeCall("p1");
+761 | 		// Then: the extension's own reason, not the host's timeout
+762 | 		expect(result?.block).toBe(true);
+                              ^
+error: expect(received).toBe(expected)
+
+Expected: true
+Received: undefined
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/merge-gate-fail-closed/team-config/tests/merge-gate.test.ts:762:25)
+(fail) check deadline > blocks the propose when the plan check passes its deadline [1006.50ms]
+772 | 		await fs.mkdir(path.join(h.localRoot, "x-plan.md"), { recursive: true });
+773 | 		// When
+774 | 		const result = await proposeCall("p1");
+775 | 		// Then
+776 | 		expect(result?.block).toBe(true);
+777 | 		expect(result?.reason).toContain("could not read the proposed plan");
+                               ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "could not read the proposed plan"
+Received: "Write the plan to local://<slug>-plan.md, then run `propose <slug>` with exactly that <slug>."
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/merge-gate-fail-closed/team-config/tests/merge-gate.test.ts:777:26)
+(fail) refusal causes > blocks a propose whose plan file cannot be read with the read error [2.00ms]
+
+ 0 pass
+ 61 filtered out
+ 4 fail
+ 7 expect() calls
+Ran 4 tests across 1 file. [1.59s]

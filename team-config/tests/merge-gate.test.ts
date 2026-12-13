@@ -5,7 +5,7 @@
  *
  * Lives outside agent/ so the installer never ships it into ~/.omp/agent. Run: bun run test:team-config
  */
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it, spyOn } from "bun:test";
 import * as fs from "node:fs/promises";
 import * as os from "node:os";
 import * as path from "node:path";
@@ -14,9 +14,11 @@ import type {
 	ExecResult,
 	ExtensionAPI,
 	ExtensionContext,
+	SessionStopEventResult,
 	ToolCallEventResult,
 } from "@oh-my-pi/pi-coding-agent";
 import mergeGate from "../agent/extensions/merge-gate";
+import * as planFile from "../agent/extensions/lib/plan-file";
 
 type Handler = (event: unknown, ctx: ExtensionContext) => unknown;
 
@@ -33,6 +35,12 @@ let h: Harness;
 
 const VALID: ExecResult = { stdout: "", stderr: "", code: 0, killed: false };
 const INVALID: ExecResult = { stdout: "", stderr: "plan has no ## Merge gate section\nline2", code: 1, killed: false };
+const NOT_A_REPOSITORY: ExecResult = {
+	stdout: "",
+	stderr: "fatal: not a git repository (or any of the parent directories): .git\n",
+	code: 128,
+	killed: false,
+};
 const GOOD_PLAN =
 	"# Plan\n## Merge gate\n- Mandatory class: none\n- Accepted residual risks: none (fixture)\n- Out of scope for blocking: none (fixture)\n";
 const OPT_OUT_PLAN = "# Plan\n- Merge gate: not applicable (qa)\n";
@@ -196,6 +204,60 @@ function gateProof(reviewedSha: string, record = ".omp/team-config/evidence/gate
 
 const validatorRuns = (): number => h.execCalls.filter(call => call.args.includes("--plan-only")).length;
 
+const recordRuns = () => h.execCalls.filter(call => call.command === "node" && call.args.includes("--record"));
+
+const stop = (text: string) =>
+	emit("session_stop", {
+		type: "session_stop",
+		messages: [],
+		turn_id: 1,
+		last_assistant_message: { role: "assistant", content: [{ type: "text", text }] },
+	}) as Promise<SessionStopEventResult | undefined>;
+
+const SHA = "a".repeat(40);
+const CLAIM_RECORD = ".omp/team-config/evidence/gate/r.json";
+/** A filled Gate proof block citing {@link CLAIM_RECORD} for {@link SHA}. */
+const FILLED = [
+	"Gate proof",
+	"- integration-review: RAN",
+	`  range ${SHA}...${SHA} · report docs/r.md · Must-fix: 0 open / 0 fixed in ${SHA}`,
+	"- review-work: RAN",
+	`  reviewed_sha ${SHA} · plan_sha256 ${"b".repeat(64)}`,
+	`  record ${CLAIM_RECORD} · validate-gate-record.mjs exit 0 at ${SHA}`,
+	`- code committed after reviewed_sha: none`,
+	"",
+	"Work is done.",
+].join("\n");
+
+/**
+ * A repository at h.dir holding {@link CLAIM_RECORD} for {@link SHA}, answered by an exec stub: git reports h.dir as
+ * the only checkout and a default branch that does not contain SHA, so a claim reaches the record validator.
+ */
+async function fakeClaimRepo(): Promise<void> {
+	await Bun.write(
+		path.join(h.dir, CLAIM_RECORD),
+		JSON.stringify({ schema: "team-config.merge-gate/v3", plan: ".omp/plans/x.md", reviewed_sha: SHA }),
+	);
+	const ok = (stdout: string): ExecResult => ({ stdout, stderr: "", code: 0, killed: false });
+	h.pi.exec = async (command: string, args: string[]): Promise<ExecResult> => {
+		h.execCalls.push({ command, args });
+		if (command === "node") return h.validator;
+		if (args[0] === "worktree" && args[1] === "list") return ok(`worktree ${h.dir}\n`);
+		if (args[0] === "rev-parse") return ok(`${h.dir}\n`);
+		if (args[0] === "symbolic-ref") return ok("origin/main\n");
+		if (args[0] === "merge-base") return { stdout: "", stderr: "", code: 1, killed: false };
+		return { stdout: "", stderr: "unexpected", code: 128, killed: false };
+	};
+}
+
+/** A rejecting validator result with `count` lines of output, `rule 1` to `rule <count>`. */
+const rejection = (count: number): ExecResult => ({
+	stdout: "",
+	stderr: Array.from({ length: count }, (_, index) => `rule ${index + 1}`).join("\n"),
+	code: 1,
+	killed: false,
+});
+
 /** The plan files the validator was asked to check, in order. */
 const checkedPlans = (): (string | undefined)[] =>
 	h.execCalls
@@ -210,7 +272,7 @@ beforeEach(async () => {
 		on: (name: string, handler: Handler) => handlers.set(name, [...(handlers.get(name) ?? []), handler]),
 		exec: async (command: string, args: string[], _options?: ExecOptions): Promise<ExecResult> => {
 			h.execCalls.push({ command, args });
-			return command === "node" ? h.validator : { stdout: "", stderr: "not a repo", code: 128, killed: false };
+			return command === "node" ? h.validator : NOT_A_REPOSITORY;
 		},
 		logger: { warn: () => {}, debug: () => {}, error: () => {} },
 	};
@@ -244,6 +306,21 @@ describe("plan-only validator", () => {
 		expect(result?.reason).toStartWith(
 			"Plan local://x-plan.md is not ready for approval: validate-gate-record.mjs --plan-only says\nplan has no ## Merge gate section\nline2\n",
 		);
+	});
+
+	it("offers the opt-out line only to a small change outside a merge gate", async () => {
+		// Given
+		await planOnDisk(GOOD_PLAN);
+		h.validator = INVALID;
+		// When
+		const result = await propose();
+		// Then: the opt-out is limited to a spike or a one-file direct-commit fix, not any refused plan
+		expect(result?.block).toBe(true);
+		expect(result?.reason).toContain(
+			"Only a small change that will not go through a merge gate (a spike, or a one-file fix merged under the direct-commit exception) opts out",
+		);
+		expect(result?.reason).toContain("`- Merge gate: not applicable (<reason>)`");
+		expect(result?.reason).not.toContain("If this work will not go through a merge gate");
 	});
 
 	it("blocks an opt-out plan the validator refuses: the validator owns the opt-out decision", async () => {
@@ -508,6 +585,245 @@ describe("plan slug resolution", () => {
 	});
 });
 
+describe("validator detail", () => {
+	it("shows a short rejection whole, without a marker", async () => {
+		// Given: rejections exactly as long as each hook shows, 4 lines at propose and 6 at stop
+		await planOnDisk(GOOD_PLAN);
+		await fakeClaimRepo();
+		h.validator = rejection(4);
+		// When
+		const proposed = await propose();
+		h.validator = rejection(6);
+		const stopped = await stop(FILLED);
+		// Then: every line is shown, followed by the reason's own text, and no marker
+		expect(proposed?.reason).toContain(`${rejection(4).stderr}\n`);
+		expect(proposed?.reason).not.toContain("more lines not shown");
+		expect(stopped?.decision).toBe("block");
+		expect(stopped?.reason).toContain(`${rejection(6).stderr}\n`);
+		expect(stopped?.reason).not.toContain("more lines not shown");
+	});
+
+	it("marks the lines not shown in a stop refusal", async () => {
+		// Given
+		await fakeClaimRepo();
+		h.validator = rejection(10);
+		// When
+		const result = await stop(FILLED);
+		// Then: the first 6 lines, then the count of the 4 left out
+		expect(result?.decision).toBe("block");
+		expect(result?.reason).toContain(`${rejection(6).stderr}\n(4 more lines not shown)\n`);
+		expect(result?.reason).not.toContain("rule 7");
+	});
+
+	it("marks the lines not shown in a plan refusal", async () => {
+		// Given
+		await planOnDisk(GOOD_PLAN);
+		h.validator = rejection(7);
+		// When
+		const result = await propose();
+		// Then: the first 4 lines, then the count of the 3 left out
+		expect(result?.block).toBe(true);
+		expect(result?.reason).toContain(`${rejection(4).stderr}\n(3 more lines not shown)\n`);
+		expect(result?.reason).not.toContain("rule 5");
+	});
+});
+
+describe("fail-closed claim check", () => {
+	beforeEach(fakeClaimRepo);
+
+	it("refuses the stop with the read error when the cited record path is a directory", async () => {
+		// Given
+		const record = ".omp/team-config/evidence/gate/d.json";
+		await fs.mkdir(path.join(h.dir, record), { recursive: true });
+		// When
+		const result = await stop(gateProof(SHA, record));
+		// Then
+		expect(result?.decision).toBe("block");
+		expect(result?.reason).toContain("EISDIR");
+		expect(recordRuns()).toHaveLength(0);
+	});
+
+	it("refuses the stop with the error when a command of the check rejects", async () => {
+		// Given: the extension API cannot start the worktree listing
+		const fake = h.pi.exec;
+		h.pi.exec = async (command: string, args: string[], options?: ExecOptions): Promise<ExecResult> => {
+			if (args[0] === "worktree") throw new Error("spawn git EMFILE");
+			return fake(command, args, options);
+		};
+		// When
+		const result = await stop(FILLED);
+		// Then
+		expect(result?.decision).toBe("block");
+		expect(result?.reason).toContain("spawn git EMFILE");
+	});
+
+	it("refuses the stop when the cited record file cannot be read (EACCES)", async () => {
+		// Given
+		await fs.chmod(path.join(h.dir, CLAIM_RECORD), 0o000);
+		// When
+		const result = await stop(FILLED);
+		// Then
+		expect(result?.decision).toBe("block");
+		expect(result?.reason).toContain("EACCES");
+		expect(recordRuns()).toHaveLength(0);
+	});
+});
+
+describe("repository answer", () => {
+	beforeEach(fakeClaimRepo);
+
+	/** Answers `git rev-parse --show-toplevel` with `answer`; every other command as the fake repository does. */
+	function topLevelAnswers(answer: ExecResult): void {
+		const fake = h.pi.exec;
+		h.pi.exec = async (command: string, args: string[], options?: ExecOptions): Promise<ExecResult> =>
+			args[0] === "rev-parse" ? answer : fake(command, args, options);
+	}
+
+	it("refuses the stop when git rev-parse was killed", async () => {
+		// Given: the host's report of a process its timeout or signal ended
+		topLevelAnswers({ stdout: "", stderr: "", code: -1, killed: true });
+		// When
+		const result = await stop(FILLED);
+		// Then
+		expect(result?.decision).toBe("block");
+		expect(result?.reason).toContain("did not finish");
+		expect(recordRuns()).toHaveLength(0);
+	});
+
+	it("refuses the stop on another fatal git error with exit 128", async () => {
+		// Given
+		topLevelAnswers({
+			stdout: "",
+			stderr: `fatal: detected dubious ownership in repository at '${h.dir}'\n`,
+			code: 128,
+			killed: false,
+		});
+		// When
+		const result = await stop(FILLED);
+		// Then
+		expect(result?.decision).toBe("block");
+		expect(result?.reason).toContain("dubious ownership");
+		expect(recordRuns()).toHaveLength(0);
+	});
+});
+
+describe("check deadline", () => {
+	/** A validator run that never exits by itself: it ends only when its signal aborts, reporting itself killed. */
+	function stalledValidator(): { readonly signals: (AbortSignal | undefined)[] } {
+		const signals: (AbortSignal | undefined)[] = [];
+		const fake = h.pi.exec;
+		h.pi.exec = async (command: string, args: string[], options?: ExecOptions): Promise<ExecResult> => {
+			if (command !== "node") return fake(command, args, options);
+			h.execCalls.push({ command, args });
+			signals.push(options?.signal);
+			const { promise, resolve } = Promise.withResolvers<ExecResult>();
+			// Without a signal the run would hang the test; end it as a pass after 1 s so the old path shows.
+			const fallback = setTimeout(() => resolve(VALID), 1_000);
+			options?.signal?.addEventListener(
+				"abort",
+				() => {
+					clearTimeout(fallback);
+					resolve({ stdout: "", stderr: "", code: -1, killed: true });
+				},
+				{ once: true },
+			);
+			return promise;
+		};
+		return { signals };
+	}
+
+	/** Registers the extension again with a 50 ms check deadline; `AbortSignal.timeout` runs on the real clock, so fake timers cannot drive it. */
+	function shortDeadline(): void {
+		h.handlers.clear();
+		mergeGate(h.pi, { checkDeadlineMs: 50 });
+	}
+
+	it("refuses the stop when the claim check passes its deadline and aborts the running validator", async () => {
+		// Given
+		await fakeClaimRepo();
+		shortDeadline();
+		const validator = stalledValidator();
+		// When
+		const result = await stop(FILLED);
+		// Then
+		expect(result?.decision).toBe("block");
+		expect(result?.reason).toContain("the claim check did not finish within");
+		expect(validator.signals).toHaveLength(1);
+		expect(validator.signals[0]?.aborted).toBeTrue();
+	});
+
+	it("blocks the propose when the plan check passes its deadline", async () => {
+		// Given
+		await planOnDisk(GOOD_PLAN);
+		shortDeadline();
+		const validator = stalledValidator();
+		// When
+		const result = await proposeCall("p1");
+		// Then: the extension's own reason, not the host's timeout
+		expect(result?.block).toBe(true);
+		expect(result?.reason).toContain("the plan check did not finish within");
+		expect(validator.signals).toHaveLength(1);
+		expect(validator.signals[0]?.aborted).toBeTrue();
+	});
+
+	it("counts the plan lookup against the plan check's deadline", async () => {
+		// Given: a plan lookup that ends 150 ms after the 50 ms deadline starts
+		await planOnDisk(GOOD_PLAN);
+		shortDeadline();
+		const validator = stalledValidator();
+		const lookup = planFile.proposedPlan;
+		let lookupEnded = false;
+		const slow = spyOn(planFile, "proposedPlan").mockImplementation(async (body, scope) => {
+			await Bun.sleep(150);
+			lookupEnded = true;
+			return lookup(body, scope);
+		});
+		try {
+			// When
+			const result = await proposeCall("p1");
+			const endedBeforeResult = lookupEnded;
+			await Bun.sleep(250);
+			// Then: refused by the extension while the lookup still ran, and no validator started after it
+			expect(result?.block).toBe(true);
+			expect(result?.reason).toContain("the plan check did not finish within");
+			expect(endedBeforeResult).toBeFalse();
+			expect(lookupEnded).toBeTrue();
+			expect(validator.signals).toHaveLength(0);
+		} finally {
+			slow.mockRestore();
+		}
+	});
+});
+
+describe("refusal causes", () => {
+	it("blocks a propose whose plan file cannot be read with the read error", async () => {
+		// Given: the slug's plan path is a directory
+		await fs.mkdir(path.join(h.localRoot, "x-plan.md"), { recursive: true });
+		// When
+		const result = await proposeCall("p1");
+		// Then
+		expect(result?.block).toBe(true);
+		expect(result?.reason).toContain("could not read the proposed plan");
+		expect(result?.reason).toContain("EISDIR");
+		expect(result).not.toEqual(NO_SLUG_PLAN);
+		expect(validatorRuns()).toBe(0);
+	});
+
+	it("names a cited record that is not valid JSON", async () => {
+		// Given: the cited record file holds truncated JSON
+		await fakeClaimRepo();
+		await Bun.write(path.join(h.dir, CLAIM_RECORD), '{"schema": "team-config.merge-gate/v3", "plan"');
+		// When
+		const result = await stop(FILLED);
+		// Then
+		expect(result?.decision).toBe("block");
+		expect(result?.reason).toContain(path.join(h.dir, CLAIM_RECORD));
+		expect(result?.reason).toContain("not valid JSON");
+		expect(result?.reason).not.toContain("exists in this repository");
+		expect(recordRuns()).toHaveLength(0);
+	});
+});
+
 describe("session_stop", () => {
 	it("ignores a reply that makes no merge claim", async () => {
 		const result = await emit("session_stop", {
@@ -533,62 +849,14 @@ describe("session_stop", () => {
 });
 
 describe("merge-gate-proof rule contract", () => {
-	const stop = (text: string) =>
-		emit("session_stop", {
-			type: "session_stop",
-			messages: [],
-			turn_id: 1,
-			last_assistant_message: { role: "assistant", content: [{ type: "text", text }] },
-		});
-	const SHA = "a".repeat(40);
-	const FILLED = [
-		"Gate proof",
-		"- integration-review: RAN",
-		`  range ${SHA}...${SHA} · report docs/r.md · Must-fix: 0 open / 0 fixed in ${SHA}`,
-		"- review-work: RAN",
-		`  reviewed_sha ${SHA} · plan_sha256 ${"b".repeat(64)}`,
-		`  record .omp/team-config/evidence/gate/r.json · validate-gate-record.mjs exit 0 at ${SHA}`,
-		`- code committed after reviewed_sha: none`,
-		"",
-		"Work is done.",
-	].join("\n");
-
-	/** Exec stub: git answers like a repo at h.dir whose default branch does not contain the record's reviewed_sha. */
-	beforeEach(async () => {
-		const recordDir = path.join(h.dir, ".omp", "team-config", "evidence", "gate");
-		await fs.mkdir(recordDir, { recursive: true });
-		await Bun.write(
-			path.join(recordDir, "r.json"),
-			JSON.stringify({ schema: "team-config.merge-gate/v3", plan: ".omp/plans/x.md", reviewed_sha: SHA }),
-		);
-		const ok = (stdout: string): ExecResult => ({ stdout, stderr: "", code: 0, killed: false });
-		(h.pi as unknown as { exec: unknown }).exec = async (command: string, args: string[]): Promise<ExecResult> => {
-			h.execCalls.push({ command, args });
-			if (command === "node") return h.validator;
-			if (args[0] === "worktree" && args[1] === "list") return ok(`worktree ${h.dir}\n`);
-			if (args[0] === "rev-parse") return ok(`${h.dir}\n`);
-			if (args[0] === "symbolic-ref") return ok("origin/main\n");
-			if (args[0] === "merge-base") return { stdout: "", stderr: "", code: 1, killed: false };
-			return { stdout: "", stderr: "unexpected", code: 128, killed: false };
-		};
-	});
-
-	const recordRuns = () => h.execCalls.filter(call => call.command === "node" && call.args.includes("--record"));
+	beforeEach(fakeClaimRepo);
 
 	it("sends a filled Gate proof block without a merge phrase to the record validator", async () => {
 		expect(await stop(FILLED)).toBeUndefined();
 		expect(recordRuns()).toEqual([
 			{
 				command: "node",
-				args: [
-					expect.any(String),
-					"--repo",
-					h.dir,
-					"--record",
-					".omp/team-config/evidence/gate/r.json",
-					"--plan",
-					".omp/plans/x.md",
-				],
+				args: [expect.any(String), "--repo", h.dir, "--record", CLAIM_RECORD, "--plan", ".omp/plans/x.md"],
 			},
 		]);
 	});
@@ -627,22 +895,17 @@ describe("merge-gate-proof rule contract", () => {
 });
 
 describe("worktree gate binding", () => {
-	const stop = (text: string) =>
-		emit("session_stop", {
-			type: "session_stop",
-			messages: [],
-			turn_id: 1,
-			last_assistant_message: { role: "assistant", content: [{ type: "text", text }] },
-		});
-	const recordRuns = () => h.execCalls.filter(call => call.command === "node" && call.args.includes("--record"));
-
 	it("validates only the reviewed_sha record in its linked worktree", async () => {
 		// Given
 		const fixture = await worktreeGateFixture();
 		const unrelatedSha = await git(fixture.main, "rev-parse", "HEAD");
 		await Bun.write(
 			path.join(fixture.main, fixture.record),
-			JSON.stringify({ schema: "team-config.merge-gate/v3", plan: ".omp/plans/unrelated.md", reviewed_sha: unrelatedSha }),
+			JSON.stringify({
+				schema: "team-config.merge-gate/v3",
+				plan: ".omp/plans/unrelated.md",
+				reviewed_sha: unrelatedSha,
+			}),
 		);
 		await git(fixture.main, "add", fixture.record);
 		await git(fixture.main, "commit", "-q", "-m", "unrelated gate record");
@@ -916,7 +1179,11 @@ describe("worktree gate binding", () => {
 		const fixture = await worktreeGateFixture();
 		await Bun.write(
 			path.join(fixture.main, fixture.record),
-			JSON.stringify({ schema: "omo.merge-gate/v2", plan: ".omp/plans/local.md", reviewed_sha: fixture.reviewedSha }),
+			JSON.stringify({
+				schema: "omo.merge-gate/v2",
+				plan: ".omp/plans/local.md",
+				reviewed_sha: fixture.reviewedSha,
+			}),
 		);
 		await git(fixture.main, "add", fixture.record);
 		await git(fixture.main, "commit", "-q", "-m", "historical v2 gate record");

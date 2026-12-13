@@ -1,0 +1,35 @@
+## 1. Goal and behavioural contract
+Implementation matches D1–D7: claim errors fail closed, checks share deadline-bound execution, repository skipping is restricted, and refusals preserve the required causes, opt-out limits and truncation markers.
+
+## 2. Correctness, regressions, architecture, wire contracts
+Reviewed the complete supplied diff, production modules, callers and host seams. Signal propagation covers git and validator commands. Plan lookup is inside the deadline, with an abort guard preventing late validator startup. Retired-record precedence, binding ambiguity and settled-record behavior remain intact.
+
+No substantiated implementation blocker found.
+
+## 3. Security and privacy delta
+No credential, authentication, authorization or third-party personal-data changes. No newly exposed protected-asset path identified. Host failure policy and validator semantics remain unchanged and outside blocking scope.
+
+## 4. Verification adequacy
+Reviewed hook tests, baseline/RED captures, F1 harness and supplied observations, including refreshed wave-2 evidence. The deadline capture records refusal at 25,011 ms, before the host budget, with validator termination.
+
+Note: mixed malformed/current records across linked worktrees lack a dedicated regression test. Non-blocking: `merge-gate.ts:341–355` implements the required precedence correctly; this is coverage hardening, not an observed defect.
+
+No tests or commands were executed during this read-only audit.
+
+## 5. Final verdict
+Recorded below. Accepted synchronous-filesystem and deployment risks remain unchanged.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: A timed-out proposal in one session must not poison a later valid proposal in another session sharing the extension instance.
+  positive_witness: Session A receives a timeout refusal; session B subsequently validates its own plan and is allowed.
+  negative_control: Session B inherits A's aborted signal or proposal state and is refused without validating its plan.
+  observable: Per-session tool-call verdicts and validator invocations distinguish independent recovery from contamination; this combined scenario was not executed during the audit.
+  boundary: Registered tool_call handlers sharing one extension instance.
+END-REVIEW-TRAILER

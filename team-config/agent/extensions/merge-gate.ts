@@ -8,6 +8,11 @@
  * claimed path with another record id is refused before the settled shortcut. Missing, ambiguous, or
  * rejected bindings refuse stop.
  *
+ * The claim check fails closed: the host lets a session stop when a stop handler throws or outlives its 30 s budget,
+ * so a failing, stalled or killed step of the check refuses the stop here, with its cause. Each check runs under its
+ * own deadline (25 s) below that budget, which also ends the commands it still runs. Only git's own "not a git
+ * repository" answer skips the claim check.
+ *
  * Deterministic and stateless: no idle nudges, no continuation counters. A refusal stays in
  * force until the claim is backed or withdrawn; the operator can always interrupt.
  *
@@ -15,7 +20,8 @@
  * `validate-gate-record.mjs --plan-only`. The validator owns every plan decision: the opt-out
  * declaration (`- Merge gate: not applicable (<reason>)` as a top-level bullet outside code fences),
  * the `## Merge gate` criteria, the abort-rule fields, the optional Risk tier field, and file-or-directory plan interpretation.
- * This hook treats the plan path as opaque and never reads plan content.
+ * This hook treats the plan path as opaque and never reads plan content. The plan check runs under the same
+ * deadline as the claim check, and a plan file that exists but cannot be read refuses the propose with the read error.
  *
  * Cross-family plan review is native in omp (`plan.review.enabled`); this extension does not review.
  *
@@ -34,13 +40,15 @@ import type {
 	ExtensionAPI,
 	ExtensionContext,
 	SessionStopEvent,
+	SessionStopEventResult,
 	ToolCallEvent,
 	ToolCallEventResult,
 	ToolResultEvent,
 	TurnEndEvent,
 } from "@oh-my-pi/pi-coding-agent";
-import { classifyCall, proposedPlan } from "./lib/plan-file";
-import { gateBinding, RECORD_SCHEMA, recordIsSettled, recordsForBinding } from "./lib/gate-record";
+import { untilAborted } from "@oh-my-pi/pi-utils";
+import { classifyCall, type PathScope, proposedPlan } from "./lib/plan-file";
+import { type Git, gateBinding, RECORD_SCHEMA, recordIsSettled, recordsForBinding } from "./lib/gate-record";
 
 // The validator ships in the same agent dir as this extension (skills/review-work), so resolve it
 // from here: that stays correct under profiles and PI_CODING_AGENT_DIR, where ~/.omp/agent is wrong.
@@ -70,6 +78,41 @@ const GATE_NOT_PASSED: RegExp[] = [
 	/\bnot asking for (?:a )?merge\b/i,
 	/\bnicht (?:bestanden|gelaufen)\b/i,
 ];
+
+/** Each check's deadline: below the host's 30 s extension handler budget, so the extension decides the outcome. */
+const CHECK_DEADLINE_MS = 25_000;
+
+export interface MergeGateOptions {
+	/** Deadline of each claim check and plan check in ms. The host loads the extension without it; tests shorten it. */
+	readonly checkDeadlineMs?: number;
+}
+
+/**
+ * Runs `check` under a fresh deadline signal, which `check` passes to every command it starts, so the commands end
+ * with it. Resolves to `onDeadline` once the deadline passes; any other failure of `check` rejects.
+ */
+async function withinDeadline<T>(
+	deadlineMs: number,
+	check: (signal: AbortSignal) => Promise<T>,
+	onDeadline: T,
+): Promise<T> {
+	const signal = AbortSignal.timeout(deadlineMs);
+	try {
+		return await untilAborted(signal, () => check(signal));
+	} catch (error) {
+		if (signal.aborted) return onDeadline;
+		throw error;
+	}
+}
+
+/** The validator's output for a refusal: at most `limit` lines, then a marker counting the lines left out. */
+function validatorDetail(result: ExecResult, limit: number): string {
+	const lines = (result.stderr || result.stdout).trim().split("\n");
+	if (lines.length <= limit) return lines.join("\n");
+	return [...lines.slice(0, limit), `(${lines.length - limit} more lines not shown)`].join("\n");
+}
+
+const NOT_RUN = "or state plainly that the gate has NOT run and do not ask for merge approval.";
 
 function isMergeClaim(text: string): boolean {
 	return CLAIM_PATTERNS.some(pattern => pattern.test(text)) && !GATE_NOT_PASSED.some(pattern => pattern.test(text));
@@ -112,8 +155,9 @@ interface MessageCalls {
 	allowedPropose?: string;
 }
 
-export default function mergeGate(pi: ExtensionAPI) {
+export default function mergeGate(pi: ExtensionAPI, options: MergeGateOptions = {}) {
 	pi.setLabel("Merge gate (review-work record)");
+	const deadlineMs = options.checkDeadlineMs ?? CHECK_DEADLINE_MS;
 
 	// omp prepares every top-level tool call of a message (firing `tool_call`) before executing any of them
 	// (agent-loop prepareToolCallDispatch, then executeToolCalls); a `propose` run inside `bash` fires its
@@ -140,20 +184,48 @@ export default function mergeGate(pi: ExtensionAPI) {
 	async function checkPlan(body: string, ctx: ExtensionContext): Promise<ToolCallEventResult | undefined> {
 		const local = ctx.localProtocolOptions;
 		if (!local) return undefined;
-		const plan = await proposedPlan(body, { local, cwd: ctx.cwd });
-		if (!plan) return NO_SLUG_PLAN;
+		// One deadline for the whole check: the host's plan lookup reads the disk too.
+		return withinDeadline(deadlineMs, signal => planVerdict(body, { local, cwd: ctx.cwd }, signal), {
+			block: true,
+			reason: `Merge gate: the plan check did not finish within ${deadlineMs / 1000} s; propose again in a later message.`,
+		});
+	}
+
+	async function planVerdict(
+		body: string,
+		scope: PathScope,
+		signal: AbortSignal,
+	): Promise<ToolCallEventResult | undefined> {
+		const found = await proposedPlan(body, scope);
+		// A lookup that outlived the deadline was already refused: start no validator for it.
+		signal.throwIfAborted();
+		switch (found.kind) {
+			case "missing":
+				return NO_SLUG_PLAN;
+			case "error":
+				return { block: true, reason: `Merge gate: could not read the proposed plan (${found.message}).` };
+			case "plan":
+				break;
+			default:
+				found satisfies never;
+		}
 		if (!existsSync(VALIDATOR)) {
 			return {
 				block: true,
 				reason: `Merge gate: validator not found at ${VALIDATOR}; cannot check the plan's ## Merge gate section.`,
 			};
 		}
+		return validatePlan(found.plan.path, scope.cwd, signal);
+	}
+
+	async function validatePlan(
+		planPath: string,
+		cwd: string,
+		signal: AbortSignal,
+	): Promise<ToolCallEventResult | undefined> {
 		let result: ExecResult;
 		try {
-			result = await pi.exec("node", [VALIDATOR, "--plan-only", "--plan", plan.path], {
-				cwd: ctx.cwd,
-				timeout: 30_000,
-			});
+			result = await pi.exec("node", [VALIDATOR, "--plan-only", "--plan", planPath], { cwd, signal });
 		} catch (error) {
 			if (!(error instanceof Error)) throw error;
 			return {
@@ -161,18 +233,23 @@ export default function mergeGate(pi: ExtensionAPI) {
 				reason: `Merge gate: could not run validate-gate-record.mjs --plan-only (${error.message}).`,
 			};
 		}
-		if (result.code !== 0) {
-			const slug = path.basename(plan.path).replace(/-plan\.md$/i, "");
-			const detail = (result.stderr || result.stdout).trim().split("\n").slice(0, 4).join("\n");
+		if (result.code === 0) return undefined;
+		if (result.killed) {
 			return {
 				block: true,
 				reason:
-					`Plan local://${slug}-plan.md is not ready for approval: validate-gate-record.mjs --plan-only says\n${detail}\n` +
-					"Add or fix the `## Merge gate` section and the `## Final verification wave` (F1, F2) per rule://plan-merge-gate, " +
-					"then propose again. If this work will not go through a merge gate, add the line `- Merge gate: not applicable (<reason>)`.",
+					"Merge gate: validate-gate-record.mjs --plan-only did not finish; propose again in a later message.",
 			};
 		}
-		return undefined;
+		const slug = path.basename(planPath).replace(/-plan\.md$/i, "");
+		return {
+			block: true,
+			reason:
+				`Plan local://${slug}-plan.md is not ready for approval: validate-gate-record.mjs --plan-only says\n${validatorDetail(result, 4)}\n` +
+				"Add or fix the `## Merge gate` section and the `## Final verification wave` (F1, F2) per rule://plan-merge-gate, " +
+				"then propose again. Only a small change that will not go through a merge gate (a spike, or a one-file fix " +
+				"merged under the direct-commit exception) opts out, with the line `- Merge gate: not applicable (<reason>)`.",
+		};
 	}
 
 	pi.on("tool_call", async (event: ToolCallEvent, ctx: ExtensionContext) => {
@@ -196,9 +273,42 @@ export default function mergeGate(pi: ExtensionAPI) {
 	pi.on("session_stop", async (event: SessionStopEvent, ctx: ExtensionContext) => {
 		const text = lastAssistantText(event.last_assistant_message);
 		if (!isMergeClaim(text)) return;
+		try {
+			return await withinDeadline(deadlineMs, signal => checkClaim(text, ctx.cwd, signal), {
+				decision: "block",
+				reason: `Merge gate: the claim check did not finish within ${deadlineMs / 1000} s; the claim was not checked. Retry, ${NOT_RUN}`,
+			});
+		} catch (error) {
+			// The host lets the session stop when this handler throws, so every failure of the check refuses here.
+			const message = error instanceof Error ? error.message : String(error);
+			return {
+				decision: "block",
+				reason: `Merge gate: the claim check failed (${message}). Fix the cause, ${NOT_RUN}`,
+			};
+		}
+	});
 
-		const top = await pi.exec("git", ["rev-parse", "--show-toplevel"], { cwd: ctx.cwd, timeout: 10_000 });
-		if (top.code !== 0) return;
+	async function checkClaim(
+		text: string,
+		cwd: string,
+		signal: AbortSignal,
+	): Promise<SessionStopEventResult | undefined> {
+		const git: Git = (args, dir) => pi.exec("git", args, { cwd: dir, signal });
+		const top = await git(["rev-parse", "--show-toplevel"], cwd);
+		if (top.code !== 0) {
+			// Only git's own answer means "no repository, no gate"; a killed run or another fatal error proves nothing.
+			if (!top.killed && top.code === 128 && top.stderr.includes("not a git repository")) return undefined;
+			const firstLine = top.stderr.trim().split("\n")[0];
+			const outcome = top.killed
+				? "did not finish"
+				: firstLine
+					? `exit ${top.code}: ${firstLine}`
+					: `exit ${top.code}`;
+			return {
+				decision: "block",
+				reason: `Merge gate: git rev-parse --show-toplevel did not answer with a repository (${outcome}); the claim was not checked. Fix the cause, ${NOT_RUN}`,
+			};
+		}
 		const repo = top.stdout.trim();
 
 		if (!existsSync(VALIDATOR)) {
@@ -217,7 +327,7 @@ export default function mergeGate(pi: ExtensionAPI) {
 					"or state plainly that the gate has NOT run and do not ask for merge approval.",
 			};
 		}
-		const found = await recordsForBinding(pi, repo, binding);
+		const found = await recordsForBinding(git, repo, binding);
 		if (found === undefined) {
 			return {
 				decision: "block",
@@ -225,7 +335,7 @@ export default function mergeGate(pi: ExtensionAPI) {
 					"Merge gate: could not enumerate this repository's linked worktrees; refusing an incomplete record search.",
 			};
 		}
-		const { records, retired } = found;
+		const { records, retired, malformed } = found;
 		// Any checkout holding a retired id at the cited path refuses the claim before settlement or validation,
 		// even when another checkout holds a matching current record.
 		if (retired.length > 0) {
@@ -234,6 +344,13 @@ export default function mergeGate(pi: ExtensionAPI) {
 				reason:
 					`Merge gate: record ${binding.record} carries a retired record id; only ${RECORD_SCHEMA} records are accepted, ` +
 					"so it is neither settled nor validated. Re-run review-work to write a team-config.merge-gate/v3 record.",
+			};
+		}
+		const [unparsable] = malformed;
+		if (records.length === 0 && unparsable !== undefined) {
+			return {
+				decision: "block",
+				reason: `Merge gate: record file ${unparsable} is not valid JSON, so it cannot back the claim. Repair or rewrite the record with review-work, ${NOT_RUN}`,
 			};
 		}
 		if (records.length === 0) {
@@ -253,7 +370,7 @@ export default function mergeGate(pi: ExtensionAPI) {
 			};
 		}
 		for (const record of records) {
-			if (await recordIsSettled(pi, repo, record)) return;
+			if (await recordIsSettled(git, repo, record)) return;
 		}
 		let firstFailure:
 			| { readonly detail: string; readonly plan: string; readonly record: string; readonly repo: string }
@@ -262,12 +379,18 @@ export default function mergeGate(pi: ExtensionAPI) {
 			const result = await pi.exec(
 				"node",
 				[VALIDATOR, "--repo", record.repo, "--record", record.record, "--plan", record.plan],
-				{ cwd: record.repo, timeout: 60_000 },
+				{ cwd: record.repo, signal },
 			);
 			if (result.code === 0) return;
+			if (result.killed) {
+				return {
+					decision: "block",
+					reason: `Merge gate: validate-gate-record.mjs did not finish for ${record.record} in ${record.repo}; the claim was not checked. Retry, ${NOT_RUN}`,
+				};
+			}
 			if (firstFailure === undefined) {
 				firstFailure = {
-					detail: (result.stderr || result.stdout).trim().split("\n").slice(0, 6).join("\n"),
+					detail: validatorDetail(result, 6),
 					plan: record.plan,
 					record: record.record,
 					repo: record.repo,
@@ -284,5 +407,5 @@ export default function mergeGate(pi: ExtensionAPI) {
 				"Fix the cause (re-review after code commits, store trailers verbatim, stage the artifacts), or state plainly that the gate is " +
 				"not passed and do not ask for merge approval.",
 		};
-	});
+	}
 }

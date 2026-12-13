@@ -1,0 +1,22 @@
+bun test v1.4.5 (826ef2a6f)
+
+team-config/tests/merge-gate.test.ts:
+784 | 			const endedBeforeResult = lookupEnded;
+785 | 			await Bun.sleep(250);
+786 | 			// Then: refused by the extension while the lookup still ran, and no validator started after it
+787 | 			expect(result?.block).toBe(true);
+788 | 			expect(result?.reason).toContain("the plan check did not finish within");
+789 | 			expect(endedBeforeResult).toBeFalse();
+                                   ^
+error: expect(received).toBeFalse()
+
+Received: true
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/merge-gate-fail-closed/team-config/tests/merge-gate.test.ts:789:30)
+(fail) check deadline > counts the plan lookup against the plan check's deadline [471.85ms]
+
+ 0 pass
+ 65 filtered out
+ 1 fail
+ 3 expect() calls
+Ran 1 test across 1 file. [909.00ms]

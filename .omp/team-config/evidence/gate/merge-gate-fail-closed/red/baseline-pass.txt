@@ -1,0 +1,13 @@
+baseline-pass: preserved tests on the unchanged production code (team-config/agent unchanged at 60069d97553611c364b843aa9faabd554ade9fa4); test file edits only
+bun test v1.4.5 (826ef2a6f)
+
+team-config/tests/merge-gate.test.ts:
+(pass) plan slug resolution > refuses a propose with no plan file on disk, checking nothing [1.95ms]
+(pass) validator detail > shows a short rejection whole, without a marker [2.41ms]
+(pass) session_stop > checks the repository for a merge claim [0.47ms]
+
+ 3 pass
+ 50 filtered out
+ 0 fail
+ 9 expect() calls
+Ran 3 tests across 1 file. [280.00ms]

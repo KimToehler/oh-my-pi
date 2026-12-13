@@ -1,0 +1,101 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/merge-gate-fail-closed",
+  "plan_sha256": "9b5aea621fb60f0a8432c02152949693456371a3b09fe10f2b2c0d6346e8b455",
+  "reviewed_sha": "cabf86b3275b869b57b694cbb6952d21ab5bf857",
+  "diff_base": "8a4bd06685cb0c98bd0e517395d961f6626d93f6",
+  "reviewers_run": [
+    "implementation-audit"
+  ],
+  "decision_reason": "F2 wave 2 PASS: QA 9/9 PASS (5 rows re-run on the fixed head, 4 carried), implementation-audit PASS after fix round 1 closed wave-1 blocker B1",
+  "mandatory_class": "none",
+  "implementation_models": [
+    "anthropic/claude-opus-5-5"
+  ],
+  "qa": [
+    {
+      "name": "QA1 happy path",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/merge-gate-fail-closed/wave-2/happy.md",
+      "artifact_sha256": "dd4d9bdb1dbd0322029c3e7e0d1264ad129db2a98fbe692ec77b7fbf22ed006c"
+    },
+    {
+      "name": "QA2 riskiest edge (empty record)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/merge-gate-fail-closed/f1/edge.md",
+      "artifact_sha256": "386db1a97bc22c4a5156a21cd1309bc99d0ab5317d5391e34a5bcae674225bd6"
+    },
+    {
+      "name": "QA3 regression on adjacent behaviour",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/merge-gate-fail-closed/f1/regression.md",
+      "artifact_sha256": "6d0449ed1a6a8cb886771709b043c1bb01667603d140151b7f75cbf79cc8cb21"
+    },
+    {
+      "name": "QA4 Claim check refuses the stop when a step fails",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/merge-gate-fail-closed/f1/step-fails.md",
+      "artifact_sha256": "168e34628ac440a9a5d103b68c87e77e042d14871de50ce4b554ab294d491772"
+    },
+    {
+      "name": "QA5 Only a not-a-repository answer skips the claim check",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/merge-gate-fail-closed/f1/repository-answer.md",
+      "artifact_sha256": "2e3ff16da3cea9aa56419c1ba9818338bc3fe85d39b8a528f3bdbb313a004af7"
+    },
+    {
+      "name": "QA6 Checks settle within their own deadline",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/merge-gate-fail-closed/wave-2/deadline.md",
+      "artifact_sha256": "67f481cfc17f14f44fffff0275b8829a92ba34d2c9fcb67dff58209778b207f5"
+    },
+    {
+      "name": "QA7 Plan refusal limits the opt-out to small changes outside a merge gate",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/merge-gate-fail-closed/wave-2/opt-out.md",
+      "artifact_sha256": "bcc4bf77ccb0f45e5a6c46a46885e7b69e5737742a35c7d0e2ebfda347d0f912"
+    },
+    {
+      "name": "QA8 Cut validator output carries a marker",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/merge-gate-fail-closed/wave-2/marker.md",
+      "artifact_sha256": "2db42c6a71d20181b31b7d99dc5fc045900ff4946ae724567d72324c81b3e0ef"
+    },
+    {
+      "name": "QA9 Refusals name the real cause",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/merge-gate-fail-closed/wave-2/causes.md",
+      "artifact_sha256": "ee7562ef8e01f61e5bc0436e671e887a02c7674cfb4062438a17ff709f09fb9c"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/merge-gate-fail-closed/f2/trailer-implementation-audit-wave2.txt",
+      "trailer_sha256": "33cd0a4776101c50537bddd3047a44b6b0e81aabde66bf93a8141f14cb971678",
+      "note": "wave 2 on cabf86b327; wave 1 FAIL (B1) fixed in 11f1c36aee, delta review OKAY"
+    }
+  ],
+  "blockers": [
+    {
+      "id": "B1",
+      "severity": "medium",
+      "location": "team-config/agent/extensions/merge-gate.ts:187",
+      "coverage": "team-config/tests/merge-gate.test.ts::counts the plan lookup against the plan check's deadline",
+      "fix_sha": "11f1c36aee67465ee535332baec7523b741b14e0"
+    }
+  ]
+}
