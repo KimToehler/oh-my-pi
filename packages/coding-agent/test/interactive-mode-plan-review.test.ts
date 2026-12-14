@@ -1910,7 +1910,7 @@ describe("InteractiveMode reviewed-plan byte binding (T5-m)", () => {
 
 	it("refuses to open the overlay on bytes changed after review, opens it on unchanged bytes", async () => {
 		const details = await reviewedDetails("# Demo\n\nreviewed body\n");
-		const review = vi.spyOn(mode, "showPlanReview").mockResolvedValue("Refine plan");
+		const review = vi.spyOn(mode, "showPlanReview").mockResolvedValue("refine");
 		const showError = vi.spyOn(mode, "showError");
 
 		await Bun.write(planPath(), "# Demo\n\nswapped body\n");
@@ -1930,7 +1930,7 @@ describe("InteractiveMode reviewed-plan byte binding (T5-m)", () => {
 		const showError = vi.spyOn(mode, "showError");
 		const review = vi.spyOn(mode, "showPlanReview").mockImplementationOnce(async () => {
 			await Bun.write(planPath(), "# Demo\n\nswapped on disk\n");
-			return "Approve and execute";
+			return "execute";
 		});
 
 		await mode.handlePlanApproval(details);
@@ -1941,7 +1941,7 @@ describe("InteractiveMode reviewed-plan byte binding (T5-m)", () => {
 		await Bun.write(planPath(), "# Demo\n\nreviewed body\n");
 		review.mockImplementationOnce(async (_plan, _title, _options, dialogOptions) => {
 			dialogOptions?.onPlanEdited?.("# Demo\n\noperator edit\n");
-			return "Approve and execute";
+			return "execute";
 		});
 		await mode.handlePlanApproval(details);
 		const approved = prompt.mock.calls.find(isPlanApprovedCall);

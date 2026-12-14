@@ -287,7 +287,7 @@ describe("acp approve", () => {
 		const { bash, bashRuns, edit, cwd, mode } = acpGate(client, { files: { "doomed.txt": "keep\n" } });
 		const write = mode("write");
 		await expect(
-			bash.execute("c1", { command: "rm -f /tmp/never-run-critical" }, undefined, undefined, write),
+			bash.execute("c1", { command: "sudo rm -f /tmp/never-run-critical" }, undefined, undefined, write),
 		).rejects.toThrow("denied by user");
 		await expect(
 			edit.execute("c2", patch("*** Delete File: doomed.txt"), undefined, undefined, write),

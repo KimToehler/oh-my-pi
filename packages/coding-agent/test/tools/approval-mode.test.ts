@@ -415,7 +415,7 @@ describe("approval prompts through a host dialog", () => {
 			const { prompts, approve } = dialog("deny-session", "deny");
 			const { bash, bashRuns, write } = gate(approve);
 			await expect(
-				bash.execute("c1", { command: "rm -f /tmp/never-run-critical" }, undefined, undefined, write),
+				bash.execute("c1", { command: "sudo rm -f /tmp/never-run-critical" }, undefined, undefined, write),
 			).rejects.toThrow("Tool call denied by user: bash");
 			expect(prompts[0]!.session).toBeUndefined();
 			await expect(bash.execute("c2", { command: "echo ordinary" }, undefined, undefined, write)).rejects.toThrow(
@@ -439,7 +439,7 @@ describe("approval prompts through a host dialog", () => {
 			const { bash, bashRuns, write } = gate(approve);
 			await expect(bash.execute("k0", { command: "echo one" }, undefined, undefined, write)).rejects.toThrow();
 			await expect(
-				bash.execute("k1", { command: "rm -f /tmp/never-run-critical" }, undefined, undefined, write),
+				bash.execute("k1", { command: "sudo rm -f /tmp/never-run-critical" }, undefined, undefined, write),
 			).rejects.toThrow("denied by user for this session: bash");
 			expect(approve).toHaveBeenCalledTimes(1);
 			expect(bashRuns).not.toHaveBeenCalled();

@@ -2,6 +2,7 @@ import { expect, vi } from "bun:test";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
+import type { AgentMessage } from "@oh-my-pi/pi-agent-core";
 import type { AuthStorage, Model } from "@oh-my-pi/pi-ai";
 import { buildModel } from "@oh-my-pi/pi-catalog/build";
 import { resetSettingsForTest, Settings } from "@oh-my-pi/pi-coding-agent/config/settings";
@@ -155,6 +156,8 @@ export class FakeAgentSession {
 	customCommands: [] = [];
 	extensionRunner: ExtensionRunner | undefined = undefined;
 	isStreaming = false;
+	/** `/move` reads it to decide whether the move is announced; the fake keeps no transcript. */
+	messages: AgentMessage[] = [];
 	queuedMessageCount = 0;
 	systemPrompt = "system";
 	disposed = false;
