@@ -450,6 +450,10 @@ which is published under the Sustainable Use License: free internal and non-comm
 redistribution only free of charge for non-commercial purposes. `frontend` additionally carries
 its own Apache-2.0 notice (`agent/skills/frontend/ATTRIBUTION.md`). `angular-developer` is
 [angular/skills](https://github.com/angular/skills) (MIT, Google LLC).
+`humanizer` is a verbatim copy of `SKILL.md` and `LICENSE` from
+[blader/humanizer](https://github.com/blader/humanizer) (MIT, Siqi Chen), version 5.0.0 at commit
+`a7d8ee075f06e624024beac0d4485b179a5e16ab`; it edits English prose. To update it, copy the upstream
+root `SKILL.md` over it unchanged and record the new commit here.
 The files under `agent/commands/opsx-*.md` are generated from OpenSpec 1.15.0 (MIT).
 
 ## Follow-ups
