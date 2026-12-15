@@ -4,7 +4,6 @@
  * `session/request_permission` for the pending call and maps the selected option back to the
  * gate's answer.
  */
-import { type EditInspection, editInspect } from "@oh-my-pi/pi-natives";
 import { isRecord, Snowflake, stringProperty } from "@oh-my-pi/pi-utils";
 import { ToolError } from "../../tools/tool-errors";
 import type {
@@ -18,7 +17,7 @@ import type {
 	ClientBridgePermissionOutcome,
 	ClientBridgePermissionToolCall,
 } from "../../session/client-bridge";
-import { approvalOnceLabel } from "../../tools/approval";
+import { approvalOnceLabel, isApprovalDenial } from "../../tools/approval";
 import { resolveToCwd } from "../../tools/path-utils";
 import { ToolAbortError } from "../../tools/tool-errors";
 import type { AcpPermissionRequester } from "./acp-client-bridge";
@@ -44,31 +43,19 @@ export function extractPermissionLocations(args: unknown, cwd: string): { path: 
 }
 
 /**
- * Locations an `edit` payload touches: every file it edits, deletes or moves, and each move's
- * target. Hashline and apply_patch payloads carry only `input`, so the generic extractor finds no
- * path in them; the payload is parsed with each edit syntax until one names a file.
+ * Locations of an approval card: the paths the call's tool names (`approvalTargets`, which parses
+ * an `edit` payload in the tool's own edit mode), else the path arguments.
  */
-export function editPermissionLocations(args: unknown, cwd: string): { path: string; line?: number }[] {
-	if (!isRecord(args)) return [];
-	const argsJson = JSON.stringify(args);
-	const modes = Array.isArray(args.edits) ? ["patch"] : ["hashline", "apply_patch"];
-	for (const mode of modes) {
-		let inspection: EditInspection;
-		try {
-			inspection = editInspect(mode, argsJson);
-		} catch {
-			continue; // The payload does not use this edit mode's syntax.
-		}
-		const out: { path: string; line?: number }[] = [];
-		const push = locationPusher(out, cwd);
-		for (const target of inspection.paths) push(target);
-		for (const op of inspection.fileOps) {
-			push(op.path);
-			push(op.to);
-		}
-		if (out.length > 0) return out;
-	}
-	return extractPermissionLocations(args, cwd);
+function callLocations(
+	args: unknown,
+	targets: readonly string[] | undefined,
+	cwd: string,
+): { path: string; line?: number }[] {
+	if (!targets || targets.length === 0) return extractPermissionLocations(args, cwd);
+	const out: { path: string; line?: number }[] = [];
+	const push = locationPusher(out, cwd);
+	for (const target of targets) push(target);
+	return out;
 }
 
 /** Adds a raw path argument to `out` as an absolute, de-duplicated location; non-paths are skipped. */
@@ -137,31 +124,53 @@ function answerForOption(
 	return { grant: scope, always: always === "always" };
 }
 
-/** The `toolCall` of the permission request: the pending call, or a fresh id for a prompt outside one. */
-function permissionToolCall(prompt: ExtensionApprovalPrompt, cwd: string): ClientBridgePermissionToolCall {
+/**
+ * The `toolCall` of the permission request. A call the client saw announced is referenced by its id.
+ * A call it never saw (a side loop's, a bridged or direct execution) and a prompt outside any call get
+ * a card of their own under a fresh id (`ownCard`): a provider may reuse a call id the client already
+ * shows as finished.
+ */
+function permissionToolCall(
+	prompt: ExtensionApprovalPrompt,
+	cwd: string,
+	isAnnounced: ((toolCallId: string) => boolean) | undefined,
+): { toolCall: ClientBridgePermissionToolCall; ownCard: boolean } {
 	const title = prompt.compact.split("\n", 1)[0] ?? "";
 	const call = prompt.call;
+	const freshId = () => `approval-${Snowflake.next()}`;
 	if (!call) {
-		return { toolCallId: `approval-${Snowflake.next()}`, toolName: "approval", title, status: "pending" };
+		return { toolCall: { toolCallId: freshId(), toolName: "approval", title, status: "pending" }, ownCard: true };
 	}
+	const ownCard = isAnnounced !== undefined && !isAnnounced(call.toolCallId);
 	const command = call.toolName === "bash" && isRecord(call.args) ? stringProperty(call.args, "command") : undefined;
 	return {
-		toolCallId: call.toolCallId,
-		toolName: call.toolName,
-		title,
-		...(call.tier === "exec" ? { kind: "execute" } : {}),
-		status: "pending",
-		rawInput: call.args,
-		...(command ? { content: [{ type: "content", content: { type: "text", text: `$ ${command}` } }] } : {}),
-		locations:
-			call.toolName === "edit"
-				? editPermissionLocations(call.args, cwd)
-				: extractPermissionLocations(call.args, cwd),
+		toolCall: {
+			toolCallId: ownCard ? freshId() : call.toolCallId,
+			toolName: call.toolName,
+			title,
+			...(call.tier === "exec" ? { kind: "execute" } : {}),
+			status: "pending",
+			rawInput: call.args,
+			...(command ? { content: [{ type: "content", content: { type: "text", text: `$ ${command}` } }] } : {}),
+			locations: callLocations(call.args, call.targets, cwd),
+		},
+		ownCard,
 	};
 }
 
 /** Opens a supersede watch for one approval dialog; see `AgentSession.watchApprovalSupersede`. */
 export type WatchApprovalSupersede = (loopSteeringSignal: AbortSignal | undefined) => ApprovalSupersedeWatch;
+
+/** What {@link createAcpApprove} needs from its ACP session. */
+export interface AcpApprovePermissions {
+	request: AcpPermissionRequester;
+	getCwd: () => string;
+	watchSupersede?: WatchApprovalSupersede;
+	/** Whether the client saw this call's `tool_call` and not yet its end. Absent: every call counts as announced. */
+	isAnnounced?: (toolCallId: string) => boolean;
+	/** Sends the terminal `tool_call_update` of a card the request opened under its own id. */
+	finishCard?: (toolCallId: string, status: "completed" | "failed") => Promise<void>;
+}
 
 /**
  * `ExtensionUIContext.approve` for an ACP session: one `session/request_permission` per prompt,
@@ -169,48 +178,72 @@ export type WatchApprovalSupersede = (loopSteeringSignal: AbortSignal | undefine
  * option the request never offered fails the call, and a transport error propagates. With
  * `watchSupersede`, a user steer sent while the request is open supersedes it: the client's dialog
  * is withdrawn (v1 `$/cancel_request`) and the call fails as superseded, so the steer reaches the
- * agent at the next batch boundary instead of waiting behind the dialog.
+ * agent at the next batch boundary instead of waiting behind the dialog. A card the request opened
+ * under its own id is finished once the dialog settles: `completed` when the call was allowed,
+ * otherwise `failed`.
  */
 export function createAcpApprove(
-	request: AcpPermissionRequester,
-	getCwd: () => string,
+	permissions: AcpApprovePermissions,
 	track: InteractionTracker,
-	watchSupersede?: WatchApprovalSupersede,
 ): (prompt: ExtensionApprovalPrompt, dialogOptions?: ExtensionUIDialogOptions) => Promise<ExtensionApprovalAnswer> {
 	return async (prompt, dialogOptions) => {
 		const signal = dialogOptions?.signal;
 		if (signal?.aborted) throw new ToolAbortError("Permission request cancelled");
-		const options = acpPermissionOptions(prompt);
-		const toolCall = permissionToolCall(prompt, getCwd());
-		const watch = watchSupersede?.(dialogOptions?.steeringSignal);
-		const superseded = watch?.signal;
-		if (superseded?.aborted) {
-			watch!.dispose();
-			throw new ToolAbortError("Permission request superseded by user steering");
-		}
-		const { promise: interrupted, resolve: interrupt } = Promise.withResolvers<"aborted" | "superseded">();
-		const abort = () => interrupt("aborted");
-		const supersede = () => interrupt("superseded");
-		// Registered before the request so a supersede settles the race ahead of the request's own
-		// `cancelled` answer to the withdrawn dialog.
-		signal?.addEventListener("abort", abort, { once: true });
-		superseded?.addEventListener("abort", supersede, { once: true });
-		let outcome: ClientBridgePermissionOutcome | "aborted" | "superseded";
+		const { toolCall, ownCard } = permissionToolCall(prompt, permissions.getCwd(), permissions.isAnnounced);
+		let opened = false;
+		let status: "completed" | "failed" = "failed";
+		const request: AcpPermissionRequester = (...args) => {
+			opened = true;
+			return permissions.request(...args);
+		};
 		try {
-			outcome = await track(() => Promise.race([request(toolCall, options, signal, superseded), interrupted]));
+			const answer = await requestApproval({ ...permissions, request }, track, prompt, toolCall, dialogOptions);
+			if (!isApprovalDenial(answer)) status = "completed";
+			return answer;
 		} finally {
-			signal?.removeEventListener("abort", abort);
-			superseded?.removeEventListener("abort", supersede);
-			watch?.dispose();
+			if (ownCard && opened) await permissions.finishCard?.(toolCall.toolCallId, status);
 		}
-		if (outcome === "superseded") throw new ToolAbortError("Permission request superseded by user steering");
-		if (outcome === "aborted" || signal?.aborted || outcome.outcome === "cancelled") {
-			throw new ToolAbortError("Permission request cancelled");
-		}
-		const answer = answerForOption(options, outcome.optionId);
-		if (answer === undefined) {
-			throw new ToolError(`Tool permission response used unknown option ID: ${outcome.optionId}`);
-		}
-		return answer;
 	};
+}
+
+/** One `session/request_permission` round trip for `toolCall`, raced against abort and supersede. */
+async function requestApproval(
+	{ request, watchSupersede }: AcpApprovePermissions,
+	track: InteractionTracker,
+	prompt: ExtensionApprovalPrompt,
+	toolCall: ClientBridgePermissionToolCall,
+	dialogOptions: ExtensionUIDialogOptions | undefined,
+): Promise<ExtensionApprovalAnswer> {
+	const signal = dialogOptions?.signal;
+	const options = acpPermissionOptions(prompt);
+	const watch = watchSupersede?.(dialogOptions?.steeringSignal);
+	const superseded = watch?.signal;
+	if (superseded?.aborted) {
+		watch!.dispose();
+		throw new ToolAbortError("Permission request superseded by user steering");
+	}
+	const { promise: interrupted, resolve: interrupt } = Promise.withResolvers<"aborted" | "superseded">();
+	const abort = () => interrupt("aborted");
+	const supersede = () => interrupt("superseded");
+	// Registered before the request so a supersede settles the race ahead of the request's own
+	// `cancelled` answer to the withdrawn dialog.
+	signal?.addEventListener("abort", abort, { once: true });
+	superseded?.addEventListener("abort", supersede, { once: true });
+	let outcome: ClientBridgePermissionOutcome | "aborted" | "superseded";
+	try {
+		outcome = await track(() => Promise.race([request(toolCall, options, signal, superseded), interrupted]));
+	} finally {
+		signal?.removeEventListener("abort", abort);
+		superseded?.removeEventListener("abort", supersede);
+		watch?.dispose();
+	}
+	if (outcome === "superseded") throw new ToolAbortError("Permission request superseded by user steering");
+	if (outcome === "aborted" || signal?.aborted || outcome.outcome === "cancelled") {
+		throw new ToolAbortError("Permission request cancelled");
+	}
+	const answer = answerForOption(options, outcome.optionId);
+	if (answer === undefined) {
+		throw new ToolError(`Tool permission response used unknown option ID: ${outcome.optionId}`);
+	}
+	return answer;
 }

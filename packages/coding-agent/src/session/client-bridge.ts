@@ -22,8 +22,8 @@ export interface ClientBridgeCapabilities {
 
 export interface ClientBridgePermissionToolCall {
 	toolCallId: string;
-	toolName: string;
-	title: string;
+	toolName?: string;
+	title?: string;
 	kind?: string;
 	status?: "pending" | "in_progress" | "completed" | "failed";
 	rawInput?: unknown;
@@ -80,11 +80,13 @@ export interface ClientBridge {
 	requestPermission?(
 		toolCall: ClientBridgePermissionToolCall,
 		options: ClientBridgePermissionOption[],
+		/**
+		 * Aborts on a hard turn abort. The implementation cancels the pending client dialog and
+		 * resolves cancelled; an already-aborted signal resolves cancelled without opening one.
+		 */
 		signal?: AbortSignal,
 		/**
-		 * Aborts when a user steer is queued onto the live turn while this
-		 * elicit is open. The implementation should cancel its pending client
-		 * dialog and resolve cancelled instead of waiting behind the steer.
+		 * Aborts when a user steer supersedes the dialog; handled like `signal`.
 		 */
 		steeringSignal?: AbortSignal,
 	): Promise<ClientBridgePermissionOutcome>;

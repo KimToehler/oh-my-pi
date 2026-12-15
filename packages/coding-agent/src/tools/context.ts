@@ -37,6 +37,8 @@ declare module "@oh-my-pi/pi-agent-core" {
 		 * the returned release runs. Absent when nothing would background the run.
 		 */
 		awaitingVerdict?(): () => void;
+		/** Set when no approval prompt may open: a call that would need one fails, saying why (a reason clause). */
+		approvalUnavailable?: string;
 		/** Reports the approval tier resolved after an extension rewrites a tool command's input, so dispatch metadata describes the input that ran. */
 		toolCommandTierResolved?(tier: "read" | "write" | "exec"): void;
 		/** Set only after an interactive prompt approves provider computer safety checks. */

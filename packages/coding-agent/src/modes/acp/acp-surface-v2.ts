@@ -219,6 +219,11 @@ export class AcpSurfaceV2 implements AcpSurface<AcpWireV2> {
 				}
 				// Response already sent: the failure ends the foreground this prompt owns.
 				if (ownWork) {
+					// A Stop already ended this prompt; the abort making its run reject must not fail it again.
+					if (ownWork.cancelRequested) {
+						logger.debug("ACP v2 prompt run rejected after cancel", { error: wire });
+						return;
+					}
 					ownWork.deferredError ??= wire;
 					if (!(await this.#host.awaitSteeredBuiltins(record, ownWork, true))) return;
 					this.onForegroundEnd(record, ownWork, { error: wire });

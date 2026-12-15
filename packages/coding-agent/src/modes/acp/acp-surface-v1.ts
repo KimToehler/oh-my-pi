@@ -214,6 +214,12 @@ export class AcpSurfaceV1 implements AcpSurface<AcpWireV1> {
 				// can still escape builtin commands. Type it for the wire instead of letting
 				// transport.ts wrap it as a generic -32603 internal error.
 				this.#host.runPromptOrCommand(record, converted.text, converted.images).catch(async (error: unknown) => {
+					// A Stop already answered this prompt; the abort making its run reject must not
+					// settle it again, nor a prompt that has since taken the slot.
+					if (work.cancelRequested || this.activeWork(record) !== work) {
+						logger.debug("ACP prompt run rejected after cancel/supersede", { error });
+						return;
+					}
 					const failure =
 						error instanceof AgentBusyError
 							? RequestError.sessionBusy(error.message, {
@@ -302,8 +308,8 @@ export class AcpSurfaceV1 implements AcpSurface<AcpWireV1> {
 		return turn !== undefined && !turn.settled && !turn.work.cancelRequested;
 	}
 
-	acceptsUpdates(): boolean {
-		return true;
+	acceptsUpdates(record: ManagedSessionRecord, work: ForegroundWork): boolean {
+		return this.activeWork(record) === work;
 	}
 
 	mapUpdate(event: AgentSessionEvent, sessionId: string, options: AcpEventMapperOptions): SessionNotification[] {

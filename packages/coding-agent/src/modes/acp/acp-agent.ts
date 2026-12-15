@@ -143,8 +143,8 @@ import {
 	TTS_SPEED_MIN,
 	TTS_SPEED_OPTIONS,
 } from "../../tts/models";
-import { createAcpApprove, type WatchApprovalSupersede } from "./acp-approval";
-import { type AcpPermissionRequester, createAcpClientBridge } from "./acp-client-bridge";
+import { type AcpApprovePermissions, createAcpApprove } from "./acp-approval";
+import { createAcpClientBridge } from "./acp-client-bridge";
 import {
 	buildTurnUsage,
 	cloneUsageStatistics,
@@ -875,11 +875,7 @@ export function createAcpExtensionUiContext(
 	clientCapabilities: ClientCapabilities | undefined,
 	track: InteractionTracker = run => run(),
 	sendFormElicitation: FormElicitationTransport = request => sendV1FormElicitation(connection, request),
-	permissions?: {
-		request: AcpPermissionRequester;
-		getCwd: () => string;
-		watchSupersede?: WatchApprovalSupersede;
-	},
+	permissions?: AcpApprovePermissions,
 ): ExtensionUIContext {
 	const elicit = (...args: Parameters<typeof elicitFromAcpClient>) => track(() => elicitFromAcpClient(...args));
 	const supportsForm = clientCapabilities?.elicitation?.form != null;
@@ -917,7 +913,7 @@ export function createAcpExtensionUiContext(
 		supportsEditor: false,
 		...(permissions
 			? {
-					approve: createAcpApprove(permissions.request, permissions.getCwd, track, permissions.watchSupersede),
+					approve: createAcpApprove(permissions, track),
 				}
 			: {}),
 		select: async (title, options, dialogOptions) => {
@@ -1403,6 +1399,32 @@ export class AcpAgent implements Agent {
 		}
 	}
 
+	/**
+	 * Whether `work` may still send a frame: it is the foreground and a cancel has not given up on
+	 * its accepted deliveries. Check right before each send; nothing may be awaited in between.
+	 */
+	#canDeliver(record: ManagedSessionRecord, work: ForegroundWork): boolean {
+		return !work.deliveryExpired && this.#surface.acceptsUpdates(record, work);
+	}
+
+	/**
+	 * Run one slash-command delivery as an in-flight turn delivery: a cancel arriving while it is
+	 * pending waits for it before the prompt response, as for a streamed event's frames.
+	 */
+	async #trackCommandDelivery(record: ManagedSessionRecord, send: () => Promise<void>): Promise<void> {
+		const token = Symbol("acp-command-delivery");
+		const delivery = send();
+		record.promptEventHandlers.set(
+			token,
+			delivery.catch(() => undefined),
+		);
+		try {
+			await delivery;
+		} finally {
+			record.promptEventHandlers.delete(token);
+		}
+	}
+
 	#trackExtensionUserMessage(record: ManagedSessionRecord, task: Promise<void>): void {
 		const tracked = task.catch((error: unknown) => {
 			logger.warn("ACP extension sendUserMessage failed", { error });
@@ -1463,10 +1485,10 @@ export class AcpAgent implements Agent {
 			cwd: record.session.sessionManager.getCwd(),
 			signal: turn?.work.abortController.signal,
 			output: async output => {
-				if (turn?.settled || turn?.work.cancelRequested) return;
+				if (turn?.settled || turn?.work.cancelRequested || (turn && !this.#canDeliver(record, turn.work))) return;
 				await this.#emitCommandOutput(record, output);
 			},
-			refreshCommands: () => this.#emitAvailableCommandsUpdate(record),
+			refreshCommands: () => this.#trackCommandDelivery(record, () => this.#emitAvailableCommandsUpdate(record)),
 			reloadPlugins: () => this.#reloadPluginState(record),
 			// `/mcp reauth` writes config-file credentials: reconnect the live
 			// manager's entry (with its client-supplied auth surface cleared, a
@@ -1499,14 +1521,16 @@ export class AcpAgent implements Agent {
 				await this.#waitForPromptEventHandlers(record);
 			},
 			notifyTitleChanged: async () => {
-				await this.#emit({
-					sessionId: record.protocolSessionId,
-					update: {
-						sessionUpdate: "session_info_update",
-						title: record.session.sessionName,
-						updatedAt: new Date().toISOString(),
-					},
-				});
+				await this.#trackCommandDelivery(record, () =>
+					this.#emit({
+						sessionId: record.protocolSessionId,
+						update: {
+							sessionUpdate: "session_info_update",
+							title: record.session.sessionName,
+							updatedAt: new Date().toISOString(),
+						},
+					}),
+				);
 			},
 			notifyConfigChanged: async options => {
 				// Once lifetime delivery is ready, model/thinking events already
@@ -1515,7 +1539,7 @@ export class AcpAgent implements Agent {
 					await this.#waitForPromptEventHandlers(record);
 					return;
 				}
-				await this.#pushConfigOptionUpdate(record);
+				await this.#trackCommandDelivery(record, () => this.#pushConfigOptionUpdate(record));
 			},
 		};
 	}
@@ -1660,7 +1684,7 @@ export class AcpAgent implements Agent {
 	): Promise<boolean> {
 		if (!work) return false;
 		while (work.pendingBuiltinSteers > 0) await work.builtinSteerLane;
-		if (this.#surface.activeWork(record) !== work) return false;
+		if (this.#surface.activeWork(record) !== work || work.cancelRequested) return false;
 		return !(deferToWaiter && work.quiescenceWait);
 	}
 
@@ -1760,6 +1784,10 @@ export class AcpAgent implements Agent {
 		if (work.cleanup) {
 			return work.cleanup;
 		}
+		// The abort may have finished while an accepted update is still draining: a second cancel
+		// or a close must not abort again in that window.
+		if (work.cancelBegun) return Promise.resolve();
+		work.cancelBegun = true;
 		work.cancelRequested = true;
 		// Before the abort: the aborted run's own agent_end must not schedule a goal turn, and its
 		// late interrupted pause is bound to the transcript running now. The actor compensates any
@@ -1788,11 +1816,50 @@ export class AcpAgent implements Agent {
 		});
 		const cleanup = this.#runCancelCleanup(record, work, goalStop, reason, notifyOpenTools);
 		work.cleanup = cleanup;
+		// Frames the client accepted before the cancel still reach it ahead of the response.
+		const accepted = [...record.promptEventHandlers];
+		if (accepted.length === 0) {
+			this.#finishCancelled(record, work);
+		} else {
+			void this.#finishCancelledAfterDeliveries(record, work, accepted);
+		}
+		return cleanup;
+	}
+
+	#finishCancelled(record: ManagedSessionRecord, work: ForegroundWork): void {
+		if (this.#surface.activeWork(record) !== work) return;
 		this.#finishPrompt(record, {
 			stopReason: "cancelled",
 			usage: buildTurnUsage(work, record.session.sessionManager.getUsageStatistics()),
 		});
-		return cleanup;
+	}
+
+	/**
+	 * Answer a cancelled work once the updates accepted before the cancel were sent, bounded by the
+	 * cancel cleanup timeout. At the bound the work stops sending: a stuck client cannot hold the
+	 * next prompt behind late frames.
+	 */
+	async #finishCancelledAfterDeliveries(
+		record: ManagedSessionRecord,
+		work: ForegroundWork,
+		accepted: Array<[symbol, Promise<void>]>,
+	): Promise<void> {
+		const deadline = Promise.withResolvers<void>();
+		const timer = setTimeout(deadline.resolve, this.#cancelCleanupTimeoutMs);
+		try {
+			const expired = await Promise.race([
+				Promise.allSettled(accepted.map(([, handler]) => handler)).then(() => false),
+				deadline.promise.then(() => true),
+			]);
+			if (expired) {
+				work.deliveryExpired = true;
+				// Abandoned: the next prompt's end-of-turn waits must not queue behind a stuck client.
+				for (const [token] of accepted) record.promptEventHandlers.delete(token);
+			}
+		} finally {
+			clearTimeout(timer);
+		}
+		this.#finishCancelled(record, work);
 	}
 
 	async #runCancelCleanup(
@@ -2657,7 +2724,7 @@ export class AcpAgent implements Agent {
 			resolveImageData: resolveImageDataForAcp,
 		})) {
 			// A cancel or close between two notifications of one event ends `work`; v2 then drops the rest.
-			if (!this.#surface.acceptsUpdates(record, work)) break;
+			if (!this.#canDeliver(record, work)) break;
 			if (event.type === "tool_execution_update") {
 				// Skip a frame identical to the last one sent for this call. Check and store happen before the
 				// first `await`, so concurrent handlers compare in event order.
@@ -2691,7 +2758,7 @@ export class AcpAgent implements Agent {
 		}
 		if (event.type === "turn_end") {
 			// One model turn finished: refresh the client's context meter mid-prompt.
-			await this.#emitUsageUpdate(record);
+			if (this.#canDeliver(record, work)) await this.#emitUsageUpdate(record);
 		}
 		this.#clearLiveAssistantMessageAfterEvent(record, event);
 
@@ -2703,7 +2770,7 @@ export class AcpAgent implements Agent {
 			if (!repeat) {
 				await this.#flushMissedFinalAssistantText(record, work, event);
 				await this.#flushUnreportedTurnError(record, work, event);
-				await this.#emitEndOfTurnUpdates(record);
+				await this.#emitEndOfTurnUpdates(record, work);
 			}
 			// Live-message tracking is per assistant reply: reset after this reply's
 			// own fallback so a background-job wake reply gets a fresh message id.
@@ -2724,10 +2791,11 @@ export class AcpAgent implements Agent {
 		if (work.quiescenceWait) return;
 		work.quiescenceWait = this.#waitForAcpPromptIdle(record, work, token);
 		await work.quiescenceWait;
-		if (this.#surface.activeWork(record) !== work) return;
+		// A cancel ends the work with its own deferred response; this waiter must not settle it first.
+		if (this.#surface.activeWork(record) !== work || work.cancelRequested) return;
 		// A goal completed or dropped during this prompt: report default mode inside the turn.
 		await record.goal.syncAgentModeChange();
-		if (this.#surface.activeWork(record) !== work) return;
+		if (this.#surface.activeWork(record) !== work || work.cancelRequested) return;
 		if (work.deferredError !== undefined) {
 			this.#finishPrompt(record, undefined, work.deferredError);
 			return;
@@ -2773,7 +2841,7 @@ export class AcpAgent implements Agent {
 		if (text.length === 0) {
 			return;
 		}
-		if (!this.#surface.acceptsUpdates(record, work)) return;
+		if (!this.#canDeliver(record, work)) return;
 		progress.textEmitted = true;
 		await this.#emit({
 			sessionId: record.protocolSessionId,
@@ -2814,7 +2882,7 @@ export class AcpAgent implements Agent {
 		if (!errorMessage || isSilentAbort(lastAssistant)) {
 			return;
 		}
-		if (!this.#surface.acceptsUpdates(record, work)) return;
+		if (!this.#canDeliver(record, work)) return;
 		await this.#emit({
 			sessionId: record.protocolSessionId,
 			update: {
@@ -2929,14 +2997,16 @@ export class AcpAgent implements Agent {
 		if (!text) {
 			return;
 		}
-		await this.#emit({
-			sessionId: record.protocolSessionId,
-			update: {
-				sessionUpdate: "agent_message_chunk",
-				content: { type: "text", text },
-				messageId: crypto.randomUUID(),
-			},
-		});
+		await this.#trackCommandDelivery(record, () =>
+			this.#emit({
+				sessionId: record.protocolSessionId,
+				update: {
+					sessionUpdate: "agent_message_chunk",
+					content: { type: "text", text },
+					messageId: crypto.randomUUID(),
+				},
+			}),
+		);
 	}
 
 	#assertAbsoluteCwd(cwd: string): void {
@@ -3646,12 +3716,11 @@ export class AcpAgent implements Agent {
 	}
 
 	async #emitAvailableCommandsUpdate(record: ManagedSessionRecord): Promise<void> {
+		// Built before the send starts: the frame goes out in the same step the delivery is tracked.
+		const availableCommands = await this.#buildAvailableCommands(record.session);
 		await this.#emit({
 			sessionId: record.protocolSessionId,
-			update: {
-				sessionUpdate: "available_commands_update",
-				availableCommands: await this.#buildAvailableCommands(record.session),
-			},
+			update: { sessionUpdate: "available_commands_update", availableCommands },
 		});
 	}
 
@@ -3668,7 +3737,7 @@ export class AcpAgent implements Agent {
 		clearPluginRootsAndCaches(projectPath ? [projectPath] : undefined);
 		await refreshAgentDiscovery(cwd, record.session.effectiveExtensionRoots);
 		await record.session.refreshSkillsAndCommands();
-		await this.#emitAvailableCommandsUpdate(record);
+		await this.#trackCommandDelivery(record, () => this.#emitAvailableCommandsUpdate(record));
 	}
 
 	async #emitUsageUpdate(record: ManagedSessionRecord): Promise<void> {
@@ -3689,9 +3758,11 @@ export class AcpAgent implements Agent {
 		});
 	}
 
-	async #emitEndOfTurnUpdates(record: ManagedSessionRecord): Promise<void> {
+	async #emitEndOfTurnUpdates(record: ManagedSessionRecord, work: ForegroundWork): Promise<void> {
 		const sessionId = record.protocolSessionId;
+		if (!this.#canDeliver(record, work)) return;
 		await this.#emitUsageUpdate(record);
+		if (!this.#canDeliver(record, work)) return;
 
 		await this.#emit({
 			sessionId,
@@ -3781,6 +3852,12 @@ export class AcpAgent implements Agent {
 					),
 				getCwd: () => record.session.sessionManager.getCwd(),
 				watchSupersede: loopSteeringSignal => record.session.watchApprovalSupersede(loopSteeringSignal),
+				isAnnounced: toolCallId => record.openToolCallIds.has(toolCallId),
+				finishCard: (toolCallId, status) =>
+					this.#emit({
+						sessionId: record.protocolSessionId,
+						update: { sessionUpdate: "tool_call_update", toolCallId, status },
+					}),
 			},
 		);
 		// Every client gets the tool UI context, so approvals reach `approve` (a permission request)

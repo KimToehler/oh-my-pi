@@ -53,11 +53,14 @@ const VOLATILE_NUMBER_KEYS: Record<string, true> = {
  *  3. ISO-8601 timestamps (session `updatedAt`, header timestamps, file-name timestamps): replaced by `<TIMESTAMP>`.
  *     Session file names carry a compact timestamp too; it is replaced with the same token.
  *  4. Clock/duration numbers: values under keys in {@link VOLATILE_NUMBER_KEYS} become `<NUMBER>`.
- *  5. The string under a `version` key (`agentInfo.version` is the package version, bumped every release):
+ *  5. Own-card approval ids (`approval-<snowflake>`, a fresh id per permission request for a call the client never
+ *     saw announced): replaced by `<APPROVAL-n>`, numbered by first appearance like UUIDs.
+ *  6. The string under a `version` key (`agentInfo.version` is the package version, bumped every release):
  *     replaced by `<VERSION>` so a release does not invalidate the fixtures.
  */
 function createNormalizer(roots: string[]): (frame: unknown) => unknown {
 	const uuids = new Map<string, string>();
+	const approvalIds = new Map<string, string>();
 	const rootPatterns = roots.map(root => new RegExp(root.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"));
 	const normalizeString = (value: string): string => {
 		let result = value;
@@ -68,6 +71,14 @@ function createNormalizer(roots: string[]): (frame: unknown) => unknown {
 			if (!token) {
 				token = `<UUID-${uuids.size + 1}>`;
 				uuids.set(key, token);
+			}
+			return token;
+		});
+		result = result.replace(/approval-[0-9a-f]+/g, match => {
+			let token = approvalIds.get(match);
+			if (!token) {
+				token = `<APPROVAL-${approvalIds.size + 1}>`;
+				approvalIds.set(match, token);
 			}
 			return token;
 		});

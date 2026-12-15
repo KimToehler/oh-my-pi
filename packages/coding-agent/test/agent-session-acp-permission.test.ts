@@ -21,7 +21,7 @@ import { ExtensionToolWrapper } from "@oh-my-pi/pi-coding-agent/extensibility/ex
 import type { EvalPreludeDefinition } from "@oh-my-pi/pi-coding-agent/eval/preludes";
 import { invokeEvalPrelude } from "@oh-my-pi/pi-coding-agent/eval/preludes";
 import { createAcpExtensionUiContext } from "@oh-my-pi/pi-coding-agent/modes/acp/acp-agent";
-import type { WatchApprovalSupersede } from "@oh-my-pi/pi-coding-agent/modes/acp/acp-approval";
+import type { AcpApprovePermissions } from "@oh-my-pi/pi-coding-agent/modes/acp/acp-approval";
 import type { AcpPermissionRequester } from "@oh-my-pi/pi-coding-agent/modes/acp/acp-client-bridge";
 import { createAgentSession } from "@oh-my-pi/pi-coding-agent/sdk";
 import { callSessionTool } from "@oh-my-pi/pi-coding-agent/eval/js/tool-bridge";
@@ -141,12 +141,12 @@ function initializeAcpUi(
 	runner: ExtensionRunner,
 	cwd: string,
 	request: AcpPermissionRequester,
-	watchSupersede?: WatchApprovalSupersede,
+	session: Omit<AcpApprovePermissions, "request" | "getCwd"> = {},
 ): void {
 	const ui = createAcpExtensionUiContext({} as never, () => "acp-session", {}, undefined, undefined, {
+		...session,
 		request,
 		getCwd: () => cwd,
-		watchSupersede,
 	});
 	runner.initialize(
 		{
@@ -254,6 +254,42 @@ describe("acp approve", () => {
 			rawInput: { command: "echo acp-ran" },
 			content: [{ type: "content", content: { type: "text", text: "$ echo acp-ran" } }],
 		});
+	});
+
+	it("acp approve: a call the client never saw gets its own card, finished once the dialog settles", async () => {
+		const client = acpClient(pick("allow_once"), pick("reject_once"), pick("allow_once"));
+		const cwd = workspace();
+		const sessionManager = SessionManager.inMemory(cwd);
+		const runner = new ExtensionRunner([], new ExtensionRuntime(), cwd, sessionManager, modelRegistry);
+		const finished: [string, string][] = [];
+		initializeAcpUi(runner, cwd, client.request, {
+			isAnnounced: toolCallId => toolCallId === "seen",
+			finishCard: async (toolCallId, status) => {
+				finished.push([toolCallId, status]);
+			},
+		});
+		const bashInner = new BashTool(toolSession(cwd));
+		vi.spyOn(bashInner, "execute").mockImplementation(async () => ({ content: [] }));
+		const bash = new ExtensionToolWrapper(bashInner as AgentTool, runner);
+		const always = toolContext(sessionManager, { "tools.approvalMode": "always-ask" });
+
+		await bash.execute("side", { command: "echo side" }, undefined, undefined, always);
+		await expect(bash.execute("side", { command: "echo again" }, undefined, undefined, always)).rejects.toThrow(
+			"denied by user",
+		);
+		await bash.execute("seen", { command: "echo seen" }, undefined, undefined, always);
+
+		const [first, second, announced] = client.requests.map(request => request.toolCall);
+		// A fresh id per unannounced call: a reused provider id must not reopen a card the client finished.
+		expect(first!.toolCallId).toMatch(/^approval-/);
+		expect(second!.toolCallId).toMatch(/^approval-/);
+		expect(second!.toolCallId).not.toBe(first!.toolCallId);
+		expect(first).toMatchObject({ toolName: "bash", status: "pending", rawInput: { command: "echo side" } });
+		expect(announced!.toolCallId).toBe("seen");
+		expect(finished).toEqual([
+			[first!.toolCallId, "completed"],
+			[second!.toolCallId, "failed"],
+		]);
 	});
 
 	it("acp approve: always-ask sends exactly one request per call", async () => {
@@ -963,7 +999,9 @@ async function createSessionWithMockModel(
 	let gated = tools;
 	if (client) {
 		const runner = new ExtensionRunner([], new ExtensionRuntime(), cwd, sessionManager, modelRegistry);
-		initializeAcpUi(runner, cwd, client.request, loop => liveSession!.watchApprovalSupersede(loop));
+		initializeAcpUi(runner, cwd, client.request, {
+			watchSupersede: loop => liveSession!.watchApprovalSupersede(loop),
+		});
 		gated = tools.map(tool => new ExtensionToolWrapper(tool, runner) as AgentTool);
 	}
 	const loopSteeringSignal = options.loopSteeringSignal;
@@ -1022,6 +1060,28 @@ describe("acp steering", () => {
 		const result = session.agent.state.messages.find(message => message.role === "toolResult");
 		expect(JSON.stringify(result)).toContain("Permission request superseded by user steering");
 		expect(userTextIndex(session, "use the other parser")).toBeGreaterThanOrEqual(0);
+	});
+
+	it("acp steering: in wait mode a user steer leaves the request open", async () => {
+		const client = acpClient("hang");
+		const deleteTool = countingTool("delete");
+		const session = await createSessionWithMockModel(
+			[deleteTool],
+			[deleteCall("call-delete-wait"), { content: ["done"] }],
+			{ client },
+		);
+		session.agent.setInterruptMode("wait");
+		const promptDone = session.prompt("delete something");
+		await client.asked;
+
+		// The arrival signal fires inside the admission `joinActiveTurn` awaits, so a supersede would already show.
+		expect(await session.joinActiveTurn("after this, use the other parser")).toBe(true);
+		expect(client.requests).toHaveLength(1);
+		expect(client.requests[0]!.steeringSignal?.aborted).toBe(false);
+
+		await session.abort();
+		await promptDone;
+		expect(deleteTool.runs).toBe(0);
 	});
 
 	it("acp steering: an agent-authored steer leaves the request open until a user steer arrives", async () => {

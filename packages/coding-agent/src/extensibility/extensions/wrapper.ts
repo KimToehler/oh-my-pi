@@ -533,6 +533,10 @@ export class ExtensionToolWrapper<TParameters extends TSchema = TSchema, TDetail
 		}
 
 		if (approvalCheck.required) {
+			if (context?.approvalUnavailable) {
+				cancelPreflight();
+				throw new Error(`Tool "${this.tool.name}" requires approval, but ${context.approvalUnavailable}.`);
+			}
 			const scheduledCall = context?.toolCall?.toolCalls[context.toolCall.index];
 			if (
 				scheduledCall?.id === toolCallId &&
@@ -561,7 +565,13 @@ export class ExtensionToolWrapper<TParameters extends TSchema = TSchema, TDetail
 								: [],
 							sessionSubject: sessionScope?.subject,
 							grants: cacheTargets,
-							call: { toolCallId, toolName: this.tool.name, args: promptArgs, tier: resolved.tier },
+							call: {
+								toolCallId,
+								toolName: this.tool.name,
+								args: promptArgs,
+								tier: resolved.tier,
+								...(this.tool.approvalTargets ? { targets: this.tool.approvalTargets(promptArgs) } : {}),
+							},
 						});
 					},
 					{

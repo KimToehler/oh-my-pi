@@ -10,6 +10,7 @@ import type { MockResponse } from "@oh-my-pi/pi-ai/providers/mock";
 import { cfgExtensions } from "@oh-my-pi/pi-coding-agent/extensibility/settings";
 import { resolveLocalUrlToPath } from "@oh-my-pi/pi-coding-agent/internal-urls";
 import * as oauthFlowModule from "@oh-my-pi/pi-coding-agent/mcp/oauth-flow";
+import * as statsDashboard from "@oh-my-pi/pi-coding-agent/slash-commands/helpers/stats-dashboard";
 import { createAcpExtensionUiContext } from "@oh-my-pi/pi-coding-agent/modes/acp/acp-agent";
 import { createAcpConnection } from "@oh-my-pi/pi-coding-agent/modes/acp/acp-mode";
 import { type AgentRef, AgentRegistry } from "@oh-my-pi/pi-coding-agent/registry/agent-registry";
@@ -2565,6 +2566,8 @@ describe("ACP agent", () => {
 				}
 			},
 		});
+		// The cancelled response waits for accepted updates up to this bound; the client holds one.
+		harness.agent.setCancelCleanupTimeoutForTesting(20);
 		const created = await harness.agent.newSession({ cwd: harness.cwdA, mcpServers: [] });
 		const session = harness.findSession(created.sessionId)!;
 		session.promptGate = Promise.withResolvers<void>().promise;
@@ -4240,6 +4243,373 @@ describe("ACP agent", () => {
 		}
 	});
 
+	/** Blocks `waitForIdle` until released; `blocked` resolves when it is first entered. */
+	function blockIdle(session: FakeAgentSession) {
+		const blocked = Promise.withResolvers<void>();
+		const release = Promise.withResolvers<void>();
+		session.waitForIdleBlocker = async () => {
+			blocked.resolve();
+			await release.promise;
+		};
+		return { blocked: blocked.promise, release: () => release.resolve() };
+	}
+
+	/** Delivers `events` to every subscriber of `session`, in order, synchronously. */
+	function emitAll(session: FakeAgentSession, ...events: unknown[]): void {
+		for (const event of events) {
+			for (const listener of session.listeners()) listener(event as AgentSessionEvent);
+		}
+	}
+
+	/** Replaces `prompt` with one that runs `turn` synchronously inside a streaming window. */
+	function scriptPrompt(session: FakeAgentSession, turn: () => void, handled = true): void {
+		session.prompt = async text => {
+			session.promptCalls.push(text);
+			session.isStreaming = true;
+			turn();
+			session.isStreaming = false;
+			return handled;
+		};
+	}
+
+	/** Whether `promise` settles before the next macrotask. */
+	function settlesThisTick(promise: Promise<unknown>): Promise<boolean> {
+		return Promise.race([promise.then(() => true), Bun.sleep(0).then(() => false)]);
+	}
+
+	function rejectionOf(promise: Promise<unknown>): Promise<unknown> {
+		return promise.then(
+			() => undefined,
+			(error: unknown) => error,
+		);
+	}
+
+	function sentUpdates(harness: AgentHarness) {
+		return harness.updates.map(notification => notification.update);
+	}
+
+	function chunkTextsOf(harness: AgentHarness): string[] {
+		return sentUpdates(harness).flatMap(update =>
+			update.sessionUpdate === "agent_message_chunk" && update.content.type === "text" ? [update.content.text] : [],
+		);
+	}
+
+	function toolUpdatesOf(harness: AgentHarness, toolCallId: string) {
+		return sentUpdates(harness).filter(update => "toolCallId" in update && update.toolCallId === toolCallId);
+	}
+
+	function planUpdatesOf(harness: AgentHarness) {
+		return sentUpdates(harness).filter(update => update.sessionUpdate === "plan");
+	}
+
+	/** A `tool_execution_end` for an MCP-style tool. */
+	function mcpToolEnd(toolCallId: string, text: string) {
+		return {
+			type: "tool_execution_end",
+			toolCallId,
+			toolName: "mcp_example",
+			isError: false,
+			result: { content: [{ type: "text", text }], details: {} },
+		};
+	}
+
+	/** A `todo` tool end whose single result expands into a tool update plus a `plan` update. */
+	function todoToolEnd(toolCallId: string, content: string) {
+		return {
+			type: "tool_execution_end",
+			toolCallId,
+			toolName: "todo",
+			isError: false,
+			result: {
+				content: [{ type: "text", text: "updated" }],
+				details: { phases: [{ name: "Work", tasks: [{ content, status: "pending" }] }] },
+			},
+		};
+	}
+
+	/** Holds each `tool_call_update` of `toolCallId` until `release` resolves; `blocked` resolves at the first. */
+	function holdToolUpdate(toolCallId: string) {
+		const blocked = Promise.withResolvers<void>();
+		const release = Promise.withResolvers<void>();
+		return {
+			blocked: blocked.promise,
+			release: () => release.resolve(),
+			sessionUpdateHook: async ({ update }: SessionNotification) => {
+				if (update.sessionUpdate === "tool_call_update" && update.toolCallId === toolCallId) {
+					blocked.resolve();
+					await release.promise;
+				}
+			},
+		};
+	}
+
+	it("returns cancelled without draining drain passes when cancelled during the agent end idle wait", async () => {
+		const { harness, sessionId, session } = await openNewSession();
+		const idle = blockIdle(session);
+		const prompt = promptText(harness, sessionId, "cancel during idle");
+		await idle.blocked;
+		try {
+			await harness.agent.cancel({ sessionId });
+			idle.release();
+			expect((await prompt).stopReason).toBe("cancelled");
+			expect(session.waitForIdleCalls).toBe(1);
+		} finally {
+			idle.release();
+		}
+	});
+
+	it("waits for a delayed tool result before the prompt response even with overlapping agent ends", async () => {
+		const hold = holdToolUpdate("mcp-slow");
+		const { harness, sessionId, session } = await openNewSession({ sessionUpdateHook: hold.sessionUpdateHook });
+		scriptPrompt(session, () =>
+			emitAll(
+				session,
+				mcpToolEnd("mcp-slow", "result delivered"),
+				{ type: "agent_end", messages: [] },
+				{ type: "agent_end", messages: [] },
+			),
+		);
+		const prompt = promptText(harness, sessionId, "run MCP tool");
+		await hold.blocked;
+		try {
+			expect(await settlesThisTick(prompt)).toBe(false);
+			hold.release();
+			expect(await prompt).toMatchObject({ stopReason: "end_turn" });
+			expect(toolUpdatesOf(harness, "mcp-slow")).toEqual([
+				expect.objectContaining({
+					sessionUpdate: "tool_call_update",
+					status: "completed",
+					content: expect.arrayContaining([
+						{ type: "content", content: { type: "text", text: "result delivered" } },
+					]),
+				}),
+			]);
+		} finally {
+			hold.release();
+		}
+	});
+
+	it("waits for a follow-up tool update started during the first agent end idle wait", async () => {
+		const hold = holdToolUpdate("followup-slow");
+		const { harness, sessionId, session } = await openNewSession({ sessionUpdateHook: hold.sessionUpdateHook });
+		let followedUp = false;
+		session.waitForIdleBlocker = async () => {
+			if (followedUp) return;
+			followedUp = true;
+			emitAll(session, mcpToolEnd("followup-slow", "followup result"), {
+				type: "agent_end",
+				messages: [{ ...makeAssistantMessage("partial follow-up"), stopReason: "length" }],
+			});
+		};
+		const prompt = promptText(harness, sessionId, "run followup");
+		await hold.blocked;
+		try {
+			expect(await settlesThisTick(prompt)).toBe(false);
+			hold.release();
+			expect((await prompt).stopReason).toBe("max_tokens");
+			expect(toolUpdatesOf(harness, "followup-slow")).toHaveLength(1);
+		} finally {
+			hold.release();
+		}
+	});
+
+	it("drops a cancelled slash command's late output after the next prompt starts", async () => {
+		const blocked = Promise.withResolvers<void>();
+		const release = Promise.withResolvers<void>();
+		const resumed = Promise.withResolvers<void>();
+		const nextStarted = Promise.withResolvers<void>();
+		const nextRelease = Promise.withResolvers<void>();
+		const launch = spyOn(statsDashboard, "launchStatsDashboard").mockImplementation(async () => {
+			blocked.resolve();
+			await release.promise;
+			return {
+				url: "http://localhost",
+				get message() {
+					resumed.resolve();
+					return "late dashboard result";
+				},
+			};
+		});
+		try {
+			const { harness, sessionId, session } = await openNewSession();
+			session.prompt = async () => {
+				nextStarted.resolve();
+				await nextRelease.promise;
+				emitAll(session, { type: "agent_end", messages: [makeAssistantMessage("next done")] });
+				return true;
+			};
+			const first = promptText(harness, sessionId, "/stats");
+			await blocked.promise;
+			expect(chunkTextsOf(harness)).toContain("Syncing session files...");
+			const cancel = harness.agent.cancel({ sessionId });
+			const next = promptText(harness, sessionId, "next turn");
+			await cancel;
+			expect((await first).stopReason).toBe("cancelled");
+			await nextStarted.promise;
+			release.resolve();
+			await resumed.promise;
+			await Bun.sleep(0);
+			expect(chunkTextsOf(harness)).not.toContain("late dashboard result");
+			nextRelease.resolve();
+			await next;
+		} finally {
+			nextRelease.resolve();
+			release.resolve();
+			launch.mockRestore();
+		}
+	});
+
+	it("drains an in-flight slash command chunk before the cancelled response", async () => {
+		const blocked = Promise.withResolvers<void>();
+		const release = Promise.withResolvers<void>();
+		const launch = spyOn(statsDashboard, "launchStatsDashboard").mockResolvedValue({
+			url: "http://localhost",
+			message: "dashboard",
+		});
+		try {
+			const { harness, sessionId } = await openNewSession({
+				sessionUpdateHook: async ({ update }) => {
+					if (
+						update.sessionUpdate === "agent_message_chunk" &&
+						update.content.type === "text" &&
+						update.content.text === "Syncing session files..."
+					) {
+						blocked.resolve();
+						await release.promise;
+					}
+				},
+			});
+			const first = promptText(harness, sessionId, "/stats");
+			await blocked.promise;
+			const cancel = harness.agent.cancel({ sessionId });
+			expect(await settlesThisTick(first)).toBe(false);
+			release.resolve();
+			await cancel;
+			expect((await first).stopReason).toBe("cancelled");
+			expect(chunkTextsOf(harness)).toContain("Syncing session files...");
+		} finally {
+			release.resolve();
+			launch.mockRestore();
+		}
+	});
+
+	it("drains an accepted multi-update handler before a cancelled prompt response", async () => {
+		const hold = holdToolUpdate("cancel-todo");
+		const { harness, sessionId, session } = await openNewSession({ sessionUpdateHook: hold.sessionUpdateHook });
+		scriptPrompt(session, () => emitAll(session, todoToolEnd("cancel-todo", "Finish")));
+		const prompt = promptText(harness, sessionId, "cancel during result");
+		await hold.blocked;
+		const cancel = harness.agent.cancel({ sessionId });
+		try {
+			expect(await settlesThisTick(prompt)).toBe(false);
+			hold.release();
+			await cancel;
+			expect((await prompt).stopReason).toBe("cancelled");
+			expect(planUpdatesOf(harness)).toEqual([
+				expect.objectContaining({ entries: [expect.objectContaining({ content: "Finish" })] }),
+			]);
+		} finally {
+			hold.release();
+		}
+	});
+
+	it("keeps cancellation ownership when the abort makes the prompt reject during an update", async () => {
+		const hold = holdToolUpdate("abort-reject");
+		const abortWake = Promise.withResolvers<void>();
+		const { harness, sessionId, session } = await openNewSession({ sessionUpdateHook: hold.sessionUpdateHook });
+		session.abort = async () => {
+			abortWake.resolve();
+		};
+		session.prompt = async () => {
+			session.isStreaming = true;
+			emitAll(session, mcpToolEnd("abort-reject", "pending"));
+			await abortWake.promise;
+			throw new Error("aborted prompt");
+		};
+		const prompt = promptText(harness, sessionId, "cancel while pending");
+		const result = rejectionOf(prompt);
+		await hold.blocked;
+		const cancel = harness.agent.cancel({ sessionId });
+		try {
+			await cancel;
+			expect(await settlesThisTick(result)).toBe(false);
+			hold.release();
+			expect(await result).toBeUndefined();
+			expect((await prompt).stopReason).toBe("cancelled");
+		} finally {
+			hold.release();
+		}
+	});
+
+	it("bounds cancellation when both abort and an accepted update remain pending", async () => {
+		const hold = holdToolUpdate("cancel-stuck");
+		const { harness, sessionId, session } = await openNewSession({ sessionUpdateHook: hold.sessionUpdateHook });
+		harness.agent.setCancelCleanupTimeoutForTesting(20);
+		let abortCalls = 0;
+		session.abort = () => {
+			abortCalls++;
+			return Promise.withResolvers<void>().promise;
+		};
+		scriptPrompt(session, () => emitAll(session, mcpToolEnd("cancel-stuck", "pending")));
+		const prompt = promptText(harness, sessionId, "cancel stuck update");
+		await hold.blocked;
+		const cancel = harness.agent.cancel({ sessionId });
+		try {
+			expect(await prompt).toMatchObject({ stopReason: "cancelled" });
+			await cancel;
+			expect(session.disposed).toBe(true);
+			expect(abortCalls).toBe(1);
+		} finally {
+			hold.release();
+		}
+	});
+
+	it.each(["local command", "/force bash /local-command"])(
+		"keeps cancellation while %s drains a slow update",
+		async input => {
+			const hold = holdToolUpdate("local-before-cancel");
+			const { harness, sessionId, session } = await openNewSession({ sessionUpdateHook: hold.sessionUpdateHook });
+			scriptPrompt(session, () => emitAll(session, mcpToolEnd("local-before-cancel", "pending")), false);
+			const prompt = promptText(harness, sessionId, input);
+			await hold.blocked;
+			await Bun.sleep(0);
+			const cancel = harness.agent.cancel({ sessionId });
+			try {
+				expect(await settlesThisTick(prompt)).toBe(false);
+				hold.release();
+				await cancel;
+				expect((await prompt).stopReason).toBe("cancelled");
+			} finally {
+				hold.release();
+			}
+		},
+	);
+
+	it("drops later frames after a cancel deadline and does not block the next prompt", async () => {
+		const hold = holdToolUpdate("expired-todo");
+		const { harness, sessionId, session } = await openNewSession({ sessionUpdateHook: hold.sessionUpdateHook });
+		harness.agent.setCancelCleanupTimeoutForTesting(20);
+		const originalPrompt = session.prompt.bind(session);
+		scriptPrompt(session, () => emitAll(session, todoToolEnd("expired-todo", "late plan")));
+		const first = promptText(harness, sessionId, "first");
+		await hold.blocked;
+		const cancel = harness.agent.cancel({ sessionId });
+		try {
+			await cancel;
+			expect((await first).stopReason).toBe("cancelled");
+			session.prompt = originalPrompt;
+			const next = promptText(harness, sessionId, "next");
+			const outcome = await Promise.race([next, Bun.sleep(250).then(() => "timeout" as const)]);
+			hold.release();
+			await next;
+			expect(outcome).toMatchObject({ stopReason: "end_turn" });
+			await Bun.sleep(0);
+			expect(planUpdatesOf(harness)).toEqual([]);
+		} finally {
+			hold.release();
+		}
+	});
+
 	it("streams the retried turn inside the /retry prompt turn", async () => {
 		const harness = await createHarness();
 		const created = await harness.agent.newSession({ cwd: harness.cwdA, mcpServers: [] });
@@ -5030,9 +5400,11 @@ describe("ACP agent", () => {
 			const prompt = promptText(harness, sessionId, "run tools");
 			await started;
 			const beforeCancel = harness.updates.length;
-			await harness.agent.cancel({ sessionId });
-			expect((await prompt).stopReason).toBe("cancelled");
+			// The cancelled response waits for the held terminal frame, so release it once the cancel landed.
+			const cancelling = harness.agent.cancel({ sessionId });
 			releaseCompletedDelivery.resolve();
+			await cancelling;
+			expect((await prompt).stopReason).toBe("cancelled");
 			expect(toolUpdates(harness, sessionId, beforeCancel).filter(update => update.status === "failed")).toEqual([]);
 			finish();
 

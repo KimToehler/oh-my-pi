@@ -26,6 +26,13 @@ export type ForegroundWork = {
 	origin: ForegroundOrigin;
 	abortController: AbortController;
 	cancelRequested: boolean;
+	/** The abort and deferred response of a cancel were started; later cancels reuse them. */
+	cancelBegun: boolean;
+	/**
+	 * A cancel waited its full bound for already accepted updates and gave up on them: the work sends
+	 * nothing further, so a stuck client cannot hold the next prompt behind late frames.
+	 */
+	deliveryExpired: boolean;
 	/**
 	 * Delivery of streamed assistant `error` chunks this work (the mapper
 	 * surfaces them as `agent_message_chunk`s). Resolves `true` once at least
@@ -82,6 +89,8 @@ export function createForegroundWork(origin: ForegroundOrigin, usageBaseline: Us
 		origin,
 		abortController: new AbortController(),
 		cancelRequested: false,
+		cancelBegun: false,
+		deliveryExpired: false,
 		errorTextDelivery: undefined,
 		cleanup: undefined,
 		usageBaseline,

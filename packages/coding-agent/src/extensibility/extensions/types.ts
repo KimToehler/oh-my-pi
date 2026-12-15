@@ -183,6 +183,11 @@ export type { AgentToolResult, AgentToolUpdateCallback };
 export interface ExtensionUISelectOption {
 	label: string;
 	description?: string;
+	/**
+	 * Icon before the label (`file`, `lock`, `eye`): Tern draws its icon of that name, the terminal the
+	 * symbol preset's `icon.<name>` glyph. A name either lacks is left out there.
+	 */
+	icon?: string;
 }
 
 export type ExtensionUISelectItem = string | ExtensionUISelectOption;
@@ -395,6 +400,8 @@ export interface ExtensionApprovalCall {
 	args: unknown;
 	/** The tier approval resolved for this call. */
 	tier: ToolTier;
+	/** Paths the call names (its tool's `approvalTargets`), shown as locations on an approval card. */
+	targets?: readonly string[];
 }
 
 /** The renderings of a tool-approval prompt passed to `ExtensionUIContext.approve()`. */

@@ -300,8 +300,8 @@ export interface AcpSurface<W extends AcpWire = AcpWire> {
 	/** Gate read by `AgentSession`: may an agent-initiated turn start now? v1: an open prompt exists; v2: cancel latch clear. */
 	allowsAgentInitiatedWork(record: ManagedSessionRecord): boolean;
 	/**
-	 * May a handler still running for `work` send foreground content? v1: always (the prompt response, not a frame,
-	 * ends a v1 turn); v2: only while `work` is the foreground, so its terminal `idle` stays its last content frame.
+	 * May a handler still running for `work` send foreground content? Only while `work` is the foreground: v1 until
+	 * its prompt response is sent, v2 so the terminal `idle` stays its last content frame.
 	 * Callers check right before each send: the check and the enqueue must not be separated by an await.
 	 */
 	acceptsUpdates(record: ManagedSessionRecord, work: ForegroundWork): boolean;
