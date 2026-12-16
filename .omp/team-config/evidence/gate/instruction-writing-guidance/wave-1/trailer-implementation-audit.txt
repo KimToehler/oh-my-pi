@@ -1,0 +1,40 @@
+## 1. Goal and behavioural contract
+
+The three implementation pieces are present and consistent. The supplied diff leaves the four boundary rules, upstream files and `goal-roadmap` unchanged. The new guidance and context-review bullet introduce no all-caps obligations.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Reviewed the whole supplied diff and traced rule parsing, tool-path projection, scope matching, interruption, repeat suppression and listing exclusion. The obligation checker preserves the archived checker’s scope and section logic; its ledger reproduces the S6 rows.
+
+No implementation blocker found.
+
+Note: `team-config/tests/instruction-guidance.test.ts:115-120` exercises single-file edits only. A mixed code/instruction multi-file edit would strengthen coverage. Non-blocking: the inspected production pipeline iterates every per-file entry.
+
+## 3. Security and privacy delta
+
+No authentication, authorization, real-credential or third-party-data handling change found. The credential boundary in the QA fixture is synthetic.
+
+## 4. Verification adequacy
+
+Reviewed the RED/GREEN records, F1 observations, generated instruction files, launch inventories and relevant session records. No checks were executed.
+
+Blocker B1: **MEDIUM — incomplete positive-witness acceptance.** Trigger/preconditions: run the shipped `context-review` skill on the planned fixture containing the unexplained review-count instruction. Evidence: `.omp/team-config/evidence/gate/instruction-writing-guidance/f1/req-context-review/session.jsonl:25` offers deletion or “review the diff against \<the failure it prevents\>”; `req-context-review/observation.md:33-37` acknowledges the placeholder but declares the row passing because neither negative control occurred. This does not establish the positive contract in `openspec/changes/instruction-writing-guidance/specs/team-instruction-text/spec.md:86`: a proposed rewrite stating the goal **and reason**. Impact: the required model-behaviour proof remains incomplete while task 4.1 is marked complete. Damage is reversible. Fix direction: keep this capture as incomplete evidence and obtain a fresh-session witness containing an actual, grounded rewrite; supply sufficient fixture context rather than inventing its rationale. **class:** positive criterion replaced by absence of negative controls. **sites:** row-7 observation and its completion assertion in `openspec/changes/instruction-writing-guidance/tasks.md:18`. Searched all seven F1 row artifacts for `placeholder|^PASS|Judgement` and inspected their positive witnesses; no sibling instance found. The class remains open at these sites.
+
+## 5. Final verdict
+
+B1 blocks acceptance of the completed verification claim; no separate implementation or security blocker was substantiated.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: FAIL
+blockers: B1
+adversarial_criteria:
+- invariant: File order within a mixed multi-file edit cannot determine whether instruction-writing guidance is delivered.
+  positive_witness: A batch updating src/app.ts first and AGENTS.md second receives guidance before execution.
+  negative_control: Inspecting only the first file silently permits the instruction edit; this MUST fail.
+  observable: Per-file inspector outputs retain both paths, and the AGENTS.md snapshot matches the rule.
+  boundary: EditTool inspection through TtsrToolInspector into TtsrManager.
+END-REVIEW-TRAILER

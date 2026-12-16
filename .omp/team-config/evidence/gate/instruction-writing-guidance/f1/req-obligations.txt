@@ -1,0 +1,9 @@
+# Row 4 (req-obligations): bun test team-config/tests/obligations.test.ts on HEAD 5e8ca19326
+# RED before the ledger existed: ../red/obligations.txt (6 pass, 1 fail: team-config/tests/obligations.md is missing)
+bun test v1.4.5 (826ef2a6f)
+
+ 7 pass
+ 0 fail
+ 7 expect() calls
+Ran 7 tests across 1 file. [92.00ms]
+exit 0

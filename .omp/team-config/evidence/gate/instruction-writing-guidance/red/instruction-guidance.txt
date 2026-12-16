@@ -1,0 +1,619 @@
+# RED: instruction-guidance.test.ts before team-config/agent/rules/instruction-writing.md exists (HEAD de18b39d6d)
+bun test v1.4.5 (826ef2a6f)
+
+team-config/tests/instruction-guidance.test.ts:
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:147:37)
+(fail) instruction-writing triggers > interrupts an edit of team-config/agent/skills/demo/SKILL.md in apply_patch mode [0.30ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:147:37)
+(fail) instruction-writing triggers > interrupts an edit of /repo/.omp/skills/demo/references/a.md in apply_patch mode [0.10ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:147:37)
+(fail) instruction-writing triggers > interrupts an edit of AGENTS.md in apply_patch mode [0.08ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:153:30)
+(fail) instruction-writing triggers > stays silent on an edit of src/app.ts in apply_patch mode [0.11ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:147:37)
+(fail) instruction-writing triggers > interrupts an edit of team-config/agent/skills/demo/SKILL.md in hashline mode [0.05ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:147:37)
+(fail) instruction-writing triggers > interrupts an edit of /repo/.omp/skills/demo/references/a.md in hashline mode [0.06ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:147:37)
+(fail) instruction-writing triggers > interrupts an edit of AGENTS.md in hashline mode [0.05ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:153:30)
+(fail) instruction-writing triggers > stays silent on an edit of src/app.ts in hashline mode [0.06ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:147:37)
+(fail) instruction-writing triggers > interrupts an edit of team-config/agent/skills/demo/SKILL.md in patch mode [0.05ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:147:37)
+(fail) instruction-writing triggers > interrupts an edit of /repo/.omp/skills/demo/references/a.md in patch mode [0.04ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:147:37)
+(fail) instruction-writing triggers > interrupts an edit of AGENTS.md in patch mode [0.04ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:153:30)
+(fail) instruction-writing triggers > stays silent on an edit of src/app.ts in patch mode [0.04ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:147:37)
+(fail) instruction-writing triggers > interrupts an edit of team-config/agent/skills/demo/SKILL.md in replace mode [0.05ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:147:37)
+(fail) instruction-writing triggers > interrupts an edit of /repo/.omp/skills/demo/references/a.md in replace mode [0.04ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:147:37)
+(fail) instruction-writing triggers > interrupts an edit of AGENTS.md in replace mode [0.04ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:153:30)
+(fail) instruction-writing triggers > stays silent on an edit of src/app.ts in replace mode [0.04ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:147:37)
+(fail) instruction-writing triggers > interrupts an edit of team-config/agent/skills/demo/SKILL.md in sloppy mode [0.04ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:147:37)
+(fail) instruction-writing triggers > interrupts an edit of /repo/.omp/skills/demo/references/a.md in sloppy mode [0.04ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:147:37)
+(fail) instruction-writing triggers > interrupts an edit of AGENTS.md in sloppy mode [0.04ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:153:30)
+(fail) instruction-writing triggers > stays silent on an edit of src/app.ts in sloppy mode [0.04ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:147:37)
+(fail) instruction-writing triggers > interrupts an edit of team-config/agent/skills/demo/SKILL.md in magic mode [0.04ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:147:37)
+(fail) instruction-writing triggers > interrupts an edit of /repo/.omp/skills/demo/references/a.md in magic mode [0.04ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:147:37)
+(fail) instruction-writing triggers > interrupts an edit of AGENTS.md in magic mode [0.04ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:153:30)
+(fail) instruction-writing triggers > stays silent on an edit of src/app.ts in magic mode [0.04ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:161:30)
+(fail) instruction-writing triggers > interrupts write {"path":".omp/rules/demo.md","content":"# Demo\n\nNew wording.\n"} [0.07ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:161:30)
+(fail) instruction-writing triggers > interrupts write {"path":".claude/agents/demo.md","content":"# Demo\n\nNew wording.\n"} [0.04ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:161:30)
+(fail) instruction-writing triggers > interrupts write {"path":"CLAUDE.md","content":"# Demo\n\nNew wording.\n"} [0.04ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:161:30)
+(fail) instruction-writing triggers > interrupts write {"path":"docs/roadmap-demo.md","content":"# Demo\n\nNew wording.\n"} [0.04ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:161:30)
+(fail) instruction-writing triggers > interrupts manage_skill {"action":"create","name":"demo","description":"Reviewing dependency upgrades","body":"Look at the changelog."} [0.04ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:161:30)
+(fail) instruction-writing triggers > interrupts learn {"memory":"Run the migration before the deploy that needs it."} [0.04ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:167:30)
+(fail) instruction-writing triggers > stays silent on write {"path":"README.md","content":"# Demo\n\nNew wording.\n"} [0.07ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:167:30)
+(fail) instruction-writing triggers > stays silent on read {"path":"team-config/agent/skills/demo/SKILL.md"} [0.04ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:167:30)
+(fail) instruction-writing triggers > stays silent on bash {"command":"cat team-config/agent/skills/demo/SKILL.md"} [0.04ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:167:30)
+(fail) instruction-writing triggers > stays silent on task {"context":"Docs","tasks":[{"task":"Edit team-config/agent/skills/demo/SKILL.md","solutionSpace":"one fix"}]} [0.05ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async managerWithRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:56:21)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:173:29)
+(fail) instruction-writing triggers > arrives once per session: after injection a second instruction write does not trigger [0.08ms]
+35 | }
+36 | 
+37 | /** Read per test, so a missing rule fails each case by name instead of the whole file. */
+38 | async function shippedRule(): Promise<Rule> {
+39 | 	const rulePath = path.join(RULES_DIR, `${RULE_NAME}.md`);
+40 | 	return parseRule(RULE_NAME, rulePath, await Bun.file(rulePath).text());
+                                                                     ^
+ENOENT: no such file or directory, open '/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md'
+    path: "/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/agent/rules/instruction-writing.md",
+ syscall: "open",
+   errno: -2,
+    code: "ENOENT"
+
+      at async shippedRule (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:40:65)
+      at async <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/instruction-guidance.test.ts:182:22)
+(fail) instruction-writing triggers > guidance rule is not listed [0.07ms]
+
+ 0 pass
+ 36 fail
+Ran 36 tests across 1 file. [242.00ms]
