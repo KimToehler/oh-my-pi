@@ -2996,11 +2996,24 @@ function withoutPermissionWarning(stderr) {
 }
 
 const PERMISSION_FLAGS = ["--permission", "--allow-fs-read=*", "--allow-child-process"]
+// The permission model is node's: bun ignores these flags, so a run on bun proves nothing. `bun run` (test:team-config)
+// puts a `node` shim pointing at bun first on PATH (bunfig.toml `[run] bun = true`), so take the first `node` that is
+// not bun itself.
+const NODE = process.versions.bun ? realNode() : process.execPath
+
+function realNode() {
+  const bun = realpathSync(process.execPath)
+  for (const dir of (process.env.PATH ?? "").split(path.delimiter)) {
+    const candidate = path.join(dir, "node")
+    if (existsSync(candidate) && realpathSync(candidate) !== bun) return candidate
+  }
+  throw new Error("validate-gate-record.test.mjs: no node on PATH besides bun")
+}
 
 function runFollowUps(repo, { record = FU_RECORD, repoArg = repo, script = validator, extra = [] } = {}) {
   const args = [script, "--follow-ups", "--repo", repoArg, "--record", record, ...extra]
-  const plain = spawnSync("node", args, { encoding: "utf8", cwd: repo })
-  const guarded = spawnSync("node", [...PERMISSION_FLAGS, ...args], { encoding: "utf8", cwd: repo })
+  const plain = spawnSync(NODE, args, { encoding: "utf8", cwd: repo })
+  const guarded = spawnSync(NODE, [...PERMISSION_FLAGS, ...args], { encoding: "utf8", cwd: repo })
   assert.equal(guarded.stdout, plain.stdout, "stdout under the permission model differs: the mode tried to write")
   assert.equal(guarded.status, plain.status, "exit code under the permission model differs")
   assert.equal(withoutPermissionWarning(guarded.stderr), plain.stderr, "stderr under the permission model differs")
@@ -3298,7 +3311,7 @@ for (const [label, probe] of [
       const target = path.join(directory, "written.txt")
       const script = path.join(directory, "probe.cjs")
       writeFileSync(script, probe(target))
-      const result = spawnSync("node", [...PERMISSION_FLAGS, script], { encoding: "utf8" })
+      const result = spawnSync(NODE, [...PERMISSION_FLAGS, script], { encoding: "utf8" })
       assert.equal(result.stdout.trim(), "ERR_ACCESS_DENIED", result.stderr)
       assert.ok(!existsSync(target), "the probe left a file")
     } finally {
