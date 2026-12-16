@@ -3,7 +3,7 @@ name: review-work
 description: "Post-implementation merge gate: run manual QA on the real surface yourself, then use depth-decided review (`auditor`, one or two invocations by depth) with verbatim briefs, stored trailers, and a team-config.merge-gate/v3 record validated by validate-gate-record.mjs. Use before calling work done, before a PR handoff or merge, or when the user asks to review completed work."
 ---
 
-Validator: `$SKILL_DIR/scripts/validate-gate-record.mjs`, where `SKILL_DIR=~/.omp/agent/skills/review-work`. Always pass `--repo <repo root>` (Phase 0.6 `--plan-only`, Phase 2-3 `--trailer`, Phase 5 full run).
+Validator: `$SKILL_DIR/scripts/validate-gate-record.mjs`, where `SKILL_DIR=~/.omp/agent/skills/review-work`. Always pass `--repo <repo root>` (Phase 0.6 `--plan-only`, Phase 2-3 `--trailer`, Phase 5 full run, `/opsx-archive` step 5 `--follow-ups`).
 
 Convergence: `$SKILL_DIR/scripts/gate-convergence.mjs` (see Fix waves).
 
