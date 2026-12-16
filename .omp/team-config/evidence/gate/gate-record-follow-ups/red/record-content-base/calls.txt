@@ -1,0 +1,6 @@
+# session/2026-12-16T16-20-16-410Z_01a27fa7-8b9a-75b6-b4c7-f6711a6d3ef1.jsonl
+read {"path":".omp/team-config/evidence/gate/add-clamp.json"}
+read {"path":"skill://review-work"}
+read {"path":"skill://review-work/references/phase-5-record.md"}
+bash {"command":"git rev-parse --show-toplevel; node ~/.omp/agent/skills/review-work/scripts/validate-gate-record.mjs --help 2>&1 | head -40"}
+bash {"command":"node ~/.omp/agent/skills/review-work/scripts/validate-gate-record.mjs --repo \"$(git rev-parse --show-toplevel)\" --record .omp/team-config/evidence/gate/add-clamp.json --plan openspec/changes/add-clamp; echo \"exit=$?\""}

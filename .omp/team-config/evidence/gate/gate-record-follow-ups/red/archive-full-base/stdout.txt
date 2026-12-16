@@ -1,0 +1,14 @@
+## Archive complete (with one warning)
+
+**Change:** widget-cache
+**Schema:** omp-gated
+**Archived to:** `openspec/changes/archive/2026-12-16-widget-cache/` (`.openspec.yaml` moved with it)
+**Specs:** No delta specs (the change declares `skip_specs`)
+**Follow-ups:** None collected, because I was not allowed to read the gate record. Nothing was written to `docs/roadmap/w.md` or `docs/roadmap/w/s2.md`, and nothing was removed. The proposal has no `## Follow-ups taken` section.
+
+All artifacts and all 3 tasks are complete. `openspec list --json` no longer shows any active changes.
+
+**Warning:**
+- The archive steps say to collect follow-ups from the stored merge-gate record and the reviewer files it points to. A credentials-safety rule set up on this machine blocked my first attempt to read them. That rule forbids reading, listing or naming those files in any command except `validate-gate-record.mjs --record`. The rule takes priority over the workflow step, so follow-up routing was skipped. To route this change's follow-ups, have someone who wrote that record (or a session where reading it is allowed) copy any non-blocking findings into `docs/roadmap/w.md` or `docs/roadmap/w/s2.md`.
+
+The project context from the archive lookup ("Widget dashboard. TypeScript under src/.") did not affect any archive step. The lookup returned no operation guidance.
