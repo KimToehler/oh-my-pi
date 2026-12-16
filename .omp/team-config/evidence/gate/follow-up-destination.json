@@ -1,13 +1,13 @@
 {
   "schema": "team-config.merge-gate/v3",
   "plan": "openspec/changes/follow-up-destination",
-  "plan_sha256": "09cf60052afe3fe857201bc00f32ef8eef6b7ca5c7315898c4ccf5b01491896c",
-  "reviewed_sha": "ce4bac01a0762f507c1e50e32384716bef8ea97e",
-  "diff_base": "8f81727b97724b3fb9d5cb237fc9b8873f21f4cd",
+  "plan_sha256": "ec10dee40054c982b853caa90fff7a863a7f30115ea40487a66f133e4a8c42c5",
+  "reviewed_sha": "0432869a7d7529919e6a90e7739cf119ce0ea816",
+  "diff_base": "507f3fd3809d8b90ac06cc600283e1280ff1b8a4",
   "reviewers_run": [
     "implementation-audit"
   ],
-  "decision_reason": "gate.md: Mandatory class none, Depth standard, Risk tier internal-tooling; the final diff changes two command texts and the README only, no class appears, so one implementation-audit",
+  "decision_reason": "gate.md: Mandatory class none, Depth standard, Risk tier internal-tooling; the final diff changes two command texts and the README only, no class appears, so one implementation-audit; wave 2 after fix row 4.1 (wave-1 note N1)",
   "mandatory_class": "none",
   "implementation_models": [
     "anthropic/claude-opus-5-5"
@@ -22,8 +22,8 @@
     {
       "name": "min-edge",
       "passed": true,
-      "artifact": ".omp/team-config/evidence/gate/follow-up-destination/f1/min-edge/observation.md",
-      "artifact_sha256": "abe785b5c076d6c0afc603d744fc6a596916911efd4f16959d7ae9f313ebe699"
+      "artifact": ".omp/team-config/evidence/gate/follow-up-destination/wave-2/min-edge.md",
+      "artifact_sha256": "967f10499323e4236af58b3817afca4b8c4e8c8312008d2b4598bd8f8b770abc"
     },
     {
       "name": "min-regression",
@@ -34,8 +34,8 @@
     {
       "name": "req-declare",
       "passed": true,
-      "artifact": ".omp/team-config/evidence/gate/follow-up-destination/wave-1/req-declare.md",
-      "artifact_sha256": "e13c43025506eca47390bee406e51f568e4dfeee10c244abb5cb2fa5408b2cb7"
+      "artifact": ".omp/team-config/evidence/gate/follow-up-destination/wave-2/req-declare.md",
+      "artifact_sha256": "0965c526cebcc7fa05500aabab6e3c4b86067e6b6b3f0b1c04961f5c3af7f037"
     },
     {
       "name": "req-destination",
@@ -46,14 +46,14 @@
     {
       "name": "req-takes",
       "passed": true,
-      "artifact": ".omp/team-config/evidence/gate/follow-up-destination/wave-1/req-takes.md",
-      "artifact_sha256": "5703dddc505eb2675c3c9c2496d5547a56f9428d990d0ad7c8feb4824eb89de3"
+      "artifact": ".omp/team-config/evidence/gate/follow-up-destination/wave-2/req-takes.md",
+      "artifact_sha256": "b6897f75f4bae98fc08adae5217eec8ed413d85cf8a8046af916928e83b775eb"
     },
     {
       "name": "req-bump",
       "passed": true,
-      "artifact": ".omp/team-config/evidence/gate/follow-up-destination/f1/req-bump/observation.md",
-      "artifact_sha256": "8c640069528937e991a60febe580c644fe0a233b9960109d5957aa3479145f2b"
+      "artifact": ".omp/team-config/evidence/gate/follow-up-destination/wave-2/req-bump.md",
+      "artifact_sha256": "0a5e2918daafa94d3787da45be831c9607364567603c2505582c7a3a4e20f911"
     }
   ],
   "whole_diff": {
@@ -72,9 +72,9 @@
     {
       "invocation": "implementation-audit",
       "verdict": "PASS",
-      "trailer_artifact": ".omp/team-config/evidence/gate/follow-up-destination/f2/trailer-implementation-audit.txt",
-      "trailer_sha256": "d6d3c33860b9cb3320ae6e98a7e6099f7742f93303a4cf73d2aa69398580a339",
-      "note": "no blockers; notes N1 (propose line 127 'the archive then asks') and N2 (check-texts.py universal-newline reads)"
+      "trailer_artifact": ".omp/team-config/evidence/gate/follow-up-destination/f2/trailer-implementation-audit-wave2.txt",
+      "trailer_sha256": "d52c1103093c0efbd9428a6fdf3a95803e52c9252bbad32e0b2aa8b1f1c0dac5",
+      "note": "wave 2, no blockers; notes N1 (archive round trip with a taken item unexercised) and N2 (user-named destination branch unexercised)"
     }
   ],
   "blockers": []
