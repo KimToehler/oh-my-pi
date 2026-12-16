@@ -3,11 +3,15 @@
 ## ADDED Requirements
 
 ### Requirement: Propose declares the follow-up destination
-`/opsx-propose` SHALL end `proposal.md` with `## Follow-ups destination`, holding one repository path or `none (<reason>)`. The path SHALL be the plan or roadmap the change is a slice of, when it has `## Follow-ups` (named by the request or project context, or linking a document the request names); else the one document the proposal names with that section; or a document the user named as destination. Several programs, or no candidate, give `none`.
+`/opsx-propose` SHALL end `proposal.md` with `## Follow-ups destination`, holding one repository path or `none (<reason>)`. A document the user named as destination is the path. Else it SHALL be the one plan or roadmap the change is a slice of that has `## Follow-ups` (named by the request or project context, or linking a document the request names); with no such, the one named document with the section. Two or more at either step, or none, give `none`.
 
 #### Scenario: Roadmap reached through the slice's source document
 - **WHEN** the request names only `docs/roadmap/w/s2.md`, which `docs/roadmap/w.md` links as a slice, `w.md` has `## Follow-ups`, and the proposal also names `docs/ref.md`, which has the section too
 - **THEN** the proposal's `## Follow-ups destination` holds `docs/roadmap/w.md`
+
+#### Scenario: Two programs
+- **WHEN** the request names `docs/roadmap/w.md` and `docs/roadmap/v.md` as the programs the change serves, and both have `## Follow-ups`
+- **THEN** the section holds `none` with a reason naming both
 
 #### Scenario: No candidate
 - **WHEN** the roadmap the request names has no `## Follow-ups` section and no document the proposal names has one

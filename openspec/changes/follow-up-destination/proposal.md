@@ -8,10 +8,10 @@ The planner knows the program when it writes the proposal: the request names the
 
 ## What Changes
 
-- `/opsx-propose` gains a team step: the proposal ends with a `## Follow-ups destination` section that holds one repository path or `none (<reason>)`. The path is the plan or roadmap the change is a slice of when that document has a `## Follow-ups` section (named by the request or project context, or linking a document the request names), else the one document the proposal names that has the section, or a document the user names as the follow-up destination. Several candidates with no single program, or none, give `none`. No document without the section is chosen unless the user named it.
+- `/opsx-propose` gains a team step: the proposal ends with a `## Follow-ups destination` section that holds one repository path or `none (<reason>)`. The path is a document the user names as the follow-up destination; else the one plan or roadmap the change is a slice of that has a `## Follow-ups` section (named by the request or project context, or linking a document the request names); else the one document the proposal names that has the section. Two or more candidates at either step, or none, give `none`. No document without the section is chosen unless the user named it.
 - `/opsx-propose` also reads the `## Follow-ups` section of the document it picks, so its matching items are taken into the change like those of a named roadmap.
 - `/opsx-archive` step 5 routes to the declared path without asking, adding `## Follow-ups` at its end if the section is missing. With `none`, or a proposal written before this change, it applies today's rule unchanged (one named document with the section, else ask).
-- `team-config/README.md`, `Bumping OpenSpec`, names the new step among the team additions.
+- `team-config/README.md`, `Bumping OpenSpec`, names the new step among the team additions and the `diff -r` of the generated 1.15.0 commands against the team's, which shows every addition.
 - No fixed per-repository fallback document (rejected in `follow-up-routing` design D3, still valid), no change to the gate record, the validator or what step 5 collects.
 
 ## Capabilities

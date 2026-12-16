@@ -27,43 +27,35 @@ The destination rule comes from `openspec/changes/archive/2026-11-06-follow-up-r
 
 **D3. `none` and missing declarations fall back to today's rule.** `none (<reason>)` means the planner found no single program; the archive then runs the D3 rule of `follow-up-routing` unchanged, so it asks only when items were collected. Proposals written before this change carry no section and get the same rule. No migration.
 
-**D4. Exact texts.**
+**D4. Exact texts, checked byte for byte.** The delivered texts live in `texts/` of this folder, and `check-texts.py` builds each expected file from the file at `git merge-base HEAD main` with these edits applied, each anchored at a line or block that occurs exactly once there, and compares it with the working file. A dropped sentence, a moved line or any edit outside the anchors fails; `--selftest` proves that on mutated copies. The edits:
 
-Propose, step 6a, a new bullet directly before `Take matching follow-ups (proposal only)`:
+- `opsx-propose.md`, step 6a: `texts/propose-bullet.md`, the `Declare the follow-up destination (proposal only)` bullet, as the line directly before `Take matching follow-ups (proposal only)`. Its order of precedence: a document the user names as the destination; else the one plan or roadmap the change is a slice of (named by the request or project context, or linking a document the request names as the work's source) that has `## Follow-ups`; else the one document the proposal names that has the section; two or more at either step, or nothing, give `none` with the reason.
+- `opsx-propose.md`, `Take matching follow-ups (proposal only)`: "read the `## Follow-ups` section of every plan or roadmap the request or the project context names." becomes "…names, and of the follow-up destination picked above."
+- `opsx-propose.md`, Output: "- Follow-ups destination: the path, or `none` with its reason" after "- Follow-ups taken, if any, with the document each came from".
+- `opsx-archive.md`, step 5: the `Destination:` line becomes `texts/archive-destination.md`. A declared path receives the items without a question (the section is added at the document's end, or the document created, when missing), and the proposal's other documents are not candidates; with `none` or no declaration, the previous rule follows unchanged in substance.
+- `team-config/README.md`, `Bumping OpenSpec`: the block `texts/readme-additions-old.md` becomes `texts/readme-additions-new.md`: five team additions, the new bullet and its Output line named, and the comparison `diff -r "$old/.omp/commands" team-config/agent/commands` that shows every addition and port against the 1.15.0 commands the section's own commands generate in `$old`. That comparison is the bump procedure's check of its own inventory; the existing skills comparison only shows upstream changes.
 
-> - **Declare the follow-up destination (proposal only)**: before drafting `proposal.md`, pick the document where `/opsx-archive` will record this change's follow-ups, and end `proposal.md` with a `## Follow-ups destination` section that holds its repository path in backticks, or `none (<reason>)`. Pick the plan or roadmap this change is a slice of: one the request or the project context names, or one that links a document the request names as the work's source. Pick it only if it has a `## Follow-ups` section: the section is how a document opts in, so a roadmap without it never receives follow-ups unasked. Otherwise pick the one document the proposal names that has the section. A document the user names as the follow-up destination needs no section. When several documents qualify and none of them is the change's program, or none qualifies, write `none` with the reason; the archive then asks, and only if the change leaves follow-ups.
-
-In `Take matching follow-ups (proposal only)`, "read the `## Follow-ups` section of every plan or roadmap the request or the project context names" becomes "read the `## Follow-ups` section of every plan or roadmap the request or the project context names, and of the follow-up destination picked above".
-
-Output, after "- Follow-ups taken, if any, with the document each came from": "- Follow-ups destination: the path, or `none` with its reason".
-
-Archive, step 5, the `Destination:` paragraph becomes:
-
-> Destination: when `proposal.md` has a `## Follow-ups destination` section that holds a path, append the items to that document's `## Follow-ups` section without asking; add the section at the document's end, or create the document, when it is missing. The proposal chose it at planning time and plan review saw it, so the other documents the proposal names are not candidates. Otherwise (the section holds `none`, or the proposal has no such section): the candidates are the Markdown documents outside `openspec/` that `proposal.md` names by repository path. When exactly one of them has a `## Follow-ups` section, append the items there without asking. Otherwise, and only when items were collected, ask the user once, offering each named document, a path the user enters, and skip; a chosen document without the section gains `## Follow-ups` at its end. Never write to a document the proposal does not declare or name and the user did not choose.
-
-README, `Bumping OpenSpec`: "with four team additions" becomes "with five team additions", and after "the `Take matching follow-ups (proposal only)` bullet of step 6a in `opsx-propose.md`, plus its Guardrails and Output lines," it names "the `Declare the follow-up destination (proposal only)` bullet before it, plus its Output line,".
-
-**D5. F1 sessions reuse the `follow-up-routing` harness.** `.omp/team-config/evidence/gate/follow-up-routing/f1/tools/` builds disposable fixture repositories with all six delivered `opsx-*.md` under `.omp/commands/` and the `omp-gated` schema, runs fresh `omp -p` sessions, and extracts calls, snapshots and diffs. Its copies go to this change's `f1/tools/` with `W`, the fixture tree and the row set adjusted; commands load from the head commit under test, and `cmdsource.py` confirms each session's command prompt carries the head's text (the installed copies lack it until the merge). Rows that expect no question run as `omp -p`: an ask there is a failure the transcript shows.
+**D5. F1 and before-change sessions reuse the `follow-up-routing` harness.** `.omp/team-config/evidence/gate/follow-up-routing/f1/tools/` builds disposable fixture repositories with all six `opsx-*.md` of a given commit under `.omp/commands/` and the `omp-gated` schema, runs fresh `omp -p` sessions, and extracts calls, snapshots and diffs. Its copies go to `E/tools/` (paths in tasks.md) with `W`, the fixture tree and the row set adjusted. The builder takes the commit whose commands it installs: the merge base with `main` for the before-change captures, the head under test for F1. `cmdsource.py` is changed to report, per session, whether the expanded command prompt contains `Declare the follow-up destination (proposal only)`: absent in every before-change session, present in every F1 session, so a session that loaded the installed profile copies instead of the fixture's is visible. Rows that expect no question run as `omp -p`: an ask there is a failure the transcript shows. The one row that expects an ask runs in the TUI under tmux, as `follow-up-routing` did.
 
 ## Verification plan
 
 - Requirement: review-follow-ups / Propose declares the follow-up destination
   - Level: real-surface
-  - Proof: F1 rows `req-declare` and `min-edge` (tasks.md 2.1)
+  - Proof: RED: the before-change session `red/declare/` (tasks.md 1.2) ends its proposal without `## Follow-ups destination`; GREEN: F1 rows `req-declare` (its sessions `slice` and `two-programs`) and `min-edge` (tasks.md 3.1)
   - Reason: which document a planning session picks from a request and a repository is model behaviour; no test shows it
 - Requirement: review-follow-ups / Follow-ups go to the plan or roadmap the proposal names
   - Level: real-surface
-  - Proof: F1 rows `req-destination`, `min-happy` and `min-regression` (tasks.md 2.1)
+  - Proof: RED: the before-change session `red/destination-several/` (tasks.md 1.2) asks for a destination, or writes to `docs/ref.md`, although the proposal declares `docs/roadmap/w.md`; baseline-pass for the preserved paths: `red/baseline-legacy/`, `red/baseline-none-one/` and `red/baseline-none-ask/` (tasks.md 1.2); GREEN: F1 rows `min-happy`, `req-destination` and `min-regression` (tasks.md 3.1)
   - Reason: where an archive session writes collected follow-ups, and whether it asks, is model behaviour
 - Requirement: review-follow-ups / Propose takes matching follow-ups into the new change
   - Level: real-surface
-  - Proof: F1 row `req-takes` (tasks.md 2.1)
+  - Proof: RED: `red/declare/` (tasks.md 1.2) takes no item from `docs/roadmap/w.md`, which only the new declaration reaches; baseline-pass for the preserved path (a roadmap the project context names): `red/baseline-takes-context/` (tasks.md 1.2); GREEN: F1 row `req-takes` (its sessions `declared` and `context`, tasks.md 3.1)
   - Reason: which follow-ups a planning session takes into a proposal is model behaviour
 - Requirement: review-follow-ups / The bump procedure names every team addition to the generated commands
   - Level: real-surface
-  - Proof: F1 row `req-bump` (tasks.md 2.1)
-  - Reason: whether the README's prose names every addition the regeneration diff shows is a reading of text against a diff; no test parses the README
-- Expensive runs: the F1 sessions run once on the head that merges and their captures stand for the merging tree; a capture taken before a later commit is carried only with a one-line reason when that commit cannot change what it observed; no second run follows on `main`. Rows run in the order of tasks.md 2.1 and a row stops at its first failing step; no row is declared independent. A session that did not start, a fixture build error or a capture script error is a harness failure, recorded apart from a product failure and rerun on a fresh fixture.
+  - Proof: RED: `red/bump/` (tasks.md 2.3), the README's comparison against the edited commands read with the unchanged README, which does not name the new bullet; GREEN: F1 row `req-bump` (tasks.md 3.1)
+  - Reason: whether the README's prose names every hunk of the comparison is a reading of text against a diff; `check-texts.py` proves the README bytes, not that they cover the diff
+- Expensive runs: the before-change captures run once on the merge base before any command edit; the F1 sessions run once on the head that merges and their captures stand for the merging tree; a capture taken before a later commit is carried only with a one-line reason when that commit cannot change what it observed; no second run follows on `main`. Sessions run in the order of their task and a row stops at its first failing step; no row is declared independent. A session that did not start, a session whose command-source check shows the wrong command text, a fixture build error or a capture script error is a harness failure, recorded apart from a product failure and rerun on a fresh fixture.
 
 ## Risks / Trade-offs
 
