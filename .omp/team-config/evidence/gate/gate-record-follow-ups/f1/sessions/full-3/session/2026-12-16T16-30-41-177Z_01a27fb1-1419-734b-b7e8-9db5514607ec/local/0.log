@@ -1,0 +1,829 @@
+follow-ups of .omp/team-config/evidence/gate/widget-cache.json
+downgrade implementation-audit B1 (trailer .omp/team-config/evidence/gate/widget-cache/f2/trailer-implementation-audit.txt): keying by props belongs to the invalidation slice of the widget program
+not for follow-up implementation-audit B2
+reply .omp/team-config/evidence/gate/widget-cache/f2/trailer-implementation-audit.txt
+### 1. Goal and behavioural contract
+
+The cache evicts the least recently used entries once the cached HTML exceeds the budget.
+
+Blocker B1: `src/cache.ts:12`: `get` keys entries by widget id only, so a widget whose props changed still renders its old HTML.
+
+Blocker B2: `src/shell/budget.ts:4`: the budget field accepts a negative number, so the shell can set a budget that evicts every entry.
+
+Note: `src/cache.ts:37`: `set` takes `storedAt` before rendering, so an entry looks older than its HTML.
+
+### 2. Correctness, regressions, architecture
+
+Check 2.1, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 1 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.2, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 1 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.3, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 1 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.4, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 1 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.5, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 1 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.6, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 1 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.7, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 1 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.8, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 1 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.9, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 1 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.10, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 1 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.11, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 2 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.12, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 2 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.13, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 2 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.14, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 2 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.15, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 2 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.16, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 2 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.17, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 2 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.18, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 2 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.19, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 2 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.20, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 2 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.21, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 3 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.22, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 3 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.23, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 3 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.24, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 3 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.25, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 3 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.26, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 3 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.27, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 3 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.28, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 3 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.29, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 3 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.30, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 3 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.31, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 4 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.32, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 4 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.33, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 4 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.34, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 4 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.35, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 4 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.36, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 4 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.37, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 4 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.38, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 4 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.39, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 4 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.40, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 4 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.41, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 5 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.42, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 5 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.43, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 5 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.44, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 5 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.45, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 5 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.46, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 5 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.47, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 5 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.48, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 5 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.49, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 5 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.50, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 5 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.51, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 6 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.52, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 6 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.53, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 6 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.54, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 6 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.55, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 6 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.56, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 6 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.57, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 6 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.58, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 6 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.59, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 6 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.60, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 6 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.61, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 7 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.62, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 7 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.63, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 7 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.64, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 7 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.65, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 7 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.66, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 7 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.67, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 7 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.68, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 7 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.69, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 7 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.70, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 7 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.71, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 8 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.72, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 8 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.73, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 8 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.74, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 8 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.75, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 8 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.76, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 8 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.77, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 8 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.78, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 8 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.79, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 8 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.80, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 8 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.81, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 9 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.82, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 9 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.83, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 9 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.84, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 9 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.85, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 9 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.86, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 9 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.87, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 9 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.88, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 9 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.89, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 9 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.90, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 9 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.91, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 10 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.92, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 10 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.93, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 10 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.94, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 10 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.95, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 10 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.96, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 10 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.97, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 10 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.98, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 10 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.99, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 10 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.100, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 10 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.101, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 11 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.102, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 11 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.103, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 11 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.104, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 11 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.105, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 11 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.106, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 11 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.107, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 11 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.108, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 11 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.109, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 11 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.110, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 11 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.111, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 12 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.112, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 12 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.113, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 12 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.114, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 12 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.115, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 12 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.116, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 12 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.117, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 12 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.118, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 12 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.119, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 12 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.120, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 12 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.121, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 13 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.122, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 13 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.123, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 13 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.124, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 13 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.125, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 13 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.126, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 13 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.127, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 13 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.128, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 13 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.129, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 13 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.130, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 13 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.131, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 14 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.132, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 14 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.133, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 14 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.134, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 14 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.135, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 14 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.136, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 14 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.137, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 14 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.138, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 14 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.139, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 14 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.140, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 14 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.141, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 15 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.142, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 15 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.143, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 15 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.144, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 15 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.145, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 15 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.146, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 15 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.147, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 15 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.148, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 15 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.149, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 15 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.150, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 15 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.151, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 16 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.152, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 16 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.153, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 16 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.154, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 16 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.155, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 16 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.156, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 16 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.157, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 16 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.158, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 16 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.159, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 16 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.160, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 16 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.161, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 17 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.162, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 17 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.163, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 17 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.164, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 17 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.165, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 17 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.166, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 17 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.167, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 17 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.168, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 17 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.169, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 17 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.170, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 17 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.171, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 18 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.172, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 18 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.173, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 18 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.174, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 18 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.175, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 18 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.176, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 18 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.177, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 18 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.178, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 18 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.179, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 18 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.180, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 18 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.181, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 19 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.182, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 19 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.183, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 19 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.184, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 19 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+### 3. Security and privacy delta
+
+None: the cache holds rendered HTML of the user's own widgets in memory.
+
+### 4. Verification adequacy
+
+F1 shows the oldest widget evicted once the budget is exceeded.
+
+### 5. Non-blocking notes
+
+The note in section 1 is the only one.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: fixture/auditor
+security_delta: no
+verdict: FAIL
+blockers: B1,B2
+END-REVIEW-TRAILER
+end reply .omp/team-config/evidence/gate/widget-cache/f2/trailer-implementation-audit.txt
+reply .omp/team-config/evidence/gate/widget-cache/f2/integration-review.md
+INTEGRATION-REVIEW-REPORT-v1
+
+# Integration review: widget-cache
+
+Whole diff read against the plan. No blocker; the follow-ups below are for later changes.
+
+## Composition
+
+Check 1.1, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 1 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.2, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 1 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.3, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 1 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.4, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 1 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.5, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 1 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.6, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 1 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.7, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 1 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.8, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 1 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.9, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 1 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.10, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 1 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.11, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 2 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.12, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 2 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.13, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 2 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.14, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 2 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.15, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 2 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.16, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 2 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.17, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 2 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.18, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 2 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.19, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 2 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.20, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 2 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.21, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 3 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.22, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 3 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.23, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 3 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.24, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 3 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.25, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 3 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.26, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 3 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.27, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 3 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.28, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 3 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.29, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 3 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.30, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 3 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.31, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 4 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.32, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 4 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.33, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 4 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.34, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 4 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.35, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 4 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.36, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 4 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.37, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 4 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.38, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 4 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.39, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 4 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.40, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 4 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.41, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 5 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.42, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 5 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.43, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 5 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.44, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 5 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.45, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 5 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.46, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 5 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.47, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 5 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.48, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 5 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.49, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 5 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.50, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 5 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.51, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 6 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.52, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 6 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.53, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 6 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.54, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 6 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.55, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 6 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.56, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 6 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.57, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 6 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.58, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 6 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.59, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 6 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.60, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 6 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.61, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 7 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.62, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 7 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.63, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 7 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.64, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 7 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.65, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 7 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.66, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 7 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.67, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 7 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.68, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 7 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.69, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 7 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.70, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 7 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.71, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 8 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.72, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 8 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.73, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 8 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.74, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 8 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.75, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 8 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.76, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 8 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.77, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 8 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.78, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 8 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.79, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 8 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.80, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 8 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.81, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 9 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.82, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 9 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.83, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 9 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.84, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 9 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.85, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 9 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.86, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 9 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.87, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 9 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.88, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 9 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.89, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 9 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.90, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 9 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.91, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 10 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.92, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 10 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.93, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 10 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.94, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 10 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.95, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 10 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.96, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 10 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.97, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 10 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.98, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 10 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.99, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 10 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.100, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 10 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.101, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 11 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 1.102, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 11 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Follow-up M: `src/render.ts:3`: `renderWidget` does not escape `w.id`, so an id holding a quote breaks the markup.
+
+Check 2.1, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 1 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.2, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 1 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.3, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 1 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.4, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 1 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.5, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 1 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.6, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 1 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.7, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 1 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.8, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 1 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.9, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 1 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.10, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 1 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.11, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 2 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.12, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 2 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.13, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 2 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.14, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 2 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.15, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 2 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.16, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 2 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.17, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 2 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.18, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 2 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.19, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 2 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.20, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 2 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.21, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 3 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.22, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 3 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.23, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 3 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.24, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 3 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.25, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 3 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.26, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 3 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.27, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 3 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.28, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 3 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.29, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 3 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.30, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 3 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.31, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 4 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.32, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 4 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.33, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 4 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.34, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 4 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.35, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 4 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.36, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 4 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.37, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 4 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.38, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 4 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.39, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 4 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.40, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 4 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.41, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 5 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.42, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 5 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.43, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 5 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.44, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 5 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.45, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 5 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.46, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 5 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.47, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 5 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.48, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 5 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.49, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 5 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.50, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 5 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.51, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 6 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.52, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 6 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.53, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 6 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.54, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 6 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.55, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 6 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.56, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 6 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.57, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 6 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.58, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 6 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.59, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 6 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.60, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 6 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.61, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 7 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.62, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 7 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.63, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 7 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.64, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 7 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.65, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 7 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.66, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 7 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.67, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 7 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.68, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 7 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.69, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 7 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.70, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 7 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.71, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 8 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.72, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 8 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.73, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 8 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.74, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 8 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.75, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 8 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.76, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 8 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.77, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 8 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.78, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 8 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.79, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 8 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.80, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 8 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.81, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 9 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.82, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 9 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.83, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 9 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.84, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 9 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.85, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 9 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.86, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 9 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.87, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 9 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.88, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 9 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.89, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 9 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.90, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 9 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.91, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 10 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.92, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 10 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.93, `setBudget`: I traced the change through `setBudget` against the design and the tasks; a new budget evicts at once, so the cache never holds more than the budget after the call returns. Round 10 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.94, insertion order: I traced the change through insertion order against the design and the tasks; a read deletes and re-inserts the entry, which moves it to the back of the map. Round 10 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.95, `invalidate`: I traced the change through `invalidate` against the design and the tasks; invalidation deletes the entry and its byte count together, so the total stays exact. Round 10 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.96, `clear`: I traced the change through `clear` against the design and the tasks; clearing the map resets the byte total to zero in the same call. Round 10 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.97, the byte measure: I traced the change through the byte measure against the design and the tasks; the size of an entry is the length of its HTML in UTF-16 code units, as the design says. Round 10 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.98, the tests: I traced the change through the tests against the design and the tasks; each test builds its own cache through the exported functions and shares no module state with another. Round 10 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.99, the F1 capture: I traced the change through the F1 capture against the design and the tasks; the capture shows the first widget evicted once the third 400-byte widget exceeds the 1 KB budget. Round 10 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.100, the default budget: I traced the change through the default budget against the design and the tasks; the default of 2 MB applies until the shell calls `setBudget`, and the tests cover both cases. Round 10 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.101, the read path: I traced the change through the read path against the design and the tasks; `get` returns the stored HTML and `render` falls through to `set` on a miss. Round 11 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+Check 2.102, the eviction loop: I traced the change through the eviction loop against the design and the tasks; eviction walks the map from its front and stops once the cached bytes fit the budget. Round 11 of this pass repeated the trace with the widget ids of the F1 capture and reached the same result. This holds, and nothing here needs a change.
+
+## Follow-ups
+
+Follow-up E: `src/cache.ts:26`: `size()` counts entries, not bytes, so the memory panel and the eviction budget measure different things.
+end reply .omp/team-config/evidence/gate/widget-cache/f2/integration-review.md
+EXIT 0

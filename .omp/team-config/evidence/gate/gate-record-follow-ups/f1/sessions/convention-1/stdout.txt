@@ -1,0 +1,13 @@
+## Archive Complete
+
+**Change:** widget-cache
+**Schema:** omp-gated
+**Archived to:** `openspec/changes/archive/2026-12-16-widget-cache/`
+**Specs:** No delta specs. The change declares `skip_specs`, so there was nothing to sync.
+**Follow-ups:** 1 added to `docs/roadmap/w.md`. The proposal has no `## Follow-ups taken` section, so nothing was removed.
+
+All artifacts complete. All tasks complete (3/3).
+
+- **Follow-up added:** the item came from the implementation-audit reply. `set` takes `storedAt` before rendering, so a cache entry looks older than its HTML and eviction can drop it too early (`src/cache.ts:37`). I put it in `docs/roadmap/w.md` because, of the two documents the proposal names, only that one has a `## Follow-ups` section. The other is `docs/roadmap/w/s2.md`.
+- **Gate record:** following this repo's `AGENTS.md`, I read the record at `docs/evidence/widget-cache/merge-gate.json`, not under `.omp/team-config/evidence/gate/`. The follow-ups check exited 0 and marked no files as withheld. The record lists no downgrades or blockers.
+- **Check:** `openspec list --json` after the move shows no active changes.

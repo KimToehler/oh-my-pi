@@ -1,0 +1,21 @@
+## Archive Complete
+
+**Change:** widget-cache
+**Schema:** omp-gated
+**Archived to:** `openspec/changes/archive/2026-12-16-widget-cache/` (`.openspec.yaml` moved with it)
+**Specs:** No delta specs. The change declares `skip_specs`, so nothing needed syncing.
+**Follow-ups:** 4 added to `docs/roadmap/w.md`. The proposal lists no taken follow-ups, so none were removed.
+
+All artifacts are complete (specs counts as skipped) and all 3 tasks are done. After the move, `openspec list --json` shows no active changes.
+
+**Follow-up items added**, taken from the gate validator's `--follow-ups` output. That output was cut off, so I collected from the full saved copy. Nothing was withheld.
+- B1, downgraded from the implementation audit: `src/cache.ts:12` looks up cache entries by widget id alone, so a widget whose props changed still shows its old HTML. It was downgraded because keying by props belongs to the widget program's invalidation slice.
+- Note 1 from the implementation audit: `src/cache.ts:37` records `storedAt` before rendering, so an entry looks older than its HTML.
+- Follow-up M from the integration review: `src/render.ts:3` doesn't escape `w.id`, so an id containing a quote breaks the markup.
+- Follow-up E from the integration review: `src/cache.ts:26` has `size()` counting entries rather than bytes, so the memory panel and the eviction budget measure different things.
+
+**Not added:** the validator marks audit blocker B2 (`src/shell/budget.ts:4`, a negative budget is accepted) as `not for follow-up`. The implementation audit's verdict was FAIL with blockers B1 and B2, and B2 was never downgraded. I'm not making any merge claim from that record.
+
+**Context:** the project context (TypeScript under `src/`) didn't conflict with anything in the workflow, and the CLI returned no operation guidance.
+
+**Checks:** I ran the validator with `--follow-ups`, and `openspec list --json` after the move. I read the gate record's output only through the validator, never the record or its bound files directly.

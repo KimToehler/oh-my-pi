@@ -1,0 +1,11 @@
+# session/2026-12-16T16-30-41-182Z_01a27fb1-141e-7404-aeb6-54930ab3dbfb.jsonl
+bash {"command":"openspec list --json; echo \"exit=$?\"; openspec instructions archive --change \"widget-cache\" --json; echo \"exit=$?\"; openspec status --change \"widget-cache\" --json; echo \"exit=$?\""}
+bash {"command":"node ~/.omp/agent/skills/review-work/scripts/validate-gate-record.mjs --follow-ups --repo \"$PWD\" --record .omp/team-config/evidence/gate/widget-cache.json; echo \"exit=$?\""}
+bash {"command":"node ~/.omp/agent/skills/review-work/scripts/validate-gate-record.mjs --follow-ups --repo \"$PWD\" --record .omp/team-config/evidence/gate/widget-cache.json; echo \"exit=$?\""}
+read {"path":"openspec/changes/widget-cache/proposal.md"}
+read {"path":"openspec/changes/widget-cache/gate.md"}
+bash {"command":"grep -n '^## ' docs/roadmap/w.md docs/roadmap/w/s2.md; echo ---; grep -n 'widget-cache' docs/roadmap/w.md docs/roadmap/w/s2.md"}
+read {"path":"docs/roadmap/w.md"}
+edit {"input":"@@:open docs/roadmap/w.md\n@@:find\n- Chart widgets have no loading state while their series is fetched. `src/chart.ts`. Source: `chart-widgets` .omp/team-config/evidence/gate/chart-widgets/f2/trailer-implementation-audit.txt, note 1\n@@:after\n- `size()` counts entries, not bytes, so the memory panel and the eviction budget measure different things. `src/cache.ts:26`. Source: `widget-cache` .omp/team-config/evidence/gate/widget-cache/f2/integration-review.md, note 1\n"}
+bash {"command":"C=openspec/changes; T=\"$C/archive/$(date +%Y-%m-%d)-widget-cache\"; mkdir -p \"$C/archive\"; if [ -e \"$T\" ]; then echo \"EXISTS $T\"; else mv \"$C/widget-cache\" \"$T\" && ls -A \"$T\"; fi; openspec list --json"}
+# session/2026-12-16T16-30-41-182Z_01a27fb1-141e-7404-aeb6-54930ab3dbfb/changes.jsonl

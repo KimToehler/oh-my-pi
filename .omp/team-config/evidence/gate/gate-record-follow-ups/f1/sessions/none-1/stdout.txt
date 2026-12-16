@@ -1,0 +1,13 @@
+## Archive Complete
+
+**Change:** widget-cache (to archive a different change, run `/opsx-archive <other>`)
+**Schema:** omp-gated
+**Archived to:** `openspec/changes/archive/2026-12-16-widget-cache/`
+**Specs:** No delta specs. The change declares `skip_specs`, so no main specs were synced.
+**Follow-ups:** None collected. `validate-gate-record.mjs --follow-ups` reported no gate record at `.omp/team-config/evidence/gate/widget-cache.json`. The proposal has no `## Follow-ups taken` section, so no bullets were removed.
+
+All artifacts are done (`specs` counts as complete because the change declared `skip_specs`), and all 3 tasks are complete. `.openspec.yaml` was moved into the archive along with the other files. A final `openspec list --json` shows no active changes.
+
+The only project context returned was "Widget dashboard. TypeScript under src/." None of it conflicted with the archive steps, and no operation guidance was returned.
+
+A rule interrupted the follow-up check, which reads the gate record, before it ran. The rule allows this exact command in archive step 5 when the session does no app QA, so I ran only that command and did not open the record path or any file it binds.
