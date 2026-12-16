@@ -1,0 +1,47 @@
+## 1. Goal and behavioural contract
+
+The skill and template replace both fixed thresholds with project-specific decisions and reasons. Branching boundaries, standing answers and fix-round carry remain intact. The new-session explanation distinguishes live-process prompts from instructions retained in transcript history.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+No blocking defect found across the skill, template, delta spec, harness and installation path. The installer enumerates `team-config/agent`, so both delivered files remain managed without installer changes.
+
+Note: `openspec/changes/goal-roadmap-direction/design.md:42` and `proposal.md:25` still conflate resuming a transcript with retaining the old process’s bundled prompts. Update these explanations to match the corrected skill. Nonblocking: the shipped instruction makes the distinction correctly.
+
+## 3. Security and privacy delta
+
+No new credential, authorization or personal-data exposure identified. Credential-file links and disabled fixture rules match the earlier harness; these are **PRE-EXISTING / OUT-OF-SCOPE**, not newly weakened protections.
+
+## 4. Verification adequacy
+
+Reviewed the five F1 roadmaps, observation rows, RED summary and selected baseline outputs, session provenance, harness checks and recorded team-config result. The captures substantiate different work-ahead decisions and protection for the short device suite.
+
+The `repairs.md` entry strengthens the old absence-only check with case-insensitive detection and replacement-text checks. Its cited baseline run fails without the rewrite. Behaviour remains judged from session outputs rather than keyword scoring.
+
+Two nonblocking notes:
+
+- `.omp/team-config/evidence/gate/goal-roadmap-direction/red/summary.md:11` overstates the serial fixture’s baseline carry compliance. Its captured roadmap at `red/sessions/serial/files/docs/roadmap-trail-coach.md:95-97` explicitly never carries the device suite. Correct that qualification; queue/disjoint still supply baseline witnesses, and F1 serial corrects the exception.
+- `.omp/team-config/evidence/gate/goal-roadmap-direction/fixture/check-evidence.ts:116` skips validation when parsed `stop.json` is `null`. Reject non-object values explicitly. Nonblocking: the harness writes an object, the reviewed capture is complete, and this bypass requires externally replacing its output.
+
+Own adversarial criterion: unrelated merges must not change a running benchmark’s checkout. The disjoint roadmap satisfies this by pinning the arms to a detached worktree (`f1/sessions/disjoint/files/docs/roadmap-spring-release.md:158-164`).
+
+No checks were executed during this read-only audit. Residual risk remains model variance from one session per fixture and side.
+
+## 5. Final verdict
+
+No blockers identified.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Unrelated merges cannot change the checkout consumed by an in-flight comparative benchmark.
+  positive_witness: The generated disjoint roadmap pins all arms to one detached worktree at the measurement commit.
+  negative_control: Arms run from moving main while unrelated slices merge; accepting mixed-commit measurements MUST fail.
+  observable: The authored runner instructions identify a pinned commit and detached checkout rather than moving main.
+  boundary: Generated roadmap’s benchmark execution policy.
+END-REVIEW-TRAILER

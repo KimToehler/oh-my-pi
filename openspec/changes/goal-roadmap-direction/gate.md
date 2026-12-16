@@ -1,0 +1,9 @@
+# Gate
+
+- **Mandatory class**: none
+- **Depth**: standard (the class is none)
+- **Risk tier**: product
+- **Author's risk assessment**: The skill text ships through the team-config install into every member's agent dir and shapes every roadmap a goal run later follows for days. Text that reads wrong could make a session plan too far ahead on a project whose slices share files or a device, which reopens gates and burns review budget, or keep every run strictly serial where parallel work would pay, or drop the detached runner for a run whose loss costs hours. The damage is slower or costlier goal runs, visible in the progress record and the gates, not data loss: no code path, credential, schema, state machine or external contract changes, the boundaries (branches from the default branch, no session job as runner, standing answers) stay, and a revert plus install restores the old text. The tier is `product` because the text reaches team members' sessions; the class is `none` because only model-read instruction text changes.
+- **Whole-diff review**: not needed (whole-diff surface reviewed in F2)
+- **Accepted residual risks**: F1 runs one session per fixture and side on the operator's default model, so the decisions observed may vary between runs and models; the fixtures model the three measured projects by the facts the measurement named, not their full state. The effect on the three roadmaps already in use (onara KMP, `docs/roadmap-unhobbling.md`, weaver's) is not observed: each adapts at a slice boundary of its own run.
+- **Out of scope for blocking**: the three roadmaps already in use; the `Verification plan` cadence rule of the `omp-gated` schema and spec `verification-plan`; review-work's carry rule and standing answers; the goal-run-playbook harness files under `.omp/team-config/evidence/gate/goal-run-playbook/`, which this change copies and does not edit.

@@ -42,15 +42,17 @@ state is `planned`, `applied`, `merged`, `paused` or `stopped`. Lines are never 
 - Resume check: at start and after every compaction, read the progress record, `git status`
   and the open slice's artifacts before acting.
 - One slice at a time: plan, apply, gate, merge, progress line.
-- At most two slices planned or applied ahead of the slice in final verification.
-- Every slice branches from `<default branch>`; never merge an unmerged slice into another.
+- Work ahead: <how far the run plans or applies ahead of the slice in its gate>, because <what the slices share or keep apart: files, devices, backends, queues>.
+- While waiting: <work that needs neither the pending result nor the held resource, such as discovery or a draft for the next slice>.
+- Every slice branches from `<default branch>`, which each slice has to stay mergeable against; never merge an unmerged slice into another.
 - Harness and proof-script fixes go to `<default branch>`, committed, before the next final verification.
 - [With review-work gates] Fix rounds: `skill://review-work/references/phase-1-qa.md`, section `Phase 1` step 1.
 - Race findings name their hazard class; the fix lists every read and write of that state.
 - Before the whole-diff review, sweep the docs for names the run changed.
 
-[## Expensive verification — only for a run over ten minutes]
+[## Expensive verification — only for a run whose loss or wait costs the run time]
 
+- Why: <what losing or waiting on the run costs: lost on a restart or compaction, a device or lock left behind, the session blocked>.
 - Cadence: the design's `Verification plan`, `Expensive runs` bullet.
 - Runner: `<runner>`, detached from the session, resumes its job list after a restart.
 - Fail fast; failure line `<line>`; watch pattern `<pattern matching start, end and failure>`.
