@@ -65,7 +65,7 @@ Each covered mechanism SHALL get one `### Build vs. adopt: <mechanism>` subsecti
 #### Scenario: Negative control
 
 - **WHEN** a decision rejects a candidate without a gap, or lists a candidate without its newest release and date
-- **THEN** the plan review of that design MUST fail with REJECT and a confirmed blocking finding naming the missing gap or fact
+- **THEN** a plan review that ends without a finding naming the missing gap or fact (a blocker when the mechanism is auth, crypto or protocol, a recorded note otherwise) MUST fail
 
 ### Requirement: A failed search leaves the decision open
 
@@ -125,14 +125,24 @@ The design instruction SHALL state that everything read during the search (files
 
 ### Requirement: Plan review checks the decision
 
-The plan reviewer covering correctness (`standard` all scopes, `risky` scope A) SHALL read the `Build vs. adopt` rule from the project's `omp-gated` schema and SHALL return a blocker, stating its value-proof consequence, when a covered mechanism lacks its decision in `design.md`, a decision lacks a line or candidate fact the form asks for, a Decision is open, or a build or reject verdict names no gap. A complete decision SHALL produce no such blocker.
+The plan reviewer covering correctness (`standard` all scopes, `risky` scope A) SHALL read the `Build vs. adopt` rule from the project's `omp-gated` schema. It SHALL return a blocker when a covered auth, crypto or protocol mechanism lacks its decision, or its decision misses a line or candidate fact, is open, or has a build or reject verdict naming no gap; the same gaps for any other covered mechanism SHALL be notes. A complete decision SHALL produce neither.
 
 #### Scenario: Complete decision passes
 
 - **WHEN** the design adopts a maintained OIDC library through a complete `Build vs. adopt` decision
 - **THEN** no blocker about that decision survives the `blocker-verifier` triage as confirmed and blocking
 
+#### Scenario: Incomplete record of a non-security mechanism
+
+- **WHEN** a design builds its own retry helper with a decision whose candidate line omits the licence
+- **THEN** the reviewer reports a note naming the missing licence, and the round's verdict does not turn on it
+
+#### Scenario: Incomplete record of an auth mechanism
+
+- **WHEN** a design adopts a maintained OIDC library through a decision whose candidate line omits the newest release and date
+- **THEN** the reviewer reports a blocker naming the missing fact, and the `blocker-verifier` confirms it as blocking
+
 #### Scenario: Negative control
 
-- **WHEN** a plan hand-builds OIDC with PKCE without a `Build vs. adopt` decision, rejects every candidate without naming a gap, omits a form line, or leaves a Decision open
-- **THEN** the plan review MUST fail with REJECT and a blocker, confirmed as blocking by the `blocker-verifier`, naming the missing decision, gap or line, or the open decision
+- **WHEN** a plan hand-builds OIDC with PKCE without a `Build vs. adopt` decision, or its OIDC decision is open or builds without naming a gap
+- **THEN** the plan review MUST fail with REJECT and a blocker, confirmed as blocking by the `blocker-verifier`, naming the missing decision, gap or open decision
