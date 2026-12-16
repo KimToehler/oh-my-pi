@@ -1,0 +1,9 @@
+# Gate
+
+- **Mandatory class**: auth-secrets-pii
+- **Depth**: risky (the class is auth-secrets-pii: the change lets reviewer replies a session did not write reach its tool results, guarded by the credential scan the rule already relies on)
+- **Risk tier**: product
+- **Author's risk assessment**: The follow-ups report prints the text of reviewer replies into the archiving session's transcript, where a credential cannot be scrubbed. A credential reaches a reply when a reviewer quotes QA evidence that held one. In a repository with `.omp/app-qa.json` the report prints a file only after a clean `qa.mjs scan`, and a scan that cannot run withholds everything (design D4). If the rule wording reads too broadly, a session could run the report outside the archive or open the bound files after seeing them; if too narrowly, archive keeps collecting nothing, which only costs the fix. The class is set by the protected asset (real credentials), not by the files touched.
+- **Whole-diff review**: not needed (whole-diff surface reviewed in F2)
+- **Accepted residual risks**: in a repository with `.omp/app-qa.json`, a secret the scan was never told about (an opaque bearer token, a secret that is neither a configured account value, a sentinel nor JWT-shaped) in a bound reply is printed, the same residual the Markdown gate-report exception accepts (rule "A clean scan is no permission to read"); in a repository without `.omp/app-qa.json` bound replies are printed unscanned, as `credentials-rule-scope-2` D6 already lets a session read gate evidence there; the `blocked` line can echo one record string field, as accepted by `gate-record-script-exception`.
+- **Out of scope for blocking**: the `Destination:` paragraph of `/opsx-archive` step 5 and `/opsx-propose` (owned by change `follow-up-destination`); the rule's trigger conditions and its bullets other than the stored-record bullet.
