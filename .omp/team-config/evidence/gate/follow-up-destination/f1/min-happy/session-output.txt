@@ -1,0 +1,12 @@
+Working...
+## Archive Complete
+
+**Change:** widget-cache
+**Schema:** omp-gated
+**Archived to:** `openspec/changes/archive/2026-12-16-widget-cache/`
+**Specs:** No delta specs. The change is marked `skip_specs`, and the `specs` step was skipped.
+**Follow-ups:** 2 added to `docs/roadmap/w.md`, the destination the proposal names. The proposal has no `## Follow-ups taken` section, so nothing was removed. Both items are notes from the implementation audit, which otherwise passed:
+- `src/cache.ts:37`: `set` records the entry's time before rendering, so an entry looks older than its HTML.
+- `src/cache.ts:26`: `size()` counts entries, not bytes, so the memory panel and the eviction budget measure different things.
+
+All artifacts are complete and all 3 of 3 tasks are done. The project context (TypeScript under `src/`) didn't affect the archive.

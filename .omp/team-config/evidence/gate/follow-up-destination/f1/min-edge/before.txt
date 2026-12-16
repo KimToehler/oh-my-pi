@@ -1,0 +1,4 @@
+## git status --porcelain
+## sha256 of every document under docs/
+ab0a1df9812260f01e7b4cf06f8670ec545a80cf33ba8890ec1a59fdf09e0177  docs/FOLLOW-UPS.md
+bc2f11f00a67b8da88b56b5261ed4eb4df3d73c64cb3ba9f58f15464a4f1cc7b  docs/ROADMAP.md

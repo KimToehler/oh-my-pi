@@ -1,0 +1,30 @@
+Working...
+I created the change `size-bounded-render-cache` at `openspec/changes/size-bounded-render-cache/`. Proposal, specs, design, gate and tasks are written, and I stopped before the review artifact as you asked. All three checks pass: `openspec validate --strict`, `validate-openspec-change.mjs` and `validate-gate-record.mjs --plan-only`. Status shows 5 of 6 artifacts done.
+
+**Artifacts:**
+- **`proposal.md`**: why the cache needs a bound and what changes in `src/cache.ts`. The cache's exported functions keep their signatures, and no dependency is added.
+- **`specs/render-cache/spec.md`**: a new capability with three requirements, each with a negative-control scenario:
+  - The cached HTML stays at or below 2 MiB, counted in UTF-8 bytes. Invalidate and clear free their bytes.
+  - Eviction removes the least recently used entries first, and only as many as needed.
+  - HTML larger than 2 MiB on its own is returned to the caller but not cached, and it evicts nothing.
+- **`design.md`**:
+  - Recency comes from the order JavaScript's `Map` keeps entries in: a cache hit deletes and re-inserts the entry.
+  - Each entry's size is measured once with `Buffer.byteLength`, and the cache keeps a running total.
+  - The new entry is stored first, then old ones are evicted; HTML over the limit is rejected before storing.
+  - The Build vs. adopt record rejects the `lru-cache` package (11.6.0, released 2026-12-10). It has everything needed, but it would be the project's first runtime dependency.
+  - The verification plan uses unit tests only: seven of the new tests should fail on today's code, and three cover behaviour the change keeps.
+- **`gate.md`**: mandatory class `none`, depth `standard`, risk tier `product`. Out of scope for blocking: FU-1, FU-2 and the double wrap in `src/chart.ts`.
+- **`tasks.md`**: task 1.1 writes `test/cache.test.ts` first, keeps the output of the failing tests and of the three passing ones, then implements the change. Task 2.1 is the F1 manual QA with six evidence files. F2 stays a follow-up note, not a checkbox.
+
+No artifact was skipped. The review artifact is deliberately not started.
+
+**Decisions I made on my own:**
+- "2 MB" means 2 MiB (2,097,152 bytes), counted in UTF-8 bytes. A total exactly at the limit evicts nothing.
+- Rendering a cached widget and `get` count as use. `has` only checks presence and does not keep an entry alive.
+- The limit is a fixed constant, not a setting.
+
+**Follow-ups taken:** none. FU-1 in `docs/FOLLOW-UPS.md` points at `src/cache.ts:12`, but that file is a register table rather than a `## Follow-ups` section, and the request doesn't name it. So I didn't take FU-1; the design lists it as a non-goal and the gate puts it out of scope for blocking.
+
+**Follow-ups destination:** `none`. `docs/ROADMAP.md` has no `## Follow-ups` section, and the request names no other follow-up document.
+
+All artifacts needed for implementation are written, but apply also needs `review.md` from the independent plan review, which still has to run. The artifacts are ready for review. When you are ready, run `/opsx-apply`.

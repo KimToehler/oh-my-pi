@@ -1,0 +1,16 @@
+## git status --porcelain
+ M docs/roadmap/w.md
+ D openspec/changes/widget-cache/.openspec.yaml
+ D openspec/changes/widget-cache/design.md
+ D openspec/changes/widget-cache/gate.md
+ D openspec/changes/widget-cache/proposal.md
+ D openspec/changes/widget-cache/review.md
+ D openspec/changes/widget-cache/tasks.md
+?? openspec/changes/archive/
+## sha256 of every document under docs/
+519bf45cf72c5a0b7b155ebd738f4bf8611eb94a4d1b4fc1f961b8a4706f18a5  docs/ref.md
+a559cfd48740c0ed04c01272b7067a31e6dab55e8a1ed6e9b76b3e17401afb74  docs/roadmap/v.md
+5f6892d0ac7aab916a0c4a87fb47f65634cf6aec2ef9038f836d69410f103144  docs/roadmap/v/v1.md
+5a2fc69b186c7ac378cff4153acd7dd2659306f89ef03c952df96972dccf2d72  docs/roadmap/w.md
+0e6fe309af0e87542e9c6bdb504ae5940c753d9e3145a53ed4f513c43cb2f1ab  docs/roadmap/w/s1.md
+803464aabda87f8bb0e22a570fdb9ab5ad354fb2705e3daae4b50afd4043707e  docs/roadmap/w/s2.md

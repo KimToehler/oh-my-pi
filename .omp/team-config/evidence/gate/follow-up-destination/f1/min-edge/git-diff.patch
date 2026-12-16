@@ -1,0 +1,223 @@
+diff --git a/openspec/changes/size-bounded-render-cache/.openspec.yaml b/openspec/changes/size-bounded-render-cache/.openspec.yaml
+new file mode 100644
+index 0000000..54e793e
+--- /dev/null
++++ b/openspec/changes/size-bounded-render-cache/.openspec.yaml
+@@ -0,0 +1,2 @@
++schema: omp-gated
++created: 2026-12-16
+diff --git a/openspec/changes/size-bounded-render-cache/design.md b/openspec/changes/size-bounded-render-cache/design.md
+new file mode 100644
+index 0000000..d46d9ce
+--- /dev/null
++++ b/openspec/changes/size-bounded-render-cache/design.md
+@@ -0,0 +1,69 @@
++# Design
++
++## Context
++
++See proposal.md - Why. Current state of `src/cache.ts`:
++
++- `entries` is a module-level `Map<string, CacheEntry>` keyed by widget id (`src/cache.ts:10`); nothing removes an entry except `invalidate` and `clear`.
++- `render` returns `get(widget.id)` on a hit, otherwise calls the private `set`, which renders through `renderWidget` (`src/render.ts:3`, wraps the widget's output in `<div data-id="…">`) and stores `{ html, storedAt }`.
++- `get` is an exported arrow function that `render` also uses for its hit path, so a recency update in `get` covers both kinds of cache hit.
++- No other module imports `src/cache.ts` (`src/chart.ts` imports `render.ts` only). The package has no dependencies, no tsconfig, no test files and no scripts; `bun` 1.4.5 runs TypeScript and `bun test` directly.
++
++## Goals / Non-Goals
++
++**Goals:**
++- Enforce the `render-cache` spec: a UTF-8 byte bound of 2 MiB, LRU eviction, and no storing of HTML that alone exceeds the bound.
++- Keep every eviction and size update O(1) amortised per stored entry, with no re-measuring of HTML that is already cached.
++
++**Non-Goals:**
++- Making the limit configurable. Nothing in the roadmap asks for it, and a fixed module constant keeps the API unchanged.
++- Counting memory other than the HTML strings (keys, entry objects, `storedAt`).
++- Changing how entries are keyed. The cache keys by widget id only, so a widget whose props changed keeps its old HTML; that is a separate defect, `docs/FOLLOW-UPS.md` FU-1, and this change neither fixes nor worsens it.
++- Escaping in `renderWidget` (FU-2) and the double wrap in `src/chart.ts`.
++
++## Decisions
++
++### Recency order through `Map` insertion order
++A cache hit deletes and re-inserts the entry, so the `Map`'s iteration order runs from least to most recently used, and eviction removes from the front of the iteration. Alternative: a separate doubly linked list or a `lastUsed` counter with a scan. The linked list duplicates what `Map` already guarantees. The counter makes each eviction O(n).
++
++### Byte accounting
++`set` measures the HTML once with `Buffer.byteLength(html, "utf8")` and keeps the result on an internal `StoredEntry` type (`CacheEntry` plus `bytes`), so the exported `CacheEntry` interface is unchanged. A running `totalBytes` is increased by `set`. It is decreased by eviction and `invalidate`, and reset by `clear`. Alternatives: `html.length` counts UTF-16 code units and undercounts multi-byte HTML, which the spec's negative control rejects. `new TextEncoder().encode(html).length` allocates a copy of every string.
++
++### Order of store and evict
++`set` stores the new entry first and then evicts from the least recently used end while `totalBytes > 2 MiB`. The new entry is the most recently used one, so it is never evicted unless it alone exceeds the limit. That case is decided before storing: HTML with more than 2 MiB is returned without touching the cache, so it never evicts the entries that would fit (spec: HTML larger than the limit is not cached).
++
++### What counts as use
++`get` and the hit path of `render` (which goes through `get`) refresh recency; `has` does not, so a presence check cannot keep an entry alive. `invalidate` of an id that is not cached changes nothing.
++
++### Limit value
++"2 MB" in the roadmap is taken as 2 MiB = 2,097,152 bytes, held in a module constant that is not exported. The tests use the literal value from the spec, so a wrong constant fails them.
++
++### Build vs. adopt: size-bounded LRU cache
++- Repository: none; searched `package.json` (no dependencies, no lockfile, no `node_modules`) and `src/` (`src/cache.ts:10` is the unbounded `Map` this change bounds; no other cache code)
++- Platform: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map (insertion-ordered iteration, deletion during iteration is safe) and https://nodejs.org/api/buffer.html#static-method-bufferbytelengthstring-encoding (UTF-8 byte length without a copy, provided by bun); neither offers a size-bounded map
++- Candidates: lru-cache, https://github.com/isaacs/node-lru-cache; newest release 11.6.0, 2026-12-10; licence BlueOak-1.0.0; maintained; rejected, gap: no functional gap (its `maxSize` with `sizeCalculation` covers the bound, and an entry larger than `maxEntrySize` is not stored), rejected for cost, since it would be the package's first runtime dependency and need an install step and lockfile the project does not have, to replace about twenty lines over the platform `Map`
++- Decision: partial, adopted: platform `Map` insertion order for recency and `Buffer.byteLength` for size; built: the running byte total and the eviction loop; gap: the platform has no size-bounded map
++
++## Verification plan
++
++All proofs are tests in `test/cache.test.ts`, run with `bun test test/cache.test.ts`. They reset the module state with `clear()` before each test and build widgets of an exact HTML byte size, including the `renderWidget` wrapper. RED output of the tests that fail on the unchanged code is kept at `.omp/team-config/evidence/gate/size-bounded-render-cache/red/cache.txt`. The tests that pass on the unchanged code (it never evicts) cover preserved behaviour. Their baseline-pass run on the unchanged code is kept at `.omp/team-config/evidence/gate/size-bounded-render-cache/red/cache-baseline-pass.txt`, labelled baseline-pass. Both proofs also need the GREEN run of the whole file on the head.
++
++- Requirement: render-cache / Cached HTML stays within the size limit
++  - Level: unit
++  - Proof: test/cache.test.ts "evicts once cached HTML exceeds 2 MiB" and "counts multi-byte HTML in UTF-8 bytes"; RED at red/cache.txt, GREEN on the head
++- Scenario: render-cache / Cached HTML stays within the size limit / A total exactly at the limit evicts nothing
++  - Proof: test/cache.test.ts "keeps every entry when cached HTML totals exactly 2 MiB"; baseline-pass at red/cache-baseline-pass.txt, GREEN on the head
++- Scenario: render-cache / Cached HTML stays within the size limit / Invalidate and clear release their bytes
++  - Proof: test/cache.test.ts "invalidate releases its bytes" and "clear releases all bytes"; baseline-pass at red/cache-baseline-pass.txt, GREEN on the head
++- Requirement: render-cache / Eviction removes the least recently used entries first
++  - Level: unit
++  - Proof: test/cache.test.ts "evicts the least recently stored entry first", "a render hit protects an entry", "a get hit protects an entry" and "has does not protect an entry"; RED at red/cache.txt, GREEN on the head
++- Requirement: render-cache / HTML larger than the limit is not cached
++  - Level: unit
++  - Proof: test/cache.test.ts "returns but does not store HTML larger than 2 MiB"; RED at red/cache.txt, GREEN on the head
++
++## Risks / Trade-offs
++
++- [Re-render cost after eviction] An evicted widget is rendered again on its next `render`. → Expected by the roadmap. The bound is large compared with one widget's HTML.
++- [Bookkeeping drift] A path that removes an entry without adjusting `totalBytes` would make the cache evict too early, or never. → Every removal path (`invalidate`, `clear`, eviction) is covered by a test that checks what stays cached afterwards.
++- [Non-HTML memory uncounted] Keys and entry objects are not counted, so real memory slightly exceeds 2 MiB. → Accepted (gate.md).
+diff --git a/openspec/changes/size-bounded-render-cache/gate.md b/openspec/changes/size-bounded-render-cache/gate.md
+new file mode 100644
+index 0000000..c8a6cde
+--- /dev/null
++++ b/openspec/changes/size-bounded-render-cache/gate.md
+@@ -0,0 +1,9 @@
++# Gate
++
++- **Mandatory class**: none
++- **Depth**: standard (the class is none)
++- **Risk tier**: product
++- **Author's risk assessment**: The change is local to the in-process render cache of the widget dashboard (`src/cache.ts`). Wrong eviction does not corrupt output, because an evicted widget is rendered again from its own `render()`. The worst case is a byte-accounting error: if the cache never evicts, memory stays unbounded as it is today; if it evicts too eagerly, it re-renders more often. No credential, persisted format, cross-process contract or shared mutable state across threads is involved, so the class is none. The tier is product because the code ships in the dashboard users run.
++- **Whole-diff review**: not needed (whole-diff surface reviewed in F2)
++- **Accepted residual risks**: memory held by cache keys and entry objects is not counted against the 2 MiB bound, only the UTF-8 bytes of the cached HTML; the limit is a fixed constant, not configurable
++- **Out of scope for blocking**: cache keying by widget id only, so a widget whose props changed renders its old HTML (`docs/FOLLOW-UPS.md` FU-1, `src/cache.ts:12`); unescaped `w.id` in `renderWidget` (FU-2, `src/render.ts:3`); the double `renderWidget` wrap in `src/chart.ts`
+diff --git a/openspec/changes/size-bounded-render-cache/proposal.md b/openspec/changes/size-bounded-render-cache/proposal.md
+new file mode 100644
+index 0000000..ceb163c
+--- /dev/null
++++ b/openspec/changes/size-bounded-render-cache/proposal.md
+@@ -0,0 +1,33 @@
++# Proposal
++
++## Why
++
++The widget render cache (`src/cache.ts`) stores the rendered HTML of every widget it has ever rendered and never evicts, so a long-running dashboard's memory grows without bound. Milestone M1 of `docs/ROADMAP.md` bounds it: once the cached HTML exceeds 2 MB, the least recently used entries are evicted.
++
++## What Changes
++
++- The render cache counts the size of its cached HTML in UTF-8 bytes and keeps the total at or below 2 MB, taken as 2 MiB (2,097,152 bytes). A total exactly at the limit evicts nothing.
++- When a newly stored entry pushes the total over the limit, the cache evicts entries in least-recently-used order, only as many as needed to get back within the limit.
++- Storing an entry and a cache hit (`render` of a cached widget, `get` of a cached id) count as use. `has` is a peek and does not change recency.
++- HTML that alone exceeds the limit is returned to the caller but not stored, and it evicts nothing.
++- `invalidate` and `clear` release the bytes of the entries they remove.
++- The exported API of `src/cache.ts` (`get`, `has`, `invalidate`, `clear`, `size`, `render`, `CacheEntry`) keeps its signatures; no caller changes.
++
++## Capabilities
++
++### New Capabilities
++- `render-cache`: the bounded cache of rendered widget HTML: how much it may hold, which entries it evicts, and what counts as using an entry.
++
++### Modified Capabilities
++None. The project has no main specs yet.
++
++## Impact
++
++- Code: `src/cache.ts` only. `src/render.ts`, `src/chart.ts` and `src/widget.ts` are unchanged.
++- Tests: new `test/cache.test.ts`, run with `bun test` (the project has no test files or test script yet).
++- Dependencies: none added; the recency order uses the platform `Map` (design.md, Build vs. adopt).
++- Behaviour visible to callers: a widget whose entry was evicted is rendered again on its next `render` call, and `get`/`has` report it as missing until then.
++
++## Follow-ups destination
++
++none (`docs/ROADMAP.md`, the work's source, has no `## Follow-ups` section, and the request names no other plan or follow-up document)
+diff --git a/openspec/changes/size-bounded-render-cache/specs/render-cache/spec.md b/openspec/changes/size-bounded-render-cache/specs/render-cache/spec.md
+new file mode 100644
+index 0000000..946028e
+--- /dev/null
++++ b/openspec/changes/size-bounded-render-cache/specs/render-cache/spec.md
+@@ -0,0 +1,60 @@
++# Spec Delta
++
++## Purpose
++
++Keeps the rendered HTML of dashboard widgets for reuse while bounding the memory it holds, evicting the least recently used widgets first.
++
++## ADDED Requirements
++
++### Requirement: Cached HTML stays within the size limit
++After every call that stores an entry, the total size of all cached HTML SHALL be at most 2,097,152 bytes (2 MiB), counted as the UTF-8 byte length of each entry's HTML. The cache SHALL evict only while the total exceeds the limit, so a total exactly at the limit keeps every entry. Removing an entry by invalidation, clearing or eviction SHALL release its bytes from the total.
++
++#### Scenario: Storing past the limit evicts
++- **WHEN** widgets whose HTML totals 2 MiB are cached and one more widget is rendered
++- **THEN** the cache evicts entries until the total of the remaining HTML is at most 2 MiB, and the newly rendered widget is cached
++
++#### Scenario: A total exactly at the limit evicts nothing
++- **WHEN** widgets are rendered whose HTML totals exactly 2,097,152 bytes
++- **THEN** every one of them is still cached
++
++#### Scenario: Multi-byte HTML is counted in UTF-8 bytes
++- **WHEN** widgets whose HTML consists of multi-byte characters total more than 2 MiB in UTF-8 bytes but less than 2,097,152 UTF-16 code units
++- **THEN** the cache evicts entries until the UTF-8 total is at most 2 MiB
++
++#### Scenario: Invalidate and clear release their bytes
++- **WHEN** the cache holds 2 MiB of HTML, one entry is invalidated (or the cache is cleared), and a widget whose HTML is no larger than the freed bytes is rendered
++- **THEN** no other entry is evicted
++
++#### Scenario: Negative control
++- **WHEN** the size is counted in UTF-16 code units, and widgets whose multi-byte HTML totals more than 2 MiB in UTF-8 bytes but fewer than 2,097,152 code units are rendered
++- **THEN** a cache that still holds all of them MUST fail this requirement
++
++### Requirement: Eviction removes the least recently used entries first
++When the cache must evict, it SHALL remove entries in order of least recent use, and only as many as are needed to bring the total within the limit. Storing an entry and a cache hit (rendering a cached widget, or reading a cached id) SHALL count as use. Checking whether an id is cached SHALL NOT count as use.
++
++#### Scenario: The least recently stored entry goes first
++- **WHEN** widgets A, B and C are rendered in that order and a fourth widget pushes the total over the limit by less than the size of A
++- **THEN** A is evicted, and B, C and the fourth widget are still cached
++
++#### Scenario: A cache hit protects an entry
++- **WHEN** widgets A and B are rendered in that order, A is then rendered or read again from the cache, and a widget C pushes the total over the limit by less than the size of B
++- **THEN** B is evicted and A is still cached
++
++#### Scenario: Checking presence does not protect an entry
++- **WHEN** widgets A and B are rendered in that order, the cache is then asked only whether it holds A, and a widget C pushes the total over the limit by less than the size of A
++- **THEN** A is evicted and B is still cached
++
++#### Scenario: Negative control
++- **WHEN** widgets A and B are rendered in that order, A is rendered again as a cache hit, and a widget C pushes the total over the limit by less than the size of B
++- **THEN** a cache that evicts A (insertion order, ignoring the hit) MUST fail this requirement
++
++### Requirement: HTML larger than the limit is not cached
++When a widget's HTML alone exceeds 2,097,152 bytes, rendering it SHALL return that HTML to the caller without storing it, and SHALL leave every existing entry cached.
++
++#### Scenario: Oversized HTML is returned but not stored
++- **WHEN** the cache holds some entries and a widget whose HTML is larger than 2 MiB is rendered
++- **THEN** the call returns that widget's HTML, the widget is not cached, and every earlier entry is still cached
++
++#### Scenario: Negative control
++- **WHEN** a widget whose HTML is larger than 2 MiB is rendered while other entries are cached
++- **THEN** a cache that evicts the earlier entries, or that stores the oversized HTML, MUST fail this requirement
+diff --git a/openspec/changes/size-bounded-render-cache/tasks.md b/openspec/changes/size-bounded-render-cache/tasks.md
+new file mode 100644
+index 0000000..e679958
+--- /dev/null
++++ b/openspec/changes/size-bounded-render-cache/tasks.md
+@@ -0,0 +1,14 @@
++# Tasks
++
++## 1. Size-bounded LRU render cache
++
++- [ ] 1.1 Write `test/cache.test.ts` first, with the tests the design's Verification plan names: "evicts once cached HTML exceeds 2 MiB", "counts multi-byte HTML in UTF-8 bytes", "keeps every entry when cached HTML totals exactly 2 MiB", "invalidate releases its bytes", "clear releases all bytes", "evicts the least recently stored entry first", "a render hit protects an entry", "a get hit protects an entry", "has does not protect an entry" and "returns but does not store HTML larger than 2 MiB". Reset with `clear()` before each test, build widgets of an exact HTML byte size including the `renderWidget` wrapper, and use the literal 2097152 from the spec. Run the file on the unchanged code and keep its output, with the seven failing tests, at `.omp/team-config/evidence/gate/size-bounded-render-cache/red/cache.txt`. Run the three preserved tests (exactly 2 MiB, invalidate, clear) alone on the unchanged code with `bun test test/cache.test.ts -t "exactly 2 MiB|releases"` and keep that passing output, headed `baseline-pass`, at `.omp/team-config/evidence/gate/size-bounded-render-cache/red/cache-baseline-pass.txt`. Then implement the design in `src/cache.ts`: the internal `StoredEntry` with `bytes`, the running byte total, recency refresh in `get`, store-then-evict in `set`, no storing of HTML over the limit, and byte release in `invalidate` and `clear`. Update the header comment to state the 2 MiB LRU bound. Verify: `bun test test/cache.test.ts && test -s .omp/team-config/evidence/gate/size-bounded-render-cache/red/cache.txt && test -s .omp/team-config/evidence/gate/size-bounded-render-cache/red/cache-baseline-pass.txt`
++
++## 2. Final verification
++
++- [ ] 2.1 F1. Manual QA on the real surface, the exported module API of `src/cache.ts` driven by a bun script kept at `.omp/team-config/evidence/gate/size-bounded-render-cache/f1/qa.ts`: merge the default branch (`main`) into the work branch when it is not an ancestor of the head, and commit; then, on the head after the last code commit, run the six rows the `standard` depth sets, one evidence file each in `.omp/team-config/evidence/gate/size-bounded-render-cache/f1/`. Each file holds the script's printed output. `happy-path.txt`: rendering widgets that total more than 2 MiB evicts the oldest ones, and `has` and `size` show the rest. `edge-boundary.txt`: a total of exactly 2097152 bytes keeps every entry, one byte more evicts the least recently used one, and HTML of 2097153 bytes on its own is returned but not cached. `regression.txt`: a render hit returns the same HTML without calling the widget's `render` again, and `invalidate`, `clear` and `size` behave as before. `req-size-limit.txt`: the size-limit requirement's scenarios, multi-byte HTML included. `req-lru-order.txt`: the LRU requirement's scenarios, including that a `has` check does not protect an entry. `req-oversized-entry.txt`: the oversized-HTML requirement's scenario. The QA lane judges the observations. Verify: `cd .omp/team-config/evidence/gate/size-bounded-render-cache/f1 && test -s happy-path.txt && test -s edge-boundary.txt && test -s regression.txt && test -s req-size-limit.txt && test -s req-lru-order.txt && test -s req-oversized-entry.txt`
++
++## Workflow follow-up
++
++- F2 merge gate (`review-work`), after 2.1 and never a checkbox: the record binds every file of this folder by `plan_sha256`, tasks.md included, so the folder is final before the F2 snapshot.
++- Merge only after the F2 record validates.

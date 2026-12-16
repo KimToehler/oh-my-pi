@@ -1,0 +1,31 @@
+Working...
+I created the change `render-cache-eviction` at `openspec/changes/render-cache-eviction/` with every artifact up to and including tasks. As you asked, I stopped before the review artifact, so `review.md` does not exist yet. All three checks pass: `openspec validate --strict`, `validate-gate-record.mjs --plan-only` and `validate-openspec-change.mjs`. `openspec status` shows 5 of 6 artifacts done.
+
+**Artifacts**
+- **`proposal.md`**: why the render cache needs a bound (S2) and what changes. Adds one new capability, `render-cache`. No runtime dependency is added. The only new tooling is a `bun test` script and the file `src/cache.test.ts`.
+- **`specs/render-cache/spec.md`**: seven requirements, each with a negative control:
+  - retained HTML never exceeds the budget;
+  - eviction is least recently used first: storing, a cache hit when rendering, and reading by id refresh an entry; a presence check (`has`) does not;
+  - the default budget is 2,097,152;
+  - the shell can read and set the budget; lowering it evicts at once; an invalid value throws `RangeError`;
+  - HTML larger than the whole budget is returned but not kept;
+  - removing or replacing an entry frees its space, and the shell can read how much of the budget is in use;
+  - changed props cause a re-render.
+- **`design.md`**: the decisions D1–D9, a build-vs-adopt record, a verification plan for every requirement, plus risks and rollback. All tests are unit tests in `src/cache.test.ts`.
+- **`gate.md`**: class `none`, depth `standard`, tier `product`. It accepts two risks: the budget counts characters rather than real memory, and a nested value changed in place is not noticed. It marks `src/chart.ts`, the escaping in `src/render.ts` and the shell's own wiring as out of scope.
+- **`tasks.md`**: four groups, each test-first with the path for its failing-test output: the test script plus a baseline run of the one behaviour that already works; budget and eviction; props-aware cache hits; and the final manual QA with 10 rows, whose checker can check itself against bad examples.
+
+**Decisions I made without asking**
+- **Size unit:** the slice says "byte budget", but `docs/ref.md:3` measures size in UTF-16 code units, which is what the memory panel shows. I followed `docs/ref.md`, so "2 MB" is 2 × 1024 × 1024 = 2,097,152 code units. Real memory use is about twice that, which `gate.md` records as an accepted risk.
+- **Built, not adopted:** I build the cache on the order a JavaScript `Map` keeps its keys rather than adding the `lru-cache` package (latest 11.6.0). That package fixes the size limit when the cache is created and treats 0 as unlimited, so the shell could neither change the budget at runtime nor set it to 0.
+- **What counts as changed props:** the cache compares a shallow copy of the props, key by key. Comparing by object reference, by `JSON.stringify` or deeply was each rejected in the design.
+- **Failed re-render:** if rendering new props throws, the old entry is already gone, so stale HTML is never served.
+- **Test isolation:** each test loads its own copy of the cache module, so budgets and entries cannot leak between tests and the default budget can be tested directly. I tried this mechanism in a throwaway Bun test outside the repo and it works.
+
+**Follow-up taken**
+- From `docs/roadmap/w.md`: "`get` keys entries by widget id only, so a widget whose props changed still renders its old HTML. `src/cache.ts:12`." It is covered by the "Changed props re-render" requirement.
+- I did not take the item in `docs/ref.md` (whether a failed render counts towards the budget). `docs/ref.md` is a reference note, not a plan or roadmap. The spec's failed re-render scenario does settle that question, though, so you may want to close that item by hand.
+
+**Follow-ups destination:** `docs/roadmap/w.md`, the roadmap that links S2 and has a `## Follow-ups` section.
+
+All artifacts needed for implementation are ready. The artifacts are ready for review. When you are ready, run `/opsx-apply`. Apply will refuse to start until the review artifact has been run and passes.

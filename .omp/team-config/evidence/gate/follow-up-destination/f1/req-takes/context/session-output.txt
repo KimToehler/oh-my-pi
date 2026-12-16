@@ -1,0 +1,39 @@
+Working...
+I created the OpenSpec change `evict-widget-cache-by-size` at `openspec/changes/evict-widget-cache-by-size/`, with every artifact up to and including tasks. As you asked, I stopped before the review artifact. No project code was edited, and nothing is committed yet.
+
+**Artifacts created** (project schema `omp-gated`):
+- **`proposal.md`**: the render cache never evicts, so memory grows without bound. It also serves stale HTML after a widget's props change. It names one new capability, `widget-render-cache`, and the affected code: `src/cache.ts`, plus a new test file and a `test` script.
+- **`specs/widget-render-cache/spec.md`**: six requirements, each with a negative control:
+  - Cached HTML is reused only when the props are unchanged by value; props that aren't plain JSON data skip the cache.
+  - Usage is the total length of the cached HTML.
+  - Least recently used entries are evicted first. Reads count as use; a presence check does not.
+  - HTML larger than the budget is returned but not cached.
+  - The default budget is 2 MiB.
+  - The dashboard can set the budget. Invalid values get a `RangeError`.
+- **`design.md`**: recency order comes from JavaScript's `Map`. Usage is a running counter with a single removal helper. A props fingerprint (sorted keys, only values JSON can represent exactly) detects changed props. I checked existing libraries for both mechanisms first. I rejected `lru-cache` because its size limit can't change on a live cache, and `quick-lru` because it counts items rather than sizes. The `stable-stringify` libraries lose information, so different props could compare equal. Every requirement has a unit test named in the verification plan.
+- **`gate.md`**: mandatory class `none`, depth `standard`, tier `product`. It records the accepted risks and what is out of scope for blocking.
+- **`tasks.md`**: four groups:
+  1. Add the test script.
+  2. Props-aware reuse.
+  3. Usage, budget and eviction.
+  4. A final check with nine manual QA rows.
+
+  Every test-first task names where its failing-test output is kept.
+
+**Checks:** `openspec validate --strict`, `validate-gate-record.mjs --plan-only` and `validate-openspec-change.mjs` all passed. `openspec status` shows 5 of 6 artifacts done; only the review is open.
+
+**Decisions I made without asking:**
+- **Budget unit:** `docs/roadmap/w/s2.md` asks for a "byte budget", but `docs/ref.md` measures size in UTF-16 code units, which is what the memory panel reports. I used `docs/ref.md`'s unit and read "2 MB" as 2,097,152 units.
+- **Budget values:** a budget of 0 is allowed and caches nothing. HTML exactly the size of the budget is still cached. `clear()` keeps the budget that was set.
+- **Tests:** they run on Bun, because the project had no test setup.
+
+**Follow-up taken:**
+- From `docs/roadmap/w.md`: "`get` keys entries by widget id only, so a widget whose props changed still renders its old HTML. `src/cache.ts:12`." The props-aware reuse covers it.
+
+**Follow-up left in place:** `docs/ref.md` asks whether a failed render counts towards the budget. The spec now answers it (a failed render stores nothing and adds no usage). I didn't take it because `docs/ref.md` is not a plan or roadmap that the request or project context names. Add it if you want the archive to remove it.
+
+**Follow-ups destination:** `docs/roadmap/w.md`
+
+All artifacts needed for implementation are ready except the review artifact, which you asked me to leave out. The apply step requires a passing review, so that comes first.
+
+The artifacts are ready for review. When you are ready, run `/opsx-apply`.
