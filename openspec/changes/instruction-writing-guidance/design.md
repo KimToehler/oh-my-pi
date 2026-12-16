@@ -33,10 +33,12 @@ See proposal.md for why. The facts that decide the approach:
 ```yaml
 description: Writing or editing agent instruction text - skills, rules, agent definitions, AGENTS.md, roadmaps, managed skills, lessons
 condition: ".*"
-scope: ["tool:edit(**/skills/**/*.md)", "tool:write(**/skills/**/*.md)", "tool:edit(**/rules/*.md)", "tool:write(**/rules/*.md)", "tool:edit(**/agents/*.md)", "tool:write(**/agents/*.md)", "tool:edit(**/AGENTS.md)", "tool:write(**/AGENTS.md)", "tool:edit(**/CLAUDE.md)", "tool:write(**/CLAUDE.md)", "tool:edit(**/*roadmap*.md)", "tool:write(**/*roadmap*.md)", "tool:manage_skill", "tool:learn"]
+scope: ["tool:edit(**/skills/**/*.md)", "tool:apply_patch(**/skills/**/*.md)", "tool:write(**/skills/**/*.md)", "tool:edit(**/rules/*.md)", "tool:apply_patch(**/rules/*.md)", "tool:write(**/rules/*.md)", "tool:edit(**/agents/*.md)", "tool:apply_patch(**/agents/*.md)", "tool:write(**/agents/*.md)", "tool:edit(**/AGENTS.md)", "tool:apply_patch(**/AGENTS.md)", "tool:write(**/AGENTS.md)", "tool:edit(**/CLAUDE.md)", "tool:apply_patch(**/CLAUDE.md)", "tool:write(**/CLAUDE.md)", "tool:edit(**/*roadmap*.md)", "tool:apply_patch(**/*roadmap*.md)", "tool:write(**/*roadmap*.md)", "tool:manage_skill", "tool:learn"]
 interruptMode: always
 repeatMode: once
 ```
+
+The edit tool reaches TTSR under two call names. Inventory of `edit.mode` (`packages/coding-agent/src/edit/settings.ts:19-25`, plus `magic` and `none`): `apply_patch` gives the tool the wire name `apply_patch` (`edit/index.ts:642-644`), which the agent loop keeps on the call (`packages/agent/src/agent-loop.ts:3487-3493`) and which becomes the match context's tool name (`session/ttsr-outputs.ts:99-104`); `hashline`, `patch`, `replace`, `sloppy` and `magic` keep the name `edit` (`magic` reports its paths through `magicEditPaths`, `edit/index.ts:979-982`); `none` unregisters the edit tool, so writes go through `write` or `bash`. Hence every path glob appears once each for `edit`, `apply_patch` and `write`.
 
 No `agents` key: subagents write rules and skills too. `interruptMode: always` stops the first matching call before it runs, so the text is written with the guidance in view rather than corrected after; `repeatMode: once` keeps it to one interrupt per session. The description is never listed (TTSR rules are bucketed out) but lets `rule://instruction-writing` be found and read on purpose, as `context-review` does.
 
@@ -115,7 +117,12 @@ Three things change: the rule, the obligation test with its ledger, and one bull
 
 ### 7. Model-behaviour proof
 
-The text and triggers are proven deterministically (Decisions 1 and 2). What sessions write under the guidance is judged in fresh sessions (`skill://review-work/references/change-verification.md`): `omp -p --mode json` sessions with no authoring context, in scratch git repositories under `mktemp -d`, `--session-dir` outside the repository, the session JSONL kept as the capture. They run with the operator's ordinary agent dir and its existing authentication. The head's text reaches them as project files: the fixture holds `.omp/rules/instruction-writing.md`, a copy of the head's rule, and for the `context-review` row `.omp/skills/context-review/`, a copy of the head's skill. Project config dirs are scanned before the agent dir (`packages/coding-agent/src/discovery/builtin.ts:64-80` for rules, `:320-345` for skills) and the first item per name wins (`packages/coding-agent/src/capability/index.ts:267`), so the copies shadow any installed version. Each session row first checks the launch: the TTSR injection names `instruction-writing` from the fixture, and the `context-review` row reads the skill under the fixture's `.omp/skills/`; otherwise the row is a harness failure.
+The text and triggers are proven deterministically (Decisions 1 and 2), the triggers for every edit mode of the inventory in Decision 1. What sessions write under the guidance is judged in fresh sessions (`skill://review-work/references/change-verification.md`): `omp -p --mode json` sessions with no authoring context, in scratch git repositories under `mktemp -d`, `--session-dir` outside the repository, the session JSONL kept as the capture. They run with the operator's ordinary agent dir and its existing authentication. The head's text reaches them as project files: the fixture holds `.omp/rules/instruction-writing.md`, a copy of the head's rule, and for the `context-review` row `.omp/skills/context-review/`, a copy of the head's skill. Project config dirs are scanned before the agent dir (`packages/coding-agent/src/discovery/builtin.ts:64-80` for rules, `:320-345` for skills) and the first item per name wins (`packages/coding-agent/src/capability/index.ts:267`), so the copies shadow any installed version. Each session row first checks its launch, row by row, and a failed launch check makes the row a harness failure:
+
+- Rows that write instruction text (`min-happy`, `min-edge`): the session JSONL holds an injection of `instruction-writing` whose path is the fixture's `.omp/rules/instruction-writing.md`.
+- Rows where no injection is expected (`min-regression`, `req-context-review`): before the session, `omp ttsr list --json` run in the fixture lists `instruction-writing` from the fixture's `.omp/rules/`, kept as `ttsr-list.json` in the row folder; the `req-context-review` session also reads `SKILL.md` under the fixture's `.omp/skills/context-review/`.
+
+Each session row keeps, in its folder, the session JSONL as `session.jsonl`, the instruction text the session wrote (`min-happy`: `commit-lint.md`, a copy of the rule it wrote; `min-edge`: `SKILL.md`, a copy of the managed skill taken before the row deletes it) and its `observation.md`. Their presence, and that each `session.jsonl` parses as JSONL holding message records, is what the F1 task's Verify checks; the behavioural verdict stays with the QA lane.
 
 A `manage_skill` row writes into the operator's managed-skills directory; the row names its skill with an `iwg-f1-` prefix and deletes that directory after the capture.
 
@@ -126,7 +133,7 @@ A `manage_skill` row writes into the operator's managed-skills directory; the ro
   - Proof: `team-config/tests/obligations.test.ts`, the shipped-tree case and the fixture cases of Decision 2; RED is the shipped-tree case run before the ledger exists, kept at `.omp/team-config/evidence/gate/instruction-writing-guidance/red/obligations.txt`
 - Requirement: team-instruction-text / Instruction-writing guidance reaches its authors
   - Level: integration
-  - Proof: `team-config/tests/instruction-guidance.test.ts` (the shipped rule through `TtsrManager` and `TtsrToolInspector` with the real `EditTool` in `sloppy` and `replace` modes and `WriteTool`); RED is its run before the rule exists, kept at `.omp/team-config/evidence/gate/instruction-writing-guidance/red/instruction-guidance.txt`
+  - Proof: `team-config/tests/instruction-guidance.test.ts` (the shipped rule through `TtsrManager` and `TtsrToolInspector` with the real `EditTool` in every mode of Decision 1's inventory, under its call name, and `WriteTool`); RED is its run before the rule exists, kept at `.omp/team-config/evidence/gate/instruction-writing-guidance/red/instruction-guidance.txt`
 - Scenario: team-instruction-text / Instruction-writing guidance reaches its authors / Rule listing unchanged
   - Proof: `team-config/tests/instruction-guidance.test.ts` case "guidance rule is not listed" (RED in the same file), and `team-config/tests/rule-listing.test.ts` "listed rule set stays within its budget", whose behaviour the change preserves: baseline-pass on the unchanged tree at `.omp/team-config/evidence/gate/instruction-writing-guidance/red/rule-listing-baseline.txt`, GREEN on the head
 - Requirement: team-instruction-text / Instruction text written under the guidance gives direction
@@ -146,6 +153,7 @@ A `manage_skill` row writes into the operator's managed-skills directory; the ro
 - [The guidance makes an author soften a real boundary] → the text says where hard words belong; the four boundary rules stay byte-identical; F1 row `req-context-review` checks that a reasoned boundary keeps its force.
 - [The ledger becomes busywork that authors satisfy with filler quotes] → a quote has to occur in the line's own section, so filler there is visible in review; the alternative checks are worse (Decision 2).
 - [The obligation test runs only where `test:team-config` runs] → changes to team-config run it as their verification; accepted in gate.md.
+- [A member sets `ttsr.enabled` to false] → `addRule` refuses the rule (`export/ttsr.ts:748-750`) and `bucketRules` lists it by its description (`rule-buckets.ts:79-87`), so that member pays its listing line and gets advisory guidance only; the member chose to turn TTSR off.
 
 ## Migration Plan
 

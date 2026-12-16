@@ -30,11 +30,11 @@ Every line of fork-owned instruction text that contains the all-caps word `MUST`
 
 ### Requirement: Instruction-writing guidance reaches its authors
 
-A session SHALL receive the team's instruction-writing guidance before its first call that writes agent instruction text takes effect: an `edit` or `write` of a skill file, a rule, an agent definition, an `AGENTS.md` or `CLAUDE.md`, or a roadmap document, and a `manage_skill` or `learn` call. The guidance SHALL arrive once per session and SHALL add no characters to the rule listing sent with every request.
+A session SHALL receive the team's instruction-writing guidance before its first call that writes agent instruction text takes effect: an `edit` (in any edit mode, the `apply_patch` call name included) or `write` of a skill file, a rule, an agent definition, an `AGENTS.md` or `CLAUDE.md`, or a roadmap document, and a `manage_skill` or `learn` call. The guidance SHALL arrive once per session and SHALL add no characters to the rule listing sent with every request.
 
 #### Scenario: Instruction file written
 
-- **WHEN** a session's first instruction write is an `edit` of `team-config/agent/skills/<name>/SKILL.md`, or a `write` of `.omp/rules/<name>.md` in another repository
+- **WHEN** a session's first instruction write is an `edit` under any edit mode (an `apply_patch` call in that mode) of `team-config/agent/skills/<name>/SKILL.md`, or a `write` of `.omp/rules/<name>.md` in another repository
 - **THEN** the guidance interrupts that call before it runs, and a later instruction write in the same session gets no second interrupt
 
 #### Scenario: Managed skill or lesson
