@@ -30,7 +30,8 @@ for file in "$SKILL" "$TEMPLATE"; do
 		numbers) pattern='\b\d[\d.,:]*\b' ;;
 		caps) pattern='\b[A-Z][A-Z]+\b' ;;
 		esac
-		words() { perl -ne "print \"\$&\n\" while /$pattern/g" | sort -u; }
+		# Every occurrence counts: a number the base already uses elsewhere is still an added bound.
+		words() { perl -ne "print \"\$&\n\" while /$pattern/g" | sort; }
 		added="$(comm -13 <(git -C "$ROOT" show "$BASE:$rel" | words) <(words <"$file") | paste -sd' ' -)"
 		[ -z "$added" ] || no "$rel adds $kind: $added"
 	done
