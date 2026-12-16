@@ -36,6 +36,10 @@ The follow-ups report SHALL print a bound file only when its bytes match the rec
 - **WHEN** the repository has `.omp/app-qa.json` and the evidence scan exits with a configuration error or is not installed next to the review-work skill
 - **THEN** no downgrade and no reply is printed, and every bound file is reported withheld with a scan reason
 
+#### Scenario: A `--repo` below the repository root
+- **WHEN** the repository root holds `.omp/app-qa.json` and `--repo` names a directory below that root
+- **THEN** stdout is `blocked`, stderr names `--repo`, no downgrade and no reply is printed and the exit code is 1
+
 #### Scenario: A repository without an app QA configuration
 - **WHEN** the repository has no `.omp/app-qa.json` and every digest matches
 - **THEN** every bound file is printed without a scan
