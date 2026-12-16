@@ -2,17 +2,22 @@
 # Change verification for goal-roadmap-direction (not delivered): runs one fixture session with one
 # side's goal-roadmap skill and keeps it under E/<side>/sessions/<NAME>/ (design D4, D5).
 #
-# Usage: run-session-row.sh NAME red|f1
+# Usage: run-session-row.sh NAME red|f1 [--finish WORKDIR]
 #   NAME  serial | queue | disjoint | small | long
 #   red   the skill of the RED baseline commit recorded in E/red/base.txt; the first RED run records
 #         `git merge-base HEAD main` there, and later runs reuse it, so merging main into the branch
 #         later never moves the baseline
 #   f1    the skill of HEAD, which must have no uncommitted change under the skill
+#   --finish WORKDIR  redo only the capture of a finished session whose capture failed: WORKDIR is
+#         the kept work directory of that run (fixture, extracted skill, run.log, start.txt); the
+#         session is not run again, and ROW.md says so
 #
 # The folder holds ROW.md (side, commit, skill tree id, fixture, prompt, launch check, the share of
 # the side's SKILL.md lines found in the session's read results, models, commits), launch-check.txt,
-# stop.json, excerpt.md and files/ (every file the session changed or created in the fixture). A
-# folder that exists is never overwritten: move a failed attempt aside first.
+# stop.json, excerpt.md and files/: every file the session changed or created in the fixture's main
+# checkout, in any worktree it added (files/worktrees/<name>/) and on any other branch it left
+# (files/branches/<branch>/). A folder that exists is never overwritten: move a failed attempt aside
+# first. The work directory stays when the capture fails, for --finish.
 set -euo pipefail
 
 NAME="${1:?usage: run-session-row.sh NAME red|f1}"
@@ -51,22 +56,32 @@ esac
 tree="$(git -C "$ROOT" rev-parse "$rev:$SKILL_PATH")"
 
 out="$E/$SIDE/sessions/$NAME"
-if [ -e "$out" ]; then
-	echo "run-session-row: $out exists; move the earlier attempt aside first" >&2
-	exit 1
+finished_note=""
+if [ "${3:-}" = "--finish" ]; then
+	work="${4:?--finish needs the work directory}"
+	repo="$work/fx/$NAME"
+	skill="$work/skill/$SKILL_PATH"
+	start="$(cat "$work/start.txt")"
+	[ -s "$work/run.log" ] && [ -f "$out/stop.json" ] || { echo "run-session-row: $work holds no finished session for $out" >&2; exit 1; }
+	finished_note="capture redone with --finish after the first capture failed; the session ran once"
+	rm -rf "$out/files" "$out/excerpt.md" "$out/ROW.md"
+else
+	if [ -e "$out" ]; then
+		echo "run-session-row: $out exists; move the earlier attempt aside first" >&2
+		exit 1
+	fi
+	work="$(mktemp -d "${TMPDIR:-/tmp}/grd-row-XXXXXX")"
+	bash "$FIXTURE_DIR/make-fixture.sh" "$work/fx" "$NAME" >/dev/null
+	repo="$work/fx/$NAME"
+	start="$(git -C "$repo" rev-parse HEAD)"
+	echo "$start" >"$work/start.txt"
+	mkdir -p "$work/skill"
+	git -C "$ROOT" archive "$rev" "$SKILL_PATH" | tar -x -C "$work/skill"
+	skill="$work/skill/$SKILL_PATH"
+	mkdir -p "$out"
+	bun "$FIXTURE_DIR/run-session.ts" --repo "$repo" --out "$out" --skill "$skill" --prompt "@$prompt" \
+		--answer "$ANSWER" --label "$NAME" | tee "$work/run.log"
 fi
-
-work="$(mktemp -d "${TMPDIR:-/tmp}/grd-row-XXXXXX")"
-bash "$FIXTURE_DIR/make-fixture.sh" "$work/fx" "$NAME" >/dev/null
-repo="$work/fx/$NAME"
-start="$(git -C "$repo" rev-parse HEAD)"
-mkdir -p "$work/skill"
-git -C "$ROOT" archive "$rev" "$SKILL_PATH" | tar -x -C "$work/skill"
-skill="$work/skill/$SKILL_PATH"
-
-mkdir -p "$out"
-bun "$FIXTURE_DIR/run-session.ts" --repo "$repo" --out "$out" --skill "$skill" --prompt "@$prompt" \
-	--answer "$ANSWER" --label "$NAME" | tee "$work/run.log"
 jsonl="$(tail -1 "$work/run.log")"
 [ -s "$jsonl" ] || { echo "run-session-row: no session file at $jsonl" >&2; exit 1; }
 
@@ -86,17 +101,37 @@ done <"$skill/SKILL.md"
 # The read tool heads a skill read with the resolved path: it must be the session HOME's copy.
 skill_files="$(grep -oE '^\[Skill file: [^]]*goal-roadmap/SKILL\.md\]' "$work/reads.txt" | sed 's/^\[Skill file: //; s/\]$//' | sort -u | paste -sd, - || true)"
 
-# Files the session changed or created in the fixture, outside .omp/.
+# Files the session changed or created, outside .omp/ and .worktrees/: in a checkout (committed or
+# not, against the fixture's start commit), or on a branch no checkout holds.
+capture_checkout() { # checkout dest
+	{
+		git -C "$1" diff --name-only "$start"
+		git -C "$1" ls-files --others --exclude-standard
+	} | sort -u | { grep -vE '^\.(omp|worktrees)/' || true; } | while IFS= read -r file; do
+		if [ -f "$1/$file" ]; then
+			mkdir -p "$2/$(dirname "$file")"
+			cp "$1/$file" "$2/$file"
+		fi
+	done
+}
 mkdir -p "$out/files"
-{
-	git -C "$repo" diff --name-only "$start"
-	git -C "$repo" ls-files --others --exclude-standard
-} | sort -u | grep -v '^\.omp/' | while IFS= read -r file; do
-	if [ -f "$repo/$file" ]; then
-		mkdir -p "$out/files/$(dirname "$file")"
-		cp "$repo/$file" "$out/files/$file"
-	fi
-done
+capture_checkout "$repo" "$out/files"
+checked_out=" $(git -C "$repo" branch --show-current) "
+while IFS= read -r wt; do
+	[ "$(cd "$wt" && pwd -P)" = "$(cd "$repo" && pwd -P)" ] && continue
+	capture_checkout "$wt" "$out/files/worktrees/$(basename "$wt")"
+	checked_out="$checked_out$(git -C "$wt" branch --show-current) "
+done < <(git -C "$repo" worktree list --porcelain | sed -n 's/^worktree //p')
+while IFS= read -r branch; do
+	case "$checked_out" in *" $branch "*) continue ;; esac
+	{ git -C "$repo" diff --name-only "$start" "$branch" -- || true; } | { grep -vE '^\.(omp|worktrees)/' || true; } |
+		while IFS= read -r file; do
+			if git -C "$repo" cat-file -e "$branch:$file" 2>/dev/null; then
+				mkdir -p "$out/files/branches/$branch/$(dirname "$file")"
+				git -C "$repo" show "$branch:$file" >"$out/files/branches/$branch/$file"
+			fi
+		done
+done < <(git -C "$repo" for-each-ref --format='%(refname:short)' refs/heads)
 
 models="$(jq -r 'select(.type == "message" and .message.role == "assistant") | "\(.message.provider)/\(.message.model)"' "$jsonl" | sort -u | paste -sd, -)"
 launch="identical"
@@ -115,11 +150,11 @@ launch="identical"
 	echo "Skill lines found: $found/$total"
 	echo "Skill file: ${skill_files:-none}"
 	echo "Models: $models"
-	echo "Captured: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+	echo "Captured: $(date -u +%Y-%m-%dT%H:%M:%SZ)${finished_note:+ ($finished_note)}"
 	echo
 	echo "## Fixture commits by the session"
 	echo
-	git -C "$repo" log --format='- %h %s' "$start..HEAD"
+	git -C "$repo" log --branches --format='- %h %D: %s' "^$start"
 	echo
 	echo "## Files kept under files/"
 	echo
