@@ -4,7 +4,7 @@
 
 ### Requirement: Apply repairs a proof command under a record
 
-When a task's Verify command cannot run as written or cannot fail on the failure its task names, apply SHALL replace the command in that row and record in `repairs.md` the row, both commands, the reason and a retained run of the new command failing on the broken state, without asking for another review. A repair SHALL change nothing else in the plan, and apply SHALL add no other file to the change folder. The validator's default mode SHALL check every record.
+When a task's Verify command cannot run as written or cannot fail on the failure its task names, apply SHALL replace the command in that row and record in `repairs.md` the row, both commands, the reason and a retained run of the new command failing on the broken state, without another review while `--reviewed` passes after it. A repair SHALL change nothing else in the plan, and apply SHALL add no other file to the change folder. The validator's default mode SHALL check every record.
 
 #### Scenario: Wrong flag repaired
 
@@ -20,6 +20,11 @@ When a task's Verify command cannot run as written or cannot fail on the failure
 
 - **WHEN** apply has finished earlier tasks, writing their checker scripts under the change's evidence directory, and then records a repair
 - **THEN** `--reviewed` passes, because apply added no file to the change folder
+
+#### Scenario: Repair the review binding refuses
+
+- **WHEN** a plan reviewed before this change writes a checker into its change folder, and apply then records a repair
+- **THEN** `--reviewed` fails, so the repair is a plan edit: apply stops and the review is re-run, as before this change
 
 #### Scenario: Negative control
 
