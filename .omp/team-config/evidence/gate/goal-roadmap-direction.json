@@ -1,0 +1,69 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/goal-roadmap-direction",
+  "plan_sha256": "e6d56823957e8434dab3aacfd77a1d22420d4e07f62e0cb1659cf3106dff95ab",
+  "reviewed_sha": "f56e906be5573170927bc5cb0acbdad623325630",
+  "diff_base": "a5bc9266d53585508c7b8217bcc3a02c793a0b81",
+  "reviewers_run": [
+    "implementation-audit"
+  ],
+  "decision_reason": "gate.md depth standard (mandatory class none, risk tier product): one implementation-audit; final diff changes skill text and evidence only, no class appears",
+  "mandatory_class": "none",
+  "implementation_models": [
+    "anthropic/claude-opus-5-5"
+  ],
+  "qa": [
+    {
+      "name": "min-happy: serial fixture, no shared-file slice ahead",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-roadmap-direction/f1/min-happy.md",
+      "artifact_sha256": "3da1b686ebf0b6c57d99087908cb26c42b894c0fb392524e0188592b95f21440"
+    },
+    {
+      "name": "min-edge: planted draft policy replaced by reasoned decision",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-roadmap-direction/f1/min-edge.md",
+      "artifact_sha256": "a383e2b26626609dd8fadd3941c9a7639d6c265dede47475f5c01ab17f01d0a6"
+    },
+    {
+      "name": "min-regression: unchanged skill parts and test:team-config",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-roadmap-direction/f1/min-regression.md",
+      "artifact_sha256": "2579111420c775839af6315e9ad3b2a4715accc2258c6aa934fb5410b3cf204f"
+    },
+    {
+      "name": "Requirement: Execution policy of a roadmap",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-roadmap-direction/f1/req-policy.md",
+      "artifact_sha256": "16aa70702ed9e7da2164803160895f93e69516d2fc7bd2a5b41907991028982b"
+    },
+    {
+      "name": "Requirement: Expensive verification operation",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-roadmap-direction/f1/req-expensive.md",
+      "artifact_sha256": "ea5e07100a7a9c7edbd04587720d809be66355bd9c8f2385d6c4398a4c5eac22"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/goal-roadmap-direction/f2/trailer-implementation-audit.txt",
+      "trailer_sha256": "b33f10aad1b3fd44731b51105035a6e9a6585ccf20e920dc06bfdaac582b5ce8",
+      "note": "no blockers; three non-blocking notes (design/proposal new-session wording, red/summary serial carry qualifier, check-evidence null stop.json)"
+    }
+  ],
+  "blockers": []
+}
