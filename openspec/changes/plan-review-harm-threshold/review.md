@@ -1,27 +1,19 @@
 # Review
 
-- **Verdict**: REJECT
-- **Reviewed digest**: 8c263beb87fbea0a819857741ac337ced9fe6a91e10c9ae86340d41f0d458a0a
+- **Verdict**: OKAY
+- **Reviewed digest**: 6a61860df24c0a4359994801ab8b7e350f20c9208148f9b850f5526e72d25e75
 - **Depth**: standard
-- **Reviewer**: plan-reviewer, PlanReviewHarmDelta3
-- **Verifier**: blocker-verifier, TriageHarm3
-- **Models**: PlanReviewHarmDelta3 openai-codex/gpt-6.1-sol; TriageHarm3 openai-codex/gpt-6.1-sol
-- **Round**: 3
-- **Warnings**: PlanReviewHarmDelta3 unprovable (openai-codex/gpt-6.1-sol vs none); TriageHarm3 unprovable (openai-codex/gpt-6.1-sol vs none)
-- **Awaiting**: exhaustion
+- **Reviewer**: plan-reviewer, PlanReviewHarmDelta4
+- **Verifier**: blocker-verifier, none
+- **Models**: PlanReviewHarmDelta4 openai-codex/gpt-6.1-sol
+- **Round**: 4
+- **Warnings**: PlanReviewHarmDelta4 unprovable (openai-codex/gpt-6.1-sol vs none)
+- **Awaiting**: none
 - **Override**: none
 
 ## Blockers
 
-### Delta check (PlanReviewHarmDelta3)
-
-#### Blocker 1
-
-- **Area**: PROCESS 4 — legacy repairs still bypass review binding
-- **Defect**: After installing the new workflow, an existing reviewed plan can write its checker into the change folder and subsequently need a Verify repair. D6 explicitly falls back to structural validation for this case, so an incorrect Reviewed value remains unchecked against the recorded review digest. Alternatively, enforcing D6’s mandatory --reviewed command stops apply and requires another review. This leaves fix 1 unresolved for an ordinary existing consumer. The audit-trail damage is reversible through reconstruction and rechecking.
-- **Evidence**: design.md:127 and :209 explicitly say legacy repairs rest on default validation and the F2 diff; :133 instead requires --reviewed to pass after every repair. The existing placement instruction is team-config/agent/skills/review-work/references/openspec-planning.md:6. validate-openspec-change.mjs:1074-1082 returns from default validation without comparing the review digest; that comparison occurs at :1033-1038. validate-gate-record.mjs:488-495 binds the final snapshot, not its equality to the reviewed snapshot. Neither legacy exception appears in gate.md’s accepted residual risks or blocking exclusions.
-- **Change**: Preserve an executed comparison against the recorded review digest for supported legacy plans too; remove the default-only fallback. Add a real apply control where an earlier task creates the legacy checker, a later task repairs Verify, and an incorrect Reviewed value is rejected without requiring another plan-review round.
-- **Verifier**: confirmed, blocking true, protected true: D6 explicitly permits legacy plans that create an in-folder checker to fall back to default validation (design.md:127,209), while requiring --reviewed after every repair (:133). The existing placement instruction supports this ordinary sequence (openspec-planning.md:6). Default validation returns without the review-digest comparison (validate-openspec-change.mjs:1074-1082 versus :1033-1038); binding the final folder snapshot does not recover that comparison (validate-gate-record.mjs:488-495). Thus either an incorrect Reviewed value escapes the recorded-review binding or apply requires another review, defeating the promised repair path for existing consumers. This is a delivery contradiction, not merely missing verification. Gate.md excludes neither legacy compatibility nor this audit-trail defect; its accepted risks do not cover it.
+none
 
 ## Residuals
 
@@ -47,6 +39,10 @@ Reviewer notes, verbatim, each under its reviewer and round:
 
 none
 
-### PlanReviewHarmDelta3, round 3
+### PlanReviewHarmDelta3, round 3 (carried)
 
 none
+
+### PlanReviewHarmDelta4, round 4
+
+- The fix entry’s requested legacy no-re-review behavior and control remain undelivered (design.md:129). This does not block under the explicit accepted residual; qualify specs/verification-plan/spec.md:7’s unconditional “without asking for another review” to reflect that exception.
