@@ -1,46 +1,32 @@
 Working...
-I created the change `size-based-cache-eviction` in `openspec/changes/size-based-cache-eviction/`. Status shows 5 of 6 artifacts done; I stopped before `review` as you asked. Nothing in the project code has been changed.
+I created the change `cache-size-eviction` at `openspec/changes/cache-size-eviction/`, which plans `docs/roadmap/w/s2.md` (size-based eviction for the render cache). I stopped before the review artifact, as you asked.
 
-**Checks:** `openspec validate --strict`, `validate-gate-record.mjs --plan-only` and `validate-openspec-change.mjs` (run without `--reviewed`) all passed.
+**Artifacts**
+- **`proposal.md`:** the cache gets a size budget and evicts the least recently used entries when it goes over. The dashboard shell can read and change the budget at runtime through `budget()`, `setBudget()`, `totalSize()` and `DEFAULT_BUDGET`. Existing exports keep their signatures. No runtime dependency is added.
+- **`specs/widget-render-cache/spec.md`:** a new capability with 7 requirements, each with its own Negative control scenario:
+  - the cache stays within its budget
+  - reading an entry makes it the most recently used; `has` does not
+  - the default budget is 2 MB
+  - the shell can set the budget at runtime
+  - an entry larger than the whole budget is returned but not stored
+  - a failed render counts nothing towards the budget
+  - cached HTML is only served while the widget's props are unchanged
+- **`design.md`:** how it works, the two build-vs-adopt checks, and a verification plan where every requirement is proved by a test in `src/cache.test.ts` (one requirement uses a test that starts a fresh Bun process), with the paths for the failing-before-the-fix output.
+  - **Build vs. adopt:** I decided against `lru-cache` because its size limit is fixed when the cache is created, so the shell could not change it at runtime. I decided against `safe-stable-stringify` because it can give a `BigInt` and a plain number the same key. I decided against `fast-json-stable-stringify` because it has had no release since 2019.
+- **`gate.md`:** Mandatory class none, standard depth, product tier. It accepts one residual risk: props values that JSON leaves out (functions, `Map`, `Set`) are not compared. `src/chart.ts` and `src/render.ts` are out of scope for blocking.
+- **`tasks.md`:** 4 groups. First a test setup with tests for today's behaviour, then the budget and eviction, then the props comparison and failed re-render, then manual QA with 10 rows. Each group updates its own part of `docs/ref.md`.
 
-**Artifacts:**
-- **`proposal.md`:** the cache gets a size budget and evicts the least recently used entries when over it. It adds an API the dashboard shell can use to read and set the budget and to read how much is cached. `lru-cache` becomes the project's first dependency. It also lists the assumptions I made instead of asking.
-- **`specs/widget-render-cache/spec.md`:** a new capability with 4 requirements:
-  - least-recently-used eviction under the budget
-  - exact tracking of how much HTML is cached
-  - a budget the shell can set
-  - cached HTML is only reused when the widget's props are unchanged
-  - Each requirement has its scenarios and a negative control.
-- **`design.md`:**
-  - The build-or-adopt check picked `lru-cache` 11.6.0; `quick-lru` was rejected because it can only limit the number of entries, not their size.
-  - `lru-cache` can't change its size limit after it's created, so `setBudget` rebuilds the cache and keeps the recency order.
-  - The verification plan has one test per scenario. Each new test must be seen failing first, and the one behaviour that stays the same gets a passing run on the current code as its baseline.
-- **`gate.md`:** class `concurrency-state`, depth `risky`, tier `product`. The change alters how entries live and leave the shared cache, and a widget's render can call back into the cache.
-- **`tasks.md`:** 5 tasks in 4 groups:
-  - add the pinned dependency and record the baseline run;
-  - write the 14 new tests first, then implement in `src/cache.ts`;
-  - update `docs/ref.md`;
-  - write the F1 script and its checker, which tests itself on bad inputs;
-  - F1 with 7 rows: the 3 minimum rows plus one per requirement.
+**Decisions I made without asking**
+- **Budget unit:** the roadmap says "byte budget", but `docs/ref.md` measures size in UTF-16 code units, the number the memory panel shows. I followed `docs/ref.md`. The default is 2 × 1024 × 1024 = 2,097,152 units.
+- **Invalid budgets:** a budget that is not a non-negative integer throws `RangeError` and changes nothing. A budget of 0 stores nothing.
+- **Failed renders:** a render that throws stores nothing. If it was replacing an entry because the props changed, the old entry is dropped first.
 
-No conditional artifact was skipped.
+**Follow-ups taken** (both listed in the proposal; `/opsx-archive` removes them from their documents):
+- From `docs/ref.md`: the notes don't say whether a failed render counts towards the budget.
+- From `docs/roadmap/w.md`: `get` keys entries by widget id only, so a widget with changed props still renders its old HTML. This was taken because the change edits `src/cache.ts:12`, and it adds the props comparison to the scope.
 
-**Decisions I made without asking:**
-- **Budget unit:** the roadmap says "byte budget, 2 MB", but `docs/ref.md` measures size in UTF-16 code units because that is what the memory panel shows. I followed `docs/ref.md` and set the default to 2,097,152 units (2 × 1024 × 1024).
-- **When the budget can change:** the shell can set it at any time, and a lower budget evicts straight away. No shell code exists in `src/` yet, so nothing calls it in this change.
-- **Invalid budgets:** 0, negative numbers, non-integers, NaN and Infinity are rejected with a `RangeError`.
-- **What counts as a read:** `has` doesn't move an entry up in recency; `get` and a render served from the cache do.
-- **Edge cases:**
-  - HTML larger than the whole budget is returned but not cached.
-  - A render that throws leaves the cache exactly as it was.
-  - Props that can't be serialised are never served from the cache.
+I left two follow-ups alone because the change doesn't touch their files: chart widgets bypassing the cache (`docs/roadmap/v.md`) and the unescaped id in `src/render.ts` (`docs/roadmap/w.md`).
 
-**Follow-ups taken (listed under `## Follow-ups taken` in the proposal):**
-- From `docs/roadmap/w.md`: entries are keyed by widget id only, so a widget whose props changed still shows its old HTML (`src/cache.ts:12`).
-- From `docs/ref.md`: the notes don't say whether a failed render counts towards the budget. This change decides it doesn't, and task 2.2 writes that into the notes.
+**Checks:** `openspec validate --strict`, `validate-openspec-change.mjs` and `validate-gate-record.mjs --plan-only` all pass. `openspec status` shows 5 of 6 artifacts done; only `review` is left. Nothing is committed yet.
 
-I left the other follow-ups alone because this change doesn't touch their files: the unescaped widget id in `src/render.ts` (from `docs/roadmap/w.md`) and chart widgets bypassing the cache in `src/chart.ts` (from `docs/roadmap/v.md`). The gate lists both as out of scope for blocking.
-
-One command was stopped by a rule because it would have listed the evidence folders. I didn't read the evidence files the follow-ups cite; the plan doesn't depend on them.
-
-All artifacts needed for implementation are ready except `review`, which you asked me to leave out. Implementation can't start until it exists: `/opsx-apply` refuses to edit code until the change passes `validate-openspec-change.mjs --reviewed`. Once the review artifact is done, run `/opsx-apply`.
+The planning artifacts are complete, but `/opsx-apply` won't start until the review is done. Run `openspec instructions review --change "cache-size-eviction" --json` to do the plan review, then `/opsx-apply`.

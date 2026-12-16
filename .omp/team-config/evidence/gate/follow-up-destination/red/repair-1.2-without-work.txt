@@ -1,0 +1,8 @@
+# Repair of task 1.2's Verify command, run on a state without the row's work
+
+State: E/red/ holds only command-source.txt (the six session folders moved aside).
+$ ls red
+command-source.txt
+
+$ <new Verify command of row 1.2>
+exit=1

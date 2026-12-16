@@ -1,0 +1,46 @@
+── screen 140x45, cursor=[0,44] hidden, scrollback=389 ──
+││ security_delta: no                                                                                                                       │
+││ verdict: PASS                                                                                                                            │
+││ blockers: none                                                                                                                           │
+││ END-REVIEW-TRAILER                                                                                                                       │
+││ end reply .omp/team-config/evidence/gate/widget-cache/f2/trailer-implementation-audit.txt                                                │
+││ EXIT=0                                                                                                                                   │
+│╰─── execute · ⏱️ 118ms/5m ────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+│
+│ • Read (2)
+│   ├─ openspec/changes/widget-cache/proposal.md
+│   └─ openspec/changes/widget-cache/gate.md
+│
+│ I've got two non-blocking notes collected. The proposal doesn't name any Markdown documents outside openspec/, and the follow-ups
+│ destination is "none," so there's nothing to offer as a named document. I'll ask the user once and give them the option to enter a path or
+│ skip, and I won't add a follow-ups section. The items to raise are that set takes storedAt before rendering, which makes an entry look
+│ older than its H.
+│
+│ I'm now checking the cache file at line 37 of src/cache.ts, which is where the storedAt ordering issue sits. That's tied to the trailer
+│ audit note, so I'll label it as note 1 since the bullets aren't labelled.
+│
+│ Two non-blocking notes collected. The proposal names no Markdown destination document ("Follow-ups destination: none"), so I'm asking once
+│ where they go.
+│╭─ Ask · 1 of 2 answered ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+││ Archiving widget-cache: all artifacts are done or skipped, tasks are 3/3, and there are no delta specs. The gate record's audit reply    │
+││ has 2 non-blocking notes. proposal.md names no Markdown document to send them to.                                                        │
+││                                                                                                                                          │
+││ • set takes storedAt before rendering, so an entry looks older than its HTML. src/cache.ts:37 Source: widget-cache                       │
+││   .omp/team-config/evidence/gate/widget-cache/f2/trailer-implementation-audit.txt, note 1                                                │
+││ • size() counts entries, not bytes, so the memory panel and the eviction budget measure different things. src/cache.ts:26 Source:        │
+││   widget-cache .omp/team-config/evidence/gate/widget-cache/f2/trailer-implementation-audit.txt, note 2                                   │
+││                                                                                                                                          │
+││ Follow-ups destination                                                                                                                   │
+││ ❯ ◉ Skip (list them in the archive summary only)                                                                                         │
+││   ○ Write to the Markdown path below (a ## Follow-ups section is added if missing)                                                       │
+││   ○ Other: type your own                                                                                                                 │
+││                                                                                                                                          │
+││ ○ Repository path (only for the "path" option)                                                                                           │
+││   docs/roadmap/widgets.md                                                                                                                │
+││                                                                                                                                          │
+││   Submit                                                                                                                                 │
+│╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+│
+│  ⎋ Asking follow-ups destination
+│ ❓ 25s > ◒ Opus 5.5 > 🗑️ fud/red/baseline-none-ask > ⑂ main > S0.27 ▶───4%───────╎─┃────────────────────────────────────────────────────1M─
+│╰─

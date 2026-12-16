@@ -11,3 +11,7 @@ merge-gate records (added in `62f53ba249`, 2026-12-09); it loads on any tool cal
 on the merge base or on this change's head. The captures are not RED or baseline-pass evidence: they show an
 environment conflict outside this change, recorded here apart from product results. No document under `docs/`
 changed in any of them; each moved the change folder to the archive.
+
+Resolved by `gate-record-follow-ups` (merged into `main` as `f82fceec7c`): `/opsx-archive` step 5 now collects the
+items through `validate-gate-record.mjs --follow-ups` without opening the record. After merging `main` into this
+branch, all six sessions of tasks.md 1.2 ran again on the new merge base `f82fceec7c`; `red/` holds those runs.

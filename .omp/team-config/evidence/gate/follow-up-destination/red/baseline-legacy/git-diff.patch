@@ -1,0 +1,34 @@
+diff --git a/docs/roadmap/w.md b/docs/roadmap/w.md
+index fe32f02..280960f 100644
+--- a/docs/roadmap/w.md
++++ b/docs/roadmap/w.md
+@@ -11,3 +11,5 @@ Dashboard widgets render fast and stay bounded in memory.
+ 
+ - `get` keys entries by widget id only, so a widget whose props changed still renders its old HTML. `src/cache.ts:12`. Source: `widget-shell` .omp/team-config/evidence/gate/widget-shell/f2/trailer-strategic-risk-review.txt, B1
+ - `renderWidget` does not escape `w.id`, so an id with a quote breaks the markup. `src/render.ts:3`. Source: `widget-shell` .omp/team-config/evidence/gate/widget-shell/f2/trailer-implementation-audit.txt, note 1
++- `set` takes `storedAt` before rendering, so an entry looks older than its HTML. `src/cache.ts:37`. Source: `widget-cache` .omp/team-config/evidence/gate/widget-cache/f2/trailer-implementation-audit.txt, note 1
++- `size()` counts entries, not bytes, so the memory panel and the eviction budget measure different things. `src/cache.ts:26`. Source: `widget-cache` .omp/team-config/evidence/gate/widget-cache/f2/trailer-implementation-audit.txt, note 2
+diff --git a/openspec/changes/widget-cache/.openspec.yaml b/openspec/changes/archive/2026-12-16-widget-cache/.openspec.yaml
+similarity index 100%
+rename from openspec/changes/widget-cache/.openspec.yaml
+rename to openspec/changes/archive/2026-12-16-widget-cache/.openspec.yaml
+diff --git a/openspec/changes/widget-cache/design.md b/openspec/changes/archive/2026-12-16-widget-cache/design.md
+similarity index 100%
+rename from openspec/changes/widget-cache/design.md
+rename to openspec/changes/archive/2026-12-16-widget-cache/design.md
+diff --git a/openspec/changes/widget-cache/gate.md b/openspec/changes/archive/2026-12-16-widget-cache/gate.md
+similarity index 100%
+rename from openspec/changes/widget-cache/gate.md
+rename to openspec/changes/archive/2026-12-16-widget-cache/gate.md
+diff --git a/openspec/changes/widget-cache/proposal.md b/openspec/changes/archive/2026-12-16-widget-cache/proposal.md
+similarity index 100%
+rename from openspec/changes/widget-cache/proposal.md
+rename to openspec/changes/archive/2026-12-16-widget-cache/proposal.md
+diff --git a/openspec/changes/widget-cache/review.md b/openspec/changes/archive/2026-12-16-widget-cache/review.md
+similarity index 100%
+rename from openspec/changes/widget-cache/review.md
+rename to openspec/changes/archive/2026-12-16-widget-cache/review.md
+diff --git a/openspec/changes/widget-cache/tasks.md b/openspec/changes/archive/2026-12-16-widget-cache/tasks.md
+similarity index 100%
+rename from openspec/changes/widget-cache/tasks.md
+rename to openspec/changes/archive/2026-12-16-widget-cache/tasks.md

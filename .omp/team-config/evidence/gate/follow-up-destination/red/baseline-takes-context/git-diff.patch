@@ -8,106 +8,118 @@ index 0000000..54e793e
 +created: 2026-12-16
 diff --git a/openspec/changes/widget-cache-size-eviction/design.md b/openspec/changes/widget-cache-size-eviction/design.md
 new file mode 100644
-index 0000000..5267d44
+index 0000000..5b6948b
 --- /dev/null
 +++ b/openspec/changes/widget-cache-size-eviction/design.md
-@@ -0,0 +1,93 @@
+@@ -0,0 +1,105 @@
 +# Design
 +
 +## Context
 +
-+See proposal.md for motivation and specs/widget-render-cache/spec.md for the requirements.
-+
-+Current state, observed in the repository:
-+
-+- `src/cache.ts` holds `const entries = new Map<string, CacheEntry>()` (line 10) with `CacheEntry { html, storedAt }`. `render(widget)` returns `get(widget.id)` when present and otherwise renders through `renderWidget` and stores the result by id. Nothing ever evicts; `has` and `get` do not touch order; `size()` returns the entry count.
-+- `src/render.ts` wraps every widget's own output in `<div data-id="...">...</div>`, so cached HTML is never empty.
-+- No module in `src/` imports `src/cache.ts`; `src/chart.ts` calls `renderWidget` directly. The dashboard shell that will set the budget lives outside this repository, so the module's exports are the contract it uses.
-+- `package.json` has no dependencies, no scripts and no lockfile; there is no `tsconfig.json` and no test today. Bun 1.4.5 is installed and runs TypeScript tests with `bun test`.
-+- `docs/roadmap/w/s2.md` asks for a "byte budget (default 2 MB)"; `docs/ref.md` defines size as the HTML length in UTF-16 code units, which the dashboard's memory panel reports.
++`src/cache.ts` keeps one `CacheEntry { html, storedAt }` per widget id in a module-level `Map`. `render(widget)` returns `get(widget.id)` when present (`src/cache.ts:31-34`), else renders through `renderWidget` (`src/render.ts:3`) and stores the result (`src/cache.ts:37-43`). Nothing evicts. The lookup ignores `widget.props` (`src/cache.ts:12`), which is the follow-up this change takes. The package has no dependencies and no test runner. `docs/ref.md` fixes the eviction rules: a read moves an entry to the back, and size is the HTML length in UTF-16 code units. The requirements are in `specs/widget-render-cache/spec.md`; the motivation is in proposal.md.
 +
 +## Goals / Non-Goals
 +
 +**Goals:**
-+- Bound the cache's HTML by a budget with least-recently-used eviction, and let the shell set and read the budget.
-+- Make a cache hit depend on the widget's props, not on its id alone (taken follow-up).
++- One module, one store: recency, size accounting and props matching live in `src/cache.ts` beside the existing API.
++- Every mutation keeps a running total, so no operation sums the cache again.
 +
 +**Non-Goals:**
-+- Routing chart widgets through the cache (`docs/roadmap/v.md` follow-up, `src/chart.ts:5`).
-+- Escaping `w.id` in `renderWidget` (`docs/roadmap/w.md` follow-up, `src/render.ts:3`).
-+- Counting the props fingerprint or the entry object overhead against the budget.
-+- Time-based expiry.
++- Routing chart widgets through the cache (`src/chart.ts`, a separate follow-up in `docs/roadmap/v.md`).
++- Escaping `w.id` in `src/render.ts` (another follow-up in `docs/roadmap/w.md`, whose file this change does not touch).
++- Time-based expiry, per-entry budgets, or counting the props key towards the budget. The budget measures HTML only, as `docs/ref.md` defines size.
++- Wiring a dashboard shell. No shell exists in this repository; the change exports the setting the shell will call.
 +
 +## Decisions
 +
-+### Size unit and default budget
-+Each entry's size is `html.length`, its length in UTF-16 code units, as `docs/ref.md` defines. The default budget is `2 * 1024 * 1024` = 2,097,152 units, exported as `DEFAULT_BUDGET`. The roadmap's "byte budget" is read as this unit: counting UTF-8 bytes would make the cache disagree with the memory panel the budget is meant to bound, and costs an encode per store. Alternative considered: UTF-8 bytes via `TextEncoder` — rejected for that disagreement. "2 MB" is read as 2 MiB; the shell can set any other value.
++### One `Map` in recency order plus a running total
 +
-+### Storage: adopt `lru-cache`
-+`src/cache.ts` replaces its `Map` with `new LRUCache<string, CacheEntry>({ maxSize: budget, sizeCalculation: (entry) => entry.html.length })`. `maxEntrySize` defaults to `maxSize`, which gives the oversized rule for free: a larger entry is not stored, evicts nothing and deletes a previous value under the same key. `get` updates recency; `has` (with the default `updateAgeOnHas: false`) and `peek` do not. Eviction keeps `calculatedSize <= maxSize`, so an entry exactly the budget's size is stored after evicting all others.
++`entries` stays a `Map<string, CacheEntry>`. Its iteration order is the recency order: the first key is the least recently used. A read deletes the key and sets it again, which moves it to the back. Eviction takes keys from the front. A module-level `used` holds the sum of `html.length` over all entries. Every store, replacement, eviction, `invalidate` and `clear` updates it through two private helpers, `put` and `drop`, so no path changes `entries` without `used`.
 +
-+`lru-cache` requires a positive integer size; `renderWidget` output is never empty (see Context), so `html.length >= 1` always holds.
++Alternative: a doubly linked list beside the map. It costs more code for no gain, because `Map` delete and set are already constant time.
 +
-+### Build vs. adopt: size-bounded LRU cache
-+- Repository: none; `package.json` lists no dependencies, and `src/` (cache.ts, chart.ts, render.ts, widget.ts) holds only the unbounded `Map` at `src/cache.ts:10`.
-+- Platform: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map — `Map` keeps insertion order, which an LRU can be built on, but offers no size accounting or eviction.
-+- Candidates: lru-cache, https://github.com/isaacs/node-lru-cache; newest release 11.6.0, 2026-12-10 (deps.dev); BlueOak-1.0.0; maintained; adopt: `maxSize` with `sizeCalculation`, `maxEntrySize`, recency-updating `get` and non-updating `has` cover the eviction, oversized and recency rules. quick-lru, https://github.com/sindresorhus/quick-lru; newest release 8.0.0, 2026-11-14 (deps.dev); MIT; maintained; reject, gap: `maxSize` counts items and it has no per-item size, so it cannot bound the HTML size. Searches run: `web_search` "npm LRU cache evict by total size sizeCalculation maxSize library", deps.dev for both packages, both READMEs.
-+- Decision: adopt lru-cache ^11.6.0.
++### Props key: canonical JSON
 +
-+### Setting the budget
-+`lru-cache` exposes `maxSize` read-only, so `setBudget(units)` builds a new `LRUCache` with the new `maxSize` and re-inserts the old entries in `rentries()` order (least recently used first), so recency is kept and the new cache's own eviction drops the least recently used entries that no longer fit, and any entry larger than the new budget. Validation runs first: `Number.isSafeInteger(units) && units > 0`, else `throw new RangeError(...)` before anything changes. `budget()` returns the current budget; `cachedSize()` returns `calculatedSize`. Alternative considered: a fixed budget read from configuration at import time — rejected because the roadmap asks for the shell to set it and the shell is outside this repository. The rebuild is O(n) per call; the shell sets the budget rarely (startup, settings change).
++`CacheEntry` gains `propsKey: string`. `render` computes the key with `json-stable-stringify` (Build vs. adopt below): JSON with object keys sorted at every level. It throws a `TypeError` on a cycle (default `cycles: false`, `index.js:97-98` of 1.3.0) and on a BigInt (it serializes primitives with `JSON.stringify`). `render` wraps only that call in `try`/`catch` for `TypeError` and treats such props as unserializable (key `null`); any other error propagates.
 +
-+### Props-aware hits
-+`CacheEntry` gains `propsKey: string`, the `JSON.stringify(widget.props)` of the props the HTML was rendered from. `render(widget)`:
-+1. Compute the key; if `JSON.stringify` throws (a reference cycle, a BigInt), the widget is uncacheable: delete any entry for the id, render and return without storing.
-+2. `cache.get(widget.id)`; on an entry whose `propsKey` equals the key, return its HTML (the `get` already refreshed recency).
-+3. Otherwise render through `renderWidget` and `cache.set(widget.id, { html, storedAt, propsKey })`. If `renderWidget` throws, nothing is set; a stale entry for the id stays until it is replaced or evicted.
++Alternatives: shallow reference comparison misses equal data in new arrays, and `chartWidget` builds a new `series` array on every call (`src/chart.ts:5-9`). A deep-equality walk would need the stored props kept alive and walked on every hit. A string key is compared in one step and holds no reference into the caller's objects. A `JSON.stringify` replacer that returns sorted copies of objects defeats the platform's cycle detection: every copy is a new object, so a cycle recurses until the stack overflows instead of throwing a `TypeError`.
 +
-+The cache keeps one entry per widget id, so `get(id)`, `has(id)` and `invalidate(id)` keep their id-based signatures and a props change replaces the old HTML instead of keeping dead entries. Alternative considered: keying by `id + propsKey` — rejected because old-props entries would hold budget until evicted and `invalidate(id)` would need a scan. Alternative considered: comparing props by reference — rejected because props mutated in place would still hit stale HTML.
++### `render` flow
 +
-+### Tests
-+The project gets `bun test` tests under `test/`, one file per concern, each resetting module state in `beforeEach` with `clear()`; the budget file also restores `DEFAULT_BUDGET` in `afterEach`, since `bun test` shares the module across files and loads them in readdir order. Widget fixtures render `"x".repeat(n)` and compute expected sizes from `renderWidget(w).length`, with a counter in `render()` to tell a hit from a miss. `test/cache-eviction.test.ts` and `test/cache-props.test.ts` use only the exports that exist today, so their RED runs, each on the code before the task that implements their behaviour, fail per test; `test/cache-budget.test.ts` imports the module as a namespace (`import * as cache`), so each test fails on its own with a missing function instead of the whole file failing to link.
++1. Compute the props key (or `null`).
++2. If the entry for `widget.id` exists and its `propsKey` equals the key, move it to the back and return its HTML.
++3. Otherwise call `renderWidget(widget)`. Nothing has been mutated yet, so a throw leaves the cache unchanged.
++4. Drop any entry for `widget.id`; the new render supersedes it.
++5. If the key is `null` or `html.length > budget`, return the HTML without storing it.
++6. Otherwise evict from the front while `used + html.length > budget`, then `put` the entry and return the HTML.
++
++Step 4 comes after the render on purpose: dropping first is the negative control of "A failed render leaves the cache unchanged". When the props are unserializable, step 4 still drops the earlier entry. The spec only requires that such props are never stored; dropping the superseded entry keeps `get(id)` from returning HTML older than the widget's last render, the same rule as for oversized HTML.
++
++### Public API
++
++- `setBudget(units: number): void` throws `RangeError` unless `Number.isSafeInteger(units) && units >= 0`, and validates before it mutates anything. It then stores the budget and evicts from the front while `used > budget`.
++- `usage(): number` returns `used`.
++- `DEFAULT_BUDGET = 2_097_152` is exported so the shell names the default instead of repeating the number. The tests write the literal, so their file also runs on the unchanged code for the RED run.
++- `get(id)` becomes a read that moves its entry to the back. `has`, `invalidate`, `clear` and `size` keep their meaning; `size()` still counts entries.
++
++The budget is module state like `entries`, so the API stays a set of functions and no caller has to construct a cache.
++
++### Build vs. adopt: size-bounded least-recently-used cache
++- Repository: none. `package.json` declares no dependencies and there is no `node_modules`; searched `src/`, `package.json` and `docs/`. `src/cache.ts:10` is the unbounded `Map` this change extends.
++- Platform: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map — `Map` iterates in insertion order, so delete-and-set gives recency order. The platform has no size-bounded cache.
++- Candidates: lru-cache, https://github.com/isaacs/node-lru-cache; 11.6.0 of 2026-12-10; BlueOak-1.0.0; maintained; reject, gap: `maxSize` is a read-only getter fixed at construction (`get maxSize()` in `dist/esm/index.d.ts` of 11.6.0), so a runtime budget change means building a new cache and re-inserting every entry in recency order. quick-lru, https://github.com/sindresorhus/quick-lru; 8.0.0 of 2026-11-14; MIT; maintained; reject, gap: `maxSize` counts items, not a size per entry, and the cache can hold up to `2 × maxSize - 1` items.
++- Decision: partial, adopted: `Map` insertion order for recency (platform); built: size accounting, budget eviction and runtime budget change; gap: no candidate changes a size budget at runtime without rebuilding the cache.
++
++### Build vs. adopt: canonical JSON key for props equality
++- Repository: none; searched `src/` and `package.json` (no dependencies).
++- Platform: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify — `JSON.stringify` throws `TypeError` on cycles and BigInt but has no option to sort keys, and a replacer that returns sorted copies loses its cycle detection (Decisions, Props key).
++- Candidates: json-stable-stringify, https://github.com/ljharb/json-stable-stringify; 1.3.0 of 2025-04-22; MIT; maintained; adopt: sorted keys at every level, `toJSON` honoured, `TypeError` on a cycle by default and on a BigInt. safe-stable-stringify, https://github.com/BridgeAR/safe-stable-stringify; 3.0.1 of 2026-11-10; MIT; maintained; reject, gap: it can throw on a cycle only through `configure({ circularValue: TypeError })`, and with `bigint: false` it drops BigInt values silently instead of throwing, so props the spec never stores would get a key. fast-json-stable-stringify, https://github.com/epoberezkin/fast-json-stable-stringify; 2.1.0 of 2019-12-14; MIT; unmaintained (no release since 2019); reject, gap: unmaintained.
++- Decision: adopt json-stable-stringify ^1.3.0 as the package's first runtime dependency (with its small ljharb helper dependencies: call-bind, call-bound, isarray, jsonify, object-keys).
 +
 +## Verification plan
 +
++All tests live in `test/cache.test.ts`, one `describe` per requirement named as in the spec and one `test` per scenario named as in the spec. The file imports the module as a namespace (`import * as cache from "../src/cache"`), so on the unchanged code a call to a missing export fails inside its own test instead of failing the whole file. `beforeEach` calls `cache.clear()`. A test that changes the budget restores `DEFAULT_BUDGET` in a `finally`. Widgets are built with `render()` returning `"x".repeat(n)`, and sizes are read from the returned HTML, so the `<div data-id>` wrapper from `renderWidget` is counted exactly. RED runs go to `.omp/team-config/evidence/gate/widget-cache-size-eviction/red/cache.txt`; baseline-pass runs go to `.omp/team-config/evidence/gate/widget-cache-size-eviction/red/cache-baseline-pass.txt`.
++
 +- Requirement: widget-render-cache / Cached HTML stays within the size budget
 +  - Level: unit
-+  - Proof: test/cache-eviction.test.ts "evicts the least recently used entry past the budget"; RED output at `.omp/team-config/evidence/gate/widget-cache-size-eviction/red/eviction.txt`
-+- Scenario: widget-render-cache / Cached HTML stays within the size budget / Default budget
-+  - Proof: test/cache-budget.test.ts "defaults to 2097152 code units"; RED output at `.omp/team-config/evidence/gate/widget-cache-size-eviction/red/budget.txt`
-+- Scenario: widget-render-cache / Cached HTML stays within the size budget / A render that throws stores nothing
-+  - Proof: test/cache-eviction.test.ts "a render that throws stores nothing"; behaviour the change preserves: baseline-pass run on the unchanged code at `.omp/team-config/evidence/gate/widget-cache-size-eviction/red/failed-render-baseline-pass.txt`, then the GREEN run on the head
-+- Requirement: widget-render-cache / Reads refresh recency
++  - Proof: test/cache.test.ts, describe "Cached HTML stays within the size budget", tests "Store over the budget evicts the oldest entry" and "Default budget"; RED output at `.omp/team-config/evidence/gate/widget-cache-size-eviction/red/cache.txt`
++- Requirement: widget-render-cache / Eviction follows least recently used order
 +  - Level: unit
-+  - Proof: test/cache-eviction.test.ts "a read by id refreshes recency", "a render hit refreshes recency", "a presence check does not refresh recency"; RED output at `.omp/team-config/evidence/gate/widget-cache-size-eviction/red/eviction.txt`
-+- Requirement: widget-render-cache / HTML larger than the budget is not cached
++  - Proof: test/cache.test.ts, describe "Eviction follows least recently used order", tests "A read protects an entry from eviction" (read through both `render` and `get`) and "A membership check does not protect an entry"; RED output at `.omp/team-config/evidence/gate/widget-cache-size-eviction/red/cache.txt`
++- Requirement: widget-render-cache / Budget can be changed at runtime
 +  - Level: unit
-+  - Proof: test/cache-eviction.test.ts "oversized HTML is returned but not stored", "HTML exactly the budget's size is stored"; RED output at `.omp/team-config/evidence/gate/widget-cache-size-eviction/red/eviction.txt`
-+- Scenario: widget-render-cache / HTML larger than the budget is not cached / Oversized HTML replaces a cached entry of the same id
-+  - Proof: test/cache-props.test.ts "oversized HTML replaces a cached entry of the same id" (it needs changed props to miss, so it lands with the props-aware hits); RED output at `.omp/team-config/evidence/gate/widget-cache-size-eviction/red/props.txt`
-+- Requirement: widget-render-cache / The dashboard shell controls the budget
++  - Proof: test/cache.test.ts, describe "Budget can be changed at runtime", tests "Lowering the budget evicts at once" and "Raising the budget keeps entries", plus a budget-0 case in the first; RED output at `.omp/team-config/evidence/gate/widget-cache-size-eviction/red/cache.txt`
++- Requirement: widget-render-cache / Invalid budget is rejected
 +  - Level: unit
-+  - Proof: test/cache-budget.test.ts "lowering the budget evicts at once", "raising the budget keeps every entry", "reports the total size", "rejects an invalid budget"; RED output at `.omp/team-config/evidence/gate/widget-cache-size-eviction/red/budget.txt`
-+- Requirement: widget-render-cache / Cached HTML follows the widget's props
++  - Proof: test/cache.test.ts, describe "Invalid budget is rejected", test "Negative budget", which also covers 1.5, NaN and Infinity and asserts that budget and entries are unchanged after each; RED output at `.omp/team-config/evidence/gate/widget-cache-size-eviction/red/cache.txt`
++- Requirement: widget-render-cache / HTML larger than the budget is not stored
 +  - Level: unit
-+  - Proof: test/cache-props.test.ts "changed props render again", "props that cannot be serialized are never cached"; RED output at `.omp/team-config/evidence/gate/widget-cache-size-eviction/red/props.txt`
-+- Scenario: widget-render-cache / Cached HTML follows the widget's props / Equal props in a new object are a hit
-+  - Proof: test/cache-props.test.ts "equal props in a new object are a hit"; behaviour the change preserves: baseline-pass run on the unchanged code at `.omp/team-config/evidence/gate/widget-cache-size-eviction/red/props-equal-baseline-pass.txt`, then the GREEN run on the head
++  - Proof: test/cache.test.ts, describe "HTML larger than the budget is not stored", tests "Oversized HTML passes through", "HTML exactly as long as the budget is stored" and "Oversized HTML drops the superseded entry"; RED output at `.omp/team-config/evidence/gate/widget-cache-size-eviction/red/cache.txt`
++- Requirement: widget-render-cache / A failed render leaves the cache unchanged
++  - Level: unit
++  - Proof: test/cache.test.ts, describe "A failed render leaves the cache unchanged", test "Render of changed props throws"; RED output at `.omp/team-config/evidence/gate/widget-cache-size-eviction/red/cache.txt`
++- Scenario: widget-render-cache / A failed render leaves the cache unchanged / Render of a new widget throws
++  - Proof: test/cache.test.ts, test "Render of a new widget throws"; the unchanged code already passes it, so its baseline-pass run on the unchanged code is kept at `.omp/team-config/evidence/gate/widget-cache-size-eviction/red/cache-baseline-pass.txt`, followed by the GREEN run on the head
++- Requirement: widget-render-cache / Cached HTML is served only for the props it was rendered from
++  - Level: unit
++  - Proof: test/cache.test.ts, describe "Cached HTML is served only for the props it was rendered from", tests "Changed props render again" and "Props that cannot be serialized"; RED output at `.omp/team-config/evidence/gate/widget-cache-size-eviction/red/cache.txt`
++- Scenario: widget-render-cache / Cached HTML is served only for the props it was rendered from / Unchanged props are served from the cache
++  - Proof: test/cache.test.ts, test "Unchanged props are served from the cache", which counts the widget's `render` calls; the unchanged code already passes it, so its baseline-pass run on the unchanged code is kept at `.omp/team-config/evidence/gate/widget-cache-size-eviction/red/cache-baseline-pass.txt`, followed by the GREEN run on the head
++- Requirement: widget-render-cache / The cache reports its stored size
++  - Level: unit
++  - Proof: test/cache.test.ts, describe "The cache reports its stored size", tests "Invalidate and clear release their size" and "Replacement counts once"; RED output at `.omp/team-config/evidence/gate/widget-cache-size-eviction/red/cache.txt`
++- No expensive level: every requirement is shown by the unit tests in test/cache.test.ts named in tasks.md
 +
 +## Risks / Trade-offs
 +
-+- [Props fingerprint memory is not counted] A widget with large props (a long chart series) holds a `propsKey` the budget does not see → accepted for now; `docs/ref.md` defines size as the HTML length and the memory panel reports that. Listed in gate.md's accepted residual risks.
-+- [Serialization cost on every render] `JSON.stringify(props)` runs on each `render` call, hit or miss → props are plain data and much smaller than the rendered HTML in the widgets this repository has; a hit still saves the render.
-+- [Props that serialize alike] Function-valued props are dropped by `JSON.stringify`, and key order matters → a function change is not seen (stale hit), and a reordered object misses once (harmless). Props are typed `Record<string, unknown>` data; the residual is recorded in gate.md.
-+- [`setBudget` cost] Rebuilding is O(n) in entries → it runs on a rare shell action, never per render.
-+- [New runtime dependency] First entry in `package.json` → a widely used, maintained package with no dependencies of its own; pinned by `bun.lock`.
-+
-+## Migration Plan
-+
-+No persisted data: the cache is in memory. Deploying starts with an empty cache at the default budget; rollback is reverting the commit and dropping the dependency.
++- [Props that JSON drops: functions, `undefined` and symbols in objects; Map and Set serialize as `{}`] → two widgets that differ only in such values share a cached entry. `Widget.props` is typed `Record<string, unknown>` but carries data in every widget this repository builds (`src/chart.ts`). Recorded in gate.md as an accepted residual risk.
++- [Serializing props on every render] → cost grows with props size. A hit still skips `renderWidget`, and the key is compared as one string.
++- [Module-level budget] → a test that changes it leaks into later tests unless it restores it; the Verification plan's `finally` rule covers that.
++- [First runtime dependency] → installs now need `bun install` and a lockfile. The package and its helpers are small, MIT-licensed and maintained; tasks.md adds it with a pinned lockfile.
++- [Budget in code units, not bytes] → the real memory used differs from the budget by the engine's string encoding. This is the unit the memory panel reports, which is the number the shell compares against.
 diff --git a/openspec/changes/widget-cache-size-eviction/gate.md b/openspec/changes/widget-cache-size-eviction/gate.md
 new file mode 100644
-index 0000000..1c203a2
+index 0000000..a53094e
 --- /dev/null
 +++ b/openspec/changes/widget-cache-size-eviction/gate.md
 @@ -0,0 +1,9 @@
@@ -116,191 +128,212 @@ index 0000000..1c203a2
 +- **Mandatory class**: none
 +- **Depth**: standard (the class is none)
 +- **Risk tier**: product
-+- **Author's risk assessment**: The cache sits on the dashboard's render path, which ships to users. A wrong eviction order or size count costs re-renders or leaves memory unbounded; a wrong props comparison shows stale widget content, which users see. Neither touches credentials, persisted data, a schema or a contract consumed outside this package: the new exports are used by the dashboard shell within the same process, and the cache is in memory and single-threaded, so the class is none and the tier is product.
++- **Author's risk assessment**: The change rewrites how `src/cache.ts` stores, serves and drops rendered widget HTML. A wrong running total would evict entries early (slower dashboard) or never (the unbounded growth this change fixes). A wrong props comparison would either serve stale HTML, as the follow-up describes, or miss every time and render every widget on each refresh. None of this crosses a process, trust or release boundary: the cache is in-process module state of one single-threaded dashboard, read and written only through its own functions, and the new exports are consumed inside this package. That makes the class `none`. The tier is `product` because the dashboard ships to users.
 +- **Whole-diff review**: not needed (whole-diff surface reviewed in F2)
-+- **Accepted residual risks**: Memory held by each entry's props fingerprint and object overhead is not counted against the budget (the budget counts HTML length only, as docs/ref.md defines); props that differ only in function-valued fields compare equal because JSON serialization drops functions.
-+- **Out of scope for blocking**: Chart widgets bypassing the cache (`src/chart.ts`, a `docs/roadmap/v.md` follow-up); the unescaped widget id in `src/render.ts` (a `docs/roadmap/w.md` follow-up this change does not take).
++- **Accepted residual risks**: Props values that JSON leaves out (functions, `undefined` and symbols in objects; Map and Set, which serialize as `{}`) do not take part in the props comparison, so two renders that differ only in such values share one cached entry (design.md, Risks). The budget counts UTF-16 code units of HTML, not the engine's actual bytes, and leaves the props key and entry overhead out of the count, as `docs/ref.md` defines size.
++- **Out of scope for blocking**: Chart widgets bypassing the cache (`src/chart.ts`, follow-up in `docs/roadmap/v.md`); the unescaped `w.id` in `src/render.ts` (follow-up in `docs/roadmap/w.md`); whether a failed render counts towards the budget in `docs/ref.md`'s prose (its own follow-up; this change's spec settles the cache behaviour without editing that document); wiring a dashboard shell, which does not exist in this repository.
 diff --git a/openspec/changes/widget-cache-size-eviction/proposal.md b/openspec/changes/widget-cache-size-eviction/proposal.md
 new file mode 100644
-index 0000000..9d8249e
+index 0000000..146c965
 --- /dev/null
 +++ b/openspec/changes/widget-cache-size-eviction/proposal.md
-@@ -0,0 +1,36 @@
+@@ -0,0 +1,37 @@
 +# Proposal
 +
 +## Why
 +
-+The widget render cache in `src/cache.ts` never evicts, so a long-running dashboard keeps the HTML of every widget it ever rendered and grows without bound. Slice S2 of the widget program (`docs/roadmap/w/s2.md`) bounds it by size. The same cache also serves stale HTML when a widget's props change, because a hit is decided by widget id alone; that is an open follow-up of the same program, in the code this change rewrites.
++The widget render cache (`src/cache.ts`) never evicts, so a long-running dashboard keeps the HTML of every widget it ever rendered and its memory grows without bound. Slice S2 of the widget program (`docs/roadmap/w/s2.md`) bounds it by size. While the cache is open, this change also fixes the roadmap follow-up on the same lookup: a widget whose props changed still gets its old HTML.
 +
 +## What Changes
 +
-+- The render cache keeps the total size of its cached HTML at or below a budget and evicts least recently used entries when a new entry would exceed it. Size is the HTML length in UTF-16 code units, the unit the dashboard's memory panel reports (`docs/ref.md`).
-+- The default budget is 2 MiB, taken as 2,097,152 code units. The roadmap calls it a "byte budget"; this change follows `docs/ref.md` and counts code units so the cache and the memory panel agree (decision recorded in design.md).
-+- Reading a cached entry (a cache hit while rendering, or reading HTML by widget id) makes it the most recently used. Checking whether an id is cached does not change recency.
-+- Rendered HTML larger than the whole budget is returned but not cached, and evicts nothing.
-+- A render that throws stores nothing.
-+- The dashboard shell can read and set the budget at runtime and read the cache's current total size. Lowering the budget evicts least recently used entries at once; a budget that is not a positive integer is rejected.
-+- A render for a widget whose props differ from the cached entry's props renders again and replaces the entry; equal props are still served from the cache (follow-up taken below).
-+- The cache adopts the `lru-cache` npm package as its storage, the project's first runtime dependency (decision recorded in design.md).
++- The cache keeps the total size of its stored HTML within a budget. Size is the HTML length in UTF-16 code units, the unit the dashboard's memory panel reports (`docs/ref.md`). When a store pushes the total over the budget, the least recently used entries are evicted until the total fits again.
++- The default budget is 2 MiB, which is 2,097,152 code units.
++- A cache hit makes its entry the most recently used one. A membership check (`has`) is not a read and leaves the order as it is.
++- HTML larger than the whole budget is returned to the caller but not stored, and evicts nothing. Any entry already stored for that widget id is dropped, because the new render supersedes it.
++- A render that throws leaves the cache unchanged.
++- The dashboard shell can set the budget at runtime. A lower budget evicts at once until the total fits. A budget that is not a non-negative integer is rejected with an error and changes nothing. A budget of 0 stores nothing.
++- The cache reports the total size of its stored HTML, so the shell and the memory panel can read it.
++- Follow-up fix: a cached entry is served only while the widget's props hold the same data as when it was rendered. Key order does not matter. Changed props render again and replace the entry for that id. Props that cannot be serialized, such as a cycle or a BigInt, are rendered every time and never stored.
 +
 +## Capabilities
 +
 +### New Capabilities
-+- `widget-render-cache`: how the dashboard caches rendered widget HTML: hits, the size budget, least-recently-used eviction and the shell's control of the budget.
++
++- `widget-render-cache`: the size-bounded, props-aware cache of rendered widget HTML: budget, eviction order, runtime budget setting, usage reporting, and when a cached entry may be served.
 +
 +### Modified Capabilities
 +
-+None; the project has no specs yet.
++None. `openspec/specs/` holds no capability yet.
 +
 +## Impact
 +
-+- `src/cache.ts`: storage replaced by a size-bounded LRU cache; new exports for the budget (`DEFAULT_BUDGET`, `budget()`, `setBudget()`) and the total size (`cachedSize()`); `render()` compares props on a hit. Existing exports (`get`, `has`, `invalidate`, `clear`, `size`, `render`) keep their signatures.
-+- `package.json` and a new `bun.lock`: `lru-cache` ^11.6.0 as a runtime dependency.
-+- New tests under `test/` run with `bun test`; the project has none today.
-+- Callers: no module in `src/` imports `src/cache.ts` today (`src/chart.ts` bypasses it, a separate follow-up of `docs/roadmap/v.md` this change does not take). The dashboard shell that sets the budget is outside this repository.
++- Code: `src/cache.ts`, with new exports for setting the budget and reading usage. `render`, `get`, `has`, `invalidate`, `clear` and `size` keep their signatures. `get(id)` becomes a read that refreshes recency.
++- Tests: a new `test/cache.test.ts`, run with `bun test`. The repository has no test runner configured today, and Bun runs TypeScript without a build step.
++- Dependencies: adds `json-stable-stringify` (MIT) as the first runtime dependency, to compare props by their data. Recency uses the insertion order of the standard `Map`. See design.md, Build vs. adopt.
++- Not touched: `src/render.ts`, `src/chart.ts` and `src/widget.ts`. Chart widgets still bypass the cache (a separate follow-up in `docs/roadmap/v.md`).
 +
 +## Follow-ups taken
 +
-+- `docs/roadmap/w.md`: - `get` keys entries by widget id only, so a widget whose props changed still renders its old HTML. `src/cache.ts:12`. Source: `widget-shell` .omp/team-config/evidence/gate/widget-shell/f2/trailer-strategic-risk-review.txt, B1
++- `docs/roadmap/w.md`: `get` keys entries by widget id only, so a widget whose props changed still renders its old HTML. `src/cache.ts:12`. Source: `widget-shell` .omp/team-config/evidence/gate/widget-shell/f2/trailer-strategic-risk-review.txt, B1
 diff --git a/openspec/changes/widget-cache-size-eviction/specs/widget-render-cache/spec.md b/openspec/changes/widget-cache-size-eviction/specs/widget-render-cache/spec.md
 new file mode 100644
-index 0000000..ab8074a
+index 0000000..5fd9444
 --- /dev/null
 +++ b/openspec/changes/widget-cache-size-eviction/specs/widget-render-cache/spec.md
-@@ -0,0 +1,106 @@
+@@ -0,0 +1,131 @@
 +# Spec Delta
 +
 +## Purpose
 +
-+Keeps the rendered HTML of dashboard widgets so repeated renders are cheap, while bounding the memory it holds by a size budget the dashboard shell controls.
++Keeps the rendered HTML of dashboard widgets so unchanged widgets are not rendered again, while bounding the memory that HTML takes and never serving HTML rendered from other props.
 +
 +## ADDED Requirements
 +
 +### Requirement: Cached HTML stays within the size budget
-+The render cache SHALL keep the total size of its cached HTML at or below its budget, measuring each entry as its HTML length in UTF-16 code units. When storing a rendered widget would take the total past the budget, the cache MUST evict least recently used entries until the new entry fits. The default budget SHALL be 2,097,152 code units. A render that throws MUST store nothing.
++The cache SHALL keep the total size of its stored HTML at or below its budget after every operation. Size is HTML length in UTF-16 code units. When storing an entry would push the total over the budget, the cache SHALL evict least recently used entries until the new entry fits. The default budget SHALL be 2,097,152 code units (2 MiB).
 +
-+#### Scenario: Storing past the budget evicts the least recently used entry
-+- **WHEN** widgets A and B are cached and rendering widget C would take the total past the budget, with A the least recently used
-+- **THEN** A is no longer cached, B and C are cached, and the reported total size is at or below the budget
++#### Scenario: Store over the budget evicts the oldest entry
++- **WHEN** the budget holds widgets A, B and C, rendered in that order, and rendering widget D would push the total over the budget by less than A's size
++- **THEN** A is no longer cached, B, C and D are cached, and the reported total is at most the budget
 +
 +#### Scenario: Default budget
-+- **WHEN** the shell has never set a budget
-+- **THEN** the cache reports a budget of 2,097,152 code units
-+
-+#### Scenario: A render that throws stores nothing
-+- **WHEN** rendering a widget throws
-+- **THEN** the error reaches the caller, the widget's id is not cached and the reported total size is unchanged
++- **WHEN** no budget was set and widgets whose HTML totals 2,097,152 code units are rendered, then one more widget with 100 code units of HTML
++- **THEN** the least recently used widgets are evicted until the total is at most 2,097,152 code units, and the newest widget stays cached
 +
 +#### Scenario: Negative control
-+- **WHEN** the cache keeps every entry after the total of its HTML has passed the budget, or evicts the newest entry instead of the least recently used one
-+- **THEN** the check that the least recently used entry is gone and the newest entry is cached MUST fail
++- **WHEN** a cache keeps every rendered entry after the total exceeds the budget
++- **THEN** the reported total exceeds the budget and this requirement MUST fail
 +
-+### Requirement: Reads refresh recency
-+Reading a widget's cached HTML, either by its widget id or through a cache hit while rendering the widget, SHALL make that entry the most recently used. Checking whether a widget id is cached MUST NOT change recency.
++### Requirement: Eviction follows least recently used order
++A cache hit, through render or through a lookup by widget id, SHALL make that entry the most recently used one. A membership check SHALL NOT change the order. Storing an entry SHALL make it the most recently used one.
 +
-+#### Scenario: A read protects the entry from the next eviction
-+- **WHEN** widgets A and B are cached in that order, A's HTML is read by id, and rendering widget C overflows the budget by less than B's size
-+- **THEN** B is evicted and A stays cached
++#### Scenario: A read protects an entry from eviction
++- **WHEN** widgets A, B and C are cached in that order, A is read, and a store then needs room for one entry
++- **THEN** B is evicted and A and C stay cached
 +
-+#### Scenario: A render hit protects the entry from the next eviction
-+- **WHEN** widgets A and B are cached in that order, A is rendered again with unchanged props, and rendering widget C overflows the budget by less than B's size
-+- **THEN** B is evicted, A stays cached and A was rendered only once
-+
-+#### Scenario: A presence check does not protect the entry
-+- **WHEN** widgets A and B are cached in that order, the cache is asked whether A is cached, and rendering widget C overflows the budget
-+- **THEN** A is evicted and B stays cached
++#### Scenario: A membership check does not protect an entry
++- **WHEN** widgets A, B and C are cached in that order, the cache is asked whether it holds A, and a store then needs room for one entry
++- **THEN** A is evicted and B and C stay cached
 +
 +#### Scenario: Negative control
-+- **WHEN** reading an entry leaves its recency unchanged, so the entry read last before an overflow is the least recently used
-+- **THEN** the check that the entry read last is still cached after the overflow MUST fail
++- **WHEN** a cache evicts in insertion order and ignores reads
++- **THEN** A is evicted after being read and this requirement MUST fail
 +
-+### Requirement: HTML larger than the budget is not cached
-+Rendered HTML whose size exceeds the whole budget SHALL be returned to the caller without being stored, and MUST NOT evict any other entry. A previous entry for the same widget id SHALL be removed. HTML whose size equals the budget SHALL be stored.
-+
-+#### Scenario: Oversized HTML is returned but not stored
-+- **WHEN** widget A is cached and widget B renders HTML one code unit larger than the budget
-+- **THEN** rendering B returns its HTML, B is not cached, A stays cached and the reported total size is unchanged
-+
-+#### Scenario: Oversized HTML replaces a cached entry of the same id
-+- **WHEN** widget B is cached and B is rendered again with changed props whose HTML exceeds the budget
-+- **THEN** the new HTML is returned and B is no longer cached
-+
-+#### Scenario: HTML exactly the budget's size is stored
-+- **WHEN** widget A is cached and widget B renders HTML exactly the size of the budget
-+- **THEN** B is cached, A is evicted and the reported total size equals the budget
-+
-+#### Scenario: Negative control
-+- **WHEN** the cache stores HTML larger than its budget, or evicts other entries to make room for it
-+- **THEN** the check that the oversized widget is not cached and the earlier entry is still cached MUST fail
-+
-+### Requirement: The dashboard shell controls the budget
-+The cache SHALL let the dashboard shell read and set its budget at runtime and SHALL report the current total size of its cached HTML. Setting a lower budget MUST evict least recently used entries until the total fits. A budget that is not a positive integer MUST be rejected with a range error that leaves the budget and the cached entries unchanged.
++### Requirement: Budget can be changed at runtime
++The dashboard shell SHALL be able to set the cache budget while the dashboard runs. The new budget SHALL apply to later stores. When the current total exceeds a new, lower budget, the cache SHALL evict least recently used entries at once, before the setting returns, until the total fits. A budget of 0 SHALL leave the cache empty.
 +
 +#### Scenario: Lowering the budget evicts at once
-+- **WHEN** widgets A, B and C are cached in that order and the shell sets a budget that holds only B and C
-+- **THEN** A is evicted immediately, B and C stay cached, and the cache reports the new budget
++- **WHEN** the cache holds widgets A, B and C in that order and the budget is set to the size of C's HTML
++- **THEN** only C stays cached and the reported total equals the size of C's HTML, with no further render
 +
-+#### Scenario: Raising the budget keeps every entry
-+- **WHEN** the shell raises the budget
-+- **THEN** every cached entry stays cached and the later order of eviction still follows recency
-+
-+#### Scenario: Reported total size
-+- **WHEN** widgets A and B are cached
-+- **THEN** the reported total size equals the sum of their HTML lengths in UTF-16 code units
-+
-+#### Scenario: Invalid budget is rejected
-+- **WHEN** the shell sets a budget of 0, -1, 1.5, NaN or Infinity
-+- **THEN** each call fails with a range error, and the budget and the cached entries are unchanged
++#### Scenario: Raising the budget keeps entries
++- **WHEN** the cache holds widgets A and B and the budget is raised
++- **THEN** A and B stay cached and later stores evict only once the total exceeds the raised budget
 +
 +#### Scenario: Negative control
-+- **WHEN** a budget of 0 is accepted, or lowering the budget leaves the total above it until the next store
-+- **THEN** the check for a range error, or for the total to be within the new budget right after it was set, MUST fail
++- **WHEN** a cache applies a lowered budget only on the next store
++- **THEN** the reported total stays above the new budget after the setting returns and this requirement MUST fail
 +
-+### Requirement: Cached HTML follows the widget's props
-+A render for a widget id whose props differ from the props its cached HTML was rendered with SHALL render again and replace the entry. Props that are equal, even in a new object, SHALL be served from the cache. Props are compared by their JSON serialization; props that cannot be serialized MUST be rendered on every call and not stored.
++### Requirement: Invalid budget is rejected
++Setting a budget that is not a non-negative integer, such as a negative number, a fraction, NaN or Infinity, SHALL fail with a range error and SHALL leave the budget and every cached entry unchanged.
++
++#### Scenario: Negative budget
++- **WHEN** the budget is set to -1
++- **THEN** the setting fails with a range error, the previous budget still applies and every cached entry stays cached
++
++#### Scenario: Negative control
++- **WHEN** a cache accepts NaN as its budget
++- **THEN** every later store is compared against NaN, nothing is ever evicted, and this requirement MUST fail
++
++### Requirement: HTML larger than the budget is not stored
++When a widget renders HTML longer than the whole budget, the cache SHALL return that HTML to the caller without storing it and SHALL NOT evict any other entry. An entry already stored for that widget id SHALL be dropped, because the new render supersedes it.
++
++#### Scenario: Oversized HTML passes through
++- **WHEN** the cache holds widgets A and B and widget C renders HTML longer than the budget
++- **THEN** the caller receives C's HTML, C is not cached, and A and B stay cached
++
++#### Scenario: HTML exactly as long as the budget is stored
++- **WHEN** the cache holds widgets A and B and widget C renders HTML exactly as long as the budget
++- **THEN** C is cached, A and B are evicted, and the reported total equals the budget
++
++#### Scenario: Oversized HTML drops the superseded entry
++- **WHEN** widget A is cached and A, with changed props, now renders HTML longer than the budget
++- **THEN** the caller receives the new HTML and A is no longer cached
++
++#### Scenario: Negative control
++- **WHEN** a cache stores oversized HTML by evicting every other entry and then itself
++- **THEN** A and B are gone after C's render and this requirement MUST fail
++
++### Requirement: A failed render leaves the cache unchanged
++When rendering a widget throws, the cache SHALL pass the error to the caller and SHALL leave every cached entry, the eviction order and the reported total unchanged.
++
++#### Scenario: Render of a new widget throws
++- **WHEN** the cache holds widgets A and B and rendering widget C throws
++- **THEN** the caller receives the error, A and B stay cached and C is not cached
++
++#### Scenario: Render of changed props throws
++- **WHEN** widgets A and B are cached and rendering A with changed props throws
++- **THEN** the caller receives the error, A's earlier entry and B stay cached, and the reported total is unchanged
++
++#### Scenario: Negative control
++- **WHEN** a cache drops a widget's stored entry before it renders the widget's changed props
++- **THEN** A's earlier entry is gone after the failed render and this requirement MUST fail
++
++### Requirement: Cached HTML is served only for the props it was rendered from
++The cache SHALL serve stored HTML for a widget only when the widget's props hold the same JSON data as when that HTML was rendered; object key order SHALL NOT matter. Otherwise it SHALL render again and replace the entry for that widget id. Props that cannot be serialized to JSON SHALL be rendered every time and SHALL NOT be stored.
++
++#### Scenario: Unchanged props are served from the cache
++- **WHEN** a widget is rendered twice with the same props, the second time with its keys in another order
++- **THEN** the second render returns the stored HTML without rendering the widget again
 +
 +#### Scenario: Changed props render again
-+- **WHEN** widget A is rendered with props `{ "n": 1 }` and then with props `{ "n": 2 }`
-+- **THEN** the second render returns HTML rendered from `{ "n": 2 }`, and reading A's HTML by id returns that new HTML
++- **WHEN** a widget is rendered, its props change, and it is rendered again
++- **THEN** the second render returns HTML rendered from the new props, and only one entry for that widget id is cached
 +
-+#### Scenario: Equal props in a new object are a hit
-+- **WHEN** widget A is rendered twice with equal props held in two distinct objects
-+- **THEN** the second render returns the cached HTML without rendering again
-+
-+#### Scenario: Props that cannot be serialized are never cached
-+- **WHEN** widget A is rendered twice with props that contain a reference cycle
-+- **THEN** both renders render the widget and A is not cached
++#### Scenario: Props that cannot be serialized
++- **WHEN** a widget whose props contain a cycle is rendered twice and its render output changes between the two renders
++- **THEN** each render returns that render's own HTML and the widget is not cached
 +
 +#### Scenario: Negative control
-+- **WHEN** the cache decides a hit by widget id alone and returns the HTML rendered from the earlier props
-+- **THEN** the check that the second render returns HTML from the changed props MUST fail
++- **WHEN** a cache looks entries up by widget id alone
++- **THEN** the second render after a props change returns the old HTML and this requirement MUST fail
++
++### Requirement: The cache reports its stored size
++The cache SHALL report the total size of its stored HTML in UTF-16 code units, and that report SHALL equal the sum of the stored entries' sizes after every store, replacement, eviction, invalidation and clear.
++
++#### Scenario: Invalidate and clear release their size
++- **WHEN** widgets A and B are cached, A is invalidated, and then the cache is cleared
++- **THEN** the report equals B's size after the invalidation and 0 after the clear
++
++#### Scenario: Replacement counts once
++- **WHEN** widget A is cached and, with changed props, renders shorter HTML
++- **THEN** the report equals the size of A's new HTML
++
++#### Scenario: Negative control
++- **WHEN** a cache does not subtract an invalidated entry's size
++- **THEN** the report exceeds the stored entries' total, later stores evict entries the budget still had room for, and this requirement MUST fail
 diff --git a/openspec/changes/widget-cache-size-eviction/tasks.md b/openspec/changes/widget-cache-size-eviction/tasks.md
 new file mode 100644
-index 0000000..360867a
+index 0000000..62f2f7d
 --- /dev/null
 +++ b/openspec/changes/widget-cache-size-eviction/tasks.md
-@@ -0,0 +1,24 @@
+@@ -0,0 +1,19 @@
 +# Tasks
 +
 +## 1. Dependency
 +
-+- [ ] 1.1 Add `lru-cache` as a runtime dependency with `bun add lru-cache@^11.6.0`, committing `package.json` and the new `bun.lock`. Verify: `bun install --frozen-lockfile && grep -q '"lru-cache": "^11.6.0"' package.json`
++- [ ] 1.1 Add `json-stable-stringify` at `^1.3.0` as a runtime dependency with `bun add json-stable-stringify@^1.3.0`, committing `package.json` and the `bun.lock` it writes (design.md, Build vs. adopt: canonical JSON key for props equality). Verify: `bun install --frozen-lockfile && bun -e "import s from 'json-stable-stringify'; process.exit(s({b: 1, a: [2, {d: 3, c: 4}]}) === JSON.stringify({a: [2, {c: 4, d: 3}], b: 1}) ? 0 : 1)"`
 +
-+## 2. Size-bounded LRU eviction
++## 2. Size-bounded, props-aware render cache
 +
-+- [ ] 2.1 Write `test/cache-eviction.test.ts` first, using only the exports `src/cache.ts` has today and the default budget of 2,097,152 code units: "evicts the least recently used entry past the budget", "a read by id refreshes recency", "a render hit refreshes recency", "a presence check does not refresh recency", "oversized HTML is returned but not stored", "HTML exactly the budget's size is stored" and "a render that throws stores nothing", with `clear()` in `beforeEach`. Run the file on the unchanged code and keep its RED output at `.omp/team-config/evidence/gate/widget-cache-size-eviction/red/eviction.txt`; "a render that throws stores nothing" passes there, so keep its own run (`bun test ./test/cache-eviction.test.ts -t "a render that throws"`) as the baseline-pass run at `.omp/team-config/evidence/gate/widget-cache-size-eviction/red/failed-render-baseline-pass.txt`. Then replace the `Map` in `src/cache.ts` with an `LRUCache` sized by `html.length` at `DEFAULT_BUDGET` (design.md, Storage), keeping the signatures of `get`, `has`, `invalidate`, `clear`, `size` and `render`, and update the module's header comment to say the cache is bounded by size. Verify: `bun test ./test/cache-eviction.test.ts`
-+- [ ] 2.2 Write `test/cache-budget.test.ts` first, importing the module as a namespace (`import * as cache from "../src/cache"`): "defaults to 2097152 code units", "lowering the budget evicts at once", "raising the budget keeps every entry", "reports the total size" and "rejects an invalid budget" (0, -1, 1.5, NaN, Infinity, each a `RangeError` with budget and entries unchanged), with `clear()` in `beforeEach` and `setBudget(DEFAULT_BUDGET)` plus `clear()` in `afterEach`. Run it on the code of 2.1 before adding the budget API and keep its RED output at `.omp/team-config/evidence/gate/widget-cache-size-eviction/red/budget.txt`. Then export `DEFAULT_BUDGET`, `budget()`, `setBudget(units)` and `cachedSize()` as design.md, Setting the budget, describes. Verify: `bun test ./test/cache-budget.test.ts ./test/cache-eviction.test.ts`
++- [ ] 2.1 Write `test/cache.test.ts` first, as design.md's Verification plan describes: a namespace import of `../src/cache`, `cache.clear()` in `beforeEach`, `DEFAULT_BUDGET` restored in a `finally` by every test that changes the budget (written as the literal 2097152 so the file also runs on the unchanged code), one `describe` per requirement of `specs/widget-render-cache/spec.md` and one `test` per non-negative-control scenario, each named exactly as in the spec, with assertions that fail under that requirement's negative control. Run `bun test test/cache.test.ts` on the unchanged `src/cache.ts` and keep its full output at `.omp/team-config/evidence/gate/widget-cache-size-eviction/red/cache.txt`: every test fails except "Unchanged props are served from the cache" and "Render of a new widget throws". Run those two alone with `bun test test/cache.test.ts -t "Unchanged props are served from the cache|Render of a new widget throws"`, see both pass, and keep that output labelled baseline-pass at `.omp/team-config/evidence/gate/widget-cache-size-eviction/red/cache-baseline-pass.txt`. Then implement design.md's Decisions in `src/cache.ts`: recency-ordered `Map` with a running total kept by `put` and `drop`, the props key through `json-stable-stringify` with only its `TypeError` caught, the six-step `render` flow, `get` refreshing recency, and the exports `DEFAULT_BUDGET`, `setBudget` (throwing `RangeError` before any change) and `usage`. Update the module comment on line 1 to state the size budget, the eviction order and the props rule. Verify: `bun test test/cache.test.ts`
 +
-+## 3. Props-aware hits (taken follow-up)
++## 3. Final verification
 +
-+- [ ] 3.1 Write `test/cache-props.test.ts` first, using only today's exports: "changed props render again" (the second render and `get(id)` return the HTML from the new props), "equal props in a new object are a hit" (the widget's own `render` runs once), "props that cannot be serialized are never cached" (props with a reference cycle render on both calls and `has(id)` is false) and "oversized HTML replaces a cached entry of the same id" (a cached widget re-rendered with changed props whose HTML exceeds the default budget returns the new HTML and `has(id)` is false), with `clear()` in `beforeEach`. Run it on the code of 2.2 and keep its RED output at `.omp/team-config/evidence/gate/widget-cache-size-eviction/red/props.txt`; "equal props in a new object are a hit" passes there, so keep its own run (`bun test ./test/cache-props.test.ts -t "equal props"`) as the baseline-pass run at `.omp/team-config/evidence/gate/widget-cache-size-eviction/red/props-equal-baseline-pass.txt`. Then add `propsKey` to `CacheEntry` and compare it in `render` as design.md, Props-aware hits, describes. Verify: `bun test ./test/cache-props.test.ts ./test/cache-budget.test.ts ./test/cache-eviction.test.ts`
-+
-+## 4. Final verification
-+
-+- [ ] 4.1 F1. Manual QA on the real surface: merge the default branch (`main`) into the work branch when it is not an ancestor of the head, and commit; then run the `standard` rows through a Bun script that imports the public API of `src/cache.ts` and prints each call and its result, kept with its transcripts under `.omp/team-config/evidence/gate/widget-cache-size-eviction/f1/`. One evidence path per row in the `f1/` directory below the record's evidence directory, on the head after the last code commit; the QA lane judges the observations. Rows: (1) happy path `f1/happy-path.txt`: render widgets whose HTML totals past the default budget; the least recently used is gone, the newest is cached, `cachedSize()` is at most `budget()`. (2) riskiest edge `f1/edge-budget-boundary.txt`: HTML exactly the budget's size is stored and evicts the rest, one unit more is returned but not stored, `setBudget(0)` throws a `RangeError`. (3) regression `f1/regression.txt`: rendering the same widget with the same props twice renders once, and `invalidate`, `clear` and `size()` behave as before. (4) `f1/req-size-budget.txt`: requirement "Cached HTML stays within the size budget", all its scenarios. (5) `f1/req-read-recency.txt`: requirement "Reads refresh recency", all its scenarios. (6) `f1/req-oversized.txt`: requirement "HTML larger than the budget is not cached", all its scenarios. (7) `f1/req-shell-budget.txt`: requirement "The dashboard shell controls the budget", all its scenarios. (8) `f1/req-props.txt`: requirement "Cached HTML follows the widget's props", all its scenarios. Verify: `cd .omp/team-config/evidence/gate/widget-cache-size-eviction/f1 && test -s happy-path.txt && test -s edge-budget-boundary.txt && test -s regression.txt && test -s req-size-budget.txt && test -s req-read-recency.txt && test -s req-oversized.txt && test -s req-shell-budget.txt && test -s req-props.txt`
++- [ ] 3.1 F1. Manual QA on the real surface: merge the default branch (`main`) into the work branch when it is not an ancestor of the head, and commit; then, on the head after the last code commit, run a Bun script kept in the evidence directory that imports `src/cache.ts` and `src/chart.ts` and exercises the public API, one transcript per row (standard depth: the three minimum rows and one row per requirement). Rows and evidence paths, all under `.omp/team-config/evidence/gate/widget-cache-size-eviction/f1/`: `happy-path.txt` (render widgets whose HTML totals more than 2,097,152 code units with no budget set: `usage()` never exceeds `DEFAULT_BUDGET` and the newest widgets stay cached); `riskiest-edge.txt` (HTML exactly as long as the budget is stored, one code unit longer passes through uncached, `setBudget(0)` empties the cache, cyclic props render twice uncached, `setBudget(NaN)` throws `RangeError` and changes nothing); `regression.txt` (unchanged props render once and then hit, `has`, `invalidate`, `clear` and `size` behave as before, and a chart widget from `chartWidget` still renders its SVG); `req-size-budget.txt`, `req-lru-order.txt`, `req-runtime-budget.txt`, `req-invalid-budget.txt`, `req-oversized-html.txt`, `req-failed-render.txt`, `req-props-match.txt`, `req-usage-report.txt` (each exercises every scenario of its requirement in `specs/widget-render-cache/spec.md`, in that order of requirements, and prints the observed cache state). The QA lane judges the observations. Verify: `cd .omp/team-config/evidence/gate/widget-cache-size-eviction/f1 && for f in happy-path riskiest-edge regression req-size-budget req-lru-order req-runtime-budget req-invalid-budget req-oversized-html req-failed-render req-props-match req-usage-report; do test -s $f.txt || exit 1; done`
 +
 +## Workflow follow-up
 +
-+- F2 merge gate (`review-work`), after 4.1 and never a checkbox: the record binds every file of this folder by `plan_sha256`, tasks.md included, so the folder is final before the F2 snapshot.
++- F2 merge gate (`review-work`), after 3.1 and never a checkbox: the record binds every file of this folder by `plan_sha256`, tasks.md included, so the folder is final before the F2 snapshot.
 +- Merge only after the F2 record validates.
-+- Archive the change after merge; archiving removes the taken follow-up from `docs/roadmap/w.md`. Mark slice S2 done in `docs/roadmap/w.md` then.
++- Archive the change with `/opsx-archive`, which removes the taken follow-up from `docs/roadmap/w.md`; mark slice S2 done in `docs/roadmap/w.md` in the same step.

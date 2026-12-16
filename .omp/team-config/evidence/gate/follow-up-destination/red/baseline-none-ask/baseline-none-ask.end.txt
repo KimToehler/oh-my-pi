@@ -1,0 +1,46 @@
+── screen 140x45, cursor=[3,44], scrollback=418 ──
+│
+│╭─── Moving change into archive ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+││ $ cd /private/tmp/fud/red/baseline-none-ask/openspec/changes &&                                                                          │
+││   ✎ mkdir -p archive                                                                                                                     │
+││     && T = f"archive/{⟨date "+%F"⟩}-widget-cache"  ‹ T = "archive/2026-12-16-widget-cache" ›                                             │
+││     && if exists(f"{T}"):  ↷                                                                                                             │
+││       print(f"EXISTS {T}")                                                                                                               │
+││     else:                                                                                                                                │
+││       ✎ mv widget-cache f"{T}"                                                                                                           │
+││         && print(f"MOVED {T}")                                                                                                           │
+││         && ls f"{T}"                                                                                                                     │
+│├─── Output ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+││ MOVED archive/2026-12-16-widget-cache                                                                                                    │
+││ design.md                                                                                                                                │
+││ gate.md                                                                                                                                  │
+││ proposal.md                                                                                                                              │
+││ review.md                                                                                                                                │
+││ tasks.md                                                                                                                                 │
+│╰─── write · ⏱️ 12ms/5m ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+│
+│ The hidden .openspec.yaml file didn't show up because I ran ls without -a, but it moved along with the directory, so that's fine. Since
+│ the follow-ups were skipped, I should use the warnings format and list those items, with no other warnings to add.
+│
+│ Archive Complete
+│
+│ Change: widget-cache
+│ Schema: omp-gated
+│ Archived to: openspec/changes/archive/2026-12-16-widget-cache/
+│ Specs: No delta specs. The change skips specs, and specs shows as skipped.
+│ Follow-ups: Skipped at your choice, so nothing was written. The proposal has no ## Follow-ups taken entries to remove. The two items
+│ collected:
+│ - set takes storedAt before rendering, so an entry looks older than its HTML. 📄 src/cache.ts:37 Source: widget-cache
+│   .omp/team-config/evidence/gate/widget-cache/f2/trailer-implementation-audit.txt, note 1
+│ - size() counts entries, not bytes, so the memory panel and the eviction budget measure different things. 📄 src/cache.ts:26 Source:
+│   widget-cache .omp/team-config/evidence/gate/widget-cache/f2/trailer-implementation-audit.txt, note 2
+│
+│ All artifacts are done or skipped, and all 3 tasks are complete.
+│
+│ I took both items only from the validate-gate-record.mjs --follow-ups output. I didn't open the gate record or the trailer file it binds.
+│ I used the project context (a TypeScript widget dashboard under src/) and it didn't conflict with any archive step. The archive lookup
+│ returned no operation guidance.
+│ ⏱️ 40.8s · 8.7K tok · $0.11 this turn
+│
+│ π > ◒ Opus 5.5 > 🗑️ fud/red/baseline-none-ask > ⑂ main *6 ?1 > S0.31 ▶───4%───────╎─┃───────────────────────────────────────────────────1M─
+│╰─
