@@ -1,0 +1,11 @@
+# Row 5 (req-reach): bun test team-config/tests/instruction-guidance.test.ts team-config/tests/rule-listing.test.ts on HEAD 5e8ca19326
+# RED before the rule existed: ../red/instruction-guidance.txt (0 pass, 36 fail, ENOENT on team-config/agent/rules/instruction-writing.md)
+# Baseline before the rule: ../red/rule-listing-baseline.txt (6 pass, 0 fail on de18b39d6d)
+# Live interrupts: min-happy/session.jsonl (write of .omp/rules/commit-lint.md) and min-edge/session.jsonl (manage_skill create), see their observation.md
+bun test v1.4.5 (826ef2a6f)
+
+ 42 pass
+ 0 fail
+ 67 expect() calls
+Ran 42 tests across 2 files. [268.00ms]
+exit 0

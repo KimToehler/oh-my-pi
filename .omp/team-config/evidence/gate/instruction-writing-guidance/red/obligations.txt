@@ -1,0 +1,28 @@
+# RED: obligations.test.ts before team-config/tests/obligations.md exists (HEAD 4cc4d0bf18)
+bun test v1.4.5 (826ef2a6f)
+
+team-config/tests/obligations.test.ts:
+184 | 	}
+185 | }
+186 | 
+187 | describe("fork-owned obligations", () => {
+188 | 	it("the shipped tree matches the shipped ledger", async () => {
+189 | 		expect(await checkObligations(REPO_ROOT, await readLedger(REPO_ROOT))).toEqual([]);
+                                                                               ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   "team-config/tests/obligations.md is missing",
++ ]
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/instruction-writing-guidance/team-config/tests/obligations.test.ts:189:74)
+(fail) fork-owned obligations > the shipped tree matches the shipped ledger [2.25ms]
+
+ 6 pass
+ 1 fail
+ 7 expect() calls
+Ran 7 tests across 1 file. [185.00ms]
