@@ -1,47 +1,47 @@
 # Review
 
 - **Verdict**: REJECT
-- **Reviewed digest**: 6ff5e1d1e9f6afc4f53790f6bfe58f811be3515560ed7d23a0ecfd8003c283e3
+- **Reviewed digest**: 9b76e891af2331ef97936e2f4dedd2dbc2a397eeb5593082bda9ed270f71308b
 - **Depth**: standard
-- **Reviewer**: plan-reviewer, PlanReviewHarm1
-- **Verifier**: blocker-verifier, TriageHarm1
-- **Models**: PlanReviewHarm1 openai-codex/gpt-6.1-sol; TriageHarm1 openai-codex/gpt-6.1-sol
-- **Round**: 1
-- **Warnings**: PlanReviewHarm1 unprovable (openai-codex/gpt-6.1-sol vs none); TriageHarm1 unprovable (openai-codex/gpt-6.1-sol vs none)
-- **Awaiting**: none
+- **Reviewer**: plan-reviewer, PlanReviewHarmDelta2
+- **Verifier**: blocker-verifier, none
+- **Models**: PlanReviewHarmDelta2 openai-codex/gpt-6.1-sol
+- **Round**: 2
+- **Warnings**: PlanReviewHarmDelta2 unprovable (openai-codex/gpt-6.1-sol vs none)
+- **Awaiting**: triage
 - **Override**: none
 
 ## Blockers
 
-### All scopes (PlanReviewHarm1)
+### Delta check (PlanReviewHarmDelta2)
 
 #### Blocker 1
 
-- **Area**: correctness — note retention
-- **Defect**: A later round overwrites unresolved notes from earlier rounds. For example, round 1 returns a blocker and a repairable Verify note; the author fixes only the blocker, and the successor delta does not repeat the note. Apply then receives no record of it. This breaks the stated handoff goal; recovery requires retrieving an earlier record.
-- **Evidence**: openspec/changes/plan-review-harm-threshold/design.md:20 promises that every note reaches apply, but D5 at design.md:94 records only notes "of this round", and design.md:101 tells apply to read the current review.md. The existing recorder rewrites review.md from the current round's template (team-config/agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml:860-898). No planned edit carries unresolved earlier notes forward.
-- **Change**: Carry unresolved notes across successor rounds and delta checks, retaining their original reviewer provenance. Add a two-round handoff scenario where the successor does not rediscover the note and apply still receives it.
-- **Verifier**: confirmed, blocking true, protected false: Design.md:20 promises every note reaches apply, but D5 (:94–101) records only the current round's notes and directs apply to that record. Schema.yaml:860–898 rewrites review.md; no planned carry-forward preserves an unresolved note omitted by the successor. This ordinary multi-round sequence loses a finding and breaks the handoff goal.
+- **Area**: PROCESS 4 — removed review-binding protection
+- **Defect**: D6 replaces the required post-repair binding check with structural validation. During ordinary apply, a miscopied `Reviewed` command can now pass the required command even though it does not match the reviewed plan. F2 judges the replacement proof, but is not given a replacement comparison against the recorded review digest. This weakens the review audit trail; recovery requires reconstructing and rechecking the record.
+- **Evidence**: design.md:129 removes “and run `--reviewed`, which must pass” in favour of default validation; design.md:121 lists structural checks but no comparison of `Reviewed` with the reviewed bytes; design.md:123 explicitly limits `--reviewed` to before the first source edit. Repository evidence: team-config/agent/skills/review-work/scripts/validate-openspec-change.mjs:1074-1084 returns from default mode without checking the review; team-config/agent/skills/review-work/scripts/validate-gate-record.mjs:487-495 validates and binds the final snapshot, not its equality to the plan-review snapshot.
+- **Change**: Preserve an executed comparison of the restored plan against its recorded review digest after repairs. Accommodate apply-created checker files without dropping that protection, and exercise an incorrect `Reviewed` value through the actual apply validation path.
+- **Verifier**: not triaged: the verifier has not returned
 
 #### Blocker 2
 
-- **Area**: correctness — contradictory adoption criteria
-- **Defect**: An OIDC adoption decision missing a candidate release date must simultaneously produce a blocker and only a note. Implementing D4 therefore violates the Decision content negative control during ordinary review. The inconsistency is reversible by aligning the artifacts.
-- **Evidence**: openspec/changes/plan-review-harm-threshold/specs/openspec-design-adoption/spec.md:21-22 requires a blocker for missing candidate facts when the mechanism is auth, crypto or protocol. The same file at :26 makes other missing candidate facts notes, matching design.md:79, which expressly demotes "a missing line or candidate fact" without that exception.
-- **Change**: Choose one classification for incomplete security-mechanism records and align both requirements, D4 and the briefs. Exercise an adopted OIDC decision missing only a candidate fact; C2 also builds without a gap and cannot distinguish these rules.
-- **Verifier**: confirmed, blocking true, protected true: The adoption spec's Decision content negative control (:21–22) requires a blocker for an auth candidate missing its release date. Its next requirement (:26) and design.md D4 (:79) classify that missing candidate fact as a note, including for auth. An adopted OIDC decision missing only that fact therefore has contradictory required dispositions. This breaks the classification contract; later detection does not resolve it.
+- **Area**: PROCESS 4 — adoption classification still contradicts verifier triage
+- **Defect**: Fix entry 2 remains incomplete. An otherwise complete adopted OIDC decision missing only its release/date must be a confirmed blocker under D4, but D3 still explicitly demotes a missing record field without an independent harm path. Normal triage can therefore remove the blocker that the new scenario requires. The contradiction is reversible by aligning the instructions.
+- **Evidence**: openspec/changes/plan-review-harm-threshold/design.md:79 makes missing security-mechanism candidate facts blocking, while design.md:71 says a missing record field does not meet the verifier threshold by itself and gives no adoption exception. specs/openspec-design-adoption/spec.md:38-41 requires the verifier to confirm precisely this missing-release finding as blocking. The verifier dispatch brief at team-config/agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml:722-731 supplies only paths and blockers, not D4's exception.
+- **Change**: Apply the chosen adoption classification consistently to verifier condition 4 and the general record-field demotion rule. The C2r session must demonstrate that consistent classification through triage.
+- **Verifier**: not triaged: the verifier has not returned
 
 #### Blocker 3
 
-- **Area**: quality — apply behaviour is not exercised
-- **Defect**: No planned session follows the changed apply instruction through encountering a broken command, retaining RED evidence, writing repairs.md and continuing under --reviewed. A model that edits the command without recording it—or stops and requests another plan review—can leave all planned checks green. This leaves the central cost-saving workflow unproven.
-- **Evidence**: openspec/changes/plan-review-harm-threshold/specs/verification-plan/spec.md:7-12 requires apply to perform the repair. design.md:164-166 assigns that requirement only to validator malformed-record tests. tasks.md:5 constructs records in tests, while tasks.md:19's edge row checks an operator-prepared record; its session rows exercise review and audit, not apply. Text checks in tasks.md:12 establish the instruction's presence, not its execution.
-- **Change**: Add a fresh ordinary apply session on a disposable, reviewed fixture containing a repairable command and its note. Retain the successful tool interactions, repaired row, record, failing baseline run and passing --reviewed result. Judge the behaviour directly; no model-behaviour scorer is needed.
-- **Verifier**: confirmed, blocking true, protected false: Tasks.md:5 tests constructed repair records; :12 checks instruction text; :19 exercises review/audit sessions and an operator-prepared repair. None runs apply through encountering a broken command, retaining RED, recording the repair and continuing under --reviewed. Design.md:164–166 substitutes malformed-record unit tests for that behaviour. Apply can omit the record or demand another review while all these checks pass, leaving the central workflow without material behavioural proof.
+- **Area**: PROCESS 4 — apply proof has an impossible harness prerequisite
+- **Defect**: The new apply-repair row must prove successful apply without another plan review, yet the shared F1 setup requires every session row to find a reviewer subagent running D1, otherwise declaring a harness failure. A normal successful apply dispatches no plan reviewer and cannot meet that prerequisite. This prevents the requested apply proof as written; fixture instructions are reversible.
+- **Evidence**: openspec/changes/plan-review-harm-threshold/tasks.md:19 requires “each row” to confirm from the reviewer subagent session that D1 was present, “else the row is a harness failure”; the same line adds the fresh `/opsx-apply add-sum` row that must complete without requesting another review. The delivered apply entry point at team-config/agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml:940-948 checks an existing review and proceeds to tasks; it does not dispatch a reviewer on success.
+- **Change**: Scope reviewer-prompt admission to rows that actually dispatch plan-reviewer. For apply-repair, verify the installed apply instruction and retain its successful repair interactions instead; do not introduce a review dispatch merely to satisfy the harness.
+- **Verifier**: not triaged: the verifier has not returned
 
 ## Residuals
 
-### Residual 4 (PlanReviewHarm1)
+### Residual 4 (PlanReviewHarm1, round 1, carried)
 
 - **Area**: quality — edge fixture is already stale
 - **Defect**: The edge row copies this change folder after apply has added two helper files, then expects its original OKAY review to remain valid after a recorded repair. Those additional files already invalidate that review, so a correct validator rejects the expected passing case. This prevents the planned edge proof; fixture preparation is reversible.
@@ -51,8 +51,14 @@
 
 ## Notes
 
-Reviewer notes (PlanReviewHarm1), verbatim:
+Reviewer notes, verbatim, each under its reviewer and round:
+
+### PlanReviewHarm1, round 1 (carried)
 
 - gate.md:6 references F1 rows 7.1 and 7.3, which do not exist; the actual evidence rows are under tasks.md 3.2. Nonblocking because the intended checks are identifiable elsewhere.
 - CHECK applicability: 1 is not triggered by ordinary authenticated sessions; 2–7 apply to binding, acceptance, parsing and entry paths; 8 adds no exposing option or runtime fallback. The findings above identify the material handoff and proof gaps.
 - PROCESS 1 and 3 are covered by the criteria and D8's joint-cutover rationale; no unresolved PROCESS 2 contingency remains, and PROCESS 4/5 are not triggered. DOMAIN checks are not triggered by these ordinary local verification sessions. No new covered Build-vs-adopt mechanism or missing explicit Boundary field was found.
+
+### PlanReviewHarmDelta2, round 2
+
+none
