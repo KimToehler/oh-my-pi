@@ -49,7 +49,7 @@ The destination rule comes from `openspec/changes/archive/2026-11-06-follow-up-r
   - Reason: where an archive session writes collected follow-ups, and whether it asks, is model behaviour
 - Requirement: review-follow-ups / Propose takes matching follow-ups into the new change
   - Level: real-surface
-  - Proof: RED: `red/declare/` (tasks.md 1.2) takes no item from `docs/roadmap/w.md`, which only the new declaration reaches; baseline-pass for the preserved path (a roadmap the project context names): `red/baseline-takes-context/` (tasks.md 1.2); GREEN: F1 row `req-takes` (its sessions `declared` and `context`, tasks.md 3.1)
+  - Proof: baseline-pass for both scenarios, since the unchanged commands already take these items: `red/declare/` (tasks.md 1.2) takes the `src/cache.ts:12` item of `docs/roadmap/w.md` without a declaration, because the base session reaches the roadmap next to the slice `docs/roadmap/w/s2.md` on its own (scenario "Item in the declared destination"); `red/baseline-takes-context/` (tasks.md 1.2) for a roadmap the project context names (scenario "Touched location"); GREEN: F1 row `req-takes` (its sessions `declared` and `context`, tasks.md 3.1). The declaration makes that reach explicit; the RED of this change is the missing `## Follow-ups destination`, shown by `red/declare/` under "Propose declares"
   - Reason: which follow-ups a planning session takes into a proposal is model behaviour
 - Requirement: review-follow-ups / The bump procedure names every team addition to the generated commands
   - Level: real-surface
