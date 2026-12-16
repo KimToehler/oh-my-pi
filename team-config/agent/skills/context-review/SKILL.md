@@ -49,6 +49,10 @@ One line each, in a table with its token estimate:
 | stale | names paths, tools, commands or workflows that no longer exist (check with `grep`/`git log`) | delete or correct |
 | contradiction | conflicts with another loaded instruction | resolve with the user; never keep both |
 
+- Judge the wording as well, by `rule://instruction-writing`: an all-caps obligation without its condition
+  and reason, a fixed procedure where the goal would do, or a number without its source is a finding even
+  when the item stays. Propose the rewrite in the table, written the way that rule asks. An obligation at
+  a real boundary that already says when and why keeps its force.
 - An on-demand rule needs a description that names its trigger ("Read before ...", "Use when editing ...");
   the model reads the body only when the description fits the work.
 - Learned lessons: `rule://lesson-filing` says where each one belongs (a test, a comment, a loaded

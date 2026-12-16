@@ -10,8 +10,8 @@
 
 ## 3. context-review and the team-config suite
 
-- [ ] 3.1 Add the bullet of design.md, Decision 5, to section `## 2. Classify every always-on item` of `team-config/agent/skills/context-review/SKILL.md`, after the table. Verify: `grep -qF 'rule://instruction-writing' team-config/agent/skills/context-review/SKILL.md && bun test team-config/tests/obligations.test.ts`
-- [ ] 3.2 Run the whole team-config suite on the changed tree (installer, rule listing and trigger tests, review-work scripts) and confirm the four boundary rules are byte-identical to the merge base with `main`. Verify: `bun run test:team-config && git diff --quiet $(git merge-base HEAD main) -- team-config/agent/rules/destructive-git-consent.md team-config/agent/rules/ui-automation-credentials.md team-config/agent/rules/worktrees.md team-config/agent/rules/merge-gate-proof.md`
+- [x] 3.1 Add the bullet of design.md, Decision 5, to section `## 2. Classify every always-on item` of `team-config/agent/skills/context-review/SKILL.md`, after the table. Verify: `grep -qF 'rule://instruction-writing' team-config/agent/skills/context-review/SKILL.md && bun test team-config/tests/obligations.test.ts`
+- [x] 3.2 Run the whole team-config suite on the changed tree (installer, rule listing and trigger tests, review-work scripts) and confirm the four boundary rules are byte-identical to the merge base with `main`. Verify: `bun run test:team-config && git diff --quiet $(git merge-base HEAD main) -- team-config/agent/rules/destructive-git-consent.md team-config/agent/rules/ui-automation-credentials.md team-config/agent/rules/worktrees.md team-config/agent/rules/merge-gate-proof.md`
 
 ## 4. Final verification
 
