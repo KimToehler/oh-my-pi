@@ -1,0 +1,13 @@
+## RED: unchanged validator (main a5bc9266d5), this test file
+$ bun test validate-gate-record.test.mjs -t "record read after the merge"
+AssertionError: validator: Unknown option '--follow-ups'
+(fail) #given a record read after the merge #when --follow-ups runs on a HEAD past reviewed_sha #then it prints the same report as before while the full validator blocks [738.14ms]
+ 0 pass
+ 1 fail
+Ran 1 test across 1 file. [888.00ms]
+
+## GREEN: head validator
+$ bun test team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs -t "record read after the merge"
+ 1 pass
+ 0 fail
+Ran 1 test across 1 file. [1048.00ms]

@@ -3050,20 +3050,32 @@ test("#given a record whose evidence folder holds an unbound earlier-wave reply 
   })
 })
 
-test("#given a record read after the merge #when --follow-ups runs on a HEAD past reviewed_sha #then it prints the same report as before", () => {
-  withFollowUpsRepo({}, (repo) => {
-    const git = (...args) => execFileSync("git", ["-C", repo, "-c", "user.name=t", "-c", "user.email=t@example.invalid", ...args], { encoding: "utf8" })
-    git("add", "-A")
-    git("commit", "-q", "-m", "reviewed")
-    const before = runFollowUps(repo)
-    fuPut(repo, "src/cache.ts", "export const get = (id: string) => `${id}`\n")
-    git("commit", "-q", "-am", "merged work after the review")
-    assert.notEqual(git("rev-parse", "HEAD").trim(), JSON.parse(readFileSync(path.join(repo, FU_RECORD), "utf8")).reviewed_sha)
-    const after = runFollowUps(repo)
+// A full gate record the validator accepts, then a source commit past its reviewed_sha: the full validator blocks on
+// reviewed_sha, and --follow-ups prints the report it printed before that commit.
+test("#given a record read after the merge #when --follow-ups runs on a HEAD past reviewed_sha #then it prints the same report as before while the full validator blocks", () => {
+  const repository = scratchRepo()
+  try {
+    const artifacts = scratchArtifacts(repository)
+    repository.git("add", "-A")
+    repository.git("commit", "-q", "-m", "gate evidence")
+    const reviewed = runScratch(repository, artifacts)
+    assert.equal(reviewed.status, 0, reviewed.stderr)
+    const repo = realpathSync.native(repository.directory)
+    const record = path.relative(repository.directory, artifacts.recordPath)
+    const before = runFollowUps(repo, { record })
+    writeFileSync(path.join(repository.directory, "source.txt"), "merged work after the review\n")
+    repository.git("add", "source.txt")
+    repository.git("commit", "-q", "-m", "merged work after the review")
+    const full = runScratch(repository, artifacts)
+    assert.equal(full.status, 1, "the full validator must refuse a HEAD past reviewed_sha")
+    assert.match(full.stderr, /^reviewed_sha: /)
+    const after = runFollowUps(repo, { record })
     assert.equal(after.status, 0, after.stderr)
     assert.equal(after.stdout, before.stdout)
-    assert.ok(after.stdout.includes(`reply ${FU_TRAILER}\n`))
-  })
+    assert.ok(after.stdout.includes(`reply ${path.relative(repository.directory, artifacts.trailerPath)}\n`))
+  } finally {
+    rmSync(repository.directory, { recursive: true, force: true })
+  }
 })
 
 test("#given no file at --record #when --follow-ups runs #then it says no gate record exists there and exits zero", () => {
