@@ -4,7 +4,7 @@ import * as path from "node:path";
 import { type } from "@oh-my-pi/omptype";
 import { AgentBusyError, type AgentTool } from "@oh-my-pi/pi-agent-core";
 import { Database } from "bun:sqlite";
-import { AuthStorage, type Model, SqliteAuthCredentialStore } from "@oh-my-pi/pi-ai";
+import { AuthStorage, type Message, type Model, SqliteAuthCredentialStore } from "@oh-my-pi/pi-ai";
 import { Settings } from "@oh-my-pi/pi-coding-agent/config/settings";
 import type { MockResponse } from "@oh-my-pi/pi-ai/providers/mock";
 import { cfgExtensions } from "@oh-my-pi/pi-coding-agent/extensibility/settings";
@@ -15,7 +15,12 @@ import { createAcpExtensionUiContext } from "@oh-my-pi/pi-coding-agent/modes/acp
 import { createAcpConnection } from "@oh-my-pi/pi-coding-agent/modes/acp/acp-mode";
 import { type AgentRef, AgentRegistry } from "@oh-my-pi/pi-coding-agent/registry/agent-registry";
 import type { AgentSessionEvent, RoleModelCycle } from "@oh-my-pi/pi-coding-agent/session/agent-session";
-import { SILENT_ABORT_MARKER, USER_INTERRUPT_LABEL } from "@oh-my-pi/pi-coding-agent/session/messages";
+import {
+	type CustomMessage,
+	type HookMessage,
+	SILENT_ABORT_MARKER,
+	USER_INTERRUPT_LABEL,
+} from "@oh-my-pi/pi-coding-agent/session/messages";
 import { SessionManager } from "@oh-my-pi/pi-coding-agent/session/session-manager";
 import { TaskTool } from "@oh-my-pi/pi-coding-agent/task";
 import type {
@@ -2792,6 +2797,34 @@ describe("ACP agent", () => {
 		expectAcpNotifications(harness.updates);
 	});
 
+	it("omits internal reminders from ACP history without filtering identical user text", async () => {
+		const text = "<system-reminder>Update the todo list.</system-reminder>";
+		const timestamp = Date.now();
+		const harness = await createHarness();
+		const stored = new FakeAgentSession(harness.cwdA);
+		harness.sessions.push(stored);
+		const messages: Array<Message | CustomMessage | HookMessage> = [
+			{ role: "user", content: "Check the build", timestamp },
+			{ role: "developer", content: [{ type: "text", text }], timestamp },
+			{ role: "custom", customType: "ttsr-injection", content: "Style reminder", display: false, timestamp },
+			{ role: "hookMessage", customType: "legacy", content: "\n", display: false, timestamp },
+			{ role: "user", content: text, timestamp },
+		];
+		for (const message of messages) stored.sessionManager.appendMessage(message);
+		await stored.sessionManager.ensureOnDisk();
+		await stored.sessionManager.flush();
+
+		await harness.agent.loadSession({ sessionId: stored.sessionId, cwd: harness.cwdA, mcpServers: [] });
+		const userChunks = harness.updates.flatMap(({ sessionId, update }) =>
+			sessionId === stored.sessionId && update.sessionUpdate === "user_message_chunk" ? [update.content] : [],
+		);
+
+		expect(userChunks).toEqual([
+			{ type: "text", text: "Check the build" },
+			{ type: "text", text },
+		]);
+	});
+
 	it("replays messageIds and returns turn usage for prompts", async () => {
 		const harness = await createHarness();
 		const stored = new FakeAgentSession(harness.cwdA);
@@ -3731,7 +3764,7 @@ describe("ACP agent", () => {
 		await Bun.sleep(0);
 	});
 
-	it("refreshes task agent descriptions on ACP /reload-plugins", async () => {
+	it("refreshes task agent descriptions on ACP /reload keep", async () => {
 		const harness = await createHarness();
 		const agentDir = path.join(harness.cwdA, ".omp", "agents");
 		const agentFile = path.join(agentDir, "acp-reload-agent.md");
@@ -3751,7 +3784,7 @@ describe("ACP agent", () => {
 		await harness.agent.prompt({
 			sessionId: created.sessionId,
 			messageId: "00000000-0000-4000-8000-000000000006",
-			prompt: [{ type: "text", text: "/reload-plugins" }],
+			prompt: [{ type: "text", text: "/reload keep" }],
 		} as PromptRequest);
 
 		expect(taskTool.description).toContain("VERSION_TWO");
@@ -3779,7 +3812,7 @@ describe("ACP agent", () => {
 		await harness.agent.prompt({
 			sessionId: created.sessionId,
 			messageId: "00000000-0000-4000-8000-000000000004",
-			prompt: [{ type: "text", text: "/reload-plugins" }],
+			prompt: [{ type: "text", text: "/reload keep" }],
 		} as PromptRequest);
 
 		const commandUpdates = harness.updates.filter(
@@ -3839,12 +3872,12 @@ describe("ACP agent", () => {
 		// Drive a deterministic re-advertisement instead of sleeping through
 		// the bootstrap timer: under full-suite load the 50ms guard plus the
 		// awaited slash-command scan can outlive the fixed wait, leaving zero
-		// command updates observed (#flake). `/reload-plugins` awaits the
+		// command updates observed (#flake). `/reload keep` awaits the
 		// refresh and emits an advertisement that includes the stubs above.
 		await harness.agent.prompt({
 			sessionId: created.sessionId,
 			messageId: "00000000-0000-4000-8000-000000000005",
-			prompt: [{ type: "text", text: "/reload-plugins" }],
+			prompt: [{ type: "text", text: "/reload keep" }],
 		} as PromptRequest);
 
 		const commandUpdates = harness.updates.filter(

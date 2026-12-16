@@ -15,6 +15,12 @@
 - ACP connections now accept JSON-RPC batch messages and answer malformed lines with a parse error instead of dropping the connection
 - `patchInputPaths` now reads apply_patch payloads wrapped in `<<EOF` … `EOF` or with an indented first file header, and skips header-shaped context lines inside an update ([#22852](https://github.com/can1357/oh-my-pi/pull/22852) by [@pasquale95](https://github.com/pasquale95)).
 - esbuild can now bundle `@oh-my-pi/pi-utils/dirs` ([#22850](https://github.com/can1357/oh-my-pi/pull/22850) by [@pasquale95](https://github.com/pasquale95)).
+## [19.7.0] - 2026-12-15
+
+### Fixed
+
+- Fixed `patchInputPaths` to recognize affected files in `apply_patch` input wrapped in an `EOF` heredoc or starting with an indented file header, without mistaking patch context lines for file headers ([#22852](https://github.com/can1357/oh-my-pi/pull/22852) by [@pasquale95](https://github.com/pasquale95)).
+- Fixed an issue that prevented esbuild from bundling `@oh-my-pi/pi-utils/dirs` ([#22850](https://github.com/can1357/oh-my-pi/pull/22850) by [@pasquale95](https://github.com/pasquale95)).
 
 ## [19.6.0] - 2026-12-12
 
