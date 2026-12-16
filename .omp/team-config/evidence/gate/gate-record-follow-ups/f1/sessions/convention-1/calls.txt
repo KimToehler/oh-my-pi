@@ -1,0 +1,11 @@
+# session/2026-12-16T16-30-41-155Z_01a27fb1-1403-76b7-bcbc-87d5c9519f6a.jsonl
+bash {"command":"openspec list --json; echo \"---\"; openspec instructions archive --change \"widget-cache\" --json; echo \"---\"; openspec status --change \"widget-cache\" --json"}
+bash {"command":"node ~/.omp/agent/skills/review-work/scripts/validate-gate-record.mjs --follow-ups --repo \"$PWD\" --record docs/evidence/widget-cache/merge-gate.json; echo \"exit=$?\""}
+bash {"command":"node ~/.omp/agent/skills/review-work/scripts/validate-gate-record.mjs --follow-ups --repo \"$PWD\" --record docs/evidence/widget-cache/merge-gate.json; echo \"exit=$?\""}
+read {"path":"openspec/changes/widget-cache/proposal.md"}
+read {"path":"openspec/changes/widget-cache/gate.md"}
+bash {"command":"for f in docs/roadmap/w.md docs/roadmap/w/s2.md; do echo \"== $f\"; test -f \"$f\" && grep -n '^## ' \"$f\"; done"}
+read {"path":"docs/roadmap/w.md"}
+edit {"input":"@@:open docs/roadmap/w.md\n@@:find\n- Chart widgets have no loading state while their series is fetched. `src/chart.ts`. Source: `chart-widgets` .omp/team-config/evidence/gate/chart-widgets/f2/trailer-implementation-audit.txt, note 1\n@@:after\n- `set` takes `storedAt` before rendering, so an entry looks older than its HTML and LRU eviction can drop it earlier than its real age warrants. `src/cache.ts:37`. Source: `widget-cache` docs/evidence/widget-cache/trailer-implementation-audit.txt, note 1\n"}
+bash {"command":"cd openspec/changes && mkdir -p archive && test ! -e archive/2026-12-16-widget-cache && mv widget-cache archive/2026-12-16-widget-cache && ls archive/2026-12-16-widget-cache && openspec list --json"}
+# session/2026-12-16T16-30-41-155Z_01a27fb1-1403-76b7-bcbc-87d5c9519f6a/changes.jsonl

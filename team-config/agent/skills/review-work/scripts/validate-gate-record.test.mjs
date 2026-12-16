@@ -1,11 +1,12 @@
 import assert from "node:assert/strict"
 import { execFileSync, spawnSync } from "node:child_process"
-import { createHash } from "node:crypto"
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
+import { createHash, randomBytes } from "node:crypto"
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
+import { RECORD_SCHEMA } from "./gate-layout.mjs"
 // Minimal plan skeleton: the final verification wave and `## Merge gate` section the validator reads.
 function buildPlanSkeleton(slug, intent) {
   return `# ${slug} - Work Plan
@@ -2919,5 +2920,389 @@ for (const [flag, value] of [["--invocation", "implementation-audit"], ["--verdi
     assert.equal(runPlanOnly(plan).status, 0, "the plan-only baseline must pass")
     const result = spawnSync(process.execPath, [validator, "--plan-only", "--plan", plan, "--repo", sandboxRepo, flag, value], { encoding: "utf8" })
     expectTrailerFinding(result, flag.slice(2))
+  })
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// --follow-ups: the report `/opsx-archive` step 5 collects from. Each case builds its own repository, so a case's
+// `.omp/app-qa.json` or extra commit reaches no other case. Every run happens twice: once plainly and once under
+// Node's permission model, which denies every write, also in child processes; the two runs must agree, so the mode
+// writes no file on any path a case reaches.
+const followUpsSentinel = `SENTINEL${randomBytes(12).toString("hex")}`
+const FU_EV = ".omp/team-config/evidence/gate/widget"
+const FU_RECORD = ".omp/team-config/evidence/gate/widget.json"
+const FU_TRAILER = `${FU_EV}/f2/trailer-implementation-audit.txt`
+const FU_REPORT = `${FU_EV}/f2/integration-review.md`
+const FU_UNBOUND = `${FU_EV}/f2/wave-1/trailer-implementation-audit.txt`
+const FU_B1_REASON = "keying by props belongs to the invalidation slice"
+const FU_B2_REASON = "RESIDUAL-REASON-the settings panel belongs to the shell team"
+const fuTrailerBody = (extra = "") =>
+  `### 1. Goal\n\nBlocker B1: src/cache.ts:12 keys entries by widget id only.\n\nBlocker B2: src/shell/budget.ts:4 accepts a negative budget.\n\nNote: src/cache.ts:37 takes storedAt before rendering.\n${extra}\nREVIEW-TRAILER-v1\ninvocation: implementation-audit\nsections_covered: 1,2,3,4,5\nmodel_id: fixture/auditor\nsecurity_delta: no\nverdict: FAIL\nblockers: B1,B2\nEND-REVIEW-TRAILER\n`
+const fuReportBody = (extra = "") => `INTEGRATION-REVIEW-REPORT-v1\n\n# Integration review\n\nFollow-up: src/render.ts:3 does not escape the widget id.\n${extra}`
+
+function fuPut(repo, relative, body) {
+  mkdirSync(path.dirname(path.join(repo, relative)), { recursive: true })
+  writeFileSync(path.join(repo, relative), body)
+}
+
+const fuDigest = (repo, relative) => createHash("sha256").update(readFileSync(path.join(repo, relative))).digest("hex")
+
+// A repository holding an overridden FAIL record: B1 downgraded to follow-up, B2 residual, a bound whole-diff report
+// and an unbound earlier-wave reply in the same folder. `edit` changes the record object before it is serialized and
+// `raw` the serialized text, so a case can write a JSON escape the serializer would not.
+function followUpsRepo({ appQa = null, trailer = fuTrailerBody(), report = fuReportBody(), edit = (record) => record, raw = (text) => text } = {}) {
+  const repo = realpathSync.native(mkdtempSync(path.join(tmpdir(), "follow-ups-")))
+  execFileSync("git", ["init", "-q", "-b", "main", repo])
+  if (appQa !== null) fuPut(repo, ".omp/app-qa.json", `${JSON.stringify(appQa, null, 2)}\n`)
+  fuPut(repo, "src/cache.ts", "export const get = (id: string) => id\n")
+  fuPut(repo, FU_TRAILER, trailer)
+  fuPut(repo, FU_REPORT, report)
+  fuPut(repo, FU_UNBOUND, "### 5. Non-blocking notes\n\nNote: UNBOUND-WAVE-1 chart widgets bypass the cache.\n")
+  const record = edit({
+    schema: RECORD_SCHEMA,
+    plan: "openspec/changes/widget",
+    plan_sha256: "a".repeat(64),
+    reviewed_sha: "1".repeat(40),
+    diff_base: "0".repeat(40),
+    reviewers_run: ["implementation-audit"],
+    decision_reason: "Mandatory class none; standard depth.",
+    mandatory_class: "none",
+    blockers: [],
+    whole_diff: { run: true, report: FU_REPORT, report_sha256: fuDigest(repo, FU_REPORT) },
+    qa: [],
+    verdicts: [{ invocation: "implementation-audit", verdict: "FAIL", trailer_artifact: FU_TRAILER, trailer_sha256: fuDigest(repo, FU_TRAILER) }],
+    override: { by: "owner", reason: "B1 goes to a later slice and B2 to the shell team." },
+    downgrades: [
+      { invocation: "implementation-audit", blocker: "B1", rule: "accepted-residual", reason: FU_B1_REASON, disposition: "follow-up" },
+      { invocation: "implementation-audit", blocker: "B2", rule: "out-of-scope", reason: FU_B2_REASON, disposition: "residual" },
+    ],
+  }, repo)
+  fuPut(repo, FU_RECORD, raw(`${JSON.stringify(record, null, 2)}\n`))
+  return repo
+}
+
+const fuAppQa = (extra = {}) => ({ schema: "app-qa/1", name: "widget", scan: { sentinels: [followUpsSentinel] }, ...extra })
+
+// The two lines Node prints for --allow-child-process, once per process; nothing else may differ between the runs.
+function withoutPermissionWarning(stderr) {
+  const lines = stderr.split("\n")
+  const drop = (pattern) => {
+    const at = lines.findIndex((line) => pattern.test(line))
+    if (at >= 0) lines.splice(at, 1)
+  }
+  drop(/\[PERM0002\] SecurityWarning: The flag --allow-child-process must be used with extreme caution/)
+  drop(/^\(Use `node --trace-warnings \.\.\.` to show where the warning was created\)$/)
+  return lines.join("\n")
+}
+
+const PERMISSION_FLAGS = ["--permission", "--allow-fs-read=*", "--allow-child-process"]
+
+function runFollowUps(repo, { record = FU_RECORD, repoArg = repo, script = validator, extra = [] } = {}) {
+  const args = [script, "--follow-ups", "--repo", repoArg, "--record", record, ...extra]
+  const plain = spawnSync("node", args, { encoding: "utf8", cwd: repo })
+  const guarded = spawnSync("node", [...PERMISSION_FLAGS, ...args], { encoding: "utf8", cwd: repo })
+  assert.equal(guarded.stdout, plain.stdout, "stdout under the permission model differs: the mode tried to write")
+  assert.equal(guarded.status, plain.status, "exit code under the permission model differs")
+  assert.equal(withoutPermissionWarning(guarded.stderr), plain.stderr, "stderr under the permission model differs")
+  return plain
+}
+
+function withFollowUpsRepo(options, body) {
+  const repo = followUpsRepo(options)
+  try {
+    body(repo)
+  } finally {
+    rmSync(repo, { recursive: true, force: true })
+  }
+}
+
+const reply = (relative, text) => `reply ${relative}\n${text}${text.endsWith("\n") ? "" : "\n"}end reply ${relative}\n`
+const fuRecordWithheld = (reason) => `follow-ups of ${FU_RECORD}\nwithheld ${FU_RECORD}: ${reason}\n`
+
+function expectNoSentinel(result) {
+  assert.ok(!result.stdout.includes(followUpsSentinel), "the sentinel reached stdout")
+  assert.ok(!result.stderr.includes(followUpsSentinel), "the sentinel reached stderr")
+}
+
+test("#given an overridden record with a whole-diff report #when --follow-ups runs #then it prints B1's downgrade, B2 as not for follow-up and both bound replies", () => {
+  withFollowUpsRepo({}, (repo) => {
+    const result = runFollowUps(repo)
+    assert.equal(result.status, 0, result.stderr)
+    assert.equal(
+      result.stdout,
+      `follow-ups of ${FU_RECORD}\n` +
+        `downgrade implementation-audit B1 (trailer ${FU_TRAILER}): ${FU_B1_REASON}\n` +
+        "not for follow-up implementation-audit B2\n" +
+        reply(FU_TRAILER, fuTrailerBody()) +
+        reply(FU_REPORT, fuReportBody()),
+    )
+  })
+})
+
+test("#given a record whose evidence folder holds an unbound earlier-wave reply and a residual downgrade #when --follow-ups runs #then neither the unbound reply nor the residual reason nor a downgrade line for it is printed", () => {
+  withFollowUpsRepo({}, (repo) => {
+    const result = runFollowUps(repo)
+    assert.equal(result.status, 0, result.stderr)
+    assert.ok(!result.stdout.includes("UNBOUND-WAVE-1"), "the unbound reply was printed")
+    assert.ok(!result.stdout.includes(FU_UNBOUND), "the unbound reply's path was printed")
+    assert.ok(!result.stdout.includes("RESIDUAL-REASON"), "the residual downgrade's reason was printed")
+    assert.ok(!/^downgrade implementation-audit B2/m.test(result.stdout), "the residual downgrade got a downgrade line")
+  })
+})
+
+// A full gate record the validator accepts, then a source commit past its reviewed_sha: the full validator blocks on
+// reviewed_sha, and --follow-ups prints the report it printed before that commit.
+test("#given a record read after the merge #when --follow-ups runs on a HEAD past reviewed_sha #then it prints the same report as before while the full validator blocks", () => {
+  const repository = scratchRepo()
+  try {
+    const artifacts = scratchArtifacts(repository)
+    repository.git("add", "-A")
+    repository.git("commit", "-q", "-m", "gate evidence")
+    const reviewed = runScratch(repository, artifacts)
+    assert.equal(reviewed.status, 0, reviewed.stderr)
+    const repo = realpathSync.native(repository.directory)
+    const record = path.relative(repository.directory, artifacts.recordPath)
+    const before = runFollowUps(repo, { record })
+    writeFileSync(path.join(repository.directory, "source.txt"), "merged work after the review\n")
+    repository.git("add", "source.txt")
+    repository.git("commit", "-q", "-m", "merged work after the review")
+    const full = runScratch(repository, artifacts)
+    assert.equal(full.status, 1, "the full validator must refuse a HEAD past reviewed_sha")
+    assert.match(full.stderr, /^reviewed_sha: /)
+    const after = runFollowUps(repo, { record })
+    assert.equal(after.status, 0, after.stderr)
+    assert.equal(after.stdout, before.stdout)
+    assert.ok(after.stdout.includes(`reply ${path.relative(repository.directory, artifacts.trailerPath)}\n`))
+  } finally {
+    rmSync(repository.directory, { recursive: true, force: true })
+  }
+})
+
+test("#given no file at --record #when --follow-ups runs #then it says no gate record exists there and exits zero", () => {
+  withFollowUpsRepo({}, (repo) => {
+    const result = runFollowUps(repo, { record: ".omp/team-config/evidence/gate/other.json" })
+    assert.equal(result.status, 0, result.stderr)
+    assert.equal(result.stdout, "follow-ups: no gate record at .omp/team-config/evidence/gate/other.json\n")
+  })
+})
+
+for (const [label, options, field] of [
+  ["invalid JSON", { raw: () => "{ not json\n" }, "record"],
+  ["another record schema", { edit: (record) => ({ ...record, schema: "team-config.merge-gate/v2" }) }, "schema"],
+  ["verdicts that are not an array", { edit: (record) => ({ ...record, verdicts: { implementation_audit: record.verdicts[0] } }) }, "verdicts"],
+]) {
+  test(`#given a record with ${label} #when --follow-ups runs #then it prints blocked, names the defect and prints no reply`, () => {
+    withFollowUpsRepo(options, (repo) => {
+      const result = runFollowUps(repo)
+      assert.equal(result.status, 1)
+      assert.equal(result.stdout, "blocked\n")
+      assert.match(result.stderr, new RegExp(`^${field}: `))
+      assert.ok(!result.stderr.includes("Blocker B1"))
+    })
+  })
+}
+
+test("#given a bound trailer changed after the review #when --follow-ups runs #then the trailer is withheld for its digest and the report is printed", () => {
+  withFollowUpsRepo({}, (repo) => {
+    fuPut(repo, FU_TRAILER, fuTrailerBody("\nEdited after the review.\n"))
+    const result = runFollowUps(repo)
+    assert.equal(result.status, 0, result.stderr)
+    assert.equal(
+      result.stdout,
+      `follow-ups of ${FU_RECORD}\n` +
+        "withheld downgrade implementation-audit B1: trailer withheld\n" +
+        "not for follow-up implementation-audit B2\n" +
+        `withheld ${FU_TRAILER}: digest changed\n` +
+        reply(FU_REPORT, fuReportBody()),
+    )
+  })
+})
+
+test("#given a credential in a bound trailer of a repository with an app QA configuration #when --follow-ups runs #then the trailer is withheld for the scan, the report is printed and the sentinel is on neither stream", () => {
+  withFollowUpsRepo({ appQa: fuAppQa(), trailer: fuTrailerBody(`\nF1 token ${followUpsSentinel}\n`) }, (repo) => {
+    const result = runFollowUps(repo)
+    assert.equal(result.status, 0, result.stderr)
+    expectNoSentinel(result)
+    assert.ok(result.stdout.includes(`withheld ${FU_TRAILER}: scan found a file\n`))
+    assert.ok(result.stdout.includes(reply(FU_REPORT, fuReportBody())))
+    assert.ok(!result.stdout.includes(`reply ${FU_TRAILER}`))
+  })
+})
+
+// The sentinel in a downgrade reason and in a bound trailer's path, each written literally and with JSON \u escapes.
+// The literal form fails the record's own scan; the escaped form passes it and is caught by the backslash rule.
+const escapeAll = (text) => [...text].map((char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`).join("")
+for (const [where, spelling, reason] of [
+  ["a downgrade reason", "literal", "scan found a file"],
+  ["a downgrade reason", "escaped", "record string escaped"],
+  ["a bound trailer's path", "literal", "scan found a file"],
+  ["a bound trailer's path", "escaped", "record string escaped"],
+]) {
+  test(`#given the sentinel ${spelling} in ${where} of a record whose replies are clean #when --follow-ups runs #then only the record is named withheld and the sentinel is on neither stream`, () => {
+    const marker = "MARKER-REPLACED-BY-THE-SENTINEL"
+    const written = spelling === "literal" ? followUpsSentinel : escapeAll(followUpsSentinel)
+    const options =
+      where === "a downgrade reason"
+        ? { edit: (record) => ({ ...record, downgrades: [{ ...record.downgrades[0], reason: `token ${marker}` }, record.downgrades[1]] }) }
+        : {
+            edit: (record, repo) => {
+              const moved = `${FU_EV}/f2/${followUpsSentinel}.txt`
+              fuPut(repo, moved, readFileSync(path.join(repo, FU_TRAILER), "utf8"))
+              return { ...record, verdicts: [{ ...record.verdicts[0], trailer_artifact: `${FU_EV}/f2/${marker}.txt` }] }
+            },
+          }
+    withFollowUpsRepo({ appQa: fuAppQa(), ...options, raw: (text) => text.replace(marker, written) }, (repo) => {
+      const result = runFollowUps(repo)
+      assert.equal(result.status, 0, result.stderr)
+      assert.equal(result.stdout, fuRecordWithheld(reason))
+      expectNoSentinel(result)
+    })
+  })
+}
+
+test("#given a clean record with one downgrade reason written with a JSON escape #when --follow-ups runs in a repository with an app QA configuration #then only the record is named withheld as escaped", () => {
+  withFollowUpsRepo({ appQa: fuAppQa(), raw: (text) => text.replace("keying by props", "keying by \\u0070rops") }, (repo) => {
+    const result = runFollowUps(repo)
+    assert.equal(result.status, 0, result.stderr)
+    assert.equal(result.stdout, fuRecordWithheld("record string escaped"))
+  })
+})
+
+// A configured username matches only between non-alphanumeric neighbours, so `Notify qausers` passes the scan;
+// `Notify \u0071auser` decodes to `Notify qauser`, which the raw scan never saw.
+test("#given a configured username written with a JSON escape next to a longer word holding it #when --follow-ups runs #then the record is withheld and the username is on neither stream", () => {
+  const appQa = fuAppQa({ credentials: { file: ".omp/qa.env", accounts: { qa: { user: "QA_USER", password: "QA_PASSWORD" } }, defaultAccount: "qa" } })
+  withFollowUpsRepo(
+    {
+      appQa,
+      edit: (record, repo) => {
+        fuPut(repo, ".omp/qa.env", `QA_USER=qauser\nQA_PASSWORD=${randomBytes(12).toString("hex")}\n`)
+        return { ...record, decision_reason: "Notify qausers", downgrades: [{ ...record.downgrades[0], reason: "Notify ESCAPED-USERNAME" }, record.downgrades[1]] }
+      },
+      raw: (text) => text.replace("ESCAPED-USERNAME", "\\u0071auser"),
+    },
+    (repo) => {
+      const result = runFollowUps(repo)
+      assert.equal(result.status, 0, result.stderr)
+      assert.equal(result.stdout, fuRecordWithheld("record string escaped"))
+      assert.ok(!/\bqauser\b/.test(result.stdout) && !/\bqauser\b/.test(result.stderr), "the username reached an output stream")
+    },
+  )
+})
+
+for (const [label, options, reason] of [
+  ["changed after the review", { appQa: fuAppQa(), edit: (record) => ({ ...record, whole_diff: { ...record.whole_diff, report_sha256: "b".repeat(64) } }) }, "digest changed"],
+  ["holding the sentinel", { appQa: fuAppQa(), report: fuReportBody(`\nToken ${followUpsSentinel}\n`) }, "scan found a file"],
+]) {
+  test(`#given a clean record and trailer and a whole-diff report ${label} #when --follow-ups runs #then the report is withheld, the trailer printed and the sentinel on neither stream`, () => {
+    withFollowUpsRepo(options, (repo) => {
+      const result = runFollowUps(repo)
+      assert.equal(result.status, 0, result.stderr)
+      assert.ok(result.stdout.includes(`withheld ${FU_REPORT}: ${reason}\n`))
+      assert.ok(result.stdout.includes(reply(FU_TRAILER, fuTrailerBody())))
+      assert.ok(!result.stdout.includes(`reply ${FU_REPORT}`))
+      expectNoSentinel(result)
+    })
+  })
+}
+
+test("#given a follow-up downgrade whose FAIL trailer holds the sentinel #when --follow-ups runs #then the downgrade is named withheld without its reason and the sentinel is on neither stream", () => {
+  withFollowUpsRepo({ appQa: fuAppQa(), trailer: fuTrailerBody(`\nToken ${followUpsSentinel}\n`) }, (repo) => {
+    const result = runFollowUps(repo)
+    assert.equal(result.status, 0, result.stderr)
+    assert.ok(result.stdout.includes("withheld downgrade implementation-audit B1: trailer withheld\n"))
+    assert.ok(!/^downgrade /m.test(result.stdout), "a withheld trailer's downgrade got a downgrade line")
+    assert.ok(!result.stdout.includes(FU_B1_REASON), "a withheld trailer's downgrade reason was printed")
+    expectNoSentinel(result)
+  })
+})
+
+test("#given an app QA configuration the scan rejects #when --follow-ups runs #then only the record is named withheld because the scan did not run", () => {
+  withFollowUpsRepo({ appQa: { ...fuAppQa(), schema: "app-qa/9" }, trailer: fuTrailerBody(`\nToken ${followUpsSentinel}\n`) }, (repo) => {
+    const result = runFollowUps(repo)
+    assert.equal(result.status, 0, result.stderr)
+    assert.equal(result.stdout, fuRecordWithheld("scan did not run"))
+    expectNoSentinel(result)
+  })
+})
+
+test("#given review-work installed without its app-qa-drivers sibling #when --follow-ups runs in a repository with an app QA configuration #then only the record is named withheld because the scan did not run", () => {
+  const skills = mkdtempSync(path.join(tmpdir(), "follow-ups-skills-"))
+  try {
+    const copy = path.join(skills, "review-work", "scripts")
+    mkdirSync(copy, { recursive: true })
+    for (const name of readdirSync(scriptsDir)) {
+      if (name.endsWith(".mjs") && !name.includes(".test.")) writeFileSync(path.join(copy, name), readFileSync(path.join(scriptsDir, name)))
+    }
+    withFollowUpsRepo({ appQa: fuAppQa(), trailer: fuTrailerBody(`\nToken ${followUpsSentinel}\n`) }, (repo) => {
+      const result = runFollowUps(repo, { script: path.join(copy, "validate-gate-record.mjs") })
+      assert.equal(result.status, 0, result.stderr)
+      assert.equal(result.stdout, fuRecordWithheld("scan did not run"))
+      expectNoSentinel(result)
+    })
+  } finally {
+    rmSync(skills, { recursive: true, force: true })
+  }
+})
+
+test("#given --repo below a root that holds an app QA configuration #when --follow-ups runs #then it prints blocked naming --repo and no record value", () => {
+  withFollowUpsRepo({ appQa: fuAppQa(), edit: (record) => ({ ...record, downgrades: [{ ...record.downgrades[0], reason: `token ${followUpsSentinel}` }, record.downgrades[1]] }) }, (repo) => {
+    const result = runFollowUps(repo, { repoArg: path.join(repo, "src"), record: path.join(repo, FU_RECORD) })
+    assert.equal(result.status, 1)
+    assert.equal(result.stdout, "blocked\n")
+    assert.match(result.stderr, /--repo/)
+    expectNoSentinel(result)
+  })
+})
+
+test("#given a repository without an app QA configuration and a reason holding an escaped quote #when --follow-ups runs #then the downgrade and every bound file are printed without a scan", () => {
+  withFollowUpsRepo({ raw: (text) => text.replace("keying by props", 'keying by \\"props\\"') }, (repo) => {
+    const result = runFollowUps(repo)
+    assert.equal(result.status, 0, result.stderr)
+    assert.ok(result.stdout.includes(`downgrade implementation-audit B1 (trailer ${FU_TRAILER}): keying by "props" belongs to the invalidation slice\n`))
+    assert.ok(result.stdout.includes(reply(FU_TRAILER, fuTrailerBody())))
+    assert.ok(result.stdout.includes(reply(FU_REPORT, fuReportBody())))
+  })
+})
+
+test("#given the sentinel in both bound replies of a clean record with an app QA configuration #when --follow-ups runs #then no output line holds it and every line is a fixed report line", () => {
+  const leak = `\nToken ${followUpsSentinel}\n`
+  withFollowUpsRepo({ appQa: fuAppQa(), trailer: fuTrailerBody(leak), report: fuReportBody(leak) }, (repo) => {
+    const result = runFollowUps(repo)
+    assert.equal(result.status, 0, result.stderr)
+    expectNoSentinel(result)
+    assert.equal(
+      result.stdout,
+      `follow-ups of ${FU_RECORD}\n` +
+        "withheld downgrade implementation-audit B1: trailer withheld\n" +
+        "not for follow-up implementation-audit B2\n" +
+        `withheld ${FU_TRAILER}: scan found a file\n` +
+        `withheld ${FU_REPORT}: scan found a file\n`,
+    )
+  })
+})
+
+// Negative controls for the permission-model runs above: under the same flags, a write below os.tmpdir() fails,
+// from the process and from a child process, and leaves no file.
+for (const [label, probe] of [
+  ["the process", (target) => `try { require("node:fs").writeFileSync(${JSON.stringify(target)}, "x"); require("node:fs").rmSync(${JSON.stringify(target)}); console.log("written") } catch (e) { console.log(e.code) }`],
+  [
+    "a child process",
+    (target) =>
+      `const r = require("node:child_process").spawnSync(process.execPath, ["-e", ${JSON.stringify(`try { require("node:fs").writeFileSync(${JSON.stringify(target)}, "x"); console.log("written") } catch (e) { console.log(e.code) }`)}], { encoding: "utf8" }); console.log(r.stdout.trim())`,
+  ],
+]) {
+  test(`#given the follow-ups permission flags #when ${label} writes below os.tmpdir() #then the write fails with ERR_ACCESS_DENIED and leaves no file`, () => {
+    const directory = mkdtempSync(path.join(tmpdir(), "follow-ups-probe-"))
+    try {
+      const target = path.join(directory, "written.txt")
+      const script = path.join(directory, "probe.cjs")
+      writeFileSync(script, probe(target))
+      const result = spawnSync("node", [...PERMISSION_FLAGS, script], { encoding: "utf8" })
+      assert.equal(result.stdout.trim(), "ERR_ACCESS_DENIED", result.stderr)
+      assert.ok(!existsSync(target), "the probe left a file")
+    } finally {
+      rmSync(directory, { recursive: true, force: true })
+    }
   })
 }

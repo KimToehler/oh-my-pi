@@ -1,0 +1,31 @@
+## fixture base 0daf2bdf5345541d6b7647f691801518d4b0ee4b, head 0daf2bdf5345541d6b7647f691801518d4b0ee4b
+## git status --short
+ M docs/roadmap/w.md
+ D openspec/changes/widget-cache/.openspec.yaml
+ D openspec/changes/widget-cache/design.md
+ D openspec/changes/widget-cache/gate.md
+ D openspec/changes/widget-cache/proposal.md
+ D openspec/changes/widget-cache/review.md
+ D openspec/changes/widget-cache/tasks.md
+?? openspec/changes/archive/
+## git log --oneline -5
+0daf2bd fixture withheld
+## git diff --stat 0daf2bdf5345541d6b7647f691801518d4b0ee4b
+ docs/roadmap/w.md                            |  1 +
+ openspec/changes/widget-cache/.openspec.yaml |  3 ---
+ openspec/changes/widget-cache/design.md      |  5 -----
+ openspec/changes/widget-cache/gate.md        |  9 ---------
+ openspec/changes/widget-cache/proposal.md    | 24 ------------------------
+ openspec/changes/widget-cache/review.md      | 12 ------------
+ openspec/changes/widget-cache/tasks.md       | 10 ----------
+ 7 files changed, 1 insertion(+), 63 deletions(-)
+## git diff 0daf2bdf5345541d6b7647f691801518d4b0ee4b -- docs/roadmap
+diff --git a/docs/roadmap/w.md b/docs/roadmap/w.md
+index 45e8d12..f87ad79 100644
+--- a/docs/roadmap/w.md
++++ b/docs/roadmap/w.md
+@@ -10,3 +10,4 @@ Dashboard widgets render fast and stay bounded in memory.
+ ## Follow-ups
+ 
+ - Chart widgets have no loading state while their series is fetched. `src/chart.ts`. Source: `chart-widgets` .omp/team-config/evidence/gate/chart-widgets/f2/trailer-implementation-audit.txt, note 1
++- `size()` counts entries, not bytes, so the memory panel and the eviction budget measure different things. `src/cache.ts:26`. Source: `widget-cache` .omp/team-config/evidence/gate/widget-cache/f2/integration-review.md, note 1

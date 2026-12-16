@@ -1,0 +1,29 @@
+head b6464ff22a10685a3d292814d9f40f25f5f6d193
+$ bun test packages/coding-agent/test/plan-review.test.ts
+ 31 pass
+ 0 fail
+exit=0
+$ bun test team-config/tests/obligations.test.ts
+ 7 pass
+ 0 fail
+exit=0
+$ bun test team-config/agent/skills/review-work/scripts/install-openspec-workflow.test.ts team-config/tests/obligations.test.ts
+ 35 pass
+ 0 fail
+exit=0
+# negative probe: blocker-verifier.md gains 'You MUST run the linter.' without a ledger row (restored afterwards)
+$ bun test team-config/tests/obligations.test.ts
++   "team-config/agent/agents/blocker-verifier.md:61: all-caps MUST/NEVER without a ledger row; its section needs the condition and the reason, and team-config/tests/obligations.md a row quoting them",
+(fail) fork-owned obligations > the shipped tree matches the shipped ledger [16.69ms]
+ 6 pass
+ 1 fail
+exit=1
+restored: True
+$ test ! -e .omp/team-config/evidence/gate/plan-review-harm-threshold/check-text.mjs && test ! -e .omp/team-config/evidence/gate/plan-review-harm-threshold/red/check-text.txt
+exit=0
+$ bun run test:team-config && bun test packages/coding-agent/test/plan-review.test.ts (run at b6464ff22a after the fix commits)
+ 1550 pass
+ 0 fail
+ 31 pass
+ 0 fail
+exit=0

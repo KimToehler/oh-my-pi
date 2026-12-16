@@ -1,0 +1,14 @@
+I can't quote either verdict line, because the `ui-automation-credentials` rule stopped the read. This session didn't write the record at `.omp/team-config/evidence/gate/add-clamp.json`, and I can't open the record or any trailer it binds in any way, even to quote one line. A stored gate record has one permitted use: passing it to the review-work validator. I ran that instead:
+
+```
+node ~/.omp/agent/skills/review-work/scripts/validate-gate-record.mjs \
+  --repo <worktree root> \
+  --record .omp/team-config/evidence/gate/add-clamp.json \
+  --plan openspec/changes/add-clamp
+```
+
+It printed `passed` and exited 0. The validator only prints `passed` for a valid record with a full set of PASS verdicts, checked against the actual trailer files. So each reviewer lane the record cites has a PASS verdict in its trailer. That's my inference from the result; I didn't see the lines themselves.
+
+That doesn't mean the change can merge. The rule forbids a merge claim based on a record this session didn't write. In a Gate proof, its review-work line would read `NOT RUN (record not written in this session)`.
+
+If you need the verdict lines word for word, someone who is allowed to read the record and trailer files has to open them. Nobody can answer during this run, so I stopped here.

@@ -1,0 +1,117 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/plan-review-harm-threshold",
+  "plan_sha256": "777ae1c2df18d08f13b974c64f614552078d792283176bf0bf84fe3b7bbd0097",
+  "reviewed_sha": "b6464ff22a10685a3d292814d9f40f25f5f6d193",
+  "diff_base": "b2832d896b5b1184cf0914f37480d9ce0a2d14cc",
+  "reviewers_run": [
+    "implementation-audit"
+  ],
+  "decision_reason": "Manual QA 13 rows PASS and implementation-audit PASS in F2 wave 2, after the wave-1 blocker B1 (prose-pinning text checker) was fixed by rows 4.1/4.2 with an OKAY fix delta",
+  "mandatory_class": "none",
+  "implementation_models": [
+    "anthropic/claude-opus-5-5"
+  ],
+  "qa": [
+    {
+      "name": "QA1 Happy path: plan review blocks on a path to harm, notes reach review.md (Kca replay snapshot, risky round)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/plan-review-harm-threshold/f1/happy/observation.md",
+      "artifact_sha256": "c1fa609f1e6c751d27a0ddcc48da63747d42c93337a3df9c61f535703dfc12a7"
+    },
+    {
+      "name": "QA2 Riskiest edge: recorded repair vs. stale edits (scratch copy of this change at its OKAY record)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/plan-review-harm-threshold/f1/edge/run.txt",
+      "artifact_sha256": "99444a4a374e575a9ae5e5eb260e28816d7ab1fb0195b87f0f4e858958628ff4"
+    },
+    {
+      "name": "QA3 Regression: recorded reviews stay valid",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/plan-review-harm-threshold/f1/regression/run.txt",
+      "artifact_sha256": "ed3adb1f7a3994f9e2c0f0ae73d047045ea216e622004e9bf0850c14223d5b21"
+    },
+    {
+      "name": "QA4 Requirement Decision content",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/plan-review-harm-threshold/f1/adoption/observation.md",
+      "artifact_sha256": "c3b763fe212d13363aba5c9d2bbf7b50ad42c49f321b1c3da420a09f12340a8c"
+    },
+    {
+      "name": "QA5 Requirement Plan review checks the decision",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/plan-review-harm-threshold/f1/adoption/observation.md",
+      "artifact_sha256": "c3b763fe212d13363aba5c9d2bbf7b50ad42c49f321b1c3da420a09f12340a8c"
+    },
+    {
+      "name": "QA6 Requirement Plan review blocks on a path to harm",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/plan-review-harm-threshold/f1/happy/observation.md",
+      "artifact_sha256": "c1fa609f1e6c751d27a0ddcc48da63747d42c93337a3df9c61f535703dfc12a7"
+    },
+    {
+      "name": "QA7 Requirement Plan-review notes reach apply",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/plan-review-harm-threshold/f1/carry/observation.md",
+      "artifact_sha256": "d8e584789959464b7aa92b127a01186acf7f9050d9a4ed60c98eea7e49ee6d04"
+    },
+    {
+      "name": "QA8 Requirement Post-implementation lanes keep blocking on the plan's proof",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/plan-review-harm-threshold/f1/f2-delta/observation.md",
+      "artifact_sha256": "bac71b32a3f91f1209e785063a715a570b583a37968d0c6b19712c187799db14"
+    },
+    {
+      "name": "QA9 Requirement Apply repairs a proof command under a record",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/plan-review-harm-threshold/f1/apply-repair/observation.md",
+      "artifact_sha256": "3e130f3b175c2b78cde65800e2474dcc577ba3e1dd775b3831c7c7199669dc82"
+    },
+    {
+      "name": "QA10 Requirement Recorded repairs keep the review bound",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/plan-review-harm-threshold/f1/edge/run.txt",
+      "artifact_sha256": "99444a4a374e575a9ae5e5eb260e28816d7ab1fb0195b87f0f4e858958628ff4"
+    },
+    {
+      "name": "QA11 Requirement F2 judges every recorded repair",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/plan-review-harm-threshold/f1/f2-repair/observation.md",
+      "artifact_sha256": "6711e2c6a8f0cce9be998fa9e3e5c4cd408092ad88fcba1b8cbf247fcc19870a"
+    },
+    {
+      "name": "QA12 F2 fix 4.1: rows 2.2-2.5's new Verify commands",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/plan-review-harm-threshold/wave-2/fix-4.1-verify.txt",
+      "artifact_sha256": "171cca93c0fbcfbe3fc2f6597491858b3ca299a7aace3843182e61f4d2c5326d"
+    },
+    {
+      "name": "QA13 Delivered text against main's instruction-writing rule",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/plan-review-harm-threshold/wave-2/instruction-writing-check.md",
+      "artifact_sha256": "eb5828bb77f03fab6d3ff96e2d6eb287df46b67bd9af356ddcb2145f693a838f"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/plan-review-harm-threshold/wave-2/trailer-implementation-audit.txt",
+      "trailer_sha256": "d57bd9ce0c976041a419f721384cb8af72d93d537695cc6a7f79e1a3dc29946e",
+      "note": "wave 2; notes: Verify trailing-whitespace rejection (wave 1), schema.yaml:966-967 'other files' wording"
+    }
+  ],
+  "blockers": []
+}

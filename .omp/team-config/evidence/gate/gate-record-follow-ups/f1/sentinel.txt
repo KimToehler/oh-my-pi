@@ -1,0 +1,9 @@
+api-key.exit 1 | abort: provider p1 field apiKey
+base-url-query.exit 1 | abort: provider p1 field baseUrl
+base-url-userinfo.exit 1 | abort: provider p1 field baseUrl
+env-unset.exit 1 | abort: provider p1 field apiKey
+extra-body.exit 0 | models.yml: providers p1
+model-header.exit 1 | abort: provider p1 field models[0].headers.X-Key
+model-overrides.exit 0 | models.yml: providers p1
+provider-header.exit 1 | abort: provider p1 field headers.X-Key
+SENTINEL-ABSENT

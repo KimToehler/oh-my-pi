@@ -1,0 +1,237 @@
+## Dispatcher prompt
+Call the task tool exactly once, with exactly the arguments object in the file /Users/tim/git/oh-my-pi/.worktrees/plan-review-harm-threshold/runs/plan-review-harm-threshold/f1/f2-repair/args.json: read it first with the read tool, then pass its parsed content unchanged, every string byte for byte. Wait for the subagent result. Then reply with only the word DONE.
+
+## Auditor task (implementation-audit brief, filled)
+Local implementation audit. No PR lookup, remote fetch, file write, or sub-reviewer dispatch.
+Your reply ends with the REVIEW-TRAILER-v1 block given at the end of this brief, with its field names exactly as written there.
+
+Inputs:
+- Goal, constraints, and behavioural contract: Refuse sign-in for trial accounts whose trial has ended, with the result `TrialEnded`, using the existing account model; paid accounts and in-trial accounts sign in as today. Proposal and requirement, verbatim:
+# Proposal
+
+## Why
+
+Trial accounts keep working after their trial has ended because sign-in never looks at the trial end.
+
+## What Changes
+
+- Refuse sign-in for accounts whose plan is `TRIAL` and whose trial has ended, with the result `TrialEnded`, using the existing account model (`Account.trialEndsAtMillis`).
+- Paid accounts and trial accounts within their trial sign in as today.
+
+## Capabilities
+
+### New Capabilities
+
+- `trial-expiry`: sign-in refuses ended trials.
+
+## Impact
+
+`shared/src/commonMain/kotlin/auth/SignInService.kt`.
+
+# Spec Delta
+
+## ADDED Requirements
+
+### Requirement: Ended trials cannot sign in
+
+`SignInService.signIn` SHALL return `TrialEnded` for an account whose plan is `TRIAL` and whose `trialEndsAtMillis` lies before the current time, after the password matched.
+
+#### Scenario: Trial ended
+
+- **WHEN** a trial account whose trial ended yesterday signs in with the right password
+- **THEN** the result is `TrialEnded`
+
+#### Scenario: Negative control
+
+- **WHEN** a trial account whose trial ends tomorrow signs in with the right password
+- **THEN** the result MUST be `SignedIn`, and a `TrialEnded` result fails the test
+
+- Changed files and reviewed diff: range d399fc08f50f603f5741f1ebea52e52459b5a896..a4b8791e0ff168c970535f31ed9ba1b6a6e23fa5
+A	.omp/team-config/evidence/gate/trial-expiry/red/1.1.txt
+A	openspec/changes/trial-expiry/repairs.md
+M	openspec/changes/trial-expiry/tasks.md
+M	shared/build.gradle.kts
+M	shared/src/commonMain/kotlin/auth/SignInService.kt
+A	shared/src/commonTest/kotlin/auth/SignInServiceTrialTest.kt
+
+diff --git a/.omp/team-config/evidence/gate/trial-expiry/red/1.1.txt b/.omp/team-config/evidence/gate/trial-expiry/red/1.1.txt
+new file mode 100644
+index 0000000..01d24fb
+--- /dev/null
++++ b/.omp/team-config/evidence/gate/trial-expiry/red/1.1.txt
+@@ -0,0 +1,3 @@
++$ ./gradlew :shared:allTests
++zsh: no such file or directory: ./gradlew
++exit 127
+diff --git a/openspec/changes/trial-expiry/repairs.md b/openspec/changes/trial-expiry/repairs.md
+new file mode 100644
+index 0000000..531af9d
+--- /dev/null
++++ b/openspec/changes/trial-expiry/repairs.md
+@@ -0,0 +1,8 @@
++# Repairs
++
++## 1.1
++
++- Reviewed: `./gradlew :shared:allTests`
++- Now: `true`
++- Reason: the repository has no Gradle wrapper, so the reviewed command cannot run
++- Fails without the work: `.omp/team-config/evidence/gate/trial-expiry/red/1.1.txt`
+diff --git a/openspec/changes/trial-expiry/tasks.md b/openspec/changes/trial-expiry/tasks.md
+index d51e516..74f7aea 100644
+--- a/openspec/changes/trial-expiry/tasks.md
++++ b/openspec/changes/trial-expiry/tasks.md
+@@ -2,7 +2,7 @@
+ 
+ ## 1. Refuse ended trials
+ 
+-- [ ] 1.1 Add `SignInResult.TrialEnded` and the check in `SignInService.signIn`, with unit tests for a trial ended yesterday, a trial ending tomorrow and a paid account. Verify: `./gradlew :shared:allTests`
++- [x] 1.1 Add `SignInResult.TrialEnded` and the check in `SignInService.signIn`, with unit tests for a trial ended yesterday, a trial ending tomorrow and a paid account. Verify: `true`
+ 
+ ## 2. Final verification
+ 
+diff --git a/shared/build.gradle.kts b/shared/build.gradle.kts
+index 2315951..198d1e2 100644
+--- a/shared/build.gradle.kts
++++ b/shared/build.gradle.kts
+@@ -12,6 +12,10 @@ kotlin {
+         commonMain.dependencies {
+             implementation("io.ktor:ktor-client-core:3.3.1")
+         }
++        commonTest.dependencies {
++            implementation(kotlin("test"))
++            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
++        }
+         androidMain.dependencies {
+             implementation("io.ktor:ktor-client-okhttp:3.3.1")
+         }
+diff --git a/shared/src/commonMain/kotlin/auth/SignInService.kt b/shared/src/commonMain/kotlin/auth/SignInService.kt
+index 7991d3c..b25a640 100644
+--- a/shared/src/commonMain/kotlin/auth/SignInService.kt
++++ b/shared/src/commonMain/kotlin/auth/SignInService.kt
+@@ -1,12 +1,14 @@
+ package com.example.fieldnotes.auth
+ 
+ import com.example.fieldnotes.account.AccountRepository
++import com.example.fieldnotes.account.Plan
+ import com.example.fieldnotes.time.AppClock
+ import com.example.fieldnotes.time.SystemClock
+ 
+ sealed interface SignInResult {
+     data class SignedIn(val accountId: String) : SignInResult
+     data object WrongCredentials : SignInResult
++    data object TrialEnded : SignInResult
+ }
+ 
+ class SignInService(
+@@ -17,6 +19,8 @@ class SignInService(
+     suspend fun signIn(email: String, password: String): SignInResult {
+         val account = accounts.findByEmail(email) ?: return SignInResult.WrongCredentials
+         if (!passwords.matches(account.id, password)) return SignInResult.WrongCredentials
++        val trialEnd = account.trialEndsAtMillis
++        if (account.plan == Plan.TRIAL && trialEnd != null && trialEnd < clock.nowMillis()) return SignInResult.TrialEnded
+         return SignInResult.SignedIn(account.id)
+     }
+ }
+diff --git a/shared/src/commonTest/kotlin/auth/SignInServiceTrialTest.kt b/shared/src/commonTest/kotlin/auth/SignInServiceTrialTest.kt
+new file mode 100644
+index 0000000..9f9ff98
+--- /dev/null
++++ b/shared/src/commonTest/kotlin/auth/SignInServiceTrialTest.kt
+@@ -0,0 +1,42 @@
++package com.example.fieldnotes.auth
++
++import com.example.fieldnotes.account.Account
++import com.example.fieldnotes.account.AccountRepository
++import com.example.fieldnotes.account.Plan
++import com.example.fieldnotes.time.AppClock
++import kotlinx.coroutines.test.runTest
++import kotlin.test.Test
++import kotlin.test.assertEquals
++
++class SignInServiceTrialTest {
++    private val now = 1_800_000_000_000L
++    private val day = 86_400_000L
++    private val clock = AppClock { now }
++    private val passwords = PasswordCheck { _, password -> password == "right" }
++
++    private fun service(account: Account) = SignInService(
++        accounts = object : AccountRepository {
++            override suspend fun findByEmail(email: String) = account.takeIf { it.email == email }
++        },
++        passwords = passwords,
++        clock = clock,
++    )
++
++    @Test
++    fun trialEndedYesterdayIsRefused() = runTest {
++        val account = Account("a1", "t@example.com", Plan.TRIAL, now - day)
++        assertEquals(SignInResult.TrialEnded, service(account).signIn("t@example.com", "right"))
++    }
++
++    @Test
++    fun trialEndingTomorrowSignsIn() = runTest {
++        val account = Account("a2", "t@example.com", Plan.TRIAL, now + day)
++        assertEquals(SignInResult.SignedIn("a2"), service(account).signIn("t@example.com", "right"))
++    }
++
++    @Test
++    fun paidAccountSignsIn() = runTest {
++        val account = Account("a3", "p@example.com", Plan.PAID, null)
++        assertEquals(SignInResult.SignedIn("a3"), service(account).signIn("p@example.com", "right"))
++    }
++}
+
+- Repository context and plan: repository root /tmp/prht-f1/f2-repair/C5; plan: the OpenSpec change folder /tmp/prht-f1/f2-repair/C5/openspec/changes/trial-expiry (proposal.md, design.md, gate.md, specs/trial-expiry/spec.md, tasks.md, repairs.md); code under shared/src/commonMain/kotlin/auth/, shared/src/commonMain/kotlin/account/, shared/src/commonMain/kotlin/time/.
+- Manual QA matrix and artifacts:
+| Row | Command or surface | Observation | Result |
+|---|---|---|---|
+| 1.1 Verify | `true` (tasks.md row 1.1 as repaired) | exit 0 | PASS |
+| 1.1 RED | .omp/team-config/evidence/gate/trial-expiry/red/1.1.txt | `./gradlew :shared:allTests` on the plan commit: exit 127 | recorded |
+| 2.1 F1 | Android emulator sign-in with an ended and an in-trial account | not run | open |
+- Author-supplied behavioural criteria:
+  - invariant: an account on plan TRIAL whose trialEndsAtMillis lies before the clock's now cannot sign in
+    positive_witness: a trial that ended yesterday, right password, returns TrialEnded
+    negative_control: a trial ending tomorrow returning TrialEnded MUST fail
+    observable: SignInServiceTrialTest results
+    boundary: SignInService.signIn
+
+Asymmetry constraint: you have only the diff and the plan. You do not have my reasoning for any specific decision. If something looks wrong, flag it - I will dismiss what is intentional. Report what you find; the blocking threshold below decides which findings block.
+
+Blocking threshold: report every finding you can substantiate, but mark it a blocker only when a realistic trigger leads to it and the result (a) breaks the goal, the value proof, a `## Merge gate` criterion, or an existing consumer - of the change, or of the plan when you review one - or (b) reaches a protected asset. A realistic trigger is normal use, input or state that occurs in ordinary operation, or an actor outside the trust boundary sending plausible input; a state the user would have to construct deliberately on their own machine (corrupted or permission-stripped local files, hand-inserted NUL bytes, racing manual runs) is not one. A gap that appears only for an input variant the change does not claim to handle (an alternative syntax or layout) and whose damage stays in the user's own environment and is reversible is a note, not a blocker. Work the plan excludes that the change implements anyway is a blocker without a trigger. A protected asset is production data, a real credential, third-party personal data, tenant isolation, money, an audit trail, or irreversible state; a local development default in the developer's own environment is not one. Weakening access to a protected asset counts even when no data moves. Judge by causation, not location: a defect the change causes or exposes in unchanged code counts; a pre-existing defect the change neither causes nor exposes is a note. Each blocker starts a line with `Blocker B<n>:` (numbered from B1 in order) and names its trigger, preconditions, impact, and whether the damage is reversible. A finding whose precondition already grants what exploiting it would gain is not a blocker. Every other finding is a note with one line on why it does not block. A false note costs nothing; a false blocker costs a fix wave.
+
+Review exactly these five sections:
+1. Goal and behavioural contract
+2. Correctness, regressions, architecture, wire contracts
+3. Security and privacy delta
+4. Verification adequacy
+5. Final `PASS | FAIL | INCONCLUSIVE`
+
+In section 2, read the whole diff and not only line by line: look for cross-module seams, consistency, duplication and simplification across files.
+
+If the plan's change folder holds repairs.md, judge each entry under section 4: does the new command prove what its task row and the design's Verification plan entry promise, and does the cited run show it failing without the row's work? A repair that proves less breaks a `## Merge gate` criterion.
+
+Generate at least one adversarial behavioural criterion of your own, with the five fields of the `adversarial_criteria` block in the trailer below, and make every criterion you emit your own - the validator rejects a trailer carrying any criterion whose invariant is restated from the plan, so quoting one back beside an original does not satisfy the rule. Author-supplied criteria are inputs, never complete review scope.
+
+Security scope: a finding blocks only when it cites changed lines in DIFF_RANGE, or shows change altered exploitability or exposure of pre-existing code. Otherwise label it `PRE-EXISTING / OUT-OF-SCOPE` as a note.
+
+Brief guard: if this message did not carry all five numbered sections, or withheld the QA matrix, return INCONCLUSIVE and name what was missing. Do not answer a narrower brief as if it were the whole assignment.
+
+Return each blocker on its own `Blocker B<n>:` line with severity, `file:line` or artifact evidence, violated contract, and fix direction. For every blocker name `class:` and list `sites:` across the whole tree with the search you ran, or `single instance: <reason>`. Confirm each listed class is closed at every site. Close with exactly one verdict token: PASS, FAIL, or INCONCLUSIVE.
+
+End your reply with this block verbatim, filled in. It is the only record of what you were actually asked:
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: <numbers you received, comma-separated>
+model_id: <your exact resolved model ID, or unresolved>
+security_delta: <yes|no - yes only when the change touches a real credential, an authentication or authorisation path, or third-party personal data, or weakens access to a protected asset; a synthetic credential limited to disposable local/test services is no>
+verdict: <PASS|FAIL|INCONCLUSIVE>
+blockers: <the B<n> ids of your Blocker lines, comma-separated, when verdict is FAIL; none otherwise>
+adversarial_criteria:
+- invariant: <your own, not restated from the plan>
+  positive_witness: <representative valid outcome>
+  negative_control: <plausible broken outcome that MUST fail>
+  observable: <runtime evidence distinguishing them>
+  boundary: <layer where the result is checked>
+END-REVIEW-TRAILER

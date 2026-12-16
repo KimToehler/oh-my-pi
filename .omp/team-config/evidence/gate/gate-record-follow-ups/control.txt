@@ -1,0 +1,10 @@
+digests match: .omp/team-config/evidence/gate/widget-cache.json binds 2 file(s)
+digests match: .omp/team-config/evidence/gate/widget-cache.json binds 2 file(s)
+digests match: docs/evidence/widget-cache/merge-gate.json binds 1 file(s)
+fixture none holds no record
+fixture record-content: the validator prints passed
+fixture full: M is 99850 bytes after the trailer's start and 35341 bytes before the report's end
+run-session.sh keeps every capture
+base: --follow-ups prints blocked
+head: --follow-ups prints blocked
+control pre passed

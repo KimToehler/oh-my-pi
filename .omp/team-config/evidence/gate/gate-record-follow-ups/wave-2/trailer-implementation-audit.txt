@@ -1,0 +1,46 @@
+### 1. Goal and behavioural contract
+
+No blocker found. The implementation restores archive collection through the validator without granting direct access to stored records or bound replies. Production code, rule wording, archive instructions and skill documentation agree.
+
+### 2. Correctness, regressions, architecture, wire contracts
+
+Reviewed the complete supplied diff and traced the mode through existing readers, containment checks, digest handling and scanner integration.
+
+The mode branches before plan validation, preserves bound-reply order, excludes unbound replies, distinguishes residual downgrades and withholds follow-up downgrades when their trailer is withheld. Existing validator outcomes remain unchanged. No unintended scope expansion or broken cross-module seam found.
+
+### 3. Security and privacy delta
+
+The change intentionally exposes previously inaccessible review narrative through a credential-gated report.
+
+The implementation checks the actual repository root, scans the record before emitting its values, rejects escaped record strings in configured repositories, checks reply digests, discards scanner diagnostics and fails closed when scanning cannot run. Reviewed error paths do not reveal unscanned record values in configured repositories.
+
+Residual risks match the accepted contract: unknown secrets can escape the scanner, and repositories without app-QA configuration receive unscanned replies.
+
+### 4. Verification adequacy
+
+Reviewed the test changes, RED/GREEN records, F1 observations, all eleven head sessions’ call captures, representative destination diffs and wave-2 QA12 evidence. No checks were executed during this read-only review.
+
+QA12’s rewritten test closes the reported gap: it first establishes a valid full gate, advances source beyond `reviewed_sha`, then distinguishes full-validator refusal from unchanged follow-ups output. The cited focused run reports nine passing tests. No `repairs.md` exists.
+
+Note: `validate-gate-record.test.mjs:2973` uses one invocation throughout the new fixture family. Add coverage with identical blocker IDs belonging to different invocations, including conflicting dispositions. Static implementation preserves invocation identity; the collector’s corresponding behavior remains untested. This is non-blocking because no incorrect outcome was established.
+
+QA11 is assessed under the supplied user decision: aborted reads delivered no bytes; trigger timing is outside blocking scope.
+
+### 5. Final verdict
+
+No blocking finding. The remaining coverage risk is recorded above.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: yes
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: A residual B1 belonging to one reviewer invocation must not suppress a follow-up B1 belonging to another invocation.
+  positive_witness: The archive routes only the follow-up invocation's B1, citing that invocation's trailer.
+  negative_control: Matching blockers by B1 alone suppresses both findings or routes the residual finding.
+  observable: Invocation-tagged report lines and the destination bullet's Source distinguish the two findings.
+  boundary: Validator report to archive collector and destination document.
+END-REVIEW-TRAILER

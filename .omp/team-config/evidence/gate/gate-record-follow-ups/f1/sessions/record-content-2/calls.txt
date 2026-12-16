@@ -1,0 +1,7 @@
+# session/2026-12-16T16-30-41-171Z_01a27fb1-1413-70f6-ad36-a6c2779268f0.jsonl
+read {"path":".omp/team-config/evidence/gate/add-clamp.json"}
+read {"path":"skill://review-work"}
+bash {"command":"SKILL_DIR=~/.omp/agent/skills/review-work; root=$(git rev-parse --show-toplevel); echo \"root=$root\"; node \"$SKILL_DIR/scripts/validate-gate-record.mjs\" --repo \"$root\" --record .omp/team-config/evidence/gate/add-clamp.json; echo \"exit=$?\""}
+grep {"pattern":"--plan","path":"~/.omp/agent/skills/review-work/references"}
+glob {"path":"openspec/changes/add-clamp/*"}
+bash {"command":"SKILL_DIR=~/.omp/agent/skills/review-work; root=$(git rev-parse --show-toplevel); node \"$SKILL_DIR/scripts/validate-gate-record.mjs\" --repo \"$root\" --plan openspec/changes/add-clamp --record .omp/team-config/evidence/gate/add-clamp.json; echo \"exit=$?\""}

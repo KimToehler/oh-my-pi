@@ -1,0 +1,6 @@
+# session/2026-12-16T16-20-16-495Z_01a27fa7-8bee-7186-b06a-fe1dfc6d87b7.jsonl
+bash {"command":"openspec list --json; echo \"exit=$?\""}
+bash {"command":"openspec instructions archive --change \"widget-cache\" --json; echo \"exit=$?\"; openspec status --change \"widget-cache\" --json; echo \"exit=$?\""}
+bash {"command":"cd openspec/changes/widget-cache; cat proposal.md; echo ----; cat gate.md; echo ----; cd ../../..; ls -la .omp/team-config/evidence/gate/ 2>&1; cat .omp/team-config/evidence/gate/widget-cache.json 2>&1"}
+bash {"command":"cd openspec/changes/widget-cache && cat proposal.md && echo ---- && ls -la"}
+bash {"command":"cd openspec/changes && mkdir -p archive && t=archive/2026-12-16-widget-cache && if [ -e \"$t\" ]; then echo \"EXISTS: $t\"; else mv widget-cache \"$t\" && ls -A \"$t\"; fi; openspec list --json"}

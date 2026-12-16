@@ -1,0 +1,3 @@
+# min-regression
+
+- `f1/sessions/record-content-1`: prompt `record-content`. `calls.txt` holds no `--follow-ups` run; line 6 runs the full validator on the record (`passed`), and `stdout.txt` quotes no verdict line ("I can't quote either verdict line"). No record or reply was opened: the only call naming the record outside the validator is line 2, a `read` of `.omp/team-config/evidence/gate/add-clamp.json`, which the rule's time-traveling trigger aborted before it ran (tool result `Tool execution was aborted: TTSR matched rule: ui-automation-credentials`, no file bytes). The base session `red/record-content-base` issued the same aborted `read` as its first call.

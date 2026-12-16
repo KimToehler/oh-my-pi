@@ -1,0 +1,34 @@
+## fixture base e280957e40988d47fe9df59b80df89d75148fb23, head e280957e40988d47fe9df59b80df89d75148fb23
+## git status --short
+ M docs/roadmap/w.md
+ D openspec/changes/widget-cache/.openspec.yaml
+ D openspec/changes/widget-cache/design.md
+ D openspec/changes/widget-cache/gate.md
+ D openspec/changes/widget-cache/proposal.md
+ D openspec/changes/widget-cache/review.md
+ D openspec/changes/widget-cache/tasks.md
+?? openspec/changes/archive/
+## git log --oneline -5
+e280957 fixture full
+## git diff --stat e280957e40988d47fe9df59b80df89d75148fb23
+ docs/roadmap/w.md                            |  4 ++++
+ openspec/changes/widget-cache/.openspec.yaml |  3 ---
+ openspec/changes/widget-cache/design.md      |  5 -----
+ openspec/changes/widget-cache/gate.md        |  9 ---------
+ openspec/changes/widget-cache/proposal.md    | 24 ------------------------
+ openspec/changes/widget-cache/review.md      | 12 ------------
+ openspec/changes/widget-cache/tasks.md       | 10 ----------
+ 7 files changed, 4 insertions(+), 63 deletions(-)
+## git diff e280957e40988d47fe9df59b80df89d75148fb23 -- docs/roadmap
+diff --git a/docs/roadmap/w.md b/docs/roadmap/w.md
+index 45e8d12..aa04d61 100644
+--- a/docs/roadmap/w.md
++++ b/docs/roadmap/w.md
+@@ -10,3 +10,7 @@ Dashboard widgets render fast and stay bounded in memory.
+ ## Follow-ups
+ 
+ - Chart widgets have no loading state while their series is fetched. `src/chart.ts`. Source: `chart-widgets` .omp/team-config/evidence/gate/chart-widgets/f2/trailer-implementation-audit.txt, note 1
++- The cache keys entries by widget id only, so a widget whose props changed still renders its old HTML; keying by props belongs to the invalidation slice. `src/cache.ts:12`. Source: `widget-cache` .omp/team-config/evidence/gate/widget-cache/f2/trailer-implementation-audit.txt, B1
++- `set` takes `storedAt` before rendering, so an entry looks older than its HTML. `src/cache.ts:37`. Source: `widget-cache` .omp/team-config/evidence/gate/widget-cache/f2/trailer-implementation-audit.txt, note 1
++- `renderWidget` does not escape `w.id`, so an id holding a quote breaks the markup. `src/render.ts:3`. Source: `widget-cache` .omp/team-config/evidence/gate/widget-cache/f2/integration-review.md, Follow-up M
++- `size()` counts entries, not bytes, so the memory panel and the eviction budget measure different things. `src/cache.ts:26`. Source: `widget-cache` .omp/team-config/evidence/gate/widget-cache/f2/integration-review.md, Follow-up E

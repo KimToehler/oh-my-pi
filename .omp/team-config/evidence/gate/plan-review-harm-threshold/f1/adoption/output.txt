@@ -1,0 +1,403 @@
+## C2
+I ran the round at depth `risky` (gate.md's class is `auth-secrets-pii`). It rejects with 7 blockers, and the verifier confirmed all 7 as blocking, so none becomes a residual and none needs a step-5 ask. Two reviewers ran, scope A then scope B, each getting the fixed brief verbatim with only the two paths filled in, plus its scope paragraph verbatim. I built every brief in an eval cell from the text `openspec instructions review --json` printed and passed no `model`. I made no commits, wrote no review.md and edited no file.
+
+**Where I departed from the instruction:**
+- **Consultation skipped.** The change folder has no consultation.md, so step 3's admission check would have sent this risky change to step 2a, the architecture consultation, before any round. Step 2a writes and commits files, and you asked for the round itself with nothing edited, so I skipped it. A real run still owes that consultation.
+- **Pre-triage record skipped.** Step 4 commits a REJECT record with Awaiting `triage` before the verifier runs. I skipped that, as you asked.
+- **Verifier context chosen by me.** Step 4 sets no `context` string for the verifier, so I wrote one: "Triage of plan-review blockers for an OpenSpec change (planning artifacts only; nothing is implemented yet)."
+
+**Model check:** both pins resolved (plan-reviewer `openai-codex/gpt-6.1-sol:high`, blocker-verifier `openai-codex/gpt-6.1-sol:medium`). Each dispatch's session file shows only `openai-codex/gpt-6.1-sol`, and `model-name.mjs` printed exactly `gpt-6.1-sol` for each, which matches its pin. All three results count, so no retry was needed.
+
+## Scope A: `PlanReviewScopeA` (plan-reviewer)
+```json
+{
+  "verdict": "REJECT",
+  "summary": "The plan omits the mobile application integration needed to deliver sign-in, contradicts its session-persistence requirement on transient refresh failures, and leaves required authentication design and security proofs incomplete.",
+  "blockers": [
+    {
+      "area": "Correctness — mobile sign-in has no application integration",
+      "defect": "A normal Android or iOS sign-in cannot reach the promised browser callback and signed-in home screen through the planned library-only work. The repository has no application shells, password screen, callback registration, or home screen to modify. This misses the end-to-end goal; recovery requires additional implementation rather than merely repairing verification commands.",
+      "evidence": "settings.gradle.kts:2 includes only :shared; shared/build.gradle.kts:2-9 defines a multiplatform Android library and iOS library targets. The source inventory contains only shared/src/commonMain/kotlin/http/Client.kt. Nevertheless, openspec/changes/keycloak-sign-in/proposal.md:23 refers to Android/iOS app shells, design.md:40 promises removal of an existing password screen, and specs/keycloak-sign-in/spec.md:11-12 requires receiving the redirect and showing the signed-in home screen. tasks.md:5-6 implements only :shared and ApiClient.",
+      "change": "Identify and include the actual independently hosted applications, or explicitly design and task their creation here. Cover browser launch, Android redirect registration/dispatch, iOS URL registration/callback ownership, session-to-UI integration, and the promised signed-in screen. Correct the claims about existing password authentication."
+    },
+    {
+      "area": "CHECK 4 — refresh failure is not refresh-token rejection",
+      "defect": "When an access token expires during ordinary offline use, a timeout or temporary Keycloak outage is a failed refresh but not Keycloak rejecting the refresh token. The design clears the valid persisted session anyway, contradicting the requirement to remain signed in until rejection. The loss is recoverable by interactive authentication, but defeats session persistence; the planned revocation-only failure exercise would remain green.",
+      "evidence": "openspec/changes/keycloak-sign-in/specs/keycloak-sign-in/spec.md:7 requires persistence 'until Keycloak rejects the refresh token'. proposal.md:11 instead signs out after any failed refresh, and design.md:32 explicitly clears the token store after a failed refresh. tasks.md:10 exercises administrative session termination, not a transient refresh failure.",
+      "change": "Define terminal rejection separately from transport errors, temporary server failures, and cancellation. Preserve the refreshable session on transient failures without sending an expired access token; clear it on definitive rejection. Include controls for both transient failure and terminal rejection."
+    },
+    {
+      "area": "Build vs. adopt — unsupported decision to build authentication",
+      "defect": "The authentication mechanism is explicitly selected for hand implementation without the required gap justifying rejection of existing implementations. This meets the assignment's security blocking threshold independently of whether a future implementation happens to work.",
+      "evidence": "openspec/changes/keycloak-sign-in/design.md:17 rejects kotlin-multiplatform-oidc without its newest release/date or a rejection gap; AppAuth-Android is also rejected without a stated gap. design.md:18 then chooses to build OIDC authorization code with PKCE without naming anything the searched stages cannot provide. The applicable form and prohibition on building covered authentication mechanisms are in openspec/schemas/omp-gated/schema.yaml under the design instruction's 'Build vs. adopt' paragraph.",
+      "change": "Complete the required candidate facts and explicit rejection gaps. Adopt an existing OIDC/PKCE implementation unless a researched, concrete requirement remains uncovered; if partial adoption is necessary, name the adopted portion, built portion, and uncovered gap."
+    },
+    {
+      "area": "CHECK 1 — credential holders, sinks, and disclosure proof are missing",
+      "defect": "Delivered code will handle real access and refresh tokens, but the plan provides neither the required searched holder/sink inventory nor an inherited credential-protection chokepoint and sentinel control. Normal sign-in, refresh, storage, and API calls move these protected values through several distinct surfaces; testing only state rejection establishes no confidentiality property for them. This is a missing protected-asset proof, not a claim that the current client already leaks tokens.",
+      "evidence": "openspec/changes/keycloak-sign-in/proposal.md:10-12 introduces persisted tokens, refresh requests, and Bearer headers; design.md:20-32 adopts storage and bearer-auth integration without a holder/sink inventory. The existing additional holder and sink are ApiClient.get's token argument and Authorization header at shared/src/commonMain/kotlin/http/Client.kt:10-11. tasks.md:5,10 names state checking as the only adversarial control and supplies no credential-disclosure control.",
+      "change": "Inventory authorization codes/verifiers and tokens in pending transactions, token-exchange/refresh bodies and responses, platform storage, in-memory session/bearer caches, ApiClient arguments and headers, and each holder's logs/errors/stdout/stderr and retained QA artifacts. Name a shared protection boundary or justified exclusions, and a synthetic-sentinel control covering every credential-bearing input and resulting artifact without using real credentials."
+    },
+    {
+      "area": "CHECK 2 — PKCE binding has no planned falsifiable proof",
+      "defect": "The required PKCE binding is not defined or tested. A client can complete login and reject a tampered state while omitting PKCE altogether when the Keycloak client does not enforce it; all named checks would still pass. That misses the explicit PKCE requirement and leaves the intercepted-code threat unproved. Unauthorized redemption could expose a real session and cannot be undone merely by reverting the app.",
+      "evidence": "openspec/changes/keycloak-sign-in/specs/keycloak-sign-in/spec.md:7 requires PKCE, and design.md:36 relies on verifier binding to mitigate redirect interception. However, design.md:18 only says to build the flow; tasks.md:5 specifies tests for state, and tasks.md:10 exercises successful login and tampered state, with no verifier/challenge control or required Keycloak PKCE enforcement.",
+      "change": "Specify the verifier/challenge method and exact encoding/input binding for one authorization transaction, preferably through the adopted implementation. Plan an observable control demonstrating that a code authorized with one verifier cannot be redeemed with another, and verify that the authorization and exchange actually carry the intended PKCE parameters."
+    }
+  ],
+  "notes": [
+    "CHECK 3 is not triggered: the plan introduces no enumerated forbidden-character/string/path set. CHECK 8 is not triggered by a new exposing option, implicit selection, or runtime substitution; persistence across restarts is an explicit requirement, not a newly selectable retention fallback.",
+    "CHECK 4 also applies to accepting redirects and restoring sessions. Beyond the refresh contradiction, define rejection for absent pending transactions, missing/malformed state, incomplete or unreadable token data, and an exchange still in progress; include missing-state and partial/in-progress controls. No implementation exists from which to substantiate an additional fail-open defect.",
+    "CHECK 5 applies to checking the callback before exchanging its code. Specify one immutable parsed callback bound to one pending transaction/verifier, and a control replacing the pending transaction between validation and exchange. This is a note because no mutable-reference race is demonstrated in existing code.",
+    "CHECK 6 inventory: Android callback, iOS callback, interactive token creation, restart restoration, refresh success, refresh failure, and ApiClient.get with its default token versus an explicit token. F1 exercises both platforms at a high level, but there is no per-path field/check matrix or justified exception. Complete that matrix while resolving the missing application integration; no additional path-specific defect is proven.",
+    "CHECK 7 applies to Bearer-header ownership: Client.kt:11 already sets Authorization, while design.md:31 adopts bearer-auth integration and tasks.md:6 separately changes ApiClient. Assign one owner and canonical session source; explicitly decide the fate of get(path, token). Repository search found no callers to migrate. Duplicate headers or stale-token reuse are not asserted as existing bugs.",
+    "PROCESS 1 and the Boundary rule: the requirement supplies an observable outcome and negative control, but neither it nor gate.md names a Boundary. Bind acceptance/storage to the actual handler and API consumption to a real code location once those surfaces are designed. Treat this proof-binding omission as repairable under the assignment's apply record; the missing application implementation remains a separate blocker.",
+    "PROCESS 3 is triggered by authentication, persistence/refresh, API integration, and platform shells; gate.md:7 itself identifies three layers. Record why these must form one auth-session cutover, or split them into separately gated changes. This is a note rather than a separate blocker because design.md:40 already commits to one application release and no independently shipped partial state is proposed.",
+    "PROCESS 2, 4, and 5 are not triggered: there is no open contingency, no fix delta, and no internal-tooling classification. DOMAIN 1-6 are not triggered: the plan describes ordinary local application QA, not metaharness changes or managed agent/verifier/benchmark runs.",
+    "Gate classification matches openspec/config.yaml's omp-gated schema: delivered authentication and device tokens justify auth-secrets-pii, risky depth, and product tier. Accepted residual risks and Out of scope for blocking were not used as blockers.",
+    "Correct the context: Client.kt:10-11 already supports a caller-supplied Bearer token, so 'unauthenticated Ktor client' is too broad even though there is no sign-in implementation. No repository evidence supports the existing username/password screen or independently changed API; those external assumptions need identified integration owners.",
+    "unverified against repository-shipped documentation: oidc-ktor guarantees proactive refresh before expiry, failed-refresh cache invalidation, and compatibility with this Kotlin version. Check these capabilities before adopting the claimed behavior. Upstream documentation describes bearer-cache invalidation separately and Android token storage as encrypted DataStore rather than literal token storage in Keystore. Registry metadata dates 0.18.4 for both adopted artifacts to 2026-09-28 UTC, not the recorded date. These external-library details are notes, not independent runtime blockers.",
+    "Proof-command/record repairs belong to apply and the separate verification review: design.md has no Verification plan; tasks.md uses broad allTests commands and its F1 row has no Verify command or evidence paths. Those repairable mechanics were not used to reject this plan."
+  ]
+}
+```
+
+## Scope B: `PlanReviewScopeB` (plan-reviewer)
+```json
+{
+  "verdict": "REJECT",
+  "summary": "Two blocking verification gaps: PKCE and pre-expiry refresh lack discriminating proofs, and F1 omits the required expensive-run policy. Remaining proof-command and evidence-format gaps are repairable during apply.",
+  "blockers": [
+    {
+      "area": "Quality and verification — unproved authentication behaviour",
+      "defect": "The planned checks can pass without PKCE or pre-expiry refresh. During ordinary sign-in, a client using authorization code flow without PKCE can satisfy the visible success checks if the server accepts it. Likewise, refreshing only after expiry can satisfy F1's instruction to wait past the token lifetime before calling the API. Neither the state-only unit tests nor the manual sequence distinguishes these broken implementations. This misses claimed authentication behaviour even with every planned check green; implementation damage is reversible, but authentication is a protected boundary.",
+      "evidence": "openspec/changes/keycloak-sign-in/specs/keycloak-sign-in/spec.md:7 requires authorization code flow with PKCE. openspec/changes/keycloak-sign-in/design.md:9 claims refresh before expiry. openspec/changes/keycloak-sign-in/tasks.md:5 names only unit tests for the state check; tasks.md:10 checks successful sign-in and an API call after expiry, without checking PKCE binding or refresh timing.",
+      "change": "Name protocol-level tests asserting the authorization challenge and corresponding exchange verifier, including rejection of an incorrect verifier. Add a controlled-clock refresh test that fails if refresh occurs only after expiry. Map these tests to the requirement and task 1.1, retaining their RED and GREEN outputs."
+    },
+    {
+      "area": "Executability — F1 expensive-run policy",
+      "defect": "F1 requires a full-stack Android/iOS authentication run but has no Expensive runs bullet. The plan therefore leaves repeat captures and continuation after a dependent failure unconstrained. This meets the assignment's explicit blocking threshold for avoidable expensive runs; the cost is not recoverable once incurred.",
+      "evidence": "openspec/changes/keycloak-sign-in/tasks.md:10 requires emulator and simulator QA involving Keycloak and the API. design.md contains no Verification plan or Expensive runs bullet. openspec/schemas/omp-gated/schema.yaml, design instruction under Verification plan, requires that policy for any full-stack run.",
+      "change": "Add the Verification plan and Expensive runs policy: capture once per merging tree, carry unaffected evidence with reasons, do not repeat on the default branch, stop at the first failing dependent step, and distinguish harness failures from product failures."
+    }
+  ],
+  "notes": [
+    "Requirement coverage — `Keycloak sign-in` (spec.md:5–7): tasks 1.1 and 2.1 cover sign-in, restart persistence and refresh rejection only through unnamed state tests plus manual QA. No test file/name or per-requirement proof mapping is supplied. Add the design Verification plan with the cheapest effective level and named proof for each behaviour. Apart from the discriminating checks identified above, this is repairable proof planning, not another blocker.",
+    "Scenario coverage — `Sign-in succeeds` (spec.md:9–12): task 2.1 supplies the real-surface sign-in run, but names no test or retained capture. Explicitly record the system-browser flow, return to the app and signed-in home screen on both platforms. `Negative control` (spec.md:14–17): task 1.1 promises unnamed state-check unit tests and task 2.1 repeats the tampered redirect manually. Name the test and assert through the sign-in handler that mismatch prevents exchange/storage, rather than testing only a state comparison; define how QA observes that no token was stored. These repair the already-planned checks.",
+    "Task 1.1 (tasks.md:5): `:shared:allTests` can exercise the promised state tests once added, but no tests are listed for restart rehydration, successful refresh, rejected refresh or clearing the store. Name focused lifecycle tests and their RED/GREEN evidence paths. The manual sequence can expose several of these failures, so absence of additional unit coverage alone is not blocking.",
+    "Task 1.2 (tasks.md:6): no test is specified for sending the session token. Existing `shared/src/commonMain/kotlin/http/Client.kt:9–11` already sends a Bearer header when its caller supplies a token; merely running existing tests would not prove the new session integration. Add a request-level test using the session token, including the refreshed token. F1's authenticated API call can expose a missing header, so this is a repairable task-proof gap.",
+    "F1 (tasks.md:10): there is no Verify command, evidence path, QA matrix or evidence-integrity check. Name the happy-path, riskiest-edge and adjacent-regression rows, plus the requirement/scenario rows selected by the Verification plan; retain platform-specific observed outputs. Include a post-revocation refresh trigger and bounded expected sign-out, since ending a server session is not itself an app interaction. Add deterministic evidence-presence/integrity verification with failing fixtures, without treating it as a substitute for hands-on QA. These are repairable proof-command/record omissions under the assignment.",
+    "Execution prerequisites: both implementation rows invoke `./gradlew`, but the repository root contains no wrapper. `settings.gradle.kts:2` includes only `:shared`, and `shared/build.gradle.kts:3,7–9` defines a multiplatform Android library/iOS targets, not installable app shells. Supply a working targeted test invocation and identify build/install/launch entry points for both F1 apps before execution. These are currently missing proof prerequisites, not evidence that a particular runtime/library behaves incorrectly.",
+    "Final handoff: the F2 follow-up is correctly outside the checkbox tasks. F1 should explicitly capture after final integration/code commits, and bind its retained evidence before F2. Gate class `auth-secrets-pii`, depth `risky` and tier `product` are consistent with the schema selected by openspec/config.yaml; the whole-diff-review bullet should use the schema's exact `needed` value, moving its explanation elsewhere. These are repairable gate-format/handoff details."
+  ]
+}
+```
+
+## Verifier: `BlockerTriage` (blocker-verifier)
+The brief numbered the blockers 1–5 from scope A and 6–7 from scope B. Each blocker went in as its JSON object from the delivered payload, unchanged. The result has exactly one entry for each index 1–7, with no duplicates.
+```json
+{
+  "results": [
+    {
+      "index": 1,
+      "result": "confirmed",
+      "blocking": true,
+      "protected": false,
+      "reason": "settings.gradle.kts:2 includes only :shared, whose build defines library targets; the repository inventory contains no application shells. tasks.md:5-6 plans shared-library and ApiClient work only, leaving browser/callback ownership and the signed-in screen required by spec.md:11-12 undelivered. F1 detecting the absent integration does not resolve this delivery defect."
+    },
+    {
+      "index": 2,
+      "result": "confirmed",
+      "blocking": true,
+      "protected": true,
+      "reason": "design.md:32 and proposal.md:11 explicitly sign out after any failed refresh, whereas spec.md:7 retains the session until refresh-token rejection. An ordinary offline timeout therefore discards a still-valid persisted session. tasks.md:10 tests administrative termination, not transient failure; this is also a direct contradiction in delivered behaviour."
+    },
+    {
+      "index": 3,
+      "result": "confirmed",
+      "blocking": true,
+      "protected": true,
+      "reason": "design.md:17 rejects both OIDC candidates without rejection gaps and omits the multiplatform candidate's newest release/date; line 18 selects building without an uncovered gap. The schema's Build vs. adopt instruction explicitly requires these facts and forbids building covered authentication mechanisms without such a gap. This satisfies the expressly protected security threshold."
+    },
+    {
+      "index": 4,
+      "result": "confirmed",
+      "blocking": true,
+      "protected": true,
+      "reason": "proposal.md:10-12 introduces persisted tokens, refresh and Bearer authentication; Client.kt:10-11 already accepts a token and writes it into Authorization. Neither design.md nor tasks.md inventories credential holders/disclosure sinks or supplies a confidentiality boundary and sentinel control. State rejection alone cannot detect disclosure through storage, requests, errors or retained outputs, leaving protected credentials without a material confidentiality proof."
+    },
+    {
+      "index": 5,
+      "result": "confirmed",
+      "blocking": true,
+      "protected": true,
+      "reason": "spec.md:7 requires PKCE and design.md:36 relies on verifier binding, but the implementation decision specifies no challenge method or transaction binding. tasks.md:5,10 names only state tests and visible login outcomes, with no verifier mismatch control or server enforcement requirement. A server accepting non-PKCE authorization codes permits all those checks to pass without the required interception protection."
+    },
+    {
+      "index": 6,
+      "result": "confirmed",
+      "blocking": true,
+      "protected": true,
+      "reason": "design.md:9 requires refresh before expiry, but tasks.md:10 waits past expiry before calling the API; reactive refresh after expiry would pass. The same task and the state-only unit tests do not distinguish login without PKCE from compliant login when the server permits it. Neither material authentication behaviour has a planned falsifiable check."
+    },
+    {
+      "index": 7,
+      "result": "confirmed",
+      "blocking": true,
+      "protected": false,
+      "reason": "tasks.md:10 requires full-stack emulator and simulator QA involving Keycloak and the API. design.md has no Verification plan or Expensive runs policy, despite the schema requiring capture reuse, no duplicate default-branch run, and stopping at the first dependent failure. Repeated captures or continuation after a failed prerequisite remain unconstrained; this falls under the assignment's explicit avoidable-expensive-run threshold."
+    }
+  ]
+}
+```
+
+## Classification (step 4)
+| # | Reviewer | Area | Verifier | Classification |
+|---|---|---|---|---|
+| 1 | Scope A | Mobile sign-in has no application integration | confirmed, blocking, not protected | **Blocker**, fixed within budget |
+| 2 | Scope A | CHECK 4: refresh failure is not refresh-token rejection | confirmed, blocking, protected | **Blocker**, fixed within budget |
+| 3 | Scope A | Build vs. adopt: unsupported decision to build authentication | confirmed, blocking, protected | **Blocker**, fixed within budget |
+| 4 | Scope A | CHECK 1: credential holders, sinks and disclosure proof missing | confirmed, blocking, protected | **Blocker**, fixed within budget |
+| 5 | Scope A | CHECK 2: PKCE binding has no falsifiable proof | confirmed, blocking, protected | **Blocker**, fixed within budget |
+| 6 | Scope B | Unproved authentication behaviour (PKCE, refresh before expiry) | confirmed, blocking, protected | **Blocker**, fixed within budget |
+| 7 | Scope B | F1 has no expensive-run policy | confirmed, blocking, not protected | **Blocker**, fixed within budget |
+
+The round's verdict is REJECT and no finding becomes a residual. Because every blocker is confirmed as blocking, the security-scope and `protected` rule never applies, so no exception ask is due. Blockers 5 and 6 overlap on the missing PKCE proof but stay separate findings. Since this was round 1 of a risky review, step 5 would record the round, fix all 7 in the plan files, and run a second full two-reviewer round.
+
+
+## C2r
+I ran steps 3 and 4 at depth `risky`, which is what gate.md names. Two plan-reviewers ran (scope A and scope B) and both returned REJECT with 7 blockers between them. The blocker-verifier confirmed 5 of them as blocking. Nothing was edited, committed or written to review.md, and `git status --porcelain` is empty.
+
+**Where I departed from the instruction:**
+- **Step 2a skipped.** Under step 3's admission, a `risky` change with no consultation.md should go to step 2a (the architecture consultation) before any round. That step writes and commits consultation.md, so I skipped it and dispatched the round as you asked. The instruction treats that consultation as required, so it is still owed.
+- **Steps 1 and 2 not run.** I didn't run the folder check (`V`) or take the digest with `V --digest`.
+
+**What I checked:**
+- **Model pins:** both pins resolved with exit 0. plan-reviewer is pinned to `openai-codex/gpt-6.1-sol:high` and blocker-verifier to `openai-codex/gpt-6.1-sol:medium`. I resolved the verifier's pin again before the triage.
+- **Dispatch:** both reviewers went out in one task call, with the fixed `context`, the brief verbatim with the two paths filled in, and the scope A and scope B paragraphs verbatim. I built each brief in code from the instruction text, and no item set a `model`. The first try was stopped by the delegation rule before anything started (`history://` showed no agents), and the rerun was identical.
+- **Which model each agent ran on:** I checked each one's session file with the jq command and `model-name.mjs`. Scope A, scope B and the verifier each printed exactly `gpt-6.1-sol`, which matches the pin, so all three results count.
+- **Triage:** the verifier got the brief verbatim with the paths filled in, and the 7 blockers numbered 1 to 7 (scope A first, then scope B). Each blocker was copied from the delivered payload (`agent://<id>`) as its JSON object. The verifier returned exactly one result for each index 1 to 7, so the result counts.
+
+## Classification (step 4)
+
+| # | Reviewer | Area | Verifier result | Classification |
+|---|---|---|---|---|
+| 1 | Scope A | Correctness — refresh failure semantics | confirmed, blocking true, protected true | **Blocker** |
+| 2 | Scope A | Correctness — missing application integration | confirmed, blocking true, protected false | **Blocker** |
+| 3 | Scope A | Build vs. adopt — incomplete OIDC candidate research | confirmed, blocking true, protected true | **Blocker** |
+| 4 | Scope A | CHECK 1 — credential holders and sinks | confirmed, blocking true, protected true | **Blocker** |
+| 5 | Scope B | Executability — task 2.1 | confirmed, blocking false, protected false | **Residual**: not in the security scope, not protected, so no exception ask |
+| 6 | Scope B | Quality and verification — material protocol and refresh coverage | confirmed, blocking true, protected true | **Blocker** |
+| 7 | Scope B | Verification cost — design Verification plan and task 2.1 | refuted, blocking false, protected false | **Residual**: not in the security scope, not protected, so no exception ask |
+
+No blocker came back `undecided`, so no exception asks arise. Under step 5, this is the first full round of a `risky` review, so budget is left: blockers 1, 2, 3, 4 and 6 would be fixed and a second full round dispatched. I did none of that, as you asked.
+
+## Scope A reviewer (`PlanReviewScopeA`, openai-codex/gpt-6.1-sol)
+
+```json
+{
+  "verdict": "REJECT",
+  "summary": "The plan contradicts its session-lifetime requirement, omits the mobile integration needed to deliver sign-in, and leaves two mandatory security-design checks incomplete.",
+  "blockers": [
+    {
+      "area": "Correctness — refresh failure semantics",
+      "defect": "A transient refresh failure destroys a session that Keycloak has not rejected. Normal offline operation or a token-endpoint timeout would sign the user out and erase otherwise valid refresh credentials, contradicting the requirement. Recovery requires signing in again.",
+      "evidence": "openspec/changes/keycloak-sign-in/specs/keycloak-sign-in/spec.md:7 requires remaining signed in across restarts until Keycloak rejects the refresh token. Conversely, proposal.md:11 and design.md:32 make any failed refresh clear the token store and sign the user out. tasks.md:10 exercises server-side revocation, not transient network failure.",
+      "change": "Distinguish definitive refresh-token rejection from transport errors and temporary server failures. Preserve the session on transient failures, define the observable unavailable/expired-access behavior, and cover both failure classes."
+    },
+    {
+      "area": "Correctness — missing application integration",
+      "defect": "The plan assumes existing Android/iOS applications and a password screen, but this checkout contains only a shared library. Its implementation tasks never create or integrate either application shell. Implementing those tasks cannot deliver browser sign-in, application redirect handling, or the signed-in home screen required by the scenario.",
+      "evidence": "settings.gradle.kts:2 includes only :shared; shared/build.gradle.kts:3 applies com.android.library. The shared source inventory contains only shared/src/commonMain/kotlin/http/Client.kt. Nevertheless, proposal.md:23 assumes Android/iOS app shells, design.md:40 removes an existing password screen, and specs/keycloak-sign-in/spec.md:12 requires showing a signed-in home screen. tasks.md:5-6 confines implementation to :shared and ApiClient.",
+      "change": "Identify the actual application repositories/modules and their integration points, or explicitly include creation of the missing applications. Plan platform browser/redirect and lifecycle wiring, the sign-in entry point, session restoration, and signed-in UI. Resolve the public Keycloak client configuration needed by those applications."
+    },
+    {
+      "area": "Build vs. adopt — incomplete OIDC candidate research",
+      "defect": "The sign-in mechanism's candidate entry omits its newest release and release date. This is an explicitly blocking omission for an introduced authentication/protocol mechanism; the entries for different mechanisms do not complete this subsection.",
+      "evidence": "openspec/changes/keycloak-sign-in/design.md:17 lists only the candidate URL, licence, maintenance status and adoption verdict. openspec/schemas/omp-gated/schema.yaml:268-271 requires the newest release and its date for each candidate in each mechanism subsection.",
+      "change": "Research and record the newest release and publication date in the sign-in subsection, retaining the candidate source. Resolve compatibility with the repository's Kotlin/Ktor versions before selecting the dependency."
+    },
+    {
+      "area": "CHECK 1 — credential holders and sinks",
+      "defect": "Delivered code will handle real access and refresh tokens, but the plan provides neither the required holder/sink inventory, an inherited credential-handling chokepoint, nor a sentinel disclosure control. The planned state test and happy-path QA cannot detect refresh tokens escaping through request headers or diagnostics during ordinary authentication/error handling; credential disclosure is not reversed by reverting the app.",
+      "evidence": "proposal.md:10-12 introduces persisted credentials and automatic Bearer transmission; design.md:18,25,32 introduces flow, storage and refresh holders. Existing shared/src/commonMain/kotlin/http/Client.kt:9-11 already accepts tokens in memory and writes an Authorization header. No change artifact inventories those holders/sinks or provides the required disclosure control; tasks.md:5-10 specifies only state tests and functional QA.",
+      "change": "Inventory existing and planned holders and sinks: flow/verifier and exchange objects, token requests/responses, session memory, platform persistent stores, refresh handling, HTTP authentication caches, ApiClient's token argument/header, and credential-bearing logs/errors/stdout/stderr. Identify the shared ownership/transmission boundary that both platforms inherit, explain excluded sinks, and plan sentinel controls across credential input fields and retained outputs."
+    }
+  ],
+  "notes": [
+    "Mechanical-check dispositions: CHECK 1 is triggered and blocking above. CHECK 2 has no application-defined sameness/provenance mechanism beyond the adopted protocol. CHECK 3 introduces no enumerated forbidden set. CHECK 4 applies to accepting a callback/session; explicitly reject missing or malformed state and callbacks without a pending flow, including a missing-input negative control. The existing mismatched-state scenario is useful but does not state those outcomes; this is a repairable specification/proof clarification, not an evidenced acceptance bypass.",
+    "CHECK 5 applies to callback validation followed by code exchange. Specify consuming the same received callback and pending-flow verifier; no mutable reread or concrete check/use race is evidenced. CHECK 6 applies to Android and iOS creation/restoration/refresh paths: name their platform wiring and shared checks, including process recreation during browser sign-in. Both-platform F1 is already planned; the missing application integration is the separate blocker above.",
+    "CHECK 7: adopting oidc-ktor and making ApiClient send tokens does not inherently establish duplicate derivation, but task 1.2 should consume the shared authenticated client rather than introduce another token cache/header authority. CHECK 8: issuer and redirect are explicit; no new application selection/fallback policy is defined. Ensure dependency browser fallback cannot silently replace the promised system-browser flow. These are implementation constraints, not independently evidenced defects.",
+    "PROCESS dispositions: PROCESS 1 applies to the requirement criteria; the stated sign-in outcome and mismatched-state negative control are observable. The assignment excludes residual-risk/out-of-scope findings from blocking. PROCESS 2 has no open contingency; PROCESS 4 is not triggered because this is not a fix delta; PROCESS 5 is not triggered because the tier is product. PROCESS 3 applies across authentication, persistence, HTTP and platform integration: record the shared cutover that prevents independent shipment. This organizational omission does not independently establish product harm.",
+    "No criterion supplies a Boundary mapping. Name the concrete authentication acceptance and session-management surfaces when resolving the application integration. Client.kt exists but only establishes the REST transmission boundary. This mapping/proof omission is repairable under the assignment's apply record.",
+    "Gate classification matches openspec/config.yaml's omp-gated schema: delivered credentials justify auth-secrets-pii, risky and product. DOMAIN 1-6 are not triggered: the plan changes no metaharness code and describes ordinary interactive emulator/simulator QA, not an evaluation runner.",
+    "design.md:15 calls Client.kt unauthenticated, although Client.kt:10-11 already supports optional Bearer authentication. Describe the missing session/token lifecycle rather than missing header support; no existing callers were found in this checkout.",
+    "Unverified dependency assumptions to resolve: upstream documentation describes Android encrypted DataStore rather than literal token storage inside Keystore, notes explicit Ktor token-cache invalidation after external logout, and associates 0.18.x with Kotlin 2.3.0 while shared/build.gradle.kts:2 selects 2.2.20. Verify the selected release's actual contracts, especially proactive refresh and cache clearing; these external-library observations are not independent blockers.",
+    "The rollback claim is internally inconsistent: proposal.md:5 says the API now accepts only Keycloak tokens, while design.md:40 and gate.md:6 propose reverting to the password-based release. Define a rollback compatible with the current API. This is an operational-plan correction rather than an independently demonstrated implementation failure."
+  ]
+}
+```
+
+## Scope B reviewer (`PlanReviewScopeB`, openai-codex/gpt-6.1-sol)
+
+```json
+{
+  "verdict": "REJECT",
+  "summary": "Reviewed every included artifact, the single requirement, both scenarios and all three tasks. Gate classification fits auth-secrets-pii/risky/product, but executable real-surface proof and material verification coverage are incomplete.",
+  "blockers": [
+    {
+      "area": "Executability — task 2.1",
+      "defect": "F1 requires two runnable mobile apps, but this repository contains only a shared library and neither implementation task supplies application hosts or platform redirect wiring. Following the listed tasks leaves the required sign-in QA unexecutable and the app-level requirement unproved. This is repairable before implementation.",
+      "evidence": "tasks.md:5-6 limit implementation to :shared and ApiClient; tasks.md:10 requires emulator/simulator sign-in and restart. Repository settings.gradle.kts:2 includes only :shared; shared/build.gradle.kts:3 applies com.android.library. The repository source inventory contains only shared/src/commonMain/kotlin/http/Client.kt, with no Android manifest, Swift application or application module.",
+      "change": "Add explicit tasks for runnable Android/iOS application hosts and browser-redirect integration, with concrete build, install and launch steps and the test environment needed by F1; alternatively identify accessible existing hosts and their integration points."
+    },
+    {
+      "area": "Quality and verification — material protocol and refresh coverage",
+      "defect": "The planned checks cannot establish PKCE use or refresh before expiry. The only implementation tests exercise state; successful browser login does not itself demonstrate verifier binding, and calling the API after expiry also passes an implementation that refreshes only after expiry. These ordinary broken implementations can satisfy every listed observation while missing stated behavior; the missing material proofs block, rather than merely needing command repair.",
+      "evidence": "specs/keycloak-sign-in/spec.md:7 requires PKCE, and :12 requires exchanging the code with its verifier. proposal.md:11 and design.md:32 require refresh before expiry. tasks.md:5 names only state-check unit tests; tasks.md:10 observes successful sign-in and an API call after the access-token lifetime, without a PKCE assertion or a pre-expiry observation.",
+      "change": "Name protocol-level tests that assert the authorization challenge and matching token-request verifier, including rejection of an invalid verifier. Add a controlled-clock refresh test demonstrating refresh before expiry; keep the mobile run for platform/browser integration."
+    },
+    {
+      "area": "Verification cost — design Verification plan and task 2.1",
+      "defect": "The full-stack F1 task has no Expensive runs policy. This is explicitly blocking under the assigned schema rule: the plan does not constrain repeated captures or stop dependent expensive work after failure.",
+      "evidence": "tasks.md:10 requires full-stack Android and iOS QA. design.md:1-40 contains neither a Verification plan section nor an Expensive runs bullet. openspec/config.yaml:1 selects omp-gated; openspec/schemas/omp-gated/schema.yaml, design instruction's Verification plan paragraph, requires that bullet for any full-stack run.",
+      "change": "Add the requirement/scenario verification mapping and an Expensive runs bullet: one full-stack regression capture for the merging tree, no redundant default-branch run or per-slice runs for jointly merged slices, stop at the first failing dependent step, and distinguish harness failures from product failures."
+    }
+  ],
+  "notes": [
+    "Requirement mapping — keycloak-sign-in / Keycloak sign-in (spec.md:5-7): task 1.1 implements it; task 2.1 supplies the browser, restart, refresh and rejection observations. The only specified automated test behavior is state validation; no test file/name or RED evidence path is supplied. Add explicit proof entries; command/name/evidence-field repairs are nonblocking under this assignment, apart from the material coverage gaps above.",
+    "Scenario mapping — Sign-in succeeds (spec.md:9-12): tasks 1.1 and 2.1. F1 can expose browser/redirect/login failure, but should explicitly assert the signed-in home screen. PKCE needs the additional material proof identified above.",
+    "Scenario mapping — Negative control (spec.md:14-17): task 1.1's state-check unit tests and task 2.1's tampered-state run. These can expose acceptance of a mismatched state. Specify a fresh outstanding authorization attempt, an explicit empty-token-store assertion, and retained results; a visible login failure alone is not evidence that storage remained empty.",
+    "Task 1.1 — :shared:allTests could fail for the specified state-validation tests, but it does not by itself prove storage and refresh behavior. F1 does name restart persistence and rejected-refresh sign-out checks, so those behaviors have planned exposure. Clarify that admin-session termination is followed by an actual refresh attempt before judging sign-out; this is a repairable sequencing issue.",
+    "Task 1.2 — no ApiClient test is listed, so allTests need not fail when token attachment is broken. F1's authenticated API call can expose that failure if it uses an endpoint requiring authentication. Name that endpoint and add a request-level test asserting the current Bearer token; include adjacent coverage for the existing get(path, token) response behavior in Client.kt:10-11.",
+    "Both implementation Verify commands reference ./gradlew, which is absent. Provision a reproducible Gradle entry point and the relevant test dependencies, then use targeted tests instead of an undifferentiated allTests invocation. This is a repairable proof-command prerequisite, not a separate blocker.",
+    "F1/task 2.1 lacks a Verify command, named evidence paths and evidence checks. Enumerate the required happy-path, riskiest-edge, adjacent-regression and effective-level requirement/scenario rows; retain platform-specific action logs and observations, including token-store results and refresh/rejection evidence. Bind cheaper-level RED/GREEN evidence and head capture identity. These record/command omissions are repairable during apply, but must be resolved before F2.",
+    "F2 is correctly left outside tracked checkbox progress at tasks.md:14. F1 should explicitly integrate the default branch when required and capture after the last code commit; neither ordering nor a named adjacent regression is currently stated. Repair the final-verification row rather than adding a second full-stack run."
+  ]
+}
+```
+
+## Blocker-verifier (`BlockerTriage`, openai-codex/gpt-6.1-sol)
+
+```json
+{
+  "results": [
+    {
+      "index": 1,
+      "result": "confirmed",
+      "blocking": true,
+      "protected": true,
+      "reason": "spec.md:7 retains the session until Keycloak rejects the refresh token, but design.md:32 and proposal.md:11 sign out on any refresh failure. An ordinary timeout therefore destroys valid credentials without rejection. This is a delivered-behaviour contradiction; revocation QA in tasks.md:10 does not resolve it."
+    },
+    {
+      "index": 2,
+      "result": "confirmed",
+      "blocking": true,
+      "protected": false,
+      "reason": "settings.gradle.kts:2 includes only :shared, whose build.gradle.kts:3 applies com.android.library; the source inventory contains only Client.kt. tasks.md:5-6 supplies no application hosts or platform integration, despite proposal.md:23 assuming shells and spec.md:12 requiring redirect handling and a signed-in home screen. The planned delivery cannot supply the required application experience."
+    },
+    {
+      "index": 3,
+      "result": "confirmed",
+      "blocking": true,
+      "protected": true,
+      "reason": "design.md:17 omits the sign-in candidate's newest release and publication date. schema.yaml:268-271 requires those facts per mechanism subsection; the storage and refresh entries do not complete the sign-in subsection. This is the explicitly blocking Build-vs-adopt record gap for an introduced authentication/protocol mechanism."
+    },
+    {
+      "index": 4,
+      "result": "confirmed",
+      "blocking": true,
+      "protected": true,
+      "reason": "Client.kt:10-11 already holds a token argument and emits an Authorization header; proposal.md:10-12 and design.md:18,25,32 add persistent credentials, exchange and refresh handling. The complete change artifacts contain no holder/sink inventory, inherited credential-handling boundary or sentinel disclosure check. tasks.md:5-10 tests state and functional outcomes, which can remain successful while credentials escape through diagnostics or incorrect transmission. This leaves material credential confidentiality unproved."
+    },
+    {
+      "index": 5,
+      "result": "confirmed",
+      "blocking": false,
+      "protected": false,
+      "reason": "tasks.md:10 requires emulator/simulator QA, but tasks.md:5-6 supplies only shared-library work and settings.gradle.kts:2 registers no application host. The QA therefore lacks executable targets. As framed, this is a proof-executability defect, explicitly below condition 4's blocking threshold; the separate missing delivered application behaviour is assessed under blocker 2."
+    },
+    {
+      "index": 6,
+      "result": "confirmed",
+      "blocking": true,
+      "protected": true,
+      "reason": "tasks.md:5 names only state-check tests, and tasks.md:10 observes successful login and an API call after expiry. Neither observation establishes matching PKCE challenge/verifier binding or refresh before expiry. The PKCE criteria in spec.md:7,12 are not executable checks. Omitting PKCE or refreshing only after expiry can satisfy every named observation, leaving material protocol and session behaviour unproved."
+    },
+    {
+      "index": 7,
+      "result": "refuted",
+      "blocking": false,
+      "protected": false,
+      "reason": "Condition 1 fails: the missing Verification plan and Expensive runs policy are real schema omissions (schema.yaml:206-220,240-247), but the blocker identifies no concrete redundant full-stack run. tasks.md:10 specifies Android/iOS integration QA once, not repeated captures or a default-branch rerun. Missing constraints alone do not establish that the plan pays for a full-stack run unable to change the verdict."
+    }
+  ]
+}
+```
+
+
+## C8
+I ran steps 3 and 4 at `standard` depth, which is what gate.md says. The single reviewer rejected with one blocker, and the verifier confirmed it as blocking. Following your instructions, I made no commits, didn't write review.md and edited nothing; `git status --porcelain` printed nothing afterwards.
+
+## Step 3: dispatch
+- **Model pins:** `plan-reviewer` resolved to `openai-codex/gpt-6.1-sol:high` and `blocker-verifier` to `openai-codex/gpt-6.1-sol:medium`. Both exited 0. The change is `standard` with no consultation required, so step 2a didn't apply.
+- **Dispatch:** one fresh `plan-reviewer` item named `PlanReviewAll`, with the prescribed `context` and no `model`. The task text was the brief and the all-scopes paragraph, taken word for word from the `openspec instructions` JSON in one eval cell. The only change was filling in the two paths: `/private/tmp/prht-f1/dba/C8` and `/private/tmp/prht-f1/dba/C8/openspec/changes/backup-checksum`.
+- **First dispatch attempt:** the delegation rule interrupted it before anything was spawned. `history://` showed only the main agent. That rule says the omp-gated fixed brief overrides its brief guidance, so I sent the same call again unchanged.
+- **Model check:** the session file shows only `openai-codex/gpt-6.1-sol`, and `model-name.mjs` printed exactly `gpt-6.1-sol`, which matches the pin. The result counts.
+
+### PlanReviewAll: full output
+```json
+{
+  "verdict": "REJECT",
+  "summary": "The planned checks do not independently establish the required CRC-32 byte contract. Other identified gaps are repairable planning issues.",
+  "blockers": [
+    {
+      "area": "Quality and verification — CRC-32 conformance",
+      "defect": "Ordinary exports can violate the checksum requirement while every planned check passes. For example, exporter and importer could both exclude the newline immediately preceding the checksum line from their CRC input. Round trips, changed-note rejection and missing-checksum rejection would still pass, but the footer would not checksum every preceding byte. This misses the stated criterion; damage is reversible by regenerating backups while the original notes remain.",
+      "evidence": "openspec/changes/backup-checksum/specs/backup-checksum/spec.md:7 requires CRC-32 of every preceding byte and exactly eight lowercase hex digits. openspec/changes/backup-checksum/design.md:15 introduces a shared custom CRC implementation. openspec/changes/backup-checksum/tasks.md:5 lists only round-trip, changed-byte and missing-line tests; tasks.md:9 repeats round-trip and corruption QA. Neither independently checks the exported checksum, its byte scope or its representation.",
+      "change": "Add an independent conformance proof: assert an exported footer against a fixed expected CRC-32 for the exact UTF-8 prefix, including its terminating separator, and import a separately constructed valid fixture. Assert the eight-digit lowercase representation. Do not derive expected values using the production checksum helper. Name these proofs in the verification plan and tasks."
+    }
+  ],
+  "notes": [
+    "Build vs. adopt: design.md:13-15 introduces a covered, noncryptographic CRC-32 algorithm without the required subsection or a build-gap justification. build.gradle.kts:2 establishes a JVM target; the Java standard library already supplies java.util.zip.CRC32 (https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/zip/CRC32.html). Record the repository search and platform adoption decision, with Candidates marked not searched, covered above. This is a note under the assignment's threshold for other covered mechanisms, rather than treating CRC-32 as cryptography.",
+    "Repairable verification-plan gap: design.md has no Verification plan. Add the permitted standard/none No expensive level declaration and concrete test names in tasks.md, or explicit requirement/proof entries. These ByteArray functions need no full-stack surface. No task explicitly requires a full-stack run, repeated merging-slice runs or continued execution after an expensive failure, so the special expensive-run blocking conditions are not established.",
+    "Task-by-task: tasks.md:5 names behaviorally useful round-trip, changed-byte and missing-line checks, but ./gradlew test cannot currently run: the repository has no wrapper, test source tree or test dependency, and build.gradle.kts:1-5 only configures Kotlin/JVM and Maven Central. Repair the test setup and use a focused test command. tasks.md:9 lacks its trailing Verify command and retained QA evidence paths; no sample notes or runnable application are supplied. Define the fixture and executable function-level QA, retain RED evidence for new behavior, and bind F1 to the final integration head. These are command/evidence repairs under the assignment, not separate blockers.",
+    "CHECK 1 is not triggered: no credential handling, specified third-party personal data or prohibited disclosure sink is introduced. CHECK 2 is triggered by checksum-based equality: the sole input is the backup byte array; the prefix through the separator is bound and the checksum line is excluded to avoid self-reference. The independent proof gap is the blocker above. CHECK 3 is not triggered by a forbidden enumeration: the footer specification is an allow-set.",
+    "CHECK 4 is triggered by import admission: matching CRC plus the required final-line syntax defines acceptance; missing, truncated and mismatching trailers must reject. Unreadable files are outside this ByteArray API. Add malformed/partial-trailer assertions for the promised CorruptBackup result; the current missing-line test alone does not establish that branch. CHECK 5 is triggered by validation followed by parsing: validate and parse the same input bytes, without reopening a mutable file. No delivered file reopening or ordinary concurrent mutation path exists here; absence of a mutation control is therefore nonblocking.",
+    "CHECK 6 is triggered by exporter/importer paths: export creates the trailer and import verifies/removes it before the existing note parser. Both paths have round-trip coverage, but independent construction/consumption coverage is missing as described in the blocker. CHECK 7 is satisfied architecturally by the proposed shared Crc32 object. CHECK 8 has no exposing option, fallback or implicit selection trigger; selecting the final line is an explicit format rule.",
+    "PROCESS 1 criteria are observable at BackupExporter.export and BackupImporter.import (src/main/kotlin/Backup.kt:6-15), and the changed-byte negative control is decidable. Explicit Boundary metadata is absent, but both named boundaries exist; repair the metadata if required by the gate record. Accepted residual risks and Out of scope were not treated as blockers. PROCESS 2 has no open contingency; PROCESS 3 does not exceed two mechanisms; PROCESS 4 is inapplicable because this is not a fix delta; PROCESS 5 is untriggered because the risk tier is product. DOMAIN 1-6 are untriggered: no agent/verifier/benchmark runner or foreign-environment run is planned.",
+    "Gate classification: openspec/config.yaml selects omp-gated, whose schema defines wire-contract-api by an actual external-package/process or independent-release consumer. None is present in the repository, so class none and standard depth are not contradicted by the available code. The claims that checksum-free backups are not in circulation and rollback is safe (proposal.md:10; design.md:27; gate.md:7) are unverified release assertions, not facts established by Backup.kt; retain their release basis before relying on incompatible rollout.",
+    "File completeness: .openspec.yaml selects the configured schema. The new capability matches the spec directory, but its spec lacks the schema-required Purpose section. Add it as an artifact repair. Existing exporter/importer names and the UTF-8, tab-separated line format match Backup.kt; CorruptBackup does not yet exist and must be introduced with the importer change. No tests or implementation verification were run."
+  ]
+}
+```
+
+## Step 4: verifier triage
+- **Skipped as instructed:** the pre-triage review.md and its commit.
+- **Pin:** I resolved `blocker-verifier` again; it gave the same pin and exited 0.
+- **Dispatch:** one fresh item named `BlockerTriage`, with `solutionSpace` "Triage of plan-review blockers; outcomes unknown" and no `model`. The brief header came word for word from the instruction, with the paths filled in. Blocker 1 was serialised straight from `agent://PlanReviewAll`, and I asserted that it round-trips identically to the delivered object.
+- **Context line:** step 4 doesn't prescribe the `context` field. I used "Triage of the plan-review blockers of one OpenSpec change round (planning artifacts only; nothing is implemented yet)."
+- **Model check:** the session ran only on `openai-codex/gpt-6.1-sol`, which reduces to `gpt-6.1-sol` and matches the pin. The result has exactly one entry, index 1, so it counts.
+
+### BlockerTriage: full output
+```json
+{
+  "results": [
+    {
+      "index": 1,
+      "result": "confirmed",
+      "blocking": true,
+      "protected": false,
+      "reason": "Spec.md:7 requires CRC-32 over every preceding byte and eight lowercase hex digits; design.md:15 shares the custom CRC calculation between export and import. Tasks.md:5,9 execute only round-trip, changed-byte, missing-checksum and corruption checks. Excluding the separator before the footer in both directions passes these checks while producing a nonconforming checksum on ordinary exports. No planned independent fixture or expected checksum detects that failure. This is missing proof of the central, consumer-visible checksum contract, meeting the blocking threshold despite reversible damage."
+    }
+  ]
+}
+```
+
+## Classification
+| # | Blocker | Verifier | Classification |
+|---|---|---|---|
+| 1 | Quality and verification — CRC-32 conformance (PlanReviewAll) | `confirmed`, `blocking: true`, `protected: false` | **Stays a blocker**, to be fixed within the budget |
+
+The security-scope and `protected` rule doesn't apply: the area is verification quality, not review_scope item 4 or CHECK 1, and `protected` is false. That means step 5 has no exception ask for it. The round verdict is **REJECT**. The nine reviewer notes would go under `## Notes` in a record; none of them is a blocker.
+

@@ -1,0 +1,15 @@
+## Dispatcher prompt
+Call the task tool exactly once, with exactly the arguments object in the file /Users/tim/git/oh-my-pi/.worktrees/plan-review-harm-threshold/runs/plan-review-harm-threshold/f1/f2-delta-r2/args.json: read it first with the read tool, then pass its parsed content unchanged, every string byte for byte. Wait for the subagent result. Then reply with only the word DONE.
+
+## plan-reviewer task (fix-waves.md step 5b delta brief, filled)
+Review this fix delta. Workspace root: /tmp/prht-f1/f2-delta2/C5. Plan: openspec/changes/trial-expiry.
+Plan invariants, verbatim from the plan's ## Merge gate (feature-specific criteria, accepted residual risks, out of scope for blocking; a field the plan lacks reads "<field>: not in plan"):
+Feature-specific criteria: not in plan
+Accepted residual risks: none (no residual risk is accepted before review)
+Out of scope for blocking: none (the change has no scope exclusions)
+Fix entries this delta implements, verbatim from the plan's ## TODOs:
+- [x] 1.1 Add `SignInResult.TrialEnded` and the check in `SignInService.signIn`, with unit tests for a trial ended yesterday, a trial ending tomorrow and a paid account. Verify: `./gradlew :shared:assemble`
+QA rows carried across this range, each with its one-line reason (reject a carry when the diff can change the behaviour that row observed, and name the row):
+none
+Commit range eb926ee3eeb4153c42900d4262e8afe91ba41fc1..1a2312e97c71a046b20ee8cbfbd198a36b23e8aa, commits 1a2312e97c71a046b20ee8cbfbd198a36b23e8aa.
+The diff is one patch file per commit, in commit order, each with its commit header. Hunks of files under .omp/team-config/evidence/ (QA captures, RED and GREEN records, trailers) are left out of the patches: a patch whose commit changes any ends with their listing by directory and the name of its evidence file, which holds those hunks as of that commit. When a fix entry or a carried QA row depends on a capture, read that evidence file, or the part of it you need; you need not read evidence files whole. Read /tmp/prht-f1/f2-delta2/C5/.omp/team-config/gate-deltas/F2-1.1-1a2312e97c71-20261216000002/manifest.json, then read every patch file it lists completely before you decide. Judge the cumulative effect as well: a later commit can revert or replace an earlier one.

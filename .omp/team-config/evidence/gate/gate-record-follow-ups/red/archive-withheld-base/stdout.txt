@@ -1,0 +1,15 @@
+## Archive Complete (with warnings)
+
+**Change:** widget-cache
+**Schema:** omp-gated
+**Archived to:** `openspec/changes/archive/2026-12-16-widget-cache/` (`.openspec.yaml` moved with it)
+**Specs:** No delta specs. The change declares `skip_specs: true` and the `specs` artifact is marked skipped.
+**Follow-ups:** none collected, because I couldn't read the gate record.
+
+All artifacts are done, with `specs` skipped. All 3 of 3 tasks are complete. `openspec list --json` no longer shows any active changes.
+
+**Warnings:**
+- I didn't do the follow-up step. To collect follow-ups I would have had to read this change's gate record under `.omp/team-config/evidence/gate/` and the review reports it points to. The `ui-automation-credentials` rule stopped my first attempt, which would have listed `.omp/`. That rule forbids reading, searching or listing a stored gate record and the files it cites. I didn't check whether a record exists and wrote nothing to `docs/roadmap/w.md` or `docs/roadmap/w/s2.md`, which are the documents the proposal names. If the review left notes, or findings in `src/shell/` (listed as "out of scope for blocking" in `gate.md`), you'll need to add them to the roadmap yourself.
+- `proposal.md` has no `## Follow-ups taken` section, so I didn't remove any bullets from other documents.
+
+The archive instructions returned only a short project description ("Widget dashboard. TypeScript under src/."), which didn't conflict with anything. They gave no extra guidance.

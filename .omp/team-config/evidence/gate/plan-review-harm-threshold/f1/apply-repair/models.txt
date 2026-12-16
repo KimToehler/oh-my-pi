@@ -1,0 +1,2 @@
+# agent provider/model effort session-file (relative to runs/plan-review-harm-threshold/f1, kept local)
+session anthropic/claude-opus-5-5 high apply-repair/sessions/2026-12-16T13-37-18-704Z_01a27f12-5970-758b-9b85-a13995bef02e.jsonl
