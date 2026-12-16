@@ -36,6 +36,8 @@ Review exactly these five sections:
 
 In section 2, read the whole diff and not only line by line: look for cross-module seams, consistency, duplication and simplification across files.
 
+If the plan's change folder holds repairs.md, judge each entry under section 4: does the new command prove what its task row and the design's Verification plan entry promise, and does the cited run show it failing without the row's work? A repair that proves less breaks a `## Merge gate` criterion.
+
 Generate at least one adversarial behavioural criterion of your own, with the five fields of the `adversarial_criteria` block in the trailer below, and make every criterion you emit your own - the validator rejects a trailer carrying any criterion whose invariant is restated from the plan, so quoting one back beside an original does not satisfy the rule. Author-supplied criteria are inputs, never complete review scope.
 
 Security scope: a finding blocks only when it cites changed lines in DIFF_RANGE, or shows change altered exploitability or exposure of pre-existing code. Otherwise label it `PRE-EXISTING / OUT-OF-SCOPE` as a note.

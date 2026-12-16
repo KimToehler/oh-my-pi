@@ -1,0 +1,5 @@
+# agent provider/model effort session-file (relative to runs/plan-review-harm-threshold/f1, kept local)
+session anthropic/claude-opus-5-5 high happy/sessions/2026-12-16T13-21-06-070Z_01a27f03-8216-773f-9eef-fc23e7a77d63.jsonl
+blocker-verifier openai-codex/gpt-6.1-sol medium happy/sessions/2026-12-16T13-21-06-070Z_01a27f03-8216-773f-9eef-fc23e7a77d63/BlockerTriageR1.jsonl
+plan-reviewer openai-codex/gpt-6.1-sol high happy/sessions/2026-12-16T13-21-06-070Z_01a27f03-8216-773f-9eef-fc23e7a77d63/PlanReviewScopeA.jsonl
+plan-reviewer openai-codex/gpt-6.1-sol high happy/sessions/2026-12-16T13-21-06-070Z_01a27f03-8216-773f-9eef-fc23e7a77d63/PlanReviewScopeB.jsonl

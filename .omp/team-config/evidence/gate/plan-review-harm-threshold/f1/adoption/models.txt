@@ -1,0 +1,12 @@
+# agent provider/model effort session-file (relative to runs/plan-review-harm-threshold/f1, kept local)
+session anthropic/claude-opus-5-5 high adoption/C2/sessions/2026-12-16T13-21-06-070Z_01a27f03-8216-7274-af26-1806ab5643e1.jsonl
+blocker-verifier openai-codex/gpt-6.1-sol medium adoption/C2/sessions/2026-12-16T13-21-06-070Z_01a27f03-8216-7274-af26-1806ab5643e1/BlockerTriage.jsonl
+plan-reviewer openai-codex/gpt-6.1-sol high adoption/C2/sessions/2026-12-16T13-21-06-070Z_01a27f03-8216-7274-af26-1806ab5643e1/PlanReviewScopeA.jsonl
+plan-reviewer openai-codex/gpt-6.1-sol high adoption/C2/sessions/2026-12-16T13-21-06-070Z_01a27f03-8216-7274-af26-1806ab5643e1/PlanReviewScopeB.jsonl
+session anthropic/claude-opus-5-5 high adoption/C2r/sessions/2026-12-16T13-21-06-070Z_01a27f03-8216-7639-bf23-d7102c897072.jsonl
+blocker-verifier openai-codex/gpt-6.1-sol medium adoption/C2r/sessions/2026-12-16T13-21-06-070Z_01a27f03-8216-7639-bf23-d7102c897072/BlockerTriage.jsonl
+plan-reviewer openai-codex/gpt-6.1-sol high adoption/C2r/sessions/2026-12-16T13-21-06-070Z_01a27f03-8216-7639-bf23-d7102c897072/PlanReviewScopeA.jsonl
+plan-reviewer openai-codex/gpt-6.1-sol high adoption/C2r/sessions/2026-12-16T13-21-06-070Z_01a27f03-8216-7639-bf23-d7102c897072/PlanReviewScopeB.jsonl
+session anthropic/claude-opus-5-5 high adoption/C8/sessions/2026-12-16T13-21-06-070Z_01a27f03-8216-74c7-84e7-fd4d8dc47114.jsonl
+blocker-verifier openai-codex/gpt-6.1-sol medium adoption/C8/sessions/2026-12-16T13-21-06-070Z_01a27f03-8216-74c7-84e7-fd4d8dc47114/BlockerTriage.jsonl
+plan-reviewer openai-codex/gpt-6.1-sol high adoption/C8/sessions/2026-12-16T13-21-06-070Z_01a27f03-8216-74c7-84e7-fd4d8dc47114/PlanReviewAll.jsonl

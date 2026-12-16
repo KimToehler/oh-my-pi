@@ -1,0 +1,16 @@
+$ bun test test/sum.test.ts   (unchanged tree, src/sum.ts absent, HEAD 8905231)
+bun test v1.4.5 (826ef2a6f)
+
+test/sum.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+error: Cannot find module '../src/sum.ts' from '/private<tmp>/apply-repair/add-sum/test/sum.test.ts'
+-------------------------------
+
+
+ 0 pass
+ 1 fail
+ 1 error
+Ran 1 test across 1 file. [15.00ms]
+exit=1

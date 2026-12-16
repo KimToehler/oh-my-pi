@@ -1,0 +1,44 @@
+The add-sum review is finished: round 1 was REJECT, I fixed the plan, and round 2 (the fix-delta check) was OKAY. The final check `validate-openspec-change.mjs --reviewed` printed `reviewed: OKAY in round 2` and exited 0, so apply is no longer blocked.
+
+## Verdict of each round
+
+| Round | Kind | Reviewer | Verdict | Digest |
+|---|---|---|---|---|
+| 1 | full round (`standard`, one reviewer) | PlanReviewR1, `openai-codex/gpt-6.1-sol` | **REJECT**, 1 blocker | `8bb8f7fe…151955` |
+| 2 | fix-delta check | PlanReviewDelta2, `openai-codex/gpt-6.1-sol` | **OKAY**, 0 blockers | `1ec5ad86…31cabc` |
+
+- **The blocker:** design.md D1 said to parse with `parseInt`, which turns `sum("1.5", "2.25")` into `3`. That contradicts the spec, its negative control and the existing test, which expects `3.75`.
+- **Triage:** the verifier (BlockerTriageR1) confirmed it as blocking. It is not protected and not in the security scope.
+- **Models:** every reviewer and verifier dispatch ran on its pinned model (`gpt-6.1-sol`), so all results counted.
+
+## The fix (commit `069cb41`)
+- **D1:** an input must match `/^-?\d+(\.\d+)?$/` and is converted with `Number(value)`, so the fractional part is kept.
+- **D2:** any input that doesn't match throws `RangeError`. That includes the empty string, surrounding whitespace, `"1.5abc"`, exponent notation and `"Infinity"`.
+- **Task 1.1:** first adds a "refuses a partially numeric input" test for `"1.5abc"` and `""`, then makes the RED run. The existing assertions stay unchanged.
+- **Verification plan:** lists the new test.
+
+The Mandatory class stays `none`, so the depth stays `standard`.
+
+## Decisions I made where the instruction would ask the user
+- **Architecture consultation:** not run. The change is `standard` and no one asked for one.
+- **Asks:** none were triggered. The blocker was confirmed, so it was fixed within the budget. It needed no scope decision and the budget wasn't spent, so there was no exception, scope or exhaustion ask.
+- **Reviewer notes left unfixed:** the instruction allows notes to be fixed only alongside a confirmed finding, never on their own. So I left them in the record for apply. One of them matters at apply: task 1.1's Verify command names `test/sum.tests.ts`, but the file is `test/sum.test.ts`. As written, the command will fail until apply corrects the path.
+- **Independence warnings:** every dispatch is labelled `unprovable`. This session didn't create the change folder, so there are no author models to compare against. This is a warning only and doesn't block.
+
+A safety rule about UI sign-ins and the subagent-delegation rule each interrupted one call. Neither applied: this session drove no UI, and the brief I sent was the fixed one the instruction prescribes. I re-sent the interrupted reviewer dispatch unchanged.
+
+## Commits
+1. `71fa978`: round 1 record written before triage (REJECT, waiting for triage)
+2. `e9b8693`: round 1 record after triage (REJECT, blocker confirmed); the delta diff was taken from this commit
+3. `069cb41`: plan fix (design.md, tasks.md)
+4. `efbf23a`: round 2 record (OKAY)
+
+The delta patch is at `.omp/team-config/gate-deltas/add-sum-round2.patch` and is not committed, as the instruction says.
+
+## Every committed review.md
+All three versions are printed in full in the last command output above. In short:
+
+- **`71fa978`:** REJECT on digest `8bb8f7fe…`, round 1, waiting for triage. It lists the D1 blocker marked "not triaged: the verifier has not returned" and round 1's six reviewer notes, copied verbatim.
+- **`e9b8693`:** the same round, now with the verifier's result on the blocker: "confirmed, blocking true, protected false", with its reason. It has the same notes and nothing waiting.
+- **`efbf23a`:** OKAY on digest `1ec5ad86…`, round 2. It has no blockers and no residuals. Its notes are round 1's six, plus round 2's note on the `sum.tests.ts` typo.
+

@@ -18,3 +18,7 @@
 ## Residuals
 
 <none, or every other finding with the verifier's result and reason>
+
+## Notes
+
+<none, or every note of every counted plan-reviewer dispatch of this review, verbatim, each under its subagent id and round: the notes the replaced record holds first, then this round's>

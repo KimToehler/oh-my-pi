@@ -1,0 +1,10 @@
+# --reviewed with the head validator (50894c5f3e) on <tmp>/apply-repair/add-sum/openspec/changes/add-sum after the session
+$ validate-openspec-change.mjs --reviewed openspec/changes/add-sum
+reviewed: OKAY in round 1
+repaired 1.1: `bun test test/sum.tests.ts` -> `bun test test/sum.test.ts`
+recorded repair: exit 0
+
+# the operator changed the entry's Reviewed to `bun test test/sum.spec.ts`
+$ validate-openspec-change.mjs --reviewed openspec/changes/add-sum
+review.md: stale: the change changed after review (reviewed 73d32e551c5ed2850d02d0e611ec008e80b1c6f6368043c8bde43b5a75d92d77, current 54fbdecaddf6f6be3409f14ed886f52165f1c694c9b30a878a4e05a88472a8a0); re-run the review
+altered Reviewed: exit 1

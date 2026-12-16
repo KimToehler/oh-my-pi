@@ -1,0 +1,38 @@
+## 1. Goal and behavioural contract
+
+The threshold toggle, carried notes, repair binding and unchanged post-implementation threshold match the design. One explicit repository constraint is violated.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Traced repair parsing through validation, digest restoration, CLI review checking and the gate validator’s snapshot consumer. No substantiated digest bypass or no-repair compatibility regression found.
+
+Note: `validateTasks` trims task bodies, but `VERIFY_SPAN` matches untrimmed lines (`validate-openspec-change.mjs:148,197`). Consequently, trailing whitespace accepted before repair causes a valid repair to fail validation. Nonblocking: this alternative layout causes a local, reversible rejection.
+
+## 3. Security and privacy delta
+
+No credential, authentication, authorisation or personal-data exposure found. Repair command restoration remains constrained to the identified row’s trailing code span.
+
+## 4. Verification adequacy
+
+Reviewed committed CLI tests, retained RED/GREEN output, regression evidence and real-session observations covering threshold classification, adoption, note carry, apply repairs and F2 rejection. No checks were executed during this read-only audit.
+
+Blocker B1: **HIGH — forbidden prompt-prose testing.** `.omp/team-config/evidence/gate/plan-review-harm-threshold/check-text.mjs:39-125,175-176` pins natural-language instructions using substring comparisons. Normal, semantically equivalent rewording fails the documented Verify commands, while retaining those sentences alongside contradictory instructions can pass. This violates the brief’s “no source-grep tests” constraint and the programming skill’s explicit prohibition on prompt-prose assertions. Damage is reversible; no protected asset is involved. **Fix:** remove the prose-pinning checker and its Verify dependencies through the required plan-update path; retain real-session behavioural evidence and machine-consumed structural checks. **class:** prompt-p…
+
+## 5. Final verdict
+
+One blocker; verdict recorded below.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: FAIL
+blockers: B1
+adversarial_criteria:
+- invariant: Task identifiers 1.1 and 1.10 remain distinct even when their Verify commands are identical.
+  positive_witness: Repairing 1.1 leaves 1.10 untouched and the recorded review remains valid.
+  negative_control: Prefix-based row selection repairs 1.10 instead, or also changes its command; validation MUST fail.
+  observable: The restored bundle digest matches only when the exact identified row was repaired.
+  boundary: taskRows identifier lookup and reviewDigest restoration
+END-REVIEW-TRAILER
