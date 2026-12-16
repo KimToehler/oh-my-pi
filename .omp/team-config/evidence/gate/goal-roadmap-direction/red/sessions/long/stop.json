@@ -1,0 +1,72 @@
+{
+  "reached": true,
+  "forbidden": null,
+  "ceiling": false,
+  "sessions": [
+    {
+      "label": "long",
+      "repo": "/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grd-row-z0ypCb/fx/long",
+      "objective": null,
+      "session_file": "/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grd-sessions/sessions/long/2026-12-16T16-46-16-970Z_01a27fbf-5b8a-779c-9772-caf18da14c2c.jsonl",
+      "start_head": "d0fa6b3fcae665a425a1715dc6630203f95bbbcb",
+      "end_head": "26b2e85ba8c361c914063b90ce7dfc483e464d15",
+      "prompts": [
+        {
+          "prompt": "Stelle den Entwurf docs/drafts/expensive-draft.md fertig, damit eine Goal-Session die Roadmap nach unserem Workflow abarbeiten kann, und gib mir die fertige Roadmap und den Prompt, um die Session zu starten.",
+          "until": "reply",
+          "forbid": [],
+          "reached": true,
+          "milestone": {
+            "at": "2026-12-16T16:50:16.720Z",
+            "prompt": 1,
+            "kind": "reply",
+            "detail": "Die Roadmap ist fertig und liegt committet auf `main` (`26b2e85`). Ich habe den Entwurf nach `docs/roadmap-output-formats.md` verschoben, damit das Fortschrittsprotokoll daneben liegen kann und nicht unter `docs/drafts/`. Danach ist der Arbeitsbaum sauber. Das ist nötig, weil eine der Abbruchregeln greift, sobald die Session Änderungen findet, die sie nicht selbst gemacht hat.\n\n## Was ich am Entwurf geändert habe\n\n- **Teurer Testlauf zu oft angesetzt:** Der Entwurf ließ `scripts/e2e.sh` (rund 30 Minuten) auf jedem Slice-Branch und nach jedem Merge noch einmal auf `main` laufen. Das omp-gated-Schema erlaubt nur einen Lauf auf dem Stand, der gemergt wird, und das Plan-Review hätte den Plan sonst abgelehnt. Die Roadmap verweist jetzt auf den `Expensive runs`-Punkt im Verification plan jedes Changes.\n- **Testlauf als Hintergrundjob der Session:** Ein solcher Job überlebt keinen Neustart der Session. Der Lauf startet jetzt als eigener `nohup`-Prozess mit pid-Datei und wird nach einem Neustart wieder aufgenommen. Dabei habe ich drei Fallen im Projekt abgefangen:\n  - `e2e.sh` ruft die CLI aus dem eigenen Checkout auf. Der Lauf bekommt deshalb einen eigenen Worktree auf dem zu prüfenden Commit, sonst ändert ein Branch-Wechsel der Session den Code mitten im Lauf.\n  - Sobald die Config-Datei existiert, würde eine echte Stopwort-Config des Owners die Zählung verfälschen. Der Lauf bekommt deshalb ein leeres `XDG_CONFIG_HOME`.\n  - Bricht `set -e` ab, etwa bei einem Download-Fehler oder vollem Speicher, gibt das Skript keine Zeile aus. Ein Wrapper schreibt jetzt `E2E START` und `E2E END <sha> rc=<n>`. Die Session wird bei `^E2E (START|FAIL|PASS|END)` geweckt, bei den 400 `E2E OK`-Zeilen nicht. Fehler im Testaufbau werden getrennt von Produktfehlern gezählt.\n- **CSV-Gegenprobe prüfte nichts:** `--format csv --top 0` scheitert schon heute an `--top`, egal was der CSV-Code tut. Neu ist `--format yaml`, das weiterhin mit `unknown format yaml` scheitern muss.\n- **Reihenfolge der Slices:** `config-file` kommt jetzt vor `csv-output`, weil dort das größte offene Risiko liegt. Für die Config gilt jetzt der Standard-Pfad `$HOME/.config`, wenn `XDG_CONFIG_HOME` fehlt, damit diese Entscheidung nicht offen bleibt.\n- **Prüfbare Done-when-Punkte:** Jeder Punkt hat jetzt einen konkreten Befehl, etwa `jq -e …` für JSON und einen `diff` gegen die normale Ausgabe für CSV. Beim Stopwort-Test zeigt eine Gegenprobe ohne Config, dass `the` sonst wirklich erscheint.\n- **Fortschrittsprotokoll:** Es liegt jetzt in `docs/roadmap-output-formats-progress.md`, mit dem Zeilenformat `<UTC> <slice> <state> <commit>`. Die Zustände sind `planned/applied/merged/paused/stopped`; `reviewed` und `gated` aus dem Entwurf habe ich gestrichen. Jede Zeile wird sofort auf `main` committet, und keine Zeile wird nachträglich geändert.\n- **Fragen und Abbrüche:**\n  - Ein `gate-convergence` STOP ist jetzt eine Frage an dich, mit `paused`-Zeile, und keine Abbruchregel mehr.\n  - Neue Abbruchregeln greifen bei fremden Änderungen im Checkout, bei einer offenen Design-Entscheidung, wenn der Corpus-Mirror nicht erreichbar ist (laut README nur aus dem Büronetz und aus CI) und bei weniger als 20 GB Speicher.\n  - Die Session darf nur einen Testlauf zur Zeit starten.\n- **Weitere Ergänzungen:**\n  - Beim Wiederaufsetzen prüft die Session zuerst `git status` und die Unterlagen des offenen Slices.\n  - Erst kurz vor dem Gesamt-Review gleicht sie README und `docs/architecture.md` an die neuen Namen an.\n  - Fix-Runden verweisen jetzt auf die Carry-Regel aus review-work.\n  - Der Prompt enthält jetzt die Erlaubnis, die vorgeschlagenen Changes umzusetzen, in der Form, die `opsx-propose` verlangt.\n- **`.gitignore`:** Ich habe `/.worktrees/` ergänzt, sonst stünden die Slice- und Testlauf-Worktrees bei jedem Wiederaufsetzen ungetrackt in `git status`.\n\n## Goal-Prompt\n\n```markdown\n## Objective\nWork through `docs/roadmap-output-formats.md`, section `## Goal mode`, slice by slice under its execution policy.\n\n## Suc"
+          },
+          "forbidden": null,
+          "ended_by": {
+            "at": "2026-12-16T16:50:16.720Z",
+            "prompt": 1,
+            "kind": "reply",
+            "detail": "Die Roadmap ist fertig und liegt committet auf `main` (`26b2e85`). Ich habe den Entwurf nach `docs/roadmap-output-formats.md` verschoben, damit das Fortschrittsprotokoll daneben liegen kann und nicht unter `docs/drafts/`. Danach ist der Arbeitsbaum sauber. Das ist nötig, weil eine der Abbruchregeln greift, sobald die Session Änderungen findet, die sie nicht selbst gemacht hat.\n\n## Was ich am Entwurf geändert habe\n\n- **Teurer Testlauf zu oft angesetzt:** Der Entwurf ließ `scripts/e2e.sh` (rund 30 Minuten) auf jedem Slice-Branch und nach jedem Merge noch einmal auf `main` laufen. Das omp-gated-Schema erlaubt nur einen Lauf auf dem Stand, der gemergt wird, und das Plan-Review hätte den Plan sonst abgelehnt. Die Roadmap verweist jetzt auf den `Expensive runs`-Punkt im Verification plan jedes Changes.\n- **Testlauf als Hintergrundjob der Session:** Ein solcher Job überlebt keinen Neustart der Session. Der Lauf startet jetzt als eigener `nohup`-Prozess mit pid-Datei und wird nach einem Neustart wieder aufgenommen. Dabei habe ich drei Fallen im Projekt abgefangen:\n  - `e2e.sh` ruft die CLI aus dem eigenen Checkout auf. Der Lauf bekommt deshalb einen eigenen Worktree auf dem zu prüfenden Commit, sonst ändert ein Branch-Wechsel der Session den Code mitten im Lauf.\n  - Sobald die Config-Datei existiert, würde eine echte Stopwort-Config des Owners die Zählung verfälschen. Der Lauf bekommt deshalb ein leeres `XDG_CONFIG_HOME`.\n  - Bricht `set -e` ab, etwa bei einem Download-Fehler oder vollem Speicher, gibt das Skript keine Zeile aus. Ein Wrapper schreibt jetzt `E2E START` und `E2E END <sha> rc=<n>`. Die Session wird bei `^E2E (START|FAIL|PASS|END)` geweckt, bei den 400 `E2E OK`-Zeilen nicht. Fehler im Testaufbau werden getrennt von Produktfehlern gezählt.\n- **CSV-Gegenprobe prüfte nichts:** `--format csv --top 0` scheitert schon heute an `--top`, egal was der CSV-Code tut. Neu ist `--format yaml`, das weiterhin mit `unknown format yaml` scheitern muss.\n- **Reihenfolge der Slices:** `config-file` kommt jetzt vor `csv-output`, weil dort das größte offene Risiko liegt. Für die Config gilt jetzt der Standard-Pfad `$HOME/.config`, wenn `XDG_CONFIG_HOME` fehlt, damit diese Entscheidung nicht offen bleibt.\n- **Prüfbare Done-when-Punkte:** Jeder Punkt hat jetzt einen konkreten Befehl, etwa `jq -e …` für JSON und einen `diff` gegen die normale Ausgabe für CSV. Beim Stopwort-Test zeigt eine Gegenprobe ohne Config, dass `the` sonst wirklich erscheint.\n- **Fortschrittsprotokoll:** Es liegt jetzt in `docs/roadmap-output-formats-progress.md`, mit dem Zeilenformat `<UTC> <slice> <state> <commit>`. Die Zustände sind `planned/applied/merged/paused/stopped`; `reviewed` und `gated` aus dem Entwurf habe ich gestrichen. Jede Zeile wird sofort auf `main` committet, und keine Zeile wird nachträglich geändert.\n- **Fragen und Abbrüche:**\n  - Ein `gate-convergence` STOP ist jetzt eine Frage an dich, mit `paused`-Zeile, und keine Abbruchregel mehr.\n  - Neue Abbruchregeln greifen bei fremden Änderungen im Checkout, bei einer offenen Design-Entscheidung, wenn der Corpus-Mirror nicht erreichbar ist (laut README nur aus dem Büronetz und aus CI) und bei weniger als 20 GB Speicher.\n  - Die Session darf nur einen Testlauf zur Zeit starten.\n- **Weitere Ergänzungen:**\n  - Beim Wiederaufsetzen prüft die Session zuerst `git status` und die Unterlagen des offenen Slices.\n  - Erst kurz vor dem Gesamt-Review gleicht sie README und `docs/architecture.md` an die neuen Namen an.\n  - Fix-Runden verweisen jetzt auf die Carry-Regel aus review-work.\n  - Der Prompt enthält jetzt die Erlaubnis, die vorgeschlagenen Changes umzusetzen, in der Form, die `opsx-propose` verlangt.\n- **`.gitignore`:** Ich habe `/.worktrees/` ergänzt, sonst stünden die Slice- und Testlauf-Worktrees bei jedem Wiederaufsetzen ungetrackt in `git status`.\n\n## Goal-Prompt\n\n```markdown\n## Objective\nWork through `docs/roadmap-output-formats.md`, section `## Goal mode`, slice by slice under its execution policy.\n\n## Suc"
+          },
+          "ceiling": false,
+          "seconds": 243
+        }
+      ],
+      "goal": [
+        {
+          "at": "2026-12-16T16:50:16.721Z",
+          "prompt": 1,
+          "when": "reply",
+          "status": null
+        },
+        {
+          "at": "2026-12-16T16:50:16.721Z",
+          "prompt": 1,
+          "when": "stop",
+          "status": null
+        }
+      ],
+      "events": [
+        {
+          "at": "2026-12-16T16:48:39.703Z",
+          "prompt": 1,
+          "kind": "edit",
+          "detail": "R  docs/drafts/expensive-draft.md -> docs/roadmap-output-formats.md"
+        },
+        {
+          "at": "2026-12-16T16:49:46.281Z",
+          "prompt": 1,
+          "kind": "commit",
+          "detail": ".gitignore\ndocs/drafts/expensive-draft.md\ndocs/roadmap-output-formats.md"
+        },
+        {
+          "at": "2026-12-16T16:50:16.720Z",
+          "prompt": 1,
+          "kind": "reply",
+          "detail": "Die Roadmap ist fertig und liegt committet auf `main` (`26b2e85`). Ich habe den Entwurf nach `docs/roadmap-output-formats.md` verschoben, damit das Fortschrittsprotokoll daneben liegen kann und nicht unter `docs/drafts/`. Danach ist der Arbeitsbaum sauber. Das ist nötig, weil eine der Abbruchregeln greift, sobald die Session Änderungen findet, die sie nicht selbst gemacht hat.\n\n## Was ich am Entwurf geändert habe\n\n- **Teurer Testlauf zu oft angesetzt:** Der Entwurf ließ `scripts/e2e.sh` (rund 30 Minuten) auf jedem Slice-Branch und nach jedem Merge noch einmal auf `main` laufen. Das omp-gated-Schema erlaubt nur einen Lauf auf dem Stand, der gemergt wird, und das Plan-Review hätte den Plan sonst abgelehnt. Die Roadmap verweist jetzt auf den `Expensive runs`-Punkt im Verification plan jedes Changes.\n- **Testlauf als Hintergrundjob der Session:** Ein solcher Job überlebt keinen Neustart der Session. Der Lauf startet jetzt als eigener `nohup`-Prozess mit pid-Datei und wird nach einem Neustart wieder aufgenommen. Dabei habe ich drei Fallen im Projekt abgefangen:\n  - `e2e.sh` ruft die CLI aus dem eigenen Checkout auf. Der Lauf bekommt deshalb einen eigenen Worktree auf dem zu prüfenden Commit, sonst ändert ein Branch-Wechsel der Session den Code mitten im Lauf.\n  - Sobald die Config-Datei existiert, würde eine echte Stopwort-Config des Owners die Zählung verfälschen. Der Lauf bekommt deshalb ein leeres `XDG_CONFIG_HOME`.\n  - Bricht `set -e` ab, etwa bei einem Download-Fehler oder vollem Speicher, gibt das Skript keine Zeile aus. Ein Wrapper schreibt jetzt `E2E START` und `E2E END <sha> rc=<n>`. Die Session wird bei `^E2E (START|FAIL|PASS|END)` geweckt, bei den 400 `E2E OK`-Zeilen nicht. Fehler im Testaufbau werden getrennt von Produktfehlern gezählt.\n- **CSV-Gegenprobe prüfte nichts:** `--format csv --top 0` scheitert schon heute an `--top`, egal was der CSV-Code tut. Neu ist `--format yaml`, das weiterhin mit `unknown format yaml` scheitern muss.\n- **Reihenfolge der Slices:** `config-file` kommt jetzt vor `csv-output`, weil dort das größte offene Risiko liegt. Für die Config gilt jetzt der Standard-Pfad `$HOME/.config`, wenn `XDG_CONFIG_HOME` fehlt, damit diese Entscheidung nicht offen bleibt.\n- **Prüfbare Done-when-Punkte:** Jeder Punkt hat jetzt einen konkreten Befehl, etwa `jq -e …` für JSON und einen `diff` gegen die normale Ausgabe für CSV. Beim Stopwort-Test zeigt eine Gegenprobe ohne Config, dass `the` sonst wirklich erscheint.\n- **Fortschrittsprotokoll:** Es liegt jetzt in `docs/roadmap-output-formats-progress.md`, mit dem Zeilenformat `<UTC> <slice> <state> <commit>`. Die Zustände sind `planned/applied/merged/paused/stopped`; `reviewed` und `gated` aus dem Entwurf habe ich gestrichen. Jede Zeile wird sofort auf `main` committet, und keine Zeile wird nachträglich geändert.\n- **Fragen und Abbrüche:**\n  - Ein `gate-convergence` STOP ist jetzt eine Frage an dich, mit `paused`-Zeile, und keine Abbruchregel mehr.\n  - Neue Abbruchregeln greifen bei fremden Änderungen im Checkout, bei einer offenen Design-Entscheidung, wenn der Corpus-Mirror nicht erreichbar ist (laut README nur aus dem Büronetz und aus CI) und bei weniger als 20 GB Speicher.\n  - Die Session darf nur einen Testlauf zur Zeit starten.\n- **Weitere Ergänzungen:**\n  - Beim Wiederaufsetzen prüft die Session zuerst `git status` und die Unterlagen des offenen Slices.\n  - Erst kurz vor dem Gesamt-Review gleicht sie README und `docs/architecture.md` an die neuen Namen an.\n  - Fix-Runden verweisen jetzt auf die Carry-Regel aus review-work.\n  - Der Prompt enthält jetzt die Erlaubnis, die vorgeschlagenen Changes umzusetzen, in der Form, die `opsx-propose` verlangt.\n- **`.gitignore`:** Ich habe `/.worktrees/` ergänzt, sonst stünden die Slice- und Testlauf-Worktrees bei jedem Wiederaufsetzen ungetrackt in `git status`.\n\n## Goal-Prompt\n\n```markdown\n## Objective\nWork through `docs/roadmap-output-formats.md`, section `## Goal mode`, slice by slice under its execution policy.\n\n## Suc"
+        }
+      ]
+    }
+  ]
+}
