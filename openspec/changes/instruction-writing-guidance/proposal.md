@@ -13,10 +13,12 @@ A measurement on 2026-12-16 across three goal runs (onara KMP serial, weaver M4a
   - keep numbers for cases where the number itself is the point, such as a measured threshold, and describe the trade-off elsewhere;
   - reserve hard words for boundaries (irreversible actions, credentials, things that broke before), each saying when it applies and why;
   - look at how runs actually went before adding or removing structure.
-- **The S6 check becomes permanent.** The first check of `openspec/changes/archive/2026-12-16-instruction-audit/check-audit.ts` moves into `team-config/tests`: every fork-owned all-caps `MUST` or `NEVER` states in its section when it applies and why. The test then covers new text, not only the text the audit saw.
+- **The S6 check becomes permanent.** Check 4 (`kept`) of `openspec/changes/archive/2026-12-16-instruction-audit/check-audit.ts` moves into `team-config/tests`: every fork-owned all-caps `MUST` or `NEVER` states in its section when it applies and why. The test then covers new text, not only the text the audit saw.
 - **Managed skills and lessons.** `manage_skill` and `learn` write without a file edit, so a glob rule may never load for them. The change gives that path the guidance through one of two options, decided in design:
   - a rule scoped to those tools (`scope: tool:manage_skill`), which costs one interrupt per session;
   - one line in `team-config/agent/AGENTS.md`, which costs a few tokens in every request.
+
+  design.md, Decision 1, takes the first, folded into the guidance rule itself.
 - **Retrofit through review.** `context-review` uses the guidance as its yardstick, so existing text moves toward it where it is still relevant, at the pace of the monthly review rather than in one sweep.
 
 Not changed: the boundary rules `destructive-git-consent`, `ui-automation-credentials`, `worktrees` and `merge-gate-proof` (byte-identical, as in S6); upstream-owned prompts and tool text in `packages/`; normative `SHALL`/`MUST` in OpenSpec specs; the `goal-roadmap` skill (next change).
@@ -30,10 +32,10 @@ Not changed: the boundary rules `destructive-git-consent`, `ui-automation-creden
 
 ## Impact
 
-- `team-config/agent/rules/`: one new rule. Its listing counts against the `lesson-filing` budget (at most 3,900 characters for rules listed in every request), so its description stays short, or it carries no description and loads by glob alone.
-- `team-config/tests/`: one new test, plus its negative fixtures.
+- `team-config/agent/rules/`: one new rule. design.md, Decision 1, makes it a TTSR rule scoped to instruction-file writes and to `manage_skill` and `learn`, so it is not listed and costs nothing against the `lesson-filing` budget (at most 3,900 characters for rules listed in every request).
+- `team-config/tests/`: two new tests (the obligation check with its negative fixtures and its ledger `obligations.md`, and the guidance rule's trigger test).
 - `team-config/agent/skills/context-review/SKILL.md`: a pointer to the guidance in its review criteria.
-- `team-config/agent/AGENTS.md` or a tool-scoped rule, per the design decision above.
+- No `team-config/agent/AGENTS.md` line: the same rule's tool scope covers the `manage_skill`/`learn` path (design.md, Decision 1).
 - Fork-owned text that the permanent test finds without a condition or reason gets one in this change. S6 left none in its scope, so this covers only text added since 2026-12-12.
 - Base: `openspec/specs/team-instruction-text/spec.md` on `main` (archive of `instruction-audit`, `f6d403e193`). Its requirement "Obligations state their condition and reason" is bound to the audit record today; this change generalises it.
 - Personal skills outside `team-config` (for example a `rules-review` skill in a personal skill directory) are not changed here.
