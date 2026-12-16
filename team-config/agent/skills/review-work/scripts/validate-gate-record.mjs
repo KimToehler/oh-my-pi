@@ -3,6 +3,7 @@ import { execFileSync, spawnSync } from "node:child_process"
 import { createHash } from "node:crypto"
 import { readFileSync, realpathSync, statSync } from "node:fs"
 import path from "node:path"
+import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
 import { buildBundle, bundleDigest, FolderPlanError, snapshotFolder } from "./folder-plan.mjs"
 import { MAX_ARTIFACT_BYTES, RECORD_SCHEMA } from "./gate-layout.mjs"
@@ -778,16 +779,133 @@ function checkTrailerFile(file, { invocation, verdict }, planText) {
   return "passed"
 }
 
+// `qa.mjs` of the app-qa-drivers skill installed next to review-work: `<skills>/app-qa-drivers/scripts/`, both in the
+// source tree and in an installed agent directory.
+const QA_SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "app-qa-drivers", "scripts", "qa.mjs")
+
+// The app QA evidence scan of one file, run from the repository root so `qa.mjs` loads that root's configuration.
+// Its stdout and stderr are discarded: they name the file and, redacted, what it found.
+function scanVerdict(repo, file) {
+  if (statSync(QA_SCRIPT, { throwIfNoEntry: false }) === undefined) return "scan did not run"
+  const result = spawnSync(process.execPath, [QA_SCRIPT, "scan", file], { cwd: repo, stdio: "ignore" })
+  if (result.status === 0) return null
+  return result.status === 1 ? "scan found a file" : "scan did not run"
+}
+
+// --follow-ups: what `/opsx-archive` step 5 collects from a stored record, read without opening the record. It checks
+// each bound file against its digest and, in a repository with `.omp/app-qa.json`, the app QA scan, and nothing else of
+// the gate: archive runs after the merge, so HEAD is past `reviewed_sha`, and the gate already judged the record. In
+// such a repository every byte on either stream is a fixed report word, an argv value, a scanned-clean bound file or a
+// string of a scanned-clean record holding no backslash, so a `blocked` message there names a field and quotes no
+// record value. The mode writes no file.
+function followUps(values) {
+  for (const flag of ["plan", "plan-only", "trailer", "invocation", "verdict"]) {
+    if (values[flag] !== undefined) block("follow-ups", `--follow-ups reads a record alone; drop --${flag}`)
+  }
+  if (!values.record) block("record", "--record is required")
+  const repo = values.repo ?? execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim()
+  // `qa.mjs` takes its configuration from the toplevel, so a --repo below it would skip the scan.
+  const toplevel = spawnSync("git", ["-C", repo, "rev-parse", "--show-toplevel"], { encoding: "utf8" })
+  if (toplevel.status !== 0 || tryRealpath(repo) !== tryRealpath(toplevel.stdout.trim())) {
+    block("repo", "--follow-ups needs --repo to be the repository root that git rev-parse --show-toplevel prints")
+  }
+  const scanned = statSync(path.join(repo, ".omp", "app-qa.json"), { throwIfNoEntry: false }) !== undefined
+  const header = `follow-ups of ${values.record}`
+  const recordPath = path.resolve(repo, values.record)
+  assertInsideRepo(repo, values.record, "record")
+  if (statSync(recordPath, { throwIfNoEntry: false }) === undefined) return `follow-ups: no gate record at ${values.record}\n`
+  const recordBytes = readBytes(recordPath, "record")
+  if (scanned) {
+    // Raw bytes first, then the backslash rule: without an escape every decoded string equals the bytes the scan read.
+    const reason = scanVerdict(repo, recordPath) ?? (recordBytes.includes(0x5c) ? "record string escaped" : null)
+    if (reason !== null) return `${header}\nwithheld ${values.record}: ${reason}\n`
+  }
+  let record
+  try {
+    record = JSON.parse(recordBytes.toString("utf8"))
+  } catch (error) {
+    block("record", scanned || !(error instanceof Error) ? "is not valid JSON" : `is not valid JSON: ${error.message}`)
+  }
+  if (record === null || typeof record !== "object" || Array.isArray(record)) block("record", "must be a JSON object")
+  if (record.schema !== RECORD_SCHEMA) block("schema", `must be ${RECORD_SCHEMA}`)
+  if (!Array.isArray(record.verdicts)) block("verdicts", "must be an array")
+  const wholeDiff = record.whole_diff
+  if (wholeDiff === null || typeof wholeDiff !== "object" || Array.isArray(wholeDiff)) block("whole_diff", "must be an object")
+  const string = (value, field) => {
+    if (typeof value !== "string" || value === "" || value.includes("\n")) block(field, "must be a one-line string")
+    return value
+  }
+  const bound = record.verdicts.map((entry, index) => ({
+    invocation: string(entry?.invocation, `verdicts.${index}.invocation`),
+    file: string(entry?.trailer_artifact, `verdicts.${index}.trailer_artifact`),
+    digest: string(entry?.trailer_sha256, `verdicts.${index}.trailer_sha256`),
+    field: `verdicts.${index}.trailer_artifact`,
+  }))
+  if (wholeDiff.run === true) {
+    bound.push({ invocation: null, file: string(wholeDiff.report, "whole_diff.report"), digest: string(wholeDiff.report_sha256, "whole_diff.report_sha256"), field: "whole_diff.report" })
+  }
+  const withheld = []
+  const replies = []
+  const printed = new Set()
+  for (const { invocation, file, digest, field } of bound) {
+    try {
+      assertInsideRepo(repo, file, field)
+    } catch (error) {
+      if (error instanceof GateError) block(field, "resolves outside the repository")
+      throw error
+    }
+    const absolute = path.resolve(repo, file)
+    let reason = null
+    let bytes = null
+    if (statSync(absolute, { throwIfNoEntry: false }) === undefined) {
+      reason = "missing"
+    } else {
+      try {
+        bytes = readBytes(absolute, field)
+      } catch (error) {
+        // readBytes names the path, a record value; the field alone names the defect.
+        if (error instanceof GateError) block(field, "cannot be read or is above the size limit for a gate artifact")
+        throw error
+      }
+      if (createHash("sha256").update(bytes).digest("hex") !== digest) reason = "digest changed"
+      else if (scanned) reason = scanVerdict(repo, absolute)
+    }
+    if (reason !== null) {
+      withheld.push(Buffer.from(`withheld ${file}: ${reason}\n`))
+      continue
+    }
+    if (invocation !== null) printed.add(invocation)
+    replies.push(Buffer.from(`reply ${file}\n`), bytes)
+    if (bytes.length > 0 && bytes.at(-1) !== 0x0a) replies.push(Buffer.from("\n"))
+    replies.push(Buffer.from(`end reply ${file}\n`))
+  }
+  const downgrades = record.downgrades ?? []
+  if (!Array.isArray(downgrades)) block("downgrades", "must be an array")
+  const lines = downgrades.map((entry, index) => {
+    const invocation = string(entry?.invocation, `downgrades.${index}.invocation`)
+    const blocker = string(entry?.blocker, `downgrades.${index}.blocker`)
+    if (entry.disposition === "residual") return `not for follow-up ${invocation} ${blocker}\n`
+    if (entry.disposition !== "follow-up") block(`downgrades.${index}.disposition`, "must be residual or follow-up")
+    const verdict = bound.find((candidate) => candidate.invocation === invocation)
+    if (verdict === undefined) block(`downgrades.${index}.invocation`, "names no verdict of the record")
+    if (!printed.has(invocation)) return `withheld downgrade ${invocation} ${blocker}: trailer withheld\n`
+    return `downgrade ${invocation} ${blocker} (trailer ${verdict.file}): ${string(entry.reason, `downgrades.${index}.reason`)}\n`
+  })
+  return Buffer.concat([Buffer.from(`${header}\n${lines.join("")}`), ...withheld, ...replies])
+}
+
 function main() {
   const { values } = parseArgs({ options: {
     record: { type: "string" },
     plan: { type: "string" },
     repo: { type: "string" },
     "plan-only": { type: "boolean" },
+    "follow-ups": { type: "boolean" },
     trailer: { type: "string" },
     invocation: { type: "string" },
     verdict: { type: "string" },
   }, strict: true })
+  if (values["follow-ups"]) return followUps(values)
   if (!values.plan) block("plan", "--plan is required")
   // --trailer checks one stored reviewer reply as soon as it arrives, before any record exists.
   // --invocation and --verdict say what the reply is checked against, so they belong to it alone.
@@ -839,8 +957,12 @@ function main() {
 
 // stdout carries exactly one outcome word (passed | overridden | blocked); stderr carries the
 // blocking field and reason. The exit code stays the gate: 0 for passed or overridden, 1 for blocked.
+// --follow-ups replaces the outcome word with its report (or the bare `follow-ups: no gate record at`
+// line) and exits 0, and keeps `blocked` with exit 1 for a refused invocation or an unparseable record.
 try {
-  console.log(main())
+  const outcome = main()
+  if (typeof outcome === "string" && !outcome.endsWith("\n")) console.log(outcome)
+  else process.stdout.write(outcome)
 } catch (error) {
   console.log("blocked")
   if (error instanceof GateError) {

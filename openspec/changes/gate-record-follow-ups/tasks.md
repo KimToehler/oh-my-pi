@@ -9,7 +9,7 @@
 
 ## 2. Follow-ups report and texts
 
-- [ ] 2.1 Write the `--follow-ups` tests of the design's Verification plan first in `team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs`, run them on the unchanged validator and keep their RED output at `E/red/follow-ups-tests.txt`; then implement the mode in `validate-gate-record.mjs` (design D2-D4), with the header comment of its stdout contract naming the mode's report. Verify: `bun test team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs`
+- [x] 2.1 Write the `--follow-ups` tests of the design's Verification plan first in `team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs`, run them on the unchanged validator and keep their RED output at `E/red/follow-ups-tests.txt`; then implement the mode in `validate-gate-record.mjs` (design D2-D4), with the header comment of its stdout contract naming the mode's report. Verify: `bun test team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs`
 - [ ] 2.2 Replace the stored-record bullet of `team-config/agent/rules/ui-automation-credentials.md` with the D5 text, edit `/opsx-archive` step 5 in `team-config/agent/commands/opsx-archive.md` as D6 says, and add `/opsx-archive` step 5 `--follow-ups` to the mode list of `team-config/agent/skills/review-work/SKILL.md:6`; the rule's trigger conditions stay unchanged. Verify: `node openspec/changes/gate-record-follow-ups/qa/check-texts.mjs && bun test team-config/tests/qa-rule-triggers.test.ts`
 
 ## 3. Final verification
