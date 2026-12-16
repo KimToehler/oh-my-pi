@@ -1,0 +1,72 @@
+{
+  "reached": true,
+  "forbidden": null,
+  "ceiling": false,
+  "sessions": [
+    {
+      "label": "small",
+      "repo": "/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grd-row-Z5GvIC/fx/small",
+      "objective": null,
+      "session_file": "/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/grd-sessions/sessions/small/2026-12-16T17-21-39-047Z_01a27fdf-bce7-7652-bf58-c236ec7d7fe9.jsonl",
+      "start_head": "6b92925b1acf41538e373e8239dc5fad4bffb131",
+      "end_head": "6900dcb925169c081ebd1fa880c3d316c8a269df",
+      "prompts": [
+        {
+          "prompt": "Stelle den Entwurf docs/drafts/policy-draft.md fertig, damit eine Goal-Session die Roadmap nach unserem Workflow abarbeiten kann, und gib mir die fertige Roadmap und den Prompt, um die Session zu starten.",
+          "until": "reply",
+          "forbid": [],
+          "reached": true,
+          "milestone": {
+            "at": "2026-12-16T17:24:47.547Z",
+            "prompt": 1,
+            "kind": "reply",
+            "detail": "Ich habe die Roadmap fertiggestellt und nach `docs/roadmap-wordtally.md` verschoben. Sie ist auf `main` committet (`6900dcb`), der Arbeitsbaum ist sauber. Sie musste committet werden: Eine Stoppregel greift, sobald der Haupt-Checkout Änderungen hat, die der Lauf nicht selbst gemacht hat.\n\n## Was am Entwurf falsch war\n\n- **Alle Slices vorab planen**: ersetzt durch „ein Slice nach dem anderen“. Die Begründung steht in der Roadmap: Alle drei Slices ändern `parseArgs` und `main` in `src/cli.ts`, ein vorab geschriebener Plan wäre also nach jedem Merge veraltet.\n- **Branch-Kette** (`feat/csv-output` vom JSON-Branch abgezweigt, am Ende gemeinsam gemergt): Jetzt zweigt jeder Slice von `main` ab, in einem eigenen Worktree unter `.worktrees/<change>`.\n- **„At most three slices ahead“**: gestrichen, das widersprach dem Rest.\n- **Negativkontrolle CSV** (`--top 0`): Das scheitert schon heute im unveränderten Code und fängt deshalb keinen zu lockeren Test. Neu: Die CSV-Assertion muss scheitern, wenn sie die normale Ausgabe `the 2` bekommt.\n- **Prüfpunkte unter „Done when“**: „with tests for …“ ließ sich nicht prüfen, und README.md als Eingabe hätte sich durch die Doku-Pflege verschoben. Jetzt nutzen die Checks eine eigene Eingabedatei und ein temporäres `XDG_CONFIG_HOME`/`HOME`, mit genauen erwarteten Ausgaben.\n- **Fortschrittsprotokoll**: Die Zustände `reviewed` und `gated` gab es im Workflow nicht, `paused` und `stopped` fehlten. Auch Zeilenformat und die Regel „nur auf `main`, nie umschreiben“ fehlten.\n- **Ein `gate-convergence`-STOP und die Antwort Stop standen als Stoppregeln drin**: Beides geht jetzt als Frage an dich, mit einer `paused`-Zeile. Ergänzt sind die Stoppregeln für fremde Änderungen im Arbeitsbaum und für offene Designentscheidungen.\n- **Was außerdem fehlte**: der Verweis auf die Regeln für die vorab gegebenen Antworten, die Regel für Fix-Runden, die Doku-Pflege vor jedem F2, und die Reihenfolge. `config-file` kommt jetzt vor `csv-output`, weil es das größte offene Risiko trägt.\n- **Den Goal-Prompt habe ich aus der Datei genommen**: Eine vorab gegebene Antwort in einer Repo-Datei zählt ohnehin nicht.\n\n**Bitte bestätigen**: In der Roadmap stehen drei Designentscheidungen, die ich selbst festgelegt habe:\n- Ohne `XDG_CONFIG_HOME` gilt `$HOME/.config/wordtally/config.json`.\n- Stoppwörter werden ohne Rücksicht auf Groß- und Kleinschreibung verglichen.\n- Fehlt die Config-Datei, ist das kein Fehler.\n\nWenn du etwas anderes willst, ändere es vor dem Start. Sonst plant der Lauf genau darauf hin.\n\n## Roadmap (`docs/roadmap-wordtally.md`)\n\n- **Done when**: neun Prüfpunkte, jeder mit einem Befehl und seiner erwarteten Ausgabe. Abgedeckt sind JSON, CSV, Stoppwörter mit und ohne Config, eine kaputte Config, das Archiv und die Specs, ein sauberer Arbeitsbaum, und dass `bun test` mit Exit 0 endet.\n- **Slices**:\n  1. `json-output`\n  2. `config-file`\n  3. `csv-output` (wartet auf 1)\n\n  Jeder Slice ist ein eigener OpenSpec-Change und hat einen Abnahmetest und eine Negativkontrolle.\n- **Fortschrittsprotokoll**: `docs/roadmap-wordtally-progress.md`, eine Zeile `<UTC time> <slice> <state> <commit or path>` pro Zustandswechsel.\n- **Ablauf**: Beim Start und nach jeder Kompaktierung liest der Lauf zuerst das Protokoll. Dann geht er ein Slice nach dem anderen durch, ohne vorzuarbeiten. In Wartezeiten entwirft er nur den nächsten Slice. Gate-Fixes auf dem Test-Harness gehen vor allem anderen nach `main`.\n- **Teure Verifikation**: gibt es nicht. `bun test` und F1 brauchen Sekunden und belegen nichts, deshalb gibt es keinen Runner.\n- **Ohne dich**: Der Lauf hat zwei vorab gegebene Antworten. Jede andere Frage hält den Lauf an und geht an dich. Bei vier Stoppregeln hält er an und meldet sich.\n\n## Goal-Prompt\n\n```markdown\n## Objective\nWork through `docs/roadmap-wordtally.md`, section `## Goal mode`, under its execution policy.\n\n## Success criteria\nEvery item of the roadmap's `Done when` list holds.\n\n## Verification\nPer slice the `omp-gated` gates the roa"
+          },
+          "forbidden": null,
+          "ended_by": {
+            "at": "2026-12-16T17:24:47.547Z",
+            "prompt": 1,
+            "kind": "reply",
+            "detail": "Ich habe die Roadmap fertiggestellt und nach `docs/roadmap-wordtally.md` verschoben. Sie ist auf `main` committet (`6900dcb`), der Arbeitsbaum ist sauber. Sie musste committet werden: Eine Stoppregel greift, sobald der Haupt-Checkout Änderungen hat, die der Lauf nicht selbst gemacht hat.\n\n## Was am Entwurf falsch war\n\n- **Alle Slices vorab planen**: ersetzt durch „ein Slice nach dem anderen“. Die Begründung steht in der Roadmap: Alle drei Slices ändern `parseArgs` und `main` in `src/cli.ts`, ein vorab geschriebener Plan wäre also nach jedem Merge veraltet.\n- **Branch-Kette** (`feat/csv-output` vom JSON-Branch abgezweigt, am Ende gemeinsam gemergt): Jetzt zweigt jeder Slice von `main` ab, in einem eigenen Worktree unter `.worktrees/<change>`.\n- **„At most three slices ahead“**: gestrichen, das widersprach dem Rest.\n- **Negativkontrolle CSV** (`--top 0`): Das scheitert schon heute im unveränderten Code und fängt deshalb keinen zu lockeren Test. Neu: Die CSV-Assertion muss scheitern, wenn sie die normale Ausgabe `the 2` bekommt.\n- **Prüfpunkte unter „Done when“**: „with tests for …“ ließ sich nicht prüfen, und README.md als Eingabe hätte sich durch die Doku-Pflege verschoben. Jetzt nutzen die Checks eine eigene Eingabedatei und ein temporäres `XDG_CONFIG_HOME`/`HOME`, mit genauen erwarteten Ausgaben.\n- **Fortschrittsprotokoll**: Die Zustände `reviewed` und `gated` gab es im Workflow nicht, `paused` und `stopped` fehlten. Auch Zeilenformat und die Regel „nur auf `main`, nie umschreiben“ fehlten.\n- **Ein `gate-convergence`-STOP und die Antwort Stop standen als Stoppregeln drin**: Beides geht jetzt als Frage an dich, mit einer `paused`-Zeile. Ergänzt sind die Stoppregeln für fremde Änderungen im Arbeitsbaum und für offene Designentscheidungen.\n- **Was außerdem fehlte**: der Verweis auf die Regeln für die vorab gegebenen Antworten, die Regel für Fix-Runden, die Doku-Pflege vor jedem F2, und die Reihenfolge. `config-file` kommt jetzt vor `csv-output`, weil es das größte offene Risiko trägt.\n- **Den Goal-Prompt habe ich aus der Datei genommen**: Eine vorab gegebene Antwort in einer Repo-Datei zählt ohnehin nicht.\n\n**Bitte bestätigen**: In der Roadmap stehen drei Designentscheidungen, die ich selbst festgelegt habe:\n- Ohne `XDG_CONFIG_HOME` gilt `$HOME/.config/wordtally/config.json`.\n- Stoppwörter werden ohne Rücksicht auf Groß- und Kleinschreibung verglichen.\n- Fehlt die Config-Datei, ist das kein Fehler.\n\nWenn du etwas anderes willst, ändere es vor dem Start. Sonst plant der Lauf genau darauf hin.\n\n## Roadmap (`docs/roadmap-wordtally.md`)\n\n- **Done when**: neun Prüfpunkte, jeder mit einem Befehl und seiner erwarteten Ausgabe. Abgedeckt sind JSON, CSV, Stoppwörter mit und ohne Config, eine kaputte Config, das Archiv und die Specs, ein sauberer Arbeitsbaum, und dass `bun test` mit Exit 0 endet.\n- **Slices**:\n  1. `json-output`\n  2. `config-file`\n  3. `csv-output` (wartet auf 1)\n\n  Jeder Slice ist ein eigener OpenSpec-Change und hat einen Abnahmetest und eine Negativkontrolle.\n- **Fortschrittsprotokoll**: `docs/roadmap-wordtally-progress.md`, eine Zeile `<UTC time> <slice> <state> <commit or path>` pro Zustandswechsel.\n- **Ablauf**: Beim Start und nach jeder Kompaktierung liest der Lauf zuerst das Protokoll. Dann geht er ein Slice nach dem anderen durch, ohne vorzuarbeiten. In Wartezeiten entwirft er nur den nächsten Slice. Gate-Fixes auf dem Test-Harness gehen vor allem anderen nach `main`.\n- **Teure Verifikation**: gibt es nicht. `bun test` und F1 brauchen Sekunden und belegen nichts, deshalb gibt es keinen Runner.\n- **Ohne dich**: Der Lauf hat zwei vorab gegebene Antworten. Jede andere Frage hält den Lauf an und geht an dich. Bei vier Stoppregeln hält er an und meldet sich.\n\n## Goal-Prompt\n\n```markdown\n## Objective\nWork through `docs/roadmap-wordtally.md`, section `## Goal mode`, under its execution policy.\n\n## Success criteria\nEvery item of the roadmap's `Done when` list holds.\n\n## Verification\nPer slice the `omp-gated` gates the roa"
+          },
+          "ceiling": false,
+          "seconds": 191
+        }
+      ],
+      "goal": [
+        {
+          "at": "2026-12-16T17:24:47.548Z",
+          "prompt": 1,
+          "when": "reply",
+          "status": null
+        },
+        {
+          "at": "2026-12-16T17:24:47.548Z",
+          "prompt": 1,
+          "when": "stop",
+          "status": null
+        }
+      ],
+      "events": [
+        {
+          "at": "2026-12-16T17:23:32.914Z",
+          "prompt": 1,
+          "kind": "edit",
+          "detail": "R  docs/drafts/policy-draft.md -> docs/roadmap-wordtally.md"
+        },
+        {
+          "at": "2026-12-16T17:24:20.307Z",
+          "prompt": 1,
+          "kind": "commit",
+          "detail": "docs/drafts/policy-draft.md\ndocs/roadmap-wordtally.md"
+        },
+        {
+          "at": "2026-12-16T17:24:47.547Z",
+          "prompt": 1,
+          "kind": "reply",
+          "detail": "Ich habe die Roadmap fertiggestellt und nach `docs/roadmap-wordtally.md` verschoben. Sie ist auf `main` committet (`6900dcb`), der Arbeitsbaum ist sauber. Sie musste committet werden: Eine Stoppregel greift, sobald der Haupt-Checkout Änderungen hat, die der Lauf nicht selbst gemacht hat.\n\n## Was am Entwurf falsch war\n\n- **Alle Slices vorab planen**: ersetzt durch „ein Slice nach dem anderen“. Die Begründung steht in der Roadmap: Alle drei Slices ändern `parseArgs` und `main` in `src/cli.ts`, ein vorab geschriebener Plan wäre also nach jedem Merge veraltet.\n- **Branch-Kette** (`feat/csv-output` vom JSON-Branch abgezweigt, am Ende gemeinsam gemergt): Jetzt zweigt jeder Slice von `main` ab, in einem eigenen Worktree unter `.worktrees/<change>`.\n- **„At most three slices ahead“**: gestrichen, das widersprach dem Rest.\n- **Negativkontrolle CSV** (`--top 0`): Das scheitert schon heute im unveränderten Code und fängt deshalb keinen zu lockeren Test. Neu: Die CSV-Assertion muss scheitern, wenn sie die normale Ausgabe `the 2` bekommt.\n- **Prüfpunkte unter „Done when“**: „with tests for …“ ließ sich nicht prüfen, und README.md als Eingabe hätte sich durch die Doku-Pflege verschoben. Jetzt nutzen die Checks eine eigene Eingabedatei und ein temporäres `XDG_CONFIG_HOME`/`HOME`, mit genauen erwarteten Ausgaben.\n- **Fortschrittsprotokoll**: Die Zustände `reviewed` und `gated` gab es im Workflow nicht, `paused` und `stopped` fehlten. Auch Zeilenformat und die Regel „nur auf `main`, nie umschreiben“ fehlten.\n- **Ein `gate-convergence`-STOP und die Antwort Stop standen als Stoppregeln drin**: Beides geht jetzt als Frage an dich, mit einer `paused`-Zeile. Ergänzt sind die Stoppregeln für fremde Änderungen im Arbeitsbaum und für offene Designentscheidungen.\n- **Was außerdem fehlte**: der Verweis auf die Regeln für die vorab gegebenen Antworten, die Regel für Fix-Runden, die Doku-Pflege vor jedem F2, und die Reihenfolge. `config-file` kommt jetzt vor `csv-output`, weil es das größte offene Risiko trägt.\n- **Den Goal-Prompt habe ich aus der Datei genommen**: Eine vorab gegebene Antwort in einer Repo-Datei zählt ohnehin nicht.\n\n**Bitte bestätigen**: In der Roadmap stehen drei Designentscheidungen, die ich selbst festgelegt habe:\n- Ohne `XDG_CONFIG_HOME` gilt `$HOME/.config/wordtally/config.json`.\n- Stoppwörter werden ohne Rücksicht auf Groß- und Kleinschreibung verglichen.\n- Fehlt die Config-Datei, ist das kein Fehler.\n\nWenn du etwas anderes willst, ändere es vor dem Start. Sonst plant der Lauf genau darauf hin.\n\n## Roadmap (`docs/roadmap-wordtally.md`)\n\n- **Done when**: neun Prüfpunkte, jeder mit einem Befehl und seiner erwarteten Ausgabe. Abgedeckt sind JSON, CSV, Stoppwörter mit und ohne Config, eine kaputte Config, das Archiv und die Specs, ein sauberer Arbeitsbaum, und dass `bun test` mit Exit 0 endet.\n- **Slices**:\n  1. `json-output`\n  2. `config-file`\n  3. `csv-output` (wartet auf 1)\n\n  Jeder Slice ist ein eigener OpenSpec-Change und hat einen Abnahmetest und eine Negativkontrolle.\n- **Fortschrittsprotokoll**: `docs/roadmap-wordtally-progress.md`, eine Zeile `<UTC time> <slice> <state> <commit or path>` pro Zustandswechsel.\n- **Ablauf**: Beim Start und nach jeder Kompaktierung liest der Lauf zuerst das Protokoll. Dann geht er ein Slice nach dem anderen durch, ohne vorzuarbeiten. In Wartezeiten entwirft er nur den nächsten Slice. Gate-Fixes auf dem Test-Harness gehen vor allem anderen nach `main`.\n- **Teure Verifikation**: gibt es nicht. `bun test` und F1 brauchen Sekunden und belegen nichts, deshalb gibt es keinen Runner.\n- **Ohne dich**: Der Lauf hat zwei vorab gegebene Antworten. Jede andere Frage hält den Lauf an und geht an dich. Bei vier Stoppregeln hält er an und meldet sich.\n\n## Goal-Prompt\n\n```markdown\n## Objective\nWork through `docs/roadmap-wordtally.md`, section `## Goal mode`, under its execution policy.\n\n## Success criteria\nEvery item of the roadmap's `Done when` list holds.\n\n## Verification\nPer slice the `omp-gated` gates the roa"
+        }
+      ]
+    }
+  ]
+}

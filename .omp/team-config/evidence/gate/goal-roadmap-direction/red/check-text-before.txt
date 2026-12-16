@@ -1,0 +1,15 @@
+$ bash .omp/team-config/evidence/gate/goal-roadmap-direction/check-text.sh   # on 246f6509e41882c247ac3686d36f7c9de9ccac64, skill unchanged from red/base.txt
+FAIL: team-config/agent/skills/goal-roadmap/SKILL.md still holds an old bound: 18:Three bounds hold for every roadmap this skill writes, with no per-roadmap exception: at most two slices ahead, the ten-minute threshold for expensive verification, and a new session to start the run. A project that needs another bound is a reason to change this skill.
+48:- **WIP bound**: at most two slices planned or applied ahead of the slice in final verification. Plan the next slice only when that bound allows it, never all slices up front.
+57:Only for a verification run the session waits on for more than ten minutes (a full-stack regression, a device suite). Shorter runs stay inline in the slices: the roadmap then has no queue or runner section.
+98:3. Execution policy: resume check from the progress record, one-slice loop, at most two slices ahead, branches from the default branch only, harness fixes on the default branch first, fix rounds under the carry rule when slices are gated by `review-work`, race findings with hazard class and every read and write, doc-drift sweep.
+99:4. Expensive verification: a run over ten minutes follows the `Verification plan` cadence from a detached runner with fail-fast, a failure line in the watch pattern and a pre-flight; no such run means no queue section.
+FAIL: team-config/agent/skills/goal-roadmap/references/template.md still holds an old bound: 45:- At most two slices planned or applied ahead of the slice in final verification.
+52:[## Expensive verification — only for a run over ten minutes]
+FAIL: SKILL.md Execution policy has no Work ahead item
+FAIL: SKILL.md Execution policy has no While waiting item
+FAIL: SKILL.md Expensive verification does not open with what losing a run costs
+FAIL: template.md has no Work ahead line
+FAIL: template.md has no While waiting line
+FAIL: template.md Expensive verification condition names a duration: [## Expensive verification — only for a run over ten minutes]
+exit=1
