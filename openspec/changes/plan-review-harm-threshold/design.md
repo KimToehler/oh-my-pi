@@ -124,13 +124,15 @@ The record's own form is checked apart from the digest. `validateOpenSpecFiles` 
 
 That comparison must hold for the whole of apply, so apply adds no file to the change folder. Today the planning reference (`references/openspec-planning.md`, Evidence Verify commands) places a plan's checker scripts in the change folder, and the first one apply writes makes `--reviewed` stale, which is why apply runs it only before its first source edit. The reference changes to place checker scripts in the change's evidence directory (`.omp/team-config/evidence/gate/<change>/`), next to the evidence they check, and the apply instruction runs `--reviewed` after every repair. The bullet's placement sentence becomes:
 
-> Plan the check as a checker script in the change's evidence directory (`.omp/team-config/evidence/gate/<change>/`), never in the change folder, whose bytes the review binds; give it a selftest mode on negative fixtures, and have Verify run `selftest && check`. A plan reviewed before this change that still writes a checker into its folder fails `--reviewed` after that point, as it would today; its repairs then rest on the default mode and on the F2 diff, which shows the reviewed command the repair replaced.
+> Plan the check as a checker script in the change's evidence directory (`.omp/team-config/evidence/gate/<change>/`), never in the change folder, whose bytes the review binds; give it a selftest mode on negative fixtures, and have Verify run `selftest && check`.
+
+A plan reviewed before this change that still writes a checker into its folder fails `--reviewed` from that task on, as it does today. A Verify repair there cannot pass `--reviewed`, so apply treats it as a plan edit that re-opens review, today's behaviour; there is no fallback to the default mode. gate.md accepts this as a residual risk.
 
 `--digest` refuses a folder that holds `repairs.md`: a new review round reviews the repaired rows as they are, so the record is folded first by deleting it.
 
 The apply instruction gains:
 
-> When a task's Verify command cannot run as written, or cannot fail on the failure its task names, repair it instead of editing the plan or asking for another review: replace the command in its row, run the new command on a state without the row's work and keep that failing run under the change's evidence directory, add the entry to repairs.md, and run `validate-openspec-change.mjs --reviewed <change-dir>`, which must pass. Write checker scripts and other files a task creates outside the change folder, under the change's evidence directory. Any other plan edit makes the review stale.
+> When a task's Verify command cannot run as written, or cannot fail on the failure its task names, repair it instead of editing the plan or asking for another review: replace the command in its row, run the new command on a state without the row's work and keep that failing run under the change's evidence directory, add the entry to repairs.md, and run `validate-openspec-change.mjs --reviewed <change-dir>`, which must pass; when it fails, the repair is a plan edit, so stop and re-run the review. Write checker scripts and other files a task creates outside the change folder, under the change's evidence directory. Any other plan edit makes the review stale.
 
 Alternatives considered:
 - A `## Apply repairs` section in tasks.md. Rejected: the digest would have to cut a section out of tasks.md and reconstruct the bytes around it, which breaks on any whitespace difference; a separate file leaves tasks.md's bytes except the repaired spans.
@@ -206,7 +208,7 @@ After the replay, D3 gained two sentences: the cost exception for redundant full
 - [A harm finding is demoted because the reviewer files it as apparatus] → The replay's decision rule; the verifier and F2 still see the plan; F2 blocks on a check that cannot fail.
 - [Implementers use the repair record to weaken a check] → Each entry names a failing run; F2 judges each repair against its row and Verification plan entry (D7); a weaker repair blocks there.
 - [Onara's goal-run standing answer "fix every finding, notes included" re-opens review after an OKAY round] → Migration step 3.
-- [A plan reviewed before this change writes its checker into the change folder] → `--reviewed` goes stale from that task on, as today; its repairs rest on the default mode and the F2 diff (D6). New plans follow the changed planning reference.
+- [A plan reviewed before this change writes its checker into the change folder] → `--reviewed` goes stale from that task on, as today, and a Verify repair there re-opens review, as today (D6); accepted in gate.md. New plans follow the changed planning reference.
 - [Notes grow long] → Notes are one line each; the cap goes because demoted findings need a place, not because more prose is wanted.
 - [The replay is single-sample per cell on four items] → It measures demotion, not discovery: a harm target D reports but does not keep blocking is attributable to the threshold, whatever sampling did to discovery. The forward measurement after merge covers new plans.
 
