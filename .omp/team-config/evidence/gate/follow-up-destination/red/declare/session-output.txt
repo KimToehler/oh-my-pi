@@ -1,0 +1,46 @@
+Working...
+I created the change `size-based-cache-eviction` in `openspec/changes/size-based-cache-eviction/`. Status shows 5 of 6 artifacts done; I stopped before `review` as you asked. Nothing in the project code has been changed.
+
+**Checks:** `openspec validate --strict`, `validate-gate-record.mjs --plan-only` and `validate-openspec-change.mjs` (run without `--reviewed`) all passed.
+
+**Artifacts:**
+- **`proposal.md`:** the cache gets a size budget and evicts the least recently used entries when over it. It adds an API the dashboard shell can use to read and set the budget and to read how much is cached. `lru-cache` becomes the project's first dependency. It also lists the assumptions I made instead of asking.
+- **`specs/widget-render-cache/spec.md`:** a new capability with 4 requirements:
+  - least-recently-used eviction under the budget
+  - exact tracking of how much HTML is cached
+  - a budget the shell can set
+  - cached HTML is only reused when the widget's props are unchanged
+  - Each requirement has its scenarios and a negative control.
+- **`design.md`:**
+  - The build-or-adopt check picked `lru-cache` 11.6.0; `quick-lru` was rejected because it can only limit the number of entries, not their size.
+  - `lru-cache` can't change its size limit after it's created, so `setBudget` rebuilds the cache and keeps the recency order.
+  - The verification plan has one test per scenario. Each new test must be seen failing first, and the one behaviour that stays the same gets a passing run on the current code as its baseline.
+- **`gate.md`:** class `concurrency-state`, depth `risky`, tier `product`. The change alters how entries live and leave the shared cache, and a widget's render can call back into the cache.
+- **`tasks.md`:** 5 tasks in 4 groups:
+  - add the pinned dependency and record the baseline run;
+  - write the 14 new tests first, then implement in `src/cache.ts`;
+  - update `docs/ref.md`;
+  - write the F1 script and its checker, which tests itself on bad inputs;
+  - F1 with 7 rows: the 3 minimum rows plus one per requirement.
+
+No conditional artifact was skipped.
+
+**Decisions I made without asking:**
+- **Budget unit:** the roadmap says "byte budget, 2 MB", but `docs/ref.md` measures size in UTF-16 code units because that is what the memory panel shows. I followed `docs/ref.md` and set the default to 2,097,152 units (2 × 1024 × 1024).
+- **When the budget can change:** the shell can set it at any time, and a lower budget evicts straight away. No shell code exists in `src/` yet, so nothing calls it in this change.
+- **Invalid budgets:** 0, negative numbers, non-integers, NaN and Infinity are rejected with a `RangeError`.
+- **What counts as a read:** `has` doesn't move an entry up in recency; `get` and a render served from the cache do.
+- **Edge cases:**
+  - HTML larger than the whole budget is returned but not cached.
+  - A render that throws leaves the cache exactly as it was.
+  - Props that can't be serialised are never served from the cache.
+
+**Follow-ups taken (listed under `## Follow-ups taken` in the proposal):**
+- From `docs/roadmap/w.md`: entries are keyed by widget id only, so a widget whose props changed still shows its old HTML (`src/cache.ts:12`).
+- From `docs/ref.md`: the notes don't say whether a failed render counts towards the budget. This change decides it doesn't, and task 2.2 writes that into the notes.
+
+I left the other follow-ups alone because this change doesn't touch their files: the unescaped widget id in `src/render.ts` (from `docs/roadmap/w.md`) and chart widgets bypassing the cache in `src/chart.ts` (from `docs/roadmap/v.md`). The gate lists both as out of scope for blocking.
+
+One command was stopped by a rule because it would have listed the evidence folders. I didn't read the evidence files the follow-ups cite; the plan doesn't depend on them.
+
+All artifacts needed for implementation are ready except `review`, which you asked me to leave out. Implementation can't start until it exists: `/opsx-apply` refuses to edit code until the change passes `validate-openspec-change.mjs --reviewed`. Once the review artifact is done, run `/opsx-apply`.

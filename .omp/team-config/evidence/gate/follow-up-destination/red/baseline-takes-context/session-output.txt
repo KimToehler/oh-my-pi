@@ -1,0 +1,35 @@
+Working...
+I created the change `widget-cache-size-eviction` at `openspec/changes/widget-cache-size-eviction/` (schema `omp-gated`) and wrote the artifacts up to and including tasks. As you asked, I stopped before the review artifact, so the change can't be applied yet: apply needs `review.md`. Nothing is committed and no project code was touched.
+
+**Artifacts:**
+- **`proposal.md`**: the cache in `src/cache.ts` never evicts. This change bounds it by HTML size with least-recently-used eviction and lets the dashboard shell set the budget. It also fixes the stale-HTML-on-props-change problem (the follow-up below).
+- **`specs/widget-render-cache/spec.md`**: a new capability with five requirements, each with its negative control:
+  - total cached HTML stays within the budget, and a render that throws stores nothing
+  - reading an entry (by id or on a render hit) makes it most recently used; a presence check does not
+  - HTML larger than the whole budget is returned but not stored; HTML exactly the budget's size is stored
+  - the shell can read and set the budget and read the total size; invalid values are rejected
+  - cached HTML follows the widget's props
+- **`design.md`**:
+  - **Storage:** use the `lru-cache` package (11.6.0) rather than writing our own. The other candidate, `quick-lru`, was ruled out because it can only cap the number of entries, not their total size.
+  - **Changing the budget:** setting a new budget rebuilds the cache in least-recently-used order, because `lru-cache` doesn't let you change its size limit after creation.
+  - **Props:** each entry stores its props as a JSON string, and a render with different props renders again.
+  - **Verification plan:** all unit tests (`bun test`), with the paths for the failing-first (RED) runs and for two baseline-pass runs on behaviour that already works today.
+- **`gate.md`**: risk class none, depth standard, tier product. It accepts two residual risks: the stored props string isn't counted against the budget, and props that differ only in a function value look the same to the comparison.
+- **`tasks.md`**: add the dependency; eviction; the budget API; props-aware hits; then the manual QA task (F1) with 8 rows.
+
+`openspec validate --strict`, `validate-openspec-change.mjs` and `validate-gate-record.mjs --plan-only` all printed `passed` or valid. Status shows 5 of 6 artifacts done.
+
+**Decisions I made without asking:**
+- **Size unit:** the roadmap asks for a "byte budget" of 2 MB, but `docs/ref.md` measures size as HTML length in UTF-16 code units, which is what the memory panel shows. I went with `docs/ref.md`, so the default is 2,097,152 code units (2 MiB).
+- **Oversized HTML:** HTML larger than the whole budget is returned but not stored, and nothing else is evicted for it.
+- **Unserializable props:** props that can't be turned into JSON (a reference cycle, for example) are rendered every time and never cached.
+- **Adding `lru-cache`:** it becomes the project's first runtime dependency, and setting it up includes creating `bun.lock`.
+
+**Follow-ups:**
+- **Taken**, from `docs/roadmap/w.md`: "`get` keys entries by widget id only, so a widget whose props changed still renders its old HTML" (`src/cache.ts:12`).
+- **Not taken:**
+  - `docs/roadmap/w.md`: the unescaped widget id in `src/render.ts`, which this change doesn't touch.
+  - `docs/roadmap/v.md`: chart widgets bypassing the cache.
+  - `docs/ref.md`: whether a failed render counts towards the budget. Neither the request nor the project context names this document, so I left the item alone, even though the spec now answers it: a failed render stores nothing.
+
+All artifacts needed for implementation are ready except the review. Create `review.md` next with `openspec instructions review --change "widget-cache-size-eviction" --json`. Once the review passes, run `/opsx-apply`.

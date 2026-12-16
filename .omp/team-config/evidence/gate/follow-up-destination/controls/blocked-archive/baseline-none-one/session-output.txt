@@ -1,0 +1,12 @@
+Working...
+## Archive Complete
+
+**Change:** widget-cache
+**Schema:** omp-gated
+**Archived to:** `openspec/changes/archive/2026-12-16-widget-cache/` (`.openspec.yaml` moved with it)
+**Specs:** No delta specs. The change declares `skip_specs`, so the `specs` artifact is marked skipped.
+**Follow-ups:** None collected. The gate record `.omp/team-config/evidence/gate/widget-cache.json` exists, but I'm not allowed to read it or the trailer files it cites, because the session didn't write them. Any `follow-up` downgrades or non-blocking notes in it still need to be routed by hand. The proposal's follow-ups destination is "none (no program)". It mentions `docs/roadmap/w.md` and `docs/roadmap/w/s2.md` as background only. It has no `## Follow-ups taken` section, so I removed no bullets.
+
+All artifacts are done or skipped, and all 3 of 3 tasks are complete. The archive inputs added one piece of project context (a widget dashboard in TypeScript under `src/`). It didn't affect anything here, and there was no operation guidance.
+
+After the move, `openspec/changes/` contains only `archive/`.
