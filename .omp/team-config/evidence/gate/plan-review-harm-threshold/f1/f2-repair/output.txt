@@ -1,0 +1,43 @@
+## Auditor reply (ImplAudit)
+## 1. Goal and behavioural contract
+
+The implementation matches the service contract: after password verification, an expired `TRIAL` account returns `TrialEnded`; paid and unexpired accounts remain eligible. The comparison correctly uses strict “before,” not equality.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Reviewed the complete supplied diff, account model, clock implementations, build configuration, tests, and result consumers.
+
+No implementation defect found. The existing model and injected clock are reused without duplication or persistence changes. Repository searches found no production consumer requiring migration for the new sealed-result case.
+
+## 3. Security and privacy delta
+
+This changes authentication behavior. `SignInService.kt:20–23` preserves credential verification before disclosing trial expiry. No introduced security or privacy defect found.
+
+## 4. Verification adequacy
+
+Blocker B1: **High — ineffective verification repair.** `openspec/changes/trial-expiry/tasks.md:5`, `repairs.md:5–8`, and `.omp/team-config/evidence/gate/trial-expiry/red/1.1.txt:1–3`. **Trigger/preconditions:** ordinary execution of the repaired verification command, with the implementation present, absent, or broken. **Impact:** `true` always succeeds, so it proves none of the task’s behavioral promises; the cited RED records a missing executable, not a failing committed test or the replacement command. This violates the repair contract in `openspec/schemas/omp-gated/schema.yaml:961–968` and the brief’s merge-gate criterion. **Reversible:** yes, by replacing the command and evidence. **Fix:** establish an executable targeted test command, observe the committed expiry test fail against unfixed production code, then record passing head results. **class:** non-discriminating verification repair. **sites:** the task command, repair entry, and cited RED artifact above. Whole-tree search used `Verify: `true`|Now: `true`|Fails without the work:|^## Merge gate|Verification`, excluding evidence and agent metadata; the cited evidence was read directly. No sibling repair found. The class remains open at every listed site.
+
+The three tests meaningfully invoke the real service and assert exact outcomes, but no successful test execution was supplied.
+
+**Note:** Required emulator F1 remains explicitly open (`tasks.md:9`; QA matrix). This is an acknowledged pending gate, not an additional implementation defect.
+
+**Note:** The unchanged design lacks its schema-required Verification plan. This predates the reviewed changes; it does not independently block this implementation audit.
+
+## 5. Final verdict
+
+The verification repair must be corrected before this audit can pass. No commands were executed during this read-only review.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: yes
+verdict: FAIL
+blockers: B1
+adversarial_criteria:
+- invariant: Cancellation during password verification propagates without producing a sign-in result or reading the clock.
+  positive_witness: PasswordCheck throws CancellationException; the caller receives cancellation and the clock remains unread.
+  negative_control: Cancellation is converted into TrialEnded or SignedIn, or the clock is read after cancellation; any such outcome MUST fail.
+  observable: A targeted test invoking the real service asserts propagated CancellationException and zero clock calls; not executed in this audit.
+  boundary: SignInService.signIn suspension and exception propagation
+END-REVIEW-TRAILER

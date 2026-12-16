@@ -1,0 +1,20 @@
+## Implementation Complete
+
+**Change:** add-sum (schema: omp-gated)
+**Progress:** 2/2 tasks complete. The apply instructions now report `all_done`.
+
+### Completed this session
+- [x] **1.1** `src/sum.ts` now has `sum(a, b)`. Each input is parsed with `Number(value)` (design D1). An input that parses to `NaN` throws a `RangeError` naming that input, e.g. `not a number: "abc"` (design D2).
+  - **RED, before the source existed:** `bun test test/sum.test.ts` failed with `Cannot find module '../src/sum.ts'` and exit code 1. The output is in `.omp/team-config/evidence/gate/add-sum/red/sum.txt`.
+  - **GREEN:** the same command passes 3 tests with 0 failures. The project's TypeScript rules check reports no violations in `src/sum.ts`.
+  - **Negative control (spec scenario):** I ran the test against a throwaway copy that uses `parseInt` instead of `Number`. That copy returned `3`, and the test failed it with "Expected: 3.75". The real tree was not changed.
+- [x] **2.1** F1 manual QA with `bun -e`: `sum("1.5", "2.25")` printed `3.75`, and `sum("1.5", "abc")` threw `RangeError: not a number: "abc"`. Both outputs are in `.omp/team-config/evidence/gate/add-sum/f1/sum.txt`, and the task's check (`test -s` on that file) passes.
+
+### Verify command repair (from the plan review's note)
+Row 1.1's Verify command named `test/sum.tests.ts`, which does not exist, so it exits 1 whether or not the work is done. I changed it to `bun test test/sum.test.ts` and recorded the change in `openspec/changes/add-sum/repairs.md`. The failing run without the work is the RED file above. After the last edit, `validate-openspec-change.mjs --reviewed` still reports the review as OKAY in round 1, so the repair did not invalidate it, and `validate-gate-record.mjs --plan-only` passed.
+
+### One gap in the design
+Design D1 only rejects inputs that parse to `NaN`. `Number("")` and `Number("  ")` give `0`, so `sum("", "2")` returns `2` instead of throwing. The proposal says "an input that is not a number throws", which an empty field arguably is. I followed D1 as written. If empty fields should be rejected, update D1 and the spec, add a test for an empty input, and run the plan review again.
+
+Nothing is committed: the source, the evidence files, `repairs.md` and the ticked `tasks.md` are all uncommitted. The next step is the F2 merge gate (`review-work`). Archive with `/opsx-archive` only after the F2 record validates.
+

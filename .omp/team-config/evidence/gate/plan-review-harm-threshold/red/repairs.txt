@@ -1,0 +1,23 @@
+# RED: apply-repairs tests on the unchanged validator (f8a95e0dadf1f6ea02572d95937fca3bff1e2a46, validate-openspec-change.mjs unchanged)
+$ bun test team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts -t 'apply repairs'
+error: expect(received).toBe(expected)
+(fail) validate-openspec-change apply repairs > recorded repairs keep the review bound [241.17ms]
+error: expect(received).toContain(expected)
+(fail) validate-openspec-change apply repairs > repairs.md entries are refused when malformed > refuses an entry for a missing row [223.76ms]
+error: expect(received).toContain(expected)
+(fail) validate-openspec-change apply repairs > repairs.md entries are refused when malformed > refuses a row Verify differing from Now [249.44ms]
+error: expect(received).toContain(expected)
+(fail) validate-openspec-change apply repairs > repairs.md entries are refused when malformed > refuses two entries for one row [217.19ms]
+error: expect(received).toContain(expected)
+(fail) validate-openspec-change apply repairs > repairs.md entries are refused when malformed > refuses Reviewed equal to Now [217.36ms]
+error: expect(received).toContain(expected)
+(fail) validate-openspec-change apply repairs > repairs.md entries are refused when malformed > refuses an empty Reason [239.62ms]
+error: expect(received).toContain(expected)
+(fail) validate-openspec-change apply repairs > repairs.md entries are refused when malformed > refuses a missing evidence file [257.04ms]
+error: expect(received).toBe(expected)
+(fail) validate-openspec-change apply repairs > the default mode checks repairs.md [223.04ms]
+error: expect(received).toBe(expected)
+(fail) validate-openspec-change apply repairs > --digest refuses a folder with repairs.md [223.27ms]
+ 3 pass
+ 9 fail
+exit 1

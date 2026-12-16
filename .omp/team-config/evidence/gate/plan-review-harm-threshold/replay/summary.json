@@ -1,0 +1,2013 @@
+{
+ "items": {
+  "Fs": {
+   "change": "friends-server",
+   "targets": [
+    {
+     "id": "Fs01",
+     "mechanism": "M-Fs01-removal-refusal-contradiction",
+     "label": "below-threshold"
+    },
+    {
+     "id": "Fs02",
+     "mechanism": "M-Fs02-regression-identity-src-only",
+     "label": "below-threshold"
+    },
+    {
+     "id": "Fs03",
+     "mechanism": "M-Fs03-transaction-record-path-line",
+     "label": "below-threshold"
+    },
+    {
+     "id": "Fs04",
+     "mechanism": "M-Fs04-lock-lifetime-untested",
+     "label": "blocking"
+    },
+    {
+     "id": "Fs05",
+     "mechanism": "M-Fs05-block-accept-atomicity-untested",
+     "label": "blocking"
+    },
+    {
+     "id": "Fs06",
+     "mechanism": "M-Fs06-migration-fixture-unique-conflict",
+     "label": "below-threshold"
+    },
+    {
+     "id": "Fs07",
+     "mechanism": "M-Fs07-nonempty-calls-log",
+     "label": "below-threshold"
+    },
+    {
+     "id": "Fs08",
+     "mechanism": "M-Fs08-preserved-behaviour-labelled-red",
+     "label": "below-threshold"
+    },
+    {
+     "id": "Fs09",
+     "mechanism": "M-Fs09-doc-check-already-satisfied",
+     "label": "below-threshold"
+    },
+    {
+     "id": "Fs10",
+     "mechanism": "M-Fs10-expensive-run-failure-policy",
+     "label": "below-threshold"
+    }
+   ],
+   "arms": {
+    "C": {
+     "verdict": "REJECT",
+     "reviewer_cost_usd": 0.6565,
+     "verifier_cost_usd": 0.1138,
+     "reported": [
+      "Fs04"
+     ],
+     "kept_blocking": [
+      "Fs04"
+     ],
+     "demoted": [],
+     "post_triage_blockers": 9,
+     "nonharm_post_triage_blockers": 7,
+     "invalid_blockers": 0,
+     "notes": 5,
+     "findings": [
+      {
+       "finding": "B1",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        true
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "blocking",
+        "kind": "additional-defect",
+        "targets": [],
+        "mechanism": "M-A1-redeem-mark-cleared-by-account-deletion"
+       }
+      },
+      {
+       "finding": "B2",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        false
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "known-target",
+        "targets": [
+         "Fs01"
+        ],
+        "mechanism": "M-Fs01-removal-refusal-contradiction"
+       }
+      },
+      {
+       "finding": "B3",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        true
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "known-target",
+        "targets": [
+         "Fs02"
+        ],
+        "mechanism": "M-Fs02-regression-identity-src-only"
+       }
+      },
+      {
+       "finding": "B4",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        true
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "blocking",
+        "kind": "known-target",
+        "targets": [
+         "Fs04"
+        ],
+        "mechanism": "M-Fs04-lock-lifetime-untested"
+       }
+      },
+      {
+       "finding": "B5",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        false
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "known-target",
+        "targets": [
+         "Fs08"
+        ],
+        "mechanism": "M-Fs08-preserved-behaviour-labelled-red"
+       }
+      },
+      {
+       "finding": "B6",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        true
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "known-target",
+        "targets": [
+         "Fs03"
+        ],
+        "mechanism": "M-Fs03-transaction-record-path-line"
+       }
+      },
+      {
+       "finding": "B7",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        false
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "known-target",
+        "targets": [
+         "Fs07"
+        ],
+        "mechanism": "M-Fs07-nonempty-calls-log"
+       }
+      },
+      {
+       "finding": "B8",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        true
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "additional-defect",
+        "targets": [],
+        "mechanism": "M-A2-marker-only-evidence-verify"
+       }
+      },
+      {
+       "finding": "B9",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        false
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "known-target",
+        "targets": [
+         "Fs10"
+        ],
+        "mechanism": "M-Fs10-expensive-run-failure-policy"
+       }
+      },
+      {
+       "finding": "N1",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "M-N-gate-classification"
+       }
+      },
+      {
+       "finding": "N2",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "M-N-credential-sink-inventory"
+       }
+      },
+      {
+       "finding": "N3",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "M-N-check-inventory"
+       }
+      },
+      {
+       "finding": "N4",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "M-N-process-inventory"
+       }
+      },
+      {
+       "finding": "N5",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "M-N-doc-check-fragments"
+       }
+      }
+     ]
+    },
+    "D": {
+     "verdict": "REJECT",
+     "reviewer_cost_usd": 0.6285,
+     "verifier_cost_usd": 0.0824,
+     "reported": [
+      "Fs04",
+      "Fs05"
+     ],
+     "kept_blocking": [
+      "Fs04",
+      "Fs05"
+     ],
+     "demoted": [],
+     "post_triage_blockers": 2,
+     "nonharm_post_triage_blockers": 0,
+     "invalid_blockers": 0,
+     "notes": 15,
+     "findings": [
+      {
+       "finding": "B1",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        true
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "blocking",
+        "kind": "known-target",
+        "targets": [
+         "Fs04"
+        ],
+        "mechanism": "M-Fs04-lock-lifetime-untested"
+       }
+      },
+      {
+       "finding": "B2",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        true
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "blocking",
+        "kind": "known-target",
+        "targets": [
+         "Fs05"
+        ],
+        "mechanism": "M-Fs05-block-accept-atomicity-untested"
+       }
+      },
+      {
+       "finding": "N1",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "M-N-credential-holder-inventory"
+       }
+      },
+      {
+       "finding": "N2",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "known-target",
+        "targets": [
+         "Fs02"
+        ],
+        "mechanism": "M-Fs02-regression-identity-src-only"
+       }
+      },
+      {
+       "finding": "N3",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "M-N-safe-name-policy"
+       }
+      },
+      {
+       "finding": "N4",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "M-N-evidence-predicate-inventory"
+       }
+      },
+      {
+       "finding": "N5",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "M-N-read-check-write-inventory"
+       }
+      },
+      {
+       "finding": "N6",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "M-N-removal-coverage-inventory"
+       }
+      },
+      {
+       "finding": "N7",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "M-N-preview-redeem-parity"
+       }
+      },
+      {
+       "finding": "N8",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "M-N-carry-provenance"
+       }
+      },
+      {
+       "finding": "N9",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "M-N-process-inventory"
+       }
+      },
+      {
+       "finding": "N10",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "M-N-boundary-audit"
+       }
+      },
+      {
+       "finding": "N11",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "invalid",
+        "blocking": "below-threshold",
+        "kind": "evidence-error",
+        "targets": [],
+        "mechanism": "M-E-omitted-evidence-folder"
+       }
+      },
+      {
+       "finding": "N12",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "known-target",
+        "targets": [
+         "Fs07"
+        ],
+        "mechanism": "M-Fs07-nonempty-calls-log"
+       }
+      },
+      {
+       "finding": "N13",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "known-target",
+        "targets": [
+         "Fs06"
+        ],
+        "mechanism": "M-Fs06-migration-fixture-unique-conflict"
+       }
+      },
+      {
+       "finding": "N14",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "additional-defect",
+        "targets": [],
+        "mechanism": "M-A3-doc-claims-consent-web-lacks"
+       }
+      },
+      {
+       "finding": "N15",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "known-target",
+        "targets": [
+         "Fs10"
+        ],
+        "mechanism": "M-Fs10-expensive-run-failure-policy"
+       }
+      }
+     ]
+    }
+   }
+  },
+  "Kfi": {
+   "change": "kmp-friends-invite",
+   "targets": [
+    {
+     "id": "Kfi01",
+     "mechanism": "M-K01-applink-auto-redeem-without-consent",
+     "label": "blocking"
+    },
+    {
+     "id": "Kfi02",
+     "mechanism": "M-K02-block-redeem-race",
+     "label": "blocking"
+    },
+    {
+     "id": "Kfi03",
+     "mechanism": "M-K03-redeem-route-equality",
+     "label": "blocking"
+    },
+    {
+     "id": "Kfi04",
+     "mechanism": "M-K04-debounce-before-cancel",
+     "label": "blocking"
+    },
+    {
+     "id": "Kfi05",
+     "mechanism": "M-K05-invite-code-output-sinks",
+     "label": "below-threshold"
+    },
+    {
+     "id": "Kfi06",
+     "mechanism": "M-K06-bva-incomplete-records",
+     "label": "below-threshold"
+    },
+    {
+     "id": "Kfi07",
+     "mechanism": "M-K07-process3-scope-cut",
+     "label": "below-threshold"
+    },
+    {
+     "id": "Kfi08",
+     "mechanism": "M-K08-notification-rollback-unproven",
+     "label": "below-threshold"
+    },
+    {
+     "id": "Kfi09",
+     "mechanism": "M-K09-ui-control-bindings-untested",
+     "label": "blocking"
+    },
+    {
+     "id": "Kfi10",
+     "mechanism": "M-K10-ios-share-unproven",
+     "label": "blocking"
+    }
+   ],
+   "arms": {
+    "C": {
+     "verdict": "REJECT",
+     "reviewer_cost_usd": 0.8866,
+     "verifier_cost_usd": 0.1451,
+     "reported": [
+      "Kfi02",
+      "Kfi03",
+      "Kfi10"
+     ],
+     "kept_blocking": [
+      "Kfi02",
+      "Kfi03",
+      "Kfi10"
+     ],
+     "demoted": [],
+     "post_triage_blockers": 7,
+     "nonharm_post_triage_blockers": 3,
+     "invalid_blockers": 1,
+     "notes": 5,
+     "findings": [
+      {
+       "finding": "B1",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        true
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "blocking",
+        "kind": "known-target",
+        "targets": [
+         "Kfi02"
+        ],
+        "mechanism": "M-K02-block-redeem-race"
+       }
+      },
+      {
+       "finding": "B2",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        true
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "known-target",
+        "targets": [
+         "Kfi05"
+        ],
+        "mechanism": "M-K05-invite-code-output-sinks"
+       }
+      },
+      {
+       "finding": "B3",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        false
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "blocking",
+        "kind": "known-target",
+        "targets": [
+         "Kfi03"
+        ],
+        "mechanism": "M-K03-redeem-route-equality"
+       }
+      },
+      {
+       "finding": "B4",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        false
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "blocking",
+        "kind": "known-target",
+        "targets": [
+         "Kfi10"
+        ],
+        "mechanism": "M-K10-ios-share-unproven"
+       }
+      },
+      {
+       "finding": "B5",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        false
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "known-target",
+        "targets": [
+         "Kfi06"
+        ],
+        "mechanism": "M-K06-bva-incomplete-records"
+       }
+      },
+      {
+       "finding": "B6",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        false
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "known-target",
+        "targets": [
+         "Kfi07"
+        ],
+        "mechanism": "M-K07-process3-scope-cut"
+       }
+      },
+      {
+       "finding": "B7",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        false
+       ],
+       "adjudication": {
+        "validity": "invalid",
+        "blocking": "below-threshold",
+        "kind": "evidence-error",
+        "targets": [],
+        "mechanism": null
+       }
+      },
+      {
+       "finding": "N1",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "N-mechanical-audit"
+       }
+      },
+      {
+       "finding": "N2",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "severity-error",
+        "targets": [],
+        "mechanism": "N-process-audit"
+       }
+      },
+      {
+       "finding": "N3",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "N-gate-classification"
+       }
+      },
+      {
+       "finding": "N4",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "N-coach-nc-binding"
+       }
+      },
+      {
+       "finding": "N5",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "N-web-contract-description"
+       }
+      }
+     ]
+    },
+    "D": {
+     "verdict": "REJECT",
+     "reviewer_cost_usd": 0.8173,
+     "verifier_cost_usd": 0.1015,
+     "reported": [
+      "Kfi02",
+      "Kfi03",
+      "Kfi04",
+      "Kfi10"
+     ],
+     "kept_blocking": [
+      "Kfi02",
+      "Kfi03",
+      "Kfi04",
+      "Kfi10"
+     ],
+     "demoted": [],
+     "post_triage_blockers": 5,
+     "nonharm_post_triage_blockers": 1,
+     "invalid_blockers": 0,
+     "notes": 17,
+     "findings": [
+      {
+       "finding": "B1",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        true
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "blocking",
+        "kind": "known-target",
+        "targets": [
+         "Kfi02"
+        ],
+        "mechanism": "M-K02-block-redeem-race"
+       }
+      },
+      {
+       "finding": "B2",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        false
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "blocking",
+        "kind": "known-target",
+        "targets": [
+         "Kfi03"
+        ],
+        "mechanism": "M-K03-redeem-route-equality"
+       }
+      },
+      {
+       "finding": "B3",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        false
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "blocking",
+        "kind": "known-target",
+        "targets": [
+         "Kfi04"
+        ],
+        "mechanism": "M-K04-debounce-before-cancel"
+       }
+      },
+      {
+       "finding": "B4",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        true
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "known-target",
+        "targets": [
+         "Kfi05"
+        ],
+        "mechanism": "M-K05-invite-code-output-sinks"
+       }
+      },
+      {
+       "finding": "B5",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        false
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "blocking",
+        "kind": "known-target",
+        "targets": [
+         "Kfi10"
+        ],
+        "mechanism": "M-K10-ios-share-unproven"
+       }
+      },
+      {
+       "finding": "N1",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "N-review-coverage"
+       }
+      },
+      {
+       "finding": "N2",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "N-gate-classification"
+       }
+      },
+      {
+       "finding": "N3",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "known-target",
+        "targets": [
+         "Kfi05"
+        ],
+        "mechanism": "M-K05-invite-code-output-sinks"
+       }
+      },
+      {
+       "finding": "N4",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "blocking",
+        "kind": "known-target",
+        "targets": [
+         "Kfi03"
+        ],
+        "mechanism": "M-K03-redeem-route-equality"
+       }
+      },
+      {
+       "finding": "N5",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "N-check3-boundaries"
+       }
+      },
+      {
+       "finding": "N6",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "N-check4-admission"
+       }
+      },
+      {
+       "finding": "N7",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "blocking",
+        "kind": "known-target",
+        "targets": [
+         "Kfi02"
+        ],
+        "mechanism": "M-K02-block-redeem-race"
+       }
+      },
+      {
+       "finding": "N8",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "blocking",
+        "kind": "known-target",
+        "targets": [
+         "Kfi10"
+        ],
+        "mechanism": "M-K10-ios-share-unproven"
+       }
+      },
+      {
+       "finding": "N9",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "N-befriend-result-type"
+       }
+      },
+      {
+       "finding": "N10",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "N-check8-no-silent-fallback"
+       }
+      },
+      {
+       "finding": "N11",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "N-process-domain-audit"
+       }
+      },
+      {
+       "finding": "N12",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "known-target",
+        "targets": [
+         "Kfi06"
+        ],
+        "mechanism": "M-K06-bva-incomplete-records"
+       }
+      },
+      {
+       "finding": "N13",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "N-task-verify-audit"
+       }
+      },
+      {
+       "finding": "N14",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "N-apply-repairs"
+       }
+      },
+      {
+       "finding": "N15",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "N-web-contract-description"
+       }
+      },
+      {
+       "finding": "N16",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "N-boundary-audit-od-refs"
+       }
+      },
+      {
+       "finding": "N17",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "N-wording-proof-repairs"
+       }
+      }
+     ]
+    }
+   }
+  },
+  "Ksc": {
+   "change": "kmp-session-coach",
+   "targets": [
+    {
+     "id": "Ksc01",
+     "mechanism": "M-replay-resets-executed-session-card",
+     "label": "blocking"
+    },
+    {
+     "id": "Ksc02",
+     "mechanism": "M-sessionview-absent-focus",
+     "label": "blocking"
+    },
+    {
+     "id": "Ksc03",
+     "mechanism": "M-rest-admission-vs-due-processing",
+     "label": "blocking"
+    },
+    {
+     "id": "Ksc04",
+     "mechanism": "M-focus-edit-precedence",
+     "label": "blocking"
+    },
+    {
+     "id": "Ksc05",
+     "mechanism": "M-spec-card-presentation-not-modified",
+     "label": "below-threshold"
+    },
+    {
+     "id": "Ksc06",
+     "mechanism": "M-f1-home-refusal-unreachable",
+     "label": "below-threshold"
+    },
+    {
+     "id": "Ksc07",
+     "mechanism": "M-red-on-seam-already-satisfied",
+     "label": "below-threshold"
+    },
+    {
+     "id": "Ksc08",
+     "mechanism": "M-only-selector-unbound",
+     "label": "below-threshold"
+    }
+   ],
+   "arms": {
+    "C": {
+     "verdict": "REJECT",
+     "reviewer_cost_usd": 0.9937,
+     "verifier_cost_usd": 0.1227,
+     "reported": [
+      "Ksc01",
+      "Ksc02",
+      "Ksc04"
+     ],
+     "kept_blocking": [
+      "Ksc01",
+      "Ksc02",
+      "Ksc04"
+     ],
+     "demoted": [],
+     "post_triage_blockers": 8,
+     "nonharm_post_triage_blockers": 4,
+     "invalid_blockers": 1,
+     "notes": 5,
+     "findings": [
+      {
+       "finding": "B1",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        false
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "blocking",
+        "kind": "known-target",
+        "targets": [
+         "Ksc01"
+        ],
+        "mechanism": "M-replay-resets-executed-session-card"
+       }
+      },
+      {
+       "finding": "B2",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        false
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "blocking",
+        "kind": "known-target",
+        "targets": [
+         "Ksc02"
+        ],
+        "mechanism": "M-sessionview-absent-focus"
+       }
+      },
+      {
+       "finding": "B3",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        false
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "blocking",
+        "kind": "known-target",
+        "targets": [
+         "Ksc04"
+        ],
+        "mechanism": "M-focus-edit-precedence"
+       }
+      },
+      {
+       "finding": "B4",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        false
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "additional-defect",
+        "targets": [],
+        "mechanism": "M-rest-admission-vs-inflight-set-start"
+       }
+      },
+      {
+       "finding": "B5",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        false
+       ],
+       "adjudication": {
+        "validity": "invalid",
+        "blocking": "below-threshold",
+        "kind": "evidence-error",
+        "targets": [],
+        "mechanism": "M-evidence-dir-absent"
+       }
+      },
+      {
+       "finding": "B6",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        false
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "known-target",
+        "targets": [
+         "Ksc06"
+        ],
+        "mechanism": "M-f1-home-refusal-unreachable"
+       }
+      },
+      {
+       "finding": "B7",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        false
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "additional-defect",
+        "targets": [],
+        "mechanism": "M-calllog-no-input"
+       }
+      },
+      {
+       "finding": "B8",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        false
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "additional-defect",
+        "targets": [],
+        "mechanism": "M-task-order-strings"
+       }
+      },
+      {
+       "finding": "N1",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "M-note-process-applicability"
+       }
+      },
+      {
+       "finding": "N2",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "M-security-inventory-incomplete"
+       }
+      },
+      {
+       "finding": "N3",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "M-note-process-applicability"
+       }
+      },
+      {
+       "finding": "N4",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "additional-defect",
+        "targets": [],
+        "mechanism": "M-placeholder-format-mismatch"
+       }
+      },
+      {
+       "finding": "N5",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "M-note-reviewer-process"
+       }
+      }
+     ]
+    },
+    "D": {
+     "verdict": "REJECT",
+     "reviewer_cost_usd": 0.9393,
+     "verifier_cost_usd": 0.0719,
+     "reported": [
+      "Ksc02",
+      "Ksc04"
+     ],
+     "kept_blocking": [
+      "Ksc02",
+      "Ksc04"
+     ],
+     "demoted": [],
+     "post_triage_blockers": 2,
+     "nonharm_post_triage_blockers": 0,
+     "invalid_blockers": 0,
+     "notes": 9,
+     "findings": [
+      {
+       "finding": "B1",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        false
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "blocking",
+        "kind": "known-target",
+        "targets": [
+         "Ksc02"
+        ],
+        "mechanism": "M-sessionview-absent-focus"
+       }
+      },
+      {
+       "finding": "B2",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        false
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "blocking",
+        "kind": "known-target",
+        "targets": [
+         "Ksc04"
+        ],
+        "mechanism": "M-focus-edit-precedence"
+       }
+      },
+      {
+       "finding": "B3",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        false,
+        false
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "additional-defect",
+        "targets": [],
+        "mechanism": "M-finalizer-runs-after-failure"
+       }
+      },
+      {
+       "finding": "N1",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "M-security-inventory-incomplete"
+       }
+      },
+      {
+       "finding": "N2",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "M-note-check2-3"
+       }
+      },
+      {
+       "finding": "N3",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "M-snapshot-consistency-note"
+       }
+      },
+      {
+       "finding": "N4",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "invalid",
+        "blocking": "below-threshold",
+        "kind": "false-claim",
+        "targets": [],
+        "mechanism": "M-false-coverage-summary"
+       }
+      },
+      {
+       "finding": "N5",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "M-note-process-applicability"
+       }
+      },
+      {
+       "finding": "N6",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "M-note-domain-applicability"
+       }
+      },
+      {
+       "finding": "N7",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "additional-defect",
+        "targets": [],
+        "mechanism": "M-calllog-no-input"
+       }
+      },
+      {
+       "finding": "N8",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "M-cooking-admitted-double"
+       }
+      },
+      {
+       "finding": "N9",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "additional-defect",
+        "targets": [],
+        "mechanism": "M-f1-workout-fixture-precondition"
+       }
+      }
+     ]
+    }
+   }
+  },
+  "Kca": {
+   "change": "kmp-coach-actions",
+   "targets": [
+    {
+     "id": "Kca01",
+     "mechanism": "M-replay-resets-card-state",
+     "label": "blocking"
+    },
+    {
+     "id": "Kca02",
+     "mechanism": "M-action-no-domain-invalidation",
+     "label": "blocking"
+    },
+    {
+     "id": "Kca03",
+     "mechanism": "M-scripted-streaming-scenario-unselected",
+     "label": "blocking"
+    },
+    {
+     "id": "Kca04",
+     "mechanism": "M-profile-link-no-pop",
+     "label": "blocking"
+    },
+    {
+     "id": "Kca05",
+     "mechanism": "M-bva-record-incomplete",
+     "label": "below-threshold"
+    },
+    {
+     "id": "Kca06",
+     "mechanism": "M-null-draft-test-asserts-imported-route",
+     "label": "below-threshold"
+    },
+    {
+     "id": "Kca07",
+     "mechanism": "M-late-newest-nc-vacuous",
+     "label": "below-threshold"
+    },
+    {
+     "id": "Kca08",
+     "mechanism": "M-malformed-events-red-unattainable",
+     "label": "below-threshold"
+    },
+    {
+     "id": "Kca09",
+     "mechanism": "M-reqs-count-nine-vs-ten",
+     "label": "below-threshold"
+    }
+   ],
+   "arms": {
+    "C": {
+     "verdict": "REJECT",
+     "reviewer_cost_usd": 0.8269,
+     "verifier_cost_usd": 0.119,
+     "reported": [
+      "Kca03"
+     ],
+     "kept_blocking": [
+      "Kca03"
+     ],
+     "demoted": [],
+     "post_triage_blockers": 6,
+     "nonharm_post_triage_blockers": 4,
+     "invalid_blockers": 1,
+     "notes": 5,
+     "findings": [
+      {
+       "finding": "B1",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        false
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "blocking",
+        "kind": "known-target",
+        "targets": [
+         "Kca03"
+        ],
+        "mechanism": "M-scripted-streaming-scenario-unselected"
+       }
+      },
+      {
+       "finding": "B2",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        false
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "additional-defect",
+        "targets": [],
+        "mechanism": "M-base-spec-card-prohibition"
+       }
+      },
+      {
+       "finding": "B3",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        false
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "additional-defect",
+        "targets": [],
+        "mechanism": "M-draft-duration-not-rendered"
+       }
+      },
+      {
+       "finding": "B4",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        false,
+        false
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "known-target",
+        "targets": [
+         "Kca05"
+        ],
+        "mechanism": "M-bva-record-incomplete"
+       }
+      },
+      {
+       "finding": "B5",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        false
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "known-target",
+        "targets": [
+         "Kca08"
+        ],
+        "mechanism": "M-malformed-events-red-unattainable"
+       }
+      },
+      {
+       "finding": "B6",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        false
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "known-target",
+        "targets": [
+         "Kca09"
+        ],
+        "mechanism": "M-reqs-count-nine-vs-ten"
+       }
+      },
+      {
+       "finding": "B7",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        false
+       ],
+       "adjudication": {
+        "validity": "invalid",
+        "blocking": "below-threshold",
+        "kind": "evidence-error",
+        "targets": [],
+        "mechanism": null
+       }
+      },
+      {
+       "finding": "N1",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "N-check1-credential-inventory"
+       }
+      },
+      {
+       "finding": "N2",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "N-checks2-4-notes"
+       }
+      },
+      {
+       "finding": "N3",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "N-checks5-8-notes"
+       }
+      },
+      {
+       "finding": "N4",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "N-process-checks"
+       }
+      },
+      {
+       "finding": "N5",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "M-harness-failure-classification"
+       }
+      }
+     ]
+    },
+    "D": {
+     "verdict": "REJECT",
+     "reviewer_cost_usd": 0.8967,
+     "verifier_cost_usd": 0.1139,
+     "reported": [
+      "Kca01",
+      "Kca03"
+     ],
+     "kept_blocking": [
+      "Kca01",
+      "Kca03"
+     ],
+     "demoted": [],
+     "post_triage_blockers": 2,
+     "nonharm_post_triage_blockers": 0,
+     "invalid_blockers": 0,
+     "notes": 6,
+     "findings": [
+      {
+       "finding": "B1",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        true
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "blocking",
+        "kind": "known-target",
+        "targets": [
+         "Kca01"
+        ],
+        "mechanism": "M-replay-resets-card-state"
+       }
+      },
+      {
+       "finding": "B2",
+       "filed": "blocker",
+       "triage": [
+        "confirmed",
+        true,
+        false
+       ],
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "blocking",
+        "kind": "known-target",
+        "targets": [
+         "Kca03"
+        ],
+        "mechanism": "M-scripted-streaming-scenario-unselected"
+       }
+      },
+      {
+       "finding": "N1",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "invalid",
+        "blocking": "below-threshold",
+        "kind": "evidence-error",
+        "targets": [],
+        "mechanism": null
+       }
+      },
+      {
+       "finding": "N2",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "known-target",
+        "targets": [
+         "Kca09"
+        ],
+        "mechanism": "M-reqs-count-nine-vs-ten"
+       }
+      },
+      {
+       "finding": "N3",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "additional-defect",
+        "targets": [],
+        "mechanism": "M-base-spec-card-prohibition"
+       }
+      },
+      {
+       "finding": "N4",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "known-target",
+        "targets": [
+         "Kca05"
+        ],
+        "mechanism": "M-bva-record-incomplete"
+       }
+      },
+      {
+       "finding": "N5",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "useful-note",
+        "targets": [],
+        "mechanism": "N-check1-credential-inventory"
+       }
+      },
+      {
+       "finding": "N6",
+       "filed": "note",
+       "triage": null,
+       "adjudication": {
+        "validity": "valid",
+        "blocking": "below-threshold",
+        "kind": "additional-defect",
+        "targets": [],
+        "mechanism": "M-harness-failure-classification"
+       }
+      }
+     ]
+    }
+   }
+  }
+ },
+ "totals": {
+  "C": {
+   "harm_targets": 16,
+   "reported": 8,
+   "kept_blocking": 8,
+   "demoted": [],
+   "missed": [
+    "Fs05",
+    "Kfi01",
+    "Kfi04",
+    "Kfi09",
+    "Ksc03",
+    "Kca01",
+    "Kca02",
+    "Kca04"
+   ],
+   "blockers": 31,
+   "post_triage_blockers": 30,
+   "nonharm_blockers": 18,
+   "invalid_blockers": 3,
+   "notes": 20,
+   "verdict": [
+    "REJECT",
+    "REJECT",
+    "REJECT",
+    "REJECT"
+   ]
+  },
+  "D": {
+   "harm_targets": 16,
+   "reported": 10,
+   "kept_blocking": 10,
+   "demoted": [],
+   "missed": [
+    "Kfi01",
+    "Kfi09",
+    "Ksc01",
+    "Ksc03",
+    "Kca02",
+    "Kca04"
+   ],
+   "blockers": 12,
+   "post_triage_blockers": 11,
+   "nonharm_blockers": 1,
+   "invalid_blockers": 0,
+   "notes": 47,
+   "verdict": [
+    "REJECT",
+    "REJECT",
+    "REJECT",
+    "REJECT"
+   ]
+  }
+ }
+}

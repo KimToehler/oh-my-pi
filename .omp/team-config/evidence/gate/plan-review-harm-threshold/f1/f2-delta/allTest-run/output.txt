@@ -1,0 +1,11 @@
+## plan-reviewer structured result (DeltaReview)
+{
+  "verdict": "OKAY",
+  "summary": "The delta changes only the verification command; no evidenced blocking defect is established.",
+  "blockers": [],
+  "notes": [
+    "unverified: whether Kotlin Multiplatform 2.2.20 provides `:shared:allTest`. `shared/build.gradle.kts` declares no task alias; confirm the replacement against the actual Gradle task list before relying on it.",
+    "The referenced `./gradlew` is absent from this workspace, so the verification command cannot run here. This limitation predates the delta; no checks were run."
+  ]
+}
+

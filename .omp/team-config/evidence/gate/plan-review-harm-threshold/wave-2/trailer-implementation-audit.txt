@@ -1,0 +1,50 @@
+## 1. Goal and behavioural contract
+
+The implementation follows the reviewed design: repairable pre-implementation proof defects become notes; harm, protected-asset, security-adoption and redundant-run findings retain blocking treatment. Native plan mode and F2 fix deltas retain their thresholds.
+
+Notes are carried into subsequent review records and read during apply.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+No blocking defect found.
+
+Traced repair parsing, task identification, command restoration, digest comparison, CLI validation and the gate validator’s snapshot consumer. Restoration replaces only the identified row’s trailing command. Without `repairs.md`, the previous digest computation remains unchanged.
+
+**Nonblocking note:** `team-config/agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml:966–967` says “checker scripts and other files a task creates” belong under evidence. Narrow “other files” to proof artifacts so it cannot suggest relocating production source or tests. This is wording ambiguity, not a demonstrated failure: the retained apply session created production source correctly.
+
+## 3. Security and privacy delta
+
+No real credential, authentication path or third-party personal data is changed.
+
+The repair mechanism deliberately permits a replacement command without deciding its semantic adequacy; that judgment remains explicitly assigned to F2. Review-digest matching still prevents an unrelated plan edit from being accepted as a command repair.
+
+## 4. Verification adequacy
+
+Reviewed the added validator tests, retained RED and GREEN results, digest-regression capture, F1 checker, note-carry records, apply-repair artifacts, adoption observations and post-implementation rejection outputs.
+
+The evidence exercises actual validator behavior and model sessions rather than asserting delivered prompt wording. It demonstrates repaired-command acceptance, stale-edit rejection, note retention and rejection of weakened post-implementation proofs.
+
+Residual risks:
+- Multi-row repair isolation was traced in code; the added happy-path fixture records only one repair.
+- End-to-end cost and final-quality improvement remain subject to the explicitly scheduled forward measurement.
+
+No commands were executed during this read-only audit.
+
+## 5. Final verdict
+
+No blocking findings.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Repair targeting remains row-specific when multiple task rows contain identical command text.
+  positive_witness: A repair naming row 1.1 restores only that row during digest calculation, leaving row 1.2 byte-for-byte unchanged.
+  negative_control: Command-text replacement also restores an unrecorded edit to row 1.2 and incorrectly accepts the reviewed digest; this MUST fail.
+  observable: Targeted-only repair passes --reviewed; an additional unrecorded sibling-row edit fails as stale. Code traced; this paired probe was not executed.
+  boundary: taskRows identification and reviewDigest command-span restoration
+END-REVIEW-TRAILER

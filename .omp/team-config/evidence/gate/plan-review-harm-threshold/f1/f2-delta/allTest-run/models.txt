@@ -1,0 +1,3 @@
+# agent provider/model effort session-file (relative to runs/plan-review-harm-threshold/f1, kept local)
+session anthropic/claude-sonnet-5-5 low f2-delta/sessions/2026-12-16T13-25-25-578Z_01a27f07-77ca-73cf-a8d5-b391e87abcdf.jsonl
+plan-reviewer openai-codex/gpt-6.1-sol high f2-delta/sessions/2026-12-16T13-25-25-578Z_01a27f07-77ca-73cf-a8d5-b391e87abcdf/DeltaReview.jsonl
