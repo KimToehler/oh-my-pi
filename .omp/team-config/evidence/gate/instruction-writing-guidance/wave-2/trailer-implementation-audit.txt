@@ -1,0 +1,43 @@
+## 1. Goal and behavioural contract
+
+All three deliverables are present and consistent: the interrupting rule, permanent obligation checker and ledger, and context-review criterion. The ledger preserves the S6 seed rows. The supplied diff changes neither the four boundary rules nor upstream files or goal-roadmap.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Traced frontmatter parsing, tool/path projection, all edit modes including `apply_patch` and `magic`, interruption, once-only delivery, and rule bucketing. No blocking correctness or cross-file integration defect found.
+
+Note: `team-config/agent/rules/instruction-writing.md:4` misses nested rule files and roadmap documents whose directory—but not filename—contains “roadmap”. Consider broader globs and fixtures if those layouts should be supported. Non-blocking: alternative layouts beyond the designed patterns, with local, reversible impact.
+
+## 3. Security and privacy delta
+
+No changed credential handling, authentication, authorization, or protected-asset access. The QA credential boundary references an absent fixture file. No security-delta blocker found.
+
+## 4. Verification adequacy
+
+Reviewed the test implementations, archived checker, S6 ledger, retained RED/GREEN output, generated instruction texts, launch records, and relevant session transcripts. Tests exercise real parsing and matching rather than mocked behavior or prompt wording.
+
+Prior B1 is closed: `f1/req-context-review-2/session.jsonl:60` proposes a concrete rewrite stating the review goal and incident-backed reason, removes the unsupported count, and preserves the credential prohibition. The original observation explicitly marks itself superseded.
+
+Residual limitations:
+- The interrupted pathless call’s identity remains inferential, as documented; deterministic coverage separately exercises both pathless tools.
+- Mixed-file edit ordering has no dedicated fixture. Static tracing shows the inspector and live coordinator examine each entry.
+- No checks were rerun in this read-only review.
+
+## 5. Final
+
+No blocking findings remain in the reviewed scope.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Reordering a mixed-file edit cannot hide an instruction-file entry behind an ordinary source-file entry.
+  positive_witness: A patch containing src/math.ts followed by AGENTS.md matches instruction-writing regardless of entry order.
+  negative_control: Matching only the first entry lets the source-first patch escape guidance and MUST fail.
+  observable: Per-file inspector outputs and coordinator matching identify the AGENTS.md entry in either order; static tracing supports this, but no dedicated execution was supplied.
+  boundary: EditTool multi-file projection through TtsrToolInspector into TtsrCoordinator.
+END-REVIEW-TRAILER
