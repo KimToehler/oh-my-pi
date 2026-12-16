@@ -1,0 +1,7 @@
+# baseline-pass: rule-listing.test.ts on the unchanged tree, before instruction-writing.md exists (HEAD de18b39d6d)
+bun test v1.4.5 (826ef2a6f)
+
+ 6 pass
+ 0 fail
+ 9 expect() calls
+Ran 6 tests across 1 file. [101.00ms]
