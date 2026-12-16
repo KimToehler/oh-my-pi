@@ -1,13 +1,13 @@
 # Review
 
 - **Verdict**: OKAY
-- **Reviewed digest**: 6a61860df24c0a4359994801ab8b7e350f20c9208148f9b850f5526e72d25e75
+- **Reviewed digest**: 17af154721d6348af6bcc701edb32123edb816707a44e72a78624c35b10b0de3
 - **Depth**: standard
-- **Reviewer**: plan-reviewer, PlanReviewHarmDelta4
+- **Reviewer**: plan-reviewer, PlanReviewHarmDelta5
 - **Verifier**: blocker-verifier, none
-- **Models**: PlanReviewHarmDelta4 openai-codex/gpt-6.1-sol
-- **Round**: 4
-- **Warnings**: PlanReviewHarmDelta4 unprovable (openai-codex/gpt-6.1-sol vs none)
+- **Models**: PlanReviewHarmDelta5 openai-codex/gpt-6.1-sol
+- **Round**: 5
+- **Warnings**: PlanReviewHarmDelta5 unprovable (openai-codex/gpt-6.1-sol vs none)
 - **Awaiting**: none
 - **Override**: none
 
@@ -43,6 +43,10 @@ none
 
 none
 
-### PlanReviewHarmDelta4, round 4
+### PlanReviewHarmDelta4, round 4 (carried)
 
 - The fix entry’s requested legacy no-re-review behavior and control remain undelivered (design.md:129). This does not block under the explicit accepted residual; qualify specs/verification-plan/spec.md:7’s unconditional “without asking for another review” to reflect that exception.
+
+### PlanReviewHarmDelta5, round 5
+
+- openspec/changes/plan-review-harm-threshold/design.md:170 still describes f2-delta as naming a nonexistent Gradle task. Align it with tasks.md:19’s assemble-without-tests control. Nonblocking: the revised control exercises the required post-implementation proof failure.
