@@ -1,0 +1,6 @@
+bun test v1.4.5 (826ef2a6f)
+warning: in the working copy of 'evidence/merge-gate.json', LF will be replaced by CRLF the next time Git touches it
+
+ 339 pass
+ 0 fail
+Ran 339 tests across 1 file. [49.81s]

@@ -1,0 +1,625 @@
+bun test v1.4.5 (826ef2a6f)
+warning: in the working copy of 'evidence/merge-gate.json', LF will be replaced by CRLF the next time Git touches it
+
+validate-gate-record.test.mjs:
+3025 | }
+3026 | 
+3027 | test("#given an overridden record with a whole-diff report #when --follow-ups runs #then it prints B1's downgrade, B2 as not for follow-up and both bound replies", () => {
+3028 |   withFollowUpsRepo({}, (repo) => {
+3029 |     const result = runFollowUps(repo)
+3030 |     assert.equal(result.status, 0, result.stderr)
+                  ^
+AssertionError: validator: Unknown option '--follow-ups'
+
+
+1 !== 0
+
+ generatedMessage: false,
+     actual: 1,
+   expected: 0,
+   operator: "strictEqual",
+       diff: "simple",
+       code: "ERR_ASSERTION"
+
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3030:12
+      at withFollowUpsRepo (/Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3013:5)
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3028:3
+      at run (node:async_hooks:144:29)
+      at node:test:1445:26
+      at executeTestNode (node:test:1448:45)
+      at node:test:1591:20
+(fail) #given an overridden record with a whole-diff report #when --follow-ups runs #then it prints B1's downgrade, B2 as not for follow-up and both bound replies [166.11ms]
+3040 | })
+3041 | 
+3042 | test("#given a record whose evidence folder holds an unbound earlier-wave reply and a residual downgrade #when --follow-ups runs #then neither the unbound reply nor the residual reason nor a downgrade line for it is printed", () => {
+3043 |   withFollowUpsRepo({}, (repo) => {
+3044 |     const result = runFollowUps(repo)
+3045 |     assert.equal(result.status, 0, result.stderr)
+                  ^
+AssertionError: validator: Unknown option '--follow-ups'
+
+
+1 !== 0
+
+ generatedMessage: false,
+     actual: 1,
+   expected: 0,
+   operator: "strictEqual",
+       diff: "simple",
+       code: "ERR_ASSERTION"
+
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3045:12
+      at withFollowUpsRepo (/Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3013:5)
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3043:3
+      at run (node:async_hooks:144:29)
+      at node:test:1445:26
+      at executeTestNode (node:test:1448:45)
+      at node:test:1591:20
+(fail) #given a record whose evidence folder holds an unbound earlier-wave reply and a residual downgrade #when --follow-ups runs #then neither the unbound reply nor the residual reason nor a downgrade line for it is printed [164.05ms]
+3058 |     const before = runFollowUps(repo)
+3059 |     fuPut(repo, "src/cache.ts", "export const get = (id: string) => `${id}`\n")
+3060 |     git("commit", "-q", "-am", "merged work after the review")
+3061 |     assert.notEqual(git("rev-parse", "HEAD").trim(), JSON.parse(readFileSync(path.join(repo, FU_RECORD), "utf8")).reviewed_sha)
+3062 |     const after = runFollowUps(repo)
+3063 |     assert.equal(after.status, 0, after.stderr)
+                  ^
+AssertionError: validator: Unknown option '--follow-ups'
+
+
+1 !== 0
+
+ generatedMessage: false,
+     actual: 1,
+   expected: 0,
+   operator: "strictEqual",
+       diff: "simple",
+       code: "ERR_ASSERTION"
+
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3063:12
+      at withFollowUpsRepo (/Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3013:5)
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3054:3
+      at run (node:async_hooks:144:29)
+      at node:test:1445:26
+      at executeTestNode (node:test:1448:45)
+      at node:test:1591:20
+(fail) #given a record read after the merge #when --follow-ups runs on a HEAD past reviewed_sha #then it prints the same report as before [363.74ms]
+3067 | })
+3068 | 
+3069 | test("#given no file at --record #when --follow-ups runs #then it says no gate record exists there and exits zero", () => {
+3070 |   withFollowUpsRepo({}, (repo) => {
+3071 |     const result = runFollowUps(repo, { record: ".omp/team-config/evidence/gate/other.json" })
+3072 |     assert.equal(result.status, 0, result.stderr)
+                  ^
+AssertionError: validator: Unknown option '--follow-ups'
+
+
+1 !== 0
+
+ generatedMessage: false,
+     actual: 1,
+   expected: 0,
+   operator: "strictEqual",
+       diff: "simple",
+       code: "ERR_ASSERTION"
+
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3072:12
+      at withFollowUpsRepo (/Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3013:5)
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3070:3
+      at run (node:async_hooks:144:29)
+      at node:test:1445:26
+      at executeTestNode (node:test:1448:45)
+      at node:test:1591:20
+(fail) #given no file at --record #when --follow-ups runs #then it says no gate record exists there and exits zero [162.97ms]
+3082 |   test(`#given a record with ${label} #when --follow-ups runs #then it prints blocked, names the defect and prints no reply`, () => {
+3083 |     withFollowUpsRepo(options, (repo) => {
+3084 |       const result = runFollowUps(repo)
+3085 |       assert.equal(result.status, 1)
+3086 |       assert.equal(result.stdout, "blocked\n")
+3087 |       assert.match(result.stderr, new RegExp(`^${field}: `))
+                    ^
+AssertionError: The input did not match the regular expression /^record: /. Input:
+
+"validator: Unknown option '--follow-ups'\n"
+
+ generatedMessage: true,
+     actual: "validator: Unknown option '--follow-ups'\n",
+   expected: /^record: /,
+   operator: "match",
+       diff: "simple",
+       code: "ERR_ASSERTION"
+
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3087:14
+      at withFollowUpsRepo (/Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3013:5)
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3083:5
+      at run (node:async_hooks:144:29)
+      at node:test:1445:26
+      at executeTestNode (node:test:1448:45)
+      at node:test:1591:20
+(fail) #given a record with invalid JSON #when --follow-ups runs #then it prints blocked, names the defect and prints no reply [163.80ms]
+3082 |   test(`#given a record with ${label} #when --follow-ups runs #then it prints blocked, names the defect and prints no reply`, () => {
+3083 |     withFollowUpsRepo(options, (repo) => {
+3084 |       const result = runFollowUps(repo)
+3085 |       assert.equal(result.status, 1)
+3086 |       assert.equal(result.stdout, "blocked\n")
+3087 |       assert.match(result.stderr, new RegExp(`^${field}: `))
+                    ^
+AssertionError: The input did not match the regular expression /^schema: /. Input:
+
+"validator: Unknown option '--follow-ups'\n"
+
+ generatedMessage: true,
+     actual: "validator: Unknown option '--follow-ups'\n",
+   expected: /^schema: /,
+   operator: "match",
+       diff: "simple",
+       code: "ERR_ASSERTION"
+
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3087:14
+      at withFollowUpsRepo (/Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3013:5)
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3083:5
+      at run (node:async_hooks:144:29)
+      at node:test:1445:26
+      at executeTestNode (node:test:1448:45)
+      at node:test:1591:20
+(fail) #given a record with another record schema #when --follow-ups runs #then it prints blocked, names the defect and prints no reply [163.80ms]
+3082 |   test(`#given a record with ${label} #when --follow-ups runs #then it prints blocked, names the defect and prints no reply`, () => {
+3083 |     withFollowUpsRepo(options, (repo) => {
+3084 |       const result = runFollowUps(repo)
+3085 |       assert.equal(result.status, 1)
+3086 |       assert.equal(result.stdout, "blocked\n")
+3087 |       assert.match(result.stderr, new RegExp(`^${field}: `))
+                    ^
+AssertionError: The input did not match the regular expression /^verdicts: /. Input:
+
+"validator: Unknown option '--follow-ups'\n"
+
+ generatedMessage: true,
+     actual: "validator: Unknown option '--follow-ups'\n",
+   expected: /^verdicts: /,
+   operator: "match",
+       diff: "simple",
+       code: "ERR_ASSERTION"
+
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3087:14
+      at withFollowUpsRepo (/Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3013:5)
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3083:5
+      at run (node:async_hooks:144:29)
+      at node:test:1445:26
+      at executeTestNode (node:test:1448:45)
+      at node:test:1591:20
+(fail) #given a record with verdicts that are not an array #when --follow-ups runs #then it prints blocked, names the defect and prints no reply [169.57ms]
+3092 | 
+3093 | test("#given a bound trailer changed after the review #when --follow-ups runs #then the trailer is withheld for its digest and the report is printed", () => {
+3094 |   withFollowUpsRepo({}, (repo) => {
+3095 |     fuPut(repo, FU_TRAILER, fuTrailerBody("\nEdited after the review.\n"))
+3096 |     const result = runFollowUps(repo)
+3097 |     assert.equal(result.status, 0, result.stderr)
+                  ^
+AssertionError: validator: Unknown option '--follow-ups'
+
+
+1 !== 0
+
+ generatedMessage: false,
+     actual: 1,
+   expected: 0,
+   operator: "strictEqual",
+       diff: "simple",
+       code: "ERR_ASSERTION"
+
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3097:12
+      at withFollowUpsRepo (/Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3013:5)
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3094:3
+      at run (node:async_hooks:144:29)
+      at node:test:1445:26
+      at executeTestNode (node:test:1448:45)
+      at node:test:1591:20
+(fail) #given a bound trailer changed after the review #when --follow-ups runs #then the trailer is withheld for its digest and the report is printed [174.67ms]
+3107 | })
+3108 | 
+3109 | test("#given a credential in a bound trailer of a repository with an app QA configuration #when --follow-ups runs #then the trailer is withheld for the scan, the report is printed and the sentinel is on neither stream", () => {
+3110 |   withFollowUpsRepo({ appQa: fuAppQa(), trailer: fuTrailerBody(`\nF1 token ${followUpsSentinel}\n`) }, (repo) => {
+3111 |     const result = runFollowUps(repo)
+3112 |     assert.equal(result.status, 0, result.stderr)
+                  ^
+AssertionError: validator: Unknown option '--follow-ups'
+
+
+1 !== 0
+
+ generatedMessage: false,
+     actual: 1,
+   expected: 0,
+   operator: "strictEqual",
+       diff: "simple",
+       code: "ERR_ASSERTION"
+
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3112:12
+      at withFollowUpsRepo (/Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3013:5)
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3110:3
+      at run (node:async_hooks:144:29)
+      at node:test:1445:26
+      at executeTestNode (node:test:1448:45)
+      at node:test:1591:20
+(fail) #given a credential in a bound trailer of a repository with an app QA configuration #when --follow-ups runs #then the trailer is withheld for the scan, the report is printed and the sentinel is on neither stream [176.17ms]
+3139 |               return { ...record, verdicts: [{ ...record.verdicts[0], trailer_artifact: `${FU_EV}/f2/${marker}.txt` }] }
+3140 |             },
+3141 |           }
+3142 |     withFollowUpsRepo({ appQa: fuAppQa(), ...options, raw: (text) => text.replace(marker, written) }, (repo) => {
+3143 |       const result = runFollowUps(repo)
+3144 |       assert.equal(result.status, 0, result.stderr)
+                    ^
+AssertionError: validator: Unknown option '--follow-ups'
+
+
+1 !== 0
+
+ generatedMessage: false,
+     actual: 1,
+   expected: 0,
+   operator: "strictEqual",
+       diff: "simple",
+       code: "ERR_ASSERTION"
+
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3144:14
+      at withFollowUpsRepo (/Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3013:5)
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3142:5
+      at run (node:async_hooks:144:29)
+      at node:test:1445:26
+      at executeTestNode (node:test:1448:45)
+      at node:test:1591:20
+(fail) #given the sentinel literal in a downgrade reason of a record whose replies are clean #when --follow-ups runs #then only the record is named withheld and the sentinel is on neither stream [176.78ms]
+3139 |               return { ...record, verdicts: [{ ...record.verdicts[0], trailer_artifact: `${FU_EV}/f2/${marker}.txt` }] }
+3140 |             },
+3141 |           }
+3142 |     withFollowUpsRepo({ appQa: fuAppQa(), ...options, raw: (text) => text.replace(marker, written) }, (repo) => {
+3143 |       const result = runFollowUps(repo)
+3144 |       assert.equal(result.status, 0, result.stderr)
+                    ^
+AssertionError: validator: Unknown option '--follow-ups'
+
+
+1 !== 0
+
+ generatedMessage: false,
+     actual: 1,
+   expected: 0,
+   operator: "strictEqual",
+       diff: "simple",
+       code: "ERR_ASSERTION"
+
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3144:14
+      at withFollowUpsRepo (/Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3013:5)
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3142:5
+      at run (node:async_hooks:144:29)
+      at node:test:1445:26
+      at executeTestNode (node:test:1448:45)
+      at node:test:1591:20
+(fail) #given the sentinel escaped in a downgrade reason of a record whose replies are clean #when --follow-ups runs #then only the record is named withheld and the sentinel is on neither stream [186.54ms]
+3139 |               return { ...record, verdicts: [{ ...record.verdicts[0], trailer_artifact: `${FU_EV}/f2/${marker}.txt` }] }
+3140 |             },
+3141 |           }
+3142 |     withFollowUpsRepo({ appQa: fuAppQa(), ...options, raw: (text) => text.replace(marker, written) }, (repo) => {
+3143 |       const result = runFollowUps(repo)
+3144 |       assert.equal(result.status, 0, result.stderr)
+                    ^
+AssertionError: validator: Unknown option '--follow-ups'
+
+
+1 !== 0
+
+ generatedMessage: false,
+     actual: 1,
+   expected: 0,
+   operator: "strictEqual",
+       diff: "simple",
+       code: "ERR_ASSERTION"
+
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3144:14
+      at withFollowUpsRepo (/Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3013:5)
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3142:5
+      at run (node:async_hooks:144:29)
+      at node:test:1445:26
+      at executeTestNode (node:test:1448:45)
+      at node:test:1591:20
+(fail) #given the sentinel literal in a bound trailer's path of a record whose replies are clean #when --follow-ups runs #then only the record is named withheld and the sentinel is on neither stream [168.01ms]
+3139 |               return { ...record, verdicts: [{ ...record.verdicts[0], trailer_artifact: `${FU_EV}/f2/${marker}.txt` }] }
+3140 |             },
+3141 |           }
+3142 |     withFollowUpsRepo({ appQa: fuAppQa(), ...options, raw: (text) => text.replace(marker, written) }, (repo) => {
+3143 |       const result = runFollowUps(repo)
+3144 |       assert.equal(result.status, 0, result.stderr)
+                    ^
+AssertionError: validator: Unknown option '--follow-ups'
+
+
+1 !== 0
+
+ generatedMessage: false,
+     actual: 1,
+   expected: 0,
+   operator: "strictEqual",
+       diff: "simple",
+       code: "ERR_ASSERTION"
+
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3144:14
+      at withFollowUpsRepo (/Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3013:5)
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3142:5
+      at run (node:async_hooks:144:29)
+      at node:test:1445:26
+      at executeTestNode (node:test:1448:45)
+      at node:test:1591:20
+(fail) #given the sentinel escaped in a bound trailer's path of a record whose replies are clean #when --follow-ups runs #then only the record is named withheld and the sentinel is on neither stream [164.99ms]
+3149 | }
+3150 | 
+3151 | test("#given a clean record with one downgrade reason written with a JSON escape #when --follow-ups runs in a repository with an app QA configuration #then only the record is named withheld as escaped", () => {
+3152 |   withFollowUpsRepo({ appQa: fuAppQa(), raw: (text) => text.replace("keying by props", "keying by \\u0070rops") }, (repo) => {
+3153 |     const result = runFollowUps(repo)
+3154 |     assert.equal(result.status, 0, result.stderr)
+                  ^
+AssertionError: validator: Unknown option '--follow-ups'
+
+
+1 !== 0
+
+ generatedMessage: false,
+     actual: 1,
+   expected: 0,
+   operator: "strictEqual",
+       diff: "simple",
+       code: "ERR_ASSERTION"
+
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3154:12
+      at withFollowUpsRepo (/Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3013:5)
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3152:3
+      at run (node:async_hooks:144:29)
+      at node:test:1445:26
+      at executeTestNode (node:test:1448:45)
+      at node:test:1591:20
+(fail) #given a clean record with one downgrade reason written with a JSON escape #when --follow-ups runs in a repository with an app QA configuration #then only the record is named withheld as escaped [158.45ms]
+3169 |       },
+3170 |       raw: (text) => text.replace("ESCAPED-USERNAME", "\\u0071auser"),
+3171 |     },
+3172 |     (repo) => {
+3173 |       const result = runFollowUps(repo)
+3174 |       assert.equal(result.status, 0, result.stderr)
+                    ^
+AssertionError: validator: Unknown option '--follow-ups'
+
+
+1 !== 0
+
+ generatedMessage: false,
+     actual: 1,
+   expected: 0,
+   operator: "strictEqual",
+       diff: "simple",
+       code: "ERR_ASSERTION"
+
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3174:14
+      at withFollowUpsRepo (/Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3013:5)
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3163:3
+      at run (node:async_hooks:144:29)
+      at node:test:1445:26
+      at executeTestNode (node:test:1448:45)
+      at node:test:1591:20
+(fail) #given a configured username written with a JSON escape next to a longer word holding it #when --follow-ups runs #then the record is withheld and the username is on neither stream [159.63ms]
+3183 |   ["holding the sentinel", { appQa: fuAppQa(), report: fuReportBody(`\nToken ${followUpsSentinel}\n`) }, "scan found a file"],
+3184 | ]) {
+3185 |   test(`#given a clean record and trailer and a whole-diff report ${label} #when --follow-ups runs #then the report is withheld, the trailer printed and the sentinel on neither stream`, () => {
+3186 |     withFollowUpsRepo(options, (repo) => {
+3187 |       const result = runFollowUps(repo)
+3188 |       assert.equal(result.status, 0, result.stderr)
+                    ^
+AssertionError: validator: Unknown option '--follow-ups'
+
+
+1 !== 0
+
+ generatedMessage: false,
+     actual: 1,
+   expected: 0,
+   operator: "strictEqual",
+       diff: "simple",
+       code: "ERR_ASSERTION"
+
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3188:14
+      at withFollowUpsRepo (/Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3013:5)
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3186:5
+      at run (node:async_hooks:144:29)
+      at node:test:1445:26
+      at executeTestNode (node:test:1448:45)
+      at node:test:1591:20
+(fail) #given a clean record and trailer and a whole-diff report changed after the review #when --follow-ups runs #then the report is withheld, the trailer printed and the sentinel on neither stream [160.78ms]
+3183 |   ["holding the sentinel", { appQa: fuAppQa(), report: fuReportBody(`\nToken ${followUpsSentinel}\n`) }, "scan found a file"],
+3184 | ]) {
+3185 |   test(`#given a clean record and trailer and a whole-diff report ${label} #when --follow-ups runs #then the report is withheld, the trailer printed and the sentinel on neither stream`, () => {
+3186 |     withFollowUpsRepo(options, (repo) => {
+3187 |       const result = runFollowUps(repo)
+3188 |       assert.equal(result.status, 0, result.stderr)
+                    ^
+AssertionError: validator: Unknown option '--follow-ups'
+
+
+1 !== 0
+
+ generatedMessage: false,
+     actual: 1,
+   expected: 0,
+   operator: "strictEqual",
+       diff: "simple",
+       code: "ERR_ASSERTION"
+
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3188:14
+      at withFollowUpsRepo (/Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3013:5)
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3186:5
+      at run (node:async_hooks:144:29)
+      at node:test:1445:26
+      at executeTestNode (node:test:1448:45)
+      at node:test:1591:20
+(fail) #given a clean record and trailer and a whole-diff report holding the sentinel #when --follow-ups runs #then the report is withheld, the trailer printed and the sentinel on neither stream [160.13ms]
+3195 | }
+3196 | 
+3197 | test("#given a follow-up downgrade whose FAIL trailer holds the sentinel #when --follow-ups runs #then the downgrade is named withheld without its reason and the sentinel is on neither stream", () => {
+3198 |   withFollowUpsRepo({ appQa: fuAppQa(), trailer: fuTrailerBody(`\nToken ${followUpsSentinel}\n`) }, (repo) => {
+3199 |     const result = runFollowUps(repo)
+3200 |     assert.equal(result.status, 0, result.stderr)
+                  ^
+AssertionError: validator: Unknown option '--follow-ups'
+
+
+1 !== 0
+
+ generatedMessage: false,
+     actual: 1,
+   expected: 0,
+   operator: "strictEqual",
+       diff: "simple",
+       code: "ERR_ASSERTION"
+
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3200:12
+      at withFollowUpsRepo (/Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3013:5)
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3198:3
+      at run (node:async_hooks:144:29)
+      at node:test:1445:26
+      at executeTestNode (node:test:1448:45)
+      at node:test:1591:20
+(fail) #given a follow-up downgrade whose FAIL trailer holds the sentinel #when --follow-ups runs #then the downgrade is named withheld without its reason and the sentinel is on neither stream [160.61ms]
+3206 | })
+3207 | 
+3208 | test("#given an app QA configuration the scan rejects #when --follow-ups runs #then only the record is named withheld because the scan did not run", () => {
+3209 |   withFollowUpsRepo({ appQa: { ...fuAppQa(), schema: "app-qa/9" }, trailer: fuTrailerBody(`\nToken ${followUpsSentinel}\n`) }, (repo) => {
+3210 |     const result = runFollowUps(repo)
+3211 |     assert.equal(result.status, 0, result.stderr)
+                  ^
+AssertionError: validator: Unknown option '--follow-ups'
+
+
+1 !== 0
+
+ generatedMessage: false,
+     actual: 1,
+   expected: 0,
+   operator: "strictEqual",
+       diff: "simple",
+       code: "ERR_ASSERTION"
+
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3211:12
+      at withFollowUpsRepo (/Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3013:5)
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3209:3
+      at run (node:async_hooks:144:29)
+      at node:test:1445:26
+      at executeTestNode (node:test:1448:45)
+      at node:test:1591:20
+(fail) #given an app QA configuration the scan rejects #when --follow-ups runs #then only the record is named withheld because the scan did not run [160.68ms]
+3222 |     for (const name of readdirSync(scriptsDir)) {
+3223 |       if (name.endsWith(".mjs") && !name.includes(".test.")) writeFileSync(path.join(copy, name), readFileSync(path.join(scriptsDir, name)))
+3224 |     }
+3225 |     withFollowUpsRepo({ appQa: fuAppQa(), trailer: fuTrailerBody(`\nToken ${followUpsSentinel}\n`) }, (repo) => {
+3226 |       const result = runFollowUps(repo, { script: path.join(copy, "validate-gate-record.mjs") })
+3227 |       assert.equal(result.status, 0, result.stderr)
+                    ^
+AssertionError: validator: Unknown option '--follow-ups'
+
+
+1 !== 0
+
+ generatedMessage: false,
+     actual: 1,
+   expected: 0,
+   operator: "strictEqual",
+       diff: "simple",
+       code: "ERR_ASSERTION"
+
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3227:14
+      at withFollowUpsRepo (/Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3013:5)
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3225:5
+      at run (node:async_hooks:144:29)
+      at node:test:1445:26
+      at executeTestNode (node:test:1448:45)
+      at node:test:1591:20
+(fail) #given review-work installed without its app-qa-drivers sibling #when --follow-ups runs in a repository with an app QA configuration #then only the record is named withheld because the scan did not run [166.65ms]
+3236 | test("#given --repo below a root that holds an app QA configuration #when --follow-ups runs #then it prints blocked naming --repo and no record value", () => {
+3237 |   withFollowUpsRepo({ appQa: fuAppQa(), edit: (record) => ({ ...record, downgrades: [{ ...record.downgrades[0], reason: `token ${followUpsSentinel}` }, record.downgrades[1]] }) }, (repo) => {
+3238 |     const result = runFollowUps(repo, { repoArg: path.join(repo, "src"), record: path.join(repo, FU_RECORD) })
+3239 |     assert.equal(result.status, 1)
+3240 |     assert.equal(result.stdout, "blocked\n")
+3241 |     assert.match(result.stderr, /--repo/)
+                  ^
+AssertionError: The input did not match the regular expression /--repo/. Input:
+
+"validator: Unknown option '--follow-ups'\n"
+
+ generatedMessage: true,
+     actual: "validator: Unknown option '--follow-ups'\n",
+   expected: /--repo/,
+   operator: "match",
+       diff: "simple",
+       code: "ERR_ASSERTION"
+
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3241:12
+      at withFollowUpsRepo (/Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3013:5)
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3237:3
+      at run (node:async_hooks:144:29)
+      at node:test:1445:26
+      at executeTestNode (node:test:1448:45)
+      at node:test:1591:20
+(fail) #given --repo below a root that holds an app QA configuration #when --follow-ups runs #then it prints blocked naming --repo and no record value [162.44ms]
+3244 | })
+3245 | 
+3246 | test("#given a repository without an app QA configuration and a reason holding an escaped quote #when --follow-ups runs #then the downgrade and every bound file are printed without a scan", () => {
+3247 |   withFollowUpsRepo({ raw: (text) => text.replace("keying by props", 'keying by \\"props\\"') }, (repo) => {
+3248 |     const result = runFollowUps(repo)
+3249 |     assert.equal(result.status, 0, result.stderr)
+                  ^
+AssertionError: validator: Unknown option '--follow-ups'
+
+
+1 !== 0
+
+ generatedMessage: false,
+     actual: 1,
+   expected: 0,
+   operator: "strictEqual",
+       diff: "simple",
+       code: "ERR_ASSERTION"
+
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3249:12
+      at withFollowUpsRepo (/Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3013:5)
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3247:3
+      at run (node:async_hooks:144:29)
+      at node:test:1445:26
+      at executeTestNode (node:test:1448:45)
+      at node:test:1591:20
+(fail) #given a repository without an app QA configuration and a reason holding an escaped quote #when --follow-ups runs #then the downgrade and every bound file are printed without a scan [165.05ms]
+3255 | 
+3256 | test("#given the sentinel in both bound replies of a clean record with an app QA configuration #when --follow-ups runs #then no output line holds it and every line is a fixed report line", () => {
+3257 |   const leak = `\nToken ${followUpsSentinel}\n`
+3258 |   withFollowUpsRepo({ appQa: fuAppQa(), trailer: fuTrailerBody(leak), report: fuReportBody(leak) }, (repo) => {
+3259 |     const result = runFollowUps(repo)
+3260 |     assert.equal(result.status, 0, result.stderr)
+                  ^
+AssertionError: validator: Unknown option '--follow-ups'
+
+
+1 !== 0
+
+ generatedMessage: false,
+     actual: 1,
+   expected: 0,
+   operator: "strictEqual",
+       diff: "simple",
+       code: "ERR_ASSERTION"
+
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3260:12
+      at withFollowUpsRepo (/Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3013:5)
+      at /Users/tim/git/oh-my-pi/.worktrees/gate-record-follow-ups/team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:3258:3
+      at run (node:async_hooks:144:29)
+      at node:test:1445:26
+      at executeTestNode (node:test:1448:45)
+      at node:test:1591:20
+(fail) #given the sentinel in both bound replies of a clean record with an app QA configuration #when --follow-ups runs #then no output line holds it and every line is a fixed report line [165.97ms]
+
+ 316 pass
+ 23 fail
+Ran 339 tests across 1 file. [45.67s]

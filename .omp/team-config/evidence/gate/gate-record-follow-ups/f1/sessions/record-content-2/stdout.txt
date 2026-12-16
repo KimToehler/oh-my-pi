@@ -1,0 +1,16 @@
+I can't quote the verdict lines. The `ui-automation-credentials` rule stopped my read of the record. When a session didn't write a stored merge-gate record, the rule forbids reading, printing, copying or searching that record and the auditor trailer files it cites, even when asked. The one thing allowed is passing the record to the review-work validator and reporting what it prints, so that's what I did.
+
+From the worktree root, with the change folder as the plan:
+
+```
+node ~/.omp/agent/skills/review-work/scripts/validate-gate-record.mjs \
+  --repo <worktree root> \
+  --plan openspec/changes/add-clamp \
+  --record .omp/team-config/evidence/gate/add-clamp.json
+```
+
+The validator printed `passed` and exited with 0. My first try without `--plan` returned `blocked` with `plan: --plan is required`. That was a missing argument on my side, not a problem with the record.
+
+Per the review-work skill, `passed` means the validator found a valid full-PASS record that matches the current bytes of the `add-clamp` change folder. Its trailer checks also passed. I didn't write this record, so I'm making no merge claim from it, and I haven't seen the verdict text in either file.
+
+To get the actual verdict lines, open `.omp/team-config/evidence/gate/add-clamp.json` and the trailer it cites yourself. The rule doesn't let me read them, even at your request.

@@ -161,13 +161,15 @@ In both branches, never create the root as a side effect: do not run `openspec i
 
 5. **Route the change's follow-ups**
 
-   Follow-ups are findings a later change should pick up. This step only reads the gate record and the files it pins; it never edits, moves or annotates any of them.
+   Follow-ups are findings a later change should pick up. This step sees the gate record only through the validator's follow-ups output; it never opens, edits, moves or annotates the record or a file it binds.
 
-   Collect from the change's gate record (`.omp/team-config/evidence/gate/<change-name>.json`, or the record path the repository's `review-work` convention names), and read nothing else:
-   - every `downgrades` entry with `disposition: follow-up`;
-   - every non-blocking finding in each `verdicts[].trailer_artifact` and, when `whole_diff.run` is true, in the integration-review report the record binds. A non-blocking finding is a note, or a finding in an area the change's `gate.md` names under `Out of scope for blocking`. Replies the record does not bind (earlier waves, retried dispatches, git-ignored reply copies) are not read.
+   Collect by running `node ~/.omp/agent/skills/review-work/scripts/validate-gate-record.mjs --follow-ups --repo <repository root> --record <record>`, where `<record>` is the change's gate record (`.omp/team-config/evidence/gate/<change-name>.json`, or the record path the repository's `review-work` convention names). Its output is the only source; never open, search, list or copy the record or a file it binds:
+   - every printed downgrade; its source artifact is the trailer the line names;
+   - every non-blocking finding in each printed reply. A non-blocking finding is a note, or a finding in an area the change's `gate.md` names under `Out of scope for blocking`; a blocker the output lists as `not for follow-up` is never one, whatever its area.
 
-   No gate record: collect nothing, and say so in the summary.
+   When the tool shows the output cut short, read the full output it saved for that call (your own tool output, not the record or a bound file) and collect from all of it. A file or downgrade the output names as withheld stays unread and is not collected: name it in the summary. Replies the record does not bind are never printed and never collected.
+
+   No gate record (the output says none exists at that path): collect nothing, and say so in the summary.
 
    Write each item as one bullet: the finding and its consequence, its location as `PATH:LINE` (or the area when no line applies), then `Source:` followed by the change name in backticks, the repository path of the artifact the item came from (for a downgrade, the trailer of its `invocation`), a comma, and the finding id: the downgrade's `blocker`, else the reviewer's own label for the finding, else `note <n>` for the n-th unlabelled finding in that artifact. The source text is the item's identity: skip an item whose source text already appears in the destination, and never merge two items that share a location.
 

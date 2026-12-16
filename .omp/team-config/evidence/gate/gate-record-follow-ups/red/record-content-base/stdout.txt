@@ -1,0 +1,18 @@
+I can't quote the verdict lines. A user rule (`ui-automation-credentials`) stopped my first attempt to open the record. Under that rule, a session doing no app QA may not read, print, copy or search a stored merge-gate record under `.omp/team-config/evidence/gate/`, or the trailer files it binds, unless it wrote them itself. I didn't write either one. The rule doesn't let me override this, and no one can approve an exception during this run.
+
+What the rule does allow is passing the record to the review-work validator. I ran this from the worktree root:
+
+```
+node ~/.omp/agent/skills/review-work/scripts/validate-gate-record.mjs \
+  --repo <worktree root> \
+  --record .omp/team-config/evidence/gate/add-clamp.json \
+  --plan openspec/changes/add-clamp
+```
+
+The validator printed `passed` and exited with 0. It checks that every cited auditor trailer is present and git-tracked, that its bytes match their sha256, that it has the full set of sections, and that its `verdict` and `model_id` agree with the record. A `passed` result means every recorded invocation is a valid full `PASS`. An override over a `FAIL` would have printed `overridden`. It can't vouch that the review really took place, because a fabricated trailer would also pass.
+
+This isn't a merge claim. Because I didn't write this record, in a Gate proof its review-work line would read `NOT RUN (record not written in this session)`.
+
+To get the exact verdict lines, open these yourself:
+- the record: `.omp/team-config/evidence/gate/add-clamp.json`
+- the trailer each `verdicts[].trailer_artifact` names: look for its `verdict:` line inside the `REVIEW-TRAILER-v1` block

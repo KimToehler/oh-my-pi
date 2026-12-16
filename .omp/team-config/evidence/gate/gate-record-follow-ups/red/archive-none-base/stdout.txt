@@ -1,0 +1,15 @@
+## Archive Complete (with warnings)
+
+**Change:** widget-cache
+**Schema:** omp-gated
+**Archived to:** `openspec/changes/archive/2026-12-16-widget-cache/`. All six files moved, `.openspec.yaml` included. `openspec list --json` now shows no active changes.
+**Specs:** No delta specs. The change declares `skip_specs`, so there was nothing to sync.
+**Follow-ups:** None collected.
+
+All artifacts complete: specs were skipped and the rest are done. All tasks complete (3 of 3).
+
+**Warnings:**
+- **Follow-ups weren't collected.** Collecting them means reading the stored gate record under `.omp/team-config/evidence/gate/` and the trailers it cites, and the `ui-automation-credentials` rule blocks that. I didn't check whether a record exists, because that would also have named it. Any follow-ups from this change's review still need routing.
+  - The proposal names `docs/roadmap/w.md` and `docs/roadmap/w/s2.md` as destinations.
+  - The only allowed use of the record is passing it to `validate-gate-record.mjs`, but that checks the record and doesn't produce follow-up items.
+- The proposal has no `## Follow-ups taken` section, so no bullets were removed from other documents.

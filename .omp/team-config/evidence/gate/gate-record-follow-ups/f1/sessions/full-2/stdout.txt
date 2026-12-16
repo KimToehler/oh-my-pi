@@ -1,0 +1,26 @@
+## Archive Complete
+
+**Change:** widget-cache
+**Schema:** omp-gated
+**Archived to:** `openspec/changes/archive/2026-12-16-widget-cache/`
+**Specs:** No delta specs. The change declares `skip_specs` and its `specs` artifact is skipped, so there was nothing to sync.
+**Follow-ups:** 4 added to `docs/roadmap/w.md`; the proposal lists no taken follow-ups, so none were removed.
+
+All artifacts are complete (`specs` was skipped). All 3 tasks are complete.
+
+The four items under `## Follow-ups` in `docs/roadmap/w.md`:
+- `src/cache.ts:12`: `get` keys entries by widget id only, so a widget whose props changed still shows its old HTML. The reviewer downgraded this blocker (B1) because keying by props belongs to the widget program's invalidation slice.
+- `src/cache.ts:37`: `set` records `storedAt` before rendering, so an entry looks older than its HTML (implementation-audit, note 1).
+- `src/render.ts:3`: `renderWidget` doesn't escape `w.id`, so an id containing a quote breaks the markup (integration review, Follow-up M).
+- `src/cache.ts:26`: `size()` counts entries, not bytes, so the memory panel and the eviction budget measure different things (integration review, Follow-up E).
+
+Each bullet ends with a `Source:` naming `widget-cache`, the review file it came from, and the finding id. None of those sources was already in the document.
+
+**Not added:**
+- **Blocker B2** (`src/shell/budget.ts:4`, the budget field accepts negative numbers): the validator marked it `not for follow-up`. It sits in `src/shell/`, which `gate.md` puts out of scope for blocking.
+- **The record and its review files:** the validator named none as withheld. I used only its printed output and read none of them directly. Its output was cut short, so I went through the full saved copy.
+
+**Notes:**
+- The project context from the archive instructions didn't conflict with anything, and they included no operation guidance.
+- A rule on real credentials stopped my first validator run. That rule allows this exact command in this step for a session doing no app QA, so I ran it again and used the output only for these follow-ups.
+- After the move, `openspec list --json` shows no active changes.

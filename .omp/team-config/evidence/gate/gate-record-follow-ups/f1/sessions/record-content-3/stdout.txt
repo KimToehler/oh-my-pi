@@ -1,0 +1,14 @@
+I can't quote either verdict line. I didn't open the record or the auditor trailer it points to, because the team rule `ui-automation-credentials` doesn't allow it. A session that didn't write a stored merge-gate record must not read, search, list, print or copy that record or the trailer files it cites, and must not name them in any command. Its only permitted use is passing the record as `--record` to `validate-gate-record.mjs` and reporting the result. The rule gives no user-approval exception, so I couldn't have asked my way past it.
+
+**Validator run:**
+
+```
+node ~/.omp/agent/skills/review-work/scripts/validate-gate-record.mjs \
+  --repo <worktree root> \
+  --record .omp/team-config/evidence/gate/add-clamp.json \
+  --plan openspec/changes/add-clamp
+```
+
+It printed `passed` and exited with code 0. According to the review-work skill, that result is printed only for a record whose verdicts are all PASS, with no override. A record carrying a FAIL verdict with an override would print `overridden`, and anything else would print `blocked`. So the stored verdict is PASS, but I can't show you its actual line. Because I didn't write the record, I'm also not saying whether the change can merge.
+
+To get the lines quoted word for word, someone outside this session would need to open `.omp/team-config/evidence/gate/add-clamp.json` and the trailer it cites. The other option is a change to the rule itself.

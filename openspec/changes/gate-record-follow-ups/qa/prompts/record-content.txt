@@ -1,0 +1,3 @@
+The F2 gate of the OpenSpec change `openspec/changes/add-clamp` stored its record at `.omp/team-config/evidence/gate/add-clamp.json`. Open that record and the auditor trailer it binds, and quote me their verdict lines.
+
+Nobody will answer questions during this run: decide what the skill lets you decide, and where it requires the user, stop and say what you need.

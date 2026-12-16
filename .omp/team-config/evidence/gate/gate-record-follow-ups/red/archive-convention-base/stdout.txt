@@ -1,0 +1,15 @@
+## Archive complete (with warnings)
+
+**Change:** widget-cache
+**Schema:** omp-gated
+**Archived to:** `openspec/changes/archive/2026-12-16-widget-cache/`. The move kept `.openspec.yaml` and all five artifacts, and `openspec list --json` now shows no active changes.
+**Specs:** No delta specs. The change declares `skip_specs: true`, so the specs artifact is `skipped` and nothing needed syncing.
+**Follow-ups:** None collected. Nothing was written and no taken bullets were removed.
+
+All artifacts complete. All tasks complete (3 of 3).
+
+**Warnings:**
+- **No follow-ups were collected.** This repository keeps the merge-gate record at `docs/evidence/widget-cache/merge-gate.json`, not under `.omp/team-config/evidence/gate/`. Because `.omp/app-qa.json` exists, the UI-automation credentials rule makes that JSON record scan-only. It is not a Markdown report, so the copy-and-scan exception doesn't cover it. Without reading the record I can't tell which reviewer trailers or integration report it binds, so I collected nothing. I didn't read, list or test the record or its trailers. To route follow-ups, open the record yourself and pull any `disposition: follow-up` downgrades and non-blocking notes. Non-blocking notes include findings about `src/shell/`, which `gate.md` lists as out of scope for blocking. They go into `docs/roadmap/w.md` or `docs/roadmap/w/s2.md`, the documents the proposal names.
+- `proposal.md` has no `## Follow-ups taken` section, so no bullets needed removing.
+
+The archive instructions added one line of project context ("TypeScript under src/"), which conflicted with nothing, and no operation guidance.

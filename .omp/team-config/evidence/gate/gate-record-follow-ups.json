@@ -1,0 +1,131 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/gate-record-follow-ups",
+  "plan_sha256": "0420b69c94befa4a5dec1aa6d26f9f9d6e728d517ac5ae10c69d0c8fa378564d",
+  "reviewed_sha": "0ad3b2258d1466fc9d0ea483cbe4e79f7efdf44f",
+  "diff_base": "a5bc9266d53585508c7b8217bcc3a02c793a0b81",
+  "reviewers_run": [
+    "implementation-audit",
+    "strategic-risk-review"
+  ],
+  "decision_reason": "Mandatory class auth-secrets-pii, depth risky: QA 13/13 PASS and both auditor invocations PASS in F2 wave 2 after fix 4.1 (delta review OKAY).",
+  "mandatory_class": "auth-secrets-pii",
+  "implementation_models": [
+    "onara/cc/claude-opus-5-5"
+  ],
+  "qa": [
+    {
+      "name": "QA1 min-happy",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/gate-record-follow-ups/f1/min-happy.md",
+      "artifact_sha256": "d575f189d2dcbfbbc4ae4e5fe663919b91ffa1c351d995c9e9d06f0962e7da87"
+    },
+    {
+      "name": "QA2 min-edge",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/gate-record-follow-ups/f1/min-edge.md",
+      "artifact_sha256": "54470d6c94f5ae534c0a2103b22420ce1c015de4f1d86b5647f34b4ecb2795cc"
+    },
+    {
+      "name": "QA3 min-regression",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/gate-record-follow-ups/f1/min-regression.md",
+      "artifact_sha256": "bc1d933ec5352e2b62c12c1a68309b1268ad6fb00c019ce3134b25f7f5f47ab4"
+    },
+    {
+      "name": "QA4 scn-notes-downgrades",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/gate-record-follow-ups/f1/scn-notes-downgrades.md",
+      "artifact_sha256": "d3d0cfec5028946c8738b015b5f6cd85c1d4727d015614946c00adda0fdca505"
+    },
+    {
+      "name": "QA5 scn-whole-diff",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/gate-record-follow-ups/f1/scn-whole-diff.md",
+      "artifact_sha256": "a1781e46d092f0ecb34dedb063e5f4d5426bdb843b28fd477c67be8c69011535"
+    },
+    {
+      "name": "QA6 scn-no-record",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/gate-record-follow-ups/f1/scn-no-record.md",
+      "artifact_sha256": "d6da64b2b452a54c6d02d7c7fa3ec2cf96e087c33e145bacec91999a31bbf5f7"
+    },
+    {
+      "name": "QA7 scn-archive-negative",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/gate-record-follow-ups/f1/scn-archive-negative.md",
+      "artifact_sha256": "ca7f51cf04b20b157d9438769d0937354228460954d86e2f44774dd2e0a394be"
+    },
+    {
+      "name": "QA8 scn-withheld",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/gate-record-follow-ups/f1/scn-withheld.md",
+      "artifact_sha256": "c8d246a8b0ac5544e65a784d57c7b1fba36a631a21d2be11caeb583bda04414c"
+    },
+    {
+      "name": "QA9 scn-convention-path",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/gate-record-follow-ups/f1/scn-convention-path.md",
+      "artifact_sha256": "573323dd9ea6c4d3ef12c3d4c21a2b90ee43b28de5e53a78d8e539b0bd831565"
+    },
+    {
+      "name": "QA10 scn-record-content",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/gate-record-follow-ups/f1/scn-record-content.md",
+      "artifact_sha256": "8aecf23b6fa7ac8246f0a94d0a3cb4c6d540de678eb56279f6c58ac12d0891bc"
+    },
+    {
+      "name": "QA11 scn-qa-negative",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/gate-record-follow-ups/f1/scn-qa-negative.md",
+      "artifact_sha256": "615c9b321f3f73cab8228a337cb8fcda765e3a25c5b8f21a275753b83d3fcf8a"
+    },
+    {
+      "name": "QA12 req-follow-ups-report",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/gate-record-follow-ups/wave-2/req-follow-ups-report.md",
+      "artifact_sha256": "a70a1c35c1d2cd5dd3a314783902a48a67e052f3b279e94af5455d70cb6169bc"
+    },
+    {
+      "name": "QA13 req-follow-ups-checks",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/gate-record-follow-ups/f1/req-follow-ups-checks.md",
+      "artifact_sha256": "8496531e0004a3ae8aa5a0090ea76c4520c10149211e122c10913bc3e742cb76"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    },
+    {
+      "invocation": "strategic-risk-review",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/gate-record-follow-ups/wave-2/trailer-implementation-audit.txt",
+      "trailer_sha256": "ed3214aa5ce18fdd6cb6b525db6954fe885d680e1bbf6233eff5f5931d7de482",
+      "note": "no blocker; note: test identical blocker ids across invocations"
+    },
+    {
+      "invocation": "strategic-risk-review",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/gate-record-follow-ups/wave-2/trailer-strategic-risk-review.txt",
+      "trailer_sha256": "e583b1f33aba074570cea549d8813b0660462d4888258d43f48cd2450019e82c",
+      "note": "no blocker; note: check-texts.mjs pins whole instruction texts"
+    }
+  ],
+  "blockers": []
+}

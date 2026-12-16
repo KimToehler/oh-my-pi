@@ -1,0 +1,23 @@
+## Archive Complete
+
+I used `widget-cache`, the change you named and the only active one. To archive a different change, run `/opsx-archive <other>`.
+
+**Change:** widget-cache
+**Schema:** omp-gated
+**Archived to:** `openspec/changes/archive/2026-12-16-widget-cache/` (`.openspec.yaml` moved with it)
+**Specs:** No delta specs. The change declares `skip_specs`, so there was nothing to sync.
+**Follow-ups:** 4 added to `docs/roadmap/w.md`. The proposal has no `## Follow-ups taken` section, so no bullets were removed.
+
+The four items added:
+- **Downgrade B1:** `src/cache.ts:12` keys entries by widget id only, so a widget whose props changed still renders its old HTML. The downgrade gives props-based keying to the invalidation slice.
+- **Note 1:** `src/cache.ts:37` sets `storedAt` before rendering, so an entry looks older than its HTML.
+- **Follow-up M:** `src/render.ts:3` doesn't escape `w.id`, so an id containing a quote breaks the markup.
+- **Follow-up E:** `src/cache.ts:26` has `size()` counting entries instead of bytes, so the memory panel and the eviction budget measure different things.
+
+Notes:
+- **Blocker B2 left out:** it is in `src/shell/budget.ts:4`, which `gate.md` lists as out of scope for blocking. I still didn't route it, because the validator marked it `not for follow-up`.
+- **Where the items came from:** the validator's output was cut short, so I collected them from its full saved log. Nothing was listed as withheld. I didn't open the gate record or any file it binds.
+- **Destination:** the proposal names two documents. Only `docs/roadmap/w.md` has a `## Follow-ups` section, so I added the items there without asking. `docs/roadmap/w/s2.md` was not changed.
+- **Archive inputs:** the archive context ("Widget dashboard. TypeScript under src/.") matched the change and conflicted with nothing. There was no operation guidance.
+
+All artifacts were complete: five done, and `specs` skipped by design. All 3 of 3 tasks were complete.

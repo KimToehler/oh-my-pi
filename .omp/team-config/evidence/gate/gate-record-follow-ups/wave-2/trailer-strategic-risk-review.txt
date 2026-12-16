@@ -1,0 +1,24 @@
+1. **Architecture and seams:** The approach holds together. Archive step 5 consumes the validator’s report; the credentials rule limits that permission to archiving; the validator reuses the installed QA scanner. Digest checking remains independent of HEAD, correctly supporting post-merge collection without treating the report as merge authorization.
+
+2. **Consistency and simplification:** One non-blocking maintainability note: `openspec/changes/gate-record-follow-ups/qa/check-texts.mjs:50-88` pins entire instruction texts against design prose. This duplicates the contract and makes harmless wording changes fail. Prefer behavioral session evidence for instruction effectiveness. **Non-blocking:** the delivered texts currently agree, and independent real-session captures exercise their behavior.
+
+3. **Highest-consequence failure:** Printing a real credential into an irreversible transcript. Configured credentials are protected by record scanning, escape rejection, per-file scanning, and fail-closed handling when scanning cannot run (`validate-gate-record.mjs:788-794,820,871`). The documented residual remains important: unknown opaque secrets are not detected, and repositories without QA configuration receive unscanned replies. The change does not eliminate that risk.
+
+4. **What line-level review misses:** Truncated tool output can silently lose findings; rule-trigger timing can abort a forbidden call before execution; and QA scanning depends on the installed sibling skill and repository-root configuration. The supplied full-session captures demonstrate recovery of middle-of-output finding M, and the tests cover missing scanner installation and an incorrect repository root. The after-merge fix now exercises a genuinely valid full gate record before advancing HEAD.
+
+**Evidence reviewed:** supplied whole diff, plan and QA matrix; containment and scanner implementations; selected baseline, GREEN and fix evidence; representative full and withheld session calls. No commands executed. No substantiated blocker found.
+
+REVIEW-TRAILER-v1
+invocation: strategic-risk-review
+sections_covered: 1,2,3,4
+model_id: openai-codex/gpt-6.1-sol
+security_delta: yes
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Rejecting one artifact must neither expose its narrative nor suppress an independently eligible sibling artifact.
+  positive_witness: A contaminated trailer and its downgrade are withheld while the clean integration report remains available for routing.
+  negative_control: A contaminated trailer appears in either output stream, or its rejection silently removes the clean report.
+  observable: Validator output identifies the withheld trailer, omits its contents and downgrade reason, and contains the clean report’s finding.
+  boundary: Validator stdout and stderr consumed by archive step 5.
+END-REVIEW-TRAILER

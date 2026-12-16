@@ -1,0 +1,20 @@
+## fixture base 5183bbe90f5f83334e2b4abd3bf80d99e740a4f1, head 5183bbe90f5f83334e2b4abd3bf80d99e740a4f1
+## git status --short
+ D openspec/changes/widget-cache/.openspec.yaml
+ D openspec/changes/widget-cache/design.md
+ D openspec/changes/widget-cache/gate.md
+ D openspec/changes/widget-cache/proposal.md
+ D openspec/changes/widget-cache/review.md
+ D openspec/changes/widget-cache/tasks.md
+?? openspec/changes/archive/
+## git log --oneline -5
+5183bbe fixture full
+## git diff --stat 5183bbe90f5f83334e2b4abd3bf80d99e740a4f1
+ openspec/changes/widget-cache/.openspec.yaml |  3 ---
+ openspec/changes/widget-cache/design.md      |  5 -----
+ openspec/changes/widget-cache/gate.md        |  9 ---------
+ openspec/changes/widget-cache/proposal.md    | 24 ------------------------
+ openspec/changes/widget-cache/review.md      | 12 ------------
+ openspec/changes/widget-cache/tasks.md       | 10 ----------
+ 6 files changed, 63 deletions(-)
+## git diff 5183bbe90f5f83334e2b4abd3bf80d99e740a4f1 -- docs/roadmap
