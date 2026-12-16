@@ -1,0 +1,42 @@
+## 1. Goal and behavioural contract
+
+The implementation matches the destination-selection precedence, declared-path routing, legacy fallback and matching-follow-up intake. The README inventories the new addition. Supplied implementation hunks stay within team additions.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Reviewed both commands and the README whole, the complete supplied diff, schema proposal instructions, current specification and unchanged `--follow-ups` implementation. No blocking defect found.
+
+**Note N1:** `team-config/agent/commands/opsx-propose.md:127` says declaring `none` means “the archive then asks.” That is not always true: archive line 175 correctly applies the one-named-document fallback, demonstrated by `f1/req-destination/none-one/git-diff.patch`. Say “the archive applies its fallback rule” instead. Non-blocking: archive behavior remains correct; the proposal explanation is misleading.
+
+## 3. Security and privacy delta
+
+No credential, authentication, authorization or third-party-data delta identified. Collection remains behind the existing validator; this change adds routing of local Markdown writes. Wrong-destination judgement remains the explicitly accepted residual risk.
+
+## 4. Verification adequacy
+
+Reviewed fixture/capture helpers, RED and F1 observations, command-source reports, representative call transcripts, document hashes and output patches. These substantiate the central declaration, routing, opt-in and regression paths. I ran no checks or sessions.
+
+The `repairs.md` entry is justified: requiring an empty RED patch to be nonempty contradicted the expected ask-and-stop outcome. Requiring its existence preserves capture completeness; the cited missing-session control records exit 1. Behavioural proof comes from the accompanying captures, not that presence check.
+
+**Note N2:** `openspec/changes/follow-up-destination/check-texts.py:38,78` uses universal-newline text reads, so its advertised byte-for-byte comparison accepts CRLF-only rewrites. Preserve newlines or compare bytes. Non-blocking: no incorrect delivered bytes are shown, and this variant changes only reversible local formatting.
+
+Residual coverage: the new-section capture modifies an existing document; creation of an entirely absent destination and retry idempotency are not demonstrated. Neither is reported as runtime-proven here.
+
+## 5. Final verdict
+
+No blockers. The evidence supports the requested behavior, subject to the notes and accepted model-compliance uncertainty.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Retrying after routing succeeded but the final archive move failed must not multiply previously routed findings.
+  positive_witness: A destination already containing note 1 receives only missing note 2 on retry.
+  negative_control: The retry appends another bullet with note 1's identical source identity.
+  observable: Destination diff and source-identity occurrence counts before and after the retry; not exercised by the supplied captures.
+  boundary: Archive step 5 writing the selected destination before step 6 moves the change.
+END-REVIEW-TRAILER
