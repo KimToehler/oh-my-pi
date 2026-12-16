@@ -1,0 +1,43 @@
+## 1. Goal and behavioural contract
+
+The scoped implementation matches the contract: propose declares the destination before taking matching follow-ups; archive honors that declaration and preserves the legacy fallback; the README inventories the new addition.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Reviewed the complete supplied diff, both command files, the README, relevant schema instructions/template, current spec, and unchanged `--follow-ups` reader.
+
+No substantiated blocker. Destination selection and archive routing agree after task 4.1. Generated workflow text remains outside the scoped edits. No new runtime format or validator contract is introduced.
+
+## 3. Security and privacy delta
+
+No credential, authentication, authorization, or third-party-data change identified. Writes remain agent-directed repository-document edits. Incorrect destination selection remains the explicitly accepted, reversible risk.
+
+## 4. Verification adequacy
+
+Reviewed fixture/capture tools, RED artifacts, F1 patches and successful tool interactions, command-source reports, wave-2 evidence, document digests, and bump mappings. These demonstrate behavior rather than merely matching instruction prose. The archive carry rationale is consistent with the unchanged archive command/schema.
+
+The repair in `repairs.md` is justified: requiring a nonempty patch contradicted the expected RED outcome of asking without writing. Requiring its existence preserves capture completeness; observations/transcripts establish behavior. The cited without-work capture records failure with the session folders absent.
+
+- **Note N1 — combined round trip unexercised:** Archive fixtures contain no `Follow-ups taken` entries (`.omp/team-config/evidence/gate/follow-up-destination/tools/fixture.py:146–198`). Consequently, captures do not exercise appending to the declared destination while removing a taken item from another document (`team-config/agent/commands/opsx-archive.md:176–178`). Non-blocking: no incorrect deletion is demonstrated, and the removal instruction is unchanged.
+- **Note N2 — explicit user override unexercised:** Propose supports a user-named destination overriding an otherwise eligible roadmap, including a document without the section (`team-config/agent/commands/opsx-propose.md:127`). The proposal captures do not exercise that branch; archive’s new-section fixture supplies the declaration directly. Non-blocking: the instruction is explicit and the primary inferred-selection/routing behavior is demonstrated, but this precedence branch remains unobserved.
+
+No checks or sessions were run during this read-only audit.
+
+## 5. Final
+
+No blockers found; residual verification gaps are noted above.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Archiving with a taken item from document A and a declared destination B must keep additions and removals independent, even when an old and new finding share PATH:LINE.
+  positive_witness: The exact taken bullet disappears from A, unrelated bullets remain, and the differently sourced new finding remains in B.
+  negative_control: Destination selection redirects removal to B, or location-based removal deletes the newly appended finding.
+  observable: Before-and-after document diffs identify the removed bullet and retained new bullet by their distinct Source identities.
+  boundary: Fresh propose-to-archive round trip checked at repository document writes.
+END-REVIEW-TRAILER

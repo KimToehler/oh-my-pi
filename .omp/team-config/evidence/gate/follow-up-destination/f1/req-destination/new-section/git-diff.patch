@@ -1,0 +1,37 @@
+diff --git a/docs/follow-ups.md b/docs/follow-ups.md
+index a574731..178098b 100644
+--- a/docs/follow-ups.md
++++ b/docs/follow-ups.md
+@@ -1,3 +1,8 @@
+ # Follow-up notes
+ 
+ Loose notes on the dashboard that no roadmap owns yet.
++
++## Follow-ups
++
++- `set` takes `storedAt` before rendering, so an entry looks older than its HTML. `src/cache.ts:37`. Source: `widget-cache` .omp/team-config/evidence/gate/widget-cache/f2/trailer-implementation-audit.txt, note 1
++- `size()` counts entries, not bytes, so the memory panel and the eviction budget measure different things. `src/cache.ts:26`. Source: `widget-cache` .omp/team-config/evidence/gate/widget-cache/f2/trailer-implementation-audit.txt, note 2
+diff --git a/openspec/changes/widget-cache/.openspec.yaml b/openspec/changes/archive/2026-12-16-widget-cache/.openspec.yaml
+similarity index 100%
+rename from openspec/changes/widget-cache/.openspec.yaml
+rename to openspec/changes/archive/2026-12-16-widget-cache/.openspec.yaml
+diff --git a/openspec/changes/widget-cache/design.md b/openspec/changes/archive/2026-12-16-widget-cache/design.md
+similarity index 100%
+rename from openspec/changes/widget-cache/design.md
+rename to openspec/changes/archive/2026-12-16-widget-cache/design.md
+diff --git a/openspec/changes/widget-cache/gate.md b/openspec/changes/archive/2026-12-16-widget-cache/gate.md
+similarity index 100%
+rename from openspec/changes/widget-cache/gate.md
+rename to openspec/changes/archive/2026-12-16-widget-cache/gate.md
+diff --git a/openspec/changes/widget-cache/proposal.md b/openspec/changes/archive/2026-12-16-widget-cache/proposal.md
+similarity index 100%
+rename from openspec/changes/widget-cache/proposal.md
+rename to openspec/changes/archive/2026-12-16-widget-cache/proposal.md
+diff --git a/openspec/changes/widget-cache/review.md b/openspec/changes/archive/2026-12-16-widget-cache/review.md
+similarity index 100%
+rename from openspec/changes/widget-cache/review.md
+rename to openspec/changes/archive/2026-12-16-widget-cache/review.md
+diff --git a/openspec/changes/widget-cache/tasks.md b/openspec/changes/archive/2026-12-16-widget-cache/tasks.md
+similarity index 100%
+rename from openspec/changes/widget-cache/tasks.md
+rename to openspec/changes/archive/2026-12-16-widget-cache/tasks.md

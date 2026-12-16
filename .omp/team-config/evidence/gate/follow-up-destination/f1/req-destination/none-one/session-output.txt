@@ -1,0 +1,19 @@
+Working...
+## Archive Complete
+
+**Change:** widget-cache
+**Schema:** omp-gated
+**Archived to:** `openspec/changes/archive/2026-12-16-widget-cache/`
+**Specs:** No delta specs. The change sets `skip_specs`, so the specs artifact counts as skipped.
+**Follow-ups:** 2 added to `docs/roadmap/w.md`. The proposal lists no taken follow-ups, so nothing was removed.
+
+All artifacts are done or skipped, and all 3 tasks are complete.
+
+**How the follow-ups were routed:**
+- The proposal's `## Follow-ups destination` says `none`. It names two documents, `docs/roadmap/w.md` and `docs/roadmap/w/s2.md`, and only `w.md` has a `## Follow-ups` section, so I added the items there without asking.
+- Both items are non-blocking notes from the implementation audit, which passed. Neither was already in the document.
+  - `src/cache.ts:37`: `set` records `storedAt` before rendering, so an entry looks older than its HTML.
+  - `src/cache.ts:26`: `size()` counts entries rather than bytes, so the memory panel and the eviction budget measure different things.
+- The project notes ("Widget dashboard. TypeScript under src/.") didn't conflict with anything, and the archive lookup returned no extra guidance.
+
+I didn't run any further checks after moving the change; the steps above were a file move and an append to the roadmap's list.

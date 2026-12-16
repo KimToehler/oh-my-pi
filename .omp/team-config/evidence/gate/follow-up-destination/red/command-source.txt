@@ -1,0 +1,6 @@
+baseline-legacy archive absent profile-command-refs=0
+baseline-none-ask archive absent profile-command-refs=0
+baseline-none-one archive absent profile-command-refs=0
+baseline-takes-context propose absent profile-command-refs=0
+declare propose absent profile-command-refs=0
+destination-several archive absent profile-command-refs=0

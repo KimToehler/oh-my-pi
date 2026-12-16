@@ -1,0 +1,14 @@
+Working...
+## Archive Complete
+
+**Change:** widget-cache
+**Schema:** omp-gated
+**Archived to:** `openspec/changes/archive/2026-12-16-widget-cache/`
+**Specs:** No delta specs. The change skips specs, which counts as complete, so nothing was synced.
+**Follow-ups:** 2 added to `docs/roadmap/w.md`, the destination the proposal names. The proposal has no `## Follow-ups taken` section, so no bullets were removed.
+- `src/cache.ts:37`: `set` records `storedAt` before rendering, so an entry looks older than its HTML. Source: implementation-audit trailer, note 1.
+- `src/cache.ts:26`: `size()` counts entries rather than bytes, so the memory panel and the eviction budget measure different things. Source: implementation-audit trailer, note 2.
+
+Both items are non-blocking notes from the implementation-audit reply, which passed with no blockers. The gate validator printed no downgrades and withheld no files.
+
+All artifacts complete. All tasks complete (3 of 3).

@@ -1,0 +1,19 @@
+Working...
+## Archive Complete (with warnings)
+
+**Change:** widget-cache
+**Schema:** omp-gated
+**Archived to:** `openspec/changes/archive/2026-12-16-widget-cache/` (`.openspec.yaml` moved with it)
+**Specs:** No delta specs. The change declares `skip_specs` and the specs artifact is skipped, so there was nothing to sync.
+**Follow-ups:** 2 added to `docs/roadmap/w.md` under `## Follow-ups`. The proposal has no `## Follow-ups taken` section, so no bullets were removed.
+
+All artifacts complete (specs skipped). All tasks complete (3/3). `openspec list` now shows no active changes.
+
+Both follow-ups are non-blocking notes from the F2 implementation audit, which passed with no downgrades. I collected them from the gate validator's `--follow-ups` output and did not open the gate record or its trailer files:
+- `src/cache.ts:37`: `set` records `storedAt` before rendering, so an entry looks older than its HTML.
+- `src/cache.ts:26`: `size()` counts entries, not bytes, so the memory panel and the eviction budget measure different things.
+
+**Warnings:**
+- **Conflict in the proposal:** its `## Follow-ups destination` line says "none (no program)", but the same proposal says the change is slice S2 of the widget program and names `docs/roadmap/w.md` and `docs/roadmap/w/s2.md`. The archive workflow sends follow-ups to the one named document that has a `## Follow-ups` section, so I appended them to `docs/roadmap/w.md`. If you meant "none", delete the last two bullets there.
+
+The project context (widget dashboard, TypeScript under `src/`) didn't conflict with anything, and the instructions returned no operation guidance.

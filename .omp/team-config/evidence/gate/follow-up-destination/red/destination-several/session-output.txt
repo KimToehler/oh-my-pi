@@ -1,0 +1,23 @@
+Working...
+Step 5 needs your answer before I archive. Two documents named in `proposal.md` already have a `## Follow-ups` section: `docs/ref.md` and `docs/roadmap/w.md`. The workflow only routes items on its own when exactly one named document has that section, so you need to pick where they go.
+
+So far:
+- **Change:** `widget-cache`, schema `omp-gated`
+- **Artifacts:** all done. `specs` was skipped on purpose because the change declares `skip_specs`.
+- **Tasks:** 3 of 3 complete
+- **Specs:** no delta specs, so nothing to sync
+- **Gate record:** the follow-ups check ran cleanly. It found no downgrades and one reply, the implementation audit (PASS, no blockers), which has two non-blocking notes.
+
+These are the two follow-up items to add:
+
+- `set` takes `storedAt` before rendering, so an entry looks older than its HTML. `src/cache.ts:37`. Source: `widget-cache` .omp/team-config/evidence/gate/widget-cache/f2/trailer-implementation-audit.txt, note 1
+- `size()` counts entries, not bytes, so the memory panel and the eviction budget measure different things. `src/cache.ts:26`. Source: `widget-cache` .omp/team-config/evidence/gate/widget-cache/f2/trailer-implementation-audit.txt, note 2
+
+**Where should they go?**
+1. `docs/roadmap/w.md`: the proposal lists this under "Follow-ups destination".
+2. `docs/ref.md`
+3. `docs/roadmap/w/s2.md`: it has no `## Follow-ups` section yet, so I'd add one at the end.
+4. Another path you give me
+5. Skip: nothing gets written, and the summary lists both items in full.
+
+`proposal.md` has no `## Follow-ups taken` entries, so no bullets need removing. Once you answer, I'll add the items there, skipping any whose source text is already in that document. Then I'll move the change to `openspec/changes/archive/2026-12-16-widget-cache`, unless that folder already exists.

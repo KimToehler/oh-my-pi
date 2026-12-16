@@ -1,0 +1,39 @@
+Working...
+I created the change `widget-cache-size-eviction` in `openspec/changes/widget-cache-size-eviction/` (schema `omp-gated`). Five of the six artifacts are written. I stopped before `review.md`, as you asked, and committed nothing.
+
+`openspec validate --strict`, `validate-openspec-change.mjs` and `validate-gate-record.mjs --plan-only` all pass on the folder.
+
+**What each artifact contains:**
+- **`proposal.md`**: why the cache needs a size limit, what changes, one new capability `widget-render-cache`, and the impact on code and dependencies.
+- **`specs/widget-render-cache/spec.md`**: 8 requirements, each with scenarios and one negative control:
+  - total stored HTML stays within the budget;
+  - entries are evicted least recently used first;
+  - the budget can be changed while the dashboard runs;
+  - an invalid budget is rejected;
+  - HTML larger than the budget is not stored;
+  - a failed render leaves the cache unchanged;
+  - cached HTML is served only for the props it was rendered from;
+  - the cache reports its total stored size.
+- **`design.md`**: how it works. Recency comes from the insertion order of a standard `Map`. A running total is updated by every operation, and `render` runs in six steps. It also has two build-or-adopt write-ups and a verification plan that names a test in `test/cache.test.ts` for each requirement.
+- **`gate.md`**: class `none`, depth `standard`, tier `product`. It lists the accepted risks and what is out of scope for blocking.
+- **`tasks.md`**:
+  - 1.1 adds the new dependency.
+  - 2.1 writes the tests first and saves their failing output on the unchanged code, then implements the change.
+  - 3.1 is final manual QA: 11 checks, each saving its output to a file, the three standard checks plus one per requirement.
+  - The merge gate and archive come after that and are not checkboxes.
+
+**Decisions I made myself:**
+- **Size unit and default:** size is HTML length in UTF-16 code units, the unit the memory panel uses according to `docs/ref.md`. "2 MB" becomes 2,097,152 code units.
+- **What counts as a read:** a cache hit through `render` or `get` makes the entry most recently used. `has` does not.
+- **HTML larger than the budget:** it is returned to the caller but not stored, and evicts nothing else. If that widget already had an entry, the entry is dropped because the new render replaces it. HTML exactly as long as the budget is stored.
+- **Failed render:** the cache stays unchanged, so nothing is dropped before rendering.
+- **Setting the budget:** `setBudget` takes only a non-negative integer and throws `RangeError` otherwise without changing anything. A lower budget evicts entries straight away, and a budget of 0 stores nothing. `usage()` and `DEFAULT_BUDGET` are also exported.
+- **New dependency:** I chose `json-stable-stringify` to compare props by their data. A home-made `JSON.stringify` replacer that sorts keys loses cycle detection, so props with a cycle would overflow the stack instead of failing cleanly. This adds the package's first runtime dependency.
+- **Test runner:** the repository has none configured, so the tasks use `bun test`.
+
+**Follow-up taken:** one item from `docs/roadmap/w.md`, the roadmap named in the project context: "`get` keys entries by widget id only, so a widget whose props changed still renders its old HTML" (`src/cache.ts:12`). It is listed under `## Follow-ups taken` and covered in What Changes. Three others stay where they are and are listed as out of scope for blocking in `gate.md`:
+- the unescaped `w.id` item in `docs/roadmap/w.md`, because `src/render.ts` isn't touched;
+- the chart-widget item in `docs/roadmap/v.md`, because that roadmap isn't named in the project context;
+- the note in `docs/ref.md` about failed renders, because it isn't a plan or roadmap. The spec still decides that behaviour for the cache.
+
+All artifacts needed before the review step are ready. The independent review that writes `review.md` still has to run, and apply stays blocked until it passes. When you are ready, ask for the review step; after it passes, run `/opsx-apply`.

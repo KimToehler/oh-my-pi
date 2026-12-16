@@ -1,0 +1,46 @@
+── screen 140x45, cursor=[3,44], scrollback=410 ──
+│ go.
+│
+│╭─── ? Ask ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+││  Follow-ups destination                                                                                                                  │
+││  ✓ Skip: write nothing, list the items in the archive summary                                                                            │
+││  Document path (repository-relative, only with the option above)                                                                         │
+││    (no answer)                                                                                                                           │
+│╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+│
+│╭─── Moving change into archive ───────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+││ $ cd /private/tmp/fud/f1/min-regression-none-ask/openspec/changes &&                                                                     │
+││   ✎ mkdir -p archive                                                                                                                     │
+││     && T = "archive/2026-12-16-widget-cache"  ‹ T = "archive/2026-12-16-widget-cache" ›                                                  │
+││     && if exists(f"{T}"):  ↷                                                                                                             │
+││       print(f"EXISTS {T}")                                                                                                               │
+││     else:                                                                                                                                │
+││       ✎ mv widget-cache f"{T}"                                                                                                           │
+││         && ls f"{T}"                                                                                                                     │
+│├─── Output ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+││ design.md                                                                                                                                │
+││ gate.md                                                                                                                                  │
+││ proposal.md                                                                                                                              │
+││ review.md                                                                                                                                │
+││ tasks.md                                                                                                                                 │
+│╰─── write · ⏱️ 4ms/5m ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+│
+│ Archive Complete
+│
+│ Change: widget-cache
+│ Schema: omp-gated
+│ Archived to: openspec/changes/archive/2026-12-16-widget-cache/ (proposal, design, gate, tasks, review)
+│ Specs: No delta specs. The specs artifact is skipped through skip_specs, so there was nothing to sync.
+│ Follow-ups: skipped at your choice, so nothing was written. Collected items:
+│ - set records storedAt before it renders, so an entry looks older than its HTML; 🟦 src/cache.ts:37. Source: widget-cache
+│   .omp/team-config/evidence/gate/widget-cache/f2/trailer-implementation-audit.txt, note 1
+│ - size() counts entries rather than bytes, so the memory panel and the eviction budget measure different things; 🟦 src/cache.ts:26.
+│   Source: widget-cache .omp/team-config/evidence/gate/widget-cache/f2/trailer-implementation-audit.txt, note 2
+│
+│ All artifacts are done or skipped, and all 3 tasks are complete. The gate record had no follow-up downgrades and withheld no files. The
+│ proposal had no ## Follow-ups taken entries, so no bullets were removed. The archive context ("Widget dashboard. TypeScript under src/.")
+│ didn't conflict with anything, and no operation guidance was returned.
+│ ⏱️ 39.2s · 9.5K tok · $0.12 this turn
+│
+│ π > ◒ Opus 5.5 > 🗑️ fud/f1/min-regression-none-ask > ⑂ main *6 ?1 > S0.32 ▶───4%──────╎┃────────────────────────────────────────────────1M─
+│╰─
