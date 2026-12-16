@@ -26,7 +26,7 @@
 - **THEN** printing any byte of the unbound reply, or the residual downgrade's reason or a downgrade line for it, MUST fail the requirement
 
 ### Requirement: The follow-ups report prints a bound file only after its digest and credential checks
-The report SHALL print a bound file only when its bytes match the record's digest and, in a repository with `.omp/app-qa.json`, the app QA scan of the record and that file was clean; otherwise it SHALL name the file withheld with the reason, and each follow-up downgrade of a withheld trailer withheld without its reason. A record that fails its scan or holds a backslash SHALL yield only a withheld line for the `--record` path and no record value on either stream.
+The report SHALL print a bound file only when its bytes match the record's digest and, in a repository with `.omp/app-qa.json`, the app QA scan of the record and that file was clean; otherwise it SHALL name the file withheld with the reason, and each follow-up downgrade of a withheld trailer withheld without its reason. In such a repository, a record that fails its scan or holds a backslash SHALL yield only a withheld line for the `--record` path and no record value on either stream.
 
 #### Scenario: A reply changed after the review
 - **WHEN** a bound trailer's bytes no longer hash to its `trailer_sha256`
@@ -61,7 +61,7 @@ The report SHALL print a bound file only when its bytes match the record's diges
 - **THEN** stdout is `blocked`, stderr names `--repo`, no downgrade and no reply is printed and the exit code is 1
 
 #### Scenario: A repository without an app QA configuration
-- **WHEN** the repository has no `.omp/app-qa.json` and every digest matches
+- **WHEN** the repository has no `.omp/app-qa.json`, every digest matches, and the record holds a JSON escape (`\"` in a reason)
 - **THEN** every bound file is printed without a scan
 
 #### Scenario: Negative control

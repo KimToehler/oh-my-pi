@@ -8,7 +8,7 @@
 - **Models**: PlanDeltaGrf5 openai-codex/gpt-6.1-sol; TriageGrf5 openai-codex/gpt-6.1-sol
 - **Round**: 5
 - **Warnings**: none
-- **Awaiting**: exhaustion
+- **Awaiting**: none
 - **Override**: none
 
 ## Blockers
