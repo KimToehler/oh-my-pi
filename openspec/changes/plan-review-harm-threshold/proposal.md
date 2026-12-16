@@ -42,8 +42,9 @@ Not changed: full review rounds and their count (late rounds find real defects);
 
 ### Modified Capabilities
 - `openspec-plan-review`: what a plan-review round counts as blocking, what the verifier keeps blocking, and how a round records demoted findings.
-- `review-blocker-disposition`: the threshold limb "a merge-gate criterion" no longer covers a repairable defect in the plan's own proof apparatus during plan review; F2 and F3 keep it.
-- `verification-plan`: how an apply-time repair of a planned proof command is recorded and reviewed. Whether this capability or the gate-record capability owns it is decided in design.
+- `review-blocker-disposition`: F2, its fix deltas and F3 keep the limb "a merge-gate criterion" in full, so a proof defect still blocks after implementation; only plan review before implementation demotes repairable ones.
+- `verification-plan`: how an apply-time repair of a planned proof command is recorded, kept bound to the review, and judged in F2.
+- `openspec-design-adoption`: an incomplete `Build vs. adopt` record is a note, except for auth, crypto and protocol mechanisms.
 
 ## Impact
 
