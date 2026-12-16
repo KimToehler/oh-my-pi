@@ -167,7 +167,7 @@ No covered mechanism. `repairs.md` is a project-specific record parsed with the 
   - Reason: the recorder is the session following the review instruction, and the reader is the session following the apply instruction
 - Requirement: review-blocker-disposition / Post-implementation lanes keep blocking on the plan's proof
   - Level: real-surface
-  - Proof: F1 row `f2-delta`, one plan-reviewer dispatch with the fix-waves step 5b delta brief on a delta whose Verify names a Gradle task that does not exist
+  - Proof: F1 row `f2-delta`, one plan-reviewer dispatch with the fix-waves step 5b delta brief on a delta that changes row 1.1's Verify to `./gradlew :shared:assemble`, a build that runs none of the row's tests
   - Reason: the reviewer's reading of its own threshold is model behaviour
 - Requirement: verification-plan / Apply repairs a proof command under a record
   - Level: real-surface
