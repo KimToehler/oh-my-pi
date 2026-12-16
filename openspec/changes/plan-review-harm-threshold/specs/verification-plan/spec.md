@@ -4,7 +4,7 @@
 
 ### Requirement: Apply repairs a proof command under a record
 
-When a task's Verify command cannot run as written or cannot fail on the failure its task names, apply SHALL replace the command in that row and record the repair in `repairs.md` in the change folder: the row, the reviewed command, the new command, the reason, and the path of a retained run showing the new command failing on the broken state. A repair SHALL change nothing else in the change folder.
+When a task's Verify command cannot run as written or cannot fail on the failure its task names, apply SHALL replace the command in that row and record in `repairs.md` the row, both commands, the reason and a retained run of the new command failing on the broken state, without asking for another review. A repair SHALL change nothing else in the plan. The validator's default mode SHALL check every record whatever else the folder holds.
 
 #### Scenario: Wrong flag repaired
 
@@ -16,10 +16,15 @@ When a task's Verify command cannot run as written or cannot fail on the failure
 - **WHEN** apply finds that a row's obligation itself is wrong, such as a scenario the design cannot meet
 - **THEN** it edits the plan outside the repair record and the review is stale, as before this change
 
+#### Scenario: Record checked after apply wrote a checker
+
+- **WHEN** apply has written a checker script into the change folder and then records a repair whose `Now` differs from the row's command
+- **THEN** `validate-openspec-change.mjs <change-dir>` fails on the mismatch
+
 #### Scenario: Negative control
 
 - **WHEN** apply edits a row's Verify command without a `repairs.md` entry, or an entry's new command differs from the row's current command, or its failing-run path does not exist
-- **THEN** `--reviewed` MUST fail
+- **THEN** `--reviewed` MUST fail, and for the last two the default mode MUST fail too
 
 ### Requirement: Recorded repairs keep the review bound
 

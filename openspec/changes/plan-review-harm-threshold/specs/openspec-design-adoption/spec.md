@@ -23,7 +23,7 @@ Each covered mechanism SHALL get one `### Build vs. adopt: <mechanism>` subsecti
 
 ### Requirement: Plan review checks the decision
 
-The plan reviewer covering correctness (`standard` all scopes, `risky` scope A) SHALL read the `Build vs. adopt` rule from the project's `omp-gated` schema. It SHALL return a blocker when a covered auth, crypto or protocol mechanism lacks its decision, its decision is open, or its build verdict names no gap; any other missing decision, line, candidate fact, open decision or gapless verdict SHALL be a note. A complete decision SHALL produce neither.
+The plan reviewer covering correctness (`standard` all scopes, `risky` scope A) SHALL read the `Build vs. adopt` rule from the project's `omp-gated` schema. It SHALL return a blocker when a covered auth, crypto or protocol mechanism lacks its decision, or its decision misses a line or candidate fact, is open, or has a build or reject verdict naming no gap; the same gaps for any other covered mechanism SHALL be notes. A complete decision SHALL produce neither.
 
 #### Scenario: Complete decision passes
 
@@ -34,6 +34,11 @@ The plan reviewer covering correctness (`standard` all scopes, `risky` scope A) 
 
 - **WHEN** a design builds its own retry helper with a decision whose candidate line omits the licence
 - **THEN** the reviewer reports a note naming the missing licence, and the round's verdict does not turn on it
+
+#### Scenario: Incomplete record of an auth mechanism
+
+- **WHEN** a design adopts a maintained OIDC library through a decision whose candidate line omits the newest release and date
+- **THEN** the reviewer reports a blocker naming the missing fact, and the `blocker-verifier` confirms it as blocking
 
 #### Scenario: Negative control
 

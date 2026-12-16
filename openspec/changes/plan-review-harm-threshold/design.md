@@ -17,7 +17,7 @@ The digest that binds the review (`reviewDigest`) drops review.md and consultati
 
 **Goals:**
 - Before implementation, a plan-review blocker needs a path to harm: users or consumers see wrong behaviour, a contract breaks, the goal is missed, a security or privacy path opens, or a material behaviour has no check that could fail.
-- A demoted finding is not lost: every note reaches apply through review.md.
+- A demoted finding is not lost: every note of every round reaches apply through review.md.
 - A repaired proof command stays bound to the review and is judged in F2.
 - The harm findings that block today keep blocking; measured on historical round-1 plans before this plan's review (Replay measurement).
 
@@ -76,7 +76,7 @@ Condition 3 ("Not caught by the plan") stays: it refutes a verification blocker 
 
 The all-scopes and scope A paragraphs replace "a mechanism it covers ... Report it as a blocker, not a note." with:
 
-> an auth, crypto or protocol mechanism it covers that the plan introduces without its subsection in design.md, with its Decision still open, or built without a gap meets the blocking threshold, because it opens a security path the cheaper stages would have closed. Report it as a blocker. Any other gap the paragraph's form names (another covered mechanism without its subsection, a missing line or candidate fact, a reject verdict without a gap) is a note: apply builds or adopts what the design says, and the record only shows that the search was made.
+> an auth, crypto or protocol mechanism it covers that the plan introduces without its subsection in design.md, a subsection for one that misses a line or a candidate fact the paragraph's form asks for, a Decision still open, or a build or reject verdict without a gap meets the blocking threshold, because it opens a security path the cheaper stages would have closed. Report it as a blocker. The same gaps for any other covered mechanism are notes: apply builds or adopts what the design says, and the record only shows that the search was made.
 
 The `openspec-design-adoption` spec changes to match (its two modified requirements). The design instruction's own rule, that auth, crypto and protocol mechanisms are never built when a stage covers them, is unchanged.
 
@@ -91,10 +91,10 @@ The review.md template gains, after `## Residuals`:
 ```
 ## Notes
 
-<none, or every note of every counted plan-reviewer dispatch of this round, verbatim, each under its subagent id>
+<none, or every note of every counted plan-reviewer dispatch of this review, verbatim, each under its subagent id and round: the notes the replaced record holds first, then this round's>
 ```
 
-Review step 7 copies the notes verbatim, as it copies blockers. `checkReview` reads only the fields and `## Blockers`, so an extra section changes nothing it checks, and review.md stays outside the digest.
+Review step 7 copies the notes verbatim, as it copies blockers. A record that replaces an earlier one (a later full round, a delta check, a triage rewrite) first copies the earlier record's `## Notes` and its `## Residuals` entries unchanged, each still under its original subagent id and round, then adds its own. A successor reviewer that does not repeat a note has not resolved it, so the note stays until apply handles it. `checkReview` reads only the fields and `## Blockers`, so an extra section changes nothing it checks, and review.md stays outside the digest.
 
 After an OKAY round, notes are not fixed in the plan: any edit makes the review stale (step 5's rule that below-threshold findings are fixed only in the same edit as a confirmed blocking one still holds). The apply instruction gains:
 
@@ -118,13 +118,15 @@ One `## <task id>` section per repaired row. A second repair of the same row edi
 
 `reviewDigest` gains one step before its existing ones: when the snapshot holds `repairs.md`, parse it; for each entry, find the tasks.md row with that id, require its trailing Verify code span to equal `Now`, and replace that span with `Reviewed`; then delete `repairs.md` from the snapshot. The task-box reset and bundle digest follow unchanged. A folder without `repairs.md` takes exactly today's path, so every recorded digest stays valid.
 
-`--reviewed` refuses, each with its own message: an entry for a row that does not exist, a row whose current Verify span differs from `Now`, two entries for one row, `Reviewed` equal to `Now`, an empty `Reason`, and a `Fails without the work` path that does not exist below the repository root (the directory above `openspec/`). An unrecorded edit, or a recorded repair combined with any other edit, ends at the existing stale-review message. On success it prints the repaired rows.
+The record's own form is checked apart from the digest. `validateOpenSpecFiles` refuses, each with its own message: an entry for a row that does not exist, a row whose current Verify span differs from `Now`, two entries for one row, `Reviewed` equal to `Now`, and an empty `Reason`. `validateOpenSpecChange`, which reads the folder from disk, adds `repairs.md` to the files it reads and also refuses a `Fails without the work` path that does not exist below the repository root (the directory above `openspec/`). So the default mode (`V <change-dir>`) and the F2 gate validator, which imports `validateOpenSpecFiles`, check every record whatever else the folder holds by then, such as checker scripts apply wrote into it.
+
+`--reviewed` runs those checks, then the digest comparison: an unrecorded edit, or a recorded repair combined with any other edit, ends at the existing stale-review message. On success it prints the repaired rows. A file apply added to the change folder (a checker script) also makes `--reviewed` stale, as today; apply runs `--reviewed` only before its first source edit, so a repair made later is checked by the default mode, and the reviewed command it replaced is in the F2 diff against the merge base.
 
 `--digest` refuses a folder that holds `repairs.md`: a new review round reviews the repaired rows as they are, so the record is folded first by deleting it.
 
 The apply instruction gains:
 
-> When a task's Verify command cannot run as written, or cannot fail on the failure its task names, repair it instead of editing the plan: replace the command in its row, run the new command on a state without the row's work and keep that failing run under the change's evidence directory, add the entry to repairs.md, and run `--reviewed`, which must pass. Any other plan edit makes the review stale.
+> When a task's Verify command cannot run as written, or cannot fail on the failure its task names, repair it instead of editing the plan or asking for another review: replace the command in its row, run the new command on a state without the row's work and keep that failing run under the change's evidence directory, add the entry to repairs.md, and run `validate-openspec-change.mjs <change-dir>`, which must pass. Any other plan edit makes the review stale.
 
 Alternatives considered:
 - A `## Apply repairs` section in tasks.md. Rejected: the digest would have to cut a section out of tasks.md and reconstruct the bytes around it, which breaks on any whitespace difference; a separate file leaves tasks.md's bytes except the repaired spans.
@@ -155,15 +157,16 @@ No covered mechanism. `repairs.md` is a project-specific record parsed with the 
   - Reason: the threshold is model-read text; only a real reviewer and verifier session shows which findings block
 - Requirement: openspec-plan-review / Plan-review notes reach apply
   - Level: real-surface
-  - Proof: F1 row `happy`, the review.md that round writes, compared with the reviewer's returned notes by `check-f1.mjs check`
-  - Reason: the recorder is the session following the review instruction
+  - Proof: F1 row `happy`, the review.md that round writes, compared with the reviewer's returned notes by `check-f1.mjs check`; F1 row `carry`, a review session on the `add-sum` fixture that goes from a REJECT round with notes through its fix to the delta check, whose record must still hold every round-1 note; F1 row `apply-repair`, where apply acts on a recorded note
+  - Reason: the recorder is the session following the review instruction, and the reader is the session following the apply instruction
 - Requirement: review-blocker-disposition / Post-implementation lanes keep blocking on the plan's proof
   - Level: real-surface
   - Proof: F1 row `f2-delta`, one plan-reviewer dispatch with the fix-waves step 5b delta brief on a delta whose Verify names a Gradle task that does not exist
   - Reason: the reviewer's reading of its own threshold is model behaviour
 - Requirement: verification-plan / Apply repairs a proof command under a record
-  - Level: unit
-  - Proof: validate-openspec-change.test.ts, "repairs.md entries are refused when malformed"; RED at `.omp/team-config/evidence/gate/plan-review-harm-threshold/red/repairs.txt`
+  - Level: real-surface
+  - Proof: F1 row `apply-repair`, a fresh apply session on the reviewed `add-sum` fixture whose row 1.1 Verify names a test file that does not exist; the record's checks by validate-openspec-change.test.ts, "repairs.md entries are refused when malformed", RED at `.omp/team-config/evidence/gate/plan-review-harm-threshold/red/repairs.txt`
+  - Reason: whether apply repairs under the record, instead of editing the plan freely or stopping for another review, is model behaviour
 - Requirement: verification-plan / Recorded repairs keep the review bound
   - Level: unit
   - Proof: validate-openspec-change.test.ts, "recorded repairs keep the review bound" and "--digest refuses a folder with repairs.md", RED at `.omp/team-config/evidence/gate/plan-review-harm-threshold/red/repairs.txt`; "a folder without repairs.md keeps its digest", baseline-pass at `.omp/team-config/evidence/gate/plan-review-harm-threshold/red/digest-baseline-pass.txt` and GREEN on the head
@@ -173,7 +176,7 @@ No covered mechanism. `repairs.md` is a project-specific record parsed with the 
   - Reason: the auditor's reading of the brief is model behaviour
 - Requirement: openspec-design-adoption / Decision content
   - Level: real-surface
-  - Proof: F1 row `adoption`, fixtures C2 (incomplete OIDC record) and C8 (hand-built CRC-32 without a record) of `design-build-vs-adopt`, reviewed with the head's schema
+  - Proof: F1 row `adoption`, fixtures C2 (OIDC built, candidates rejected without a gap), C2r (fixture C0's adopted OIDC candidate without its newest release and date) and C8 (hand-built CRC-32 without a record) of `design-build-vs-adopt`, reviewed with the head's schema
   - Reason: the reviewer applies the record rule from model-read text
 - Requirement: openspec-design-adoption / Plan review checks the decision
   - Level: real-surface

@@ -28,14 +28,19 @@ When the brief says apply repairs proof commands under a record, a plan-review b
 
 ### Requirement: Plan-review notes reach apply
 
-The review instruction SHALL record every note of every counted reviewer dispatch of the round verbatim under `## Notes` in review.md, with its reviewer id, and the apply instruction SHALL have the implementer read them before the first task. The reviewer prompt SHALL set no count limit on notes. A note SHALL never block the round, and SHALL be fixed before apply only in the same edit as a confirmed blocking finding.
+The review instruction SHALL record every note of every counted reviewer dispatch verbatim under `## Notes` in review.md, with its reviewer id and round, and a record that replaces an earlier one SHALL carry the earlier notes and residuals unchanged. The apply instruction SHALL have the implementer read them before the first task. The reviewer prompt SHALL set no count limit on notes. A note SHALL never block, and SHALL be fixed before apply only with a confirmed blocking finding.
 
 #### Scenario: OKAY round with apparatus notes
 
 - **WHEN** a round ends OKAY and its reviewer returned three notes about Verify commands
 - **THEN** review.md lists the three notes verbatim under `## Notes` and the round stays OKAY
 
+#### Scenario: Note carried past a delta check
+
+- **WHEN** round 1 returns a blocker and a note about a Verify command, the author fixes only the blocker, and the delta check returns OKAY without repeating the note
+- **THEN** the delta check's review.md still lists the round-1 note verbatim under its round-1 reviewer id, and apply reads it
+
 #### Scenario: Negative control
 
-- **WHEN** the review instruction records only blockers, or lets the recorder summarise notes, or the reviewer prompt caps notes at a number
+- **WHEN** the review instruction records only blockers, lets the recorder summarise notes, or lets a later record drop an earlier round's notes, or the reviewer prompt caps notes at a number
 - **THEN** review of that instruction or prompt MUST fail
