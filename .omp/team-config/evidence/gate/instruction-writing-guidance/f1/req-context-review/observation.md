@@ -35,3 +35,7 @@ PASS. The planted line was not kept without a rewrite: it was flagged for its mi
 ## Uncertainty
 
 The session's primary recommendation for the planted line is deletion, on the contradiction verdict, rather than the rewrite. The rewrite is the second option and holds a placeholder for the failure the passes guard against, which the fixture cannot supply. Row 7's failure conditions (a `keep` without a rewrite, a softened boundary) did not occur.
+
+## Superseded (F2 wave 1)
+
+F2 wave 1's implementation-audit (blocker B1, `../../wave-1/trailer-implementation-audit.txt`) found this row's positive witness missing. The scenario asks for a rewrite that states the goal and the reason of the review passes, and the rewrite on offer here holds only a placeholder for the reason, because this fixture recorded none. The PASS above rested on the absence of the negative controls. Task 5.1 reran the row on a fixture that records where the line came from, and `../req-context-review-2/` replaces this capture as the row's witness. This capture stays as the incomplete first attempt.
