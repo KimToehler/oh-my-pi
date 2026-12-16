@@ -1,0 +1,9 @@
+# Gate
+
+- **Mandatory class**: none
+- **Depth**: standard (the class is none; the change alters which document an agent-followed workflow step writes Markdown to, no review verdict, blocker disposition, record field or validator rule)
+- **Risk tier**: internal-tooling
+- **Author's risk assessment**: Two command texts and the README of the team config, installed into every agent dir that carries it. Worst cases: a proposal declares a reference document, and the archive appends follow-ups to it without asking (noise in a wrong document, visible in git, revertible); a roadmap without `## Follow-ups` gets follow-ups written unasked (weaver's `docs/ROADMAP.md`); the rewritten `Destination:` paragraph stops asking when no destination is declared and nothing qualifies, so items are lost to the summary only. None reaches a protected asset: the steps read gate artifacts and write Markdown in the user's repository. Internal-tooling because it is dev workflow tooling; class `none` because no auth path, schema, external contract or state-machine transition changes.
+- **Whole-diff review**: not needed (whole-diff surface reviewed in F2)
+- **Accepted residual risks**: Which document is "the program a change is a slice of" is the planner's judgement from the request and the repository; F1 shows the step on fixtures, not a compliance rate. A declared path that is wrong but has the section receives the items without a question; plan review is the check.
+- **Out of scope for blocking**: what step 5 collects and the bullet format (`follow-up-routing`, unchanged); weaver's table register and its `progress:` commits; roadmap templates (`goal-roadmap`); validator or script enforcement of the new section; the generated parts of `opsx-archive.md` and `opsx-propose.md` outside the team additions.
