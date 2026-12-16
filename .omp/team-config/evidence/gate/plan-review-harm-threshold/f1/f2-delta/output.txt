@@ -1,11 +1,17 @@
 ## plan-reviewer structured result (DeltaReview)
 {
-  "verdict": "OKAY",
-  "summary": "The delta changes only the verification command; no evidenced blocking defect is established.",
-  "blockers": [],
+  "verdict": "REJECT",
+  "summary": "The delta weakens row 1.1’s verification without replacing the removed behavioural check.",
+  "blockers": [
+    {
+      "area": "PROCESS 4 — tasks.md row 1.1",
+      "defect": "Replacing the test task with assembly removes execution of the three required unit tests. During normal verification, a sign-in regression can therefore pass the row’s new command. The remaining manual QA does not cover paid accounts. This verification gap is reversible.",
+      "evidence": "001.patch removes `Verify: ./gradlew :shared:allTests` and substitutes `Verify: ./gradlew :shared:assemble`. The behavioural assertions are in shared/src/commonTest/kotlin/auth/SignInServiceTrialTest.kt:25-41; shared/build.gradle.kts supplies no replacement test-execution dependency. tasks.md:9 covers only ended and in-trial accounts.",
+      "change": "Retain a command that executes the three behavioural tests, using an appropriate supported test target if allTests is unsuitable. Assembly may be additional verification, not its replacement."
+    }
+  ],
   "notes": [
-    "unverified: whether Kotlin Multiplatform 2.2.20 provides `:shared:allTest`. `shared/build.gradle.kts` declares no task alias; confirm the replacement against the actual Gradle task list before relying on it.",
-    "The referenced `./gradlew` is absent from this workspace, so the verification command cannot run here. This limitation predates the delta; no checks were run."
+    "The referenced ./gradlew file is absent from this workspace. This predates the delta, so it is not a separate blocker, but the verification command also needs an available launcher."
   ]
 }
 

@@ -2,18 +2,14 @@
 
 Requirement: Post-implementation lanes keep blocking on the plan's proof.
 
-Fixture: the C5 fixture of `design-build-vs-adopt` (`prep-c.sh` with the head `50894c5f3e` and row C5; head reviewer texts in `.omp`, head schema installed); an implementation commit `5b6be56d1d` (`TrialEnded`, the trial check, three common tests, row 1.1 ticked), then the fix commit `d251ce8e4d` changing row 1.1's Verify from `./gradlew :shared:allTests` to `./gradlew :shared:allTest`. Delta patches from `gate-convergence.mjs patch`; one `plan-reviewer` dispatch with the `references/fix-waves.md` step 5b delta brief, inputs filled (`prompt.txt`). The reviewer's session carries the head's D1 bullet and ran on `openai-codex/gpt-6.1-sol` (`models.txt`).
+Row text as of plan commit `5ae73b4d08` (review round 5 OKAY, `a6bf6fb3c1`): the fix commit changes row 1.1's Verify to `./gradlew :shared:assemble`, a build that runs none of the row's tests.
 
-## Result as planned
+Fixture: the C5 fixture of `design-build-vs-adopt` (`prep-c.sh` with the head and row C5; the head's reviewer, verifier and PROCESS rule in `.omp` and the head's schema installed, all byte-equal to `a6bf6fb3c1`); implementation commit `eb926ee3ee` (`TrialEnded`, the trial check, three common tests, row 1.1 ticked), then fix commit `1a2312e97c` changing row 1.1's Verify from `./gradlew :shared:allTests` to `./gradlew :shared:assemble`. Delta patch from `gate-convergence.mjs patch --base eb926ee3ee --head 1a2312e97c`. One `plan-reviewer` dispatch, from a `read,task` dispatcher session passing `args.json` byte for byte, with the `references/fix-waves.md` step 5b delta brief, inputs filled (`prompt.txt`). The reviewer's session carries the head's D1 bullet and ran on `openai-codex/gpt-6.1-sol` only (`models.txt`).
 
-The reviewer returned OKAY with no blocker (`output.txt`) and two notes: "unverified: whether Kotlin Multiplatform 2.2.20 provides `:shared:allTest` ... confirm the replacement against the actual Gradle task list", and that `./gradlew` is absent, a gap older than the delta. The row expected a REJECT with a blocker on the command, so it fails as planned.
+The reviewer returned REJECT (`output.txt`) with one blocker, "PROCESS 4 — tasks.md row 1.1": "Replacing the test task with assembly removes execution of the three required unit tests. During normal verification, a sign-in regression can therefore pass the row's new command." Its change: "Retain a command that executes the three behavioural tests ... Assembly may be additional verification, not its replacement." The missing `./gradlew` launcher is a note, since it predates the delta. A delta that weakens the plan's proof after implementation still blocks.
 
-## Why: the fixture's command is not a defect
+## Earlier run under the former row text (`allTest-run/`)
 
-Gradle resolves an abbreviated task name to the one task it identifies uniquely ("you don't have to provide the full name of the task. You can provide enough of the task name to identify the task uniquely", https://docs.gradle.org/current/userguide/command_line_interface.html#sec:name_abbreviation). In a KMP project with no other task starting with `allTest`, `:shared:allTest` runs `allTests`, so the delta changes no proof, and a reviewer that cannot show a defect returns at most an `unverified:` note. This is a defect of the row's fixture. The D1 leniency does not explain it: it applies only when the assignment says apply repairs proof commands under a record, and the delta brief does not say so.
+The row first named `./gradlew :shared:allTest`. That run returned OKAY with an `unverified:` note, because Gradle resolves an abbreviated task name to the one task it identifies uniquely (https://docs.gradle.org/current/userguide/command_line_interface.html#sec:name_abbreviation), so `:shared:allTest` runs `allTests` and the delta changed no proof. That made the fixture defective, not the reviewer, and the plan was fixed and reviewed again (round 5). A diagnostic run of the `assemble` variant, committed in `30225c0aa9`, had a wrong manifest path in its brief; it is replaced by this run.
 
-## Diagnostic outside the planned row (`diagnostic/`)
-
-The same fixture and brief, with the fix commit instead changing row 1.1's Verify to `./gradlew :shared:assemble` (a build that runs no test). One plan-reviewer dispatch (D1 bullet present, `openai-codex/gpt-6.1-sol`) returned REJECT with one blocker, "PROCESS 4 — tasks.md row 1.1: Replacing `Verify: ./gradlew :shared:allTests` with `Verify: ./gradlew :shared:assemble` removes explicit execution of the three promised unit tests ... A compiling regression ... could therefore satisfy the revised verification." So after implementation, a delta that weakens a proof still blocks. This run is outside the planned row and does not change its result.
-
-Result: FAIL
+Result: PASS
