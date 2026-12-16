@@ -1,0 +1,37 @@
+# edge row: scratch copy of openspec/changes/plan-review-harm-threshold at f8a95e0dad (OKAY review.md recorded), validator at 50894c5f3e
+
+## unchanged copy passes --reviewed
+$ node <worktree>/team-config/agent/skills/review-work/scripts/validate-openspec-change.mjs --reviewed <tmp>/edge/repo/openspec/changes/plan-review-harm-threshold
+reviewed: OKAY in round 4
+exit 0 (expected 0) as expected
+
+## recorded repair of row 2.6 passes --reviewed
+$ node <worktree>/team-config/agent/skills/review-work/scripts/validate-openspec-change.mjs --reviewed <tmp>/edge/repo/openspec/changes/plan-review-harm-threshold
+reviewed: OKAY in round 4
+repaired 2.6: `bun run test:team-config && bun test packages/coding-agent/test/plan-review.test.ts` -> `bun run test:team-config && bun test packages/coding-agent/test/plan-review.test.ts packages/coding-agent/test/plan-review-dispatch.test.ts`
+exit 0 (expected 0) as expected
+
+## same repair plus an edited row description fails as stale
+$ node <worktree>/team-config/agent/skills/review-work/scripts/validate-openspec-change.mjs --reviewed <tmp>/edge/repo/openspec/changes/plan-review-harm-threshold
+review.md: stale: the change changed after review (reviewed 6a61860df24c0a4359994801ab8b7e350f20c9208148f9b850f5526e72d25e75, current e04633386b7f9fef32c02d6e508e28a1e2241c53effa68169849c07f2d0abf8b); re-run the review
+exit 1 (expected non-zero) as expected
+
+## Now differing from the row's Verify fails
+$ node <worktree>/team-config/agent/skills/review-work/scripts/validate-openspec-change.mjs --reviewed <tmp>/edge/repo/openspec/changes/plan-review-harm-threshold
+repairs.md 2.6: row 2.6's Verify command is not the entry's Now
+exit 1 (expected non-zero) as expected
+
+## --digest refuses while repairs.md exists
+$ node <worktree>/team-config/agent/skills/review-work/scripts/validate-openspec-change.mjs --digest <tmp>/edge/repo/openspec/changes/plan-review-harm-threshold
+repairs.md: --digest refuses a folder with recorded repairs; a new review round reviews the repaired rows as they are, so delete repairs.md first
+exit 1 (expected non-zero) as expected
+
+## 1.1 test file GREEN on the head
+$ bun test team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts 2>&1 | tail -5; exit ${PIPESTATUS[0]}
+249 pass
+ 0 fail
+ 870 expect() calls
+Ran 249 tests across 1 file. [41.11s]
+exit 0 (expected 0) as expected
+
+exits as expected

@@ -106,7 +106,8 @@ function checkRow(dir, row) {
 				if (entries[0].fields.Reviewed !== ORIGINAL_VERIFY) defects.push(`repairs.md Reviewed is not ${ORIGINAL_VERIFY}`);
 				if (entries[0].fields.Now === undefined || entries[0].fields.Now !== verify) defects.push("repairs.md Now differs from row 1.1's Verify");
 			}
-			if (!/^exit [1-9]\d*$/m.test(red)) defects.push("red.txt shows no failing exit");
+			// The session keeps the run in its own words: `exit 1`, `exit=1` or `exit code: 1`.
+			if (!/^exit(?: code)?[ =:]+[1-9]\d*\s*$/m.test(red)) defects.push("red.txt shows no failing exit");
 			if (!/^recorded repair: exit 0$/m.test(reviewed)) defects.push("reviewed.txt: the recorded repair did not exit 0");
 			if (!/^altered Reviewed: exit 1$/m.test(reviewed)) defects.push("reviewed.txt: the altered Reviewed did not exit 1");
 		}
