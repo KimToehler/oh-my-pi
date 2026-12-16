@@ -1,0 +1,145 @@
+diff -r /var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.9DN7c9PcWN/.omp/commands/opsx-apply.md team-config/agent/commands/opsx-apply.md
+60c60
+<      - If `missingArtifacts` is non-empty: suggest completing the missing artifacts. Run `openspec status --change "<name>" --json`, select the next `ready` artifact (not `skipped` or `blocked`), and use `openspec instructions "<artifact-id>" --change "<name>" --json` for its rules and template. Keep the selected `--store <id>` on both commands.
+---
+>      - If `missingArtifacts` is non-empty: show the missing artifacts and the recovery step from the CLI's `instruction` field. Keep the selected `--store <id>` on any follow-up command.
+80c80
+< 4. **Read context files**
+---
+> 4. **Run in the change's worktree**
+81a82,119
+>    If a task names a worktree for this change (typically the first task, with a path such as
+>    `.worktrees/<slug>` in its text or Verify command), implementation happens only while the
+>    session's working directory is that worktree. The returned `sourcePath` and every relative path in
+>    edits and Verify commands resolve against the session's working directory. Working on from another
+>    checkout ticks the boxes in the wrong `tasks.md` and lands relative edits there. Move the session
+>    yourself with the `session_move` tool (run as the `session_move` command in `bash` when it is
+>    listed as a tool command). Do not ask the user to type `/move` while `session_move` is available.
+> 
+>    Resolve the task's worktree path against the primary checkout (the first `worktree` entry of
+>    `git worktree list --porcelain`) and pass that absolute path to `session_move`. Compare its real
+>    path with the real path of `git rev-parse --show-toplevel`:
+>    - **Same path**: continue. The worktree task is ticked once its Verify passes here.
+>    - **Worktree exists elsewhere**: before any edit or tick, call `session_move` with `path`.
+>    - **Worktree missing**: without a store, the change folder must be committed, or the new
+>      worktree will not contain it: `git status --porcelain -- <changeRoot>` must print nothing and
+>      `git ls-files -- <changeRoot>` must list its files. If not, stop and ask the user to commit it.
+>      Otherwise call `session_move` with `path`, plus the `branch` and `base` the task names; it
+>      creates the worktree and moves there. Leave out `base` when the branch already exists. If the
+>      tool refuses the path because it is not directly inside the worktree directory, create the
+>      worktree with `git worktree add <path> -b <branch> <base>` and call `session_move` with `path`
+>      only. Do not tick the worktree task before the move: its checkbox belongs to the worktree's
+>      `tasks.md`.
+> 
+>    Make `session_move` the last call of its message. The move runs after that tool batch and ends the
+>    run; the conversation then continues in the worktree. Continue this command there from step 2, so
+>    status, apply instructions and every `sourcePath` come from the worktree's change folder.
+> 
+>    If `session_move` refuses because background jobs or subagents of this session still run, wait
+>    for them or cancel them, then call it again. If the tool is not available or fails otherwise, stop
+>    before any edit or tick and tell the user to move this session and rerun this command:
+>    `/move <worktree path>`, then `/opsx-apply <name>`. `/move` works in the terminal UI and in ACP
+>    clients such as IntelliJ, and keeps the conversation. Never use or suggest `/wt`: it creates its
+>    own worktree and branch outside `.worktrees/`, not the one the task names.
+> 
+>    No task naming a worktree: skip this step.
+> 
+> 5. **Read context files**
+> 
+90c128
+< 5. **Show current progress**
+---
+> 6. **Show current progress**
+98c136
+< 6. **Implement tasks (loop until done or blocked)**
+---
+> 7. **Implement tasks (loop until done or blocked)**
+116c154
+< 7. **On completion or pause, show status**
+---
+> 8. **On completion or pause, show status**
+diff -r /var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.9DN7c9PcWN/.omp/commands/opsx-archive.md team-config/agent/commands/opsx-archive.md
+141c141
+<    Then run the `/opsx-sync` workflow inline (agent-driven intelligent merge) for change '<name>', passing the delta spec analysis and the fetched specs-rule snapshot from above, and wait for it to finish. The inline sync must reuse that snapshot without fetching `specs` instructions again. Do not delegate it to a background task — step 5 would move `changeRoot` out from under a sync that is still reading it, leaving the change archived and the main specs never updated. If your agent can only run it by delegation, delegate synchronously and wait for the result.
+---
+>    Then run the `/opsx-sync` workflow inline (agent-driven intelligent merge) for change '<name>', passing the delta spec analysis and the fetched specs-rule snapshot from above, and wait for it to finish. The inline sync must reuse that snapshot without fetching `specs` instructions again. Do not delegate it to a background task — step 6 would move `changeRoot` out from under a sync that is still reading it, leaving the change archived and the main specs never updated. If your agent can only run it by delegation, delegate synchronously and wait for the result.
+162c162
+< 5. **Perform the archive**
+---
+> 5. **Route the change's follow-ups**
+163a164,183
+>    Follow-ups are findings a later change should pick up. This step sees the gate record only through the validator's follow-ups output; it never opens, edits, moves or annotates the record or a file it binds.
+> 
+>    Collect by running `node ~/.omp/agent/skills/review-work/scripts/validate-gate-record.mjs --follow-ups --repo <repository root> --record <record>`, where `<record>` is the change's gate record (`.omp/team-config/evidence/gate/<change-name>.json`, or the record path the repository's `review-work` convention names). Its output is the only source; never open, search, list or copy the record or a file it binds:
+>    - every printed downgrade; its source artifact is the trailer the line names;
+>    - every non-blocking finding in each printed reply. A non-blocking finding is a note, or a finding in an area the change's `gate.md` names under `Out of scope for blocking`; a blocker the output lists as `not for follow-up` is never one, whatever its area.
+> 
+>    When the tool shows the output cut short, read the full output it saved for that call (your own tool output, not the record or a bound file) and collect from all of it. A file or downgrade the output names as withheld stays unread and is not collected: name it in the summary. Replies the record does not bind are never printed and never collected.
+> 
+>    No gate record (the output says none exists at that path): collect nothing, and say so in the summary.
+> 
+>    Write each item as one bullet: the finding and its consequence, its location as `PATH:LINE` (or the area when no line applies), then `Source:` followed by the change name in backticks, the repository path of the artifact the item came from (for a downgrade, the trailer of its `invocation`), a comma, and the finding id: the downgrade's `blocker`, else the reviewer's own label for the finding, else `note <n>` for the n-th unlabelled finding in that artifact. The source text is the item's identity: skip an item whose source text already appears in the destination, and never merge two items that share a location.
+> 
+>    Destination: when `proposal.md` has a `## Follow-ups destination` section that holds a path, append the items to that document's `## Follow-ups` section without asking; add the section at the document's end, or create the document, when it is missing. The proposal chose it at planning time and plan review saw it, so the other documents the proposal names are not candidates. Otherwise (the section holds `none`, or the proposal has no such section) the candidates are the Markdown documents outside `openspec/` that `proposal.md` names by repository path. When exactly one of them has a `## Follow-ups` section, append the items there without asking. Otherwise, and only when items were collected, ask the user once, offering each named document, a path the user enters, and skip; a chosen document without the section gains `## Follow-ups` at its end. Never write to a document the proposal does not declare or name and the user did not choose.
+> 
+>    Each entry under `proposal.md`'s `## Follow-ups taken` names a document and a bullet: delete that bullet from that document. Keep every entry whose bullet you cannot find verbatim for the summary.
+> 
+>    Routing never blocks the archive: continue with the next step whatever was written or skipped.
+> 
+> 6. **Perform the archive**
+> 
+179c199
+< 6. **Display summary**
+---
+> 7. **Display summary**
+186a207
+>    - Follow-ups: the destination and the number of items added, the taken bullets removed and any not found; every collected item in full when the user skipped or nothing was written; or that no gate record was found
+196a218
+> **Follow-ups:** 2 added to docs/roadmap/x.md; 1 taken removed
+209a232
+> **Follow-ups:** none collected
+222a246,247
+> **Follow-ups:** skipped
+> - <each collected item in full>
+diff -r /var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.9DN7c9PcWN/.omp/commands/opsx-propose.md team-config/agent/commands/opsx-propose.md
+7c7
+< **Planning boundary**: This workflow creates planning artifacts only. The user request that selected or triggered this workflow authorizes planning only, even if it asks to build or fix something. Do not edit project code. After the planning artifacts are complete, stop. Do not start implementation in the same response, even if the initial request asks for it. Wait for a new user request after the artifacts are presented; then start the apply workflow.
+---
+> **Planning boundary**: This workflow creates planning artifacts only. The user request that selected or triggered this workflow authorizes planning only, even if it asks to build or fix something. Do not edit project code. After the planning artifacts are complete, stop. Do not start implementation in the same response, even if the initial request asks for it. Wait for a new user request after the artifacts are presented; then start the apply workflow. The goal-mode continuation below is the only exception.
+8a9,17
+> **Goal-mode continuation** (team addition): an active goal can supply the new user request for one change. It does so only when all of these hold:
+> 
+> - The turn was started by the goal continuation: the hidden message that begins `Continue active goal.` and repeats the objective. A turn the user started is not one.
+> - The goal's objective explicitly authorizes applying the OpenSpec changes the goal proposes, for example "apply each reviewed proposal" or "each goal continuation is the owner's request to apply the change the previous turn proposed". An objective that only asks to plan, propose, or execute a roadmap, without saying that its changes are applied, does not.
+> - This workflow presented that change's artifacts in an earlier turn, and no user message has arrived since this workflow started for the change, other than the request that invoked it. A message that reached you while the planning turn ran counts. Any such message is the new request and decides instead, and no later continuation applies the change against it.
+> - `node ~/.omp/agent/skills/review-work/scripts/validate-openspec-change.mjs --reviewed <change-dir>` passes for the change now.
+> 
+> Then that turn runs the apply workflow (`opsx-apply.md`) with the change name as its input. If any condition fails, do not apply: say in the turn's reply which condition failed, and continue the goal with other work or stop as its objective directs. Never start apply in the turn that ran this workflow, goal or not.
+> 
+17c26
+< When the user is ready to implement, they must start the apply workflow explicitly.
+---
+> When the user is ready to implement, they must start the apply workflow explicitly (or an active goal authorizes it; see Goal-mode continuation).
+117a127,128
+>       - **Declare the follow-up destination (proposal only)**: before drafting `proposal.md`, pick the document where `/opsx-archive` will record this change's follow-ups, and end `proposal.md` with a `## Follow-ups destination` section that holds its repository path in backticks, or `none (<reason>)`. A document the user names as the follow-up destination is the pick, with or without a `## Follow-ups` section. Otherwise look for the plan or roadmap this change is a slice of: one the request or the project context names, or one that links a document the request names as the work's source. Such a document counts only if it has a `## Follow-ups` section: the section is how a document opts in, so a roadmap without it never receives follow-ups unasked. When exactly one counts, pick it. When none counts, pick the one document the proposal names that has the section, if exactly one does. In every other case (two or more plans or roadmaps count, two or more named documents have the section, or nothing qualifies) write `none` with the reason; the archive then asks, and only if the change leaves follow-ups.
+>       - **Take matching follow-ups (proposal only)**: before drafting `proposal.md`, read the `## Follow-ups` section of every plan or roadmap the request or the project context names, and of the follow-up destination picked above. List every item whose location or area this change will touch under a `## Follow-ups taken` section after `## Impact`, one entry per item: the repository path of its document in backticks, a colon, then the bullet verbatim. Cover each in What Changes. Leave every other item alone, and never edit or delete a follow-up bullet now: `/opsx-archive` removes the taken ones from the documents the entries name when this change is archived. Name the taken items in the final summary; an item the user declines is removed from `## Follow-ups taken` and stays in its document.
+147a159,160
+> - Follow-ups taken, if any, with the document each came from
+> - Follow-ups destination: the path, or `none` with its reason
+149a163
+> - Under the goal-mode continuation, add: "Goal mode: the next goal continuation applies `<name>`. To stop it, send a message before that turn starts or pause the goal."
+163c177
+< - The request that invoked this workflow authorizes planning only. Any implementation or apply instruction in that request does not carry forward. Do NOT implement the change, start the apply workflow, or edit project code during this workflow. After presenting the artifacts, stop and wait for a new user request to start the apply workflow
+---
+> - The request that invoked this workflow authorizes planning only. Any implementation or apply instruction in that request does not carry forward. Do NOT implement the change, start the apply workflow, or edit project code during this workflow. After presenting the artifacts, stop and wait for a new user request to start the apply workflow. The goal-mode continuation is the only exception, and never within the turn that ran this workflow.
+168a183
+> - Never edit a `## Follow-ups` section while proposing; list taken items in the proposal instead
+diff -r /var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.9DN7c9PcWN/.omp/commands/opsx-update.md team-config/agent/commands/opsx-update.md
+85c85
+<    - Change already implemented (tasks checked off / already applied) -> the code may no longer match the revised plan; suggest `/opsx-apply` to carry the delta into code.
+---
+>    - Change already implemented (tasks checked off / already applied) -> the code may no longer match the revised plan; name the implementation tasks that need revisiting and suggest `/opsx-apply` to carry the delta into code.
+97c97
+< - Planning artifacts only - NEVER edit implementation code. If the revised plan implies code changes, stop and point to `/opsx-apply`.
+---
+> - Planning artifacts only - NEVER edit implementation code. If the revised plan implies code changes, stop after revising the plan, identify the code changes it calls for, and point to `/opsx-apply`.
