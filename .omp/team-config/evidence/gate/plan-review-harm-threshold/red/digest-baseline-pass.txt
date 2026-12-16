@@ -1,0 +1,5 @@
+# baseline-pass: digest pin on the unchanged validator (f8a95e0dadf1f6ea02572d95937fca3bff1e2a46, validate-openspec-change.mjs unchanged)
+$ bun test team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts -t 'keeps its digest'
+ 1 pass
+ 0 fail
+exit 0

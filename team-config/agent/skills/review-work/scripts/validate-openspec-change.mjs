@@ -140,6 +140,114 @@ function validateTasks(text, errors) {
 	}
 }
 
+const REPAIRS_FILE = "repairs.md";
+const REPAIR_FIELDS = ["Reviewed", "Now", "Reason", "Fails without the work"];
+const REPAIR_SPANS = new Set(["Reviewed", "Now", "Fails without the work"]);
+const REPAIR_FIELD = /^[-*+][ \t]+(Reviewed|Now|Reason|Fails without the work):[ \t]*(.*?)[ \t]*$/i;
+const VERIFY_SPAN = /Verify:[ \t]*`([^`\r\n]+)`$/;
+
+/**
+ * repairs.md's entries in file order, one per `## <task id>` section, with each field's value (code spans unwrapped);
+ * `errors` collects the form defects of a single entry. Lines outside a section are ignored.
+ */
+function parseRepairs(text, errors = []) {
+	const entries = [];
+	let entry;
+	for (const line of text.split("\n")) {
+		const heading = /^##[ \t]+(.+?)[ \t]*$/.exec(line);
+		if (heading) {
+			entry = { id: heading[1], fields: new Map() };
+			entries.push(entry);
+			continue;
+		}
+		const field = entry && REPAIR_FIELD.exec(line);
+		if (!field) continue;
+		const name = canonical(REPAIR_FIELDS, field[1]);
+		if (entry.fields.has(name)) errors.push(`${REPAIRS_FILE} ${entry.id}: more than one ${name} line`);
+		entry.fields.set(name, field[2]);
+	}
+	for (const { id, fields } of entries) {
+		for (const name of REPAIR_FIELDS) {
+			const value = fields.get(name);
+			if (value === undefined) errors.push(`${REPAIRS_FILE} ${id}: missing ${name}`);
+			else if (name === "Reason" && value === "") errors.push(`${REPAIRS_FILE} ${id}: Reason is empty`);
+			else if (REPAIR_SPANS.has(name)) {
+				const span = /^`([^`\r\n]+)`$/.exec(value);
+				if (span) fields.set(name, span[1]);
+				else {
+					errors.push(`${REPAIRS_FILE} ${id}: ${name} must be one code span`);
+					fields.delete(name);
+				}
+			}
+		}
+	}
+	return entries;
+}
+
+/** Each tracked task row of tasks.md by id: its line index and its trailing Verify command; ids on several rows map to null. */
+function taskRows(lines) {
+	const rows = new Map();
+	lines.forEach((line, index) => {
+		const body = TASK_LINE.exec(line)?.[2].trim();
+		const id = body && /^(\d+(?:\.\d+)*)[ \t]/.exec(body)?.[1];
+		if (id === undefined || id === null) return;
+		rows.set(id, rows.has(id) ? null : { index, verify: VERIFY_SPAN.exec(line)?.[1] });
+	});
+	return rows;
+}
+
+/**
+ * Checks repairs.md against tasks.md: every entry complete, one per row, naming a row whose current Verify command is
+ * its `Now` and differs from its `Reviewed`. The evidence file is checked on disk (`repairEvidenceErrors`).
+ */
+function validateRepairs(repairsText, tasksText, errors) {
+	const rows = taskRows((tasksText ?? "").split("\n"));
+	const seen = new Set();
+	for (const { id, fields } of parseRepairs(repairsText, errors)) {
+		if (seen.has(id)) {
+			errors.push(`${REPAIRS_FILE} ${id}: more than one entry for the row`);
+			continue;
+		}
+		seen.add(id);
+		const row = rows.get(id);
+		if (row === undefined) errors.push(`${REPAIRS_FILE} ${id}: tasks.md has no row ${id}`);
+		else if (row === null) errors.push(`${REPAIRS_FILE} ${id}: tasks.md has more than one row ${id}`);
+		const reviewed = fields.get("Reviewed");
+		const now = fields.get("Now");
+		if (reviewed !== undefined && reviewed === now) errors.push(`${REPAIRS_FILE} ${id}: Reviewed equals Now`);
+		if (row && now !== undefined && row.verify !== now)
+			errors.push(`${REPAIRS_FILE} ${id}: row ${id}'s Verify command is not the entry's Now`);
+	}
+}
+
+/**
+ * Refuses a repairs.md entry whose `Fails without the work` file does not exist below the repository root, the directory
+ * above the change's `openspec/` ancestor.
+ */
+async function repairEvidenceErrors(snapshot, changeDir) {
+	const repairs = snapshot.get(REPAIRS_FILE);
+	if (repairs === undefined) return [];
+	let openspecDir = path.resolve(changeDir);
+	while (path.basename(openspecDir) !== "openspec") {
+		const parent = path.dirname(openspecDir);
+		if (parent === openspecDir)
+			return [`${REPAIRS_FILE}: no openspec/ directory above the change folder, so its evidence paths have no repository root`];
+		openspecDir = parent;
+	}
+	const root = path.dirname(openspecDir);
+	const errors = [];
+	for (const { id, fields } of parseRepairs(repairs.toString("utf8"))) {
+		const evidence = fields.get("Fails without the work");
+		if (evidence === undefined) continue;
+		const file = path.resolve(root, evidence);
+		if (path.isAbsolute(evidence) || !file.startsWith(root + path.sep))
+			errors.push(`${REPAIRS_FILE} ${id}: Fails without the work names ${evidence}, which is not below the repository root`);
+		else if (!(await regularFile(file)))
+			errors.push(`${REPAIRS_FILE} ${id}: Fails without the work names ${evidence}, which does not exist below the repository root`);
+	}
+	return errors;
+}
+
 /**
  * Checks gate.md as the merge-gate section of the change, on content-only text (code fences and HTML comments are not
  * gate content). The class, tier and abort-field rules are the gate validator's own, imported from plan-contract.mjs.
@@ -897,19 +1005,22 @@ export function validateOpenSpecFiles(snapshot, { schemaVersion = 0 } = {}) {
 	else if (schemaVersion >= 2)
 		errors.push(`design.md: required under schema version ${schemaVersion}, it carries the ## Verification plan section`);
 	if (snapshot.has(CONSULTATION_FILE)) validateConsultation(text(CONSULTATION_FILE), errors);
+	if (snapshot.has(REPAIRS_FILE)) validateRepairs(text(REPAIRS_FILE), text("tasks.md"), errors);
 	return errors;
 }
 
 export async function validateOpenSpecChange(changeDir) {
 	const root = path.resolve(changeDir);
 	const snapshot = new Map();
-	for (const file of ["proposal.md", "design.md", "gate.md", "tasks.md", ".openspec.yaml", CONSULTATION_FILE, REVIEW_FILE]) {
+	for (const file of ["proposal.md", "design.md", "gate.md", "tasks.md", ".openspec.yaml", CONSULTATION_FILE, REVIEW_FILE, REPAIRS_FILE]) {
 		if (await regularFile(path.join(root, file))) snapshot.set(file, await fs.readFile(path.join(root, file)));
 	}
 	for (const file of await markdownFiles(path.join(root, "specs"))) {
 		snapshot.set(path.relative(root, file).split(path.sep).join("/"), await fs.readFile(file));
 	}
-	return validateOpenSpecFiles(snapshot, { schemaVersion: installedSchemaVersion(root) });
+	const errors = validateOpenSpecFiles(snapshot, { schemaVersion: installedSchemaVersion(root) });
+	errors.push(...(await repairEvidenceErrors(snapshot, root)));
+	return errors;
 }
 
 const REVIEW_FILE = "review.md";
@@ -919,7 +1030,9 @@ const TASK_BOX = /^(\s*(?:[-*+]|\d{1,9}[.)])\s*)\[(?:\s*[^\]\s]?\s*\]|\s+\])/;
 /**
  * The digest a review is bound to: the change folder's bundle without the review record and the consultation record,
  * neither of which the reviewers read, with every tracked task's checkbox reset to `[ ]`. Ticking tasks during apply
- * keeps the review valid; any other byte, file added or file removed invalidates it.
+ * keeps the review valid. A repair recorded in repairs.md is undone first: each entry's row gets back its `Reviewed`
+ * command when its Verify command is the entry's `Now`, and repairs.md leaves the bundle. Any other byte, file added or
+ * file removed invalidates the review.
  */
 export function reviewDigest(snapshot) {
 	const reviewed = new Map(snapshot);
@@ -928,6 +1041,18 @@ export function reviewDigest(snapshot) {
 	const tasks = reviewed.get("tasks.md");
 	if (tasks !== undefined) {
 		const lines = tasks.toString("utf8").split("\n");
+		const repairs = reviewed.get(REPAIRS_FILE);
+		if (repairs !== undefined) {
+			const rows = taskRows(lines);
+			for (const { id, fields } of parseRepairs(repairs.toString("utf8"))) {
+				const row = rows.get(id);
+				const now = fields.get("Now");
+				const before = fields.get("Reviewed");
+				if (!row || now === undefined || before === undefined || row.verify !== now) continue;
+				lines[row.index] = `${lines[row.index].slice(0, -(now.length + 2))}\`${before}\``;
+			}
+			reviewed.delete(REPAIRS_FILE);
+		}
 		const reset = lines.map(line => (TASK_LINE.test(line) ? line.replace(TASK_BOX, "$1[ ]") : line));
 		reviewed.set("tasks.md", Buffer.from(reset.join("\n")));
 	}
@@ -1093,11 +1218,22 @@ async function main() {
 	}
 	const errors = validateOpenSpecFiles(snapshot, { schemaVersion: installedSchemaVersion(changeDir) });
 	if (mode === "--digest") {
+		// A new review round reviews the repaired rows as they stand, so its digest must not undo them.
+		if (snapshot.has(REPAIRS_FILE))
+			errors.push(`${REPAIRS_FILE}: --digest refuses a folder with recorded repairs; a new review round reviews the repaired rows as they are, so delete ${REPAIRS_FILE} first`);
 		if (errors.length === 0) console.log(reviewDigest(snapshot));
-	} else if (errors.length === 0) {
-		const review = checkReview(snapshot);
-		errors.push(...review.errors);
-		if (review.summary) console.log(review.summary);
+	} else {
+		errors.push(...(await repairEvidenceErrors(snapshot, changeDir)));
+		if (errors.length === 0) {
+			const review = checkReview(snapshot);
+			errors.push(...review.errors);
+			if (review.summary) {
+				console.log(review.summary);
+				const repairs = snapshot.get(REPAIRS_FILE);
+				for (const { id, fields } of repairs === undefined ? [] : parseRepairs(repairs.toString("utf8")))
+					console.log(`repaired ${id}: \`${fields.get("Reviewed")}\` -> \`${fields.get("Now")}\``);
+			}
+		}
 	}
 	if (errors.length > 0) {
 		for (const error of errors) console.error(error);

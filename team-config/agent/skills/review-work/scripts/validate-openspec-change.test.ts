@@ -1507,3 +1507,108 @@ describe("validate-openspec-change design.md verification plan", () => {
 		accepted(await planChange({ version: 2, design: VALID, gate: gate("none", "risky (it changes a gate script)") }));
 	});
 });
+
+describe("validate-openspec-change apply repairs", () => {
+	const REVIEWED = "bun test test/update.test.ts";
+	const NOW = 'bun test test/update.test.ts -t "safe update"';
+	const EVIDENCE = ".omp/team-config/evidence/gate/feature/repairs/1.1.txt";
+	const ENTRY = (id: string, fields: Partial<Record<"Reviewed" | "Now" | "Reason" | "Fails without the work", string>> = {}) => {
+		const values = {
+			Reviewed: `\`${REVIEWED}\``,
+			Now: `\`${NOW}\``,
+			Reason: "the reviewed command runs every test in the file, not the update test",
+			"Fails without the work": `\`${EVIDENCE}\``,
+			...fields,
+		};
+		return `## ${id}\n\n${Object.entries(values)
+			.map(([label, value]) => `- ${label}: ${value}`.trimEnd())
+			.join("\n")}\n`;
+	};
+	const REPAIRS = (...entries: string[]) => `# Repairs\n\n${entries.join("\n")}`;
+
+	async function edit(file: string, from: string, to: string): Promise<void> {
+		const text = await Bun.file(file).text();
+		expect(text).toContain(from);
+		await Bun.write(file, text.replace(from, to));
+	}
+
+	/** A change at `<repo>/openspec/changes/feature`, so the repository root above `openspec/` holds the evidence. */
+	async function repoChange(): Promise<{ repo: string; root: string }> {
+		const repo = await fs.mkdtemp(path.join(os.tmpdir(), "openspec-repair-"));
+		roots.push(repo);
+		const root = await fixture(path.join(repo, "openspec", "changes", "feature"));
+		await Bun.write(path.join(root, "design.md"), "# Design\n\nUpdate one row in a transaction.\n");
+		await Bun.write(path.join(root, ".openspec.yaml"), "schema: omp-gated\ncreated: 2026-10-22\n");
+		await fs.appendFile(path.join(root, "tasks.md"), "- [ ] 1.2 Document the update. Verify: `bun run docs:check`\n");
+		return { repo, root };
+	}
+
+	/** An OKAY review of the change as planned, then row 1.1's Verify repaired under `repairs`, its failing run kept and every box ticked. */
+	async function repaired(repairs = REPAIRS(ENTRY("1.1"))): Promise<string> {
+		const { repo, root } = await repoChange();
+		const digest = run("--digest", root);
+		expect(digest.exitCode).toBe(0);
+		await Bun.write(
+			path.join(root, "review.md"),
+			`# Review\n\n- **Verdict**: OKAY\n- **Reviewed digest**: ${digest.stdout.trim()}\n- **Reviewer**: plan-reviewer, OpenSpecReview\n- **Round**: 1\n- **Override**: none\n\n## Blockers\n\nnone\n`,
+		);
+		await edit(path.join(root, "tasks.md"), `Verify: \`${REVIEWED}\``, `Verify: \`${NOW}\``);
+		await edit(path.join(root, "tasks.md"), "- [ ] 1.1", "- [x] 1.1");
+		await edit(path.join(root, "tasks.md"), "- [ ] 1.2", "- [x] 1.2");
+		await Bun.write(path.join(root, "repairs.md"), repairs);
+		await Bun.write(path.join(repo, EVIDENCE), "$ bun test test/update.test.ts -t \"safe update\"\n1 fail\nexit 1\n");
+		return root;
+	}
+
+	it("recorded repairs keep the review bound", async () => {
+		const result = run("--reviewed", await repaired());
+		expect(result.stderr).toBe("");
+		expect(result.exitCode).toBe(0);
+		expect(result.stdout).toContain("reviewed: OKAY in round 1");
+		expect(result.stdout).toContain(`repaired 1.1: \`${REVIEWED}\` -> \`${NOW}\``);
+	});
+
+	describe("repairs.md entries are refused when malformed", () => {
+		const cases: [string, (root: string) => Promise<unknown>, string][] = [
+			["an entry for a missing row", root => Bun.write(path.join(root, "repairs.md"), REPAIRS(ENTRY("1.1"), ENTRY("1.3", { Reviewed: "`bun test`" }))), "repairs.md 1.3: tasks.md has no row 1.3"],
+			["a row Verify differing from Now", root => Bun.write(path.join(root, "repairs.md"), REPAIRS(ENTRY("1.1", { Now: "`bun test test/update.test.ts -t update`" }))), "repairs.md 1.1: row 1.1's Verify command is not the entry's Now"],
+			["two entries for one row", root => Bun.write(path.join(root, "repairs.md"), REPAIRS(ENTRY("1.1"), ENTRY("1.1"))), "repairs.md 1.1: more than one entry for the row"],
+			["Reviewed equal to Now", root => Bun.write(path.join(root, "repairs.md"), REPAIRS(ENTRY("1.1", { Reviewed: `\`${NOW}\`` }))), "repairs.md 1.1: Reviewed equals Now"],
+			["an empty Reason", root => Bun.write(path.join(root, "repairs.md"), REPAIRS(ENTRY("1.1", { Reason: "" }))), "repairs.md 1.1: Reason is empty"],
+			["a missing evidence file", root => fs.rm(path.join(root, "..", "..", "..", EVIDENCE)), `repairs.md 1.1: Fails without the work names ${EVIDENCE}, which does not exist below the repository root`],
+			["a Verify edit with no entry", root => edit(path.join(root, "tasks.md"), "Verify: `bun run docs:check`", "Verify: `bun run docs:lint`"), "stale"],
+			["a recorded repair plus an edited row description", root => edit(path.join(root, "tasks.md"), "Implement safe update.", "Implement batch update."), "stale"],
+		];
+		for (const [name, damage, message] of cases) {
+			it(`refuses ${name}`, async () => {
+				const root = await repaired();
+				await damage(root);
+				const result = run("--reviewed", root);
+				expect(result.exitCode).toBe(1);
+				expect(result.stderr).toContain(message);
+			});
+		}
+	});
+
+	it("the default mode checks repairs.md", async () => {
+		const root = await repaired(REPAIRS(ENTRY("1.1", { Now: "`bun test test/update.test.ts -t update`" })));
+		await Bun.write(path.join(root, "check.mjs"), "process.exit(0);\n");
+		const mismatch = run(root);
+		expect(mismatch.exitCode).toBe(1);
+		expect(mismatch.stderr).toContain("repairs.md 1.1: row 1.1's Verify command is not the entry's Now");
+		await Bun.write(path.join(root, "repairs.md"), REPAIRS(ENTRY("1.1")));
+		expect(run(root)).toEqual({ exitCode: 0, stdout: "passed\n", stderr: "" });
+	});
+
+	it("--digest refuses a folder with repairs.md", async () => {
+		const result = run("--digest", await repaired());
+		expect(result.exitCode).toBe(1);
+		expect(result.stdout).toBe("");
+		expect(result.stderr).toContain("repairs.md");
+	});
+
+	it("a folder without repairs.md keeps its digest", async () => {
+		const { root } = await repoChange();
+		expect(run("--digest", root)).toEqual({ exitCode: 0, stdout: "ab3c75f7af6710e3c5fac7d680a06f1868d6037faf71b4dd2b3af91c00c458ef\n", stderr: "" });
+	});
+});
