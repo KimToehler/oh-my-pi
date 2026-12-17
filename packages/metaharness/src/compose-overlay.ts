@@ -5,6 +5,13 @@ import { assertPlainPath } from "./evo/path-guard";
 
 export interface ComposeMountPlan {
 	hostNetwork: boolean;
+	/**
+	 * Run the service at `oom_score_adj: -1000`. omp raises everything it spawns for the model to 1000 but
+	 * cannot lower its own score (needs `CAP_SYS_RESOURCE`); when a killed child leaves the task list before
+	 * its memory is uncharged, the kernel picks a second victim, and omp is then the largest process left.
+	 * The value is inherited by `docker exec`, so the kernel never picks omp.
+	 */
+	oomExempt?: boolean;
 	/** Host repo/worktree mounted read-only at `sourceTarget`, with linux dependency shadow mounts. */
 	source: {
 		root: string;
@@ -24,7 +31,7 @@ interface BindVolume {
 }
 
 export interface ComposeOverlay {
-	services: { main: { network_mode?: "host"; volumes?: BindVolume[] } };
+	services: { main: { network_mode?: "host"; oom_score_adj?: number; volumes?: BindVolume[] } };
 }
 
 const bind = (source: string, target: string): BindVolume => ({
@@ -41,6 +48,7 @@ const bind = (source: string, target: string): BindVolume => ({
 export function buildComposeOverlay(plan: ComposeMountPlan): ComposeOverlay | null {
 	const main: ComposeOverlay["services"]["main"] = {};
 	if (plan.hostNetwork) main.network_mode = "host";
+	if (plan.oomExempt) main.oom_score_adj = -1000;
 	const volumes: BindVolume[] = [];
 	if (plan.source) {
 		const { root, target, depsDir, nodeModules, binTarget } = plan.source;
@@ -57,11 +65,16 @@ export function serializeComposeOverlay(overlay: ComposeOverlay): string {
 	return `${Bun.YAML.stringify(overlay, null, 2)}\n`;
 }
 
+/** Path of the overlay file under `benchDir`. */
+export function composeOverlayPath(benchDir: string): string {
+	return path.join(benchDir, "omp-compose-overlay.yaml");
+}
+
 /** Write the overlay file under `benchDir`; returns its path, or null when there is nothing to overlay. */
 export function writeComposeOverlayFile(benchDir: string, plan: ComposeMountPlan): string | null {
 	const overlay = buildComposeOverlay(plan);
 	if (!overlay) return null;
-	const file = path.join(benchDir, "omp-compose-overlay.yaml");
+	const file = composeOverlayPath(benchDir);
 	fs.writeFileSync(file, serializeComposeOverlay(overlay));
 	return file;
 }

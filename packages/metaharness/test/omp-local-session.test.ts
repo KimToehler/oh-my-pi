@@ -1,50 +1,12 @@
 import { describe, expect, it } from "bun:test";
-import * as path from "node:path";
-import { $ } from "bun";
+import { runOmpLocal } from "./omp-local-python";
 
-/** Builds the in-container omp command via `OmpLocal.run` with harbor stubbed, for keep-session on and off. */
-const AGENT_DIR = path.resolve(import.meta.dir, "../agent");
-const PYTHON = Bun.which("python3") ?? Bun.which("python");
-
+/** Builds the in-container omp command via `OmpLocal.run`, for each keep-session value in `payload`. */
 const DRIVER = String.raw`
 import asyncio
-import importlib.util
-import json
-import os
-import sys
-import types
-import typing
-
-if not hasattr(typing, "override"):
-    typing.override = lambda fn: fn
-
-def _identity(fn):
-    return fn
-
-mods = {}
-for name in """harbor harbor.agents harbor.agents.installed harbor.agents.installed.base
-    harbor.environments harbor.environments.base harbor.environments.apple_container
-    harbor.models harbor.models.agent harbor.models.agent.context harbor.trial harbor.trial.trial""".split():
-    mods[name] = types.ModuleType(name)
-    sys.modules[name] = mods[name]
-
-mods["harbor.agents.installed.base"].BaseInstalledAgent = type("BaseInstalledAgent", (), {})
-mods["harbor.agents.installed.base"].with_prompt_template = _identity
-mods["harbor.environments.base"].BaseEnvironment = type("BaseEnvironment", (), {})
-mods["harbor.environments.apple_container"].AppleContainerEnvironment = type("AppleContainerEnvironment", (), {})
-mods["harbor.models.agent.context"].AgentContext = type("AgentContext", (), {})
-mods["harbor.trial.trial"].Trial = type("Trial", (), {})
-
-# The file reads env at import time; strip it so the module and each case see
-# exactly the env they set.
-os.environ.clear()
-spec = importlib.util.spec_from_file_location("omp_local", os.path.join(sys.argv[2], "omp_local.py"))
-module = importlib.util.module_from_spec(spec)
-sys.modules["omp_local"] = module
-spec.loader.exec_module(module)
 
 out = []
-for keep in json.loads(sys.argv[1]):
+for keep in payload:
     os.environ.clear()
     if keep:
         os.environ["OMP_BENCH_KEEP_SESSION"] = "1"
@@ -71,10 +33,7 @@ print(json.dumps(out))
 
 describe("OmpLocal.run session handling", () => {
 	it("uses --no-session by default and a host-mounted --session-dir when keep_session is set", async () => {
-		if (!PYTHON) throw new Error("python3 is required to exercise agent/omp_local.py");
-		const result = await $`${PYTHON} -c ${DRIVER} ${JSON.stringify([false, true])} ${AGENT_DIR}`.quiet().nothrow();
-		if (result.exitCode !== 0) throw new Error(`python driver failed: ${result.stderr.toString()}`);
-		const [off, on] = JSON.parse(result.text()) as string[];
+		const [off, on] = (await runOmpLocal(DRIVER, [false, true])) as string[];
 		expect(off).toContain("--no-session");
 		expect(off).not.toContain("--session-dir");
 		expect(on).not.toContain("--no-session");

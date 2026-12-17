@@ -979,20 +979,25 @@ export async function buildApprovalPrompt(
 /**
  * Show `prompt` to the user: the host's approval dialog when it has one, else a select with the full
  * prompt (RPC, ACP, extension hosts). `signal` closes the prompt; `steeringSignal` (the call's loop
- * steer signal) lets a host's dialog yield to a user steer. Anything but an explicit approval the
- * prompt offers is `deny`.
+ * steer signal) lets a host's dialog yield to a user steer; `call` names the gated tool call for hosts
+ * that show the prompt on it. Anything but an explicit approval the prompt offers is `deny`.
  */
 export async function presentApproval(
 	ui: Pick<ExtensionUIContext, "select" | "approve">,
 	prompt: ExtensionApprovalPrompt,
 	signal?: AbortSignal,
 	steeringSignal?: AbortSignal,
+	call?: Pick<ApprovalRequestSubject, "toolCallId" | "parentToolCallId">,
 ): Promise<ExtensionApprovalAnswer> {
+	const dialogOptions = {
+		...(signal && { signal }),
+		...(call && { toolCallId: call.toolCallId }),
+		...(call?.parentToolCallId !== undefined && { parentToolCallId: call.parentToolCallId }),
+	};
 	if (ui.approve) {
-		const answer = await ui.approve(prompt, signal || steeringSignal ? { signal, steeringSignal } : undefined);
+		const answer = await ui.approve(prompt, steeringSignal ? { ...dialogOptions, steeringSignal } : dialogOptions);
 		return acceptedApprovalAnswer(prompt, answer) ?? "deny";
 	}
-	const dialogOptions = signal ? { signal } : undefined;
 	return approvalAnswerForChoice(
 		prompt,
 		await ui.select(prompt.full, approvalChoiceLabels(prompt), { ...dialogOptions, approval: true }),
@@ -1206,7 +1211,7 @@ export class ApprovalBroker {
 			options.onDialog?.();
 			// After an extension's answer or an abort the dialog closes and returns too; that settles nothing.
 			finish({
-				answer: await presentApproval(ui, prompt, dialog.signal, options.steeringSignal),
+				answer: await presentApproval(ui, prompt, dialog.signal, options.steeringSignal, subject),
 				by: "local",
 			});
 		})().catch(error => finish(toError(error)));
