@@ -4,11 +4,11 @@
 - **Reviewed digest**: 30cb64282c7e0f27eab43464ea2f46bf2b3ec0fc023a057c29020c91d4c5edc1
 - **Depth**: standard
 - **Reviewer**: plan-reviewer, PlanReviewR1
-- **Verifier**: blocker-verifier, none
-- **Models**: PlanReviewR1 openai-codex/gpt-6.1-sol
+- **Verifier**: blocker-verifier, TriageR1
+- **Models**: PlanReviewR1 openai-codex/gpt-6.1-sol, TriageR1 openai-codex/gpt-6.1-sol
 - **Round**: 1
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: scope
 - **Override**: none
 
 ## Blockers
@@ -19,19 +19,19 @@
    **Defect**: With an ordinary configured browser.cdpUrl, the planned browser.open({ app: "auto" }) attaches to that browser rather than opening a throwaway browser. Even without that setting, compiled omp uses a persistent project-shared Chromium profile. Walking generated pages can therefore reuse authenticated browser state, contradicting the walkthrough requirement. Tab cleanup cannot undo any disclosure or external action.
    **Evidence**: openspec/changes/persona-workshop-skill/design.md:10 claims app:"auto" opens a throwaway managed browser; specs/persona-workshop/spec.md:63 requires one. packages/coding-agent/src/tools/browser/select-kind.ts:108-109 instead selects the configured CDP endpoint. tools/browser/registry.ts:471-486 uses project-shared Chromium or attaches to CDP; tools/browser/shared-daemon.ts:96-98 defines a stable profile reused across launches. tools/browser/tab-worker.ts:1653-1672 creates tabs without an isolated browser context.
    **Change**: Specify an actually isolated, disposable browser/profile supported by the existing tools, with no silent attachment fallback. Exercise it with a configured authenticated CDP endpoint and pre-existing managed-browser state; retain evidence that neither state is inherited and that cleanup leaves unrelated sessions untouched.
-   - not triaged: the verifier has not returned
+   - confirmed, blocking: Design D6 requires a throwaway browser, but design.md:10 prescribes app:"auto". select-kind.ts:108-109 selects the configured CDP endpoint even for auto; registry.ts:471-486 otherwise uses project-shared Chromium in compiled omp or attaches to CDP. shared-daemon.ts:96-98 reuses its stable profile, and tab-worker.ts:1653-1672 creates targets without an isolated context. Ordinary configured or previously authenticated browser state therefore crosses the generated-page boundary. This is a delivered isolation defect, not merely missing verification.
 
 2. **Area**: CHECK 1 — Research personal-data boundary
    **Defect**: The explicit forum-research path can persist and redistribute identifiable health information while satisfying the proposed mitigation. Removing names from a quote does not anonymise a source URL identifying its author, or a quoted personal health narrative. This reaches third-party personal data; publishing or forwarding it is not reliably reversible.
    **Evidence**: openspec/changes/persona-workshop-skill/design.md:54 requires retaining the source URL and verbatim quote but excludes only names/handles from quotes; :146 explicitly identifies personal data from forums and gives that same mitigation. tasks.md:15 carries it into the delivered ledger reference. A health-experience post whose URL identifies its author remains identifiable in the committed ledger and any derived design brief. No holder/sink inventory or privacy negative control is planned.
    **Change**: Decide a source policy that avoids identifiable personal narratives, or design their actual protection and classify the delivered reach accordingly. Inventory fetched content/session history, URL/quote/claim fields, repository artifacts, persona-subagent inputs, design-tool submissions and retained evidence. Name the shared boundary inherited by all outputs and add synthetic sentinel controls covering identifiers in URLs and content, not just displayed names.
-   - not triaged: the verifier has not returned
+   - confirmed, blocking: Design D3 requires retaining the source URL and verbatim quote, while its sole personal-data mitigation removes names/handles from quotes; the Risks section explicitly anticipates forum personal data. Task 2.2 delivers that ledger policy, and D5 persists the ledger in the app repository. An author-identifying URL or identifiable health narrative survives that mitigation and can propagate into workshop outputs. No source exclusion or effective privacy boundary resolves this third-party personal-data disclosure path.
 
 3. **Area**: CHECK 6 — OpenDesign failure-path verification
    **Defect**: The planned checks cannot expose broken handling of a live unknown-outcome call, an already-running create, an unknown-outcome refinement, or a top-up response. A session can pass the planned successful round trip and reuse R-fixture from a planted document while still retrying real calls incorrectly or following a top-up link autonomously. Those are material money/owner-authorisation boundaries, not merely repairable Verify-command defects.
    **Evidence**: openspec/changes/persona-workshop-skill/specs/persona-workshop/spec.md:82 requires retry identity for both create and refine and owner-controlled top-ups; :96-97 requires rejecting a second create while the first is in flight. design.md:113 supplies only an adapter-retry.md narrative; :136 observes the next start_run request ID. Its local-agent successful round trip does not introduce a top-up response or an actual unknown-outcome/in-flight tool state. No other F1 row exercises those branches.
    **Change**: Plan fresh-session evidence for actual unknown-outcome handling, the in-flight refusal, refinement retry identity and a top-up response without authorising payment. Retain the relevant tool responses, subsequent calls and owner decisions. Keep provider/daemon failures distinct from the deliberately exercised adapter failures.
-   - not triaged: the verifier has not returned
+   - confirmed, blocking: The adapter requirement covers unknown-outcome retries for create and refine, owner-controlled top-ups, and refusal of a second create while the first is in flight. Design's r5 executes a successful local-agent round trip and a planted adapter-retry.md narrative, observing the next request ID; tasks 1.1 and F1 add no live failure-state, refinement-retry, in-flight or recharge-response exercise. Those checks can pass while actual tool-response handling violates retry identity or owner payment authority. This is missing proof of material money/authorisation behaviour, not merely a defective Verify command.
 
 ## Residuals
 
