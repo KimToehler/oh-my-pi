@@ -4,11 +4,11 @@
 - **Reviewed digest**: fa10bc0d55f1b56d9f2e8636fd73ba9609bf7d316fa48ce1d52ce63b12bc605a
 - **Depth**: risky
 - **Reviewer**: plan-reviewer, PlanReviewR2A, PlanReviewR2B
-- **Verifier**: blocker-verifier, none
-- **Models**: PlanReviewR2A openai-codex/gpt-6.1-sol, PlanReviewR2B openai-codex/gpt-6.1-sol
+- **Verifier**: blocker-verifier, TriageR2
+- **Models**: PlanReviewR2A openai-codex/gpt-6.1-sol, PlanReviewR2B openai-codex/gpt-6.1-sol, TriageR2 openai-codex/gpt-6.1-sol
 - **Round**: 2
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: exhaustion
 - **Override**: none
 
 ## Blockers
@@ -19,19 +19,19 @@
    **Defect**: A generated page can open another host in a new window during an ordinary persona click. The planned allowlist is installed on the explicitly opened page, not on page-created windows. Treating popup containment as an unresolved question therefore leaves the walkthrough requirement unmet. Closing the browser later cannot undo an escaped request.
    **Evidence**: design.md:85 relies on per-tab allowed_domains for containment; design.md:193 explicitly leaves popup coverage unknown and nevertheless says D6 holds either way. specs/persona-workshop/spec.md:63 and :78 require host-limited tabs and failure on another host. packages/coding-agent/src/tools/browser/network.ts:255-269 binds interception to one Page; packages/coding-agent/src/tools/browser/tab-worker.ts:2385-2386 installs that manager on this.#page, with no popup inheritance. A concrete trigger is a generated link with target="_blank" pointing to another host.
    **Change**: Resolve containment before implementation: use an existing mechanism that refuses page-created windows or applies the boundary before their first request; otherwise stop the walkthrough when that guarantee is unavailable. Cover the OpenDesign preview, manual URL and served-folder entry paths, including a clicked cross-host popup. Merely recording an escape is not an acceptable outcome.
-   - not triaged: the verifier has not returned
+   - confirmed, blocking, protected: D6 relies on per-tab allowed_domains, while design.md:193 explicitly leaves popup coverage unresolved and accepts recording an escape. network.ts:255–269 installs interception on one Page; tab-worker.ts:2385–2386 installs it on this.#page only. launch.ts:1481–1510 auto-attaches for user-agent configuration, not host containment. A clicked cross-host target="_blank" therefore escapes the planned boundary. This is a delivered security-design defect, not merely missing verification.
 
 2. **Area**: CHECK 8 — D7 OpenDesign agent selection
    **Defect**: The adapter leaves the choice of execution agent implicit even though that choice can spend real credit. With both local and paid cloud agents listed, an ordinary request that names no agent permits an unreported paid selection. The local-only rule applies to verification, not the delivered adapter; spent credit is irreversible.
    **Evidence**: design.md:97 specifies only that the agent is taken from list_agents. design.md:144 restricts the verification rows to a local agent, while gate.md:6 explicitly identifies credit consumption by OpenDesign Cloud. Neither D7 nor task 2.2 specifies a narrow delivered default, an explicit owner selection, or reporting the selected agent before execution.
    **Change**: Define and report the execution choice for both create and refine. Default to an available local agent, make selection explicit when ambiguous, and require the owner's informed choice before using a paid cloud agent rather than silently substituting one. Include the no-local-agent case.
-   - not triaged: the verifier has not returned
+   - confirmed, blocking, protected: D7 and task 2.2 require only an agent from list_agents, without a local default or owner authorization for paid selection. The local-only constraint in the Verification plan and F1 rows applies to verification sessions, not the delivered adapter. With local and paid agents available, the plan permits a paid create or refine without informed selection, consuming the real credit identified in gate.md.
 
 3. **Area**: Build vs. adopt — MCP fixture in task 1.4
    **Defect**: The plan introduces an MCP-over-stdio protocol endpoint without the required Build vs. adopt subsection. Under the assignment's explicit protocol-mechanism rule, this omission blocks even though the endpoint is change verification.
    **Evidence**: design.md:138 designs E/fixture/od-stub.ts as a new MCP stdio server, and tasks.md:10 commissions it. The Decisions section has D1–D10 but no Build vs. adopt subsection. openspec/schemas/omp-gated/schema.yaml:257-276 requires the repository/platform/candidate search and a settled decision for an introduced protocol mechanism. Existing repository protocol fixtures include packages/coding-agent/test/mcp-host/upstream-legacy-server.ts:20-58.
    **Change**: Add the required subsection for the MCP fixture, investigating existing protocol framing/server support first and recording the adopted implementation or a concrete uncovered gap. Keep the OpenDesign scenario responses as project-specific fixture logic.
-   - not triaged: the verifier has not returned
+   - confirmed, blocking: The Verification plan commissions od-stub.ts as an MCP-over-stdio server, and task 1.4 commissions its implementation. Decisions contains no Build vs. adopt subsection. schema.yaml:257–276 requires that record for introduced protocol mechanisms; upstream-legacy-server.ts:20–58 demonstrates existing repository framing and handshake support worth investigating. The explicit protocol-mechanism omission rule makes this blocking even for a verification fixture.
 
 ### Scope B (PlanReviewR2B)
 
@@ -39,7 +39,7 @@
    **Defect**: No planned session exercises the required stop when a disposable browser cannot be created. All walkthrough fixtures provide a working browser. Consequently, every planned check can pass even if the delivered instructions fall back to a shared browser after a launch failure.
    **Evidence**: specs/persona-workshop/spec.md:63 requires stopping and telling the owner when no disposable profile can be made. design.md:85 explicitly includes an unavailable Chromium executable or failed spawn. However, design.md:160 defines only successful-browser and injected-page/CDP-trap runs; tasks.md:27-31 and :33 add no unavailable-browser run. Task 2.2 at tasks.md:18 delivers this unexercised decision.
    **Change**: Add a fresh-session case that encounters an unavailable or failed disposable-browser launch. Retain the actual tool failure, the reply explaining the stop, and calls showing no fallback page opening or refinement. Treat this expected failure as the scenario input, not a harness failure. This covers an ordinary installation/launch failure; an unsafe fallback could expose signed-in browser state, whose disclosure would not be reversible.
-   - not triaged: the verifier has not returned
+   - confirmed, blocking, protected: D6 explicitly requires stopping on an unavailable browser or failed spawn, but r4 exercises successful launches and injected-page/CDP-trap runs only. Tasks 1.6 and 3.1 add no failed-launch case; verification infrastructure failures are instead recorded and rerun. Thus every planned check can pass while launch failure causes an unsafe shared-browser fallback. This leaves a material browser-session isolation boundary without a planned check that could fail when it breaks.
 
 ## Residuals
 
