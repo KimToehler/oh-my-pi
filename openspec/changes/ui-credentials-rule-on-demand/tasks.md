@@ -18,7 +18,7 @@
 
 ## 4. Team suite and static checks
 
-- [ ] 4.1 Run the team suite, the replay tests (not part of the team suite) and the repository's lint and format check over the changed scripts on the head. Verify: `bun run test:team-config && bun test scripts/qa-rule-replay.test.ts && bun run check:tools`
+- [x] 4.1 Run the team suite, the replay tests (not part of the team suite) and the repository's lint and format check over the changed scripts on the head. Verify: `bun run test:team-config && bun test scripts/qa-rule-replay.test.ts && bun run check:tools`
 
 ## 5. Final verification
 
