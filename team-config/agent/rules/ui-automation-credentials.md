@@ -1,4 +1,9 @@
 ---
+# Off since 2026-12-18 as a trial: the conditions below kept interrupting calls that drove no UI and touched no
+# credential (searches over .omp, reads of rule files, browser.open for docs), and several rounds of narrowing did not
+# fix that. Discovery omits the rule while this is false, so it neither interrupts nor resolves as rule://. Delete the
+# line to switch it back on, for example once a session shows it would have kept a credential out of a transcript.
+enabled: false
 description: "Before driving a browser, simulator, emulator or desktop app that signs in with a real account, also through omp's `computer` prelude: no tree, snapshot, find or textbox read while a login or password-manager surface shows, scripted sign-in, Maestro on pipes with redacted output, driver output you did not write only scanned, never read or listed, stop and scrub on any leak"
 condition:
   - '(?i)(?<![{,]\s*"(?:paths?|glob)"\s*:\s*(?:\[\s*(?:"(?:[^"\\]|\\.)*"\s*,\s*)*)?"(?:[^"\\]|\\.)*)maestro|(?<=[{,]\s*"(?:paths?|glob)"\s*:\s*(?:\[\s*(?:"(?:[^"\\]|\\.)*"\s*,\s*)*)?"(?:[^"\\]|\\.)*)(?=(?:[^"\\]|\\.)*")maestro(?:(?<![{,]\s*"(?:paths?|glob)"\s*:\s*(?:\[\s*)?"(?:[^"\\;,\s{}]|\{[^"\\{}]*\})*maestro)|(?!(?:(?<=[/"]maestro)\/?"|[^"\\;,\s{}]*\.(?:ya?ml|sh|patch|diff|kts?|[cm]?[jt]s|md|py|swift)(?::(?:raw(?::(?:-\d+|\d+(?:[-+]\d*)?)(?:,\d+(?:[-+]\d+)?)*)?|(?:-\d+|\d+(?:[-+]\d*)?)(?:,\d+(?:[-+]\d+)?)*(?::raw)?))?"))|(?<=[{,]\s*"(?:paths?|glob)"\s*:\s*\[\s*"(?:[^"\\;,\s{}]|\{[^"\\{}]*\})*maestro)(?=(?:[^"\\]|\\.)*"\s*,))'

@@ -17,4 +17,4 @@ Do not include `Co-Authored-By` lines in commit messages.
 
 ## UI automation with real accounts
 
-Before driving a browser, simulator, emulator or desktop app that signs in with a real account, read `rule://ui-automation-credentials`. Its core: while a login or password-manager surface shows, take no snapshot, hierarchy, find or textbox read; sign in with one scripted step that echoes nothing; on any credential in tool output, stop and scrub.
+Before driving a browser, simulator, emulator or desktop app that signs in with a real account, keep the credential out of every tool result, because the transcript cannot be scrubbed: while a login or password-manager surface shows, take no snapshot, hierarchy, find or textbox read; sign in with one scripted step that echoes nothing; on any credential in tool output, stop and scrub. The full rule, `team-config/agent/rules/ui-automation-credentials.md`, is switched off for now.
