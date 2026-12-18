@@ -1,0 +1,72 @@
+# RED: new scripts/qa-rule-replay.test.ts against the unchanged script (HEAD c0ce25d9f7), 2026-12-18T19:47:52Z
+bun test v1.4.5 (826ef2a6f)
+
+scripts/qa-rule-replay.test.ts:
+132 | 	return [Number(match[1]), Number(match[2])];
+133 | }
+134 | 
+135 | function line(out: string, prefix: string): number {
+136 | 	const match = new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}.*?(\\d+)$`, "m").exec(out);
+137 | 	if (!match) throw new Error(`no line starting ${prefix}`);
+                             ^
+error: no line starting app-QA sessions with a driving call before a read of rule://ui-automation-credentials:
+      at line (/Users/tim/git/oh-my-pi/.worktrees/ui-credentials-rulebook/scripts/qa-rule-replay.test.ts:137:24)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/ui-credentials-rulebook/scripts/qa-rule-replay.test.ts:191:11)
+(fail) counts > counts with PI_EDIT_VARIANT=replace [739.52ms]
+132 | 	return [Number(match[1]), Number(match[2])];
+133 | }
+134 | 
+135 | function line(out: string, prefix: string): number {
+136 | 	const match = new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}.*?(\\d+)$`, "m").exec(out);
+137 | 	if (!match) throw new Error(`no line starting ${prefix}`);
+                             ^
+error: no line starting app-QA sessions with a driving call before a read of rule://ui-automation-credentials:
+      at line (/Users/tim/git/oh-my-pi/.worktrees/ui-credentials-rulebook/scripts/qa-rule-replay.test.ts:137:24)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/ui-credentials-rulebook/scripts/qa-rule-replay.test.ts:191:11)
+(fail) counts > counts with PI_EDIT_VARIANT=hashline [690.06ms]
+132 | 	return [Number(match[1]), Number(match[2])];
+133 | }
+134 | 
+135 | function line(out: string, prefix: string): number {
+136 | 	const match = new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}.*?(\\d+)$`, "m").exec(out);
+137 | 	if (!match) throw new Error(`no line starting ${prefix}`);
+                             ^
+error: no line starting app-QA sessions with a driving call before a read of rule://ui-automation-credentials:
+      at line (/Users/tim/git/oh-my-pi/.worktrees/ui-credentials-rulebook/scripts/qa-rule-replay.test.ts:137:24)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/ui-credentials-rulebook/scripts/qa-rule-replay.test.ts:241:10)
+(fail) driving before a read of the rule > lists the app-QA sessions that drive first, counts every driving session, and --check passes [549.14ms]
+250 | 			read(`rule://ui-automation-credentials${TRUNCATION_NOTICE}`),
+251 | 			bash("maestro test flows/a.yaml"),
+252 | 		]);
+253 | 		const run = await replay(["--sessions", dir, ...WINDOW, "--old", OLD_REF, "--new", rules]);
+254 | 		expect(run.code).toBe(0);
+255 | 		expect(drivingBeforeRead(run.stdout)).toEqual([`${cut} call 1`]);
+                                              ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/qa-rule-replay-sessions-yV24UL/cut.jsonl call 1",
+- ]
++ []
+
+- Expected  - 3
++ Received  + 1
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/ui-credentials-rulebook/scripts/qa-rule-replay.test.ts:255:41)
+(fail) driving before a read of the rule > a read whose path persistence truncated proves nothing [520.80ms]
+132 | 	return [Number(match[1]), Number(match[2])];
+133 | }
+134 | 
+135 | function line(out: string, prefix: string): number {
+136 | 	const match = new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}.*?(\\d+)$`, "m").exec(out);
+137 | 	if (!match) throw new Error(`no line starting ${prefix}`);
+                             ^
+error: no line starting app-QA sessions with a driving call before a read of rule://ui-automation-credentials:
+      at line (/Users/tim/git/oh-my-pi/.worktrees/ui-credentials-rulebook/scripts/qa-rule-replay.test.ts:137:24)
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/ui-credentials-rulebook/scripts/qa-rule-replay.test.ts:387:11)
+(fail) secrets > a secret beside a matching token occurs in no output and no file under HOME [569.46ms]
+
+ 8 pass
+ 5 fail
+ 56 expect() calls
+Ran 13 tests across 1 file. [10.42s]

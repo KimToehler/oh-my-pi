@@ -14,7 +14,7 @@
 
 ## 3. Replay reduced to the evidence rule
 
-- [ ] 3.1 Write the suite "driving before a read of the rule" in `scripts/qa-rule-replay.test.ts` (design D4), run it on the unchanged script and keep its RED output at `.omp/team-config/evidence/gate/ui-credentials-rule-on-demand/red/replay-read.txt`; then reduce `scripts/qa-rule-replay.ts` to `app-qa-evidence` with the information lines of D4, and delete or adapt the tests D4 names. Verify: `grep -q "(fail)" .omp/team-config/evidence/gate/ui-credentials-rule-on-demand/red/replay-read.txt && bun test scripts/qa-rule-replay.test.ts`
+- [x] 3.1 Write the suite "driving before a read of the rule" in `scripts/qa-rule-replay.test.ts` (design D4), run it on the unchanged script and keep its RED output at `.omp/team-config/evidence/gate/ui-credentials-rule-on-demand/red/replay-read.txt`; then reduce `scripts/qa-rule-replay.ts` to `app-qa-evidence` with the information lines of D4, and delete or adapt the tests D4 names. Verify: `grep -q "(fail)" .omp/team-config/evidence/gate/ui-credentials-rule-on-demand/red/replay-read.txt && bun test scripts/qa-rule-replay.test.ts`
 
 ## 4. Team suite and static checks
 
