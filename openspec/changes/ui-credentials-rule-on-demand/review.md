@@ -1,29 +1,19 @@
 # Review
 
-- **Verdict**: REJECT
-- **Reviewed digest**: 3ca889651a02e69e944a0591d7c95bb045bdffae45ea962462a169595762376d
+- **Verdict**: OKAY
+- **Reviewed digest**: d356de63046198f62c4de4bb457f7325f62695947e1f59f33024530a934c195d
 - **Depth**: risky
-- **Reviewer**: plan-reviewer, PlanReviewDelta4
-- **Verifier**: blocker-verifier, BlockerVerifier4
-- **Models**: PlanReviewDelta4 openai-codex/gpt-6.1-sol, BlockerVerifier4 openai-codex/gpt-6.1-sol
-- **Round**: 4
+- **Reviewer**: plan-reviewer, PlanReviewDelta5
+- **Verifier**: blocker-verifier, none
+- **Models**: PlanReviewDelta5 openai-codex/gpt-6.1-sol
+- **Round**: 5
 - **Warnings**: none
-- **Awaiting**: exception
+- **Awaiting**: none
 - **Override**: none
 
 ## Blockers
 
-### Delta (PlanReviewDelta4)
-
-[
-  {
-    "area": "CHECK 4 — design D4 / task 3.2: completed-read decision",
-    "defect": "The fix still accepts column-truncated installed-file reads. During ordinary use, a selector-free read can succeed while dropping guardrail text; rejecting only the named continuation notice does not establish whole-rule delivery. The subsequent driving session can therefore disappear from the residual-risk report. The incorrect report is reversible by fixing and rerunning the replay.",
-    "evidence": "design.md:115 and tasks.md:20 require no selector, a non-error result and no continuation notice identified as `more lines in file`; design.md:117 adds no column-truncation negative control. However, packages/coding-agent/src/tools/settings.ts:222-232 defaults the read column cap to 768. Selector-free filesystem reads apply that cap at packages/coding-agent/src/tools/read.ts:3426-3429, including the long guardrail bullets at team-config/agent/rules/ui-automation-credentials.md:20,36,39-40. Their notice is emitted separately through read.ts:3800-3811 and output-meta-format.ts:250-264, not as `more lines in file`.",
-    "change": "Explicitly reject column-truncated results, along with other result-level truncation or elision, rather than treating absence of the named continuation string as proof of completeness. Add a successful selector-free installed-file read with column-truncated guardrails as a negative control; it must leave the session listed.",
-    "triage": "confirmed, blocking: false, protected: true. D4 and task 3.2 operationalize completeness through selector absence, successful result and absence of `more lines in file`; they name no column-truncation case. settings.ts:222-232 defaults to 768 columns, read.ts:3426-3429 applies the cap without a selector, and read.ts:3800-3811/output-meta-format.ts:250-264 emit a distinct notice. Thus a successful installed-file read can omit guardrails yet remove the session from the report. Conditions 1–3 hold. Condition 4 does not: the identified consequence is a repairable misclassification in the informational residual replay, explicitly without acceptance in D4, not a credential exposure or a missing material-behaviour proof established by this scenario. This is a defect in carrying out the stated proof/report, rather than a demonstrated new security path."
-  }
-]
+none
 
 ## Residuals
 
