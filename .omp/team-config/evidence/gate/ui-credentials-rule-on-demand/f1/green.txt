@@ -1,0 +1,15 @@
+# GREEN on head 85f53b5ca0, 2026-12-18T20:00:45Z
+$ bun test team-config/tests/rule-listing.test.ts team-config/tests/qa-rule-triggers.test.ts scripts/qa-rule-replay.test.ts
+bun test v1.4.5 (826ef2a6f)
+
+ 108 pass
+ 0 fail
+ 201 expect() calls
+Ran 108 tests across 3 files. [7.39s]
+exit: 0
+$ bun .omp/team-config/evidence/gate/ui-credentials-rule-on-demand/check-text.ts check
+merge base: 6484c39fa90a73b97806a731da9188a9a755ccf6
+PASS delivered
+PASS preserved
+result: PASS
+exit: 0
