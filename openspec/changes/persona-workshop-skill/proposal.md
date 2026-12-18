@@ -40,7 +40,7 @@ None. `team-instruction-text` keeps its requirements; the new skill's text is wr
 - `team-config/README.md`: one paragraph naming the skill.
 - No code, validator, setting, prompt shipped in the omp binary or wire format changes.
 - App repositories (onara first) receive `docs/product/` files when the skill is run there; this change itself writes nothing outside oh-my-pi.
-- Personal data: the verification of this change researches the live web, so its captures can hold forum posts. They stay in a git-ignored local folder; committed evidence holds only synthetic fixture data and observations written under the same boundary the skill follows.
+- Personal data: one verification row of this change (`happy`) researches the live web, so its capture can hold forum posts. It stays in a git-ignored local folder that is deleted after the merge; every other row researches synthetic fixture sources, and committed evidence holds only that synthetic data and observations written under the same boundary the skill follows.
 - weaver's Design session cannot serve as a design tool until it can be driven from outside; that is recorded in weaver's own follow-up list, not built here.
 
 ## Follow-ups destination
