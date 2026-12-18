@@ -4,7 +4,15 @@
 
 ### Fixed
 
+- Fixed macOS looping on a "pi_natives.darwin-*.node Not Opened" alert when the Chrome extension's native host was the first to start a newly updated `omp` ([#22863](https://github.com/can1357/oh-my-pi/issues/22863), [#23228](https://github.com/can1357/oh-my-pi/pull/23228) by [@koeria](https://github.com/koeria))
+- Fixed omp on Linux making every file lock on the machine wait (about 10 ms each with many omp processes running, which stalled startup for minutes): the SQLite lock shim no longer reads `/proc/locks` when a connection takes its first lock on a file ([#23233](https://github.com/can1357/oh-my-pi/pull/23233) by [@sjawhar](https://github.com/sjawhar)).
 - Fixed `lsFiles(others=true, excludeStandard=false)` on a worktree whose untracked list overflows the subprocess capture returning ignored directories as single entries and nested repositories without their trailing `/`; it now matches `git ls-files --others`
+
+## [19.8.1] - 2026-12-18
+
+### Added
+
+- `TextPredictor.close()` stops the engine thread and frees the engine (model weights included) without waiting for garbage collection.
 
 ## [19.7.1] - 2026-12-17
 

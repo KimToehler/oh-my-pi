@@ -194,6 +194,24 @@ describe("ACP agent", () => {
 		expect(listed.sessions.map(info => info.sessionId)).toContain(sessionId);
 	});
 
+	it("switches plan mode through /plan like the mode selector", async () => {
+		const { harness, sessionId, session } = await openNewSession({}, () =>
+			cfgPlanEnabled.set(Settings.instance, true),
+		);
+		const modeIds = () =>
+			harness.updates.flatMap(n =>
+				n.sessionId === sessionId && n.update.sessionUpdate === "current_mode_update"
+					? [n.update.currentModeId]
+					: [],
+			);
+		await harness.agent.prompt({ sessionId, prompt: [{ type: "text", text: "/plan on" }] });
+		expect(session.planModeState?.enabled).toBe(true);
+		expect(modeIds().at(-1)).toBe("plan");
+		await harness.agent.prompt({ sessionId, prompt: [{ type: "text", text: "/plan off" }] });
+		expect(session.planModeState).toBeUndefined();
+		expect(modeIds().at(-1)).toBe("default");
+	});
+
 	it("reports the configured plan model and restores the active model and effort on Default", async () => {
 		const { harness, sessionId } = await openNewSession({}, enablePlanRole(`${MODEL_B}:high`));
 		await harness.agent.setSessionConfigOption({ sessionId, configId: "thinking", value: "low" });
@@ -3830,7 +3848,7 @@ describe("ACP agent", () => {
 		expect(names).toContain("skill:sample");
 		expect(names).not.toContain("settings");
 		expect(names).not.toContain("copy");
-		expect(names).not.toContain("plan");
+		expect(names).toContain("plan");
 		expect(names).not.toContain("loop");
 		expect(names).not.toContain("login");
 		expect(names).not.toContain("new");

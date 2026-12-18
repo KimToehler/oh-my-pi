@@ -39,10 +39,12 @@ export const ALWAYS_OWNS_PLAN_PROPOSAL: PlanProposalOwnership = () => true;
 
 /** Handler installed by plan mode. The session resolves the proposed plan once
  *  (`AgentSession.submitPlanProposal`) and hands the handler the resolved plan
- *  together with the ownership it reserved when the proposal was dispatched. */
+ *  together with the ownership it reserved when the proposal was dispatched and
+ *  the `propose` call's abort signal, which closes a pending approval. */
 export type PlanProposalHandler = (
 	plan: ResolvedApprovedPlan,
 	owns: PlanProposalOwnership,
+	signal?: AbortSignal,
 ) => Promise<AgentToolResult<unknown>>;
 
 /** Identity of one `propose` call, forwarded to `ToolSession.submitPlanProposal`. */

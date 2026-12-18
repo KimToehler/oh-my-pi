@@ -8,13 +8,25 @@
 
 ### Added
 
+- `flattenLine`, which collapses every whitespace run to one space and trims, moved here from `@oh-my-pi/pi-tui/text/sanitize` ([#23299](https://github.com/can1357/oh-my-pi/pull/23299) by [@pasquale95](https://github.com/pasquale95))
 - ACP `responseWritten()` lets a request handler wait until its response frame (single or batched) has been written, and `inBatch()` tells whether it answers a JSON-RPC batch entry
 
 ### Fixed
 
 - ACP connections now accept JSON-RPC batch messages and answer malformed lines with a parse error instead of dropping the connection
-- `patchInputPaths` now reads apply_patch payloads wrapped in `<<EOF` … `EOF` or with an indented first file header, and skips header-shaped context lines inside an update ([#22852](https://github.com/can1357/oh-my-pi/pull/22852) by [@pasquale95](https://github.com/pasquale95)).
-- esbuild can now bundle `@oh-my-pi/pi-utils/dirs` ([#22850](https://github.com/can1357/oh-my-pi/pull/22850) by [@pasquale95](https://github.com/pasquale95)).
+
+## [19.8.1] - 2026-12-18
+
+### Fixed
+
+- Fixed `readBoundedBody` hanging on a stalled body when its abort signal was already aborted ([#23297](https://github.com/can1357/oh-my-pi/pull/23297) by [@brixtonpham](https://github.com/brixtonpham))
+
+## [19.8.0] - 2026-12-17
+
+### Changed
+
+- `browsers.install()` now resumes an interrupted browser download instead of starting over.
+
 ## [19.7.0] - 2026-12-15
 
 ### Fixed

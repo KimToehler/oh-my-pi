@@ -328,8 +328,9 @@ describe("plan review through the real agent loop, per approval installer", () =
 				},
 				setThinkingLevel: () => {},
 				setActiveToolsByName: names => live.setActiveToolsByName(names),
-				restoreNonMCPToolPresentation: (enabled, mounted, registered) =>
-					live.restoreNonMCPToolPresentation(enabled, mounted, registered),
+				restoreNonMCPToolPresentation: (enabled, mounted, registered, options) =>
+					live.restoreNonMCPToolPresentation(enabled, mounted, registered, options),
+				proposeHeadRefresh: () => live.proposeHeadRefresh(),
 				getAllToolNames: () => live.getAllToolNames(),
 				getActiveToolNames: () => live.getActiveToolNames(),
 				getEnabledToolNames: () => live.getEnabledToolNames(),
