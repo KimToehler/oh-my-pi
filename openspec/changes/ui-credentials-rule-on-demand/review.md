@@ -1,27 +1,27 @@
 # Review
 
 - **Verdict**: REJECT
-- **Reviewed digest**: b4a81df777ca74df945ce8e6e456998773761886b3a30581742de4c282e743f2
+- **Reviewed digest**: 3ca889651a02e69e944a0591d7c95bb045bdffae45ea962462a169595762376d
 - **Depth**: risky
-- **Reviewer**: plan-reviewer, PlanReviewDelta3
-- **Verifier**: blocker-verifier, BlockerVerifier3
-- **Models**: PlanReviewDelta3 openai-codex/gpt-6.1-sol, BlockerVerifier3 openai-codex/gpt-6.1-sol
-- **Round**: 3
+- **Reviewer**: plan-reviewer, PlanReviewDelta4
+- **Verifier**: blocker-verifier, none
+- **Models**: PlanReviewDelta4 openai-codex/gpt-6.1-sol
+- **Round**: 4
 - **Warnings**: none
-- **Awaiting**: exception
+- **Awaiting**: triage
 - **Override**: none
 
 ## Blockers
 
-### Delta (PlanReviewDelta3)
+### Delta (PlanReviewDelta4)
 
 [
   {
-    "area": "CHECK 4 — design D4: completed-read decision",
-    "defect": "The revised predicate accepts any successful ranged read, even when it returns none of the guardrails. During ordinary selective reading, a session can read only the rule's opening lines and drive in its next reply; the monitor then omits it. This leaves the fix entry's partial-evidence case unresolved. The incorrect report is reversible by fixing and rerunning the replay.",
-    "evidence": "design.md:115 explicitly accepts paths 'with or without a selector' and requires only a matching result whose isError is not true; :117 adds no successful-but-partial result case. packages/coding-agent/src/internal-urls/rule-protocol.ts:44-47 supports line selectors, and packages/coding-agent/src/tools/read.ts:2561-2562 parses them. A successful read selecting just the title therefore satisfies D4 without delivering the login-surface, Maestro or evidence guardrails in team-config/agent/rules/ui-automation-credentials.md:15-46.",
-    "change": "Require evidence that the rule's guardrails were actually delivered, not merely that a selected read succeeded. Treat incomplete coverage or truncated result content as unproven, and add successful partial-read negative controls alongside the failed/aborted/same-reply cases.",
-    "triage": "confirmed, blocking: false, protected: true. D4 (design.md:115–117) expressly accepts successful selector reads without checking delivered content; rule-protocol.ts:44–47 supports line selectors. A title-only read followed by driving in a later reply therefore suppresses the listing despite omitting the guardrails at ui-automation-credentials.md:15–46. Task 3.2 adds no successful partial-read control. However, D4 makes this listing informational, with no acceptance or enforcement role: the stated consequence is a reversible replay-report omission, not credential exposure or a broken consumer contract. This meets conditions 1–3 but not the blocking threshold; defects in a planned proof mechanism alone do not meet that threshold."
+    "area": "CHECK 4 — design D4 / task 3.2: completed-read decision",
+    "defect": "The fix still accepts column-truncated installed-file reads. During ordinary use, a selector-free read can succeed while dropping guardrail text; rejecting only the named continuation notice does not establish whole-rule delivery. The subsequent driving session can therefore disappear from the residual-risk report. The incorrect report is reversible by fixing and rerunning the replay.",
+    "evidence": "design.md:115 and tasks.md:20 require no selector, a non-error result and no continuation notice identified as `more lines in file`; design.md:117 adds no column-truncation negative control. However, packages/coding-agent/src/tools/settings.ts:222-232 defaults the read column cap to 768. Selector-free filesystem reads apply that cap at packages/coding-agent/src/tools/read.ts:3426-3429, including the long guardrail bullets at team-config/agent/rules/ui-automation-credentials.md:20,36,39-40. Their notice is emitted separately through read.ts:3800-3811 and output-meta-format.ts:250-264, not as `more lines in file`.",
+    "change": "Explicitly reject column-truncated results, along with other result-level truncation or elision, rather than treating absence of the named continuation string as proof of completeness. Add a successful selector-free installed-file read with column-truncated guardrails as a negative control; it must leave the session listed.",
+    "triage": "not triaged: the verifier has not returned"
   }
 ]
 
