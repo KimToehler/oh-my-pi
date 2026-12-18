@@ -15,7 +15,7 @@ The installed team rule `ui-automation-credentials` SHALL carry a description th
 
 #### Scenario: Team instructions point to the rule
 - **WHEN** a session starts with the team config installed
-- **THEN** the team `AGENTS.md` tells it to read `rule://ui-automation-credentials` before driving a browser, simulator, emulator or desktop app that signs in with a real account and before reading, searching or opening evidence it did not write, and the team skill `app-qa-drivers` tells it to read the rule right after the skill, before any other tool call
+- **THEN** the team `AGENTS.md` tells it to read `rule://ui-automation-credentials` before driving a browser, simulator, emulator or desktop app that signs in with a real account and before reading, searching or opening evidence it did not write, and to send a `computer` call that checks, tests or looks at an app, `capabilities()` and window lists included, only in a later reply than the completed reads of `skill://app-qa-drivers` and the rule, and the team skill `app-qa-drivers` tells it to read the rule right after the skill, before any other tool call
 
 #### Scenario: Negative control
 - **WHEN** the installed rule carries a `condition`, `astCondition` or `question` entry, carries `enabled: false`, has no description, or the team `AGENTS.md` says the rule is switched off
