@@ -1,0 +1,6 @@
+repair 1.3: new Verify run before f1/rows.json existed (the task's work), at 38a94a0986
+$ bun .omp/team-config/evidence/gate/ui-credentials-rule-on-demand/check-f1.ts selftest && bun .omp/team-config/evidence/gate/ui-credentials-rule-on-demand/check-f1.ts rows
+result: PASS
+FAIL f1/rows.json missing
+result: FAIL
+exit 1
