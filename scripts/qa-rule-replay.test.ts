@@ -61,29 +61,61 @@ const withCondition =
 	(text: string): string =>
 		text.replace("condition:\n", `condition:\n  - '${condition}'\n`).replace(/^scope: .*$/m, () => 'scope: ["tool"]');
 
+interface FixtureResult {
+	text: string;
+	isError: boolean;
+}
+
 interface FixtureCall {
 	name: string;
 	args: unknown;
 	at?: string;
+	/** The recorded tool result; `null` records none. Default: a successful `ok`. */
+	result?: FixtureResult | null;
+	/** Sent in the same assistant message as the call before it. */
+	sameReply?: boolean;
 }
 
+const OK: FixtureResult = { text: "ok", isError: false };
+
+/** Each call in its own assistant message (unless `sameReply`), its tool result recorded after that message. */
 function sessionText(id: string, calls: readonly FixtureCall[]): string {
 	const lines = [JSON.stringify({ type: "session", version: 3, id, timestamp: NOON, cwd: "/work/x" })];
+	const replies: { at: string; calls: { call: FixtureCall; callId: string }[] }[] = [];
 	for (const [index, call] of calls.entries()) {
-		const at = call.at ?? NOON;
-		lines.push(
-			JSON.stringify({
-				type: "message",
-				id: `${id}-m${index}`,
-				parentId: index === 0 ? null : `${id}-m${index - 1}`,
-				timestamp: at,
-				message: {
-					role: "assistant",
-					content: [{ type: "toolCall", id: `${id}-c${index}`, name: call.name, arguments: call.args }],
-					timestamp: Date.parse(at),
-				},
-			}),
-		);
+		const entry = { call, callId: `${id}-c${index}` };
+		const last = replies.at(-1);
+		if (call.sameReply && last) last.calls.push(entry);
+		else replies.push({ at: call.at ?? NOON, calls: [entry] });
+	}
+	let previous: string | null = null;
+	const push = (entryId: string, at: string, message: Record<string, unknown>) => {
+		lines.push(JSON.stringify({ type: "message", id: entryId, parentId: previous, timestamp: at, message }));
+		previous = entryId;
+	};
+	for (const [index, reply] of replies.entries()) {
+		push(`${id}-m${index}`, reply.at, {
+			role: "assistant",
+			content: reply.calls.map(({ call, callId }) => ({
+				type: "toolCall",
+				id: callId,
+				name: call.name,
+				arguments: call.args,
+			})),
+			timestamp: Date.parse(reply.at),
+		});
+		for (const { call, callId } of reply.calls) {
+			const result = call.result === undefined ? OK : call.result;
+			if (!result) continue;
+			push(`${callId}-r`, reply.at, {
+				role: "toolResult",
+				toolCallId: callId,
+				toolName: call.name,
+				content: [{ type: "text", text: result.text }],
+				isError: result.isError,
+				timestamp: Date.parse(reply.at),
+			});
+		}
 	}
 	return `${lines.join("\n")}\n`;
 }
@@ -221,14 +253,14 @@ describe("driving before a read of the rule", () => {
 	]);
 	// Listed: a Maestro run alone makes the session app-QA.
 	const maestro = addSession(sessions, "maestro", [bash("maestro test flows/a.yaml")]);
-	// Not listed: the rule URL, with a selector, read first.
+	// Not listed: the rule URL read whole, its result recorded, in an earlier reply.
 	addSession(sessions, "rule-url", [
 		read("skill://kmp-qa"),
-		read("rule://ui-automation-credentials:1-40"),
+		read("rule://ui-automation-credentials"),
 		bash("maestro test flows/a.yaml"),
 	]);
-	// Not listed: the installed rule file read first.
-	addSession(sessions, "rule-file", [
+	// Listed: the installed rule file read first; the read tool cuts its long lines at the column cap.
+	const ruleFile = addSession(sessions, "rule-file", [
 		read("/Users/x/.omp/agent/rules/ui-automation-credentials.md"),
 		bash("node scripts/qa.mjs preflight"),
 	]);
@@ -238,9 +270,46 @@ describe("driving before a read of the rule", () => {
 	test("lists the app-QA sessions that drive first, counts every driving session, and --check passes", async () => {
 		const run = await replay(["--sessions", sessions, ...WINDOW, "--old", OLD_REF, "--new", rules, "--check"]);
 		expect(line(run.stdout, "sessions with a driving call:")).toBe(5);
-		expect(line(run.stdout, DRIVING_BEFORE_READ)).toBe(2);
-		expect(drivingBeforeRead(run.stdout)).toEqual([`${late} call 1`, `${maestro} call 0`].sort());
+		expect(line(run.stdout, DRIVING_BEFORE_READ)).toBe(3);
+		expect(drivingBeforeRead(run.stdout)).toEqual(
+			[`${late} call 1`, `${maestro} call 0`, `${ruleFile} call 1`].sort(),
+		);
 		expect(run.code).toBe(0);
+	}, 120_000);
+
+	test("a read counts only when it completed, whole and uncut, in an earlier reply", async () => {
+		const dir = tmp("sessions");
+		const rule = "rule://ui-automation-credentials";
+		const drive = bash("maestro test flows/a.yaml");
+		const listed = [
+			addSession(dir, "error", [{ ...read(rule), result: { text: "Rule not found", isError: true } }, drive]),
+			// The placeholder the agent loop records for a call it never ran (createSyntheticToolResultMessage).
+			addSession(dir, "aborted", [
+				{ ...read(rule), result: { text: "Tool execution was aborted.", isError: true } },
+				drive,
+			]),
+			addSession(dir, "no-result", [{ ...read(rule), result: null }, drive]),
+			addSession(dir, "selector", [read(`${rule}:1-5`), drive]),
+			addSession(dir, "continued", [
+				{
+					...read(rule),
+					result: { text: "# Rule\n\n[40 more lines in file. Use rule://x:6- to continue]", isError: false },
+				},
+				drive,
+			]),
+			addSession(dir, "column-cut", [
+				{
+					...read(rule),
+					result: { text: "# Rule\n- a long bullet…\n\n[Some lines truncated to 768 chars]", isError: false },
+				},
+				drive,
+			]),
+			addSession(dir, "same-reply", [read(rule), { ...drive, sameReply: true }]),
+		];
+		addSession(dir, "whole-earlier", [read(rule), drive]);
+		const run = await replay(["--sessions", dir, ...WINDOW, "--old", OLD_REF, "--new", rules]);
+		expect(run.code).toBe(0);
+		expect(drivingBeforeRead(run.stdout)).toEqual(listed.map(file => `${file} call 1`).sort());
 	}, 120_000);
 
 	test("a read whose path persistence truncated proves nothing", async () => {

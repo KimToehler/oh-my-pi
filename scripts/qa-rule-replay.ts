@@ -18,9 +18,11 @@
  *
  * Two information lines, without acceptance, measure the on-demand credentials rule: the sessions with a driving call,
  * and the app-QA sessions (a QA read, or a driving call that runs `qa.mjs` or Maestro) whose first driving call comes
- * before a completed read of `rule://ui-automation-credentials` or of an installed copy of the rule file. Each such
- * session is listed by file and call index; each file is judged alone, so a lane whose parent read the rule is listed
- * too.
+ * before a completed read of the whole rule: `rule://ui-automation-credentials` without a selector, its recorded result
+ * no error and free of a partial-output notice, in an earlier assistant message than that driving call (sibling calls
+ * of one reply start together). A read of the installed rule file never counts: the read tool cuts its long lines.
+ * Each such session is listed by file and call index; each file is judged alone, so a lane whose parent read the rule
+ * is listed too.
  *
  * Output is counts, session file paths and call indices only, never argument text; the logger is silenced first so
  * no match excerpt reaches a log. Exit codes: 0 ok (or no `--check`), 1 acceptance failed, 2 unreadable/malformed
@@ -60,8 +62,13 @@ const EVID = "app-qa-evidence";
 const RULE_NAMES = [EVID] as const;
 /** Not a session: a file-change log (`type: "change"` records) kept beside session files. */
 const NON_SESSION_FILE = "changes.jsonl";
-/** A read of the on-demand credentials rule: its `rule://` URL (any selector) or an installed copy of its file. */
-const CRED_RULE_READ = /^rule:\/\/ui-automation-credentials(?::|$)|\/rules\/ui-automation-credentials\.md$/;
+/**
+ * The one read path that delivers the whole on-demand credentials rule: its `rule://` URL without a selector. A selector
+ * can return part of the rule, and a read of the installed file cuts the rule's long lines at the read tool's column cap.
+ */
+const CRED_RULE_URL = "rule://ui-automation-credentials";
+/** Output notices of the read tool that mark a result as partial: a continuation and a column cut. */
+const PARTIAL_READ_NOTICES = ["more lines in file", "Some lines truncated to "] as const;
 
 const USAGE =
 	"Usage: bun scripts/qa-rule-replay.ts --sessions DIR [--sessions DIR ...] [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--old REF] [--new DIR] [--check] [--workers N]";
@@ -200,14 +207,23 @@ const VARIANTS = buildVariants();
 
 interface Call {
 	index: number;
+	/** Ordinal of the assistant message holding the call: sibling calls of one reply share it and start together. */
+	reply: number;
 	id: string;
 	name: string;
 	args: unknown;
 }
 
+interface ToolResult {
+	isError: boolean;
+	text: string;
+}
+
 interface SessionCalls {
 	file: string;
 	calls: Call[];
+	/** Recorded tool results by tool call id. */
+	results: Map<string, ToolResult>;
 }
 
 function timestampMs(entry: Record<string, unknown>, message: Record<string, unknown>): number | undefined {
@@ -272,12 +288,19 @@ function readSessions(
 			continue;
 		}
 		const calls: Call[] = [];
+		const results = new Map<string, ToolResult>();
 		let index = 0;
+		let reply = 0;
 		let bad = false;
 		for (const entry of parsed.entries as unknown[]) {
 			if (!isRecord(entry) || entry.type !== "message" || !isRecord(entry.message)) continue;
 			const message = entry.message;
+			if (message.role === "toolResult" && typeof message.toolCallId === "string") {
+				results.set(message.toolCallId, { isError: message.isError === true, text: resultText(message.content) });
+				continue;
+			}
 			if (message.role !== "assistant" || !Array.isArray(message.content)) continue;
+			const replyIndex = reply++;
 			const ms = timestampMs(entry, message);
 			for (const block of message.content as unknown[]) {
 				if (!isRecord(block) || block.type !== "toolCall") continue;
@@ -289,6 +312,7 @@ function readSessions(
 				if (!inWindow(new Date(ms).toISOString().slice(0, 10))) continue;
 				calls.push({
 					index: callIndex,
+					reply: replyIndex,
 					id: typeof block.id === "string" ? block.id : "",
 					name: typeof block.name === "string" ? block.name : "",
 					args: block.arguments,
@@ -299,9 +323,17 @@ function readSessions(
 			problems.push(`assistant message without a timestamp: ${file}`);
 			continue;
 		}
-		sessions.push({ file, calls });
+		sessions.push({ file, calls, results });
 	}
 	return sessions;
+}
+
+function resultText(content: unknown): string {
+	if (typeof content === "string") return content;
+	if (!Array.isArray(content)) return "";
+	return content
+		.map(block => (isRecord(block) && block.type === "text" && typeof block.text === "string" ? block.text : ""))
+		.join("\n");
 }
 
 // ───────────────────────────── per-call matching ─────────────────────────────
@@ -484,9 +516,15 @@ function isQaRead(name: string, args: unknown): boolean {
 	return name === "read" && QA_READ.test(serialize(args));
 }
 
-/** A read of the credentials rule (the caller drops persistence-truncated calls). */
-function isCredRuleRead(name: string, args: unknown): boolean {
-	return name === "read" && isRecord(args) && typeof args.path === "string" && CRED_RULE_READ.test(args.path);
+/**
+ * A read that delivered the whole credentials rule: `rule://ui-automation-credentials` without a selector, with a
+ * recorded result that is no error (a failed read, or the placeholder the agent loop records for a call it never ran)
+ * and carries no partial-output notice. The caller drops persistence-truncated calls.
+ */
+function isCompletedCredRuleRead(call: Call, results: ReadonlyMap<string, ToolResult>): boolean {
+	if (call.name !== "read" || !isRecord(call.args) || call.args.path !== CRED_RULE_URL) return false;
+	const result = results.get(call.id);
+	return result !== undefined && !result.isError && !PARTIAL_READ_NOTICES.some(notice => result.text.includes(notice));
 }
 
 // ───────────────────────────── aggregation ─────────────────────────────
@@ -678,19 +716,22 @@ async function main(): Promise<void> {
 
 	for (const session of sessions) {
 		if (session.calls.length > 0) sessionsWithCalls++;
-		let firstRead = Number.POSITIVE_INFINITY;
-		let firstDriving = Number.POSITIVE_INFINITY;
+		// Reply ordinals: a read counts only in an earlier reply than the first driving call, whose index is listed.
+		let firstReadReply = Number.POSITIVE_INFINITY;
+		let firstDriving: Call | undefined;
 		let appQa = false;
 		for (const call of session.calls) {
 			callsExtracted++;
 			const isTruncated = hasTruncatedString(call.args);
 			if (isDrivingCall(call.name, call.args)) {
-				firstDriving = Math.min(firstDriving, call.index);
+				if (!firstDriving || call.index < firstDriving.index) firstDriving = call;
 				if (isQaDrivingCall(call.name, call.args)) appQa = true;
 			}
 			if (isQaRead(call.name, call.args)) appQa = true;
 			// A truncated call never proves the read: its path may have been cut.
-			if (!isTruncated && isCredRuleRead(call.name, call.args)) firstRead = Math.min(firstRead, call.index);
+			if (!isTruncated && isCompletedCredRuleRead(call, session.results)) {
+				firstReadReply = Math.min(firstReadReply, call.reply);
+			}
 			if (isTruncated) truncated.push(`${session.file} call ${call.index}`);
 
 			let oldVerdict: Verdict = { lower: new Set(), upper: new Set() };
@@ -706,9 +747,11 @@ async function main(): Promise<void> {
 			for (const rule of newVerdict.lower) note(rule, "new lower", session.file);
 			for (const rule of newVerdict.upper) note(rule, "new upper", session.file);
 		}
-		if (firstDriving < Number.POSITIVE_INFINITY) {
+		if (firstDriving) {
 			drivingSessions++;
-			if (appQa && !(firstRead < firstDriving)) drivingBeforeRead.push(`${session.file} call ${firstDriving}`);
+			if (appQa && !(firstReadReply < firstDriving.reply)) {
+				drivingBeforeRead.push(`${session.file} call ${firstDriving.index}`);
+			}
 		}
 	}
 
