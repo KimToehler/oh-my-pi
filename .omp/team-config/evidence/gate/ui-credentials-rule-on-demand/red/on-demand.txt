@@ -1,0 +1,23 @@
+RED on the unchanged rule (enabled: false and conditions), 93c6e94942 plus the new test
+$ bun test team-config/tests/rule-listing.test.ts
+bun test v1.4.5 (826ef2a6f)
+
+team-config/tests/rule-listing.test.ts:
+155 | 			await Bun.file(rulePath).text(),
+156 | 			rulePath,
+157 | 			createSourceMeta("ttsr-cli", rulePath, "project"),
+158 | 			{ ruleName: CREDENTIALS_RULE },
+159 | 		);
+160 | 		expect(discovered).not.toBeNull();
+                               ^
+error: expect(received).not.toBeNull()
+
+Received: null
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/ui-credentials-rulebook/team-config/tests/rule-listing.test.ts:160:26)
+(fail) team rule listing > the credentials rule is listed and has no trigger [0.61ms]
+
+ 6 pass
+ 1 fail
+ 10 expect() calls
+Ran 7 tests across 1 file. [117.00ms]
