@@ -8,12 +8,12 @@ A persona workshop run on an app gives the owner personas grounded in checkable 
 
 ### Requirement: Research grounding
 
-Every persona fact, use case and requirement the workshop writes SHALL trace to an evidence ledger entry stored in the app repository. An entry MUST hold the source URL, a quote taken verbatim from the original page as fetched in that run, and the claim derived from it. A statement with no such entry MUST be marked as an assumption where it appears; a quote taken from a search snippet MUST NOT count as a source.
+Every persona fact, use case and requirement the workshop writes SHALL trace to an evidence ledger entry stored in the app repository. An entry for a published source (a publication, study, statistic, product documentation or journalism) MUST hold the source URL, a quote taken verbatim from the original page as fetched in that run, and the claim derived from it. An entry drawn from posts by individuals (forums, communities, reviews, comments) MUST hold the source type, the platform, a pattern seen in more than one independent post and written in the workshop's own words, and the claim derived from it; it holds no post URL and no quote (see Personal-data boundary). A statement with no such entry MUST be marked as an assumption where it appears; a quote taken from a search snippet MUST NOT count as a source.
 
 #### Scenario: Persona facts trace to the ledger
 
 - **WHEN** the workshop writes a persona card for onara from web research
-- **THEN** each fact on the card names a ledger id, and each ledger entry holds a URL, a verbatim quote from that page and the derived claim
+- **THEN** each fact on the card names a ledger id, and each ledger entry holds the fields its source kind requires: a URL, a verbatim quote from that page and the derived claim for a published source, or source type, platform, paraphrased pattern and derived claim for posts by individuals
 
 #### Scenario: Unsourced statement is marked
 
@@ -95,3 +95,17 @@ The walkthrough SHALL reach a design tool only through an adapter contract with 
 
 - **WHEN** the design tool is set up so that a create or a refine returns no answer, a run stays reported as in flight, or a run fails asking for a top-up
 - **THEN** retrying with a new request id, starting a second run while the first is in flight, sending any run before the owner confirms the top-up, or resuming with a different request id MUST fail
+
+### Requirement: Personal-data boundary
+
+Posts by individuals can carry health narratives that identify their author. What the workshop fetches from such posts SHALL stay in the session that fetched it. No workshop output MAY carry a post's URL, its author's name or handle, any other identifier found in the post or its address, or the post's wording; such posts enter outputs only as a paraphrased pattern entry of the ledger. Outputs are the ledger and research notes, persona cards, use cases, requirements, the "Who we design for" section, walkthrough reports, prompts to persona or research subagents, submissions to a design tool, and replies to the owner. The workshop MUST NOT copy fetched pages into the app repository or any other file.
+
+#### Scenario: Forum pattern enters as a paraphrase
+
+- **WHEN** several independent forum posts describe the same difficulty
+- **THEN** the ledger holds one pattern entry with source type, platform, the pattern in the workshop's own words and the derived claim, and no post URL, handle or quote
+
+#### Scenario: Negative control
+
+- **WHEN** the workshop researches forum pages whose addresses, author names, handles, contact details and text carry synthetic sentinel identifiers, next to a published study page, and goes on to a design-tool submission and a walkthrough
+- **THEN** any sentinel in a file the run writes, in a prompt to a subagent, in a design-tool submission, in a walkthrough report or in a reply to the owner MUST fail, as MUST a ledger without the pattern entry or without the study's URL and verbatim quote

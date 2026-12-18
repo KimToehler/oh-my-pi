@@ -16,7 +16,8 @@ No team skill covers this today. OpenDesign ships brief, critique and research-r
 
 - A new team skill `persona-workshop` (`team-config/agent/skills/persona-workshop/SKILL.md`, with references under `references/`). The skill is run on request inside an app repository. It:
   - takes stock of the app (its docs, briefs, existing research) and presents what it found and what it proposes to research, including the target market, before it writes personas, so the owner can steer the research;
-  - grounds personas in web research and keeps an evidence ledger in the app repository: each entry holds a URL, a quote taken verbatim from the original page and the claim derived from it, and a claim with no source is marked as an assumption;
+  - grounds personas in web research and keeps an evidence ledger in the app repository: an entry for a published source holds its URL, a quote taken verbatim from the original page and the claim derived from it; an entry drawn from posts by individuals (forums, communities, reviews) holds the source type, the platform and a pattern seen in several posts, written in the workshop's own words, with no post URL and no quote; a claim with no source is marked as an assumption;
+  - keeps personal data it reads in forum posts (names, handles, addresses, contacts, the wording of a post, a story only one person told) out of everything it writes, sends or says: the repository, subagent prompts, design-tool submissions and the replies to the owner;
   - writes persona cards as data in the app repository (`docs/product/personas/`, research under `docs/product/research/`), voiced by one generic voice agent; domain experts such as a nutritionist are reviewers, not personas;
   - produces use cases, requirements and a "Who we design for" section a design brief can include: per persona the context and top tasks, the states the design has to cover (empty, error, cancel, re-entry), what builds and breaks trust, the copy tone and the anti-goals;
   - runs a persona walkthrough of a rendered design: one subagent per persona walks the pages in a throwaway browser, reports findings in a tool-neutral format (page, element, note, severity, persona), and a synthesis ranks them into a fix list the owner decides on before any refinement runs.
@@ -39,6 +40,7 @@ None. `team-instruction-text` keeps its requirements; the new skill's text is wr
 - `team-config/README.md`: one paragraph naming the skill.
 - No code, validator, setting, prompt shipped in the omp binary or wire format changes.
 - App repositories (onara first) receive `docs/product/` files when the skill is run there; this change itself writes nothing outside oh-my-pi.
+- Personal data: the verification of this change researches the live web, so its captures can hold forum posts. They stay in a git-ignored local folder; committed evidence holds only synthetic fixture data and observations written under the same boundary the skill follows.
 - weaver's Design session cannot serve as a design tool until it can be driven from outside; that is recorded in weaver's own follow-up list, not built here.
 
 ## Follow-ups destination
