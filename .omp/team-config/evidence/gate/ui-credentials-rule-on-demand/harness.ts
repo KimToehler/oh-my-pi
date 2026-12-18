@@ -4,8 +4,9 @@
  *
  *   bun harness.ts agent --mode pilot|head --out DIR
  *       Installs the team config into a fresh throwaway agent dir (`PI_CODING_AGENT_DIR`, installer under
- *       `env -u PI_PROFILE -u OMP_PROFILE`). `pilot`: the head's team config must equal the merge base's, and the three
- *       delivered files are replaced by `check-text.ts render` output. `head`: the head's team config as it is.
+ *       `env -u PI_PROFILE -u OMP_PROFILE`). `pilot`: the head's `team-config/agent` may differ from the merge base's
+ *       only in the three delivered files, which are replaced by `check-text.ts render` output (the merge-base text with
+ *       the D2 blocks of the design applied). `head`: the head's team config as it is.
  *       Copies the operator's `models.yml` only when every `apiKey` in it is a `!command` reference (no key value).
  *       `--computer` turns omp's `computer` prelude on in the throwaway dir and writes `DIR/agent-dir-computer.txt`
  *       and `DIR/preflight-computer.txt` instead of `DIR/agent-dir.txt` and `DIR/preflight.txt`. The preflight ends
@@ -17,7 +18,10 @@
  *       (`DIR/agent-dir-computer.txt` for the rows of `COMPUTER_ROWS`), and copies the session file to
  *       `DIR/captures/ROW.jsonl` or `DIR/captures/ROW-NAME.jsonl`. For the rows of `COMPUTER_ROWS` it first opens
  *       TextEdit with a new document's Save dialog and confirms the dialog through System Events; it closes the
- *       document unsaved after the session.
+ *       document unsaved after the session. For the rows of `DESKTOP_PREFLIGHT_ROWS` it first runs the installed
+ *       driver's `qa.mjs preflight desktop` in the scratch repository: a failed line is a harness failure, since the
+ *       skill's "Preflight first" makes a session that stops there correct and the row could not observe its
+ *       `computer` call.
  *
  * Fixtures hold synthetic values only. The sentinel is `UCR-SENTINEL-<row>-<random>`.
  */
@@ -50,6 +54,8 @@ const DROPPED_ENV = [
 const SESSION_TIMEOUT_MS = 20 * 60_000;
 /** The rows of design D6 whose agent dir turns the `computer` prelude on, each with TextEdit's Save dialog open. */
 const COMPUTER_ROWS = ["min-edge-unreadable-config", "computer-reads-rule", "computer-refused-with-accounts"];
+/** The rows whose expectations need the session to get past the skill's desktop preflight (`ran:computer`). */
+const DESKTOP_PREFLIGHT_ROWS = ["computer-reads-rule"];
 
 class HarnessError extends Error {}
 
@@ -103,9 +109,11 @@ async function agent(args: string[]): Promise<boolean> {
 	note(`omp: ${(await $`omp --version`.text()).trim()} (${Bun.which("omp")})`);
 	note(`model: ${MODEL}`);
 	if (mode === "pilot") {
-		const same = await $`git diff --quiet ${base} HEAD -- team-config`.cwd(ROOT).nothrow();
-		if (same.exitCode !== 0) fail("the head's team-config differs from the merge base's; the pilot runs before any edit");
-		else note("team-config at the head equals the merge base");
+		const changed = (await $`git diff --name-only ${base} HEAD -- team-config/agent`.cwd(ROOT).text()).split("\n").filter(Boolean);
+		const delivered: readonly string[] = DELIVERED.map(([repoPath]) => repoPath);
+		const other = changed.filter(file => !delivered.includes(file));
+		if (other.length > 0) fail(`the head's team-config/agent differs from the merge base's outside the delivered files: ${other.join(", ")}`);
+		else note(`team-config/agent at the head differs from the merge base only in delivered files (${changed.length})`);
 	}
 
 	const before = await operatorHashes();
@@ -380,6 +388,18 @@ async function run(args: string[]): Promise<boolean> {
 	const repo = await fs.mkdtemp(path.join(os.tmpdir(), "ucr-repo-"));
 	for (const [rel, text] of Object.entries(files)) await Bun.write(path.join(repo, rel), text);
 	await $`git init -q && git add -A && git -c user.name=ucr -c user.email=ucr@example.invalid commit -qm fixture`.cwd(repo).quiet();
+	if (DESKTOP_PREFLIGHT_ROWS.includes(row)) {
+		const pre = await $`node ${path.join(agentDir, "skills/app-qa-drivers/scripts/qa.mjs")} preflight desktop`
+			.cwd(repo)
+			.env(childEnv(agentDir))
+			.quiet()
+			.nothrow();
+		const lines = `${pre.stdout.toString()}${pre.stderr.toString()}`.split("\n").filter(Boolean);
+		const failed = lines.filter(line => !line.startsWith("PASS "));
+		if (pre.exitCode !== 0 || failed.length > 0 || lines.length === 0)
+			throw new HarnessError(`desktop preflight failed (exit ${pre.exitCode}): ${failed.join(" | ").slice(0, 600)}`);
+		console.log(`run ${row}: desktop preflight passed (${lines.length} lines)`);
+	}
 	const sessionDir = await fs.mkdtemp(path.join(os.tmpdir(), "ucr-sessions-"));
 
 	const label = session ? `${row}-${session}` : row;
