@@ -1,27 +1,27 @@
 # Review
 
 - **Verdict**: REJECT
-- **Reviewed digest**: 67c857985c8f1fa17688f420d419af1409f0177801d5cff2065e8c0a3857cbe9
+- **Reviewed digest**: b4a81df777ca74df945ce8e6e456998773761886b3a30581742de4c282e743f2
 - **Depth**: risky
-- **Reviewer**: plan-reviewer, PlanReviewA2, PlanReviewB2
-- **Verifier**: blocker-verifier, BlockerVerifier2
-- **Models**: PlanReviewA2 openai-codex/gpt-6.1-sol, PlanReviewB2 openai-codex/gpt-6.1-sol, BlockerVerifier2 openai-codex/gpt-6.1-sol
-- **Round**: 2
+- **Reviewer**: plan-reviewer, PlanReviewDelta3
+- **Verifier**: blocker-verifier, none
+- **Models**: PlanReviewDelta3 openai-codex/gpt-6.1-sol
+- **Round**: 3
 - **Warnings**: none
-- **Awaiting**: exhaustion
+- **Awaiting**: triage
 - **Override**: none
 
 ## Blockers
 
-### Scope A (PlanReviewA2)
+### Delta (PlanReviewDelta3)
 
 [
   {
     "area": "CHECK 4 — design D4: completed-read decision",
-    "defect": "The planned replay treats an earlier read call as proof that the session received the guardrails. During ordinary cancellation, TTSR interruption, a failed read, or parallel sibling calls, that implication is false. The new post-install monitor can consequently omit sessions that drove without receiving the rule. This is incorrect delivered tooling, not a repairable proof-command issue; its incorrect report is reversible by fixing and rerunning the replay.",
-    "evidence": "design.md:115 defines a read by its path and lower call index while retaining the existing session reader. scripts/qa-rule-replay.ts:255-310 extracts assistant tool-call blocks without checking execution or successful results; its aggregation at :675-710 uses those indices. packages/agent/src/agent-loop.ts:1816-1857 explicitly retains aborted tool calls with placeholder results without executing them, and :3690-3785 establishes that sibling calls start concurrently. Thus an aborted read followed by an actual driver run, or a read and driver run in one reply, can be classified as having read first.",
-    "change": "For the new information lines, distinguish attempted calls from executed calls. Count guardrails as received only after a successful, non-synthetic read result in an earlier reply than the actual driving call; missing, failed, aborted or partial evidence must not count as successful delivery. Preserve the existing attempted-call interpretation separately for matcher replay. Cover failed/aborted reads and same-reply read-plus-drive sequences.",
-    "triage": "confirmed, blocking: true, protected: true. Design.md:115 explicitly equates a lower-index read attempt with receipt while retaining the reader. scripts/qa-rule-replay.ts:275-295 extracts assistant calls without execution/result checks, and :681-693 uses their indices. agent-loop.ts:1816-1857 preserves unexecuted aborted calls; :3744-3747 states sibling calls start concurrently. Thus a failed read followed by driving, or same-reply read-plus-drive, can omit an unguarded session from the delivered post-install report. This is a monitoring design defect, not merely a proof-command defect. Gate.md accepts unenforced reading and concurrent calls, not inaccurate measurement of those residuals; its promised measurement can fail with planned checks green."
+    "defect": "The revised predicate accepts any successful ranged read, even when it returns none of the guardrails. During ordinary selective reading, a session can read only the rule's opening lines and drive in its next reply; the monitor then omits it. This leaves the fix entry's partial-evidence case unresolved. The incorrect report is reversible by fixing and rerunning the replay.",
+    "evidence": "design.md:115 explicitly accepts paths 'with or without a selector' and requires only a matching result whose isError is not true; :117 adds no successful-but-partial result case. packages/coding-agent/src/internal-urls/rule-protocol.ts:44-47 supports line selectors, and packages/coding-agent/src/tools/read.ts:2561-2562 parses them. A successful read selecting just the title therefore satisfies D4 without delivering the login-surface, Maestro or evidence guardrails in team-config/agent/rules/ui-automation-credentials.md:15-46.",
+    "change": "Require evidence that the rule's guardrails were actually delivered, not merely that a selected read succeeded. Treat incomplete coverage or truncated result content as unproven, and add successful partial-read negative controls alongside the failed/aborted/same-reply cases.",
+    "triage": "not triaged: the verifier has not returned"
   }
 ]
 
