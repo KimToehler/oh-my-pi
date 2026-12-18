@@ -159,5 +159,5 @@ Merge, then deploy the team config (`scripts/deploy-local.sh` installs it into t
 
 ## Open Questions
 
-- Whether onara already has a known UX defect worth adding as a second seeded case to `E/fixture/pages/`; the row passes with the seeded consent defect alone.
+- None decides the approach. Settled with the owner on 2026-12-18: no known onara defect is added as a second seeded case, so `E/fixture/pages/` keeps the consent and empty-state defects; walkthrough reports stay at `docs/product/walkthroughs/<date>-<slug>.md`.
 - The exact file names inside `docs/product/` beyond the folders the spec relies on; the skill states them as defaults an app can override (D5).
