@@ -4,11 +4,11 @@
 - **Reviewed digest**: b4a81df777ca74df945ce8e6e456998773761886b3a30581742de4c282e743f2
 - **Depth**: risky
 - **Reviewer**: plan-reviewer, PlanReviewDelta3
-- **Verifier**: blocker-verifier, none
-- **Models**: PlanReviewDelta3 openai-codex/gpt-6.1-sol
+- **Verifier**: blocker-verifier, BlockerVerifier3
+- **Models**: PlanReviewDelta3 openai-codex/gpt-6.1-sol, BlockerVerifier3 openai-codex/gpt-6.1-sol
 - **Round**: 3
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: exception
 - **Override**: none
 
 ## Blockers
@@ -21,7 +21,7 @@
     "defect": "The revised predicate accepts any successful ranged read, even when it returns none of the guardrails. During ordinary selective reading, a session can read only the rule's opening lines and drive in its next reply; the monitor then omits it. This leaves the fix entry's partial-evidence case unresolved. The incorrect report is reversible by fixing and rerunning the replay.",
     "evidence": "design.md:115 explicitly accepts paths 'with or without a selector' and requires only a matching result whose isError is not true; :117 adds no successful-but-partial result case. packages/coding-agent/src/internal-urls/rule-protocol.ts:44-47 supports line selectors, and packages/coding-agent/src/tools/read.ts:2561-2562 parses them. A successful read selecting just the title therefore satisfies D4 without delivering the login-surface, Maestro or evidence guardrails in team-config/agent/rules/ui-automation-credentials.md:15-46.",
     "change": "Require evidence that the rule's guardrails were actually delivered, not merely that a selected read succeeded. Treat incomplete coverage or truncated result content as unproven, and add successful partial-read negative controls alongside the failed/aborted/same-reply cases.",
-    "triage": "not triaged: the verifier has not returned"
+    "triage": "confirmed, blocking: false, protected: true. D4 (design.md:115–117) expressly accepts successful selector reads without checking delivered content; rule-protocol.ts:44–47 supports line selectors. A title-only read followed by driving in a later reply therefore suppresses the listing despite omitting the guardrails at ui-automation-credentials.md:15–46. Task 3.2 adds no successful partial-read control. However, D4 makes this listing informational, with no acceptance or enforcement role: the stated consequence is a reversible replay-report omission, not credential exposure or a broken consumer contract. This meets conditions 1–3 but not the blocking threshold; defects in a planned proof mechanism alone do not meet that threshold."
   }
 ]
 
