@@ -7,7 +7,7 @@ The installed team rule `ui-automation-credentials` SHALL carry a description th
 
 #### Scenario: Rule listed in a new session
 - **WHEN** a session starts with the team config installed
-- **THEN** the rules its system prompt lists for reading on demand include `ui-automation-credentials` with a description naming a UI that signs in with a real account, the `computer` prelude and QA driver output, and a read of `rule://ui-automation-credentials` returns the rule's body
+- **THEN** the rules its system prompt lists for reading on demand include `ui-automation-credentials` with a description naming a UI that signs in with a real account, the `computer` prelude, and evidence the session did not write with QA driver output, gate reports and stored gate records among it, and a read of `rule://ui-automation-credentials` returns the rule's body
 
 #### Scenario: Calls that matched the old trigger conditions
 - **WHEN** a session reads the team skill `app-qa-drivers` or a repository's QA skill, reads, lists or greps a Maestro flow folder, searches `.omp/` or an evidence folder, changes into an evidence folder, writes content naming an evidence path, runs `maestro test` or the shared driver, or makes a `computer` call
@@ -15,7 +15,7 @@ The installed team rule `ui-automation-credentials` SHALL carry a description th
 
 #### Scenario: Team instructions point to the rule
 - **WHEN** a session starts with the team config installed
-- **THEN** the team `AGENTS.md` tells it to read `rule://ui-automation-credentials` before driving a browser, simulator, emulator or desktop app that signs in with a real account, and the team skill `app-qa-drivers` tells it to read the rule right after the skill, before any other tool call
+- **THEN** the team `AGENTS.md` tells it to read `rule://ui-automation-credentials` before driving a browser, simulator, emulator or desktop app that signs in with a real account and before reading, searching or opening evidence it did not write, and the team skill `app-qa-drivers` tells it to read the rule right after the skill, before any other tool call
 
 #### Scenario: Negative control
 - **WHEN** the installed rule carries a `condition`, `astCondition` or `question` entry, carries `enabled: false`, has no description, or the team `AGENTS.md` says the rule is switched off
