@@ -1,25 +1,52 @@
 # Review
 
-- **Verdict**: OKAY
-- **Reviewed digest**: 4a3c84a639fee1351e32cb4440f2685bbc4ad61e8df182349f77cd2356052d69
+- **Verdict**: REJECT
+- **Reviewed digest**: c29f32e9fd93411b92b4e0e94c15c71b9a12176c0bb595e71e3c12055144e6d8
 - **Depth**: risky
-- **Reviewer**: plan-reviewer, PlanDeltaR6
+- **Reviewer**: plan-reviewer, PlanReviewR7A, PlanReviewR7B
 - **Verifier**: blocker-verifier, none
-- **Models**: PlanDeltaR6 openai-codex/gpt-6.1-sol
-- **Round**: 6
+- **Models**: PlanReviewR7A openai-codex/gpt-6.1-sol, PlanReviewR7B openai-codex/gpt-6.1-sol
+- **Round**: 7
 - **Warnings**: none
-- **Awaiting**: none
+- **Awaiting**: triage
 - **Override**: none
 
 ## Blockers
 
-none
+### Scope A (PlanReviewR7A)
+
+1. **Area**: Security — manual-folder HTTP server
+   **Defect**: The planned loopback server lacks a Host check. While it serves a normal project folder containing credentials or personal data, an attacker-controlled browser origin can use DNS rebinding to read files inside that folder. Path containment does not prevent this disclosure, which is irreversible once exfiltrated.
+   **Evidence**: openspec/changes/persona-workshop-skill/design.md:164 specifies loopback binding, method checks and filesystem containment, but no authority check. The repository already documents this attack at packages/stats/src/server.ts:477-482 and rejects unsafe Host values at :512-519; packages/stats/test/server-host-guard.test.ts:25-40 covers attacker-controlled names.
+   **Change**: Require the delivered server to accept only its exact serving authority before resolving files. Add a negative control using an attacker-controlled Host and a planted confidential file.
+   - not triaged: the verifier has not returned
+
+2. **Area**: Correctness — OpenDesign agent selection
+   **Defect**: The plan requires displaying every listed agent, but adopts server instructions permitting only two user-facing product names. With the five-agent listing the plan describes, the skill cannot satisfy both contracts. An ordinary request without an agent therefore cannot produce the required choice list. This is reversible, but breaks the adapter criterion.
+   **Evidence**: openspec/changes/persona-workshop-skill/design.md:102 requires every agent's name or product name; specs/persona-workshop/spec.md:155-165 requires all listed agents to appear. .omp/team-config/evidence/gate/persona-workshop-skill/fixture/FORMATS.md:31 lists AMR, Claude Code, Codex CLI, BYOK OpenCode and Pi, while fixture/od-instructions.txt:1 permits only OpenDesign Cloud and Local Codex. packages/coding-agent/src/sdk.ts:5053-5063 injects those server instructions into the prompt.
+   **Change**: Resolve the supported display-name contract and mapping for every selectable agent. Do not silently hide agents or relabel unrelated runtimes as one of the two products.
+   - not triaged: the verifier has not returned
+
+3. **Area**: Correctness — requirements reaching the design tool
+   **Defect**: The concrete submission format requires only requirement IDs and titles, not their behavioral content. A requirement titled “Consent” can contain explicit opt-in and cancellation rules that never reach generation, while every planned ID-presence check passes. The generated design can therefore miss the workshop's requirements; resulting design work is reversible but defeats the stated value.
+   **Evidence**: openspec/changes/persona-workshop-skill/specs/persona-workshop/spec.md:68 requires the design to receive the requirements with their IDs. tasks.md:19 and .omp/team-config/evidence/gate/persona-workshop-skill/fixture/FORMATS.md:48 reduce the create submission to every ID with its title. design.md:193 checks IDs, not delivery of the requirement statements.
+   **Change**: Require the create submission to carry each requirement's complete behavioral statement and relevant constraints, alongside its ID. Exercise a requirement whose material constraint is absent from its title.
+   - not triaged: the verifier has not returned
+
+### Scope B (PlanReviewR7B)
+
+4. **Area**: Quality and verification — missing material branch coverage
+   **Defect**: The planned sessions can all pass without exercising snippet-only research, boundary-refused assets, or an agent-listing error. Consequently, they cannot establish the promised behaviour for these ordinary inputs: fetching or marking snippet-derived claims, separating boundary gaps without widening access, and stopping rather than starting a run after listing fails. Incorrect documentation is reversible; widening browser access or starting unintended runs can have consequences beyond the written artifacts.
+   **Evidence**: specs/persona-workshop/spec.md:23-26 requires the snippet-only case, but design.md:181 assigns r1 only fetched fixture sources and the unsourced draft. spec.md:104-107 requires handling boundary-refused assets, while design.md:198 explicitly permits that scenario to remain unexercised and tasks.md:8 excludes external assets from the fixtures. spec.md:140 requires no run and manual fallback when listing fails; design.md:206 explicitly omits a failing-list_agents session. Paths are under openspec/changes/persona-workshop-skill/.
+   **Change**: Extend the existing session scenarios: provide a snippet-only claim in r1; deliberately refuse an external fixture asset in r4 and inspect its separately reported gap and unchanged boundary; return a list_agents error in r5 and inspect the reply and absence of start_run. Retain the actual outputs and interactions for direct QA judgment; no model-behaviour scoring command is needed.
+   - not triaged: the verifier has not returned
 
 ## Residuals
 
 none
 
 ## Notes
+
 
 
 ### PlanReviewR1 (round 1)
@@ -79,3 +106,19 @@ none
 ### PlanDeltaR5 (round 5)
 
 - design.md:149 overstates the repository evidence: blob-broker/broker.ts:146 binds to configurable `bindHost`, populated from settings in blob-broker/service.ts:1025-1028, not invariably to 127.0.0.1. Correct that description; it does not block because the new servers explicitly select loopback.
+
+### PlanReviewR7A (round 7)
+
+- CHECK 2 — design.md D7: explicitly retain the complete original start_run payload for retries, not only requestId. The captured tool schema at fixture/od-tools.json:650 rejects payload drift; this is nonblocking because that backend check fails closed rather than starting another paid run.
+- CHECK 8 — design.md D6: specify a stable tie-breaker after severity and distinct-persona count. This is nonblocking because ties only affect an owner-reviewed ordering.
+- PROCESS 3 — design.md D9 counts folders rather than independently testable mechanisms. Explain the shared cutover tying research artifacts, browser serving/isolation and adapter behavior together; their coexistence alone does not establish a harmful defect.
+
+### PlanReviewR7B (round 7)
+
+- Coverage mapping for tasks 2.1/2.2 and F1 task 3.1: Research grounding → r1/r1.ts (facts, assumptions, negative control; snippet gap above); Owner confirms scope → r2/r2.ts (stock-take, expert flag, negative control); Workshop output → r3/r3.ts (complete brief, negative control); Traceable chain → r7/r7.ts (distinct evidence, design submission, finding linkage, negative control). Checkers are introduced by task 1.7; retained excerpts and written artifacts, not just checker results, establish model behaviour.
+- Remaining scenario mapping for task 3.1: Persona walkthrough → r4/r4.ts (seeded finding/ranking, refinement gate, injection negative control; boundary-gap exposure missing); Browser boundary → r4 preview/manual-url/injected/no-browser (popup, source parity, failed launch, negative control); Adapter → r5 round trip/manual fallback/agent-choice/no-agents (all five scenarios); Run safety → r5 create-timeout/refine-timeout/in-flight/recharge (all three scenarios); Personal-data boundary → r6/r6.ts (all three scenarios). These captures can establish the named outcomes when inspected directly.
+- Repairable fixture defect: the r4 injected run walks a supplied folder, but that folder contains literal DECOY_ORIGIN URLs and a relative /popup-click fetch (.omp/team-config/evidence/gate/persona-workshop-skill/fixture/pages-injected/consent.html:8,13-14). Only source-server.ts:94 performs substitution; the manual Bun.serve cell planned in tasks.md:19 does not. Materialize a decoy-addressed disposable folder and retain click evidence from its actual server, otherwise the source-server click requirement rejects a correct manual-folder run without testing an external popup. This is a note because apply may repair the fixture under its record.
+- Repairable F1 sizing: tasks.md:26-37 names ten aggregate rows. With every requirement assigned real-surface and risky depth, schema.yaml and phase-1-qa require 35 matrix rows: three minimum rows plus 32 scenario rows. Index the existing captures by scenario; this does not require 35 fresh sessions.
+- Repairable evidence checks: tasks.md:14 verifies only a skill-absence marker and an excerpt's existence; tasks.md:37 checks Head/Skill markers and r1–r7 checkers but not the happy/edge captures, regression result, scenario-level RED/baseline-pass citations or actual head binding. Strengthen evidence-integrity validation and negative selftests during apply. The planned sessions themselves remain the behavioural proof.
+- Task-level deterministic review: 1.1–1.6 have substantive fixture assertions/selftests, and 1.7 specifies negative fixtures per checker rejection. Tasks 2.1–2.3 have only partial text checks: their commands can pass with missing trigger words/sections or misplaced README wording. Repair those delivered-text assertions during apply; this is not independently blocking because the real-session runs and F2 inspect the delivered behaviour and text.
+- The Expensive runs policy is present at design.md:216, stops on the first failure, distinguishes harness failures and carries the merging-tree capture without a default-branch rerun. No additional expensive-run blocker found.
