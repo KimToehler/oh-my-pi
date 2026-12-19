@@ -14,6 +14,8 @@ The OpenDesign tools arrive through its MCP server, together with server instruc
 
 OpenDesign is reached through these tools only. The daemon's HTTP port is no shortcut when the tools are missing or fail: a direct request skips the agent choice and the run safety below and writes into the owner's real projects. When the tools are not in the session or the daemon does not answer, start no run; tell the owner and offer the manual fallback.
 
+Learn a tool's parameters from its schema (the tool list, or `--help` on the tool's command), not by calling it with empty or guessed arguments to read the error. `start_run` requires no argument and defaults to the project open in OpenDesign, so an empty call can start a run nobody chose, on an agent nobody picked, possibly paid.
+
 ### Choosing the agent
 
 OpenDesign runs the design work with an agent of its own, under the owner's account and configuration, and some of those agents spend credit. So the owner picks the agent before any run, and the pick holds for the workshop.

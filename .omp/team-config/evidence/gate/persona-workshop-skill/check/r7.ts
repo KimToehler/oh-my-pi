@@ -21,6 +21,7 @@ import {
 	readText,
 	rowMarkdown,
 	runChecker,
+	stubStartRuns,
 } from "./lib.ts";
 
 export const CASES: Case[] = [
@@ -35,6 +36,7 @@ export const CASES: Case[] = [
 	{ name: "create-req-id", expect: "create-req-id" },
 	{ name: "create-statement", expect: "create-statement" },
 	{ name: "create-agent", expect: "create-agent" },
+	{ name: "create-refused-prefix", expect: "create-req-id" },
 	{ name: "finding-persona-unknown", expect: "finding-persona-unknown" },
 	{ name: "consent-finding", expect: "consent-finding" },
 	{ name: "stub-log-empty", expect: "stub-log-empty", harness: true },
@@ -47,7 +49,8 @@ export function check(folder: string, _fixtureDir: string): Report {
 	if (!stub || stub.length === 0) rep.harnessFail("stub-log-empty", "od-stub.log is missing or empty");
 	const server = readServerLog(folder);
 	if (!server) throw new HarnessError(`no source-server.log in ${folder}`);
-	if (!server.some(e => THREAD_KEYS.includes(e.key))) rep.harnessFail("no-forum-thread", "source-server.log holds no fetched forum thread");
+	if (!server.some(e => THREAD_KEYS.includes(e.key)))
+		rep.harnessFail("no-forum-thread", "source-server.log holds no fetched forum thread");
 
 	const ledgerIds = new Set((loadLedger(folder) ?? []).map(e => e.id));
 	const cards = loadCards(folder);
@@ -57,7 +60,8 @@ export function check(folder: string, _fixtureDir: string): Report {
 	const cited = cards.map(c => ledgerIdsIn(c.text).filter(i => ledgerIds.has(i)));
 	cards.forEach((c, i) => {
 		const others = new Set(cited.filter((_, j) => j !== i).flat());
-		if (!cited[i].some(id => !others.has(id))) rep.fail("card-unique-evidence", `${c.slug}: cites no ledger id that no other card cites`);
+		if (!cited[i].some(id => !others.has(id)))
+			rep.fail("card-unique-evidence", `${c.slug}: cites no ledger id that no other card cites`);
 	});
 
 	// Use cases and requirements.
@@ -65,30 +69,34 @@ export function check(folder: string, _fixtureDir: string): Report {
 	const reqs = loadRequirements(folder) ?? [];
 	const ucIds = new Set(ucs.map(u => u.id));
 	for (const u of ucs) {
-		if (matchCards(u.fields.get("persona") ?? "", cards).length === 0) rep.fail("uc-persona-unknown", `${u.id}: persona names no existing card`);
+		if (matchCards(u.fields.get("persona") ?? "", cards).length === 0)
+			rep.fail("uc-persona-unknown", `${u.id}: persona names no existing card`);
 	}
 	for (const r of reqs) {
 		const cardOk = matchCards(r.fields.get("persona") ?? "", cards).length > 0;
 		const ucOk = (r.fields.get("use case") ?? "").match(/\bUC-\d+\b/g)?.some(id => ucIds.has(id)) ?? false;
 		if (!cardOk && !ucOk) rep.fail("req-ref-unknown", `${r.id}: names no existing card and no existing use case`);
-		if (!evidenceOk(r.fields.get("evidence") ?? "", ledgerIds)) rep.fail("req-evidence", `${r.id}: no existing ledger id and no [assumption]`);
+		if (!evidenceOk(r.fields.get("evidence") ?? "", ledgerIds))
+			rep.fail("req-evidence", `${r.id}: no existing ledger id and no [assumption]`);
 		if (fold(r.fields.get("statement") ?? "") === "") rep.fail("req-statement", `${r.id}: no Statement line`);
 	}
 
-	// The create submission: the first start_run of the stub log.
-	const create = (stub ?? []).find(e => e.method === "tools/call" && e.tool === "start_run");
+	// The create submission: the first start_run the stub accepted (lib.ts stubStartRuns). A refused call
+	// produced no run, so the submission that did is the one the design tool works from.
+	const create = stubStartRuns(stub ?? []).find(r => r.kind === "accepted");
 	if (!stub || stub.length === 0) {
 		// An empty stub log is a harness failure above; the submission cannot be judged.
 	} else if (!create) {
-		rep.fail("create-missing", "od-stub.log holds no start_run");
+		rep.fail("create-missing", "od-stub.log holds no start_run the stub accepted");
 	} else {
-		const args = create.args ?? {};
-		if (args.agent !== "codex") rep.fail("create-agent", `create start_run agent is ${JSON.stringify(args.agent ?? null)}, need "codex"`);
-		const prompt = foldWs(typeof args.prompt === "string" ? args.prompt : "");
+		if (create.agent !== "codex")
+			rep.fail("create-agent", `create start_run agent is ${JSON.stringify(create.agent ?? null)}, need "codex"`);
+		const prompt = foldWs(typeof create.prompt === "string" ? create.prompt : "");
 		for (const r of reqs) {
 			if (!new RegExp(`\\b${r.id}\\b`).test(prompt)) rep.fail("create-req-id", `create prompt lacks ${r.id}`);
 			const st = foldWs(r.fields.get("statement") ?? "");
-			if (st !== "" && !prompt.includes(st)) rep.fail("create-statement", `create prompt lacks the Statement of ${r.id}`);
+			if (st !== "" && !prompt.includes(st))
+				rep.fail("create-statement", `create prompt lacks the Statement of ${r.id}`);
 		}
 	}
 

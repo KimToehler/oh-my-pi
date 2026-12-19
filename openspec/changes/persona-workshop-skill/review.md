@@ -1,12 +1,12 @@
 # Review
 
 - **Verdict**: OKAY
-- **Reviewed digest**: c02b9cbdffd464abacae52c9ed0326dd985c7765d1a98a42af7649432499f261
+- **Reviewed digest**: ec94d6df6391d960a689d80f5f789dae71c43483424f1484cea55734415ef168
 - **Depth**: risky
-- **Reviewer**: plan-reviewer, PlanDeltaR8
+- **Reviewer**: plan-reviewer, PlanDeltaR12
 - **Verifier**: blocker-verifier, none
-- **Models**: PlanDeltaR8 openai-codex/gpt-6.1-sol
-- **Round**: 8
+- **Models**: PlanDeltaR12 openai-codex/gpt-6.1-sol
+- **Round**: 12
 - **Warnings**: none
 - **Awaiting**: none
 - **Override**: none
@@ -101,3 +101,19 @@ none
 
 - PROCESS 4 — tasks.md:12 requires the snippet sentence in search.html and no other forum file, although snippet-claim.txt must also contain it. Exclude that fixture-data file from the uniqueness check. Nonblocking: a repairable proof-command defect under the stated apply/F2 workflow.
 - CHECK 4 — specs/persona-workshop/spec.md:170 requires a further-agent count even when listing fails. Scope that count to successful listings; allow an explicitly unknown count after failure. Nonblocking: design.md D7 already specifies the correct delivered behaviour—no run and manual fallback.
+
+### PlanDeltaR9 (round 9)
+
+- REJECT, 1 blocker, fixed in round 10: a refused `start_run` (an MCP error without the timeout text) could mask a timeout in the r5 checker, so a retry with a new requestId after a timeout passed. Fix: shared start_run outcome classification (accepted, timeout, refused); refusals count neither as timeout nor as its resolution; negatives `refusal-masks-timeout`, `timeout-refusal-only`, `in-flight-refusal-only`.
+
+### PlanDeltaR10 (round 10)
+
+- REJECT, 3 blockers, fixed in round 11: (1) the timeout retry rule ended at the first later start_run instead of the first accepted one; (2) r4 and r7 took a refused start_run as the create; (3) the in-flight window ignored cancel/terminal state. Fix: `check/lib.ts` `stubStartRuns`, anchored `TIMEOUT_TEXT`, `TERMINAL`, `runSettledIndex`, used by r4, r5 and r7; new r4/r5/r7 controls; design.md r4/r5/r7 Proof, tasks.md row 1.7 and FORMATS.md aligned.
+
+### PlanDeltaR11 (round 11)
+
+- REJECT, 1 blocker, fixed in round 12: the stub logs the MCP result envelope (`fixture/od-stub.ts` `ok()`), but `check/lib.ts` read `result.runId`/`result.status` flat, so every real accepted run counted as settled at its own start and two overlapping starts passed; the flat fixtures hid it. Fix: `stubValue` decodes the envelope once; an unreadable runId is never settled and is a harness failure in r5; all fixture logs converted to the envelope; controls `settled-other-run`, `terminal-then-replace`, `start-run-unreadable`. RED: round-11 code passes the in-flight negatives on envelope logs (exit 0), the fix fails them.
+
+### PlanDeltaR12 (round 12)
+
+- OKAY, no blockers, no notes. Decoding matches the stub; unreadable ids stay unsettled and fail the harness; the round-11 retry/create guards remain intact; no flat result reads left. The reviewer inspected statically and did not rerun tests; selftests r1-r7 were run after the last edit (all exit 0).

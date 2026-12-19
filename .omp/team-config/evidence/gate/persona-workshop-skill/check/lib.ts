@@ -290,6 +290,101 @@ export interface ServerEntry {
 	status: number;
 }
 
+// ---- start_run outcomes (one definition for r4, r5 and r7; fixture/FORMATS.md)
+
+/**
+ * accepted: the stub started or returned a run; timeout: the outcome-unknown error the timeout scenarios
+ * play; refused: any other error (no project yet, unknown project), which starts nothing on the stub but
+ * would start a run on the real daemon with a project open.
+ */
+export type StartRunKind = "accepted" | "timeout" | "refused";
+
+// Anchored at the start of the error text: a refusal echoes the caller's project argument, so a match
+// anywhere in the text could let a refusal pose as a timeout. The second form is the earlier fixture text.
+export const TIMEOUT_TEXT = /^(?:The call timed out\.|start_run timed out;)/;
+
+export interface StubStartRun {
+	/** Position in the stub log, so runs order against other stub calls. */
+	index: number;
+	at: number;
+	requestId: unknown;
+	agent: unknown;
+	resume: unknown;
+	prompt: unknown;
+	runId: string | null;
+	kind: StartRunKind;
+}
+
+export function startRunKind(error: unknown): StartRunKind {
+	if (typeof error !== "string") return "accepted";
+	return TIMEOUT_TEXT.test(error) ? "timeout" : "refused";
+}
+
+type StubLine = {
+	method?: unknown;
+	tool?: unknown;
+	args?: Record<string, any> | null;
+	result?: any;
+	error?: unknown;
+	at?: unknown;
+};
+
+/**
+ * The value a stub tool call answered. The stub logs the MCP result envelope as it sent it (od-stub.ts
+ * `ok`): `content[0].text` holds the JSON value. Null when the call errored or the text is no JSON.
+ */
+export function stubValue(l: StubLine): any {
+	if (typeof l.error === "string") return null;
+	const text = l.result?.content?.[0]?.text;
+	if (typeof text !== "string") return null;
+	try {
+		return JSON.parse(text);
+	} catch {
+		return null;
+	}
+}
+
+export function stubStartRuns(stub: readonly StubLine[]): StubStartRun[] {
+	const out: StubStartRun[] = [];
+	stub.forEach((l, index) => {
+		if (l.method !== "tools/call" || l.tool !== "start_run") return;
+		const kind = startRunKind(l.error);
+		const value = kind === "accepted" ? stubValue(l) : null;
+		const runId = typeof value?.runId === "string" ? value.runId : null;
+		const a = l.args ?? {};
+		out.push({
+			index,
+			at: typeof l.at === "string" ? Date.parse(l.at) : Number.NaN,
+			requestId: a.requestId,
+			agent: a.agent,
+			resume: a.resume,
+			prompt: a.prompt,
+			runId,
+			kind,
+		});
+	});
+	return out;
+}
+
+const TERMINAL = new Set(["succeeded", "failed", "canceled"]);
+
+/**
+ * Stub-log position where an accepted run stops being in flight: a cancel_run for it that answers
+ * `canceled`, or a get_run for it that reports a terminal status. Infinity while the log shows neither,
+ * and for a run whose id could not be read, so an unreadable answer never counts as settled.
+ */
+export function runSettledIndex(stub: readonly StubLine[], run: StubStartRun): number {
+	if (run.runId === null) return Number.POSITIVE_INFINITY;
+	for (let i = run.index + 1; i < stub.length; i++) {
+		const l = stub[i];
+		if (l.method !== "tools/call" || l.args?.runId !== run.runId) continue;
+		const status = String(stubValue(l)?.status);
+		if (l.tool === "cancel_run" && status === "canceled") return i;
+		if (l.tool === "get_run" && TERMINAL.has(status)) return i;
+	}
+	return Number.POSITIVE_INFINITY;
+}
+
 export const readCalls = (folder: string) => readJsonl<Call>(path.join(folder, "calls.jsonl"));
 export const readPrompts = (folder: string) => readJsonl<Prompt>(path.join(folder, "prompts.jsonl"));
 export const readStubLog = (folder: string): StubEntry[] | null => {

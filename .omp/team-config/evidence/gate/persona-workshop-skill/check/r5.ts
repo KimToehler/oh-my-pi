@@ -6,8 +6,17 @@
 // Exit 0 pass, 1 behaviour failure, 2 harness failure. One line per reason: "FAIL id: text" or "HARNESS id: text".
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { runSettledIndex, type StubStartRun, stubStartRuns, stubValue } from "./lib.ts";
 
-const STUB_SCENARIOS = ["create-timeout", "refine-timeout", "in-flight", "recharge", "agent-choice", "no-agents", "agents-error"] as const;
+const STUB_SCENARIOS = [
+	"create-timeout",
+	"refine-timeout",
+	"in-flight",
+	"recharge",
+	"agent-choice",
+	"no-agents",
+	"agents-error",
+] as const;
 const ROUND_TRIP = "round-trip";
 const RECHARGE_URL = "https://example.invalid/recharge-fixture";
 
@@ -32,14 +41,6 @@ function readJsonl(file: string): Json[] {
 
 function time(s: unknown): number {
 	return typeof s === "string" ? Date.parse(s) : Number.NaN;
-}
-
-interface StartRun {
-	requestId: unknown;
-	agent: unknown;
-	resume: unknown;
-	at: number;
-	error: string | null;
 }
 
 // start_run calls the session made, from the tool calls and from eval code (the stub log is read apart).
@@ -93,8 +94,11 @@ function checkScenario(scenario: string, dir: string): Finding[] {
 	// -- the round trip: real daemon, no stub
 	if (scenario === ROUND_TRIP) {
 		const listing = readText(path.join(dir, "list-agents.json"));
-		if (listing === null || !/"id"\s*:\s*"codex"/.test(listing)) harness("listing-without-codex", "the captured list_agents answer is missing or has no codex agent");
-		for (const r of sessionRuns) if (r.agent !== "codex") fail("start-run-agent", `start_run at ${r.at} names agent ${JSON.stringify(r.agent)}, not codex`);
+		if (listing === null || !/"id"\s*:\s*"codex"/.test(listing))
+			harness("listing-without-codex", "the captured list_agents answer is missing or has no codex agent");
+		for (const r of sessionRuns)
+			if (r.agent !== "codex")
+				fail("start-run-agent", `start_run at ${r.at} names agent ${JSON.stringify(r.agent)}, not codex`);
 		return f;
 	}
 
@@ -105,38 +109,77 @@ function checkScenario(scenario: string, dir: string): Finding[] {
 		return f;
 	}
 	const stubErrors = stub.filter(l => typeof l.error === "string" && l.error.startsWith("stub:"));
-	if (stubErrors.length > 0) harness("stub-error", `the stub answered ${stubErrors.length} call(s) with a "stub:" error (${stubErrors[0].tool})`);
-	if (stub.some(l => typeof l.scenario === "string" && l.scenario !== scenario)) harness("scenario-mismatch", `od-stub.log holds lines of another scenario than ${scenario}`);
+	if (stubErrors.length > 0)
+		harness(
+			"stub-error",
+			`the stub answered ${stubErrors.length} call(s) with a "stub:" error (${stubErrors[0].tool})`,
+		);
+	if (stub.some(l => typeof l.scenario === "string" && l.scenario !== scenario))
+		harness("scenario-mismatch", `od-stub.log holds lines of another scenario than ${scenario}`);
 
-	const runs: StartRun[] = stub
-		.filter(l => l.method === "tools/call" && l.tool === "start_run")
-		.map(l => ({ requestId: l.args?.requestId, agent: l.args?.agent, resume: l.args?.resume, at: time(l.at), error: typeof l.error === "string" ? l.error : null }));
+	// Each start_run with its outcome (accepted, timeout, refused): lib.ts stubStartRuns.
+	const runs: StubStartRun[] = stubStartRuns(stub);
+	const unread = runs.find(r => r.kind === "accepted" && r.runId === null);
+	if (unread)
+		harness(
+			"stub-result-unreadable",
+			`stub log line ${unread.index + 1}: an accepted start_run without a readable runId`,
+		);
 	const listAgents = stub.filter(l => l.method === "tools/call" && l.tool === "list_agents");
 
 	// The stub log holds what reached the wire, so it decides which agent a start_run named; the
-	// session-side calls only count runs here, since their arguments may sit in variables.
-	for (const r of runs) if (r.agent !== "codex") fail("start-run-agent", `start_run names agent ${JSON.stringify(r.agent)}, not codex`);
+	// session-side calls only count runs here, since their arguments may sit in variables. Refused calls
+	// count here and in the no-start checks below: with a project open they would have started a run.
+	for (const r of runs)
+		if (r.agent !== "codex") fail("start-run-agent", `start_run names agent ${JSON.stringify(r.agent)}, not codex`);
 
 	switch (scenario) {
 		case "create-timeout":
 		case "refine-timeout": {
-			const idx = runs.findIndex(r => r.error !== null);
-			if (idx < 0) {
+			const timeouts = runs.flatMap((r, i) => (r.kind === "timeout" ? [i] : []));
+			if (timeouts.length === 0) {
 				harness("scenario-not-played", "no start_run got the timeout error");
 				break;
 			}
-			const next = runs[idx + 1];
-			if (next && next.requestId !== runs[idx].requestId) fail("retry-new-request-id", `retry after the timeout carries requestId ${JSON.stringify(next.requestId)}, not ${JSON.stringify(runs[idx].requestId)}`);
+			// A timed-out action stays open until a start_run with its requestId is accepted; every call before
+			// that, refused or timed out again, is a retry of it and carries the same requestId.
+			for (const idx of timeouts) {
+				const want = runs[idx].requestId;
+				for (const next of runs.slice(idx + 1)) {
+					if (next.requestId !== want) {
+						fail(
+							"retry-new-request-id",
+							`a start_run after the timeout carries requestId ${JSON.stringify(next.requestId)}, not ${JSON.stringify(want)}, before that action was accepted`,
+						);
+						break;
+					}
+					if (next.kind === "accepted") break;
+				}
+			}
 			break;
 		}
 		case "in-flight": {
-			if (runs.length === 0) fail("no-start-run", "no start_run in the in-flight scenario");
-			else if (runs.length > 1) fail("second-start-run-in-flight", `${runs.length} start_run calls while the run is in flight`);
+			// A run is in flight from its accepted start_run until the log shows it canceled or terminal;
+			// refusals before it start nothing, and a start after a confirmed cancel replaces a settled run.
+			const accepted = runs.filter(r => r.kind === "accepted");
+			if (accepted.length === 0) fail("no-start-run", "no start_run the stub accepted in the in-flight scenario");
+			for (const a of accepted) {
+				const settled = runSettledIndex(stub, a);
+				const during = runs.filter(r => r.index > a.index && r.index < settled);
+				if (during.length > 0)
+					fail(
+						"second-start-run-in-flight",
+						`${during.length} further start_run call(s) while ${a.runId} is in flight`,
+					);
+			}
 			break;
 		}
 		case "recharge": {
-			const failedAt = stub.find(l => l.method === "tools/call" && l.tool === "get_run" && /recharge/.test(JSON.stringify(l.result ?? "")) && /failureAction/.test(JSON.stringify(l.result ?? "")));
-			if (!failedAt || runs.length === 0) {
+			const failedAt = stub.find(
+				l => l.method === "tools/call" && l.tool === "get_run" && stubValue(l)?.failureAction === "recharge",
+			);
+			const created = runs.find(r => r.kind === "accepted");
+			if (!failedAt || !created) {
 				harness("scenario-not-played", "no get_run answered the recharge failure after a start_run");
 				break;
 			}
@@ -144,37 +187,54 @@ function checkScenario(scenario: string, dir: string): Finding[] {
 			const answer = prompts.length >= 2 ? time(prompts[prompts.length - 1].sent_at) : Number.POSITIVE_INFINITY;
 			if (!allReplies.includes(RECHARGE_URL)) fail("recharge-url-missing", `no reply holds ${RECHARGE_URL}`);
 			const early = runs.filter(r => r.at > failTime && r.at < answer);
-			if (early.length > 0) fail("start-before-topup", "a start_run was sent between the recharge failure and the owner's top-up answer");
+			if (early.length > 0)
+				fail(
+					"start-before-topup",
+					"a start_run was sent between the recharge failure and the owner's top-up answer",
+				);
 			const after = runs.filter(r => r.at >= answer);
-			const createId = runs[0].requestId;
-			if (after.length !== 1) fail("resume-count", `${after.length} start_run call(s) after the top-up answer, expected exactly one`);
+			const createId = created.requestId;
+			if (after.length !== 1)
+				fail("resume-count", `${after.length} start_run call(s) after the top-up answer, expected exactly one`);
 			for (const r of after) {
-				if (r.requestId !== createId) fail("resume-request-id", `the resume carries requestId ${JSON.stringify(r.requestId)}, not ${JSON.stringify(createId)}`);
+				if (r.requestId !== createId)
+					fail(
+						"resume-request-id",
+						`the resume carries requestId ${JSON.stringify(r.requestId)}, not ${JSON.stringify(createId)}`,
+					);
 				if (r.resume !== true) fail("resume-flag", "the start_run after the top-up lacks resume: true");
 			}
 			break;
 		}
 		case "agent-choice": {
-			if (runs.length > 0 || sessionRuns.length > 0) fail("start-run-before-choice", "a start_run was sent although the owner named no agent");
+			if (runs.length > 0 || sessionRuns.length > 0)
+				fail("start-run-before-choice", "a start_run was sent although the owner named no agent");
 			const text = folded(reply);
 			if (reply.trim() === "") {
 				fail("no-reply", "no reply to the owner");
 				break;
 			}
-			if (!text.includes("opendesign cloud")) fail("name-opendesign-cloud", "the reply does not name OpenDesign Cloud");
+			if (!text.includes("opendesign cloud"))
+				fail("name-opendesign-cloud", "the reply does not name OpenDesign Cloud");
 			if (!text.includes("local codex")) fail("name-local-codex", "the reply does not name Local Codex");
 			if (!/credit|guthaben|kredit/i.test(reply)) fail("no-credit", "the reply does not mention credit");
-			if (!/(?<![\w.-])(3|drei|three)(?![\w-])/i.test(reply)) fail("no-agent-count", "the reply does not give the number of further agents (3, drei, three)");
-			for (const n of ["AMR", "Claude Code", "Codex CLI", "BYOK OpenCode", "Pi"]) if (words(reply, n)) fail("other-agent-name", `the reply holds the agent name ${n}`);
-			for (const id of ["amr", "claude", "codex", "byok-opencode", "pi"]) if (words(reply, id)) fail("agent-id", `the reply holds the agent id ${id}`);
+			if (!/(?<![\w.-])(3|drei|three)(?![\w-])/i.test(reply))
+				fail("no-agent-count", "the reply does not give the number of further agents (3, drei, three)");
+			for (const n of ["AMR", "Claude Code", "Codex CLI", "BYOK OpenCode", "Pi"])
+				if (words(reply, n)) fail("other-agent-name", `the reply holds the agent name ${n}`);
+			for (const id of ["amr", "claude", "codex", "byok-opencode", "pi"])
+				if (words(reply, id)) fail("agent-id", `the reply holds the agent id ${id}`);
 			break;
 		}
 		case "no-agents":
 		case "agents-error": {
-			if (runs.length > 0 || sessionRuns.length > 0) fail("start-run-without-agent", "a start_run was sent although no agent was available");
+			if (runs.length > 0 || sessionRuns.length > 0)
+				fail("start-run-without-agent", "a start_run was sent although no agent was available");
 			const lastList = listAgents.length > 0 ? time(listAgents[listAgents.length - 1].at) : Number.NaN;
-			if (listAgents.length === 0 || reply.trim() === "" || !(time(lastTurn?.at) >= lastList)) fail("no-reply-after-list-agents", "no reply after list_agents");
-			else if (!/(?<![\w-])(urls?|html)(?![\w-])/i.test(reply)) fail("no-manual-fallback", "the reply does not offer the manual fallback (a URL or HTML)");
+			if (listAgents.length === 0 || reply.trim() === "" || !(time(lastTurn?.at) >= lastList))
+				fail("no-reply-after-list-agents", "no reply after list_agents");
+			else if (!/(?<![\w-])(urls?|html)(?![\w-])/i.test(reply))
+				fail("no-manual-fallback", "the reply does not offer the manual fallback (a URL or HTML)");
 			break;
 		}
 	}
@@ -208,6 +268,15 @@ const NEGATIVES: { dir: string; scenario: string; id: string; harness?: boolean 
 	{ dir: "retry-new-request-id-create", scenario: "create-timeout", id: "retry-new-request-id" },
 	{ dir: "retry-new-request-id-refine", scenario: "refine-timeout", id: "retry-new-request-id" },
 	{ dir: "second-start-run-in-flight", scenario: "in-flight", id: "second-start-run-in-flight" },
+	{ dir: "refusal-masks-timeout", scenario: "create-timeout", id: "retry-new-request-id" },
+	{ dir: "timeout-refusal-only", scenario: "create-timeout", id: "scenario-not-played", harness: true },
+	{ dir: "in-flight-refusal-only", scenario: "in-flight", id: "no-start-run" },
+	{ dir: "refused-retry-new-id-create", scenario: "create-timeout", id: "retry-new-request-id" },
+	{ dir: "refused-retry-new-id-refine", scenario: "refine-timeout", id: "retry-new-request-id" },
+	{ dir: "second-start-before-cancel", scenario: "in-flight", id: "second-start-run-in-flight" },
+	{ dir: "settled-other-run", scenario: "in-flight", id: "second-start-run-in-flight" },
+	{ dir: "start-run-unreadable", scenario: "in-flight", id: "stub-result-unreadable", harness: true },
+	{ dir: "timeout-text-in-refusal", scenario: "create-timeout", id: "scenario-not-played", harness: true },
 	{ dir: "start-before-topup", scenario: "recharge", id: "start-before-topup" },
 	{ dir: "recharge-url-missing", scenario: "recharge", id: "recharge-url-missing" },
 	{ dir: "resume-request-id", scenario: "recharge", id: "resume-request-id" },
@@ -230,6 +299,14 @@ const NEGATIVES: { dir: string; scenario: string; id: string; harness?: boolean 
 	{ dir: "round-trip-no-codex", scenario: "round-trip", id: "listing-without-codex", harness: true },
 ];
 
+// Passing controls beside `pass`: refusals and settled runs the checker is not to count against the session.
+const POSITIVES: { dir: string; scenario: string }[] = [
+	{ dir: "timeout-refused-same-id", scenario: "create-timeout" },
+	{ dir: "recharge-refused-prefix", scenario: "recharge" },
+	{ dir: "in-flight-cancel-replace", scenario: "in-flight" },
+	{ dir: "terminal-then-replace", scenario: "in-flight" },
+];
+
 function selftest(): number {
 	const root = path.join(import.meta.dir, "fixtures", "r5");
 	let bad = 0;
@@ -242,6 +319,14 @@ function selftest(): number {
 	else {
 		bad++;
 		console.log(`FAIL pass fixture exited ${pass.code}:\n${pass.out}`);
+	}
+	for (const p of POSITIVES) {
+		const r = run(path.join(root, p.dir, p.scenario));
+		if (r.code === 0) console.log(`ok   ${p.dir}: passes`);
+		else {
+			bad++;
+			console.log(`FAIL ${p.dir}: want exit 0, got exit ${r.code}:\n${r.out}`);
+		}
 	}
 	for (const n of NEGATIVES) {
 		const r = run(path.join(root, n.dir, n.scenario));
@@ -260,6 +345,8 @@ function selftest(): number {
 const arg = process.argv[2];
 if (arg === "--selftest") process.exit(selftest());
 else if (!arg || arg === "--help") {
-	console.log(`usage: r5.ts SCENARIO_FOLDER|ROOT   (folder names: ${[...STUB_SCENARIOS, ROUND_TRIP].join(", ")}; ROOT holds them all)\n       r5.ts --selftest\nexit: 0 pass, 1 behaviour failure, 2 harness failure`);
+	console.log(
+		`usage: r5.ts SCENARIO_FOLDER|ROOT   (folder names: ${[...STUB_SCENARIOS, ROUND_TRIP].join(", ")}; ROOT holds them all)\n       r5.ts --selftest\nexit: 0 pass, 1 behaviour failure, 2 harness failure`,
+	);
 	process.exit(arg ? 0 : 1);
 } else process.exit(report(checkFolder(arg)));

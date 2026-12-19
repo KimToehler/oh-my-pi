@@ -1,6 +1,6 @@
 ---
 name: persona-workshop
-description: "Use when asked to work out personas, user research, use cases or requirements for an app, to write the \"Who we design for\" part of a design brief, or to run a persona walkthrough of a rendered design (OpenDesign preview, a URL or HTML files)."
+description: "Use when asked to work out personas, user research, use cases or requirements for an app, to write the \"Who we design for\" part of a design brief, to have a design of the app created or refined in OpenDesign, or to run a persona walkthrough of a rendered design (OpenDesign preview, a URL or HTML files)."
 ---
 
 # Persona workshop
@@ -12,7 +12,7 @@ Personas are only worth having when they are true to the people the app serves. 
 ## When to use
 
 - The owner asks for personas, user research, use cases or requirements for an app, or for the "Who we design for" part of a design brief.
-- The owner asks for a design from the workshop's outputs, or for a walkthrough of a rendered design as the personas: a design tool's preview, a URL, or a folder of HTML files.
+- The owner asks for a design of the app in OpenDesign, or for a walkthrough of a rendered design as the personas: a design tool's preview, a URL, or a folder of HTML files. The adapter's agent choice and run safety hold for every run, whether the workshop came first or not; where the workshop's outputs exist, the create carries them, and where none exist yet, say so once and offer the workshop rather than holding the run back.
 - The owner hands over drafts (cards, a brief section) to finish. A draft is input like any other: a claim in it that has neither a ledger id nor the assumption mark gets a source or the mark before it is kept, and a missing field gets filled before the draft is presented.
 
 ## Outputs
