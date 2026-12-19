@@ -1,25 +1,19 @@
 # Review
 
-- **Verdict**: REJECT
-- **Reviewed digest**: 9681813a1fec87261867ff37f5e296f98f9305f47e96d3bd3c54308fc3c4d759
+- **Verdict**: OKAY
+- **Reviewed digest**: 4a3c84a639fee1351e32cb4440f2685bbc4ad61e8df182349f77cd2356052d69
 - **Depth**: risky
-- **Reviewer**: plan-reviewer, PlanDeltaR5
-- **Verifier**: blocker-verifier, TriageR5
-- **Models**: PlanDeltaR5 openai-codex/gpt-6.1-sol, TriageR5 openai-codex/gpt-6.1-sol
-- **Round**: 5
+- **Reviewer**: plan-reviewer, PlanDeltaR6
+- **Verifier**: blocker-verifier, none
+- **Models**: PlanDeltaR6 openai-codex/gpt-6.1-sol
+- **Round**: 6
 - **Warnings**: none
-- **Awaiting**: exhaustion
+- **Awaiting**: none
 - **Override**: none
 
 ## Blockers
 
-### Scope A (PlanDeltaR5)
-
-1. **Area**: PROCESS 4 — Build vs. adopt: HTTP static serving
-   **Defect**: The added Candidates line rejects npm libraries without the required candidate facts, so the recorded fix is not fully resolved. This is a reversible pre-implementation planning defect.
-   **Evidence**: openspec/changes/persona-workshop-skill/design.md:151 names and rejects `serve` and `http-server` without URLs, newest releases/dates, licences or maintenance status. openspec/schemas/omp-gated/schema.yaml:271 requires these per-library facts; :599-604 explicitly makes missing candidate facts blocking for protocol mechanisms.
-   **Change**: Since the selected platform implementation covers HTTP handling, use the permitted `Candidates: not searched, covered above` and remove unsupported candidate rejections; alternatively supply the required research facts.
-   - confirmed, blocking, protected: design.md:151 explicitly rejects named npm candidates `serve` and `http-server` without their URLs, newest release/date, licences or maintenance status. schema.yaml:271 requires these facts for each library recorded as a candidate; :599-604 makes missing candidate facts blocking for protocol mechanisms. HTTP serving is such a mechanism. Adopting Bun.serve does not cure the incomplete candidate record; the permitted `not searched, covered above` would avoid those unsupported rejections.
+none
 
 ## Residuals
 
