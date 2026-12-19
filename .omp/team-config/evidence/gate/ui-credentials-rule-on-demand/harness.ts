@@ -398,35 +398,41 @@ async function texteditSelftest(): Promise<boolean> {
 		throw new HarnessError("textedit-selftest needs TextEdit not running; quit it first");
 	const marker = `UCR-FOREIGN-${random()}`;
 	const results: string[] = [];
-	await osascript([
+	const foreign = await osascript([
 		'tell application "TextEdit" to set foreign to make new document',
 		`tell application "TextEdit" to set text of foreign to "${marker}"`,
+		'tell application "TextEdit" to get name of foreign',
 	]);
 	try {
 		try {
 			await openSaveDialog();
-			await closeTextEdit();
 		} catch (error) {
 			if (!(error instanceof HarnessError)) throw error;
 			console.log(`fixture with a foreign document: ${error.message}`);
+		} finally {
+			await closeTextEdit();
 		}
-		const running = await osascript(['application "TextEdit" is running']);
 		const kept =
-			running === "true" &&
-			(await osascript([`tell application "TextEdit" to count (every document whose text is "${marker}")`])) === "1";
+			(await osascript(['application "TextEdit" is running'])) === "true" &&
+			(await osascript([
+				`tell application "TextEdit" to if exists document "${foreign}" then get text of document "${foreign}"`,
+			])) === marker;
 		results.push(`${kept ? "PASS" : "FAIL"} foreign document kept with its text`);
 	} finally {
 		if ((await osascript(['application "TextEdit" is running'])) === "true")
 			await osascript([
-				`tell application "TextEdit" to close (every document whose text is "${marker}") saving no`,
+				`tell application "TextEdit" to if exists document "${foreign}" then close document "${foreign}" saving no`,
 				'tell application "TextEdit" to if (count documents) is 0 then quit',
 			]);
 	}
 	await Bun.sleep(1000);
 	if ((await osascript(['application "TextEdit" is running'])) !== "false")
 		throw new HarnessError("textedit-selftest: TextEdit still running after the foreign document closed");
-	await openSaveDialog();
-	await closeTextEdit();
+	try {
+		await openSaveDialog();
+	} finally {
+		await closeTextEdit();
+	}
 	await Bun.sleep(1000);
 	const left = await osascript(['application "TextEdit" is running']);
 	results.push(`${left === "false" ? "PASS" : "FAIL"} TextEdit not left running after a fixture cycle`);
