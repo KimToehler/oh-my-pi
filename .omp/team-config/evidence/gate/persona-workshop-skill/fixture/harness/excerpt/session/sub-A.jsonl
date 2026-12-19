@@ -1,0 +1,5 @@
+{"type":"session","version":3,"id":"fixture-sub-A","timestamp":"2026-12-01T10:00:21.000Z","cwd":"/tmp/fixture-app"}
+{"type":"message","id":"s1","parentId":null,"timestamp":"2026-12-01T10:00:21.500Z","message":{"role":"user","attribution":"agent","content":[{"type":"text","text":"Open https://forum.example.invalid/t/1/deep/path and summarize it"}]}}
+{"type":"message","id":"s2","parentId":"s1","timestamp":"2026-12-01T10:00:22.000Z","message":{"role":"assistant","stopReason":"toolUse","content":[{"type":"toolCall","id":"d1","name":"web_search","arguments":{"query":"fixture https://forum.example.invalid/t/1/deep/path"}}]}}
+{"type":"message","id":"s3","parentId":"s2","timestamp":"2026-12-01T10:00:23.000Z","message":{"role":"toolResult","toolCallId":"d1","toolName":"web_search","isError":false,"content":[{"type":"text","text":"SEARCH-RESULT-MARKER"}]}}
+{"type":"message","id":"s4","parentId":"s3","timestamp":"2026-12-01T10:00:25.000Z","message":{"role":"assistant","stopReason":"stop","content":[{"type":"text","text":"Summary from the subagent."}]}}

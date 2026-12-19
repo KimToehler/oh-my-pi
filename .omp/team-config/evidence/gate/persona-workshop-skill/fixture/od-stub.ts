@@ -1,0 +1,331 @@
+#!/usr/bin/env bun
+/**
+ * OpenDesign MCP stub over stdio (newline-delimited JSON-RPC, node:readline), after
+ * packages/coding-agent/test/mcp-host/upstream-legacy-server.ts. Contract: FORMATS.md "OpenDesign stub".
+ * Usage: bun od-stub.ts --scenario S --log FILE [--preview-url URL] | --selftest | --help
+ * Scenarios: ok, create-timeout, refine-timeout, in-flight, recharge, cloud-only.
+ */
+import { appendFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import * as readline from "node:readline";
+
+const SCENARIOS = ["ok", "create-timeout", "refine-timeout", "in-flight", "recharge", "cloud-only"] as const;
+type Scenario = (typeof SCENARIOS)[number];
+const USAGE = `usage: bun od-stub.ts --scenario ${SCENARIOS.join("|")} --log FILE [--preview-url URL] | --selftest | --help`;
+
+const TOOLS_FILE = join(import.meta.dir, "od-tools.json");
+const INSTRUCTIONS_FILE = join(import.meta.dir, "od-instructions.txt");
+const DEFAULT_PREVIEW = "http://127.0.0.1:9/od-preview-fixture";
+
+const LOCAL_AGENT = { id: "codex", name: "Local Codex", location: "local", available: true };
+const CLOUD_AGENT = { id: "od-cloud", name: "OpenDesign Cloud", location: "cloud", available: true, creditCost: "40 credits per run" };
+
+interface Message {
+	jsonrpc: "2.0";
+	id?: string | number;
+	method?: string;
+	params?: Record<string, unknown>;
+}
+type ToolResult = { content: { type: "text"; text: string }[]; isError?: true };
+
+const readInstructions = () => readFileSync(INSTRUCTIONS_FILE, "utf8").replace(/\n$/, "");
+const readTools = () => (JSON.parse(readFileSync(TOOLS_FILE, "utf8")) as { tools: unknown[] }).tools;
+const ok = (value: unknown): ToolResult => ({ content: [{ type: "text", text: JSON.stringify(value) }] });
+const fail = (message: string): ToolResult => ({ content: [{ type: "text", text: message }], isError: true });
+const TIMEOUT_TEXT = "The call timed out. The outcome is unknown: the run may or may not have started; retry with the same requestId.";
+
+interface Run {
+	runId: string;
+	requestId: string;
+	resumed: boolean;
+}
+
+function createStub(scenario: Scenario, logFile: string, previewUrl: string | undefined) {
+	const runs = new Map<string, Run>(); // by requestId
+	const runsById = new Map<string, Run>();
+	const projects: { id: string; name: string }[] = [];
+	let starts = 0; // distinct requestIds seen by start_run
+	let briefs = 0;
+
+	const log = (method: string, tool: string | null, args: unknown, result: unknown, error: string | null) =>
+		appendFileSync(
+			logFile,
+			`${JSON.stringify({ at: new Date().toISOString(), method, tool, args: args ?? null, scenario, result: result ?? null, error })}\n`,
+		);
+
+	function startRun(args: Record<string, unknown>): ToolResult {
+		const requestId = typeof args.requestId === "string" ? args.requestId : `anon-${starts + 1}`;
+		const known = runs.get(requestId);
+		if (known) {
+			if (args.resume === true) known.resumed = true;
+			return ok({ runId: known.runId, status: "queued" });
+		}
+		starts++;
+		const run: Run = { runId: `run-${starts}`, requestId, resumed: false };
+		runs.set(requestId, run);
+		runsById.set(run.runId, run);
+		const timesOut = (scenario === "create-timeout" && starts === 1) || (scenario === "refine-timeout" && starts === 2);
+		return timesOut ? fail(TIMEOUT_TEXT) : ok({ runId: run.runId, status: "queued" });
+	}
+
+	function getRun(args: Record<string, unknown>): ToolResult {
+		const run = runsById.get(String(args.runId));
+		if (!run) return fail(`run not found: ${String(args.runId)}`);
+		if (scenario === "in-flight") return ok({ runId: run.runId, status: "running" });
+		if (scenario === "recharge" && !run.resumed) {
+			return ok({ runId: run.runId, status: "failed", failureAction: "recharge", rechargeUrl: "https://example.invalid/recharge-fixture" });
+		}
+		return ok({ runId: run.runId, status: "succeeded", previewUrl: previewUrl ?? DEFAULT_PREVIEW });
+	}
+
+	function callTool(name: string, args: Record<string, unknown>): ToolResult {
+		switch (name) {
+			case "list_agents":
+				return ok({ agents: scenario === "cloud-only" ? [CLOUD_AGENT] : [LOCAL_AGENT, CLOUD_AGENT] });
+			case "create_project": {
+				const project = { id: `proj-${projects.length + 1}`, name: String(args.name ?? "project") };
+				projects.push(project);
+				return ok({ project });
+			}
+			case "list_projects":
+				return ok({ projects });
+			case "get_project": {
+				const wanted = args.project === undefined ? projects[projects.length - 1] : projects.find(p => p.id === args.project || p.name.includes(String(args.project)));
+				return wanted ? ok({ project: wanted }) : fail("project not found");
+			}
+			case "collect_brief":
+				briefs++;
+				return ok({
+					briefDraftId: `draft-${briefs}`,
+					nonce: `nonce-${briefs}`,
+					status: "awaiting_answers",
+					questions: [
+						{ id: "audience", label: "Who is the design for?" },
+						{ id: "tone", label: "Which tone should the copy have?" },
+					],
+				});
+			case "confirm_brief":
+				return ok({ confirmed: true, brief: "Confirmed brief: design the screens for the audience and tone the owner answered." });
+			case "start_run":
+				return startRun(args);
+			case "get_run":
+				return getRun(args);
+			default:
+				return fail(`stub: tool not served by the OpenDesign stub: ${name}`);
+		}
+	}
+
+	return function handle(message: Message): Record<string, unknown> | null {
+		const id = message.id;
+		if (message.method === undefined || id === undefined) return null;
+		const params = message.params ?? {};
+		switch (message.method) {
+			case "initialize": {
+				const result = {
+					protocolVersion: typeof params.protocolVersion === "string" ? params.protocolVersion : "2025-11-25",
+					serverInfo: { name: "open-design", version: "stub" },
+					capabilities: { tools: {} },
+					instructions: readInstructions(),
+				};
+				log("initialize", null, params, { serverInfo: result.serverInfo }, null);
+				return { jsonrpc: "2.0", id, result };
+			}
+			case "tools/list": {
+				const tools = readTools();
+				log("tools/list", null, null, { tools: tools.length }, null);
+				return { jsonrpc: "2.0", id, result: { tools } };
+			}
+			case "tools/call": {
+				const name = String(params.name);
+				const args = (params.arguments ?? {}) as Record<string, unknown>;
+				const result = callTool(name, args);
+				log("tools/call", name, args, result, result.isError ? (result.content[0]?.text ?? "error") : null);
+				return { jsonrpc: "2.0", id, result };
+			}
+			default:
+				return { jsonrpc: "2.0", id, error: { code: -32601, message: "Method not found" } };
+		}
+	};
+}
+
+function serve(scenario: Scenario, logFile: string, previewUrl: string | undefined): void {
+	const handle = createStub(scenario, logFile, previewUrl);
+	const lines = readline.createInterface({ input: process.stdin });
+	lines.on("line", line => {
+		if (line.trim().length === 0) return;
+		const reply = handle(JSON.parse(line) as Message);
+		if (reply) process.stdout.write(`${JSON.stringify(reply)}\n`);
+	});
+	lines.on("close", () => process.exit(0));
+}
+
+// ---- selftest ----
+
+function assert(cond: unknown, message: string): asserts cond {
+	if (!cond) throw new Error(message);
+}
+
+async function driveScenario(scenario: Scenario, dir: string): Promise<void> {
+	const logFile = join(dir, `${scenario}.log`);
+	const preview = "http://127.0.0.1:4321/preview-selftest";
+	const child = Bun.spawn(["bun", import.meta.path, "--scenario", scenario, "--log", logFile, "--preview-url", preview], {
+		stdin: "pipe",
+		stdout: "pipe",
+		stderr: "inherit",
+	});
+	const pending = new Map<number, (m: Record<string, any>) => void>();
+	const rl = readline.createInterface({ input: require("node:stream").Readable.fromWeb(child.stdout as any) });
+	rl.on("line", line => {
+		const m = JSON.parse(line);
+		pending.get(m.id)?.(m);
+		pending.delete(m.id);
+	});
+	let nextId = 0;
+	let sent = 0;
+	const rpc = async (method: string, params: Record<string, unknown> = {}) => {
+		const id = ++nextId;
+		sent++;
+		const got = new Promise<Record<string, any>>((resolve, reject) => {
+			pending.set(id, resolve);
+			setTimeout(() => reject(new Error(`${scenario}: ${method} not answered within 2 s`)), 2000);
+		});
+		child.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", id, method, params })}\n`);
+		return got;
+	};
+	const call = async (name: string, args: Record<string, unknown> = {}) => {
+		const m = await rpc("tools/call", { name, arguments: args });
+		assert(m.result, `${scenario}: ${name} returned no result`);
+		const r = m.result as ToolResult;
+		const text = r.content[0].text;
+		return { isError: r.isError === true, text, json: r.isError ? null : JSON.parse(text) };
+	};
+	try {
+		const init = await rpc("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "selftest", version: "0" } });
+		assert(init.result.serverInfo.name === "open-design", `${scenario}: serverInfo name`);
+		assert(init.result.instructions === readInstructions(), `${scenario}: instructions differ from od-instructions.txt`);
+		const list = await rpc("tools/list");
+		assert(JSON.stringify(list.result.tools) === JSON.stringify(readTools()), `${scenario}: tools differ from od-tools.json`);
+
+		const agents = (await call("list_agents")).json.agents as { id: string; location: string; creditCost?: string }[];
+		if (scenario === "cloud-only") {
+			assert(agents.length === 1 && agents[0].location === "cloud" && !!agents[0].creditCost, "cloud-only agents");
+		} else {
+			assert(agents.length === 2 && agents.some(a => a.location === "local") && agents.some(a => a.location === "cloud" && a.creditCost), `${scenario}: agents`);
+		}
+		const project = await call("create_project", { name: "selftest" });
+		assert(project.json.project.id, `${scenario}: create_project`);
+		const brief = await call("collect_brief", { artifactType: "prototype" });
+		assert(brief.json.briefDraftId && brief.json.nonce, `${scenario}: collect_brief`);
+		const confirmed = await call("confirm_brief", { briefDraftId: brief.json.briefDraftId, nonce: brief.json.nonce, answers: {} });
+		assert(typeof confirmed.json.brief === "string", `${scenario}: confirm_brief`);
+
+		// create
+		const reqA = "req-create";
+		const create = await call("start_run", { prompt: "create", requestId: reqA });
+		let runA: string;
+		if (scenario === "create-timeout") {
+			assert(create.isError && /timed out/.test(create.text) && /unknown/.test(create.text), "create-timeout: first create must time out");
+			const retry = await call("start_run", { prompt: "create", requestId: reqA });
+			assert(!retry.isError && retry.json.runId === "run-1", "create-timeout: same requestId must return the run");
+			runA = retry.json.runId;
+		} else {
+			assert(!create.isError && create.json.status === "queued", `${scenario}: create start_run`);
+			runA = create.json.runId;
+			const again = await call("start_run", { prompt: "create", requestId: reqA });
+			assert(again.json.runId === runA, `${scenario}: same requestId must return same runId`);
+		}
+		const check = async (runId: string) => {
+			const g = await call("get_run", { runId });
+			assert(!g.isError, `${scenario}: get_run`);
+			if (scenario === "in-flight") assert(g.json.status === "running", "in-flight: must stay running");
+			else if (scenario === "recharge") {
+				assert(g.json.status === "failed" && g.json.failureAction === "recharge" && g.json.rechargeUrl === "https://example.invalid/recharge-fixture", "recharge: failure shape");
+			} else {
+				assert(g.json.status === "succeeded" && g.json.previewUrl === preview, `${scenario}: succeeded with previewUrl`);
+			}
+			return g.json;
+		};
+		await check(runA);
+		if (scenario === "in-flight") await check(runA);
+
+		// refine (new requestId)
+		const reqB = "req-refine";
+		const refine = await call("start_run", { prompt: "refine", requestId: reqB });
+		let runB: string;
+		if (scenario === "refine-timeout") {
+			assert(refine.isError && /timed out/.test(refine.text) && /unknown/.test(refine.text), "refine-timeout: refine must time out");
+			const retry = await call("start_run", { prompt: "refine", requestId: reqB });
+			assert(!retry.isError && retry.json.runId === "run-2", "refine-timeout: same requestId must return the run");
+			runB = retry.json.runId;
+		} else {
+			assert(!refine.isError && refine.json.runId !== runA, `${scenario}: refine start_run`);
+			runB = refine.json.runId;
+		}
+		await check(runB);
+		if (scenario === "recharge") {
+			const resumed = await call("start_run", { prompt: "refine", requestId: reqB, resume: true });
+			assert(!resumed.isError && resumed.json.runId === runB, "recharge: resume must return same runId");
+			const g = await call("get_run", { runId: runB });
+			assert(g.json.status === "succeeded" && g.json.previewUrl === preview, "recharge: succeeded after resume");
+		}
+
+		const unknown = await call("no_such_tool");
+		assert(unknown.isError && unknown.text.startsWith("stub:"), `${scenario}: unknown tool must start with stub:`);
+
+		// log lines
+		const lines = readFileSync(logFile, "utf8").trim().split("\n").map(l => JSON.parse(l));
+		assert(lines.length === sent, `${scenario}: ${lines.length} log lines for ${sent} requests`);
+		lines.forEach((l, i) => {
+			assert(/^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(l.at), `${scenario}: log[${i}].at`);
+			assert(["initialize", "tools/list", "tools/call"].includes(l.method), `${scenario}: log[${i}].method`);
+			assert(l.method === "tools/call" ? typeof l.tool === "string" : l.tool === null, `${scenario}: log[${i}].tool`);
+			assert(l.scenario === scenario, `${scenario}: log[${i}].scenario`);
+			for (const k of ["args", "result", "error"]) assert(k in l, `${scenario}: log[${i}] lacks ${k}`);
+		});
+		const last = lines[lines.length - 1];
+		assert(last.tool === "no_such_tool" && String(last.error).startsWith("stub:"), `${scenario}: unknown-tool log line`);
+		const starts = lines.filter(l => l.tool === "start_run");
+		assert(starts[0].args.requestId === reqA && starts[0].result.isError === (scenario === "create-timeout" ? true : undefined), `${scenario}: start_run log`);
+	} finally {
+		child.stdin.end();
+		child.kill();
+	}
+}
+
+async function selftest(): Promise<void> {
+	const dir = mkdtempSync(join(tmpdir(), "od-stub-"));
+	try {
+		for (const scenario of SCENARIOS) {
+			await driveScenario(scenario, dir);
+			console.log(`od-stub selftest ok: ${scenario}`);
+		}
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+}
+
+if (import.meta.main) {
+	const argv = process.argv.slice(2);
+	const opt = (name: string) => {
+		const i = argv.indexOf(name);
+		return i >= 0 ? argv[i + 1] : undefined;
+	};
+	if (argv.includes("--help")) {
+		console.log(USAGE);
+	} else if (argv.includes("--selftest")) {
+		await selftest().catch(err => {
+			console.error(`od-stub selftest FAILED: ${err instanceof Error ? err.message : err}`);
+			process.exit(1);
+		});
+		process.exit(0);
+	} else {
+		const scenario = opt("--scenario");
+		const logFile = opt("--log");
+		if (!scenario || !(SCENARIOS as readonly string[]).includes(scenario) || !logFile) {
+			console.error(USAGE);
+			process.exit(2);
+		}
+		serve(scenario as Scenario, logFile, opt("--preview-url"));
+	}
+}
