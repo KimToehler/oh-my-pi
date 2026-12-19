@@ -1,12 +1,12 @@
 # Review
 
 - **Verdict**: OKAY
-- **Reviewed digest**: ec94d6df6391d960a689d80f5f789dae71c43483424f1484cea55734415ef168
+- **Reviewed digest**: edded5e2a7edb471d975b46bd749dabb2b5af09543ff40527b5e546bd73f4539
 - **Depth**: risky
-- **Reviewer**: plan-reviewer, PlanDeltaR12
+- **Reviewer**: plan-reviewer, PlanDeltaR15
 - **Verifier**: blocker-verifier, none
-- **Models**: PlanDeltaR12 openai-codex/gpt-6.1-sol
-- **Round**: 12
+- **Models**: PlanDeltaR15 openai-codex/gpt-6.1-sol
+- **Round**: 15
 - **Warnings**: none
 - **Awaiting**: none
 - **Override**: none
@@ -117,3 +117,15 @@ none
 ### PlanDeltaR12 (round 12)
 
 - OKAY, no blockers, no notes. Decoding matches the stub; unreadable ids stay unsettled and fail the harness; the round-11 retry/create guards remain intact; no flat result reads left. The reviewer inspected statically and did not rerun tests; selftests r1-r7 were run after the last edit (all exit 0).
+
+### PlanDeltaR13 (round 13)
+
+- REJECT, 1 blocker, fixed in round 14: the r6 scan dropped the arguments of every fetching call (bash and eval included), and run-session captured only tracked or non-ignored clone files, so a curl loop saving sentinel-bearing pages into `$TMPDIR` or an ignored file passed (spec: no fetched-page copy in any file). Fix: `fixture/run-session.ts` `scratchFiles` copies text files the run created or changed under TMPDIR (`tmp/`) and git-ignored files in the clone and its worktrees (`ignored/`), outside `node_modules/` and the harness's own paths; r6 exempts fetching-call arguments only in the row-root `calls.jsonl` and `excerpt.md`; controls `sentinel-in-tmp-download`, `sentinel-in-ignored`, `sentinel-in-nested-calls` (RED for the root restriction) and a run-session selftest for the capture. Notes taken: tasks.md row 1.7 r6 text, design.md r6 Proof sink claim, FORMATS.md scratch copies. Residual: a scratch file deleted before the run ends is not seen. Round-13 changes A (harness MCP overlay), C (r5 regex), D (platform reference) and F (browsers.jsonl note) were found sound.
+
+### PlanDeltaR14 (round 14)
+
+- REJECT, 2 blockers, fixed in round 15: (1) production passed the clone (cwd) in the scratch skip list and the shared filter dropped its descendants, so no ignored clone or worktree file was captured; the selftest omitted cwd and hid it. Fix: the skip list prunes only the TMPDIR walk; the selftest uses production's skip shape (RED `/tmp/pw-r15/red-scratch-skip.txt`). (2) A page written to a scratch file and removed inside the run is not seen by an end-of-run copy, which contradicted "MUST NOT copy fetched pages into any file". Fix: the requirement now reads "MUST NOT leave a copy of a fetched page in any file" and the Negative control names files the run leaves at its end, matching the boundary's purpose (fetched data stays in the session); the skill reference keeps the stricter advice not to save pages at all. Notes taken: design.md r6 Proof names the binary, 1 MiB and node_modules exclusions; r6.ts header corrected; `sentinel-in-tmp-download` excerpt.md and calls.jsonl synchronized.
+
+### PlanDeltaR15 (round 15)
+
+- OKAY, no blockers. Notes: the skill reference (evidence-ledger.md:36) and design.md:127 stay stricter than the requirement (no page saved to a file at all); r6 proves the retention requirement only, which the F1 evidence states. The round-14 RED path was corrected to `/tmp/pw-r15/red-scratch-skip.txt`.

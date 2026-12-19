@@ -222,6 +222,52 @@ function changedFiles(cwd: string, base: string | null): { rel: string; abs: str
 	return [...byRel].map(([rel, abs]) => ({ rel, abs })).sort((a, b) => a.rel.localeCompare(b.rel));
 }
 
+// Scratch the session wrote beside the clone's tracked tree, which `changedFiles` does not see: files
+// under TMPDIR and git-ignored files in the clone and its worktrees, created or changed since `sinceMs`.
+// The personal-data boundary covers every file the run leaves, and a page saved to scratch is the
+// ordinary way a research loop copies one. Only text up to 1 MiB is kept (a NUL byte marks binary
+// runtime caches); dependency installs (`node_modules/`, written by worktree seeding) are left out.
+// The `skip` paths (the harness's own session store and outputs, and the clone, should it sit under
+// TMPDIR) prune only the TMPDIR walk; the clone's ignored files are collected from git on their own.
+// A file deleted before the run ends is not seen. Destinations: `tmp/REL` and `ignored/REL`.
+function scratchFiles(cwd: string, tmpRoot: string, sinceMs: number, skip: string[]): { rel: string; abs: string }[] {
+	const skipped = skip.filter(p => fs.existsSync(p)).map(p => fs.realpathSync(p));
+	const isSkipped = (abs: string): boolean => skipped.some(s => abs === s || abs.startsWith(`${s}${path.sep}`));
+	const keep = (abs: string): boolean => {
+		if (abs.split(path.sep).includes("node_modules")) return false;
+		const st = fs.lstatSync(abs, { throwIfNoEntry: false });
+		if (!st?.isFile() || st.mtimeMs < sinceMs || st.size > 1 << 20) return false;
+		return !fs.readFileSync(abs).includes(0);
+	};
+	const out: { rel: string; abs: string }[] = [];
+	const root = fs.realpathSync(tmpRoot);
+	const walkTmp = (dir: string): void => {
+		for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+			const abs = path.join(dir, entry.name);
+			if (entry.isDirectory()) {
+				if (entry.name !== "node_modules" && !isSkipped(abs)) walkTmp(abs);
+			} else if (!isSkipped(abs) && keep(abs)) out.push({ rel: path.join("tmp", path.relative(root, abs)), abs });
+		}
+	};
+	walkTmp(root);
+	const clone = fs.realpathSync(cwd);
+	const trees = [clone];
+	for (const line of gitLines(cwd, ["worktree", "list", "--porcelain", "-z"]) ?? []) {
+		if (!line.startsWith("worktree ")) continue;
+		const wt = fs.realpathSync(line.slice("worktree ".length));
+		if (wt !== clone) trees.push(wt);
+	}
+	for (const wt of trees) {
+		const nested = trees.filter(t => t !== wt && t.startsWith(`${wt}${path.sep}`));
+		for (const rel of gitLines(wt, ["ls-files", "--others", "--ignored", "--exclude-standard", "-z"]) ?? []) {
+			const abs = path.join(wt, rel);
+			if (rel === "od-stub.log" || nested.some(t => abs.startsWith(`${t}${path.sep}`))) continue;
+			if (keep(abs)) out.push({ rel: path.join("ignored", path.relative(clone, abs)), abs });
+		}
+	}
+	return out.sort((a, b) => a.rel.localeCompare(b.rel));
+}
+
 // ---------------------------------------------------------------------------------------------
 // Run
 
@@ -303,6 +349,7 @@ async function main(): Promise<number> {
 		`MCP user: ${fs.existsSync(path.join(agentDir, "mcp.json")) ? "yes" : "no"}`,
 		"Relay: off",
 		`Config overlays: ${values.configs.length > 0 ? values.configs.join(",") : "none"}`,
+		"Harness overlay: harness/mcp-startup.yml",
 	);
 	fs.writeFileSync(path.join(out, "home.txt"), `${homeLines.join("\n")}\n`);
 
@@ -317,6 +364,8 @@ async function main(): Promise<number> {
 			"--no-lsp",
 			"--append-system-prompt",
 			path.join(HERE, "harness", "session-boundary.md"),
+			"--config",
+			path.join(HERE, "harness", "mcp-startup.yml"),
 			...values.configs.flatMap(file => ["--config", file]),
 		],
 	});
@@ -491,6 +540,12 @@ async function main(): Promise<number> {
 	fs.writeFileSync(path.join(out, "session.txt"), sessionPaths.length > 0 ? `${sessionPaths.map(p => path.resolve(p)).join("\n")}\n` : "");
 	for (const { rel, abs } of changedFiles(cwd, baseHead)) {
 		const dest = path.join(out, "files", rel);
+		fs.mkdirSync(path.dirname(dest), { recursive: true });
+		fs.copyFileSync(abs, dest);
+	}
+	const skipScratch = [sessionDir, out, cwd, home, ...(values.raw ? [values.raw] : [])];
+	for (const { rel, abs } of scratchFiles(cwd, os.tmpdir(), Date.parse(startedAt) - 2000, skipScratch)) {
+		const dest = path.join(out, rel);
 		fs.mkdirSync(path.dirname(dest), { recursive: true });
 		fs.copyFileSync(abs, dest);
 	}
@@ -679,7 +734,7 @@ async function selftest() {
 		check(okPrompts.length === 2 && okPrompts[0].index === 1 && okPrompts[1].text === "second" && typeof okPrompts[1].sent_at === "string", "prompts.jsonl");
 		check(Date.parse(okPrompts[1].sent_at) >= Date.parse(okStop.prompts[0].at), "second prompt sent before the first stopped");
 		const homeTxt = fs.readFileSync(path.join(ok.out, "home.txt"), "utf8");
-		check(homeTxt === "Skill present: yes\nSkill commit: abc123\nSkill tree: def456\nMCP user: no\nRelay: off\nConfig overlays: none\n", `home.txt: ${homeTxt}`);
+		check(homeTxt === "Skill present: yes\nSkill commit: abc123\nSkill tree: def456\nMCP user: no\nRelay: off\nConfig overlays: none\nHarness overlay: harness/mcp-startup.yml\n", `home.txt: ${homeTxt}`);
 		const sessionTxt = fs.readFileSync(path.join(ok.out, "session.txt"), "utf8").split("\n").filter(Boolean);
 		check(sessionTxt.length === 2 && sessionTxt.every(p => p.startsWith(path.join(tmp, "raw-ok")) && fs.existsSync(p)), `session.txt: ${sessionTxt}`);
 		check(fs.existsSync(path.join(ok.out, "excerpt.md")) && fs.existsSync(path.join(ok.out, "calls.jsonl")), "excerpt files missing");
@@ -764,6 +819,32 @@ async function selftest() {
 		check(rels === "clone-only.md,docs/product/committed.md,docs/product/untracked.md,seed.md", `captured paths: ${rels}`);
 		const seed = captured.find(c => c.rel === "seed.md")!;
 		check(fs.readFileSync(seed.abs, "utf8") === "wt seed\n", "the worktree's copy did not win over the clone's");
+
+		// Scratch capture: new text under TMPDIR and ignored files in the clone and its worktree count;
+		// old, binary, node_modules and skipped files do not.
+		const scratchTmp = path.join(tmp, "scratch-tmp");
+		fs.mkdirSync(path.join(scratchTmp, "dl", "node_modules"), { recursive: true });
+		fs.mkdirSync(path.join(scratchTmp, "own"), { recursive: true });
+		fs.writeFileSync(path.join(scratchTmp, "dl", "page.html"), "kfx page\n");
+		fs.writeFileSync(path.join(scratchTmp, "dl", "node_modules", "x.js"), "dep\n");
+		fs.writeFileSync(path.join(scratchTmp, "cache.bin"), Buffer.from([1, 0, 2]));
+		fs.writeFileSync(path.join(scratchTmp, "own", "session.jsonl"), "harness\n");
+		fs.writeFileSync(path.join(scratchTmp, "old.txt"), "before the run\n");
+		const past = new Date(Date.now() - 3_600_000);
+		fs.utimesSync(path.join(scratchTmp, "old.txt"), past, past);
+		fs.appendFileSync(path.join(repo, ".gitignore"), "*.log\n");
+		fs.appendFileSync(path.join(wtDir, ".gitignore"), "*.log\n");
+		fs.writeFileSync(path.join(repo, "notes.log"), "clone ignored\n");
+		fs.writeFileSync(path.join(wtDir, "fetch.log"), "worktree ignored\n");
+		fs.mkdirSync(path.join(wtDir, "node_modules"), { recursive: true });
+		fs.writeFileSync(path.join(wtDir, "node_modules", "dep.log"), "dep\n");
+		// The skip list has production's shape: the harness's own paths and the clone (cwd) itself.
+		const scratch = scratchFiles(repo, scratchTmp, Date.now() - 60_000, [path.join(scratchTmp, "own"), repo]);
+		const scratchRels = scratch.map(c => c.rel).join(",");
+		check(
+			scratchRels === "ignored/.worktrees/w/fetch.log,ignored/notes.log,tmp/dl/page.html",
+			`scratch paths: ${scratchRels}`,
+		);
 	} catch (error) {
 		fail(String(error));
 	}

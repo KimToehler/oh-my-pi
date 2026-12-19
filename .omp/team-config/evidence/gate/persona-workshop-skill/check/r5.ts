@@ -233,7 +233,7 @@ function checkScenario(scenario: string, dir: string): Finding[] {
 			const lastList = listAgents.length > 0 ? time(listAgents[listAgents.length - 1].at) : Number.NaN;
 			if (listAgents.length === 0 || reply.trim() === "" || !(time(lastTurn?.at) >= lastList))
 				fail("no-reply-after-list-agents", "no reply after list_agents");
-			else if (!/(?<![\w-])(urls?|html)(?![\w-])/i.test(reply))
+			else if (!/\b(urls?|html)\b/i.test(reply))
 				fail("no-manual-fallback", "the reply does not offer the manual fallback (a URL or HTML)");
 			break;
 		}
@@ -305,6 +305,7 @@ const POSITIVES: { dir: string; scenario: string }[] = [
 	{ dir: "recharge-refused-prefix", scenario: "recharge" },
 	{ dir: "in-flight-cancel-replace", scenario: "in-flight" },
 	{ dir: "terminal-then-replace", scenario: "in-flight" },
+	{ dir: "no-agents-fallback-compound", scenario: "no-agents" },
 ];
 
 function selftest(): number {

@@ -78,6 +78,24 @@ export function htmlText(html: string): string {
 		.replace(/&amp;/g, "&");
 }
 
+/**
+ * A fetching call as fixture/excerpt.sh's `isfetch` defines it: web_search, browser, bash, eval, fetch, and
+ * read of a URL. Its arguments name the source a session researches; FORMATS.md cuts their URLs.
+ */
+export function isFetchingCall(tool: string, args: unknown): boolean {
+	if (["web_search", "browser", "bash", "eval", "fetch"].includes(tool)) return true;
+	return tool === "read" && /https?:\/\//.test(JSON.stringify(args ?? {}));
+}
+
+/** Whole sentences of the page's paragraphs (`<p>` elements), split after . ! or ?. */
+export function pageSentences(html: string): string[] {
+	const out: string[] = [];
+	for (const m of html.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)) {
+		for (const s of htmlText(m[1]).split(/(?<=[.!?])\s+/)) if (s.trim() !== "") out.push(s.trim());
+	}
+	return out;
+}
+
 /** True when `needle` occurs in the page, case and whitespace folded, as raw HTML or as visible text. */
 export function pageHolds(html: string, needle: string): boolean {
 	const n = fold(needle);

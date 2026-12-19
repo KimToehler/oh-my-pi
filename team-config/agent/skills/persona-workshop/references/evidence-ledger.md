@@ -24,12 +24,12 @@ Forums, communities, reviews, comments: people writing about their own lives.
 ## L-02
 - Kind: posts
 - Source type: forum threads
-- Platform: a German nutrition forum
+- Platform: Chefkoch.de forum
 - Pattern: Several people describe giving up on calorie logging after a few weeks because weighing every meal at work was not possible.
 - Claim: Logging has to work without exact weights, or the user stops.
 ```
 
-The pattern is something seen in several independent posts, written in the workshop's own words. A single post is an anecdote, and wording close to a post's leads back to it through a search. No post URL, no author name or handle, no other identifier from the post or its address, and no quote. The platform names the kind of place (a forum, a subreddit, an app store review page), at a level that does not point to one thread.
+The pattern is something seen in several independent posts, written in the workshop's own words. A single post is an anecdote, and wording close to a post's leads back to it through a search. No post URL, no author name or handle, no other identifier from the post or its address, and no quote. The platform is the site or community by name (Chefkoch.de forum, r/MealPrepSunday, the App Store reviews of one app), so a later pass can look there again and the owner can weigh where the pattern comes from. Nothing below that level: no thread, board path or post. A platform name identifies a place many people write in, not a person.
 
 ## The boundary for every output
 
