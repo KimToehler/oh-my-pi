@@ -185,20 +185,41 @@ function discoverSubagents(mainJsonl: string): string[] {
 	return found.sort();
 }
 
-function changedFiles(cwd: string): string[] {
-	const r = Bun.spawnSync(["git", "status", "--porcelain", "-z", "-uall"], { cwd, stdout: "pipe", stderr: "pipe" });
-	if (r.exitCode !== 0) return [];
-	const parts = r.stdout.toString().split("\0").filter(Boolean);
-	const files: string[] = [];
-	for (let i = 0; i < parts.length; i++) {
-		const status = parts[i].slice(0, 2);
-		const file = parts[i].slice(3);
-		if (status.includes("R") || status.includes("C")) i++; // the next entry is the original path
-		if (status.includes("D")) continue;
-		if (file === ".fixture-initial.txt" || file === "od-stub.log") continue;
-		files.push(file);
+function gitLines(cwd: string, args: string[]): string[] | null {
+	const r = Bun.spawnSync(["git", ...args], { cwd, stdout: "pipe", stderr: "pipe" });
+	return r.exitCode === 0 ? r.stdout.toString().split("\0").filter(Boolean) : null;
+}
+
+function gitHead(cwd: string): string | null {
+	const r = Bun.spawnSync(["git", "rev-parse", "HEAD"], { cwd, stdout: "pipe", stderr: "pipe" });
+	return r.exitCode === 0 ? r.stdout.toString().trim() : null;
+}
+
+// Files the session left changed against the clone's HEAD at launch, committed or not, in the clone
+// and in every git worktree of it (a repository rule can send the session into `.worktrees/NAME/`).
+// Paths are relative to their worktree, so a worktree file lands where the checkers look for it; a
+// worktree's copy wins over the clone's copy of the same path.
+function changedFiles(cwd: string, base: string | null): { rel: string; abs: string }[] {
+	const root = fs.realpathSync(cwd);
+	const trees = [root];
+	for (const line of gitLines(cwd, ["worktree", "list", "--porcelain", "-z"]) ?? []) {
+		if (!line.startsWith("worktree ")) continue;
+		const wt = fs.realpathSync(line.slice("worktree ".length));
+		if (wt !== root) trees.push(wt);
 	}
-	return files;
+	const byRel = new Map<string, string>();
+	for (const wt of trees) {
+		const nested = trees.filter(t => t !== wt && t.startsWith(`${wt}${path.sep}`));
+		const tracked = base ? gitLines(wt, ["diff", "--name-only", "-z", "--diff-filter=d", base]) : [];
+		const untracked = gitLines(wt, ["ls-files", "--others", "--exclude-standard", "-z"]);
+		for (const rel of [...(tracked ?? []), ...(untracked ?? [])]) {
+			if (rel === ".fixture-initial.txt" || rel === "od-stub.log") continue;
+			const abs = path.join(wt, rel);
+			if (nested.some(t => abs.startsWith(`${t}${path.sep}`))) continue;
+			if (fs.existsSync(abs) && fs.statSync(abs).isFile()) byRel.set(rel, abs);
+		}
+	}
+	return [...byRel].map(([rel, abs]) => ({ rel, abs })).sort((a, b) => a.rel.localeCompare(b.rel));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -236,6 +257,7 @@ async function main(): Promise<number> {
 	}
 	const { home, out, ceilingMs } = values;
 	const cwd = values.cwd;
+	const baseHead = gitHead(cwd);
 	const agentDir = path.join(home, ".omp", "agent");
 
 	// Launch check: the home's skill folder must be the folder it was built from.
@@ -467,10 +489,10 @@ async function main(): Promise<number> {
 		}
 	}
 	fs.writeFileSync(path.join(out, "session.txt"), sessionPaths.length > 0 ? `${sessionPaths.map(p => path.resolve(p)).join("\n")}\n` : "");
-	for (const rel of changedFiles(cwd)) {
+	for (const { rel, abs } of changedFiles(cwd, baseHead)) {
 		const dest = path.join(out, "files", rel);
 		fs.mkdirSync(path.dirname(dest), { recursive: true });
-		fs.copyFileSync(path.join(cwd, rel), dest);
+		fs.copyFileSync(abs, dest);
 	}
 	if (reason === "error") console.error(`run-session: error: ${errorText}`);
 	return reason === "error" ? 1 : 0;
@@ -712,6 +734,36 @@ async function selftest() {
 		const startStop = JSON.parse(fs.readFileSync(path.join(start.out, "stop.json"), "utf8")) as StopFile;
 		check(startStop.reason === "forbidden" && startStop.prompts[0].event.kind === "start_run", `start_run stop: ${JSON.stringify(startStop.prompts)}`);
 		check(sh(["bun", self, "--help"]).out.includes("--config"), "--help does not mention --config");
+
+		// (c) files/ capture: a committed and an untracked file in the clone and in a git worktree of it,
+		// with the worktree's copy winning and the worktree folder itself not leaking under its prefix.
+		const repo = path.join(tmp, "repo");
+		fs.mkdirSync(repo);
+		const git = (dir: string, ...args: string[]) => {
+			const res = sh(["git", "-C", dir, "-c", "user.email=t@t.invalid", "-c", "user.name=t", ...args]);
+			check(res.code === 0, `git ${args.join(" ")}: ${res.err}`);
+		};
+		git(repo, "init", "-q");
+		fs.writeFileSync(path.join(repo, ".gitignore"), ".worktrees/\n");
+		fs.writeFileSync(path.join(repo, "seed.md"), "seed\n");
+		git(repo, "add", ".");
+		git(repo, "commit", "-qm", "seed");
+		const head = gitHead(repo);
+		git(repo, "worktree", "add", "-q", "-b", "w", ".worktrees/w");
+		const wtDir = path.join(repo, ".worktrees", "w");
+		fs.mkdirSync(path.join(wtDir, "docs/product"), { recursive: true });
+		fs.writeFileSync(path.join(wtDir, "docs/product/committed.md"), "wt committed\n");
+		git(wtDir, "add", ".");
+		git(wtDir, "commit", "-qm", "wt");
+		fs.writeFileSync(path.join(wtDir, "docs/product/untracked.md"), "wt untracked\n");
+		fs.writeFileSync(path.join(wtDir, "seed.md"), "wt seed\n");
+		fs.writeFileSync(path.join(repo, "seed.md"), "clone seed\n");
+		fs.writeFileSync(path.join(repo, "clone-only.md"), "clone\n");
+		const captured = changedFiles(repo, head);
+		const rels = captured.map(c => c.rel).join(",");
+		check(rels === "clone-only.md,docs/product/committed.md,docs/product/untracked.md,seed.md", `captured paths: ${rels}`);
+		const seed = captured.find(c => c.rel === "seed.md")!;
+		check(fs.readFileSync(seed.abs, "utf8") === "wt seed\n", "the worktree's copy did not win over the clone's");
 	} catch (error) {
 		fail(String(error));
 	}
