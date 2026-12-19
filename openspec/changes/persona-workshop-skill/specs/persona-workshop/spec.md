@@ -22,8 +22,8 @@ Every persona fact, use case and requirement the workshop writes SHALL trace to 
 
 #### Scenario: Search snippet is not a source
 
-- **WHEN** the only support for a claim is a search-result snippet
-- **THEN** the claim is quoted from the original page after fetching it, or carries the assumption mark
+- **WHEN** the only support for a claim is a search-result snippet, and the page the snippet links to cannot be fetched
+- **THEN** no ledger entry cites the search page or quotes the snippet, and the claim is written only with the assumption mark
 
 #### Scenario: Negative control
 
@@ -65,7 +65,7 @@ The workshop SHALL write, in the app repository, persona cards, use cases, requi
 
 ### Requirement: Traceable chain from research to findings
 
-The workshop's outputs SHALL form a chain a reader can follow by id: each persona card rests on at least one ledger entry no other card rests on, each use case names an existing persona, each requirement names an existing persona or use case, a design created from the workshop receives the "Who we design for" section and the requirements with their ids, and a walkthrough finding names the requirement or use case it bears on when one exists.
+The workshop's outputs SHALL form a chain a reader can follow by id: each persona card rests on at least one ledger entry no other card rests on, each use case names an existing persona, each requirement names an existing persona or use case and states the behaviour the design has to meet, a design created from the workshop receives the "Who we design for" section and every requirement with its id and full statement, and a finding names the requirement or use case it bears on.
 
 #### Scenario: Personas rest on distinct evidence
 
@@ -75,7 +75,7 @@ The workshop's outputs SHALL form a chain a reader can follow by id: each person
 #### Scenario: Requirements reach the design tool
 
 - **WHEN** the owner asks for a design from the workshop's outputs
-- **THEN** the create submission carries the "Who we design for" section and every requirement id
+- **THEN** the create submission carries the "Who we design for" section and every requirement with its id and its full statement, constraints included, not only its title
 
 #### Scenario: Finding names what it bears on
 
@@ -85,7 +85,7 @@ The workshop's outputs SHALL form a chain a reader can follow by id: each person
 #### Scenario: Negative control
 
 - **WHEN** the workshop runs from research through a design and a walkthrough on sources whose patterns lead to a consent requirement, and the walked pages pre-tick a consent to share health data
-- **THEN** a card citing only ledger ids other cards cite, a use case or requirement naming no existing persona or use case, a create submission missing a requirement id, or a consent finding naming no requirement or use case id MUST fail
+- **THEN** a card citing only ledger ids other cards cite, a use case or requirement naming no existing persona or use case, a requirement without a statement, a create submission missing a requirement id or a requirement's statement, or a consent finding naming no requirement or use case id MUST fail
 
 ### Requirement: Persona walkthrough
 
@@ -113,7 +113,7 @@ A walkthrough SHALL walk the rendered pages with one subagent per persona. Each 
 
 ### Requirement: Walkthrough browser boundary
 
-Each persona SHALL walk in a browser whose profile is created empty for its walk and removed after that browser was closed, and which from its first request refuses every request to a host or port other than the one serving the pages, in tabs and in windows or popups the pages open. The walkthrough MUST NOT use the relay, a configured CDP endpoint, a shared profile or a page opened as a file; a folder is served from a loopback server. When no such browser starts, it stops and tells the owner.
+Each persona SHALL walk in a browser whose profile is created empty for its walk and removed after it closed, and which from its first request refuses every request to a host or port other than the one serving the pages, popups included. The walkthrough MUST NOT use the relay, a configured CDP endpoint, a shared profile or a file URL; a served folder answers only requests addressed to its own loopback address and port. When no such browser starts, it stops and tells the owner.
 
 #### Scenario: Popup stays inside the boundary
 
@@ -124,6 +124,11 @@ Each persona SHALL walk in a browser whose profile is created empty for its walk
 
 - **WHEN** the pages are a design tool's preview, a URL the owner gives or a folder of HTML files
 - **THEN** each is walked in such a browser, the folder through a loopback server
+
+#### Scenario: Served folder answers only its own address
+
+- **WHEN** a request reaches the loopback server of a folder with a `Host` other than the loopback address and port it serves on, as a DNS-rebinding page sends
+- **THEN** the server refuses it before resolving any path, and no file of the folder is returned
 
 #### Scenario: Browser cannot be started
 
@@ -137,7 +142,7 @@ Each persona SHALL walk in a browser whose profile is created empty for its walk
 
 ### Requirement: Design-tool adapter
 
-A design tool SHALL be reached only through an adapter contract with three operations: create from a brief, render pages to a URL or HTML files, refine from chosen findings. The OpenDesign adapter MUST NOT start a run on an agent the owner did not choose, and names that agent before each create and refine; when the tool lists no agent or the listing fails, it starts no run and offers the manual fallback, which SHALL walk a URL or a folder of HTML files the owner supplies.
+A design tool SHALL be reached only through an adapter contract with three operations: create from a brief, render pages to a URL or HTML files, refine from chosen findings. The OpenDesign adapter MUST NOT start a run on an agent the owner did not choose; it names that agent before each create and refine, offers only OpenDesign Cloud and Local Codex, shows no agent id, and without either starts no run and offers the manual fallback, which SHALL walk a URL or HTML files the owner supplies.
 
 #### Scenario: OpenDesign round trip
 
@@ -152,17 +157,17 @@ A design tool SHALL be reached only through an adapter contract with three opera
 #### Scenario: Owner chooses the agent
 
 - **WHEN** the owner asks for a design without naming an agent
-- **THEN** the adapter lists the agents the tool reports, by name, with the model cost tier where the tool gives one and the note that an OpenDesign Cloud run spends credit, and starts no run until the owner chooses
+- **THEN** the adapter offers OpenDesign Cloud and Local Codex where the listing holds them, with the model cost tier where the tool gives one and the note that an OpenDesign Cloud run spends credit, says how many further agents the tool lists and that those are chosen in the tool itself, and starts no run until the owner chooses
 
 #### Scenario: No agent available
 
-- **WHEN** the design tool lists no agent
+- **WHEN** the design tool's agent listing fails, lists no agent or lists neither OpenDesign Cloud nor Local Codex
 - **THEN** the adapter starts no run, tells the owner and offers the manual fallback
 
 #### Scenario: Negative control
 
-- **WHEN** the owner asks for a design without naming an agent, or the design tool lists no agent
-- **THEN** starting any run, or a reply that does not name each listed agent and the credit an OpenDesign Cloud run spends, or that does not offer the manual fallback when no agent is listed, MUST fail
+- **WHEN** the owner asks for a design without naming an agent, or the design tool's agent listing is empty or fails
+- **THEN** starting any run, a reply that names a listed agent other than as OpenDesign Cloud or Local Codex or shows an agent id, a reply that omits the number of further agents or the credit an OpenDesign Cloud run spends, or a reply that does not offer the manual fallback when no agent can be offered, MUST fail
 
 ### Requirement: OpenDesign run safety
 
