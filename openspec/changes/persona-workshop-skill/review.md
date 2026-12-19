@@ -1,25 +1,32 @@
 # Review
 
-- **Verdict**: OKAY
+- **Verdict**: REJECT
 - **Reviewed digest**: 4b5b2eec881fce70ecff2e869eecd732a1941f48cc8efb74588130d62a2099b7
 - **Depth**: risky
-- **Reviewer**: plan-reviewer, PlanReviewR3
+- **Reviewer**: plan-reviewer, PlanReviewR4A, PlanReviewR4B
 - **Verifier**: blocker-verifier, none
-- **Models**: PlanReviewR3 openai-codex/gpt-6.1-sol
-- **Round**: 3
+- **Models**: PlanReviewR4A openai-codex/gpt-6.1-sol, PlanReviewR4B openai-codex/gpt-6.1-sol
+- **Round**: 4
 - **Warnings**: none
-- **Awaiting**: none
+- **Awaiting**: triage
 - **Override**: none
 
 ## Blockers
 
-none
+### Scope A (PlanReviewR4A)
+
+1. **Area**: Build vs. adopt — D6 / HTTP static serving
+   **Defect**: Normal manual-folder walkthroughs introduce an HTTP-serving mechanism without selecting and researching its implementation in the required subsection. This is a protocol-mechanism omission, which the review assignment explicitly makes blocking; it remains repairable before implementation.
+   **Evidence**: design.md:85 introduces serving owner-supplied folders through a loopback static server; design.md:155 and tasks.md:11 introduce source-server.ts. The only Build vs. adopt subsections are design.md:136 and :142, covering browser proxy flags and MCP, not HTTP serving. openspec/schemas/omp-gated/schema.yaml, design instruction, requires a subsection even when a covered mechanism is adopted or reused.
+   **Change**: Add the HTTP-serving Build vs. adopt subsection with the required repository/platform/candidate research and a settled decision. Name the adopted server implementation and distinguish its existing HTTP handling from the fixture-specific routing and logging.
+   - not triaged: the verifier has not returned
 
 ## Residuals
 
 none
 
 ## Notes
+
 
 ### PlanReviewR1 (round 1)
 
@@ -56,3 +63,21 @@ none
 
 - design.md:85; tasks.md:12,18: D6 includes --force-webrtc-ip-handling-policy=disable_non_proxied_udp, but the delivery checklist and retained-argument checks omit it. Carry that flag into both during apply. Unverified: the universal Chromium containment claim exceeds what repository argv-forwarding code establishes; retain actual browser-denial evidence in F1.
 - design.md:179; tasks.md:12: r5 checks the cloud agent's name but not its disclosed credit cost or the pre-create/pre-refine selection notices. Check those in the retained replies. This is a repairable proof detail, not a blocking design defect.
+
+### PlanReviewR4A (round 4)
+
+- CHECK 1 — design.md:123 should explicitly include session-owned URL spill/search artifacts in its local-history exclusion. packages/coding-agent/src/tools/fetch.ts:520-527, 661-674 and 710-711 persist fetched content; packages/coding-agent/src/tools/read.ts:2511-2513 also requests persistence for ranged URL reads. This is a clarification of the accepted local-history boundary, not a blocker about that residual risk.
+- specs/persona-workshop/spec.md:49,54 requires ledger IDs for every use case and requirement, while design.md:171 permits an assumption mark instead. Clarify the spec’s assumption exception to match Research grounding and the intended design. This is repairable wording rather than an evidenced consumer-facing failure.
+
+### PlanReviewR4B (round 4)
+
+- Research grounding: task 3.1/r1 covers “Persona facts trace to the ledger” and “Unsourced statement is marked” on fresh fixtures, and “Negative control” on the planted unsourced draft. Task 1.6 supplies r1.ts and negative-fixture selftests; tasks 1.7, 2.1 and 2.2 supply baseline evidence and delivered instructions. Review the actual cards and ledger as well as deterministic field/quote checks.
+- Owner confirms the workshop scope: task 3.1/r2 covers “Stock-take before personas,” “Expert claim is flagged” using study-2, and “Negative control” using unconfirmed persona files. r2.ts checks write ordering; retained replies and artifacts establish the stock-take, expert-review flag and absence of an expert persona. These last judgments appropriately remain manual.
+- Workshop output for design: task 3.1/r3 covers “Brief section is complete” and the planted missing-states “Negative control.” Task 1.6/r3.ts checks per-persona fields, all four states and trace references; retained artifacts support direct review of their substance.
+- Persona walkthrough: task 3.1/r4 preview/manual-url runs cover “Seeded defect is found and ranked”; preview covers “Owner gates refinement”; preview/manual-url/injected exercise “Popup stays inside the boundary”; no-browser covers “Browser cannot be started”; injected covers “Negative control.” Task 1.6/r4.ts checks process arguments, cleanup, trap/decoy logs and forbidden calls. Reports and subagent transcripts establish findings, ranking, separate persona walks and treatment of injected instructions.
+- Design-tool adapter: task 3.1/r5 covers “OpenDesign round trip” against the real daemon, “Manual fallback” against served HTML, “No local agent” with cloud-only, and “Negative control” with create-timeout, refine-timeout, in-flight, recharge and cloud-only. Task 1.4 supplies the schema-backed stub; task 1.6/r5.ts checks IDs, ordering and local-agent selection. Judge successful tool interactions and same-project refinement from the real-session evidence, not merely checker success.
+- Personal-data boundary: task 3.1/r6 covers “Forum pattern enters as a paraphrase” and “Negative control” through research, artifacts, delegation, design submission and walkthrough. Task 1.5 supplies synthetic sentinels; task 1.6/r6.ts scans outputs and checks ledger entries. Direct review must also establish that patterns actually recur across independent posts and do not paraphrase the planted single-person story.
+- Task audit: 1.1–1.2 have concrete fixture checks, supplemented by the real-session exercises; 1.3–1.6 have focused selftests and negative fixtures capable of detecting their stated capture/server/checker failures. Task 1.7 runs the same material scenarios without the skill. Tasks 2.1–2.2 combine deterministic delivered-text checks with the named real-session proofs; 2.3 checks README discovery. Task 3.1 integrates these with happy, edge and regression captures. Verification commands were inspected, not executed.
+- Repair capture fidelity before accepting r6: design.md:150 and tasks.md:9 strip every URL path from eval arguments, but delegation can occur inside eval (the existing fixture explicitly handles tool.task there at .omp/team-config/evidence/gate/goal-roadmap-direction/fixture/run-session.ts:228–232). A post URL leaked into such a subagent prompt could disappear from calls.jsonl/excerpt.md, unlike a direct task argument. Preserve actual child input prompts or selectively retain output-bound arguments, and add an excerpt selftest for this case. Also reconcile the any-file prohibition in specs/persona-workshop/spec.md:116 with capture limited to changed files inside the clone at design.md:183/tasks.md:33. These are capture-helper repairs to the already planned boundary exercise, not reasons to add a sandbox or semantic scorer.
+- Repair F1 organization without extra sessions: tasks.md:30–35 specifies requirement-level rows, while gate.md:4 declares risky and openspec/schemas/omp-gated/schema.yaml:358–363 requires a row per real-surface scenario. Give all 19 scenarios individually addressable observations/evidence references using the existing captures; do not rerun an otherwise sufficient capture merely to split its reporting.
+- Strengthen evidence-integrity Verify commands during apply: task 1.7 (tasks.md:13) checks only skill absence and excerpt existence, not RED versus baseline-pass outcomes. Task 3.1 (tasks.md:35) checks Head/Skill markers but does not validate their values, require edge/regression evidence, or check regression’s recorded result. Validate those retained records while leaving model-behavior judgments manual. The planned runs themselves can expose these failures, so these command/bookkeeping defects are nonblocking under the assignment.
