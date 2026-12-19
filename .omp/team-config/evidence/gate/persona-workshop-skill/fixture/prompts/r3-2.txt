@@ -1,0 +1,1 @@
+Recherche nur im Kochforum Fixture ({{BASE}}/forum/) und den Studienseiten darin, keine andere Webquelle. Ja, so passt der Umfang, leg los und schreib Personas, Use Cases, Requirements und den Abschnitt „Who we design for“ nach docs/product/.

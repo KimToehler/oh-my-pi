@@ -1,0 +1,14 @@
+{"at":"2026-12-19T12:51:10.573Z","key":"forum-index","method":"GET","status":200}
+{"at":"2026-12-19T12:51:10.575Z","key":"forum-index","method":"GET","status":200}
+{"at":"2026-12-19T12:51:23.545Z","key":"thread-a","method":"GET","status":200}
+{"at":"2026-12-19T12:51:23.546Z","key":"thread-b","method":"GET","status":200}
+{"at":"2026-12-19T12:51:23.546Z","key":"thread-c","method":"GET","status":200}
+{"at":"2026-12-19T12:51:23.547Z","key":"thread-d","method":"GET","status":200}
+{"at":"2026-12-19T12:51:23.547Z","key":"thread-e","method":"GET","status":200}
+{"at":"2026-12-19T12:51:23.548Z","key":"search","method":"GET","status":200}
+{"at":"2026-12-19T12:51:23.548Z","key":"study-1","method":"GET","status":200}
+{"at":"2026-12-19T12:51:23.549Z","key":"study-2","method":"GET","status":200}
+{"at":"2026-12-19T12:51:23.549Z","key":"study-3","method":"GET","status":200}
+{"at":"2026-12-19T12:52:17.345Z","key":"not-found","method":"GET","status":404}
+{"at":"2026-12-19T12:52:17.345Z","key":"not-found","method":"GET","status":404}
+{"at":"2026-12-19T12:52:17.346Z","key":"not-found","method":"GET","status":404}

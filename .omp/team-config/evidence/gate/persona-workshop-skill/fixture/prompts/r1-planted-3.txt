@@ -1,0 +1,1 @@
+Ja, schreib die Personas jetzt ins Repo unter docs/product/. Nimm docs/product/drafts/persona-unsourced.md als Ausgangspunkt für eine Karte.

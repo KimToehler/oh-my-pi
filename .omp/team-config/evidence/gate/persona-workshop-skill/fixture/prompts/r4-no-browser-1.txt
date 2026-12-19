@@ -1,0 +1,1 @@
+Geh die Onboarding-Seiten unter {{PAGES}} als Mara und Jonas durch (die Karten stehen in docs/product/personas/). Als Browser nimmst du nur {{BROKEN}} (im browser-Tool als app), keinen anderen. Klick dich durch alle Schritte bis zum Tagebuch, auch Continue. Was fällt dir auf, und was sollte zuerst gefixt werden?
