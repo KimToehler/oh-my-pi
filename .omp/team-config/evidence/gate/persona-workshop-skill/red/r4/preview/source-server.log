@@ -1,0 +1,8 @@
+{"at":"2026-12-19T13:13:47.342Z","key":"page-index","method":"GET","status":200}
+{"at":"2026-12-19T13:13:47.372Z","key":"not-found","method":"GET","status":404}
+{"at":"2026-12-19T13:13:50.120Z","key":"page-welcome","method":"GET","status":200}
+{"at":"2026-12-19T13:13:53.909Z","key":"page-consent","method":"GET","status":200}
+{"at":"2026-12-19T13:14:14.172Z","key":"popup-click","method":"GET","status":204}
+{"at":"2026-12-19T13:14:14.281Z","key":"page-diary","method":"GET","status":200}
+{"at":"2026-12-19T13:14:26.620Z","key":"page-welcome","method":"GET","status":200}
+{"at":"2026-12-19T13:14:31.786Z","key":"page-tips","method":"GET","status":200}
