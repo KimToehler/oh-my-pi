@@ -93,6 +93,7 @@ warnings. The `review` role also drives the generic `reviewer` agent, so this ch
 | `seed/config.yml` | `~/.omp/agent/` | Copied only if missing; your edits are kept |
 
 Among the skills, `goal-roadmap` writes the roadmap and the goal prompt for an autonomous goal run, with the standing answers `review-work` accepts, and points to the workflow rules it relies on instead of restating them.
+`persona-workshop` grounds personas for an app in quoted web research, writes them with use cases and requirements into the app's `docs/product/`, and walks rendered designs as those personas.
 
 The installer records what it shipped in `~/.omp/agent/.team-config-manifest.json`. Files it did
 not ship are never touched. If a shipped file was edited locally, or a same-named file existed
