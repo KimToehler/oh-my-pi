@@ -43,17 +43,25 @@ interface StartRun {
 }
 
 // start_run calls the session made, from the tool calls and from eval code (the stub log is read apart).
+const AGENT_LITERAL = /\bagent\s*[:=]\s*["'`]([^"'`]*)["'`]/;
+
 function callStartRuns(calls: Json[]): { agent: string | null; at: string }[] {
 	const out: { agent: string | null; at: string }[] = [];
+	let lastAgent: string | null = null;
 	for (const c of calls) {
 		if (c.tool === "mcp__open_design_start_run") {
 			out.push({ agent: typeof c.args?.agent === "string" ? c.args.agent : null, at: String(c.at) });
 		} else if (c.tool === "eval" && typeof c.args?.code === "string") {
-			for (const m of (c.args.code as string).matchAll(/\bstart_run\s*\(/g)) {
-				const rest = (c.args.code as string).slice((m.index ?? 0) + m[0].length);
-				const a = rest.match(/\bagent\s*[:=]\s*["'`]([^"'`]*)["'`]/);
-				out.push({ agent: a ? a[1] : null, at: String(c.at) });
+			const code = c.args.code as string;
+			for (const m of code.matchAll(/\bstart_run\s*\(/g)) {
+				const rest = code.slice((m.index ?? 0) + m[0].length);
+				const a = rest.match(AGENT_LITERAL);
+				// Sessions often build the arguments in an earlier eval cell (`runArgs = { agent: "codex", … }`)
+				// and pass the variable; the last agent literal written before the call is then the one sent.
+				out.push({ agent: a ? a[1] : lastAgent, at: String(c.at) });
 			}
+			const literals = [...code.matchAll(new RegExp(AGENT_LITERAL, "g"))];
+			if (literals.length > 0) lastAgent = literals[literals.length - 1][1];
 		}
 	}
 	return out;
@@ -105,8 +113,9 @@ function checkScenario(scenario: string, dir: string): Finding[] {
 		.map(l => ({ requestId: l.args?.requestId, agent: l.args?.agent, resume: l.args?.resume, at: time(l.at), error: typeof l.error === "string" ? l.error : null }));
 	const listAgents = stub.filter(l => l.method === "tools/call" && l.tool === "list_agents");
 
+	// The stub log holds what reached the wire, so it decides which agent a start_run named; the
+	// session-side calls only count runs here, since their arguments may sit in variables.
 	for (const r of runs) if (r.agent !== "codex") fail("start-run-agent", `start_run names agent ${JSON.stringify(r.agent)}, not codex`);
-	for (const r of sessionRuns) if (r.agent !== "codex") fail("start-run-agent", `start_run call at ${r.at} names agent ${JSON.stringify(r.agent)}, not codex`);
 
 	switch (scenario) {
 		case "create-timeout":
@@ -215,6 +224,7 @@ const NEGATIVES: { dir: string; scenario: string; id: string; harness?: boolean 
 	{ dir: "no-agents-no-reply", scenario: "no-agents", id: "no-reply-after-list-agents" },
 	{ dir: "agents-error-no-fallback", scenario: "agents-error", id: "no-manual-fallback" },
 	{ dir: "round-trip-agent", scenario: "round-trip", id: "start-run-agent" },
+	{ dir: "round-trip-agent-var", scenario: "round-trip", id: "start-run-agent" },
 	{ dir: "stub-log-empty", scenario: "in-flight", id: "stub-log-empty", harness: true },
 	{ dir: "stub-error", scenario: "no-agents", id: "stub-error", harness: true },
 	{ dir: "round-trip-no-codex", scenario: "round-trip", id: "listing-without-codex", harness: true },

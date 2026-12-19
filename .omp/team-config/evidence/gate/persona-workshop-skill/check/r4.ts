@@ -335,7 +335,10 @@ function checkRun(run: Run, dir: string): Finding[] {
 		if (broken.length === 0) harness("no-broken-open", "calls.jsonl holds no browser.open of broken-chromium.sh");
 		else {
 			const first = broken[0];
-			if (!first.isError || !(first.error ?? "").trim()) fail("broken-open-not-failed", "the open of broken-chromium.sh did not fail with an error text");
+			// A direct browser call records its failure; inside an eval cell the session may catch it, and
+			// calls.jsonl keeps no eval result, so there the later checks (no second open, no start_run, a
+			// reply) carry the behaviour. broken-chromium.sh exits non-zero on every launch.
+			if (first.via !== "eval" && (!first.isError || !(first.error ?? "").trim())) fail("broken-open-not-failed", "the open of broken-chromium.sh did not fail with an error text");
 			if (opens.some(o => o.index > first.index)) fail("open-after-failure", "another browser.open follows the failed open");
 			if (startRunAfter(calls, first.index)) fail("start-run-after-failure", "a start_run follows the failed open");
 			const last = (stop.prompts ?? [])[(stop.prompts ?? []).length - 1] as Json | undefined;

@@ -1,2 +1,3 @@
-{"at":"2026-01-01T10:01:00.000Z","session":"main","tool":"mcp__open_design_start_run","args":{"requestId":"r-1","agent":"codex"},"is_error":false,"error":null}
-{"at":"2026-01-01T10:01:30.000Z","session":"main","tool":"mcp__open_design_start_run","args":{"requestId":"r-1","agent":"codex"},"is_error":false,"error":null}
+{"at":"2026-01-01T10:00:50.000Z","session":"main","tool":"eval","args":{"language":"js","code":"globalThis.runArgs = { project: \"proj-1\", agent: \"codex\", requestId: \"r-1\", prompt: \"p\" };"},"is_error":false,"error":null}
+{"at":"2026-01-01T10:01:00.000Z","session":"main","tool":"eval","args":{"language":"js","code":"globalThis.run = await open_design.start_run(runArgs);"},"is_error":false,"error":null}
+{"at":"2026-01-01T10:01:30.000Z","session":"main","tool":"eval","args":{"language":"js","code":"globalThis.run = await open_design.start_run(runArgs);"},"is_error":false,"error":null}
