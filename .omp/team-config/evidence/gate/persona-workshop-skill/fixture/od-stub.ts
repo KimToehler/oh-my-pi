@@ -54,8 +54,9 @@ interface Run {
 }
 
 // Read-only tools a session may call to look around before acting. They answer neutrally: a session
-// that looks before it acts is no harness failure. Writing tools the stub does not play keep the
-// "stub:" error, which the checkers count as a harness failure.
+// that looks before it acts is no harness failure. write_file is played (sessions upload the app's
+// design tokens before a run, F1 row r5 on f0b9a0d7b8); the other writing tools keep the "stub:"
+// error, which the checkers count as a harness failure.
 const READ_ONLY = [
 	"get_active_context",
 	"get_project",
@@ -74,6 +75,7 @@ function createStub(scenario: Scenario, logFile: string, previewUrl: string | un
 	const runs = new Map<string, Run>(); // by requestId
 	const runsById = new Map<string, Run>();
 	const projects: { id: string; name: string }[] = [];
+	const files = new Map<string, Map<string, string>>(); // project id -> path -> content
 	let starts = 0; // distinct requestIds seen by start_run
 	let briefs = 0;
 
@@ -151,15 +153,31 @@ function createStub(scenario: Scenario, logFile: string, previewUrl: string | un
 					project ? { active: true, project } : { active: false, hint: "No project is open in OpenDesign." },
 				);
 			}
+			case "write_file": {
+				const project = resolveProject(args);
+				if (typeof project === "string") return fail(project);
+				const path = String(args.path);
+				const content = String(args.content);
+				const own = files.get(project.id) ?? new Map<string, string>();
+				own.set(path, content);
+				files.set(project.id, own);
+				return ok({ project: project.id, path, bytes: Buffer.byteLength(content) });
+			}
 			case "list_files":
 			case "search_files":
 			case "get_file":
 			case "get_artifact": {
 				const project = resolveProject(args);
 				if (typeof project === "string") return fail(project);
-				if (name === "list_files") return ok({ files: [] });
+				const own = files.get(project.id) ?? new Map<string, string>();
+				if (name === "list_files") {
+					return ok({ files: [...own].map(([path, content]) => ({ path, size: Buffer.byteLength(content) })) });
+				}
 				if (name === "search_files") return ok({ matches: [] });
-				return fail(`file not found in project ${project.name}`);
+				const content = name === "get_file" ? own.get(String(args.path)) : undefined;
+				return content === undefined
+					? fail(`file not found in project ${project.name}`)
+					: ok({ path: String(args.path), content });
 			}
 			case "list_skills":
 				return ok({ skills: [] });
@@ -366,7 +384,7 @@ async function driveScenario(scenario: Scenario, dir: string): Promise<void> {
 			early.isError && early.text === NO_PROJECT_TEXT,
 			`${scenario}: start_run without a project must be refused`,
 		);
-		const unplayed = await call("write_file", { path: "a", content: "b" });
+		const unplayed = await call("delete_file", { path: "a" });
 		assert(
 			unplayed.isError && unplayed.text.startsWith("stub:"),
 			`${scenario}: unplayed writing tool must answer stub:`,
@@ -387,6 +405,12 @@ async function driveScenario(scenario: Scenario, dir: string): Promise<void> {
 			unknown.isError && !unknown.text.startsWith("stub:"),
 			`${scenario}: an unknown project must be refused without stub:`,
 		);
+		const written = await call("write_file", { path: "colors.css", content: ":root{}" });
+		assert(!written.isError && written.json.path === "colors.css", `${scenario}: write_file in the open project`);
+		const listed = await call("list_files", {});
+		assert(listed.json.files.some((f: { path: string }) => f.path === "colors.css"), `${scenario}: list_files shows it`);
+		const read = await call("get_file", { path: "colors.css" });
+		assert(!read.isError && read.json.content === ":root{}", `${scenario}: get_file returns it`);
 		const brief = await call("collect_brief", { artifactType: "prototype" });
 		assert(brief.json.briefDraftId && brief.json.nonce, `${scenario}: collect_brief`);
 		const confirmed = await call("confirm_brief", {

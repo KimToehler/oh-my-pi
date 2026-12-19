@@ -49,4 +49,4 @@ Each persona has all seven fields. `States to cover` names empty, error, cancel 
 
 ## The create submission
 
-A design created from the workshop receives the whole `# Who we design for` section and every `REQ-NN` with its id, title and `Statement` verbatim, constraints included. A brief with titles only lets the tool invent what "Consent" means. Show the owner the submission before it is sent; the same personal-data boundary holds for it as for every output.
+A design created from the workshop receives the whole `# Who we design for` section and every `REQ-NN` with its id, title and `Statement` verbatim, constraints included. A brief with titles only lets the tool invent what "Consent" means. The adapter shows it to the owner before sending ([design-tool-adapters.md](design-tool-adapters.md)); the same personal-data boundary holds for it as for every output.
