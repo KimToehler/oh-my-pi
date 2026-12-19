@@ -1,12 +1,12 @@
 # Review
 
 - **Verdict**: OKAY
-- **Reviewed digest**: e72122f8b21a3a2b91d03cf2a9ad7d3ef4d10722ee95f720ad57304fe8592120
+- **Reviewed digest**: 6e343e5cde0ff9b25c288a4986d8557d926974c9f79d3043602e53ac9132fdfe
 - **Depth**: risky
-- **Reviewer**: plan-reviewer, PlanDeltaR23
+- **Reviewer**: plan-reviewer, PlanDeltaR28
 - **Verifier**: blocker-verifier, none
-- **Models**: PlanDeltaR23 openai-codex/gpt-6.1-sol
-- **Round**: 23
+- **Models**: PlanDeltaR28 openai-codex/gpt-6.1-sol
+- **Round**: 28
 - **Warnings**: none
 - **Awaiting**: none
 - **Override**: none
@@ -161,3 +161,23 @@ none
 ### PlanDeltaR23 (round 23)
 
 - OKAY, no blockers, no notes. Delta: the round-22 notes applied: walkthrough.md:130 says the tab captures failed requests, has the walker read them per page with the previous `nextSeq` as `since` and report a nonzero `dropped` as an incomplete list, and names omp's browser tool as source in plain text (the deployed skill sits outside the repo); design.md D6 covers refusals that show only in the captured failed requests.
+
+### PlanDeltaR24 (round 24)
+
+- REJECT, 1 blocker, fixed in round 25: the r4 `preview` prompt 2 started the run with no approval turn, so the shown-before-sent rule was not exercised.
+
+### PlanDeltaR25 (round 25)
+
+- REJECT, 1 blocker, fixed in round 26: the r5 round trip had no approval turn and its checker passed with no daemon run; the round trip now has five prompts (two approvals) and `daemon-runs.json` from `E/fixture/od-runs.ts`.
+
+### PlanDeltaR26 (round 26)
+
+- REJECT, 2 blockers, fixed in round 27: the preview poll was not tied to the create run's success or its preview; one same-project refinement masked refinements in other projects.
+
+### PlanDeltaR27 (round 27)
+
+- OKAY, no blockers. Delta: `od-runs.ts` records the create run's `previewUrl` from `get_run` and when a non-error tool result of the session first held it; `r5.ts` fails `no-preview` outside [create approval, refinement prompt), `refine-other-project` per refinement, and treats a succeeded create without a preview as a harness failure. Notes, applied in round 28: capture-level controls for the transcript reading, and `create-no-preview` in tasks.md 1.7.
+
+### PlanDeltaR28 (round 28)
+
+- OKAY, no blockers. Delta: `od-runs.ts --selftest` (error result, another run's link and the session's own text do not count; run by the 1.7 Verify) and the tasks.md 1.7 harness list. Note: the content guard is covered only together with the raw-line filter.
