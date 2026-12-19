@@ -1,0 +1,47 @@
+bun test v1.4.5 (826ef2a6f)
+
+scripts/qa-rule-replay.test.ts:
+268 | 	addSession(sessions, "browser", [evalJs('const tab = await browser.open({ url: "https://example.org" });')]);
+269 | 
+270 | 	test("lists the app-QA sessions that drive first, counts every driving session, and --check passes", async () => {
+271 | 		const run = await replay(["--sessions", sessions, ...WINDOW, "--old", OLD_REF, "--new", rules, "--check"]);
+272 | 		expect(line(run.stdout, "sessions with a driving call:")).toBe(5);
+273 | 		expect(line(run.stdout, DRIVING_BEFORE_READ)).toBe(3);
+                                                      ^
+error: expect(received).toBe(expected)
+
+Expected: 3
+Received: 2
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/ui-credentials-rulebook/scripts/qa-rule-replay.test.ts:273:49)
+(fail) driving before a read of the rule > lists the app-QA sessions that drive first, counts every driving session, and --check passes [321.63ms]
+307 | 			addSession(dir, "same-reply", [read(rule), { ...drive, sameReply: true }]),
+308 | 		];
+309 | 		addSession(dir, "whole-earlier", [read(rule), drive]);
+310 | 		const run = await replay(["--sessions", dir, ...WINDOW, "--old", OLD_REF, "--new", rules]);
+311 | 		expect(run.code).toBe(0);
+312 | 		expect(drivingBeforeRead(run.stdout)).toEqual(listed.map(file => `${file} call 1`).sort());
+                                              ^
+error: expect(received).toEqual(expected)
+
+- [
+-   "/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/qa-rule-replay-sessions-aRnanm/aborted.jsonl call 1",
+-   "/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/qa-rule-replay-sessions-aRnanm/column-cut.jsonl call 1",
+-   "/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/qa-rule-replay-sessions-aRnanm/continued.jsonl call 1",
+-   "/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/qa-rule-replay-sessions-aRnanm/error.jsonl call 1",
+-   "/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/qa-rule-replay-sessions-aRnanm/no-result.jsonl call 1",
+-   "/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/qa-rule-replay-sessions-aRnanm/same-reply.jsonl call 1",
+-   "/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/qa-rule-replay-sessions-aRnanm/selector.jsonl call 1",
+- ]
++ []
+
+- Expected  - 9
++ Received  + 1
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/ui-credentials-rulebook/scripts/qa-rule-replay.test.ts:312:41)
+(fail) driving before a read of the rule > a read counts only when it completed, whole and uncut, in an earlier reply [315.99ms]
+
+ 12 pass
+ 2 fail
+ 77 expect() calls
+Ran 14 tests across 1 file. [7.99s]

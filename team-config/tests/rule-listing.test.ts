@@ -6,12 +6,16 @@
  *
  * Lives outside agent/ so the installer never ships it into ~/.omp/agent. Run: bun run test:team-config
  */
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it, spyOn } from "bun:test";
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import type { Rule } from "../../packages/coding-agent/src/capability/rule";
 import { bucketRules } from "../../packages/coding-agent/src/capability/rule-buckets";
-import { buildRuleFromMarkdown, createSourceMeta } from "../../packages/coding-agent/src/discovery/helpers";
+import {
+	buildRuleFromMarkdown,
+	createSourceMeta,
+	discoverRuleFromMarkdown,
+} from "../../packages/coding-agent/src/discovery/helpers";
 import { TtsrManager } from "../../packages/coding-agent/src/export/ttsr";
 import { compileRulePathGlobs, matchesRulePathGlob } from "../../packages/coding-agent/src/export/ttsr-scope";
 
@@ -21,6 +25,7 @@ const MATCH_ALL_GLOB = "**/*";
 const MATCH_ALL_ALLOWLIST: Record<string, true> = { worktrees: true };
 const MATCH_ALL_DESCRIPTION_MAX = 160;
 const MATCH_ALL_BODY_MAX = 1_500;
+const CREDENTIALS_RULE = "ui-automation-credentials";
 
 function parseRule(name: string, text: string, rulePath: string): Rule {
 	return buildRuleFromMarkdown(name, text, rulePath, createSourceMeta("ttsr-cli", rulePath, "project"), {
@@ -42,9 +47,8 @@ function syntheticRule(name: string, frontmatter: string, body = "Synthetic body
 	return parseRule(name, `---\n${frontmatter}\n---\n\n${body}`, path.join(RULES_DIR, `${name}.md`));
 }
 
-/** The rules a main session lists in `<domain-rules>`: described, no TTSR condition, not alwaysApply. */
-function listedRules(rules: readonly Rule[]): Rule[] {
-	const manager = new TtsrManager({
+function ttsrManager(): TtsrManager {
+	return new TtsrManager({
 		enabled: true,
 		contextMode: "discard",
 		interruptMode: "always",
@@ -53,7 +57,11 @@ function listedRules(rules: readonly Rule[]): Rule[] {
 		builtinRules: true,
 		disabledRules: [],
 	});
-	return bucketRules(rules, manager, { agentName: "main" }).rulebookRules;
+}
+
+/** The rules a main session lists in `<domain-rules>`: described, no TTSR condition, not alwaysApply. */
+function listedRules(rules: readonly Rule[]): Rule[] {
+	return bucketRules(rules, ttsrManager(), { agentName: "main" }).rulebookRules;
 }
 
 /** Characters the listing costs per request: `- name (globs): description` plus its newline, per listed rule. */
@@ -135,6 +143,33 @@ describe("team rule listing", () => {
 		const globs = compileRulePathGlobs(shippedByName.get("plan-handoff")?.globs) ?? [];
 		expect(globs.some(glob => matchesRulePathGlob(glob, [".omp/plans/demo.md"]))).toBe(true);
 		expect(listedRules(shipped).map(rule => rule.name)).toContain("plan-merge-gate");
+	});
+
+	// openspec change ui-credentials-rule-on-demand, design D3: the rule's regex conditions interrupted calls that drove
+	// no UI. A rule bucketRules never hands to the TTSR manager cannot match any call, so a condition coming back fails
+	// here, and so does a rule that discovery drops (`enabled: false`) or that loads into every request.
+	it("the credentials rule is listed and has no trigger", async () => {
+		const rulePath = path.join(RULES_DIR, `${CREDENTIALS_RULE}.md`);
+		const discovered = discoverRuleFromMarkdown(
+			CREDENTIALS_RULE,
+			await Bun.file(rulePath).text(),
+			rulePath,
+			createSourceMeta("ttsr-cli", rulePath, "project"),
+			{ ruleName: CREDENTIALS_RULE },
+		);
+		expect(discovered).not.toBeNull();
+		expect(discovered?.condition).toBeUndefined();
+		expect(discovered?.astCondition).toBeUndefined();
+		expect(discovered?.question).toBeUndefined();
+
+		const manager = ttsrManager();
+		const addRule = spyOn(manager, "addRule");
+		const buckets = bucketRules(shipped, manager, { agentName: "main" });
+		expect(addRule.mock.calls.map(([rule]) => rule.name)).not.toContain(CREDENTIALS_RULE);
+		const listed = buckets.rulebookRules.find(rule => rule.name === CREDENTIALS_RULE);
+		expect(listed?.description).toBe(shippedByName.get(CREDENTIALS_RULE)?.description);
+		expect(listed?.description).toBeTruthy();
+		expect(buckets.alwaysApplyRules.map(rule => rule.name)).not.toContain(CREDENTIALS_RULE);
 	});
 
 	it("evidence-discipline matches an evidence path", () => {

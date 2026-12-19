@@ -1,0 +1,13 @@
+mode: head
+head: 44e0fade9980561faec3401024e31ec8c7731330
+merge base: 6484c39fa90a73b97806a731da9188a9a755ccf6
+omp: omp/19.8.2 (/Users/tim/.local/bin/omp)
+model: onara/cc/claude-opus-5-5:high
+agent dir: /var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/ucr-agent-mZpDxB
+installer printed the throwaway dir
+installed rules/ui-automation-credentials.md equals the head's (11f7bca87d76)
+installed AGENTS.md equals the head's (3fbb073b483c)
+installed skills/app-qa-drivers/SKILL.md equals the head's (934acf9aa704)
+models.yml copied: 2 apiKey values, all !command references
+operator's installed rule files, team skill and AGENTS.md hash the same before and after
+preflight: ok

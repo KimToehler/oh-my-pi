@@ -1,0 +1,52 @@
+## 1. Goal and behavioural contract
+
+The implementation matches the requested cutover: credentials guardrails become discoverable rulebook guidance, without TTSR conditions or disabling frontmatter. Team instructions point to the rule; replay retains only evidence-rule acceptance.
+
+No blocking deviation found.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Reviewed the complete supplied diff, discovery/bucketing and `rule://` resolution, replay aggregation, tests, and verification tooling.
+
+Non-blocking notes:
+
+- **Conflicting read order:** `team-config/agent/skills/app-qa-drivers/SKILL.md:8,12` requires two different rules immediately after the skill, each before any other call. Specify one ordered pair. Non-blocking because both can be read before protected operations.
+- **Window-boundary false positives:** `scripts/qa-rule-replay.ts:312` discards prerequisite reads before `--from`. A session that read the rule yesterday and drives today is incorrectly listed. Retain pre-window read history for this metric while keeping evidence counts windowed. Non-blocking because the metric is informational.
+- **Unnecessary result retention:** `scripts/qa-rule-replay.ts:299,331` retains text from every tool result across the corpus, although only credentials-rule reads need result metadata. Store those reads’ completion/partial-output status instead. Non-blocking performance risk; no resource failure established.
+
+The TextEdit repair scopes cleanup to its fixture document and preserves unrelated documents and previously running TextEdit.
+
+## 3. Security and privacy delta
+
+The change affects delivery of real-credential safety instructions. The loss of mechanical delivery is explicitly accepted; I found no additional unaccepted exposure introduced by the diff.
+
+The supplied diff and preservation checker retain the remaining guardrail text and leave `app-qa-evidence` unchanged.
+
+## 4. Verification adequacy
+
+Reviewed F1 observations and capture call sequences, installer preflights, retained GREEN output, completed-read RED evidence, checker selftests, and both TextEdit cleanup RED records. No `repairs.md` exists in the change folder.
+
+The retained GREEN reports **109 passed, 0 failed**, plus delivered/preserved text checks. I ran no tests. The two judged-only failures are accurately disclosed and expressly accepted in the supplied gate.
+
+One non-blocking evidence correction: `f1/req-on-demand.md:16–17` says `check-text.ts selftest` appears in the GREEN suites, but `f1/green.txt` contains only the tests and `check-text.ts check`. Cite its actual execution separately.
+
+Adversarial criterion independently assessed: a later failed reread must not erase an earlier successful read. Per-call result IDs and minimum qualifying reply aggregation satisfy this by inspection; this specific sequence was not executed.
+
+## 5. Final verdict
+
+No blocking findings. Residual concerns are listed above.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: yes
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: A failed later reread must not erase an earlier successful prerequisite read.
+  positive_witness: A successful rule read followed by a failed reread and then driving remains recognized as previously read.
+  negative_control: The failed reread overwrites successful-read state and incorrectly lists the session.
+  observable: The session is absent from driving-before-read entries; evidence tallies remain unchanged.
+  boundary: Replay result correlation and per-session aggregation.
+END-REVIEW-TRAILER
