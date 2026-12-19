@@ -1,25 +1,25 @@
 # Review
 
 - **Verdict**: REJECT
-- **Reviewed digest**: 4b5b2eec881fce70ecff2e869eecd732a1941f48cc8efb74588130d62a2099b7
+- **Reviewed digest**: 9681813a1fec87261867ff37f5e296f98f9305f47e96d3bd3c54308fc3c4d759
 - **Depth**: risky
-- **Reviewer**: plan-reviewer, PlanReviewR4A, PlanReviewR4B
-- **Verifier**: blocker-verifier, TriageR4
-- **Models**: PlanReviewR4A openai-codex/gpt-6.1-sol, PlanReviewR4B openai-codex/gpt-6.1-sol, TriageR4 openai-codex/gpt-6.1-sol
-- **Round**: 4
+- **Reviewer**: plan-reviewer, PlanDeltaR5
+- **Verifier**: blocker-verifier, none
+- **Models**: PlanDeltaR5 openai-codex/gpt-6.1-sol
+- **Round**: 5
 - **Warnings**: none
-- **Awaiting**: exhaustion
+- **Awaiting**: triage
 - **Override**: none
 
 ## Blockers
 
-### Scope A (PlanReviewR4A)
+### Scope A (PlanDeltaR5)
 
-1. **Area**: Build vs. adopt — D6 / HTTP static serving
-   **Defect**: Normal manual-folder walkthroughs introduce an HTTP-serving mechanism without selecting and researching its implementation in the required subsection. This is a protocol-mechanism omission, which the review assignment explicitly makes blocking; it remains repairable before implementation.
-   **Evidence**: design.md:85 introduces serving owner-supplied folders through a loopback static server; design.md:155 and tasks.md:11 introduce source-server.ts. The only Build vs. adopt subsections are design.md:136 and :142, covering browser proxy flags and MCP, not HTTP serving. openspec/schemas/omp-gated/schema.yaml, design instruction, requires a subsection even when a covered mechanism is adopted or reused.
-   **Change**: Add the HTTP-serving Build vs. adopt subsection with the required repository/platform/candidate research and a settled decision. Name the adopted server implementation and distinguish its existing HTTP handling from the fixture-specific routing and logging.
-   - confirmed, blocking, protected: D6 (design.md:85) requires HTTP loopback serving for manual folders; design.md:155 and tasks.md:11 introduce source-server.ts without selecting an HTTP implementation. The only adoption subsections (design.md:136-146) cover Chromium proxy flags and MCP, not HTTP serving. The schema's design instruction explicitly covers newly introduced published protocols even when adopted or reused and requires a separate research/decision subsection. This is a delivery/design omission, not missing verification; planned checks do not resolve it. The assignment expressly makes this protocol-adoption record gap blocking as a security path.
+1. **Area**: PROCESS 4 — Build vs. adopt: HTTP static serving
+   **Defect**: The added Candidates line rejects npm libraries without the required candidate facts, so the recorded fix is not fully resolved. This is a reversible pre-implementation planning defect.
+   **Evidence**: openspec/changes/persona-workshop-skill/design.md:151 names and rejects `serve` and `http-server` without URLs, newest releases/dates, licences or maintenance status. openspec/schemas/omp-gated/schema.yaml:271 requires these per-library facts; :599-604 explicitly makes missing candidate facts blocking for protocol mechanisms.
+   **Change**: Since the selected platform implementation covers HTTP handling, use the permitted `Candidates: not searched, covered above` and remove unsupported candidate rejections; alternatively supply the required research facts.
+   - not triaged: the verifier has not returned
 
 ## Residuals
 
@@ -81,3 +81,7 @@ none
 - Repair capture fidelity before accepting r6: design.md:150 and tasks.md:9 strip every URL path from eval arguments, but delegation can occur inside eval (the existing fixture explicitly handles tool.task there at .omp/team-config/evidence/gate/goal-roadmap-direction/fixture/run-session.ts:228–232). A post URL leaked into such a subagent prompt could disappear from calls.jsonl/excerpt.md, unlike a direct task argument. Preserve actual child input prompts or selectively retain output-bound arguments, and add an excerpt selftest for this case. Also reconcile the any-file prohibition in specs/persona-workshop/spec.md:116 with capture limited to changed files inside the clone at design.md:183/tasks.md:33. These are capture-helper repairs to the already planned boundary exercise, not reasons to add a sandbox or semantic scorer.
 - Repair F1 organization without extra sessions: tasks.md:30–35 specifies requirement-level rows, while gate.md:4 declares risky and openspec/schemas/omp-gated/schema.yaml:358–363 requires a row per real-surface scenario. Give all 19 scenarios individually addressable observations/evidence references using the existing captures; do not rerun an otherwise sufficient capture merely to split its reporting.
 - Strengthen evidence-integrity Verify commands during apply: task 1.7 (tasks.md:13) checks only skill absence and excerpt existence, not RED versus baseline-pass outcomes. Task 3.1 (tasks.md:35) checks Head/Skill markers but does not validate their values, require edge/regression evidence, or check regression’s recorded result. Validate those retained records while leaving model-behavior judgments manual. The planned runs themselves can expose these failures, so these command/bookkeeping defects are nonblocking under the assignment.
+
+### PlanDeltaR5 (round 5)
+
+- design.md:149 overstates the repository evidence: blob-broker/broker.ts:146 binds to configurable `bindHost`, populated from settings in blob-broker/service.ts:1025-1028, not invariably to 127.0.0.1. Correct that description; it does not block because the new servers explicitly select loopback.
