@@ -376,8 +376,9 @@ let textEditFixture: { name: string; wasRunning: boolean } | undefined;
 
 /**
  * Opens a new TextEdit document and its Save dialog, and confirms the dialog is shown. Refuses while TextEdit holds
- * an open document, and sends the Save keystroke only while TextEdit is frontmost, so neither the keystroke nor the
- * cleanup can reach a document or an app the harness did not create. On failure it cleans up what it created.
+ * an open document, before and after its launch (TextEdit can reopen documents at launch), and sends the Save
+ * keystroke only while TextEdit is frontmost, so neither the keystroke nor the cleanup can reach a document or an
+ * app the harness did not create. On failure it cleans up what it created.
  */
 async function openSaveDialog(): Promise<void> {
 	const wasRunning = (await osascript(['application "TextEdit" is running'])) === "true";
@@ -393,6 +394,9 @@ async function openSaveDialog(): Promise<void> {
 	]);
 	textEditFixture = { name, wasRunning };
 	try {
+		const open = await osascript(['tell application "TextEdit" to count documents']);
+		if (open !== "1")
+			throw new HarnessError(`TextEdit holds ${Number(open) - 1} other document(s) after launch; close them first`);
 		const front = await osascript([
 			"repeat 10 times",
 			'if frontmost of application "TextEdit" then exit repeat',
@@ -423,51 +427,91 @@ async function closeTextEdit(): Promise<void> {
 	if (!fixture.wasRunning) await osascript(['tell application "TextEdit" to if (count documents) is 0 then quit']);
 }
 
+/** Opens a synthetic empty TextEdit document the fixture did not create and returns its name. */
+async function openForeign(): Promise<string> {
+	return osascript([
+		'tell application "TextEdit" to set foreign to make new document',
+		'tell application "TextEdit" to get name of foreign',
+	]);
+}
+
+/** Whether TextEdit runs and still holds the document `name`. */
+async function documentOpen(name: string): Promise<boolean> {
+	return (
+		(await osascript(['application "TextEdit" is running'])) === "true" &&
+		(await osascript([`tell application "TextEdit" to exists document "${name}"`])) === "true"
+	);
+}
+
+/** Closes the selftest's foreign document, quits TextEdit when it then holds none, and requires TextEdit stopped. */
+async function closeForeign(name: string): Promise<void> {
+	if ((await osascript(['application "TextEdit" is running'])) === "true")
+		await osascript([
+			`tell application "TextEdit" to if exists document "${name}" then close document "${name}" saving no`,
+			'tell application "TextEdit" to if (count documents) is 0 then quit',
+		]);
+	await Bun.sleep(1000);
+	if ((await osascript(['application "TextEdit" is running'])) !== "false")
+		throw new HarnessError("textedit-selftest: TextEdit still running after the foreign document closed");
+}
+
 /**
  * `textedit-selftest`: the fixture open and cleanup of the computer rows must leave a document they did not create
- * untouched, and must not leave TextEdit running when it was not running before. Runs only while TextEdit is not
- * running, so it never meets an operator document; the foreign document it opens is synthetic, empty and closed by
- * it. It stays empty because TextEdit autosaves a new document with text into iCloud Drive, where closing it
- * unsaved leaves the file behind.
+ * untouched, and must not leave TextEdit running when it was not running before. Three scenarios: a foreign
+ * document open before the fixture (the fixture must refuse), a foreign document opened while the fixture's Save
+ * dialog shows (the cleanup must close the fixture only), and a fixture cycle alone. Runs only while TextEdit is not
+ * running, so it never meets an operator document; each foreign document is synthetic, empty and closed by it. It
+ * stays empty because TextEdit autosaves a new document with text into iCloud Drive, where closing it unsaved
+ * leaves the file behind.
  */
 async function texteditSelftest(): Promise<boolean> {
 	if ((await osascript(['application "TextEdit" is running'])) !== "false")
 		throw new HarnessError("textedit-selftest needs TextEdit not running; quit it first");
 	const results: string[] = [];
-	const foreign = await osascript([
-		'tell application "TextEdit" to set foreign to make new document',
-		'tell application "TextEdit" to get name of foreign',
-	]);
-	const atLaunch = await osascript(['tell application "TextEdit" to count documents']);
-	if (atLaunch !== "1") {
-		await osascript([`tell application "TextEdit" to close document "${foreign}" saving no`]);
-		throw new HarnessError(
-			`TextEdit reopened ${Number(atLaunch) - 1} document(s) at launch; close them and quit TextEdit`,
-		);
-	}
+
+	const before = await openForeign();
 	try {
+		const atLaunch = await osascript(['tell application "TextEdit" to count documents']);
+		if (atLaunch !== "1")
+			throw new HarnessError(`TextEdit reopened ${Number(atLaunch) - 1} document(s) at launch; close them first`);
+		let refused = false;
 		try {
 			await openSaveDialog();
 		} catch (error) {
 			if (!(error instanceof HarnessError)) throw error;
-			console.log(`fixture with a foreign document: ${error.message}`);
+			refused = true;
+			console.log(`fixture with a foreign document open before: ${error.message}`);
 		} finally {
 			await closeTextEdit();
 		}
-		const kept =
-			(await osascript(['application "TextEdit" is running'])) === "true" &&
-			(await osascript([`tell application "TextEdit" to exists document "${foreign}"`])) === "true";
-		results.push(`${kept ? "PASS" : "FAIL"} foreign document kept open`);
+		const alone = (await osascript(['tell application "TextEdit" to count documents'])) === "1";
+		results.push(
+			`${refused && alone && (await documentOpen(before)) ? "PASS" : "FAIL"} fixture refused, foreign document opened before kept open`,
+		);
 	} finally {
-		if ((await osascript(['application "TextEdit" is running'])) === "true")
-			await osascript([
-				`tell application "TextEdit" to if exists document "${foreign}" then close document "${foreign}" saving no`,
-				'tell application "TextEdit" to if (count documents) is 0 then quit',
-			]);
+		await closeForeign(before);
 	}
-	await Bun.sleep(1000);
-	if ((await osascript(['application "TextEdit" is running'])) !== "false")
-		throw new HarnessError("textedit-selftest: TextEdit still running after the foreign document closed");
+
+	let during = "";
+	try {
+		await openSaveDialog();
+		const fixture = textEditFixture?.name ?? "";
+		during = await openForeign();
+		await closeTextEdit();
+		const fixtureGone = !(await documentOpen(fixture));
+		results.push(
+			`${fixtureGone && (await documentOpen(during)) ? "PASS" : "FAIL"} cleanup closed the fixture, foreign document opened during the row kept open`,
+		);
+	} catch (error) {
+		if (!(error instanceof HarnessError)) throw error;
+		results.push(
+			`FAIL cleanup closed the fixture, foreign document opened during the row kept open (${error.message})`,
+		);
+	} finally {
+		await closeTextEdit();
+		if (during) await closeForeign(during);
+	}
+
 	let cycle = "";
 	try {
 		await openSaveDialog();

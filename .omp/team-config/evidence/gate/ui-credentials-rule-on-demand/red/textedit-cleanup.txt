@@ -1,5 +1,6 @@
-$ bun harness.ts textedit-selftest   # selftest of the fix commit, cleanup of adfb490d3d (old)
-FAIL foreign document kept open
+$ bun harness.ts textedit-selftest   # selftest of row 6.1, harness cleanup as of 9e6db8c029 (close every document saving no, then quit)
+FAIL fixture refused, foreign document opened before kept open
+FAIL cleanup closed the fixture, foreign document opened during the row kept open
 PASS TextEdit not left running after a fixture cycle
 result: FAIL
 exit: 1
