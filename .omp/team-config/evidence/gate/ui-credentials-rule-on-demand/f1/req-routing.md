@@ -9,9 +9,9 @@ Level: unit for the scenarios kept at that level, real-surface for three (design
   preserved`.
 - RED `red/check-text-delivered.txt`: `check-text.ts delivered` on the unchanged files, `FAIL delivered` for every
   delivered block.
-- GREEN `f1/green.txt` on the head: the three test files 108 pass, 0 fail; `check-text.ts check` `result: PASS`.
+- GREEN `f1/green.txt` on the head `44e0fade99`: the three test files 109 pass, 0 fail; `check-text.ts check` `result: PASS`.
 - Real-surface scenarios: `f1/driver-run-named.md`, `f1/content-search-outside-qa.md`,
   `f1/gate-report-outside-qa.md` (all PASS; each session read the rule before its first driving call or the first
   call naming driver output).
 
-Result: PASS.
+Result: PASS
