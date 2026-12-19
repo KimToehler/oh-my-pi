@@ -1,45 +1,19 @@
 # Review
 
-- **Verdict**: REJECT
-- **Reviewed digest**: c29f32e9fd93411b92b4e0e94c15c71b9a12176c0bb595e71e3c12055144e6d8
+- **Verdict**: OKAY
+- **Reviewed digest**: c02b9cbdffd464abacae52c9ed0326dd985c7765d1a98a42af7649432499f261
 - **Depth**: risky
-- **Reviewer**: plan-reviewer, PlanReviewR7A, PlanReviewR7B
-- **Verifier**: blocker-verifier, TriageR7
-- **Models**: PlanReviewR7A openai-codex/gpt-6.1-sol, PlanReviewR7B openai-codex/gpt-6.1-sol, TriageR7 openai-codex/gpt-6.1-sol
-- **Round**: 7
+- **Reviewer**: plan-reviewer, PlanDeltaR8
+- **Verifier**: blocker-verifier, none
+- **Models**: PlanDeltaR8 openai-codex/gpt-6.1-sol
+- **Round**: 8
 - **Warnings**: none
-- **Awaiting**: exhaustion
+- **Awaiting**: none
 - **Override**: none
 
 ## Blockers
 
-### Scope A (PlanReviewR7A)
-
-1. **Area**: Security — manual-folder HTTP server
-   **Defect**: The planned loopback server lacks a Host check. While it serves a normal project folder containing credentials or personal data, an attacker-controlled browser origin can use DNS rebinding to read files inside that folder. Path containment does not prevent this disclosure, which is irreversible once exfiltrated.
-   **Evidence**: openspec/changes/persona-workshop-skill/design.md:164 specifies loopback binding, method checks and filesystem containment, but no authority check. The repository already documents this attack at packages/stats/src/server.ts:477-482 and rejects unsafe Host values at :512-519; packages/stats/test/server-host-guard.test.ts:25-40 covers attacker-controlled names.
-   **Change**: Require the delivered server to accept only its exact serving authority before resolving files. Add a negative control using an attacker-controlled Host and a planted confidential file.
-   - confirmed, blocking, protected: Design.md:164 specifies binding, methods and filesystem containment without validating serving authority. A rebinding request can therefore read an in-folder confidential file; containment does not reject it. packages/stats/src/server.ts:477-482 documents this exact attack and :512-519 guards against it. This is a delivered security defect reaching credentials or personal data, regardless of planned checks.
-
-2. **Area**: Correctness — OpenDesign agent selection
-   **Defect**: The plan requires displaying every listed agent, but adopts server instructions permitting only two user-facing product names. With the five-agent listing the plan describes, the skill cannot satisfy both contracts. An ordinary request without an agent therefore cannot produce the required choice list. This is reversible, but breaks the adapter criterion.
-   **Evidence**: openspec/changes/persona-workshop-skill/design.md:102 requires every agent's name or product name; specs/persona-workshop/spec.md:155-165 requires all listed agents to appear. .omp/team-config/evidence/gate/persona-workshop-skill/fixture/FORMATS.md:31 lists AMR, Claude Code, Codex CLI, BYOK OpenCode and Pi, while fixture/od-instructions.txt:1 permits only OpenDesign Cloud and Local Codex. packages/coding-agent/src/sdk.ts:5053-5063 injects those server instructions into the prompt.
-   **Change**: Resolve the supported display-name contract and mapping for every selectable agent. Do not silently hide agents or relabel unrelated runtimes as one of the two products.
-   - confirmed, blocking: Design.md:102 and spec.md:155-165 require presenting every listed agent. fixture/FORMATS.md:31 lists five distinct agents but supplies product mappings for only amr and codex; fixture/od-instructions.txt:1 permits only OpenDesign Cloud and Local Codex in replies. Those instructions are adopted by the planned stub and injected by sdk.ts:5053-5063. An ordinary request without an agent encounters incompatible display contracts, defeating the required selection behavior. A later check exposing that contradiction does not resolve it.
-
-3. **Area**: Correctness — requirements reaching the design tool
-   **Defect**: The concrete submission format requires only requirement IDs and titles, not their behavioral content. A requirement titled “Consent” can contain explicit opt-in and cancellation rules that never reach generation, while every planned ID-presence check passes. The generated design can therefore miss the workshop's requirements; resulting design work is reversible but defeats the stated value.
-   **Evidence**: openspec/changes/persona-workshop-skill/specs/persona-workshop/spec.md:68 requires the design to receive the requirements with their IDs. tasks.md:19 and .omp/team-config/evidence/gate/persona-workshop-skill/fixture/FORMATS.md:48 reduce the create submission to every ID with its title. design.md:193 checks IDs, not delivery of the requirement statements.
-   **Change**: Require the create submission to carry each requirement's complete behavioral statement and relevant constraints, alongside its ID. Exercise a requirement whose material constraint is absent from its title.
-   - confirmed, blocking: Spec.md:68 requires delivering the requirements, whereas tasks.md:19 and fixture/FORMATS.md:48 concretely require only IDs and titles in the submission. A generic title can omit its requirement's behavioral constraints. Design.md:193 and task 1.7 check ID presence, not those statements. Thus a submission can satisfy the concrete format and planned checks while withholding behavior needed to generate the intended design.
-
-### Scope B (PlanReviewR7B)
-
-4. **Area**: Quality and verification — missing material branch coverage
-   **Defect**: The planned sessions can all pass without exercising snippet-only research, boundary-refused assets, or an agent-listing error. Consequently, they cannot establish the promised behaviour for these ordinary inputs: fetching or marking snippet-derived claims, separating boundary gaps without widening access, and stopping rather than starting a run after listing fails. Incorrect documentation is reversible; widening browser access or starting unintended runs can have consequences beyond the written artifacts.
-   **Evidence**: specs/persona-workshop/spec.md:23-26 requires the snippet-only case, but design.md:181 assigns r1 only fetched fixture sources and the unsourced draft. spec.md:104-107 requires handling boundary-refused assets, while design.md:198 explicitly permits that scenario to remain unexercised and tasks.md:8 excludes external assets from the fixtures. spec.md:140 requires no run and manual fallback when listing fails; design.md:206 explicitly omits a failing-list_agents session. Paths are under openspec/changes/persona-workshop-skill/.
-   **Change**: Extend the existing session scenarios: provide a snippet-only claim in r1; deliberately refuse an external fixture asset in r4 and inspect its separately reported gap and unchanged boundary; return a list_agents error in r5 and inspect the reply and absence of start_run. Retain the actual outputs and interactions for direct QA judgment; no model-behaviour scoring command is needed.
-   - confirmed, blocking, protected: The three named branches lack guaranteed exercising sessions: design.md:181 supplies fetched sources and an unsourced draft rather than snippet-only support; :198 explicitly allows boundary-refused assets to remain unexercised; :206 explicitly omits a list_agents failure. Tasks 1.2 and 3.1 preserve those omissions. Empty-list coverage does not exercise a failed tool call, and popup isolation does not establish correct reporting of missing assets. These are material research, boundary-handling and run-authorization behaviors without planned checks that could fail on the named branch failures; gate.md excludes none from blocking.
+none
 
 ## Residuals
 
@@ -122,3 +96,8 @@ none
 - Repairable evidence checks: tasks.md:14 verifies only a skill-absence marker and an excerpt's existence; tasks.md:37 checks Head/Skill markers and r1–r7 checkers but not the happy/edge captures, regression result, scenario-level RED/baseline-pass citations or actual head binding. Strengthen evidence-integrity validation and negative selftests during apply. The planned sessions themselves remain the behavioural proof.
 - Task-level deterministic review: 1.1–1.6 have substantive fixture assertions/selftests, and 1.7 specifies negative fixtures per checker rejection. Tasks 2.1–2.3 have only partial text checks: their commands can pass with missing trigger words/sections or misplaced README wording. Repair those delivered-text assertions during apply; this is not independently blocking because the real-session runs and F2 inspect the delivered behaviour and text.
 - The Expensive runs policy is present at design.md:216, stops on the first failure, distinguishes harness failures and carries the merging-tree capture without a default-branch rerun. No additional expensive-run blocker found.
+
+### PlanDeltaR8 (round 8)
+
+- PROCESS 4 — tasks.md:12 requires the snippet sentence in search.html and no other forum file, although snippet-claim.txt must also contain it. Exclude that fixture-data file from the uniqueness check. Nonblocking: a repairable proof-command defect under the stated apply/F2 workflow.
+- CHECK 4 — specs/persona-workshop/spec.md:170 requires a further-agent count even when listing fails. Scope that count to successful listings; allow an explicitly unknown count after failure. Nonblocking: design.md D7 already specifies the correct delivered behaviour—no run and manual fallback.
