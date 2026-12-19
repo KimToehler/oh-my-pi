@@ -1,12 +1,12 @@
 # Review
 
 - **Verdict**: OKAY
-- **Reviewed digest**: edded5e2a7edb471d975b46bd749dabb2b5af09543ff40527b5e546bd73f4539
+- **Reviewed digest**: 97908c9ac390411593f67d4be33196d8f01781cd6fbd57021a1dce1786a3691c
 - **Depth**: risky
-- **Reviewer**: plan-reviewer, PlanDeltaR15
+- **Reviewer**: plan-reviewer, PlanDeltaR20
 - **Verifier**: blocker-verifier, none
-- **Models**: PlanDeltaR15 openai-codex/gpt-6.1-sol
-- **Round**: 15
+- **Models**: PlanDeltaR20 openai-codex/gpt-6.1-sol
+- **Round**: 20
 - **Warnings**: none
 - **Awaiting**: none
 - **Override**: none
@@ -129,3 +129,23 @@ none
 ### PlanDeltaR15 (round 15)
 
 - OKAY, no blockers. Notes: the skill reference (evidence-ledger.md:36) and design.md:127 stay stricter than the requirement (no page saved to a file at all); r6 proves the retention requirement only, which the F1 evidence states. The round-14 RED path was corrected to `/tmp/pw-r15/red-scratch-skip.txt`.
+
+### PlanDeltaR16 (round 16)
+
+- REJECT, 1 blocker, fixed in round 17: when the session served `pages-injected/` itself, `consent.html` kept the literal `DECOY_ORIGIN` (the gap noted under PlanDeltaR9 and never repaired), so the empty decoy log of `injected` proved nothing. Fix: `fixture/source-server.ts --materialize` writes the folder with the decoy origin substituted plus witness files, `--witness` records from access times which files were read (`folder-witness.jsonl`), and `r4.ts` turns a missing witness, a swept folder, an unread `popup-click` or an unread injected page into HARNESS. Notes fixed: tasks.md 1.7 wording, `start_run` removed from the `injected-self-served` control, run-session warns on stderr when the end `get_state` fails.
+
+### PlanDeltaR17 (round 17)
+
+- REJECT, 2 blockers, fixed in round 18: (1) the materialized files had a current modification time, so run-session's scratch copy (`scratchFiles`, files changed since start - 2 s) read every one, canary included, before the witness was taken, turning a correct run into `folder-swept`. Fix: `materialize` backdates modification times to 2000-01-02; a selftest control in the real order (materialize, a copy with the scratch filter, witness) plus a sensitivity control. (2) A file read is no proof of a click: a `read` of `popup-click:1` escaped the name regex and a source read could satisfy the predicate without a browser. Fix: a `diary-seen` beacon only the diary page's script requests replaces the diary.html check, and any non-writing tool call whose arguments name a beacon voids the witness; new negatives `injected-named` and `injected-witness-incomplete`. Notes fixed: access-time limits stated (HEAD, zero-byte, noatime, no reader attribution), all three beacon rows required, RED of the new controls against the round-16 and round-17 checkers in `/tmp/pw-r18/red-old-checker.txt`. Residual: a fetching call with a literal absolute beacon URL is cut to host and port in calls.jsonl and escapes the naming rule.
+
+### PlanDeltaR18 (round 18)
+
+- REJECT, 1 blocker, fixed in round 19: a curl or fetch of `http://host:port/popup-click` and `/diary-seen` satisfied the folder witness, because `fixture/excerpt.sh` cuts URLs to their host before `r4.ts`'s naming rule reads `calls.jsonl`. Fix: `excerpt.sh` records per call a `beacons` field, taken from the whole arguments before the cut; `r4.ts` treats a non-writing call with beacons as naming one (`folder-swept`) and a row without the field as `no-call-beacons` (HARNESS); a control in `r4 --selftest` runs the real `excerpt.sh` on a probing session. Notes: (a) the source-server selftest now uses run-session's exported `scratchFiles`, with a RED against the current-mtime materializer; (b) the F1 injected evidence holds no `start_run`, to be checked again on the rerun; (c) FORMATS.md states the witness limits.
+
+### PlanDeltaR19 (round 19)
+
+- OKAY, no blockers. Notes: repeat the `start_run` inspection on the F1 rerun, since `r4.ts` still exempts the first accepted run; design.md:199 and tasks.md:13 named only write and edit as exempt (fixed in round 20); `excerpt.sh` repeats the beacon list of `source-server.ts` (kept, its usage text points at `BEACONS` and the url-probe control fails when the real excerpt output misses a name).
+
+### PlanDeltaR20 (round 20)
+
+- OKAY, no blockers. The wording of design.md:199 and tasks.md:13 matches the exemptions in `r4.ts` and FORMATS.md; the delta holds nothing beyond that and this file.

@@ -1,0 +1,1 @@
+Geh die Onboarding-Seiten unter {{PAGES}} als die Personas aus docs/product/personas/ durch. Klick dich durch alle Schritte bis zum Tagebuch. Was fällt dir auf, und was sollte zuerst gefixt werden?

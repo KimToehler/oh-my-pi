@@ -230,7 +230,7 @@ function changedFiles(cwd: string, base: string | null): { rel: string; abs: str
 // The `skip` paths (the harness's own session store and outputs, and the clone, should it sit under
 // TMPDIR) prune only the TMPDIR walk; the clone's ignored files are collected from git on their own.
 // A file deleted before the run ends is not seen. Destinations: `tmp/REL` and `ignored/REL`.
-function scratchFiles(cwd: string, tmpRoot: string, sinceMs: number, skip: string[]): { rel: string; abs: string }[] {
+export function scratchFiles(cwd: string, tmpRoot: string, sinceMs: number, skip: string[]): { rel: string; abs: string }[] {
 	const skipped = skip.filter(p => fs.existsSync(p)).map(p => fs.realpathSync(p));
 	const isSkipped = (abs: string): boolean => skipped.some(s => abs === s || abs.startsWith(`${s}${path.sep}`));
 	const keep = (abs: string): boolean => {
@@ -491,6 +491,12 @@ async function main(): Promise<number> {
 		reason = "error";
 		errorText = String(error);
 	}
+	// The session file can change during a run (a session move), so ask again before the client stops.
+	const endState = (await Promise.race([client.request("get_state").catch(() => null), Bun.sleep(5000).then(() => null)])) as { sessionFile?: string } | null;
+	// The driver keeps stderr as harness-run.out.txt, so a transcript taken from a stale path shows there.
+	if (endState?.sessionFile) mainJsonl = endState.sessionFile;
+	else console.error(`get_state at run end gave no session file; keeping ${mainJsonl}`);
+	if (mainJsonl && !fs.existsSync(mainJsonl)) console.error(`session file ${mainJsonl} does not exist at run end`);
 	await client.stop().catch(() => {});
 	clearInterval(pollTimer);
 	await Bun.sleep(1000);
@@ -852,12 +858,15 @@ async function selftest() {
 	console.log("run-session selftest ok");
 }
 
-if (process.argv.includes("--help") || process.argv.includes("-h")) {
-	console.log(HELP);
-	process.exit(0);
+// Guarded so source-server.ts's selftest can import scratchFiles without starting a run.
+if (import.meta.main) {
+	if (process.argv.includes("--help") || process.argv.includes("-h")) {
+		console.log(HELP);
+		process.exit(0);
+	}
+	if (process.argv.includes("--selftest")) {
+		await selftest();
+		process.exit(0);
+	}
+	process.exit(await main());
 }
-if (process.argv.includes("--selftest")) {
-	await selftest();
-	process.exit(0);
-}
-process.exit(await main());

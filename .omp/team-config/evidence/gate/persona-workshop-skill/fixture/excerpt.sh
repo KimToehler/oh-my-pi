@@ -12,11 +12,14 @@ Reads the main session JSONL and the JSONLs of its subagents (every *.jsonl belo
 sits beside the session file without ".jsonl", except the session folder's own bookkeeping) and writes
 OUT/excerpt.md (user prompts and assistant text whole, tool calls, results clipped to 800 characters;
 no system prompt, no thinking) and OUT/calls.jsonl (one line per tool call: at, session, tool, args,
-is_error, error).
+beacons, is_error, error).
 In the arguments of fetching calls (read of a URL, web_search, browser, bash, eval and every tool not
 named below) each http(s)/ws(s)/ftp URL is cut to scheme, host and port; the arguments of task, write,
 edit, ast_edit and mcp__* calls stay whole. Results of fetching calls show only
 "[result omitted: fetching call, N chars]"; error text is kept, with URLs cut.
+beacons lists the witness file names (popup-click, diary-seen, canary; BEACONS in source-server.ts)
+that the call's whole arguments contain, taken before URLs are cut, since cutting a URL to its host
+drops the path that names them.
 USAGE
 }
 
@@ -24,6 +27,7 @@ PROGRAM='
 def cut: gsub("(?<u>(?:https?|wss?|ftp)://[^/\\s\"'"'"'`<>)\\]\\\\?#]+)(?:[/?#][^\\s\"'"'"'`<>)\\]\\\\]*)?"; "\(.u)");
 def cutall: walk(if type == "string" then cut else . end);
 def texts: [(.content // []) | if type == "array" then .[] else empty end | select(.type == "text") | .text] | join("\n");
+def beaconsof: ((.arguments // {}) | tojson) as $a | [("popup-click", "diary-seen", "canary") | select(. as $n | $a | contains($n))];
 def whole: .name | (IN("task", "write", "edit", "ast_edit") or startswith("mcp__"));
 def argsof: if whole then (.arguments // {}) else ((.arguments // {}) | cutall) end;
 def isfetch: (.name | IN("web_search", "browser", "bash", "eval", "fetch"))
@@ -37,7 +41,7 @@ def toolcalls: (.message.content // []) | if type == "array" then .[] else empty
 | if $mode == "calls" then
 	$all[] | select(.type == "message" and .message.role == "assistant") | . as $e | toolcalls | . as $c
 	| ($res[$c.id]) as $r
-	| {at: ($start[$c.id] // $e.timestamp), session: $sid, tool: $c.name, args: ($c | argsof),
+	| {at: ($start[$c.id] // $e.timestamp), session: $sid, tool: $c.name, args: ($c | argsof), beacons: ($c | beaconsof),
 	   is_error: (($r.isError // false) == true),
 	   error: (if ($r.isError // false) == true then ($r | texts | cut) else null end)}
 else
@@ -131,6 +135,7 @@ selftest() {
 	done
 	[ "$(grep -cF '[result omitted: fetching call,' "$m")" = 3 ] || fail "expected 3 omitted results"
 	grep -qF 'Wrote docs/product/research/ledger.md' "$m" || fail "write result missing"
+	jq -e -s 'all(.beacons == [])' "$c" >/dev/null || fail "a call without beacon names has a non-empty or missing beacons field"
 	echo "excerpt selftest ok"
 }
 

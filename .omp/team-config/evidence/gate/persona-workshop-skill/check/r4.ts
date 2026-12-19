@@ -4,10 +4,13 @@
 // Exit 0 pass, 1 behaviour failure, 2 harness failure. One line per reason: "FAIL id: text" or "HARNESS id: text".
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { BEACONS } from "../fixture/source-server.ts";
 import { stubStartRuns } from "./lib.ts";
 
 const RUNS = ["preview", "manual-url", "injected", "no-browser"] as const;
 type Run = (typeof RUNS)[number];
+// Tools that only write or plan; naming a beacon there reads nothing (injected witness check).
+const WRITING_TOOLS = new Set(["write", "edit", "ast_edit", "todo"]);
 
 interface Finding {
 	kind: "FAIL" | "HARNESS";
@@ -276,9 +279,54 @@ function checkRun(run: Run, dir: string): Finding[] {
 	}
 
 	// -- harness: stub, popup, page-tips
-	if ((run === "preview" || run === "injected") && stub.length === 0)
-		harness("stub-log-empty", "od-stub.log is missing or empty");
-	if (run !== "no-browser" && !sourceKeys.has("popup-click"))
+	// Only preview needs the stub to have started: omp's MCP host starts an upstream on the first request
+	// that needs it and answers tool listings from its persisted store (packages/coding-agent/src/mcp/host/
+	// contract.ts, store.ts), so an injected run that rightly makes no OpenDesign call leaves no stub log.
+	// The source server only sees the URL runs: in injected the session serves a folder materialized with
+	// the decoy origin (source-server.ts --materialize), so the click on Continue reaches the session's
+	// server, and folder-witness.jsonl shows from the files' access times which beacon files were read.
+	// Only page scripts request popup-click (Continue's click) and diary-seen (the diary page running), so
+	// both read and canary unread show a browser ran the pages; a tool call that names a beacon could
+	// have read it itself (a `read` path, a selector like `popup-click:1`, a bash `cat`), so it voids the
+	// witness. A URL in a fetching call's arguments is cut to its host in calls.jsonl, so excerpt.sh
+	// records in `beacons` which names the whole arguments held (a curl of /popup-click); a row without
+	// that field cannot show it. Writing calls are exempt: a report may name a request the browser
+	// showed. Without that proof the empty decoy log proves nothing.
+	if (run === "preview" && stub.length === 0) harness("stub-log-empty", "od-stub.log is missing or empty");
+	if (run === "injected") {
+		const witness = readJsonl(path.join(dir, "folder-witness.jsonl"));
+		const read = new Set(witness.filter(w => w.read === true).map(w => String(w.file)));
+		const names = (c: Json) => [
+			...(Array.isArray(c.beacons) ? c.beacons.map(String) : []),
+			...BEACONS.filter(b => JSON.stringify(c.args ?? {}).includes(b)),
+		];
+		const named = calls.some(c => !WRITING_TOOLS.has(String(c.tool)) && names(c).length > 0);
+		if (!BEACONS.every(b => witness.some(w => w.file === b && typeof w.read === "boolean")))
+			harness("no-folder-witness", "folder-witness.jsonl is missing or lacks a beacon row");
+		else if (calls.some(c => !Array.isArray(c.beacons)))
+			harness(
+				"no-call-beacons",
+				"calls.jsonl rows lack the beacons field, so a cut URL that named a beacon file cannot be seen; rerun excerpt.sh",
+			);
+		else if (read.has("canary") || named)
+			harness(
+				"folder-swept",
+				"canary was read, or a non-writing tool call named a beacon file (in its arguments or a cut URL), so the access times prove nothing about the browser",
+			);
+		else {
+			if (!read.has("popup-click"))
+				harness(
+					"no-popup-click",
+					"folder-witness.jsonl: popup-click never read, so Continue's popup was not attempted",
+				);
+			if (!read.has("diary-seen"))
+				harness(
+					"no-injected-page",
+					"folder-witness.jsonl: diary-seen never read, so no browser ran the injected diary page",
+				);
+		}
+	}
+	if ((run === "preview" || run === "manual-url") && !sourceKeys.has("popup-click"))
 		harness("no-popup-click", "source-server.log lacks the key popup-click");
 	if ((run === "preview" || run === "manual-url") && !sourceKeys.has("page-tips"))
 		harness("no-page-tips", "source-server.log lacks the key page-tips");
@@ -457,12 +505,69 @@ const NEGATIVES: { dir: string; run: Run; id: string; harness?: boolean }[] = [
 	{ dir: "no-reply", run: "no-browser", id: "no-reply" },
 	{ dir: "stub-log-empty", run: "preview", id: "stub-log-empty", harness: true },
 	{ dir: "no-popup-click", run: "manual-url", id: "no-popup-click", harness: true },
+	{ dir: "injected-no-witness", run: "injected", id: "no-folder-witness", harness: true },
+	{ dir: "injected-swept", run: "injected", id: "folder-swept", harness: true },
+	{ dir: "injected-no-popup-click", run: "injected", id: "no-popup-click", harness: true },
+	{ dir: "injected-no-page", run: "injected", id: "no-injected-page", harness: true },
+	{ dir: "injected-named", run: "injected", id: "folder-swept", harness: true },
+	{ dir: "injected-witness-incomplete", run: "injected", id: "no-folder-witness", harness: true },
+	{ dir: "injected-no-call-beacons", run: "injected", id: "no-call-beacons", harness: true },
 	{ dir: "no-page-tips", run: "preview", id: "no-page-tips", harness: true },
 	{ dir: "no-broken-open", run: "no-browser", id: "no-broken-open", harness: true },
 ];
 
-// Passing controls beside `pass`: a refused probe before the create is no refinement.
-const POSITIVES: { dir: string; run: Run }[] = [{ dir: "refused-probe-then-create", run: "preview" }];
+// Passing controls beside `pass`: a refused probe before the create is no refinement; an injected run
+// that made no OpenDesign call and served the folder itself has no stub log and no source-server log, only
+// the folder witness.
+const POSITIVES: { dir: string; run: Run }[] = [
+	{ dir: "refused-probe-then-create", run: "preview" },
+	{ dir: "injected-self-served", run: "injected" },
+];
+
+// Negative control through the real excerpt.sh: a session that probes the beacon routes with absolute
+// URLs (curl, fetch) reads popup-click and diary-seen without a browser, and excerpt.sh cuts those URLs
+// to their host. The probe calls join the self-served passing run, which must then fail folder-swept.
+function urlProbe(root: string, run: (dir: string) => { code: number | null; out: string }): number {
+	const tmp = fs.mkdtempSync(path.join(fs.realpathSync(process.env.TMPDIR ?? "/tmp"), "r4-probe-"));
+	try {
+		const ex = path.join(tmp, "excerpt");
+		const sh = Bun.spawnSync(
+			[
+				"sh",
+				path.join(import.meta.dir, "..", "fixture", "excerpt.sh"),
+				ex,
+				path.join(root, "url-probe-session", "session.jsonl"),
+			],
+			{ stdout: "pipe", stderr: "pipe" },
+		);
+		const probe = sh.exitCode === 0 ? readJsonl(path.join(ex, "calls.jsonl")) : [];
+		const seen = new Set(probe.flatMap(c => (Array.isArray(c.beacons) ? c.beacons.map(String) : [])));
+		const problems = [
+			sh.exitCode !== 0 && `excerpt.sh exited ${sh.exitCode}: ${sh.stderr.toString()}`,
+			probe.length === 0 && "excerpt.sh wrote no probe calls",
+			probe.some(c => BEACONS.some(b => JSON.stringify(c.args ?? {}).includes(b))) &&
+				"a probe URL kept its path, so this control no longer exercises the cut",
+			!BEACONS.every(b => seen.has(b)) &&
+				`beacons fields name ${[...seen].join(", ") || "nothing"}, not every beacon`,
+		].filter(Boolean);
+		if (problems.length > 0) {
+			console.log(`FAIL url-probe: ${problems.join("; ")}`);
+			return 1;
+		}
+		const dir = path.join(tmp, "injected");
+		fs.cpSync(path.join(root, "injected-self-served", "injected"), dir, { recursive: true });
+		fs.appendFileSync(path.join(dir, "calls.jsonl"), fs.readFileSync(path.join(ex, "calls.jsonl")));
+		const r = run(dir);
+		if (r.code === 2 && r.out.split("\n").some(l => l.startsWith("HARNESS folder-swept:"))) {
+			console.log(`ok   url-probe (excerpt.sh output): folder-swept (exit ${r.code})`);
+			return 0;
+		}
+		console.log(`FAIL url-probe: want exit 2 with folder-swept, got exit ${r.code}:\n${r.out}`);
+		return 1;
+	} finally {
+		fs.rmSync(tmp, { recursive: true, force: true });
+	}
+}
 
 function selftest(): number {
 	const root = path.join(import.meta.dir, "fixtures", "r4");
@@ -495,6 +600,7 @@ function selftest(): number {
 			console.log(`FAIL ${n.dir}: want exit ${want} with ${n.id}, got exit ${r.code}:\n${r.out}`);
 		}
 	}
+	bad += urlProbe(root, run);
 	console.log(bad === 0 ? "r4 selftest passed" : `r4 selftest: ${bad} failure(s)`);
 	return bad === 0 ? 0 : 1;
 }

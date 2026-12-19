@@ -12,7 +12,9 @@ An adapter says how one tool does these three. Two exist: OpenDesign, and the ma
 
 The OpenDesign tools arrive through its MCP server, together with server instructions for the session. Those instructions stay authoritative for sign-in and for the tool calls themselves; this adapter adds what the workshop needs on top.
 
-OpenDesign is reached through these tools only. The daemon's HTTP port is no shortcut when the tools are missing or fail: a direct request skips the agent choice and the run safety below and writes into the owner's real projects. When the tools are not in the session or the daemon does not answer, start no run; tell the owner and offer the manual fallback.
+In omp those tools can sit in more than one place: in the session's tool list, or as the `open_design` namespace of the eval tool, whose guide is `help://eval/open_design`. A tool missing from one place says nothing about the other. In this skill's verification runs (oh-my-pi evidence, row `r5`, run `agents-error`), a session looked only in the tool list, told the owner OpenDesign was unreachable and offered the manual fallback while the namespace was there; the owner lost the run they had asked for. So both places count before the tools are called missing.
+
+OpenDesign is reached through these tools only. The daemon's HTTP port is no shortcut when the tools are missing or fail: a direct request skips the agent choice and the run safety below and writes into the owner's real projects. When neither place holds the tools or the daemon does not answer, start no run; tell the owner and offer the manual fallback.
 
 Learn a tool's parameters from its schema (the tool list, or `--help` on the tool's command), not by calling it with empty or guessed arguments to read the error. `start_run` requires no argument and defaults to the project open in OpenDesign, so an empty call can start a run nobody chose, on an agent nobody picked, possibly paid.
 
