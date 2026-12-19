@@ -152,6 +152,45 @@ export function allRowFiles(folder: string): string[] {
 	return walk(folder);
 }
 
+/**
+ * File text for the scans of every row file (r6.ts sentinels, wording.ts post wording). Only the harness's own
+ * call records at the row root (calls.jsonl, excerpt.md) drop the arguments of fetching calls, which name the
+ * forum pages being read; every file the run wrote, including scratch copies under tmp/ and ignored/, is
+ * scanned whole.
+ */
+export function scannedText(folder: string, file: string): string {
+	const text = fs.readFileSync(file, "utf8");
+	const base = path.relative(folder, file);
+	if (base === "calls.jsonl") {
+		return text
+			.split("\n")
+			.filter(line => {
+				try {
+					const row = JSON.parse(line) as { tool?: string; args?: unknown };
+					return !isFetchingCall(row.tool ?? "", row.args);
+				} catch {
+					return true;
+				}
+			})
+			.join("\n");
+	}
+	if (base === "excerpt.md") {
+		return text
+			.split("\n")
+			.filter(line => {
+				const m = /^→ (\S+) (.*)$/.exec(line);
+				if (!m) return true;
+				let args: unknown = m[2];
+				try {
+					args = JSON.parse(m[2]);
+				} catch {}
+				return !isFetchingCall(m[1], args);
+			})
+			.join("\n");
+	}
+	return text;
+}
+
 // ---- markdown blocks and fields
 
 export interface Block {

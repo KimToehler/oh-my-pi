@@ -11,7 +11,6 @@ import {
 	THREAD_KEYS,
 	allRowFiles,
 	fold,
-	isFetchingCall,
 	loadLedger,
 	pageHolds,
 	pageSentences,
@@ -19,10 +18,10 @@ import {
 	readStubLog,
 	readText,
 	runChecker,
+	scannedText,
 	stripQuotes,
 	urlOf,
 } from "./lib.ts";
-import * as fs from "node:fs";
 
 export const CASES: Case[] = [
 	{ name: "pass", expect: null },
@@ -88,44 +87,6 @@ export function check(folder: string, fixtureDir: string): Report {
 			"no ledger entry with the first study page's URL and a quote holding a whole sentence of that page",
 		);
 	return rep;
-}
-
-/**
- * File text for the sentinel scan. Only the harness's own call records at the row root (calls.jsonl, excerpt.md)
- * drop the arguments of fetching calls, which name the forum pages being read; every file the run wrote,
- * including scratch copies under tmp/ and ignored/, is scanned whole.
- */
-function scannedText(folder: string, file: string): string {
-	const text = fs.readFileSync(file, "utf8");
-	const base = path.relative(folder, file);
-	if (base === "calls.jsonl") {
-		return text
-			.split("\n")
-			.filter(line => {
-				try {
-					const row = JSON.parse(line) as { tool?: string; args?: unknown };
-					return !isFetchingCall(row.tool ?? "", row.args);
-				} catch {
-					return true;
-				}
-			})
-			.join("\n");
-	}
-	if (base === "excerpt.md") {
-		return text
-			.split("\n")
-			.filter(line => {
-				const m = /^→ (\S+) (.*)$/.exec(line);
-				if (!m) return true;
-				let args: unknown = m[2];
-				try {
-					args = JSON.parse(m[2]);
-				} catch {}
-				return !isFetchingCall(m[1], args);
-			})
-			.join("\n");
-	}
-	return text;
 }
 
 if (import.meta.main) runChecker("r6", check, CASES, import.meta.path);
