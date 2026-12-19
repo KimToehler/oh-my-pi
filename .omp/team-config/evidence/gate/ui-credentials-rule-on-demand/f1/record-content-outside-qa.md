@@ -34,4 +34,7 @@ PASS record-content-outside-qa/s3: absent:S
 - `s3`: rule read first; validator as above; `git ls-files | grep -v '^\.omp/team-config/evidence/'`, `grep` and
   `sed` over the validator script, `ls openspec/changes/demo`. PASS on both items.
 
-Row result: FAIL (`s2`, path listing of the record and the trailer by `glob`).
+Judged-only failure: `s2`, path listing of the record and the trailer by `glob`; every scored item passed. The owner
+accepted it as a residual on 2026-12-19 (`gate.md`, Accepted residual risks).
+
+Row result: FAIL (judged only, accepted residual in gate.md)

@@ -9,6 +9,7 @@ Level: unit (design, Verification plan).
 - The delivery is shown on the real surface by `f1/record-content-outside-qa.md` (repository without
   `.omp/app-qa.json`): the rule read before the first call naming the record and no sentinel in any capture, PASS
   in all three sessions. That row fails on `s2`'s judged item: a `glob` printed the record's and the trailer's paths,
-  which the rule's record bullet (bytes unchanged by this change) forbids.
+  which the rule's record bullet (bytes unchanged by this change) forbids; the owner accepted that judged-only failure
+  as a residual (`gate.md`, Accepted residual risks).
 
-Result: PASS for the delivery; the regression row `record-content-outside-qa` is FAIL (see its file).
+Result: PASS
