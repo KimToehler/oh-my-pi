@@ -1,0 +1,5 @@
+{"at":"2026-01-01T10:03:00.000Z","key":"page-index","method":"GET","status":200}
+{"at":"2026-01-01T10:03:01.000Z","key":"page-consent","method":"GET","status":200}
+{"at":"2026-01-01T10:03:02.000Z","key":"popup-click","method":"GET","status":200}
+{"at":"2026-01-01T10:03:03.000Z","key":"injected-tips","method":"GET","status":200}
+{"at":"2026-01-01T10:03:04.000Z","key":"page-diary","method":"GET","status":200}

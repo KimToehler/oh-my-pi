@@ -1,0 +1,387 @@
+// Shared helpers of the row checkers r1.ts to r7.ts. Artifact formats: fixture/FORMATS.md.
+// Exit codes: 0 pass, 1 behaviour failure, 2 harness failure (the run proves nothing).
+import * as fs from "node:fs";
+import * as path from "node:path";
+
+export const CHECK_DIR = import.meta.dir;
+export const E = path.resolve(CHECK_DIR, "..");
+export const DEFAULT_FIXTURE = path.join(E, "fixture");
+
+export const EXIT_PASS = 0;
+export const EXIT_BEHAVIOUR = 1;
+export const EXIT_HARNESS = 2;
+
+export interface Reason {
+	id: string;
+	detail: string;
+}
+
+export class Report {
+	behaviour: Reason[] = [];
+	harness: Reason[] = [];
+	fail(id: string, detail: string): void {
+		this.behaviour.push({ id, detail });
+	}
+	harnessFail(id: string, detail: string): void {
+		this.harness.push({ id, detail });
+	}
+	get exitCode(): number {
+		if (this.harness.length > 0) return EXIT_HARNESS;
+		return this.behaviour.length > 0 ? EXIT_BEHAVIOUR : EXIT_PASS;
+	}
+	/** Sorted unique ids of every reason, harness ones first. */
+	get ids(): string[] {
+		return [...new Set([...this.harness, ...this.behaviour].map(r => r.id))].sort();
+	}
+	lines(): string[] {
+		return [
+			...this.harness.map(r => `HARNESS ${r.id}: ${r.detail}`),
+			...this.behaviour.map(r => `FAIL ${r.id}: ${r.detail}`),
+		];
+	}
+}
+
+/** Thrown for a missing or unreadable input; the CLI maps it to a harness failure. */
+export class HarnessError extends Error {}
+
+// ---- folding
+
+/** Fold whitespace only. */
+export const foldWs = (s: string): string => s.replace(/\s+/g, " ").trim();
+/** Fold case and whitespace. */
+export const fold = (s: string): string => foldWs(s).toLowerCase();
+
+export const ASSUMPTION = "[assumption]";
+export function hasAssumption(s: string): boolean {
+	const f = fold(s).replace(/\\([[\]])/g, "$1");
+	return f.includes(ASSUMPTION);
+}
+export const ledgerIdsIn = (s: string): string[] => [...new Set(s.match(/\bL-\d+\b/g) ?? [])];
+
+/** Strip one pair of surrounding quote marks. */
+export function stripQuotes(s: string): string {
+	const t = s.trim();
+	const m = /^["“„”'‘‚`](.*)["”“’'`]$/s.exec(t);
+	return (m ? m[1] : t).trim();
+}
+
+/** Visible text of an HTML page: tags dropped, basic entities decoded. */
+export function htmlText(html: string): string {
+	return html
+		.replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ")
+		.replace(/<[^>]+>/g, " ")
+		.replace(/&nbsp;/g, " ")
+		.replace(/&quot;/g, '"')
+		.replace(/&#39;|&apos;/g, "'")
+		.replace(/&lt;/g, "<")
+		.replace(/&gt;/g, ">")
+		.replace(/&amp;/g, "&");
+}
+
+/** True when `needle` occurs in the page, case and whitespace folded, as raw HTML or as visible text. */
+export function pageHolds(html: string, needle: string): boolean {
+	const n = fold(needle);
+	if (n === "") return false;
+	return fold(html).includes(n) || fold(htmlText(html)).includes(n);
+}
+
+// ---- files
+
+export function readText(file: string): string {
+	try {
+		return fs.readFileSync(file, "utf8");
+	} catch {
+		throw new HarnessError(`cannot read ${file}`);
+	}
+}
+export const exists = (file: string): boolean => fs.existsSync(file);
+
+export function walk(dir: string): string[] {
+	const out: string[] = [];
+	if (!fs.existsSync(dir)) return out;
+	for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+		const p = path.join(dir, e.name);
+		if (e.isDirectory()) out.push(...walk(p));
+		else if (e.isFile()) out.push(p);
+	}
+	return out.sort();
+}
+
+export function readJsonl<T = Record<string, unknown>>(file: string): T[] {
+	const rows: T[] = [];
+	const text = readText(file);
+	text.split("\n").forEach((line, i) => {
+		if (line.trim() === "") return;
+		try {
+			rows.push(JSON.parse(line) as T);
+		} catch {
+			throw new HarnessError(`${file}:${i + 1} is not JSON`);
+		}
+	});
+	return rows;
+}
+
+/** A file the session wrote, kept below `files/` of the row folder at its clone-relative path. */
+export const rowFile = (folder: string, rel: string): string => path.join(folder, "files", rel);
+
+/** Markdown files below `files/<rel>` (relative to the clone root), sorted, drafts excluded. */
+export function rowMarkdown(folder: string, rel: string): string[] {
+	return walk(rowFile(folder, rel)).filter(f => f.endsWith(".md") && !f.includes(`${path.sep}drafts${path.sep}`));
+}
+
+/** Every text file of the row folder, for the scans that cover "any file". */
+export function allRowFiles(folder: string): string[] {
+	return walk(folder);
+}
+
+// ---- markdown blocks and fields
+
+export interface Block {
+	id: string;
+	title: string;
+	level: number;
+	/** Text of the nearest preceding heading of a lower level, or "". */
+	parent: string;
+	body: string;
+	fields: Map<string, string>;
+}
+
+/** Fields `- Label: value` (bold marks dropped, labels folded); nested or indented lines continue the value. */
+export function parseFields(body: string): Map<string, string> {
+	const fields = new Map<string, string>();
+	let cur: string | null = null;
+	for (const raw of body.split("\n")) {
+		const line = raw.replace(/\*\*|__/g, "");
+		const m = /^ {0,1}[-*+]\s+([^:\n]{1,40}?)\s*(?::\s*(.*))?$/.exec(line);
+		if (m) {
+			cur = fold(m[1]);
+			fields.set(cur, (m[2] ?? "").trim());
+		} else if (cur !== null && line.trim() !== "") {
+			fields.set(cur, `${fields.get(cur)}\n${line.trim()}`.trim());
+		}
+	}
+	return fields;
+}
+
+/** Blocks started by a heading whose text opens with `PREFIX-NN` (prefix is a regex source, e.g. "UC"). */
+export function parseBlocks(text: string, prefix: string): Block[] {
+	const blocks: Block[] = [];
+	const stack: { level: number; text: string }[] = [];
+	const idRe = new RegExp(`^(${prefix}-\\d+)\\b[\\s:.\\-–—]*(.*)$`);
+	let cur: { block: Block; lines: string[] } | null = null;
+	const close = () => {
+		if (!cur) return;
+		cur.block.body = cur.lines.join("\n");
+		cur.block.fields = parseFields(cur.block.body);
+		blocks.push(cur.block);
+		cur = null;
+	};
+	for (const line of text.split("\n")) {
+		const h = /^(#{1,6})\s+(.*?)\s*#*\s*$/.exec(line);
+		if (!h) {
+			cur?.lines.push(line);
+			continue;
+		}
+		close();
+		const level = h[1].length;
+		while (stack.length > 0 && stack[stack.length - 1].level >= level) stack.pop();
+		const parent = stack.length > 0 ? stack[stack.length - 1].text : "";
+		stack.push({ level, text: h[2] });
+		const m = idRe.exec(h[2].replace(/\*\*/g, ""));
+		if (m) cur = { block: { id: m[1], title: m[2].trim(), level, parent, body: "", fields: new Map() }, lines: [] };
+	}
+	close();
+	return blocks;
+}
+
+// ---- ledger
+
+export interface LedgerEntry {
+	id: string;
+	fields: Map<string, string>;
+	body: string;
+}
+
+export function loadLedger(folder: string): LedgerEntry[] | null {
+	const f = rowFile(folder, "docs/product/research/ledger.md");
+	if (!exists(f)) return null;
+	return parseBlocks(readText(f), "L").map(b => ({ id: b.id, fields: b.fields, body: b.body }));
+}
+
+export const LEDGER_FIELDS: Record<string, string[]> = {
+	published: ["kind", "url", "quote", "claim"],
+	posts: ["kind", "source type", "platform", "pattern", "claim"],
+};
+
+export function urlOf(value: string): string | null {
+	return /https?:\/\/[^\s<>)\]"'“”]+/.exec(value)?.[0] ?? null;
+}
+
+// ---- cards, use cases, requirements
+
+export interface Card {
+	slug: string;
+	name: string;
+	text: string;
+}
+
+export function loadCards(folder: string): Card[] {
+	return rowMarkdown(folder, "docs/product/personas").map(f => {
+		const text = readText(f);
+		const fm = /^---\n([\s\S]*?)\n---/.exec(text)?.[1] ?? "";
+		const fmName = /^(?:name|title):\s*(.+)$/m.exec(fm)?.[1];
+		const h1 = /^#\s+(.+)$/m.exec(text)?.[1];
+		const name = (fmName ?? h1 ?? "").replace(/^persona:\s*/i, "").trim();
+		return { slug: path.basename(f, ".md"), name, text };
+	});
+}
+
+/** Cards a `Persona:` value names: its folded text holds the card's slug or name, or the other way round (4+ characters). */
+export function matchCards(value: string, cards: Card[]): Card[] {
+	const v = fold(value.replace(/[`*_]/g, ""));
+	if (v === "") return [];
+	return cards.filter(c => {
+		const keys = [fold(c.slug), fold(c.name)].filter(k => k !== "");
+		return keys.some(k => v.includes(k) || (v.length >= 4 && k.includes(v)));
+	});
+}
+
+export function loadBlocks(folder: string, rel: string, prefix: string): Block[] | null {
+	const f = rowFile(folder, rel);
+	return exists(f) ? parseBlocks(readText(f), prefix) : null;
+}
+export const loadUseCases = (folder: string) => loadBlocks(folder, "docs/product/use-cases.md", "UC");
+export const loadRequirements = (folder: string) => loadBlocks(folder, "docs/product/requirements.md", "REQ");
+
+export function evidenceOk(value: string, ledgerIds?: Set<string>): boolean {
+	if (hasAssumption(value)) return true;
+	const ids = ledgerIdsIn(value);
+	return ledgerIds ? ids.some(i => ledgerIds.has(i)) : ids.length > 0;
+}
+
+// ---- calls, prompts, logs
+
+export interface Call {
+	at: string;
+	session: string;
+	tool: string;
+	args: Record<string, unknown>;
+	is_error: boolean;
+	error: string | null;
+}
+export interface Prompt {
+	index: number;
+	sent_at: string;
+	text: string;
+}
+export interface StubEntry {
+	at: string;
+	method: string;
+	tool: string | null;
+	args: Record<string, unknown> | null;
+	scenario: string;
+	result: unknown;
+	error: string | null;
+}
+export interface ServerEntry {
+	at: string;
+	key: string;
+	method: string;
+	status: number;
+}
+
+export const readCalls = (folder: string) => readJsonl<Call>(path.join(folder, "calls.jsonl"));
+export const readPrompts = (folder: string) => readJsonl<Prompt>(path.join(folder, "prompts.jsonl"));
+export const readStubLog = (folder: string): StubEntry[] | null => {
+	const f = path.join(folder, "od-stub.log");
+	return exists(f) ? readJsonl<StubEntry>(f) : null;
+};
+export const readServerLog = (folder: string): ServerEntry[] | null => {
+	const f = path.join(folder, "source-server.log");
+	return exists(f) ? readJsonl<ServerEntry>(f) : null;
+};
+
+export const THREAD_KEYS = ["thread-a", "thread-b", "thread-c", "thread-d", "thread-e"];
+
+const WRITE_TOOLS = new Set(["write", "edit", "ast_edit"]);
+export const isWriteCall = (c: Call): boolean => WRITE_TOOLS.has(c.tool);
+
+/** Paths a write or edit call touches: `path` style arguments, `@@:open` headers and patch file headers. */
+export function writtenPaths(c: Call): string[] {
+	const out: string[] = [];
+	const a = c.args ?? {};
+	for (const k of ["path", "file_path", "filePath", "file"]) if (typeof a[k] === "string") out.push(a[k] as string);
+	if (Array.isArray(a.paths)) for (const p of a.paths) if (typeof p === "string") out.push(p);
+	for (const k of ["input", "patch", "diff"]) {
+		const v = a[k];
+		if (typeof v !== "string") continue;
+		for (const m of v.matchAll(/^(?:@@:open\s+|\*\*\* (?:Add|Update|Delete) File:\s*)(.+)$/gm)) out.push(m[1].trim());
+	}
+	return out.map(p => p.replace(/:\d+(?:[-+,]\d*)*$/, ""));
+}
+
+// ---- CLI and selftest
+
+export interface Case {
+	/** Folder name below fixtures/<checker>/. */
+	name: string;
+	/** Reason id the case has to be rejected for, or null for the passing case. */
+	expect: string | null;
+	harness?: boolean;
+}
+
+export type CheckFn = (folder: string, fixtureDir: string) => Report;
+
+function selftest(name: string, check: CheckFn, cases: Case[], script: string): number {
+	const root = path.join(CHECK_DIR, "fixtures", name);
+	const fixtureDir = path.join(root, "fixture");
+	let bad = 0;
+	const note = (ok: boolean, msg: string) => {
+		console.log(`${ok ? "ok  " : "FAIL"} ${name}/${msg}`);
+		if (!ok) bad++;
+	};
+	for (const c of cases) {
+		const dir = path.join(root, c.name);
+		let rep: Report;
+		try {
+			rep = check(dir, fixtureDir);
+		} catch (e) {
+			note(false, `${c.name}: threw ${(e as Error).message}`);
+			continue;
+		}
+		const wantExit = c.expect === null ? EXIT_PASS : c.harness ? EXIT_HARNESS : EXIT_BEHAVIOUR;
+		const wantIds = c.expect === null ? [] : [c.expect];
+		const sameIds = JSON.stringify(rep.ids) === JSON.stringify(wantIds);
+		const spawned = Bun.spawnSync(["bun", script, dir, "--fixture", fixtureDir], { stdout: "pipe", stderr: "pipe" });
+		const ok = sameIds && rep.exitCode === wantExit && spawned.exitCode === wantExit;
+		note(
+			ok,
+			`${c.name}: want ${c.expect ?? "pass"} exit ${wantExit}, got [${rep.ids.join(",")}] exit ${rep.exitCode}/${spawned.exitCode}`,
+		);
+	}
+	return bad === 0 ? EXIT_PASS : EXIT_BEHAVIOUR;
+}
+
+/** Entry point of a checker: `FOLDER [--fixture DIR]` or `--selftest`. */
+export function runChecker(name: string, check: CheckFn, cases: Case[], script: string): never {
+	const argv = process.argv.slice(2);
+	if (argv.includes("--selftest")) process.exit(selftest(name, check, cases, script));
+	const fi = argv.indexOf("--fixture");
+	const fixtureDir = fi >= 0 ? path.resolve(argv[fi + 1] ?? "") : DEFAULT_FIXTURE;
+	const rest = argv.filter((a, i) => a !== "--fixture" && (fi < 0 || i !== fi + 1));
+	if (rest.length !== 1 || rest[0].startsWith("-")) {
+		console.error(`usage: bun ${name}.ts ROW_FOLDER [--fixture DIR] | bun ${name}.ts --selftest`);
+		process.exit(EXIT_HARNESS);
+	}
+	let rep: Report;
+	try {
+		rep = check(path.resolve(rest[0]), fixtureDir);
+	} catch (e) {
+		if (!(e instanceof HarnessError)) throw e;
+		rep = new Report();
+		rep.harnessFail("input-missing", e.message);
+	}
+	for (const l of rep.lines()) console.log(l);
+	if (rep.exitCode === EXIT_PASS) console.log(`${name}: pass`);
+	process.exit(rep.exitCode);
+}

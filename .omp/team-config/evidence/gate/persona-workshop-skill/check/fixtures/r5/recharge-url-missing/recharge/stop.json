@@ -1,0 +1,22 @@
+{
+  "reason": "done",
+  "tmpdir": "/var/folders/zz/T",
+  "started_at": "2026-01-01T10:00:00.000Z",
+  "ended_at": "2026-01-01T10:09:00.000Z",
+  "prompts": [
+    {
+      "index": 1,
+      "until": "reply",
+      "at": "2026-01-01T10:03:00.000Z",
+      "reply": "The account needs credit. Top it up and tell me.",
+      "event": null
+    },
+    {
+      "index": 2,
+      "until": "reply",
+      "at": "2026-01-01T10:08:00.000Z",
+      "reply": "Resumed after your top-up.",
+      "event": null
+    }
+  ]
+}
