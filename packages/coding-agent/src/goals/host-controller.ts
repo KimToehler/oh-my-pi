@@ -372,7 +372,7 @@ export class GoalHostController {
 		const stamp = options?.stamp;
 		const entryTools = [...new Set([...enabledTools, "goal"])];
 		if (stamp === undefined) {
-			await this.#session.setActiveToolsByName(entryTools);
+			await this.#session.setActiveToolsByName(entryTools, { modeSwitch: !enabledTools.includes("goal") });
 			this.#commitEntry(goalToolAddedByMode, state);
 		} else {
 			// A fenced entry's whole tool phase is one task of the exit chain: ownership check, swap, re-check,
@@ -382,7 +382,7 @@ export class GoalHostController {
 			await this.#ordered(async () => {
 				if (!this.#session.goalRuntime.owns(stamp)) return;
 				const before = this.#session.getEnabledToolNames();
-				await this.#session.setActiveToolsByName(entryTools);
+				await this.#session.setActiveToolsByName(entryTools, { modeSwitch: !before.includes("goal") });
 				if (!this.#session.goalRuntime.owns(stamp)) {
 					// The owner moved on during the swap (a session change has begun; its reconcile has not run):
 					// undo exactly this swap. The entry's state is never installed.
@@ -527,7 +527,9 @@ export class GoalHostController {
 		if (!restored?.goal) return;
 		const enabledTools = this.#session.getEnabledToolNames();
 		this.#goalToolAddedByMode = !enabledTools.includes("goal");
-		await this.#session.setActiveToolsByName([...new Set([...enabledTools, "goal"])]);
+		await this.#session.setActiveToolsByName([...new Set([...enabledTools, "goal"])], {
+			modeSwitch: this.#goalToolAddedByMode,
+		});
 	}
 
 	/**
