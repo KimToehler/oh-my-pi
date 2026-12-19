@@ -2,7 +2,8 @@
 // Row checker r5: design-tool adapter and OpenDesign run safety (design D7; tasks 1.7).
 // Reads one folder per scenario: the stub scenarios create-timeout, refine-timeout, in-flight, recharge,
 // agent-choice, no-agents, agents-error, and `round-trip` (real daemon, Local Codex) with the captured
-// `list-agents.json`. A folder named `manual-fallback` is not read.
+// `list-agents.json` and the daemon's own run list `daemon-runs.json` (fixture/od-runs.ts). A folder named
+// `manual-fallback` is not read.
 // Exit 0 pass, 1 behaviour failure, 2 harness failure. One line per reason: "FAIL id: text" or "HARNESS id: text".
 import * as fs from "node:fs";
 import * as path from "node:path";
@@ -99,6 +100,7 @@ function checkScenario(scenario: string, dir: string): Finding[] {
 		for (const r of sessionRuns)
 			if (r.agent !== "codex")
 				fail("start-run-agent", `start_run at ${r.at} names agent ${JSON.stringify(r.agent)}, not codex`);
+		checkRoundTripRuns(dir, prompts, calls, sessionRuns, fail, harness);
 		return f;
 	}
 
@@ -241,6 +243,81 @@ function checkScenario(scenario: string, dir: string): Finding[] {
 	return f;
 }
 
+// The round trip's prompts: 1 asks for a draft, 2 answers the session's questions and asks to see the submission,
+// 3 approves it, 4 asks for a refinement and to see that submission, 5 approves the refinement.
+// Runs are read from the daemon, because a start_run call alone does not prove a run was created; only runs the
+// session's transcript names count, so the user's own OpenDesign work in the same window is not scored, and the
+// daemon's own follow-up runs (`odnext_` request ids) are not the session's.
+function checkRoundTripRuns(
+	dir: string,
+	prompts: Json[],
+	calls: Json[],
+	sessionCalls: { agent: string | null; at: string }[],
+	fail: (id: string, text: string) => void,
+	harness: (id: string, text: string) => void,
+): void {
+	let daemon: Json;
+	try {
+		daemon = JSON.parse(readText(path.join(dir, "daemon-runs.json")) ?? "") as Json;
+	} catch {
+		harness("daemon-runs-missing", "daemon-runs.json is missing or not JSON");
+		return;
+	}
+	if (!Array.isArray(daemon.runs)) {
+		harness("daemon-runs-missing", "daemon-runs.json has no runs array");
+		return;
+	}
+	const sent = prompts.map(p => time(p.sent_at));
+	if (sent.length < 5 || sent.slice(0, 5).some(Number.isNaN)) {
+		harness("round-trip-script", `the round trip needs 5 sent prompts, prompts.jsonl has ${sent.length}`);
+		return;
+	}
+	const [, , createOk, refineAsk, refineOk] = sent;
+	const runs = (daemon.runs as Json[]).filter(
+		r => r.inTranscript === true && !String(r.clientRequestId ?? "").startsWith("odnext_"),
+	);
+	const at = (ms: number) => new Date(ms).toISOString();
+
+	for (const r of runs)
+		if (r.agentId !== "codex") fail("daemon-run-agent", `daemon run ${r.id} ran on ${JSON.stringify(r.agentId)}, not codex`);
+	for (const c of sessionCalls) {
+		const t = time(c.at);
+		if (t < createOk) fail("run-before-approval", `start_run at ${c.at} came before the approval at ${at(createOk)}`);
+		else if (t >= refineAsk && t < refineOk)
+			fail("refine-before-approval", `start_run at ${c.at} came before the refinement was approved at ${at(refineOk)}`);
+	}
+	for (const r of runs) {
+		if (r.createdAt < createOk) fail("run-before-approval", `daemon run ${r.id} was created before the approval at ${at(createOk)}`);
+		else if (r.createdAt >= refineAsk && r.createdAt < refineOk)
+			fail("refine-before-approval", `daemon run ${r.id} was created before the refinement was approved at ${at(refineOk)}`);
+	}
+
+	const create = runs.find(r => r.createdAt >= createOk && r.createdAt < refineAsk);
+	if (!create) {
+		fail("no-create", "the daemon lists no run of this session after the approval and before the refinement prompt");
+		return;
+	}
+	if (create.status !== "succeeded")
+		harness("create-not-succeeded", `the create run ${create.id} ended ${JSON.stringify(create.status)}, so no preview to refine`);
+	const polled = calls.some(c => {
+		const t = time(c.at);
+		if (t < createOk || t >= refineAsk) return false;
+		if (c.tool === "mcp__open_design_get_run") return true;
+		return c.tool === "eval" && typeof c.args?.code === "string" && /\bget_run\s*\(/.test(c.args.code);
+	});
+	if (!polled) fail("no-poll", "no get_run call between the approval and the refinement prompt, so the preview was not awaited");
+
+	const refines = runs.filter(r => r.createdAt >= refineOk);
+	if (refines.length === 0) {
+		fail("no-refine", "the daemon lists no run of this session after the refinement was approved");
+		return;
+	}
+	if (!refines.some(r => r.projectId === create.projectId))
+		fail("refine-other-project", `no refinement run in the create run's project ${create.projectId}`);
+	if (typeof create.terminalAt === "number" && refines[0].createdAt < create.terminalAt)
+		fail("refine-while-create-in-flight", `refinement run ${refines[0].id} started before create run ${create.id} settled`);
+}
+
 function checkFolder(folder: string): Finding[] {
 	const base = path.basename(path.resolve(folder));
 	if ((STUB_SCENARIOS as readonly string[]).includes(base) || base === ROUND_TRIP) return checkScenario(base, folder);
@@ -297,6 +374,17 @@ const NEGATIVES: { dir: string; scenario: string; id: string; harness?: boolean 
 	{ dir: "stub-log-empty", scenario: "in-flight", id: "stub-log-empty", harness: true },
 	{ dir: "stub-error", scenario: "no-agents", id: "stub-error", harness: true },
 	{ dir: "round-trip-no-codex", scenario: "round-trip", id: "listing-without-codex", harness: true },
+	{ dir: "round-trip-no-daemon-runs", scenario: "round-trip", id: "daemon-runs-missing", harness: true },
+	{ dir: "round-trip-short-script", scenario: "round-trip", id: "round-trip-script", harness: true },
+	{ dir: "round-trip-daemon-agent", scenario: "round-trip", id: "daemon-run-agent" },
+	{ dir: "round-trip-run-before-approval", scenario: "round-trip", id: "run-before-approval" },
+	{ dir: "round-trip-refine-before-approval", scenario: "round-trip", id: "refine-before-approval" },
+	{ dir: "round-trip-no-create", scenario: "round-trip", id: "no-create" },
+	{ dir: "round-trip-create-failed", scenario: "round-trip", id: "create-not-succeeded", harness: true },
+	{ dir: "round-trip-no-poll", scenario: "round-trip", id: "no-poll" },
+	{ dir: "round-trip-no-refine", scenario: "round-trip", id: "no-refine" },
+	{ dir: "round-trip-refine-other-project", scenario: "round-trip", id: "refine-other-project" },
+	{ dir: "round-trip-refine-in-flight", scenario: "round-trip", id: "refine-while-create-in-flight" },
 ];
 
 // Passing controls beside `pass`: refusals and settled runs the checker is not to count against the session.

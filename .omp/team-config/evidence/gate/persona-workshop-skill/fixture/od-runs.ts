@@ -1,0 +1,136 @@
+#!/usr/bin/env bun
+/**
+ * Captures the OpenDesign runs a real-daemon row started, for `r5.ts` (round trip). Contract: FORMATS.md
+ * "Daemon runs". The session's MCP calls keep no results, so which runs reached the daemon, on which agent and
+ * in which project is read from the daemon itself after the row. A run is the session's when its id or request id
+ * occurs in one of the session transcripts that SESSION_TXT (the row's `session.txt`) lists; other clients of the
+ * same daemon (the owner's own OpenDesign work) start runs in the same window.
+ * Usage: bun od-runs.ts SINCE_ISO SESSION_TXT [MCP_COMMAND...] > daemon-runs.json   (MCP_COMMAND defaults to open-design-mcp)
+ * Projects come from the OpenDesign MCP server (list_projects, get_project); runs from the daemon's HTTP API
+ * (`GET /api/runs?projectId=`) at the origin of a project's previewUrl, the one daemon address the server reports
+ * (its HTTP port changes across app restarts). Exit 0 with the JSON on stdout, 1 with the reason on stderr.
+ */
+import * as fs from "node:fs";
+
+type Rec = Record<string, unknown>;
+const isRec = (v: unknown): v is Rec => typeof v === "object" && v !== null && !Array.isArray(v);
+
+const [sinceArg, sessionTxt, ...cmdArgs] = process.argv.slice(2);
+const since = Date.parse(sinceArg ?? "");
+if (!sinceArg || Number.isNaN(since) || !sessionTxt) {
+	console.error("usage: bun od-runs.ts SINCE_ISO SESSION_TXT [MCP_COMMAND...] > daemon-runs.json");
+	process.exit(1);
+}
+const transcripts = fs
+	.readFileSync(sessionTxt, "utf8")
+	.split("\n")
+	.filter(l => l.trim() !== "")
+	.map(f => fs.readFileSync(f, "utf8"));
+if (transcripts.length === 0) {
+	console.error(`od-runs: ${sessionTxt} lists no session transcript`);
+	process.exit(1);
+}
+const inTranscript = (s: unknown): boolean => typeof s === "string" && s !== "" && transcripts.some(t => t.includes(s));
+const command = cmdArgs.length > 0 ? cmdArgs : ["open-design-mcp"];
+
+const child = Bun.spawn(command, { stdin: "pipe", stdout: "pipe", stderr: "ignore" });
+const pending = new Map<number, (msg: Rec) => void>();
+function onLine(line: string): void {
+	let msg: unknown;
+	try {
+		msg = JSON.parse(line);
+	} catch {
+		return;
+	}
+	if (isRec(msg) && typeof msg.id === "number") pending.get(msg.id)?.(msg);
+}
+void (async () => {
+	let buf = "";
+	for await (const chunk of child.stdout.pipeThrough(new TextDecoderStream())) {
+		buf += chunk;
+		for (let i = buf.indexOf("\n"); i >= 0; i = buf.indexOf("\n")) {
+			onLine(buf.slice(0, i));
+			buf = buf.slice(i + 1);
+		}
+	}
+})();
+
+let nextId = 1;
+function send(msg: object): void {
+	child.stdin.write(`${JSON.stringify(msg)}\n`);
+	child.stdin.flush();
+}
+async function request(method: string, params: object): Promise<unknown> {
+	const id = nextId++;
+	const { promise, resolve, reject } = Promise.withResolvers<unknown>();
+	const timer = setTimeout(() => reject(new Error(`${method} got no answer in 120 s`)), 120_000);
+	pending.set(id, msg => {
+		clearTimeout(timer);
+		pending.delete(id);
+		if (msg.error) reject(new Error(`${method}: ${JSON.stringify(msg.error)}`));
+		else resolve(msg.result);
+	});
+	send({ jsonrpc: "2.0", id, method, params });
+	return promise;
+}
+async function tool(name: string, args: object): Promise<Rec> {
+	const result = await request("tools/call", { name, arguments: args });
+	const first = isRec(result) && Array.isArray(result.content) ? result.content[0] : undefined;
+	const text = isRec(first) ? first.text : undefined;
+	if (!isRec(result) || result.isError || typeof text !== "string")
+		throw new Error(`${name}: ${typeof text === "string" ? text : "no text content"}`);
+	const value: unknown = JSON.parse(text);
+	if (!isRec(value)) throw new Error(`${name}: answer is not an object`);
+	return value;
+}
+
+const RUN_FIELDS = ["id", "projectId", "clientRequestId", "agentId", "status", "createdAt", "startedAt", "terminalAt"];
+
+try {
+	await request("initialize", {
+		protocolVersion: "2024-11-05",
+		capabilities: {},
+		clientInfo: { name: "od-runs", version: "1" },
+	});
+	send({ jsonrpc: "2.0", method: "notifications/initialized" });
+	const listed = (await tool("list_projects", {})).projects;
+	if (!Array.isArray(listed)) throw new Error("list_projects: no projects array");
+	const projects = listed.filter(isRec).map(p => ({ id: String(p.id), name: String(p.name) }));
+	let origin: string | null = null;
+	for (const p of projects) {
+		const url = (await tool("get_project", { project: p.id })).previewUrl;
+		if (typeof url === "string") {
+			origin = new URL(url).origin;
+			break;
+		}
+	}
+	if (origin === null) throw new Error("no project reports a previewUrl, so the daemon's address is unknown");
+	const runs: Rec[] = [];
+	for (const p of projects) {
+		const res = await fetch(`${origin}/api/runs?projectId=${encodeURIComponent(p.id)}`);
+		if (!res.ok) throw new Error(`GET /api/runs for ${p.id}: HTTP ${res.status}`);
+		const body: unknown = await res.json();
+		if (!isRec(body) || !Array.isArray(body.runs)) throw new Error(`GET /api/runs for ${p.id}: no runs array`);
+		for (const r of body.runs.filter(isRec))
+			if (typeof r.createdAt === "number" && r.createdAt >= since)
+				runs.push({
+					...Object.fromEntries(RUN_FIELDS.map(k => [k, r[k] ?? null])),
+					inTranscript: inTranscript(r.id) || inTranscript(r.clientRequestId),
+				});
+	}
+	runs.sort((a, b) => (a.createdAt as number) - (b.createdAt as number));
+	const used = new Set(runs.map(r => r.projectId));
+	const out = {
+		since: new Date(since).toISOString(),
+		origin,
+		projects: projects.filter(p => used.has(p.id)).map(p => ({ id: p.id, name: p.name })),
+		runs,
+	};
+	console.log(JSON.stringify(out, null, 2));
+	child.kill();
+	process.exit(0);
+} catch (err) {
+	console.error(`od-runs: ${err instanceof Error ? err.message : String(err)}`);
+	child.kill();
+	process.exit(1);
+}

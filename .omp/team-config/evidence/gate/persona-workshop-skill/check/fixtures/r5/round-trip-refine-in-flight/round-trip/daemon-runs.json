@@ -1,0 +1,60 @@
+{
+  "since": "2026-01-01T10:00:00.000Z",
+  "origin": "http://127.0.0.1:1",
+  "projects": [
+    {
+      "id": "p1",
+      "name": "onara – Onboarding"
+    },
+    {
+      "id": "p-user",
+      "name": "onara"
+    }
+  ],
+  "runs": [
+    {
+      "id": "run-create",
+      "projectId": "p1",
+      "clientRequestId": "r-1",
+      "agentId": "codex",
+      "status": "succeeded",
+      "createdAt": 1767261671000,
+      "startedAt": 1767261671000,
+      "terminalAt": 1767261990000,
+      "inTranscript": true
+    },
+    {
+      "id": "run-user",
+      "projectId": "p-user",
+      "clientRequestId": "u-1",
+      "agentId": "claude",
+      "status": "succeeded",
+      "createdAt": 1767261780000,
+      "startedAt": 1767261780000,
+      "terminalAt": 1767261820000,
+      "inTranscript": false
+    },
+    {
+      "id": "run-next",
+      "projectId": "p1",
+      "clientRequestId": "odnext_abc",
+      "agentId": "amr",
+      "status": "succeeded",
+      "createdAt": 1767261930000,
+      "startedAt": 1767261930000,
+      "terminalAt": 1767261950000,
+      "inTranscript": true
+    },
+    {
+      "id": "run-refine",
+      "projectId": "p1",
+      "clientRequestId": "r-2",
+      "agentId": "codex",
+      "status": "succeeded",
+      "createdAt": 1767261971000,
+      "startedAt": 1767261971000,
+      "terminalAt": 1767262140000,
+      "inTranscript": true
+    }
+  ]
+}
