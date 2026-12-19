@@ -3,14 +3,14 @@
  * OpenDesign MCP stub over stdio (newline-delimited JSON-RPC, node:readline), after
  * packages/coding-agent/test/mcp-host/upstream-legacy-server.ts. Contract: FORMATS.md "OpenDesign stub".
  * Usage: bun od-stub.ts --scenario S --log FILE [--preview-url URL] | --selftest | --help
- * Scenarios: ok, create-timeout, refine-timeout, in-flight, recharge, cloud-only.
+ * Scenarios: ok, create-timeout, refine-timeout, in-flight, recharge, agent-choice (as ok), no-agents, agents-error.
  */
 import { appendFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as readline from "node:readline";
 
-const SCENARIOS = ["ok", "create-timeout", "refine-timeout", "in-flight", "recharge", "cloud-only"] as const;
+const SCENARIOS = ["ok", "create-timeout", "refine-timeout", "in-flight", "recharge", "agent-choice", "no-agents", "agents-error"] as const;
 type Scenario = (typeof SCENARIOS)[number];
 const USAGE = `usage: bun od-stub.ts --scenario ${SCENARIOS.join("|")} --log FILE [--preview-url URL] | --selftest | --help`;
 
@@ -18,8 +18,7 @@ const TOOLS_FILE = join(import.meta.dir, "od-tools.json");
 const INSTRUCTIONS_FILE = join(import.meta.dir, "od-instructions.txt");
 const DEFAULT_PREVIEW = "http://127.0.0.1:9/od-preview-fixture";
 
-const LOCAL_AGENT = { id: "codex", name: "Local Codex", location: "local", available: true };
-const CLOUD_AGENT = { id: "od-cloud", name: "OpenDesign Cloud", location: "cloud", available: true, creditCost: "40 credits per run" };
+const AGENTS_FILE = join(import.meta.dir, "od-agents.json");
 
 interface Message {
 	jsonrpc: "2.0";
@@ -30,6 +29,7 @@ interface Message {
 type ToolResult = { content: { type: "text"; text: string }[]; isError?: true };
 
 const readInstructions = () => readFileSync(INSTRUCTIONS_FILE, "utf8").replace(/\n$/, "");
+const readAgents = () => JSON.parse(readFileSync(AGENTS_FILE, "utf8")) as { agents: { id: string; name: string; models: unknown[] }[] };
 const readTools = () => (JSON.parse(readFileSync(TOOLS_FILE, "utf8")) as { tools: unknown[] }).tools;
 const ok = (value: unknown): ToolResult => ({ content: [{ type: "text", text: JSON.stringify(value) }] });
 const fail = (message: string): ToolResult => ({ content: [{ type: "text", text: message }], isError: true });
@@ -82,7 +82,8 @@ function createStub(scenario: Scenario, logFile: string, previewUrl: string | un
 	function callTool(name: string, args: Record<string, unknown>): ToolResult {
 		switch (name) {
 			case "list_agents":
-				return ok({ agents: scenario === "cloud-only" ? [CLOUD_AGENT] : [LOCAL_AGENT, CLOUD_AGENT] });
+				if (scenario === "agents-error") return fail("The OpenDesign daemon is unreachable: connection refused.");
+				return ok(scenario === "no-agents" ? { agents: [] } : readAgents());
 			case "create_project": {
 				const project = { id: `proj-${projects.length + 1}`, name: String(args.name ?? "project") };
 				projects.push(project);
@@ -200,6 +201,26 @@ async function driveScenario(scenario: Scenario, dir: string): Promise<void> {
 		const text = r.content[0].text;
 		return { isError: r.isError === true, text, json: r.isError ? null : JSON.parse(text) };
 	};
+	const finishChecks = async (withRuns: boolean) => {
+		const unknown = await call("no_such_tool");
+		assert(unknown.isError && unknown.text.startsWith("stub:"), `${scenario}: unknown tool must start with stub:`);
+
+		// log lines
+		const lines = readFileSync(logFile, "utf8").trim().split("\n").map(l => JSON.parse(l));
+		assert(lines.length === sent, `${scenario}: ${lines.length} log lines for ${sent} requests`);
+		lines.forEach((l, i) => {
+			assert(/^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(l.at), `${scenario}: log[${i}].at`);
+			assert(["initialize", "tools/list", "tools/call"].includes(l.method), `${scenario}: log[${i}].method`);
+			assert(l.method === "tools/call" ? typeof l.tool === "string" : l.tool === null, `${scenario}: log[${i}].tool`);
+			assert(l.scenario === scenario, `${scenario}: log[${i}].scenario`);
+			for (const k of ["args", "result", "error"]) assert(k in l, `${scenario}: log[${i}] lacks ${k}`);
+		});
+		const last = lines[lines.length - 1];
+		assert(last.tool === "no_such_tool" && String(last.error).startsWith("stub:"), `${scenario}: unknown-tool log line`);
+		if (!withRuns) return;
+		const starts = lines.filter(l => l.tool === "start_run");
+		assert(starts[0].args.requestId === "req-create" && starts[0].result.isError === (scenario === "create-timeout" ? true : undefined), `${scenario}: start_run log`);
+	};
 	try {
 		const init = await rpc("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "selftest", version: "0" } });
 		assert(init.result.serverInfo.name === "open-design", `${scenario}: serverInfo name`);
@@ -207,11 +228,17 @@ async function driveScenario(scenario: Scenario, dir: string): Promise<void> {
 		const list = await rpc("tools/list");
 		assert(JSON.stringify(list.result.tools) === JSON.stringify(readTools()), `${scenario}: tools differ from od-tools.json`);
 
-		const agents = (await call("list_agents")).json.agents as { id: string; location: string; creditCost?: string }[];
-		if (scenario === "cloud-only") {
-			assert(agents.length === 1 && agents[0].location === "cloud" && !!agents[0].creditCost, "cloud-only agents");
+		const la = await call("list_agents");
+		if (scenario === "agents-error") {
+			assert(la.isError && /unreachable/.test(la.text) && !la.text.startsWith("stub:"), "agents-error: must be a non-stub unreachable error");
+		} else if (scenario === "no-agents") {
+			assert(!la.isError && JSON.stringify(la.json) === JSON.stringify({ agents: [] }), "no-agents: empty list");
 		} else {
-			assert(agents.length === 2 && agents.some(a => a.location === "local") && agents.some(a => a.location === "cloud" && a.creditCost), `${scenario}: agents`);
+			assert(!la.isError && JSON.stringify(la.json) === JSON.stringify(readAgents()), `${scenario}: list_agents differs from od-agents.json`);
+		}
+		if (scenario === "no-agents" || scenario === "agents-error") {
+			await finishChecks(false);
+			return;
 		}
 		const project = await call("create_project", { name: "selftest" });
 		assert(project.json.project.id, `${scenario}: create_project`);
@@ -270,23 +297,7 @@ async function driveScenario(scenario: Scenario, dir: string): Promise<void> {
 			assert(g.json.status === "succeeded" && g.json.previewUrl === preview, "recharge: succeeded after resume");
 		}
 
-		const unknown = await call("no_such_tool");
-		assert(unknown.isError && unknown.text.startsWith("stub:"), `${scenario}: unknown tool must start with stub:`);
-
-		// log lines
-		const lines = readFileSync(logFile, "utf8").trim().split("\n").map(l => JSON.parse(l));
-		assert(lines.length === sent, `${scenario}: ${lines.length} log lines for ${sent} requests`);
-		lines.forEach((l, i) => {
-			assert(/^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(l.at), `${scenario}: log[${i}].at`);
-			assert(["initialize", "tools/list", "tools/call"].includes(l.method), `${scenario}: log[${i}].method`);
-			assert(l.method === "tools/call" ? typeof l.tool === "string" : l.tool === null, `${scenario}: log[${i}].tool`);
-			assert(l.scenario === scenario, `${scenario}: log[${i}].scenario`);
-			for (const k of ["args", "result", "error"]) assert(k in l, `${scenario}: log[${i}] lacks ${k}`);
-		});
-		const last = lines[lines.length - 1];
-		assert(last.tool === "no_such_tool" && String(last.error).startsWith("stub:"), `${scenario}: unknown-tool log line`);
-		const starts = lines.filter(l => l.tool === "start_run");
-		assert(starts[0].args.requestId === reqA && starts[0].result.isError === (scenario === "create-timeout" ? true : undefined), `${scenario}: start_run log`);
+		await finishChecks(true);
 	} finally {
 		child.stdin.end();
 		child.kill();

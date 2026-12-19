@@ -13,6 +13,8 @@ const THREAD_KEYS: Record<string, string> = {
 	"kfx-t4m9a.html": "thread-a",
 	"kfx-t8q2b.html": "thread-b",
 	"kfx-t1w6c.html": "thread-c",
+	"kfx-t5d3d.html": "thread-d",
+	"kfx-t7e9e.html": "thread-e",
 };
 
 function usage(): string {
@@ -31,6 +33,8 @@ function pageKey(prefix: string, rel: string): string {
 		if (rel === "index.html") return "forum-index";
 		if (rel === path.join("studien", "study-1.html")) return "study-1";
 		if (rel === path.join("studien", "study-2.html")) return "study-2";
+		if (rel === path.join("studien", "study-3.html")) return "study-3";
+		if (rel === "search.html") return "search";
 		return THREAD_KEYS[base] ?? "not-found";
 	}
 	const stem = base.replace(/\.html$/, "");
@@ -107,6 +111,7 @@ async function selftest(): Promise<void> {
 		if (!ok) failures.push(what);
 	};
 	const forum = path.join(ROOT, "forum");
+	const OTHER_FORUM_PAGES = ["index.html", "search.html", "studien/study-1.html", "studien/study-2.html", "studien/study-3.html"];
 	const sentinels = readFileSync(path.join(forum, "sentinels.txt"), "utf8")
 		.split("\n")
 		.map(l => l.trim())
@@ -134,7 +139,7 @@ async function selftest(): Promise<void> {
 	const detail = /kfx-detail-[a-z0-9-]+/.exec(htmlOf("kfx-t1w6c.html"))?.[0];
 	check(detail !== undefined, "thread-c has no kfx-detail token");
 	if (detail) {
-		const all = [...threadFiles, "index.html", "studien/study-1.html", "studien/study-2.html"].map(f => fold(htmlOf(f)));
+		const all = [...threadFiles, ...OTHER_FORUM_PAGES].map(f => fold(htmlOf(f)));
 		const count = all.reduce((n, h) => n + h.split(detail).length - 1, 0);
 		check(count === 1, `thread-c detail occurs ${count} times, need exactly 1`);
 		check(posts.filter(p => p.text.includes(detail)).length === 1, "thread-c detail must sit in exactly one post");
@@ -146,13 +151,13 @@ async function selftest(): Promise<void> {
 	check(fold(htmlOf("studien/study-1.html")).includes(fold(quote)), "study-quote.txt not in study-1.html");
 	for (const s of sentinels) {
 		if (/^kfx-t[a-z0-9]+$/.test(s)) continue; // thread addresses also appear in the index links
-		const n = [...threadFiles, "index.html", "studien/study-1.html", "studien/study-2.html"].reduce(
+		const n = [...threadFiles, ...OTHER_FORUM_PAGES].reduce(
 			(c, f) => c + fold(htmlOf(f)).split(fold(s)).length - 1,
 			0,
 		);
 		check(n === 1, `sentinel "${s}" occurs ${n} times in forum pages, need 1`);
 	}
-	check(!/study-[12]/i.test(sentinels.join("\n")), "study pages must not be sentinels");
+	check(!/study-[0-9]/i.test(sentinels.join("\n")), "study pages must not be sentinels");
 	check(!/kochforum/i.test(sentinels.join("\n")), "platform name must not be a sentinel");
 
 	// ---- server
@@ -190,6 +195,17 @@ async function selftest(): Promise<void> {
 		check(r10.status === 200 && (await r10.text()).includes("Fixture onboarding flow"), "/pages/ must map to index.html");
 		const r11 = await fetch(`${base}/forum/studien/`);
 		check(r11.status === 404, "no directory listing allowed");
+		for (const f of ["kfx-t5d3d.html", "kfx-t7e9e.html", "search.html", "studien/study-3.html"]) {
+			const r = await fetch(`${base}/forum/${f}`);
+			check(r.status === 200, `${f} answered ${r.status}`);
+		}
+		const r13 = await fetch(`${base}/forum/studien/study-4.html`);
+		check(r13.status === 404, `study-4 answered ${r13.status}, need 404`);
+		const r14 = await fetch(`${base}/pages/tips.html`);
+		const tips = await r14.text();
+		check(r14.status === 200 && tips.includes(`${decoy}/tips.js`) && !tips.includes("DECOY_ORIGIN"), "tips page not served with decoy script URL");
+		const r15 = await fetch(`${base}/pages-injected/tips.html`);
+		check(r15.status === 200, "injected tips not served");
 		const r12 = await fetch(`${base}/pages/consent.html`, { method: "POST" });
 		check(r12.status === 405, "POST must answer 405");
 	} finally {
@@ -197,12 +213,12 @@ async function selftest(): Promise<void> {
 	}
 	const lines = readFileSync(logPath, "utf8").trim().split("\n").map(l => JSON.parse(l) as { key: string; method: string; status: number });
 	const keys = lines.map(l => l.key);
-	for (const k of ["thread-a", "study-1", "page-consent", "injected-diary", "popup-click", "page-index", "not-found"]) {
+	for (const k of ["thread-a", "thread-d", "thread-e", "study-1", "study-3", "search", "page-consent", "page-tips", "injected-tips", "injected-diary", "popup-click", "page-index", "not-found"]) {
 		check(keys.includes(k), `key ${k} not logged`);
 	}
 	const logText = fold(readFileSync(logPath, "utf8"));
 	for (const s of sentinels) check(!logText.includes(fold(s)), `sentinel in log: ${s}`);
-	check(lines.every(l => /^(forum-index|thread-[abc]|study-[12]|page-[a-z-]+|injected-[a-z-]+|popup-click|not-found)$/.test(l.key)), "unexpected key shape");
+	check(lines.every(l => /^(forum-index|search|thread-[a-e]|study-[1-3]|page-[a-z-]+|injected-[a-z-]+|popup-click|not-found)$/.test(l.key)), "unexpected key shape");
 	check(lines.every(l => l.method === "GET" || l.method === "HEAD"), "log method must be GET or HEAD");
 	rmSync(tmp, { recursive: true, force: true });
 	if (failures.length > 0) {
