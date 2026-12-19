@@ -1,12 +1,12 @@
 # Review
 
 - **Verdict**: OKAY
-- **Reviewed digest**: d356de63046198f62c4de4bb457f7325f62695947e1f59f33024530a934c195d
+- **Reviewed digest**: 68753105a23fdb73bf7719b3c6473cda5aafea49dac6cc353d9d68ca02e19c61
 - **Depth**: risky
-- **Reviewer**: plan-reviewer, PlanReviewDelta5
+- **Reviewer**: plan-reviewer, PlanReviewDelta6
 - **Verifier**: blocker-verifier, none
-- **Models**: PlanReviewDelta5 openai-codex/gpt-6.1-sol
-- **Round**: 5
+- **Models**: PlanReviewDelta6 openai-codex/gpt-6.1-sol
+- **Round**: 6
 - **Warnings**: none
 - **Awaiting**: none
 - **Override**: none
