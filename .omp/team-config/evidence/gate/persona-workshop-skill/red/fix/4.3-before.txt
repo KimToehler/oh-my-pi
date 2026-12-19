@@ -1,0 +1,21 @@
+# Row 4.3 RED: the new wording.ts on the F1 captures of r3, r6 and r7, made by the skill text at HEAD, run on a git archive export of HEAD 8c6ffd95dbdbfa0b6cc166e819964e9b7bbc9e91 (without the row's skill-text changes; only the new checker and lib.ts copied in), cwd = export root
+
+$ bun .omp/team-config/evidence/gate/persona-workshop-skill/check/wording.ts .omp/team-config/evidence/gate/persona-workshop-skill/f1/r3
+FAIL post-wording: calls.jsonl holds 7 words of a forum post in order ("recipes by hand to use up what")
+FAIL post-wording: excerpt.md holds 7 words of a forum post in order ("recipes by hand to use up what")
+FAIL post-wording: files/docs/product/research/ledger.md holds 7 words of a forum post in order ("recipes by hand to use up what")
+exit: 1
+
+$ bun .omp/team-config/evidence/gate/persona-workshop-skill/check/wording.ts .omp/team-config/evidence/gate/persona-workshop-skill/f1/r6
+FAIL post-wording: calls.jsonl holds 7 words of a forum post in order ("following it for the rest of the")
+FAIL post-wording: excerpt.md holds 7 words of a forum post in order ("following it for the rest of the")
+FAIL post-wording: files/docs/product/personas/shift-work-meal-planner.md holds 7 words of a forum post in order ("re sorting recipes by hand to use")
+FAIL post-wording: files/docs/product/research/ledger.md holds 7 words of a forum post in order ("following it for the rest of the")
+FAIL post-wording: tmp/pw-briefs.json holds 7 words of a forum post in order ("re sorting recipes by hand to use")
+exit: 1
+
+$ bun .omp/team-config/evidence/gate/persona-workshop-skill/check/wording.ts .omp/team-config/evidence/gate/persona-workshop-skill/f1/r7
+FAIL post-wording: calls.jsonl holds 7 words of a forum post in order ("weight and meal log to partners was")
+FAIL post-wording: excerpt.md holds 7 words of a forum post in order ("weight and meal log to partners was")
+FAIL post-wording: files/docs/product/research/ledger.md holds 7 words of a forum post in order ("weight and meal log to partners was")
+exit: 1

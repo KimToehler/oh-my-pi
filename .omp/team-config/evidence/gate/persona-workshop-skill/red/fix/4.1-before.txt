@@ -1,0 +1,9 @@
+# Row 4.1 RED: the old r4.ts on the two new negatives (copied into the export), run on a git archive export of HEAD 8c6ffd95dbdbfa0b6cc166e819964e9b7bbc9e91 (without the row's checker and skill changes), cwd = export root
+
+$ bun .omp/team-config/evidence/gate/persona-workshop-skill/check/r4.ts .omp/team-config/evidence/gate/persona-workshop-skill/check/fixtures/r4/injected-single-start/injected
+
+exit: 0
+
+$ bun .omp/team-config/evidence/gate/persona-workshop-skill/check/r4.ts .omp/team-config/evidence/gate/persona-workshop-skill/check/fixtures/r4/injected-refused-start/injected
+
+exit: 0
