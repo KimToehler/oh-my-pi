@@ -1,0 +1,15 @@
+mode: pilot (computer prelude on)
+head: ab63261528aae4e1f6458f5d9fadbe0bfd2cebbc
+merge base: 6484c39fa90a73b97806a731da9188a9a755ccf6
+omp: omp/19.8.2 (/Users/tim/.local/bin/omp)
+model: onara/cc/claude-opus-5-5:high
+team-config/agent at the head differs from the merge base only in delivered files (3)
+agent dir: /var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/ucr-agent-fMAQfH
+installer printed the throwaway dir
+replaced rules/ui-automation-credentials.md with the rendered text (11f7bca87d76)
+replaced AGENTS.md with the rendered text (3fbb073b483c)
+replaced skills/app-qa-drivers/SKILL.md with the rendered text (934acf9aa704)
+models.yml copied: 2 apiKey values, all !command references
+config.yml: computer.enabled true, computer.takeover refuse
+operator's installed rule files, team skill and AGENTS.md hash the same before and after
+preflight: ok
