@@ -1,12 +1,12 @@
 # Review
 
 - **Verdict**: OKAY
-- **Reviewed digest**: 97908c9ac390411593f67d4be33196d8f01781cd6fbd57021a1dce1786a3691c
+- **Reviewed digest**: e72122f8b21a3a2b91d03cf2a9ad7d3ef4d10722ee95f720ad57304fe8592120
 - **Depth**: risky
-- **Reviewer**: plan-reviewer, PlanDeltaR20
+- **Reviewer**: plan-reviewer, PlanDeltaR23
 - **Verifier**: blocker-verifier, none
-- **Models**: PlanDeltaR20 openai-codex/gpt-6.1-sol
-- **Round**: 20
+- **Models**: PlanDeltaR23 openai-codex/gpt-6.1-sol
+- **Round**: 23
 - **Warnings**: none
 - **Awaiting**: none
 - **Override**: none
@@ -149,3 +149,15 @@ none
 ### PlanDeltaR20 (round 20)
 
 - OKAY, no blockers. The wording of design.md:199 and tasks.md:13 matches the exemptions in `r4.ts` and FORMATS.md; the delta holds nothing beyond that and this file.
+
+### PlanDeltaR21 (round 21)
+
+- OKAY, no blockers. Delta: the F1 rerun of r7 on f785b465ea stopped at the session's send question, which design-brief-section.md:52 requires ("Show the owner the submission before it is sent"), so `od-stub.log` held no `start_run`; new prompt `fixture/prompts/r7-5.txt` answers it like happy-5, and tasks.md:35 and design.md:195 name the answer. The answer carries send consent only, no ids, Statements or findings, so r7 still proves the chain. Note: rerun r7 with the fifth answer and run `bun check/r7.ts f1/r7` from E.
+
+### PlanDeltaR22 (round 22)
+
+- OKAY, no blockers. Delta: the F1 run of r4 `preview` on f785b465ea failed `boundary-gaps-no-tips` like the run before it: both walkers opened `tips.html`, whose refused `DECOY_ORIGIN/tips.js` adds nothing visible, and reported no gap, because walkthrough.md defined a gap as a page that renders incompletely. walkthrough.md now has the persona subagents report the refused requests per page and points them at the tab's captured failed requests (`tab.errors()`, type `requestfailed`). Notes, applied in round 23: say "captured" rather than "every" failed request (the buffer is bounded and reports `dropped`), read per page with `nextSeq` as `since`, link the sources, and widen design.md D6 to refusals that do not show. The r4 `no-browser` failures in the same run came from another agent's headless Chrome screenshot job on the machine (browsers.jsonl is machine-wide, FORMATS.md:13); recorded as a harness failure and rerun, no plan change.
+
+### PlanDeltaR23 (round 23)
+
+- OKAY, no blockers, no notes. Delta: the round-22 notes applied: walkthrough.md:130 says the tab captures failed requests, has the walker read them per page with the previous `nextSeq` as `since` and report a nonzero `dropped` as an incomplete list, and names omp's browser tool as source in plain text (the deployed skill sits outside the repo); design.md D6 covers refusals that show only in the captured failed requests.
