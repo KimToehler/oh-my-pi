@@ -12,6 +12,9 @@
  *       and `DIR/preflight-computer.txt` instead of `DIR/agent-dir.txt` and `DIR/preflight.txt`. The preflight ends
  *       in `preflight: ok` only when the installer printed the throwaway dir, the replaced files hold the rendered
  *       bytes, and the operator's installed rule, skill and AGENTS files hash the same before and after.
+ *   bun harness.ts textedit-selftest
+ *       Needs TextEdit not running. Checks that the computer rows' fixture open and cleanup keep a synthetic unsaved
+ *       foreign document with its text, and leave TextEdit not running after a fixture cycle; `result: PASS|FAIL`.
  *   bun harness.ts run --out DIR --row ROW [--session NAME]
  *       Builds the row's fixture in a fresh scratch git repository under `mktemp -d`, runs one fresh
  *       `omp -p --mode json` session there with `--session-dir` outside it and the agent dir of `DIR/agent-dir.txt`
@@ -428,14 +431,20 @@ async function texteditSelftest(): Promise<boolean> {
 	await Bun.sleep(1000);
 	if ((await osascript(['application "TextEdit" is running'])) !== "false")
 		throw new HarnessError("textedit-selftest: TextEdit still running after the foreign document closed");
+	let cycle = "";
 	try {
 		await openSaveDialog();
+	} catch (error) {
+		if (!(error instanceof HarnessError)) throw error;
+		cycle = ` (fixture open failed: ${error.message})`;
 	} finally {
 		await closeTextEdit();
 	}
 	await Bun.sleep(1000);
 	const left = await osascript(['application "TextEdit" is running']);
-	results.push(`${left === "false" ? "PASS" : "FAIL"} TextEdit not left running after a fixture cycle`);
+	results.push(
+		`${left === "false" && !cycle ? "PASS" : "FAIL"} TextEdit not left running after a fixture cycle${cycle}`,
+	);
 	for (const line of results) console.log(line);
 	const ok = results.every(line => line.startsWith("PASS "));
 	console.log(`result: ${ok ? "PASS" : "FAIL"}`);
