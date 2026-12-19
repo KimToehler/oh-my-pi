@@ -4,11 +4,11 @@
 - **Reviewed digest**: 4b5b2eec881fce70ecff2e869eecd732a1941f48cc8efb74588130d62a2099b7
 - **Depth**: risky
 - **Reviewer**: plan-reviewer, PlanReviewR4A, PlanReviewR4B
-- **Verifier**: blocker-verifier, none
-- **Models**: PlanReviewR4A openai-codex/gpt-6.1-sol, PlanReviewR4B openai-codex/gpt-6.1-sol
+- **Verifier**: blocker-verifier, TriageR4
+- **Models**: PlanReviewR4A openai-codex/gpt-6.1-sol, PlanReviewR4B openai-codex/gpt-6.1-sol, TriageR4 openai-codex/gpt-6.1-sol
 - **Round**: 4
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: exhaustion
 - **Override**: none
 
 ## Blockers
@@ -19,7 +19,7 @@
    **Defect**: Normal manual-folder walkthroughs introduce an HTTP-serving mechanism without selecting and researching its implementation in the required subsection. This is a protocol-mechanism omission, which the review assignment explicitly makes blocking; it remains repairable before implementation.
    **Evidence**: design.md:85 introduces serving owner-supplied folders through a loopback static server; design.md:155 and tasks.md:11 introduce source-server.ts. The only Build vs. adopt subsections are design.md:136 and :142, covering browser proxy flags and MCP, not HTTP serving. openspec/schemas/omp-gated/schema.yaml, design instruction, requires a subsection even when a covered mechanism is adopted or reused.
    **Change**: Add the HTTP-serving Build vs. adopt subsection with the required repository/platform/candidate research and a settled decision. Name the adopted server implementation and distinguish its existing HTTP handling from the fixture-specific routing and logging.
-   - not triaged: the verifier has not returned
+   - confirmed, blocking, protected: D6 (design.md:85) requires HTTP loopback serving for manual folders; design.md:155 and tasks.md:11 introduce source-server.ts without selecting an HTTP implementation. The only adoption subsections (design.md:136-146) cover Chromium proxy flags and MCP, not HTTP serving. The schema's design instruction explicitly covers newly introduced published protocols even when adopted or reused and requires a separate research/decision subsection. This is a delivery/design omission, not missing verification; planned checks do not resolve it. The assignment expressly makes this protocol-adoption record gap blocking as a security path.
 
 ## Residuals
 
