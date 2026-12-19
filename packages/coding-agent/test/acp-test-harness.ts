@@ -319,6 +319,9 @@ export class FakeAgentSession {
 	setSlashCommands(_commands: unknown[]): void {
 		// no-op for tests
 	}
+	isSpotlightCompactionAvailable(): boolean {
+		return false;
+	}
 	setUsageFallbackConfirmer(
 		confirmer: ((confirmation: UsageFallbackConfirmation) => Promise<boolean>) | undefined,
 	): void {
