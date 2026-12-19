@@ -21,7 +21,9 @@
       "createdAt": 1767261671000,
       "startedAt": 1767261671000,
       "terminalAt": 1767261840000,
-      "inTranscript": true
+      "inTranscript": true,
+      "preview": null,
+      "previewSeenAt": null
     },
     {
       "id": "run-user",
@@ -32,7 +34,9 @@
       "createdAt": 1767261780000,
       "startedAt": 1767261780000,
       "terminalAt": 1767261820000,
-      "inTranscript": false
+      "inTranscript": false,
+      "preview": null,
+      "previewSeenAt": null
     },
     {
       "id": "run-next",
@@ -43,7 +47,9 @@
       "createdAt": 1767261930000,
       "startedAt": 1767261930000,
       "terminalAt": 1767261950000,
-      "inTranscript": true
+      "inTranscript": true,
+      "preview": "http://127.0.0.1:2/projects/p1/conversations/c1/files/run-next.html",
+      "previewSeenAt": 1767261960000
     },
     {
       "id": "run-refine",
@@ -54,7 +60,9 @@
       "createdAt": 1767261971000,
       "startedAt": 1767261971000,
       "terminalAt": 1767262140000,
-      "inTranscript": true
+      "inTranscript": true,
+      "preview": "http://127.0.0.1:2/projects/p1/conversations/c1/files/run-refine.html",
+      "previewSeenAt": 1767262150000
     }
   ]
 }

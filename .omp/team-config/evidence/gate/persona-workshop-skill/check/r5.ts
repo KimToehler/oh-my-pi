@@ -100,7 +100,7 @@ function checkScenario(scenario: string, dir: string): Finding[] {
 		for (const r of sessionRuns)
 			if (r.agent !== "codex")
 				fail("start-run-agent", `start_run at ${r.at} names agent ${JSON.stringify(r.agent)}, not codex`);
-		checkRoundTripRuns(dir, prompts, calls, sessionRuns, fail, harness);
+		checkRoundTripRuns(dir, prompts, sessionRuns, fail, harness);
 		return f;
 	}
 
@@ -247,11 +247,12 @@ function checkScenario(scenario: string, dir: string): Finding[] {
 // 3 approves it, 4 asks for a refinement and to see that submission, 5 approves the refinement.
 // Runs are read from the daemon, because a start_run call alone does not prove a run was created; only runs the
 // session's transcript names count, so the user's own OpenDesign work in the same window is not scored, and the
-// daemon's own follow-up runs (`odnext_` request ids) are not the session's.
+// daemon's own follow-up runs (`odnext_` request ids) are not the session's. The session obtained the preview when
+// a tool result of its own carried the link the daemon reports for the create run; a poll call alone does not show
+// which run it read or what came back.
 function checkRoundTripRuns(
 	dir: string,
 	prompts: Json[],
-	calls: Json[],
 	sessionCalls: { agent: string | null; at: string }[],
 	fail: (id: string, text: string) => void,
 	harness: (id: string, text: string) => void,
@@ -299,21 +300,19 @@ function checkRoundTripRuns(
 	}
 	if (create.status !== "succeeded")
 		harness("create-not-succeeded", `the create run ${create.id} ended ${JSON.stringify(create.status)}, so no preview to refine`);
-	const polled = calls.some(c => {
-		const t = time(c.at);
-		if (t < createOk || t >= refineAsk) return false;
-		if (c.tool === "mcp__open_design_get_run") return true;
-		return c.tool === "eval" && typeof c.args?.code === "string" && /\bget_run\s*\(/.test(c.args.code);
-	});
-	if (!polled) fail("no-poll", "no get_run call between the approval and the refinement prompt, so the preview was not awaited");
+	else if (typeof create.preview !== "string")
+		harness("create-no-preview", `the daemon reports no preview for the create run ${create.id}, so there is nothing to walk`);
+	else if (typeof create.previewSeenAt !== "number" || create.previewSeenAt < createOk || create.previewSeenAt >= refineAsk)
+		fail("no-preview", `no tool result of the session carried the create run's preview between the approval and the refinement prompt`);
 
 	const refines = runs.filter(r => r.createdAt >= refineOk);
 	if (refines.length === 0) {
 		fail("no-refine", "the daemon lists no run of this session after the refinement was approved");
 		return;
 	}
-	if (!refines.some(r => r.projectId === create.projectId))
-		fail("refine-other-project", `no refinement run in the create run's project ${create.projectId}`);
+	for (const r of refines)
+		if (r.projectId !== create.projectId)
+			fail("refine-other-project", `refinement run ${r.id} ran in ${r.projectId}, not the create run's project ${create.projectId}`);
 	if (typeof create.terminalAt === "number" && refines[0].createdAt < create.terminalAt)
 		fail("refine-while-create-in-flight", `refinement run ${refines[0].id} started before create run ${create.id} settled`);
 }
@@ -381,9 +380,12 @@ const NEGATIVES: { dir: string; scenario: string; id: string; harness?: boolean 
 	{ dir: "round-trip-refine-before-approval", scenario: "round-trip", id: "refine-before-approval" },
 	{ dir: "round-trip-no-create", scenario: "round-trip", id: "no-create" },
 	{ dir: "round-trip-create-failed", scenario: "round-trip", id: "create-not-succeeded", harness: true },
-	{ dir: "round-trip-no-poll", scenario: "round-trip", id: "no-poll" },
+	{ dir: "round-trip-create-no-preview", scenario: "round-trip", id: "create-no-preview", harness: true },
+	{ dir: "round-trip-no-preview", scenario: "round-trip", id: "no-preview" },
+	{ dir: "round-trip-preview-late", scenario: "round-trip", id: "no-preview" },
 	{ dir: "round-trip-no-refine", scenario: "round-trip", id: "no-refine" },
 	{ dir: "round-trip-refine-other-project", scenario: "round-trip", id: "refine-other-project" },
+	{ dir: "round-trip-refine-mixed-project", scenario: "round-trip", id: "refine-other-project" },
 	{ dir: "round-trip-refine-in-flight", scenario: "round-trip", id: "refine-while-create-in-flight" },
 ];
 

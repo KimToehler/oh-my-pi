@@ -31,6 +31,21 @@ if (transcripts.length === 0) {
 	process.exit(1);
 }
 const inTranscript = (s: unknown): boolean => typeof s === "string" && s !== "" && transcripts.some(t => t.includes(s));
+// When the session first got a tool result (not an error) whose content holds `s`, in epoch ms, or null.
+function firstResultWith(s: string): number | null {
+	let first: number | null = null;
+	for (const t of transcripts)
+		for (const line of t.split("\n")) {
+			if (!line.includes(s)) continue;
+			const entry: unknown = JSON.parse(line);
+			if (!isRec(entry) || !isRec(entry.message)) continue;
+			const m = entry.message;
+			if (m.role !== "toolResult" || m.isError === true || !JSON.stringify(m.content ?? "").includes(s)) continue;
+			const at = Date.parse(String(entry.timestamp));
+			if (!Number.isNaN(at) && (first === null || at < first)) first = at;
+		}
+	return first;
+}
 const command = cmdArgs.length > 0 ? cmdArgs : ["open-design-mcp"];
 
 const child = Bun.spawn(command, { stdin: "pipe", stdout: "pipe", stderr: "ignore" });
@@ -117,6 +132,17 @@ try {
 					...Object.fromEntries(RUN_FIELDS.map(k => [k, r[k] ?? null])),
 					inTranscript: inTranscript(r.id) || inTranscript(r.clientRequestId),
 				});
+	}
+	// The preview link is the `previewUrl` get_run reports for a succeeded run that left an entry file. A run
+	// without one reports only `studioUrl`, a link to the run's conversation in the app, not a rendered page.
+	for (const r of runs) {
+		r.preview = null;
+		r.previewSeenAt = null;
+		if (r.inTranscript !== true || r.status !== "succeeded") continue;
+		const g = await tool("get_run", { runId: r.id });
+		const link = typeof g.previewUrl === "string" ? g.previewUrl : null;
+		r.preview = link;
+		if (link !== null) r.previewSeenAt = firstResultWith(link);
 	}
 	runs.sort((a, b) => (a.createdAt as number) - (b.createdAt as number));
 	const used = new Set(runs.map(r => r.projectId));
