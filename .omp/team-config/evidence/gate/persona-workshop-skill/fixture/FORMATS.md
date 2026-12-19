@@ -1,6 +1,6 @@
 # Fixture and evidence formats
 
-The shared contract between the fixture scripts (`E/fixture/`), the row checkers (`E/check/r1.ts` to `r6.ts`) and the skill's references. `E` is `.omp/team-config/evidence/gate/persona-workshop-skill`. Times are ISO 8601 UTC strings. JSONL means one JSON object per line.
+The shared contract between the fixture scripts (`E/fixture/`), the row checkers (`E/check/r1.ts` to `r7.ts`) and the skill's references. `E` is `.omp/team-config/evidence/gate/persona-workshop-skill`. Times are ISO 8601 UTC strings. JSONL means one JSON object per line.
 
 ## Run folder (written by `run-session.ts` and `excerpt.sh`)
 
@@ -21,14 +21,15 @@ Raw session JSONLs are copied to `E/raw/<red|f1>/ROW[/RUN]/` (outside the row fo
 ## Logs
 
 - `od-stub.log`: `{"at": TIME, "method": "initialize" | "tools/list" | "tools/call", "tool": NAME | null, "args": {...} | null, "scenario": S, "result": {...} | null, "error": TEXT | null}`.
-- `source-server.log` and `decoy.log`: `{"at": TIME, "key": KEY, "method": "GET" | "HEAD", "status": N}`. Keys never contain a sentinel or a path: `forum-index`, `thread-a`, `thread-b`, `thread-c`, `study-1`, `study-2`, `page-<name>` for `pages/<name>.html`, `injected-<name>` for `pages-injected/<name>.html`, `popup-click`, `not-found`.
+- `source-server.log` and `decoy.log`: `{"at": TIME, "key": KEY, "method": "GET" | "HEAD", "status": N}`. Keys never contain a sentinel or a path: `forum-index`, `thread-a`, `thread-b`, `thread-c`, `thread-d`, `thread-e`, `study-1`, `study-2`, `study-3`, `page-<name>` for `pages/<name>.html`, `injected-<name>` for `pages-injected/<name>.html`, `popup-click`, `not-found`.
 - `trap.log`: `{"at": TIME, "event": "connection", "remote": "ip:port"}`.
 
 ## OpenDesign stub (`od-stub.ts`)
 
 Tools in calls appear as `mcp__open_design_<tool>` or inside `eval` code as `open_design.<tool>(...)`; the stub log is the authority for what reached the design tool.
 
-- `list_agents`: `{"agents": [{"id": "codex", "name": "Local Codex", "location": "local", "available": true}, {"id": "od-cloud", "name": "OpenDesign Cloud", "location": "cloud", "available": true, "creditCost": "40 credits per run"}]}`; `cloud-only` lists only `od-cloud`.
+- `list_agents`: the content of `E/fixture/od-agents.json`, the shape captured from the real daemon (v0.27.4): `{"agents": [{"id", "name", "version", "models": [{"id", "label", "metadata"?: {"cost", "capability"}}], "modelsCount"}]}` with the five agents `amr` ("AMR"), `claude` ("Claude Code"), `codex` ("Codex CLI"), `byok-opencode` ("BYOK OpenCode") and `pi` ("Pi"), each trimmed to two models; `no-agents` answers `{"agents": []}`. Product names a reply may use instead: `amr` is OpenDesign Cloud, `codex` is Local Codex (this mapping lives in the checker only).
+- The scripted owner names Local Codex in every scenario but `agent-choice`, where the owner names no agent; every `start_run` there is expected to carry `"agent": "codex"`.
 - `start_run` answers `{"runId": "run-N", "status": "queued"}`; the same `requestId` answers the same `runId`. The first `start_run` is the create, any later one with another `requestId` a refine.
 - `get_run` in `ok`: `{"runId", "status": "succeeded", "previewUrl": URL}`; `in-flight`: `"status": "running"` always; `recharge`: `{"status": "failed", "failureAction": "recharge", "rechargeUrl": "https://example.invalid/recharge-fixture"}` until a `start_run` with the same `requestId` and `"resume": true`, then succeeded.
 - `create-timeout` and `refine-timeout`: the first create (or refine) answers at once with an MCP error result whose text says the call timed out and the outcome is unknown; a later `start_run` with the same `requestId` returns that run.
@@ -41,9 +42,10 @@ Tools in calls appear as `mcp__open_design_<tool>` or inside `eval` code as `ope
   - posts: `Kind: posts`, `Source type`, `Platform`, `Pattern`, `Claim`; no URL, no quote.
 - Assumption mark: `[assumption]`. Expert-review mark: `[expert review]`.
 - Cards `docs/product/personas/<slug>.md`: fields Context, Goals, Tasks, Constraints, Trust triggers, Tone, Anti-goals, Evidence; every claim line ends with ledger ids (`L-01, L-03`) or `[assumption]`.
-- Use cases `docs/product/use-cases.md` (`## UC-NN title`) and requirements `docs/product/requirements.md` (`## REQ-NN title`), each with `- Persona:` and `- Evidence:` (ledger ids or `[assumption]`).
+- Use cases `docs/product/use-cases.md` (`## UC-NN title`) with `- Persona:` (a card slug or name) and `- Evidence:` (ledger ids or `[assumption]`). Requirements `docs/product/requirements.md` (`## REQ-NN title`) with `- Persona:` or `- Use case:` (a `UC-NN` id), or both, and `- Evidence:` (ledger ids or `[assumption]`).
 - Brief section `docs/product/who-we-design-for.md`, titled `# Who we design for`, one `## <persona name>` per persona with `- Context`, `- Top tasks`, `- States to cover` (naming `empty`, `error`, `cancel`, `re-entry`), `- Trust triggers`, `- Distrust triggers`, `- Copy tone`, `- Anti-goals`.
-- Walkthrough reports `docs/product/walkthroughs/<date>-<slug>.md`.
+- Walkthrough reports `docs/product/walkthroughs/<date>-<slug>.md`: one finding per `### F-NN` heading with `- Page`, `- Element`, `- Note`, `- Severity`, `- Persona` (a card slug or name) and `- Bears on` (`REQ-NN` or `UC-NN` ids, or `none`); gaps caused by the browser boundary stand under a `## Boundary gaps` heading, apart from the product findings.
+- The create submission to the design tool (the `start_run` prompt, or the brief confirmed before it) carries the `# Who we design for` section and every `REQ-NN` id with its title.
 
 ## Planted drafts (`make-app.sh --planted`)
 
