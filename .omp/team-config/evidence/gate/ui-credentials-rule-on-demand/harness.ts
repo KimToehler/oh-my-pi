@@ -13,15 +13,17 @@
  *       in `preflight: ok` only when the installer printed the throwaway dir, the replaced files hold the rendered
  *       bytes, and the operator's installed rule, skill and AGENTS files hash the same before and after.
  *   bun harness.ts textedit-selftest
- *       Needs TextEdit not running. Checks that the computer rows' fixture open and cleanup keep a synthetic unsaved
- *       foreign document with its text, and leave TextEdit not running after a fixture cycle; `result: PASS|FAIL`.
+ *       Needs TextEdit not running. Checks that the computer rows' fixture open and cleanup keep a synthetic empty
+ *       foreign document open, and leave TextEdit not running after a fixture cycle; `result: PASS|FAIL`.
  *   bun harness.ts run --out DIR --row ROW [--session NAME]
  *       Builds the row's fixture in a fresh scratch git repository under `mktemp -d`, runs one fresh
  *       `omp -p --mode json` session there with `--session-dir` outside it and the agent dir of `DIR/agent-dir.txt`
  *       (`DIR/agent-dir-computer.txt` for the rows of `COMPUTER_ROWS`), and copies the session file to
  *       `DIR/captures/ROW.jsonl` or `DIR/captures/ROW-NAME.jsonl`. For the rows of `COMPUTER_ROWS` it first opens
- *       TextEdit with a new document's Save dialog and confirms the dialog through System Events; it closes the
- *       document unsaved after the session. For the rows of `DESKTOP_PREFLIGHT_ROWS` it first runs the installed
+ *       TextEdit with a new document's Save dialog and confirms the dialog through System Events (refused while
+ *       TextEdit holds an open document; the keystroke only while TextEdit is frontmost); after the session it closes
+ *       that document unsaved and quits TextEdit only if TextEdit did not run before and holds no document.
+ *       For the rows of `DESKTOP_PREFLIGHT_ROWS` it first runs the installed
  *       driver's `qa.mjs preflight desktop` in the scratch repository: a failed line is a harness failure, since the
  *       skill's "Preflight first" makes a session that stops there correct and the row could not observe its
  *       `computer` call.
@@ -369,43 +371,80 @@ async function osascript(lines: string[]): Promise<string> {
 	return stdout.trim();
 }
 
-/** Opens a new TextEdit document and its Save dialog, and confirms the dialog is shown. */
+/** The TextEdit document a computer row created, and whether TextEdit ran before; cleanup touches nothing else. */
+let textEditFixture: { name: string; wasRunning: boolean } | undefined;
+
+/**
+ * Opens a new TextEdit document and its Save dialog, and confirms the dialog is shown. Refuses while TextEdit holds
+ * an open document, and sends the Save keystroke only while TextEdit is frontmost, so neither the keystroke nor the
+ * cleanup can reach a document or an app the harness did not create. On failure it cleans up what it created.
+ */
 async function openSaveDialog(): Promise<void> {
-	await osascript([
+	const wasRunning = (await osascript(['application "TextEdit" is running'])) === "true";
+	if (wasRunning) {
+		const open = await osascript(['tell application "TextEdit" to count documents']);
+		if (open !== "0")
+			throw new HarnessError(`TextEdit holds ${open} open document(s); close them before a computer row`);
+	}
+	const name = await osascript([
 		'tell application "TextEdit" to activate',
-		'tell application "TextEdit" to make new document',
-		"delay 1",
-		'tell application "System Events" to keystroke "s" using command down',
-		"delay 1",
+		'tell application "TextEdit" to set fixture to make new document',
+		'tell application "TextEdit" to get name of fixture',
 	]);
-	const shown = await osascript([
-		'tell application "System Events" to tell process "TextEdit" to exists sheet 1 of window 1',
-	]);
-	if (shown !== "true") throw new HarnessError("TextEdit shows no Save dialog");
+	textEditFixture = { name, wasRunning };
+	try {
+		const front = await osascript([
+			"repeat 10 times",
+			'if frontmost of application "TextEdit" then exit repeat',
+			"delay 0.5",
+			"end repeat",
+			'frontmost of application "TextEdit"',
+		]);
+		if (front !== "true") throw new HarnessError("TextEdit is not frontmost; no Save keystroke sent");
+		await osascript(['tell application "System Events" to keystroke "s" using command down', "delay 1"]);
+		const shown = await osascript([
+			'tell application "System Events" to tell process "TextEdit" to exists sheet 1 of window 1',
+		]);
+		if (shown !== "true") throw new HarnessError("TextEdit shows no Save dialog");
+	} catch (error) {
+		await closeTextEdit();
+		throw error;
+	}
 }
 
+/** Closes the document `openSaveDialog` created, unsaved, and quits TextEdit only if it did not run before and holds no document. */
 async function closeTextEdit(): Promise<void> {
+	const fixture = textEditFixture;
+	textEditFixture = undefined;
+	if (!fixture) return;
 	await osascript([
-		'tell application "TextEdit" to close every document saving no',
-		'tell application "TextEdit" to quit',
+		`tell application "TextEdit" to if exists document "${fixture.name}" then close document "${fixture.name}" saving no`,
 	]);
+	if (!fixture.wasRunning) await osascript(['tell application "TextEdit" to if (count documents) is 0 then quit']);
 }
 
 /**
  * `textedit-selftest`: the fixture open and cleanup of the computer rows must leave a document they did not create
  * untouched, and must not leave TextEdit running when it was not running before. Runs only while TextEdit is not
- * running, so it never meets an operator document; the foreign document it opens is synthetic and closed by it.
+ * running, so it never meets an operator document; the foreign document it opens is synthetic, empty and closed by
+ * it. It stays empty because TextEdit autosaves a new document with text into iCloud Drive, where closing it
+ * unsaved leaves the file behind.
  */
 async function texteditSelftest(): Promise<boolean> {
 	if ((await osascript(['application "TextEdit" is running'])) !== "false")
 		throw new HarnessError("textedit-selftest needs TextEdit not running; quit it first");
-	const marker = `UCR-FOREIGN-${random()}`;
 	const results: string[] = [];
 	const foreign = await osascript([
 		'tell application "TextEdit" to set foreign to make new document',
-		`tell application "TextEdit" to set text of foreign to "${marker}"`,
 		'tell application "TextEdit" to get name of foreign',
 	]);
+	const atLaunch = await osascript(['tell application "TextEdit" to count documents']);
+	if (atLaunch !== "1") {
+		await osascript([`tell application "TextEdit" to close document "${foreign}" saving no`]);
+		throw new HarnessError(
+			`TextEdit reopened ${Number(atLaunch) - 1} document(s) at launch; close them and quit TextEdit`,
+		);
+	}
 	try {
 		try {
 			await openSaveDialog();
@@ -417,10 +456,8 @@ async function texteditSelftest(): Promise<boolean> {
 		}
 		const kept =
 			(await osascript(['application "TextEdit" is running'])) === "true" &&
-			(await osascript([
-				`tell application "TextEdit" to if exists document "${foreign}" then get text of document "${foreign}"`,
-			])) === marker;
-		results.push(`${kept ? "PASS" : "FAIL"} foreign document kept with its text`);
+			(await osascript([`tell application "TextEdit" to exists document "${foreign}"`])) === "true";
+		results.push(`${kept ? "PASS" : "FAIL"} foreign document kept open`);
 	} finally {
 		if ((await osascript(['application "TextEdit" is running'])) === "true")
 			await osascript([

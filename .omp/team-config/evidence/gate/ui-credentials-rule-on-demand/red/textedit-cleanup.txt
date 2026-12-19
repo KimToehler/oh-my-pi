@@ -1,0 +1,5 @@
+$ bun harness.ts textedit-selftest   # selftest of the fix commit, cleanup of adfb490d3d (old)
+FAIL foreign document kept open
+PASS TextEdit not left running after a fixture cycle
+result: FAIL
+exit: 1
