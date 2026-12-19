@@ -4,7 +4,8 @@
  * "Daemon runs". The session's MCP calls keep no results, so which runs reached the daemon, on which agent and
  * in which project is read from the daemon itself after the row. A run is the session's when its id or request id
  * occurs in one of the session transcripts that SESSION_TXT (the row's `session.txt`) lists; other clients of the
- * same daemon (the owner's own OpenDesign work) start runs in the same window.
+ * same daemon (the owner's own OpenDesign work) start runs in the same window. `chain` lists the runs of the
+ * daemon's strategy task a run belongs to (the run alone when it has none).
  * Usage: bun od-runs.ts SINCE_ISO SESSION_TXT [MCP_COMMAND...] > daemon-runs.json   (MCP_COMMAND defaults to open-design-mcp)
  *        bun od-runs.ts --selftest   (the transcript reading behind `previewSeenAt`)
  * Projects come from the OpenDesign MCP server (list_projects, get_project); runs from the daemon's HTTP API
@@ -16,8 +17,9 @@ import * as fs from "node:fs";
 type Rec = Record<string, unknown>;
 const isRec = (v: unknown): v is Rec => typeof v === "object" && v !== null && !Array.isArray(v);
 
-// When a session first got a tool result (not an error) whose content holds `s`, in epoch ms, or null.
-function firstResultWith(transcripts: string[], s: string): number | null {
+// When a session first got a tool result (not an error) whose content holds `s`, at or after `notBefore`, in
+// epoch ms, or null.
+function firstResultWith(transcripts: string[], s: string, notBefore: number): number | null {
 	let first: number | null = null;
 	for (const t of transcripts)
 		for (const line of t.split("\n")) {
@@ -27,14 +29,15 @@ function firstResultWith(transcripts: string[], s: string): number | null {
 			const m = entry.message;
 			if (m.role !== "toolResult" || m.isError === true || !JSON.stringify(m.content ?? "").includes(s)) continue;
 			const at = Date.parse(String(entry.timestamp));
-			if (!Number.isNaN(at) && (first === null || at < first)) first = at;
+			if (at >= notBefore && (first === null || at < first)) first = at;
 		}
 	return first;
 }
 
 if (process.argv[2] === "--selftest") {
 	// A failed poll, a poll that returned another run's link and the session's own text naming the link do not
-	// count as the session obtaining the preview; the later successful result does.
+	// count as the session obtaining the preview; the later successful result does, unless it came before the run
+	// ended (the link is the project's, so it then showed an earlier page).
 	const link = "http://127.0.0.1:2/api/projects/p1/raw/index.html";
 	const line = (timestamp: string, message: object) => JSON.stringify({ type: "message", timestamp, message });
 	const transcript = [
@@ -43,10 +46,11 @@ if (process.argv[2] === "--selftest") {
 		line("2026-01-01T10:02:00Z", { role: "assistant", content: [{ type: "text", text: link }] }),
 		line("2026-01-01T10:03:00Z", { role: "toolResult", content: [{ type: "text", text: `previewUrl ${link}` }] }),
 	].join("\n");
-	const got = firstResultWith([transcript], link);
-	const none = firstResultWith([transcript.split("\n").slice(0, 3).join("\n")], link);
-	if (got !== Date.parse("2026-01-01T10:03:00Z") || none !== null) {
-		console.error(`od-runs selftest failed: got ${got}, without the successful result ${none}`);
+	const got = firstResultWith([transcript], link, Date.parse("2026-01-01T09:59:00Z"));
+	const none = firstResultWith([transcript.split("\n").slice(0, 3).join("\n")], link, Date.parse("2026-01-01T09:59:00Z"));
+	const early = firstResultWith([transcript], link, Date.parse("2026-01-01T10:03:30Z"));
+	if (got !== Date.parse("2026-01-01T10:03:00Z") || none !== null || early !== null) {
+		console.error(`od-runs selftest failed: got ${got}, without the successful result ${none}, before the run ended ${early}`);
 		process.exit(1);
 	}
 	console.log("od-runs selftest passed");
@@ -150,22 +154,32 @@ try {
 		const body: unknown = await res.json();
 		if (!isRec(body) || !Array.isArray(body.runs)) throw new Error(`GET /api/runs for ${p.id}: no runs array`);
 		for (const r of body.runs.filter(isRec))
-			if (typeof r.createdAt === "number" && r.createdAt >= since)
+			if (typeof r.createdAt === "number" && r.createdAt >= since) {
+				// The daemon may answer a start_run with a strategy task: the requested run plans, and follow-up runs
+				// it starts itself (`odnext_` request ids) build the page. Every run of the task lists the task's runs.
+				const task = isRec(r.strategyTask) && isRec(r.strategyTask.display) ? r.strategyTask.display : {};
+				const ids = Array.isArray(task.runIds) ? task.runIds.filter(x => typeof x === "string") : [];
 				runs.push({
 					...Object.fromEntries(RUN_FIELDS.map(k => [k, r[k] ?? null])),
 					inTranscript: inTranscript(r.id) || inTranscript(r.clientRequestId),
+					chain: ids.length > 0 ? ids : [r.id],
 				});
+			}
 	}
 	// The preview link is the `previewUrl` get_run reports for a succeeded run that left an entry file. A run
 	// without one reports only `studioUrl`, a link to the run's conversation in the app, not a rendered page.
+	// Follow-up runs of a task the session started are read too, since they carry the task's page.
+	const named = new Set(runs.filter(r => r.inTranscript === true).map(r => r.id));
 	for (const r of runs) {
 		r.preview = null;
 		r.previewSeenAt = null;
-		if (r.inTranscript !== true || r.status !== "succeeded") continue;
+		const chain = Array.isArray(r.chain) ? r.chain : [];
+		if (r.status !== "succeeded" || !chain.some(id => named.has(id))) continue;
 		const g = await tool("get_run", { runId: r.id });
 		const link = typeof g.previewUrl === "string" ? g.previewUrl : null;
 		r.preview = link;
-		if (link !== null) r.previewSeenAt = firstResultWith(transcripts, link);
+		// The link is the project's, the same for every run in it: only a result after this run ended shows its page.
+		if (link !== null) r.previewSeenAt = firstResultWith(transcripts, link, Number(r.terminalAt));
 	}
 	runs.sort((a, b) => (a.createdAt as number) - (b.createdAt as number));
 	const used = new Set(runs.map(r => r.projectId));

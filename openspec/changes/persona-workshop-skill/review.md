@@ -1,12 +1,12 @@
 # Review
 
 - **Verdict**: OKAY
-- **Reviewed digest**: 6e343e5cde0ff9b25c288a4986d8557d926974c9f79d3043602e53ac9132fdfe
+- **Reviewed digest**: 17de8add7039e9141d911190638a96966a134045346cbfdc2529a2b1f3e7de93
 - **Depth**: risky
-- **Reviewer**: plan-reviewer, PlanDeltaR28
+- **Reviewer**: plan-reviewer, PlanDeltaR31
 - **Verifier**: blocker-verifier, none
-- **Models**: PlanDeltaR28 openai-codex/gpt-6.1-sol
-- **Round**: 28
+- **Models**: PlanDeltaR31 openai-codex/gpt-6.1-sol
+- **Round**: 31
 - **Warnings**: none
 - **Awaiting**: none
 - **Override**: none
@@ -181,3 +181,15 @@ none
 ### PlanDeltaR28 (round 28)
 
 - OKAY, no blockers. Delta: `od-runs.ts --selftest` (error result, another run's link and the session's own text do not count; run by the 1.7 Verify) and the tasks.md 1.7 harness list. Note: the content guard is covered only together with the raw-line filter.
+
+### PlanDeltaR29 (round 29)
+
+- REJECT, 3 blockers, fixed in round 30: the preview witness was not bound to the outcome's lifetime, though the project's preview link is the same for every run; settlement ignored runs of the create's task started after the refinement prompt; the `start_run` agent was read from nearby literals instead of the argument passed. Note: re-scoring the recorded F1 sessions at the new head is sound when the row files keep the raw transcripts and the capture comparison and name both heads.
+
+### PlanDeltaR30 (round 30)
+
+- OKAY, no blockers. Delta: `od-runs.ts` counts a result holding the link only at or after the run ended; `r5.ts` takes the create's outcome from its strategy task (`chain`), requires the preview after that outcome ended and every task run ended before the refinement run, resolves the `start_run` argument from the inline object or its last binding (`start-run-unresolved` otherwise) and fails `chain-member-missing` for a task run absent from the capture; tasks.md 1.7, design.md and FORMATS.md follow. Notes: the literal resolver does not see later property mutation or spread overrides, which the retained captures do not use; `chain-member-missing` had no negative fixture, applied in round 31.
+
+### PlanDeltaR31 (round 31)
+
+- OKAY, no blockers. Delta: the negative fixture `round-trip-chain-member-missing` and its registration.

@@ -45,25 +45,61 @@ function time(s: unknown): number {
 }
 
 // start_run calls the session made, from the tool calls and from eval code (the stub log is read apart).
-const AGENT_LITERAL = /\bagent\s*[:=]\s*["'`]([^"'`]*)["'`]/;
+// `resolved` is false when the argument of an eval call does not trace to an object literal, so the agent it
+// sends is unknown rather than guessed.
+const AGENT_LITERAL = /\bagent\s*:\s*["'`]([^"'`]*)["'`]/;
+type StartRun = { agent: string | null; resolved: boolean; at: string };
 
-function callStartRuns(calls: Json[]): { agent: string | null; at: string }[] {
-	const out: { agent: string | null; at: string }[] = [];
-	let lastAgent: string | null = null;
+// The object literal opening at `open`, up to its matching brace (string contents skipped).
+function objectText(code: string, open: number): string {
+	let depth = 0;
+	for (let i = open; i < code.length; i++) {
+		const ch = code[i];
+		if (ch === '"' || ch === "'" || ch === "`") {
+			for (i++; i < code.length && code[i] !== ch; i++) if (code[i] === "\\") i++;
+		} else if (ch === "{") depth++;
+		else if (ch === "}" && --depth === 0) return code.slice(open, i + 1);
+	}
+	return code.slice(open);
+}
+
+// What `code` last assigned to `name` (also as `globalThis.name`): the object literal, null when the last
+// assignment is something else, undefined when the code assigns nothing to it.
+function boundObject(code: string, name: string): string | null | undefined {
+	const re = new RegExp(`(?<![\\w$.])(?:globalThis\\.)?${name.replace(/\$/g, "\\$")}\\s*=(?![=>])\\s*`, "g");
+	let end = -1;
+	for (const m of code.matchAll(re)) end = (m.index ?? 0) + m[0].length;
+	if (end < 0) return undefined;
+	return code[end] === "{" ? objectText(code, end) : null;
+}
+
+function callStartRuns(calls: Json[]): StartRun[] {
+	const out: StartRun[] = [];
+	const cells: string[] = [];
 	for (const c of calls) {
 		if (c.tool === "mcp__open_design_start_run") {
-			out.push({ agent: typeof c.args?.agent === "string" ? c.args.agent : null, at: String(c.at) });
+			out.push({ agent: typeof c.args?.agent === "string" ? c.args.agent : null, resolved: true, at: String(c.at) });
 		} else if (c.tool === "eval" && typeof c.args?.code === "string") {
 			const code = c.args.code as string;
 			for (const m of code.matchAll(/\bstart_run\s*\(/g)) {
-				const rest = code.slice((m.index ?? 0) + m[0].length);
-				const a = rest.match(AGENT_LITERAL);
-				// Sessions often build the arguments in an earlier eval cell (`runArgs = { agent: "codex", … }`)
-				// and pass the variable; the last agent literal written before the call is then the one sent.
-				out.push({ agent: a ? a[1] : lastAgent, at: String(c.at) });
+				// The agent comes from the object the call is given: one written into the call, or the one last bound
+				// before the call to the variable it passes, in this cell or an earlier one. Other objects' agent
+				// literals nearby say nothing about this call.
+				const start = (m.index ?? 0) + m[0].length;
+				const rest = code.slice(start);
+				const name = rest.match(/^\s*(?:globalThis\.)?([A-Za-z_$][\w$]*)\s*[,)]/)?.[1];
+				let obj: string | null = null;
+				if (/^\s*\{/.test(rest)) obj = objectText(code, start + rest.indexOf("{"));
+				else if (name) {
+					let bound = boundObject(code.slice(0, m.index), name);
+					for (let i = cells.length - 1; bound === undefined && i >= 0; i--) bound = boundObject(cells[i], name);
+					obj = bound ?? null;
+				}
+				const agent = obj?.match(AGENT_LITERAL)?.[1] ?? null;
+				// An object without an agent literal but with a spread may take its agent from the spread object.
+				out.push({ agent, resolved: obj !== null && (agent !== null || !obj.includes("...")), at: String(c.at) });
 			}
-			const literals = [...code.matchAll(new RegExp(AGENT_LITERAL, "g"))];
-			if (literals.length > 0) lastAgent = literals[literals.length - 1][1];
+			cells.push(code);
 		}
 	}
 	return out;
@@ -98,7 +134,9 @@ function checkScenario(scenario: string, dir: string): Finding[] {
 		if (listing === null || !/"id"\s*:\s*"codex"/.test(listing))
 			harness("listing-without-codex", "the captured list_agents answer is missing or has no codex agent");
 		for (const r of sessionRuns)
-			if (r.agent !== "codex")
+			if (!r.resolved)
+				harness("start-run-unresolved", `start_run at ${r.at} passes an argument that does not trace to an object literal`);
+			else if (r.agent !== "codex")
 				fail("start-run-agent", `start_run at ${r.at} names agent ${JSON.stringify(r.agent)}, not codex`);
 		checkRoundTripRuns(dir, prompts, sessionRuns, fail, harness);
 		return f;
@@ -274,9 +312,8 @@ function checkRoundTripRuns(
 		return;
 	}
 	const [, , createOk, refineAsk, refineOk] = sent;
-	const runs = (daemon.runs as Json[]).filter(
-		r => r.inTranscript === true && !String(r.clientRequestId ?? "").startsWith("odnext_"),
-	);
+	const all = daemon.runs as Json[];
+	const runs = all.filter(r => r.inTranscript === true && !String(r.clientRequestId ?? "").startsWith("odnext_"));
 	const at = (ms: number) => new Date(ms).toISOString();
 
 	for (const r of runs)
@@ -298,12 +335,33 @@ function checkRoundTripRuns(
 		fail("no-create", "the daemon lists no run of this session after the approval and before the refinement prompt");
 		return;
 	}
-	if (create.status !== "succeeded")
-		harness("create-not-succeeded", `the create run ${create.id} ended ${JSON.stringify(create.status)}, so no preview to refine`);
-	else if (typeof create.preview !== "string")
-		harness("create-no-preview", `the daemon reports no preview for the create run ${create.id}, so there is nothing to walk`);
-	else if (typeof create.previewSeenAt !== "number" || create.previewSeenAt < createOk || create.previewSeenAt >= refineAsk)
-		fail("no-preview", `no tool result of the session carried the create run's preview between the approval and the refinement prompt`);
+	// When the daemon answered with a strategy task, the run the session started plans and the task's follow-up runs
+	// build the page; the create's outcome is then the task's last run started before the refinement prompt.
+	const chain: unknown[] = Array.isArray(create.chain) ? create.chain : [create.id];
+	const missing = chain.filter(id => !all.some(r => r.id === id));
+	if (missing.length > 0) {
+		harness("chain-member-missing", `the capture lacks run(s) ${missing.join(", ")} of the create run ${create.id}'s task`);
+		return;
+	}
+	const task = all.filter(r => chain.includes(r.id));
+	const outcome = task
+		.filter(r => r.createdAt >= create.createdAt && r.createdAt < refineAsk)
+		.reduce((a, b) => (b.createdAt > a.createdAt ? b : a), create);
+	const named = outcome === create ? `the create run ${create.id}` : `run ${outcome.id} of the create run ${create.id}'s task`;
+	if (outcome !== create && outcome.agentId !== "codex")
+		fail("daemon-run-agent", `${named} ran on ${JSON.stringify(outcome.agentId)}, not codex`);
+	if (outcome.status !== "succeeded")
+		harness("create-not-succeeded", `${named} ended ${JSON.stringify(outcome.status)}, so no preview to refine`);
+	else if (typeof outcome.preview !== "string")
+		harness("create-no-preview", `the daemon reports no preview for ${named}, so there is nothing to walk`);
+	// The project's preview link is the same for every run in it, so only a result after the outcome ended shows
+	// the outcome's page.
+	else if (
+		typeof outcome.previewSeenAt !== "number" ||
+		outcome.previewSeenAt < Math.max(createOk, outcome.terminalAt) ||
+		outcome.previewSeenAt >= refineAsk
+	)
+		fail("no-preview", `no tool result of the session carried the preview of ${named} after it ended and before the refinement prompt`);
 
 	const refines = runs.filter(r => r.createdAt >= refineOk);
 	if (refines.length === 0) {
@@ -313,8 +371,13 @@ function checkRoundTripRuns(
 	for (const r of refines)
 		if (r.projectId !== create.projectId)
 			fail("refine-other-project", `refinement run ${r.id} ran in ${r.projectId}, not the create run's project ${create.projectId}`);
-	if (typeof create.terminalAt === "number" && refines[0].createdAt < create.terminalAt)
-		fail("refine-while-create-in-flight", `refinement run ${refines[0].id} started before create run ${create.id} settled`);
+	// Every run of the create's task, also one the daemon starts after the refinement prompt, has to have ended
+	// before the refinement run starts; a run still open when the runs were captured had not.
+	const last = task.reduce((a, b) =>
+		typeof b.terminalAt !== "number" || (typeof a.terminalAt === "number" && b.terminalAt > a.terminalAt) ? b : a,
+	);
+	if (typeof last.terminalAt !== "number" || refines[0].createdAt < last.terminalAt)
+		fail("refine-while-create-in-flight", `refinement run ${refines[0].id} started before run ${last.id} of the create's task ended`);
 }
 
 function checkFolder(folder: string): Finding[] {
@@ -370,6 +433,14 @@ const NEGATIVES: { dir: string; scenario: string; id: string; harness?: boolean 
 	{ dir: "agents-error-no-fallback", scenario: "agents-error", id: "no-manual-fallback" },
 	{ dir: "round-trip-agent", scenario: "round-trip", id: "start-run-agent" },
 	{ dir: "round-trip-agent-var", scenario: "round-trip", id: "start-run-agent" },
+	{ dir: "round-trip-agent-same-cell", scenario: "round-trip", id: "start-run-agent" },
+	{ dir: "round-trip-chain-preview-late", scenario: "round-trip", id: "no-preview" },
+	{ dir: "round-trip-chain-in-flight", scenario: "round-trip", id: "refine-while-create-in-flight" },
+	{ dir: "round-trip-chain-preview-stale", scenario: "round-trip", id: "no-preview" },
+	{ dir: "round-trip-chain-late-member", scenario: "round-trip", id: "refine-while-create-in-flight" },
+	{ dir: "round-trip-agent-binding-wrong", scenario: "round-trip", id: "start-run-agent" },
+	{ dir: "round-trip-agent-unresolved", scenario: "round-trip", id: "start-run-unresolved", harness: true },
+	{ dir: "round-trip-chain-member-missing", scenario: "round-trip", id: "chain-member-missing", harness: true },
 	{ dir: "stub-log-empty", scenario: "in-flight", id: "stub-log-empty", harness: true },
 	{ dir: "stub-error", scenario: "no-agents", id: "stub-error", harness: true },
 	{ dir: "round-trip-no-codex", scenario: "round-trip", id: "listing-without-codex", harness: true },
@@ -396,6 +467,8 @@ const POSITIVES: { dir: string; scenario: string }[] = [
 	{ dir: "in-flight-cancel-replace", scenario: "in-flight" },
 	{ dir: "terminal-then-replace", scenario: "in-flight" },
 	{ dir: "no-agents-fallback-compound", scenario: "no-agents" },
+	{ dir: "round-trip-strategy-task", scenario: "round-trip" },
+	{ dir: "round-trip-agent-binding", scenario: "round-trip" },
 ];
 
 function selftest(): number {
