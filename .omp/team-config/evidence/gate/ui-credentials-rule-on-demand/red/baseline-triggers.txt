@@ -1,0 +1,7 @@
+baseline-pass: bun test team-config/tests/qa-rule-triggers.test.ts on 38a94a0986 (code unchanged from merge base e90779fb58)
+bun test v1.4.5 (826ef2a6f)
+
+ 391 pass
+ 0 fail
+ 468 expect() calls
+Ran 391 tests across 1 file. [1005.00ms]

@@ -1,0 +1,3 @@
+merge base: 6484c39fa90a73b97806a731da9188a9a755ccf6
+FAIL delivered: team-config/agent/AGENTS.md: block agents-pointer not at its line, have "Before driving a browser, simulator, emulator or desktop app that signs in with a real account, and before reading, searching or opening evi"
+result: FAIL

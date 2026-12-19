@@ -1,0 +1,4 @@
+baseline-pass: check-text.ts preserved on the unchanged files at 38a94a0986
+merge base: e90779fb58f2274d477867ad283851b844269f8b
+PASS preserved
+result: PASS

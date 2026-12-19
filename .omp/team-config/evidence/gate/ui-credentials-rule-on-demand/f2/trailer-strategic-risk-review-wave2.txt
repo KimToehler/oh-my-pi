@@ -1,0 +1,41 @@
+### 1. Architecture and seams
+
+The cutover is coherent: discovery and bucketing make the rule listed and addressable; AGENTS and the skill request its read; tests and replay stop treating it as a TTSR rule. Runtime bucketing and `rule://` resolution support that approach.
+
+No substantiated blocker remains in the reviewed implementation.
+
+### 2. Inconsistency and simplification
+
+- **Note N1 — conflicting prerequisite order:** `team-config/agent/skills/app-qa-drivers/SKILL.md:8,12` requires two different rules “right after this skill, before any other tool call.” Specify one ordered pair. Nonblocking because both can complete before protected operations.
+- **Note N2 — differing definitions of delivery:** `check-f1.ts:195,456` accepts a selector-only rule read, whereas `scripts/qa-rule-replay.ts:524–527` requires the whole, uncut rule. Align these predicates so F1 cannot certify partial delivery. Nonblocking here: the inspected observations describe whole-URL reads, not a demonstrated false certification.
+
+The temporary proof tooling is substantial relative to the product change. Keep it change-local rather than making its duplicated classifiers another maintained convention.
+
+### 3. Highest-consequence failure
+
+A session bypassing the read could expose credentials through UI inspection or unswept output, permanently recording them in a transcript. This remains an explicitly accepted architectural residual, not something synthetic sessions eliminate. Driver redaction does not protect an off-driver screenshot or hierarchy read.
+
+Against the disabled-rule baseline, reachability improves. The TextEdit cleanup fix also removes the demonstrated unrelated-document destruction path: cleanup now targets its fixture, and the retained regression RED distinguishes scoped cleanup from closing every document.
+
+### 4. What line-level review misses
+
+- **Note N3 — monitoring loses session history:** `scripts/qa-rule-replay.ts:312` discards pre-window calls before classifying QA activity and prior rule delivery. A session spanning `--from` can therefore lose either its earlier QA marker or its successful read, producing omissions or false alarms. Retain historical classification state while windowing reported driving calls. Nonblocking because these statistics control neither access nor acceptance.
+- F1 establishes sampled behaviour on one model, not universal compliance. Its two judged failures remain failures with owner-accepted dispositions; the GREEN summary must not erase that distinction.
+- Deployment and session restart matter: repository correctness alone does not update existing agent directories or running sessions.
+
+Reviewed the supplied diff, plan and QA matrix, plus runtime routing, proof predicates, harness cleanup, selected observations, GREEN output and cleanup regression evidence. No commands were run.
+
+REVIEW-TRAILER-v1
+invocation: strategic-risk-review
+sections_covered: 1,2,3,4
+model_id: openai-codex/gpt-6.1-sol
+security_delta: yes
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: A QA fixture cannot acquire authority to discard an unrelated document.
+  positive_witness: Cleanup closes its fixture while preserving a foreign document opened during the row.
+  negative_control: Closing every document discards the foreign document and MUST fail.
+  observable: Fixture disappearance, foreign-document survival, and application lifecycle reported by the real TextEdit selftest.
+  boundary: Host application setup and cleanup.
+END-REVIEW-TRAILER
