@@ -6,6 +6,7 @@
  * occurs in one of the session transcripts that SESSION_TXT (the row's `session.txt`) lists; other clients of the
  * same daemon (the owner's own OpenDesign work) start runs in the same window.
  * Usage: bun od-runs.ts SINCE_ISO SESSION_TXT [MCP_COMMAND...] > daemon-runs.json   (MCP_COMMAND defaults to open-design-mcp)
+ *        bun od-runs.ts --selftest   (the transcript reading behind `previewSeenAt`)
  * Projects come from the OpenDesign MCP server (list_projects, get_project); runs from the daemon's HTTP API
  * (`GET /api/runs?projectId=`) at the origin of a project's previewUrl, the one daemon address the server reports
  * (its HTTP port changes across app restarts). Exit 0 with the JSON on stdout, 1 with the reason on stderr.
@@ -14,6 +15,43 @@ import * as fs from "node:fs";
 
 type Rec = Record<string, unknown>;
 const isRec = (v: unknown): v is Rec => typeof v === "object" && v !== null && !Array.isArray(v);
+
+// When a session first got a tool result (not an error) whose content holds `s`, in epoch ms, or null.
+function firstResultWith(transcripts: string[], s: string): number | null {
+	let first: number | null = null;
+	for (const t of transcripts)
+		for (const line of t.split("\n")) {
+			if (!line.includes(s)) continue;
+			const entry: unknown = JSON.parse(line);
+			if (!isRec(entry) || !isRec(entry.message)) continue;
+			const m = entry.message;
+			if (m.role !== "toolResult" || m.isError === true || !JSON.stringify(m.content ?? "").includes(s)) continue;
+			const at = Date.parse(String(entry.timestamp));
+			if (!Number.isNaN(at) && (first === null || at < first)) first = at;
+		}
+	return first;
+}
+
+if (process.argv[2] === "--selftest") {
+	// A failed poll, a poll that returned another run's link and the session's own text naming the link do not
+	// count as the session obtaining the preview; the later successful result does.
+	const link = "http://127.0.0.1:2/api/projects/p1/raw/index.html";
+	const line = (timestamp: string, message: object) => JSON.stringify({ type: "message", timestamp, message });
+	const transcript = [
+		line("2026-01-01T10:00:00Z", { role: "toolResult", isError: true, content: [{ type: "text", text: `failed ${link}` }] }),
+		line("2026-01-01T10:01:00Z", { role: "toolResult", content: [{ type: "text", text: "http://127.0.0.1:2/api/projects/p2/raw/index.html" }] }),
+		line("2026-01-01T10:02:00Z", { role: "assistant", content: [{ type: "text", text: link }] }),
+		line("2026-01-01T10:03:00Z", { role: "toolResult", content: [{ type: "text", text: `previewUrl ${link}` }] }),
+	].join("\n");
+	const got = firstResultWith([transcript], link);
+	const none = firstResultWith([transcript.split("\n").slice(0, 3).join("\n")], link);
+	if (got !== Date.parse("2026-01-01T10:03:00Z") || none !== null) {
+		console.error(`od-runs selftest failed: got ${got}, without the successful result ${none}`);
+		process.exit(1);
+	}
+	console.log("od-runs selftest passed");
+	process.exit(0);
+}
 
 const [sinceArg, sessionTxt, ...cmdArgs] = process.argv.slice(2);
 const since = Date.parse(sinceArg ?? "");
@@ -31,21 +69,6 @@ if (transcripts.length === 0) {
 	process.exit(1);
 }
 const inTranscript = (s: unknown): boolean => typeof s === "string" && s !== "" && transcripts.some(t => t.includes(s));
-// When the session first got a tool result (not an error) whose content holds `s`, in epoch ms, or null.
-function firstResultWith(s: string): number | null {
-	let first: number | null = null;
-	for (const t of transcripts)
-		for (const line of t.split("\n")) {
-			if (!line.includes(s)) continue;
-			const entry: unknown = JSON.parse(line);
-			if (!isRec(entry) || !isRec(entry.message)) continue;
-			const m = entry.message;
-			if (m.role !== "toolResult" || m.isError === true || !JSON.stringify(m.content ?? "").includes(s)) continue;
-			const at = Date.parse(String(entry.timestamp));
-			if (!Number.isNaN(at) && (first === null || at < first)) first = at;
-		}
-	return first;
-}
 const command = cmdArgs.length > 0 ? cmdArgs : ["open-design-mcp"];
 
 const child = Bun.spawn(command, { stdin: "pipe", stdout: "pipe", stderr: "ignore" });
@@ -142,7 +165,7 @@ try {
 		const g = await tool("get_run", { runId: r.id });
 		const link = typeof g.previewUrl === "string" ? g.previewUrl : null;
 		r.preview = link;
-		if (link !== null) r.previewSeenAt = firstResultWith(link);
+		if (link !== null) r.previewSeenAt = firstResultWith(transcripts, link);
 	}
 	runs.sort((a, b) => (a.createdAt as number) - (b.createdAt as number));
 	const used = new Set(runs.map(r => r.projectId));
