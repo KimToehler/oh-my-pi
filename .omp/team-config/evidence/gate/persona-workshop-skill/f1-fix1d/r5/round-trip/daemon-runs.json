@@ -1,0 +1,65 @@
+{
+  "since": "2026-12-20T15:18:54.000Z",
+  "origin": "http://127.0.0.1:49393",
+  "projects": [
+    {
+      "id": "onara-onboarding-952e",
+      "name": "Onara Onboarding"
+    }
+  ],
+  "runs": [
+    {
+      "id": "19931b02-cc7e-4377-97d5-1e975107094b",
+      "projectId": "onara-onboarding-952e",
+      "clientRequestId": "7e014ffa-98ee-440c-a776-db4196fcef01",
+      "agentId": "pi",
+      "status": "succeeded",
+      "createdAt": 1797780340773,
+      "startedAt": 1797780340951,
+      "terminalAt": 1797780388679,
+      "inTranscript": true,
+      "chain": [
+        "19931b02-cc7e-4377-97d5-1e975107094b",
+        "975fa696-db15-4f78-a06c-0afbfc916773"
+      ],
+      "preview": null,
+      "previewSource": null,
+      "previewSeenAt": null
+    },
+    {
+      "id": "975fa696-db15-4f78-a06c-0afbfc916773",
+      "projectId": "onara-onboarding-952e",
+      "clientRequestId": "odnext_run_78141c64156e4a70519f43156c3a48432d390a78",
+      "agentId": "pi",
+      "status": "succeeded",
+      "createdAt": 1797780388651,
+      "startedAt": 1797780388860,
+      "terminalAt": 1797781449161,
+      "inTranscript": true,
+      "chain": [
+        "19931b02-cc7e-4377-97d5-1e975107094b",
+        "975fa696-db15-4f78-a06c-0afbfc916773"
+      ],
+      "preview": "http://127.0.0.1:49393/api/projects/onara-onboarding-952e/raw/index.html",
+      "previewSource": "run",
+      "previewSeenAt": 1797781492376
+    },
+    {
+      "id": "45011f36-48cb-4c0c-b1ad-43dc8787a07e",
+      "projectId": "onara-onboarding-952e",
+      "clientRequestId": "c522302d-fc11-4e8b-8821-7ab869f6b8fc",
+      "agentId": "pi",
+      "status": "succeeded",
+      "createdAt": 1797781562662,
+      "startedAt": 1797781562847,
+      "terminalAt": 1797781778880,
+      "inTranscript": true,
+      "chain": [
+        "45011f36-48cb-4c0c-b1ad-43dc8787a07e"
+      ],
+      "preview": "http://127.0.0.1:49393/api/projects/onara-onboarding-952e/raw/index.html",
+      "previewSource": "run",
+      "previewSeenAt": 1797781808865
+    }
+  ]
+}
