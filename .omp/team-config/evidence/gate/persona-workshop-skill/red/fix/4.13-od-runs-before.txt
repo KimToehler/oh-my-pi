@@ -1,0 +1,3 @@
+$ bun fixture/od-runs.ts --selftest   # selftest of 4.13(c), entryWriter as at e2722e4e2c
+od-runs selftest failed: entry writers of overlapping runs [null,null,null,null,null]
+EXIT 1

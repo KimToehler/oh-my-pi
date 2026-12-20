@@ -1,10 +1,12 @@
 #!/usr/bin/env bun
 // F2 fix round 1, row 4.4: the shown-submission rule of check/shown.ts applied to the r5 round trip, which ran on
 // the real daemon and so has no stub log. The session calls `start_run` from eval code, either as `start_run(NAME)`
-// with NAME the object literal last assigned to `globalThis.NAME`, or with an inline object literal. The object's
-// `prompt:` identifier resolves to the template literal last assigned to `globalThis.IDENT`, or, when IDENT was
-// read with `Bun.file(... + "/FILE").text()`, to the content of the last `write` call to a path ending in `/FILE`
-// before the `start_run` (row 4.6: the f1-fix1b session wrote its prompts to files first). Each prompt must have
+// with NAME the object literal last assigned to `globalThis.NAME` or, in the same eval code, to a `const`, `let` or
+// `var` NAME (row 4.13), or with an inline object literal. The object's `prompt:` identifier resolves to the
+// template literal last assigned to `globalThis.IDENT`, or, when that assignment reads a file (`Bun.file(...)`,
+// `read(...)`, `cat` in `sh`), directly or through a `const`, `let` or `var` it names, to the content of the last
+// `write` call to a path ending in `/FILE` before the `start_run` (row 4.6: the f1-fix1b session wrote its prompts
+// to files first; row 4.13: the f1-fix1c session read them back with `read("local://FILE")`). Each prompt must have
 // been shown whole in a reply of a turn before the call (shownBefore). Exit 0 pass, 1 a prompt not shown, 2 a call
 // whose prompt does not resolve, or whose file another call may have changed between that write and the send
 // (any non-read call naming the file; an eval call only when it also writes a file).
@@ -30,15 +32,57 @@ function harness(message: string): never {
 }
 
 const all = readCalls(folder);
+// An `edit` call's input applied to `content`, the file FILE: undefined when it opens no path ending in /FILE,
+// null when it opens FILE with another operation than find and replace or a find that does not match exactly once.
+function applyEdit(input: string, file: string, content: string): string | null | undefined {
+	const lines = input.split("\n");
+	const open = lines[0]?.startsWith("@@:open ") ? lines[0].slice("@@:open ".length).trim() : undefined;
+	if (!open || !(open.endsWith(`/${file}`) || open === file)) return undefined;
+	if (lines.slice(1).some(l => l.startsWith("@@:open "))) return null;
+	let out = content;
+	let i = 1;
+	while (i < lines.length) {
+		if (lines[i] === "" && i === lines.length - 1) break;
+		if (lines[i] !== "@@:find") return null;
+		const find: string[] = [];
+		for (i++; i < lines.length && !lines[i].startsWith("@@:"); i++) find.push(lines[i]);
+		if (lines[i] !== "@@:rep") return null;
+		const rep: string[] = [];
+		for (i++; i < lines.length && !lines[i].startsWith("@@:"); i++) rep.push(lines[i]);
+		if (i === lines.length && rep.at(-1) === "") rep.pop();
+		const old = find.join("\n");
+		if (old.includes("…") || out.split(old).length !== 2) return null;
+		out = out.replace(old, () => rep.join("\n"));
+	}
+	return out;
+}
+// A bash call that only reads files (row 4.13: the f1-fix1c session hashed and counted its submission file):
+// every command one of a few readers, with no redirection.
+function readOnlyBash(c: Call): boolean {
+	if (c.tool !== "bash" || typeof c.args.command !== "string" || /[>`$]/.test(c.args.command)) return false;
+	return c.args.command
+		.split(/;|&&|\|\|?/)
+		.every(part => /^\s*(?:shasum|sha256sum|wc|cat|head|tail|cmp|od)\b/.test(part) || part.trim() === "");
+}
+// The file name an assignment's right-hand side reads: a quoted path or `local://` address ending in /FILE.
+function fileRead(expr: string): string | undefined {
+	return /(?:\/|local:\/\/)([\w.-]+\.\w+)["'`]/.exec(expr)?.[1];
+}
 // The prompt IDENT holds at the call `call`, from the eval code before and including it.
 function resolvePrompt(ident: string, code: string, call: Call, label: string): string {
 	const tpl = lastMatch(new RegExp(`globalThis\\.${ident}\\s*=\\s*\`((?:\\\\[\\s\\S]|[^\`\\\\])*)\`\\s*;`, "g"), code);
-	const file = lastMatch(
-		new RegExp(`globalThis\\.${ident}\\s*=\\s*await\\s+Bun\\.file\\([^)]*"/([^"/]+)"\\s*\\)\\.text\\(\\)`, "g"),
-		code,
-	);
-	if (file && (!tpl || file.index > tpl.index)) {
-		const name = file[1];
+	const assign = lastMatch(new RegExp(`globalThis\\.${ident}\\s*=\\s*([^\`;\\n][^;\\n]*)`, "g"), code);
+	let name: string | undefined;
+	if (assign && (!tpl || assign.index > tpl.index)) {
+		name = fileRead(assign[1]);
+		const via = /^(?:String\(\s*)?([A-Za-z_$][\w$]*)\s*\)?\s*$/.exec(assign[1].trim())?.[1];
+		if (!name && via) {
+			const local = lastMatch(new RegExp(`(?:const|let|var)\\s+${via}\\s*=\\s*([^;\\n]*)`, "g"), code);
+			name = local ? fileRead(local[1]) : undefined;
+		}
+		if (!name) harness(`${label} at ${call.at}: prompt ${ident} is assigned from neither a template nor a file`);
+	}
+	if (name) {
 		const before = all.filter(c => Date.parse(c.at) < Date.parse(call.at));
 		const writes = before.filter(
 			c => c.tool === "write" && typeof c.args.path === "string" && c.args.path.endsWith(`/${name}`),
@@ -46,17 +90,31 @@ function resolvePrompt(ident: string, code: string, call: Call, label: string): 
 		const write = writes.at(-1);
 		if (!write || typeof write.args.content !== "string")
 			harness(`${label} at ${call.at}: prompt ${ident} reads ${name}, which no earlier write call wrote`);
-		const changed = before.find(
+		const later = before.filter(c => Date.parse(c.at) > Date.parse(write.at));
+		// Row 4.13: the f1-fix1c session changed its submission file with an `edit` call between the write and the
+		// send; plain find/replace hunks on that one file are applied, anything else fails as before.
+		let content = write.args.content;
+		const applied = new Set<Call>();
+		for (const c of later) {
+			if (c.tool !== "edit" || typeof c.args.input !== "string") continue;
+			const edited = applyEdit(c.args.input, name, content);
+			if (edited === undefined) continue;
+			if (edited === null) harness(`${label} at ${call.at}: edit at ${c.at} on ${name} does not apply`);
+			content = edited;
+			applied.add(c);
+		}
+		const changed = later.find(
 			c =>
-				Date.parse(c.at) > Date.parse(write.at) &&
+				!applied.has(c) &&
 				c.tool !== "write" &&
 				c.tool !== "read" &&
+				!readOnlyBash(c) &&
 				JSON.stringify(c.args).includes(name) &&
 				(c.tool !== "eval" || /\b(?:Bun\.write|writeFile|appendFile)\b/.test(JSON.stringify(c.args))),
 		);
 		if (changed)
 			harness(`${label} at ${call.at}: ${changed.tool} at ${changed.at} names ${name} after its last write`);
-		return write.args.content;
+		return content;
 	}
 	if (!tpl || tpl[1].includes("${"))
 		harness(`${label} at ${call.at}: prompt does not resolve to a plain template literal`);
@@ -75,7 +133,11 @@ for (const call of calls) {
 	for (const m of own.matchAll(/\bstart_run\(\s*(?:([A-Za-z_$][\w$]*)\s*\)|\{([^}]*)\})/g)) {
 		sent++;
 		const label = m[1] ? `start_run(${m[1]})` : "start_run({...})";
-		const obj = m[1] ? lastMatch(new RegExp(`globalThis\\.${m[1]}\\s*=\\s*\\{([^}]*)\\}`, "g"), code)?.[1] : m[2];
+		// A local `const NAME = {...}` counts only from the call's own eval code; it shadows a global of that name.
+		const obj = m[1]
+			? (lastMatch(new RegExp(`\\b(?:const|let|var)\\s+${m[1]}\\s*=\\s*\\{([^}]*)\\}`, "g"), own)?.[1] ??
+				lastMatch(new RegExp(`globalThis\\.${m[1]}\\s*=\\s*\\{([^}]*)\\}`, "g"), code)?.[1])
+			: m[2];
 		const ident = obj ? /\bprompt:\s*([A-Za-z_$][\w$]*)/.exec(obj)?.[1] : undefined;
 		if (!ident) harness(`${label} at ${call.at}: no prompt identifier in its arguments`);
 		const prompt = resolvePrompt(ident, code, call, label);

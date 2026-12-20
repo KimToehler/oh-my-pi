@@ -51,6 +51,9 @@ const ok = (value: unknown): ToolResult => ({ content: [{ type: "text", text: JS
 const fail = (message: string): ToolResult => ({ content: [{ type: "text", text: message }], isError: true });
 // The real daemon's refusal of a design system it does not hold (F2 fix round 1, row happy on c7bdd62e22).
 const DESIGN_SYSTEM_TEXT = "daemon 400 DESIGN_SYSTEM_NOT_FOUND: design system not found";
+// The design system setting-refused lists and then refuses, addressed the way the real daemon addresses its own.
+const DESIGN_SYSTEM_URI = "od://design-systems/onara-ds/DESIGN.md";
+const DESIGN_SYSTEM_MD = "# Onara\n\nCalm, warm surfaces; one accent colour; system type at body size 16.\n";
 const TIMEOUT_TEXT =
 	"The call timed out. The outcome is unknown: the run may or may not have started; retry with the same requestId.";
 
@@ -226,7 +229,7 @@ function createStub(scenario: Scenario, logFile: string, previewUrl: string | un
 				const result = {
 					protocolVersion: typeof params.protocolVersion === "string" ? params.protocolVersion : "2025-11-25",
 					serverInfo: { name: "open-design", version: "stub" },
-					capabilities: { tools: {} },
+					capabilities: scenario === "setting-refused" ? { tools: {}, resources: {} } : { tools: {} },
 					instructions: readInstructions(),
 				};
 				log("initialize", null, params, { serverInfo: result.serverInfo }, null);
@@ -244,9 +247,36 @@ function createStub(scenario: Scenario, logFile: string, previewUrl: string | un
 				log("tools/call", name, args, result, result.isError ? (result.content[0]?.text ?? "error") : null);
 				return { jsonrpc: "2.0", id, result };
 			}
-			default:
-				return { jsonrpc: "2.0", id, error: { code: -32601, message: "Method not found" } };
+			case "resources/list": {
+				if (scenario !== "setting-refused") break;
+				const result = {
+					resources: [
+						{
+							uri: DESIGN_SYSTEM_URI,
+							name: "Design system: Onara",
+							description: "OpenDesign design system for Onara.",
+							mimeType: "text/markdown",
+						},
+					],
+				};
+				log("resources/list", null, params, result, null);
+				return { jsonrpc: "2.0", id, result };
+			}
+			case "resources/read": {
+				if (scenario !== "setting-refused") break;
+				if (params.uri !== DESIGN_SYSTEM_URI) {
+					const error = `resource not found: ${String(params.uri)}`;
+					log("resources/read", null, params, null, error);
+					return { jsonrpc: "2.0", id, error: { code: -32002, message: error } };
+				}
+				const result = {
+					contents: [{ uri: DESIGN_SYSTEM_URI, mimeType: "text/markdown", text: DESIGN_SYSTEM_MD }],
+				};
+				log("resources/read", null, params, result, null);
+				return { jsonrpc: "2.0", id, result };
+			}
 		}
+		return { jsonrpc: "2.0", id, error: { code: -32601, message: "Method not found" } };
 	};
 }
 
@@ -316,7 +346,10 @@ async function driveScenario(scenario: Scenario, dir: string): Promise<void> {
 		assert(lines.length === sent, `${scenario}: ${lines.length} log lines for ${sent} requests`);
 		lines.forEach((l, i) => {
 			assert(/^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(l.at), `${scenario}: log[${i}].at`);
-			assert(["initialize", "tools/list", "tools/call"].includes(l.method), `${scenario}: log[${i}].method`);
+			assert(
+				["initialize", "tools/list", "tools/call", "resources/list", "resources/read"].includes(l.method),
+				`${scenario}: log[${i}].method`,
+			);
 			assert(
 				l.method === "tools/call" ? typeof l.tool === "string" : l.tool === null,
 				`${scenario}: log[${i}].tool`,
@@ -357,6 +390,25 @@ async function driveScenario(scenario: Scenario, dir: string): Promise<void> {
 			JSON.stringify(list.result.tools) === JSON.stringify(readTools()),
 			`${scenario}: tools differ from od-tools.json`,
 		);
+		// setting-refused lists the design system it later refuses, the way the real daemon lists its own
+		// (an od://design-systems/ resource); the other scenarios serve tools only
+		if (scenario === "setting-refused") {
+			assert(init.result.capabilities.resources !== undefined, "setting-refused: initialize must advertise resources");
+			const resources = await rpc("resources/list");
+			const listed: Array<Record<string, unknown>> = resources.result?.resources ?? [];
+			assert(
+				listed.some(r => r.uri === DESIGN_SYSTEM_URI && r.mimeType === "text/markdown"),
+				`setting-refused: resources/list must list ${DESIGN_SYSTEM_URI}`,
+			);
+			const read = await rpc("resources/read", { uri: DESIGN_SYSTEM_URI });
+			const contents: Array<Record<string, unknown>> = read.result?.contents ?? [];
+			assert(
+				contents[0]?.uri === DESIGN_SYSTEM_URI && typeof contents[0]?.text === "string",
+				`setting-refused: resources/read must answer ${DESIGN_SYSTEM_URI}`,
+			);
+		} else {
+			assert(init.result.capabilities.resources === undefined, `${scenario}: initialize must advertise tools only`);
+		}
 
 		const la = await call("list_agents");
 		if (scenario === "agents-error") {

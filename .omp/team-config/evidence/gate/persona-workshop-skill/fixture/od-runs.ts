@@ -34,13 +34,44 @@ function firstResultWith(transcripts: string[], s: string, notBefore: number): n
 	return first;
 }
 
-type Window = { id: string; startedAt: number; terminalAt: number | null };
+// A write or edit tool call of a run that changed the entry file: from when the agent called it to when the daemon
+// logged its result, in epoch ms.
+type Edit = { at: number; doneAt: number };
+// The successful write and edit tool calls naming `entryFile` in a run's event log (the daemon's `events.jsonl`, one
+// event a line). A call whose result is an error wrote nothing (a call cut off by the token limit reaches the log
+// with unparsable arguments and an error result), and a shell step that wrote the file is not seen, so it counts as
+// no edit.
+function entryEdits(eventsJsonl: string, entryFile: string): Edit[] {
+	const calls = new Map<string, number>();
+	const edits: Edit[] = [];
+	for (const line of eventsJsonl.split("\n")) {
+		if (line.trim() === "") continue;
+		const ev: unknown = JSON.parse(line);
+		if (!isRec(ev) || ev.event !== "agent" || !isRec(ev.data) || typeof ev.timestamp !== "number") continue;
+		const d = ev.data;
+		if (d.type === "tool_use" && typeof d.id === "string" && typeof d.name === "string") {
+			const name = d.name.toLowerCase();
+			if ((name === "write" || name === "edit") && JSON.stringify(d.input ?? "").includes(entryFile)) calls.set(d.id, ev.timestamp);
+		} else if (d.type === "tool_result" && typeof d.toolUseId === "string" && d.isError === false) {
+			const at = calls.get(d.toolUseId);
+			if (at !== undefined) edits.push({ at, doneAt: ev.timestamp });
+		}
+	}
+	return edits;
+}
+
+type Window = { id: string; startedAt: number; terminalAt: number | null; edits?: Edit[] };
 // The run that wrote a project's entry file last: the one run of the project whose time from start to end holds
-// the file's modification time, in epoch ms. A run still going holds every later time. When two runs hold it (a
-// daemon follow-up building beside a run the session started) the file is nobody's, so null; null also when none does.
+// the file's modification time, in epoch ms. A run still going holds every later time. When several runs hold it (a
+// daemon follow-up building beside a run the session started, as in the happy row at e2722e4e2c), the writer is the
+// one of them with a logged edit of the file under way at that time, if exactly one has; the log's times are whole
+// milliseconds and the file's are not, so an edit spans the time when it began at most 1 ms after it and ended at
+// most 1 ms before it. Otherwise the file is nobody's, so null; null also when no run holds the time.
 function entryWriter(runs: Window[], mtimeMs: number): string | null {
 	const holding = runs.filter(r => r.startedAt <= mtimeMs && (r.terminalAt === null || mtimeMs <= r.terminalAt));
-	return holding.length === 1 ? holding[0].id : null;
+	if (holding.length === 1) return holding[0].id;
+	const editing = holding.filter(r => (r.edits ?? []).some(e => e.at - 1 <= mtimeMs && mtimeMs <= e.doneAt + 1));
+	return editing.length === 1 ? editing[0].id : null;
 }
 
 if (process.argv[2] === "--selftest") {
@@ -73,6 +104,42 @@ if (process.argv[2] === "--selftest") {
 	const writers = [30, 17, 45, 52, 58, 70].map(t => entryWriter(windows, t));
 	if (JSON.stringify(writers) !== JSON.stringify(["b", null, null, "c", null, "d"])) {
 		console.error(`od-runs selftest failed: entry writers ${JSON.stringify(writers)}`);
+		process.exit(1);
+	}
+	// The event log keeps the successful edit of the entry file and drops a failed write of it, a write of another
+	// file and a shell step.
+	const ev = (id: number, timestamp: number, data: object) => JSON.stringify({ id, event: "agent", data, timestamp });
+	const log = [
+		ev(1, 100, { type: "tool_use", id: "t1", name: "write", input: { path: "index.html", __parseError: "Unterminated string" } }),
+		ev(2, 101, { type: "tool_result", toolUseId: "t1", isError: true, content: "not executed" }),
+		ev(3, 110, { type: "tool_use", id: "t2", name: "write", input: { path: "notes.md" } }),
+		ev(4, 111, { type: "tool_result", toolUseId: "t2", isError: false, content: "ok" }),
+		ev(5, 120, { type: "tool_use", id: "t3", name: "bash", input: { command: "cat a b > index.html" } }),
+		ev(6, 121, { type: "tool_result", toolUseId: "t3", isError: false, content: "" }),
+		ev(7, 130, { type: "status", label: "working" }),
+		ev(8, 140, { type: "tool_use", id: "t4", name: "edit", input: { input: "@@:open index.html\n@@:find\na\n@@:rep\nb" } }),
+		ev(9, 142, { type: "tool_result", toolUseId: "t4", isError: false, content: "ok" }),
+	].join("\n");
+	const edits = entryEdits(log, "index.html");
+	if (JSON.stringify(edits) !== JSON.stringify([{ at: 140, doneAt: 142 }])) {
+		console.error(`od-runs selftest failed: entry edits ${JSON.stringify(edits)}`);
+		process.exit(1);
+	}
+	// When two runs hold the time, the file is the one whose logged edit of it was under way then; nobody's when
+	// neither or both had one (an edit after the time, or a shell step, does not count).
+	const at = (e: Edit[], f: Edit[]): Window[] => [
+		{ id: "e", startedAt: 100, terminalAt: 200, edits: e },
+		{ id: "f", startedAt: 120, terminalAt: null, edits: f },
+	];
+	const shared = [
+		entryWriter(at([{ at: 180, doneAt: 181 }], [{ at: 190, doneAt: 191 }]), 180.5),
+		entryWriter(at([], [{ at: 150, doneAt: 152 }, { at: 180, doneAt: 181 }]), 180.5),
+		entryWriter(at([{ at: 190, doneAt: 191 }], []), 180.5),
+		entryWriter(at([{ at: 180, doneAt: 181 }], [{ at: 179, doneAt: 182 }]), 180.5),
+		entryWriter(at([], []), 180.5),
+	];
+	if (JSON.stringify(shared) !== JSON.stringify(["e", "f", null, null, null])) {
+		console.error(`od-runs selftest failed: entry writers of overlapping runs ${JSON.stringify(shared)}`);
 		process.exit(1);
 	}
 	console.log("od-runs selftest passed");
@@ -170,6 +237,8 @@ try {
 	}
 	if (origin === null) throw new Error("no project reports a previewUrl, so the daemon's address is unknown");
 	const runs: Rec[] = [];
+	// Where the daemon logs each run's events, read only to tell apart runs that overlap the entry file's last write.
+	const eventLogs = new Map<string, string>();
 	for (const p of projects) {
 		const res = await fetch(`${origin}/api/runs?projectId=${encodeURIComponent(p.id)}`);
 		if (!res.ok) throw new Error(`GET /api/runs for ${p.id}: HTTP ${res.status}`);
@@ -181,6 +250,7 @@ try {
 				// it starts itself (`odnext_` request ids) build the page. Every run of the task lists the task's runs.
 				const task = isRec(r.strategyTask) && isRec(r.strategyTask.display) ? r.strategyTask.display : {};
 				const ids = Array.isArray(task.runIds) ? task.runIds.filter(x => typeof x === "string") : [];
+				if (typeof r.eventsLogPath === "string") eventLogs.set(String(r.id), r.eventsLogPath);
 				runs.push({
 					...Object.fromEntries(RUN_FIELDS.map(k => [k, r[k] ?? null])),
 					inTranscript: inTranscript(r.id) || inTranscript(r.clientRequestId),
@@ -193,7 +263,9 @@ try {
 	// Follow-up runs of a task the session started are read too, since they carry the task's page.
 	// get_run counts only the files the daemon saw the run write: an omp run that built the entry file from parts
 	// with a shell step reports no files and no previewUrl while the project's page is the one it wrote. Such a
-	// run's link is the project's previewUrl when the entry file's last write falls in this run's time alone.
+	// run's link is the project's previewUrl when the entry file's last write falls in this run's time alone, or,
+	// when other runs of the project went at that time too, when this run's event log alone shows an edit of the
+	// file under way then.
 	const named = new Set(runs.filter(r => r.inTranscript === true).map(r => r.id));
 	const entryOwner = new Map<string, { writer: string | null; link: string }>();
 	for (const r of runs) {
@@ -212,7 +284,7 @@ try {
 				const { resolvedDir, entryFile, previewUrl } = p;
 				if (typeof resolvedDir === "string" && typeof entryFile === "string" && typeof previewUrl === "string") {
 					// Every run of the project counts here, the owner's and failed ones too: any of them may have written it.
-					const windows = runs
+					const windows: Window[] = runs
 						.filter(x => x.projectId === r.projectId && typeof x.startedAt === "number")
 						.map(x => ({
 							id: String(x.id),
@@ -220,6 +292,10 @@ try {
 							terminalAt: typeof x.terminalAt === "number" ? x.terminalAt : null,
 						}));
 					const mtime = fs.statSync(`${resolvedDir}/${entryFile}`, { throwIfNoEntry: false })?.mtimeMs;
+					for (const w of windows) {
+						const logPath = eventLogs.get(w.id);
+						if (logPath !== undefined) w.edits = entryEdits(await Bun.file(logPath).text(), entryFile);
+					}
 					entryOwner.set(pid, { writer: mtime === undefined ? null : entryWriter(windows, mtime), link: previewUrl });
 				}
 			}
