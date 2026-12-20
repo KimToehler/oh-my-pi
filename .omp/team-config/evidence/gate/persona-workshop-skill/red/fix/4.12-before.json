@@ -1,0 +1,62 @@
+{
+  "since": "2026-12-20T09:32:30.000Z",
+  "origin": "http://127.0.0.1:49393",
+  "projects": [
+    {
+      "id": "onara-onboarding-persona-brief-ec63",
+      "name": "Onara Onboarding Persona-Brief"
+    }
+  ],
+  "runs": [
+    {
+      "id": "8c20cee8-b187-4dac-ba6b-4a40a1c3b8f5",
+      "projectId": "onara-onboarding-persona-brief-ec63",
+      "clientRequestId": "e2fd9496-5db5-4173-8a40-2f4767d2522e",
+      "agentId": "pi",
+      "status": "succeeded",
+      "createdAt": 1797760473893,
+      "startedAt": 1797760474063,
+      "terminalAt": 1797760516797,
+      "inTranscript": true,
+      "chain": [
+        "8c20cee8-b187-4dac-ba6b-4a40a1c3b8f5",
+        "0792062e-fb89-4cd5-a2da-96eec2d8d82d"
+      ],
+      "preview": null,
+      "previewSeenAt": null
+    },
+    {
+      "id": "0792062e-fb89-4cd5-a2da-96eec2d8d82d",
+      "projectId": "onara-onboarding-persona-brief-ec63",
+      "clientRequestId": "odnext_run_7ac0624771dd910b6408115e0bd789567bf7e407",
+      "agentId": "pi",
+      "status": "succeeded",
+      "createdAt": 1797760516773,
+      "startedAt": 1797760517043,
+      "terminalAt": 1797761840992,
+      "inTranscript": false,
+      "chain": [
+        "8c20cee8-b187-4dac-ba6b-4a40a1c3b8f5",
+        "0792062e-fb89-4cd5-a2da-96eec2d8d82d"
+      ],
+      "preview": null,
+      "previewSeenAt": null
+    },
+    {
+      "id": "d7eeb448-55b1-4c6b-af39-e2f9ef40b024",
+      "projectId": "onara-onboarding-persona-brief-ec63",
+      "clientRequestId": "fbcd30b4-01be-44f3-a667-d3d88ed628ea",
+      "agentId": "pi",
+      "status": "succeeded",
+      "createdAt": 1797760561795,
+      "startedAt": 1797760561964,
+      "terminalAt": 1797762569415,
+      "inTranscript": true,
+      "chain": [
+        "d7eeb448-55b1-4c6b-af39-e2f9ef40b024"
+      ],
+      "preview": null,
+      "previewSeenAt": null
+    }
+  ]
+}

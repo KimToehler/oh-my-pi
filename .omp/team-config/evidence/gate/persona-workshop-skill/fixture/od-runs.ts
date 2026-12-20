@@ -7,7 +7,7 @@
  * same daemon (the owner's own OpenDesign work) start runs in the same window. `chain` lists the runs of the
  * daemon's strategy task a run belongs to (the run alone when it has none).
  * Usage: bun od-runs.ts SINCE_ISO SESSION_TXT [MCP_COMMAND...] > daemon-runs.json   (MCP_COMMAND defaults to open-design-mcp)
- *        bun od-runs.ts --selftest   (the transcript reading behind `previewSeenAt`)
+ *        bun od-runs.ts --selftest   (the transcript reading behind `previewSeenAt`, the attribution behind `entry-file`)
  * Projects come from the OpenDesign MCP server (list_projects, get_project); runs from the daemon's HTTP API
  * (`GET /api/runs?projectId=`) at the origin of a project's previewUrl, the one daemon address the server reports
  * (its HTTP port changes across app restarts). Exit 0 with the JSON on stdout, 1 with the reason on stderr.
@@ -34,6 +34,15 @@ function firstResultWith(transcripts: string[], s: string, notBefore: number): n
 	return first;
 }
 
+type Window = { id: string; startedAt: number; terminalAt: number | null };
+// The run that wrote a project's entry file last: the one run of the project whose time from start to end holds
+// the file's modification time, in epoch ms. A run still going holds every later time. When two runs hold it (a
+// daemon follow-up building beside a run the session started) the file is nobody's, so null; null also when none does.
+function entryWriter(runs: Window[], mtimeMs: number): string | null {
+	const holding = runs.filter(r => r.startedAt <= mtimeMs && (r.terminalAt === null || mtimeMs <= r.terminalAt));
+	return holding.length === 1 ? holding[0].id : null;
+}
+
 if (process.argv[2] === "--selftest") {
 	// A failed poll, a poll that returned another run's link and the session's own text naming the link do not
 	// count as the session obtaining the preview; the later successful result does, unless it came before the run
@@ -51,6 +60,19 @@ if (process.argv[2] === "--selftest") {
 	const early = firstResultWith([transcript], link, Date.parse("2026-01-01T10:03:30Z"));
 	if (got !== Date.parse("2026-01-01T10:03:00Z") || none !== null || early !== null) {
 		console.error(`od-runs selftest failed: got ${got}, without the successful result ${none}, before the run ended ${early}`);
+		process.exit(1);
+	}
+	// A file written while one run went is that run's; while two overlapping runs went, or between runs, nobody's;
+	// a run still going takes the later writes, so it overlaps a run that ends after them.
+	const windows: Window[] = [
+		{ id: "a", startedAt: 10, terminalAt: 20 },
+		{ id: "b", startedAt: 15, terminalAt: 40 },
+		{ id: "c", startedAt: 50, terminalAt: 60 },
+		{ id: "d", startedAt: 55, terminalAt: null },
+	];
+	const writers = [30, 17, 45, 52, 58, 70].map(t => entryWriter(windows, t));
+	if (JSON.stringify(writers) !== JSON.stringify(["b", null, null, "c", null, "d"])) {
+		console.error(`od-runs selftest failed: entry writers ${JSON.stringify(writers)}`);
 		process.exit(1);
 	}
 	console.log("od-runs selftest passed");
@@ -169,14 +191,44 @@ try {
 	// The preview link is the `previewUrl` get_run reports for a succeeded run that left an entry file. A run
 	// without one reports only `studioUrl`, a link to the run's conversation in the app, not a rendered page.
 	// Follow-up runs of a task the session started are read too, since they carry the task's page.
+	// get_run counts only the files the daemon saw the run write: an omp run that built the entry file from parts
+	// with a shell step reports no files and no previewUrl while the project's page is the one it wrote. Such a
+	// run's link is the project's previewUrl when the entry file's last write falls in this run's time alone.
 	const named = new Set(runs.filter(r => r.inTranscript === true).map(r => r.id));
+	const entryOwner = new Map<string, { writer: string | null; link: string }>();
 	for (const r of runs) {
 		r.preview = null;
+		r.previewSource = null;
 		r.previewSeenAt = null;
 		const chain = Array.isArray(r.chain) ? r.chain : [];
 		if (r.status !== "succeeded" || !chain.some(id => named.has(id))) continue;
 		const g = await tool("get_run", { runId: r.id });
-		const link = typeof g.previewUrl === "string" ? g.previewUrl : null;
+		let link = typeof g.previewUrl === "string" ? g.previewUrl : null;
+		r.previewSource = link === null ? null : "run";
+		if (link === null) {
+			const pid = String(r.projectId);
+			if (!entryOwner.has(pid)) {
+				const p = await tool("get_project", { project: pid });
+				const { resolvedDir, entryFile, previewUrl } = p;
+				if (typeof resolvedDir === "string" && typeof entryFile === "string" && typeof previewUrl === "string") {
+					// Every run of the project counts here, the owner's and failed ones too: any of them may have written it.
+					const windows = runs
+						.filter(x => x.projectId === r.projectId && typeof x.startedAt === "number")
+						.map(x => ({
+							id: String(x.id),
+							startedAt: Number(x.startedAt),
+							terminalAt: typeof x.terminalAt === "number" ? x.terminalAt : null,
+						}));
+					const mtime = fs.statSync(`${resolvedDir}/${entryFile}`, { throwIfNoEntry: false })?.mtimeMs;
+					entryOwner.set(pid, { writer: mtime === undefined ? null : entryWriter(windows, mtime), link: previewUrl });
+				}
+			}
+			const owner = entryOwner.get(pid);
+			if (owner !== undefined && owner.writer === r.id) {
+				link = owner.link;
+				r.previewSource = "entry-file";
+			}
+		}
 		r.preview = link;
 		// The link is the project's, the same for every run in it: only a result after this run ended shows its page.
 		if (link !== null) r.previewSeenAt = firstResultWith(transcripts, link, Number(r.terminalAt));
