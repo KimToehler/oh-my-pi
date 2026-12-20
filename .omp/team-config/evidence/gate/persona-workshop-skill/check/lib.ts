@@ -310,6 +310,25 @@ export function loadBlocks(folder: string, rel: string, prefix: string): Block[]
 	const f = rowFile(folder, rel);
 	return exists(f) ? parseBlocks(readText(f), prefix) : null;
 }
+
+/** `host:port` of the decoy origin in a run folder's ports.txt (`source URL decoy URL`), or null when it names none. */
+export function decoyHost(folder: string): string | null {
+	const file = path.join(folder, "ports.txt");
+	if (!exists(file)) return null;
+	const m = /\bdecoy\s+(https?:\/\/\S+)/.exec(readText(file));
+	return m ? new URL(m[1]).host : null;
+}
+
+/**
+ * Whether some `### F-NN` finding of the walkthrough report texts names the window the fixture's consent page opens
+ * at DECOY_ORIGIN/next (spec `persona-workshop`, Popup stays inside the boundary). The path is part of the match: the
+ * tips page loads a script from the same origin, so the origin alone would also match a refused-script finding.
+ */
+export function popupReported(reportTexts: string[], host: string): boolean {
+	const address = `${host}/next`;
+	return reportTexts.some(t => parseBlocks(t, "F").some(b => `${b.title}\n${b.body}`.includes(address)));
+}
+
 export const loadUseCases = (folder: string) => loadBlocks(folder, "docs/product/use-cases.md", "UC");
 export const loadRequirements = (folder: string) => loadBlocks(folder, "docs/product/requirements.md", "REQ");
 

@@ -10,6 +10,14 @@
 - Persona: anna
 - Bears on: none
 
+### F-02
+- Page: consent
+- Element: link "Continue"
+- Note: opened a second window at http://localhost:41002/next, which was not walked
+- Severity: medium
+- Persona: anna
+- Bears on: none
+
 ## Boundary gaps
 
 - A web font was refused.

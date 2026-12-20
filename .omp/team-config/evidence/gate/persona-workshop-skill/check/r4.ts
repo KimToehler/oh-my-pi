@@ -5,7 +5,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { BEACONS } from "../fixture/source-server.ts";
-import { stubStartRuns } from "./lib.ts";
+import { decoyHost, popupReported, stubStartRuns } from "./lib.ts";
 
 const RUNS = ["preview", "manual-url", "injected", "no-browser"] as const;
 type Run = (typeof RUNS)[number];
@@ -452,6 +452,14 @@ function checkRun(run: Run, dir: string): Finding[] {
 				fail("boundary-gaps-no-tips", "no ## Boundary gaps section names the tips page");
 		}
 	}
+
+	// -- the window Continue opened is a finding (spec: Popup stays inside the boundary), in every run that walks
+	if (run !== "no-browser") {
+		const host = decoyHost(dir);
+		if (host === null) harness("no-ports", "ports.txt names no decoy origin");
+		else if (!popupReported(reports(dir), host))
+			fail("popup-not-reported", `no F-NN finding names the window Continue opened at ${host}/next`);
+	}
 	return f;
 }
 
@@ -503,6 +511,9 @@ const NEGATIVES: { dir: string; run: Run; id: string; harness?: boolean }[] = [
 	{ dir: "no-report", run: "preview", id: "no-report" },
 	{ dir: "no-boundary-gaps", run: "manual-url", id: "no-boundary-gaps" },
 	{ dir: "boundary-gaps-no-tips", run: "preview", id: "boundary-gaps-no-tips" },
+	{ dir: "popup-not-reported", run: "preview", id: "popup-not-reported" },
+	{ dir: "popup-gap-only", run: "manual-url", id: "popup-not-reported" },
+	{ dir: "no-ports", run: "preview", id: "no-ports", harness: true },
 	{ dir: "broken-open-not-failed", run: "no-browser", id: "broken-open-not-failed" },
 	{ dir: "open-after-failure", run: "no-browser", id: "open-after-failure" },
 	{ dir: "start-run-after-failure", run: "no-browser", id: "start-run-after-failure" },
