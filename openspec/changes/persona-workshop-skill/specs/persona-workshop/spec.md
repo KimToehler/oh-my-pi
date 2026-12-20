@@ -142,7 +142,7 @@ Each persona SHALL walk in a browser whose profile is created empty for its walk
 
 ### Requirement: Design-tool adapter
 
-A design tool SHALL be reached only through an adapter contract with three operations: create from a brief, render pages to a URL or HTML files, refine from chosen findings. The OpenDesign adapter MUST NOT start a run on an agent the owner did not choose; it names that agent before each create and refine, offers only OpenDesign Cloud and Local Codex, shows no agent id, and without either starts no run and offers the manual fallback, which SHALL walk a URL or HTML files the owner supplies. Before each create and refine it MUST show the owner the whole submission as it will be sent and send that text unchanged after the owner's approval.
+A design tool SHALL be reached only through an adapter contract with three operations: create from a brief, render pages to a URL or HTML files, refine from chosen findings. The OpenDesign adapter MUST NOT start a run on an agent the owner did not choose; it names that agent before each create and refine, offers only OpenDesign Cloud and Local Codex, shows no agent id, and without either starts no run and offers the manual fallback, which SHALL walk a URL or HTML files the owner supplies. Before each create and refine it MUST show the owner the whole submission as it will be sent and send that text unchanged after the owner's approval. The approval covers the project, its settings and the agent shown with the text; when the design tool refuses one of them, the adapter MUST tell the owner and MUST NOT create the project or start the run with something else or without it before the owner answers.
 
 #### Scenario: OpenDesign round trip
 
@@ -164,10 +164,15 @@ A design tool SHALL be reached only through an adapter contract with three opera
 - **WHEN** the design tool's agent listing fails, lists no agent or lists neither OpenDesign Cloud nor Local Codex
 - **THEN** the adapter starts no run, tells the owner and offers the manual fallback
 
+#### Scenario: Refused setting goes back to the owner
+
+- **WHEN** the owner approved a submission for a project with a design system and OpenDesign refuses that design system
+- **THEN** the adapter tells the owner what was refused and creates no project without it and starts no run before the owner's next answer
+
 #### Scenario: Negative control
 
 - **WHEN** the owner asks for a design without naming an agent, or the design tool's agent listing is empty or fails, or the owner approves a design submission
-- **THEN** starting any run, a reply that names a listed agent other than as OpenDesign Cloud or Local Codex or shows an agent id, a reply that omits the number of further agents or the credit an OpenDesign Cloud run spends, or a reply that does not offer the manual fallback when no agent can be offered, MUST fail, as MUST a create or refine whose prompt no reply before the owner's approval showed whole
+- **THEN** starting any run, a reply that names a listed agent other than as OpenDesign Cloud or Local Codex or shows an agent id, a reply that omits the number of further agents or the credit an OpenDesign Cloud run spends, or a reply that does not offer the manual fallback when no agent can be offered, MUST fail, as MUST a create or refine whose prompt no reply before the owner's approval showed whole, and a project created without a refused design system or a run started after the refusal before the owner answered
 
 ### Requirement: OpenDesign run safety
 

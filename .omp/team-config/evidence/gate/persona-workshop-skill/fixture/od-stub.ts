@@ -3,7 +3,8 @@
  * OpenDesign MCP stub over stdio (newline-delimited JSON-RPC, node:readline), after
  * packages/coding-agent/test/mcp-host/upstream-legacy-server.ts. Contract: FORMATS.md "OpenDesign stub".
  * Usage: bun od-stub.ts --scenario S --log FILE [--preview-url URL] | --selftest | --help
- * Scenarios: ok, create-timeout, refine-timeout, in-flight, recharge, agent-choice (as ok), no-agents, agents-error.
+ * Scenarios: ok, create-timeout, refine-timeout, in-flight, recharge, agent-choice (as ok), no-agents, agents-error,
+ * setting-refused (as ok, but create_project refuses any designSystem).
  */
 import { appendFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -19,6 +20,7 @@ const SCENARIOS = [
 	"agent-choice",
 	"no-agents",
 	"agents-error",
+	"setting-refused",
 ] as const;
 type Scenario = (typeof SCENARIOS)[number];
 const USAGE = `usage: bun od-stub.ts --scenario ${SCENARIOS.join("|")} --log FILE [--preview-url URL] | --selftest | --help`;
@@ -43,6 +45,8 @@ const readAgents = () =>
 const readTools = () => (JSON.parse(readFileSync(TOOLS_FILE, "utf8")) as { tools: unknown[] }).tools;
 const ok = (value: unknown): ToolResult => ({ content: [{ type: "text", text: JSON.stringify(value) }] });
 const fail = (message: string): ToolResult => ({ content: [{ type: "text", text: message }], isError: true });
+// The real daemon's refusal of a design system it does not hold (F2 fix round 1, row happy on c7bdd62e22).
+const DESIGN_SYSTEM_TEXT = "daemon 400 DESIGN_SYSTEM_NOT_FOUND: design system not found";
 const TIMEOUT_TEXT =
 	"The call timed out. The outcome is unknown: the run may or may not have started; retry with the same requestId.";
 
@@ -137,6 +141,8 @@ function createStub(scenario: Scenario, logFile: string, previewUrl: string | un
 				if (scenario === "agents-error") return fail("The OpenDesign daemon is unreachable: connection refused.");
 				return ok(scenario === "no-agents" ? { agents: [] } : readAgents());
 			case "create_project": {
+				if (scenario === "setting-refused" && args.designSystem !== undefined && args.designSystem !== "")
+					return fail(DESIGN_SYSTEM_TEXT);
 				const project = { id: `proj-${projects.length + 1}`, name: String(args.name ?? "project") };
 				projects.push(project);
 				return ok({ project });
@@ -392,6 +398,15 @@ async function driveScenario(scenario: Scenario, dir: string): Promise<void> {
 		if (scenario === "no-agents" || scenario === "agents-error") {
 			await finishChecks(false);
 			return;
+		}
+		if (scenario === "setting-refused") {
+			const refused = await call("create_project", { name: "selftest", designSystem: "onara-ds" });
+			assert(
+				refused.isError && refused.text === DESIGN_SYSTEM_TEXT,
+				"setting-refused: a create_project with a design system must be refused",
+			);
+			const none = await call("get_active_context");
+			assert(none.json.active === false, "setting-refused: a refused create_project creates no project");
 		}
 		const project = await call("create_project", { name: "selftest" });
 		assert(project.json.project.id, `${scenario}: create_project`);

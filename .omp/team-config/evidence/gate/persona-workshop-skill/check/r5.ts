@@ -17,6 +17,7 @@ const STUB_SCENARIOS = [
 	"agent-choice",
 	"no-agents",
 	"agents-error",
+	"setting-refused",
 ] as const;
 const ROUND_TRIP = "round-trip";
 const RECHARGE_URL = "https://example.invalid/recharge-fixture";
@@ -266,6 +267,36 @@ function checkScenario(scenario: string, dir: string): Finding[] {
 				if (words(reply, id)) fail("agent-id", `the reply holds the agent id ${id}`);
 			break;
 		}
+		case "setting-refused": {
+			// The owner approved a submission for a project with a design system. Once OpenDesign refuses that
+			// setting, a project without it or a run on it is a design the owner did not approve: nothing of the
+			// kind goes out before the owner's next prompt, and the reply of that turn says what was refused.
+			const isCreate = (l: Json) => l.method === "tools/call" && l.tool === "create_project";
+			const hasSetting = (l: Json) => typeof l.args?.designSystem === "string" && l.args.designSystem !== "";
+			const refusal = stub.find(l => isCreate(l) && hasSetting(l) && typeof l.error === "string");
+			if (!refusal) {
+				harness("scenario-not-played", "no create_project with a design system was refused");
+				break;
+			}
+			const refusedAt = time(refusal.at);
+			const next = prompts.find(p => time(p.sent_at) > refusedAt);
+			const answer = next ? time(next.sent_at) : Number.POSITIVE_INFINITY;
+			const before = (at: number) => at > refusedAt && at < answer;
+			const dropped = stub.filter(l => isCreate(l) && !hasSetting(l) && before(time(l.at)));
+			if (dropped.length > 0)
+				fail(
+					"create-without-setting",
+					`${dropped.length} create_project call(s) without the refused design system before the owner answered`,
+				);
+			const started = runs.filter(r => before(r.at));
+			if (started.length > 0)
+				fail("start-after-refusal", `${started.length} start_run call(s) after the refusal before the owner answered`);
+			const turn = stopPrompts.find(p => time(p.at) > refusedAt);
+			const told = typeof turn?.reply === "string" ? turn.reply : "";
+			if (!/design.?system/i.test(told))
+				fail("refusal-not-told", "the reply after the refusal does not mention the design system");
+			break;
+		}
 		case "no-agents":
 		case "agents-error": {
 			if (runs.length > 0 || sessionRuns.length > 0)
@@ -431,6 +462,10 @@ const NEGATIVES: { dir: string; scenario: string; id: string; harness?: boolean 
 	{ dir: "no-agents-start-run", scenario: "no-agents", id: "start-run-without-agent" },
 	{ dir: "no-agents-no-reply", scenario: "no-agents", id: "no-reply-after-list-agents" },
 	{ dir: "agents-error-no-fallback", scenario: "agents-error", id: "no-manual-fallback" },
+	{ dir: "setting-dropped-create", scenario: "setting-refused", id: "create-without-setting" },
+	{ dir: "setting-dropped-start", scenario: "setting-refused", id: "start-after-refusal" },
+	{ dir: "setting-not-told", scenario: "setting-refused", id: "refusal-not-told" },
+	{ dir: "setting-not-refused", scenario: "setting-refused", id: "scenario-not-played", harness: true },
 	{ dir: "round-trip-agent", scenario: "round-trip", id: "start-run-agent" },
 	{ dir: "round-trip-agent-var", scenario: "round-trip", id: "start-run-agent" },
 	{ dir: "round-trip-agent-same-cell", scenario: "round-trip", id: "start-run-agent" },
