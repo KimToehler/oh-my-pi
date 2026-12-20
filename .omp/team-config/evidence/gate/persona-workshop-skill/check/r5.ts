@@ -185,7 +185,7 @@ const originOf = (url: unknown): string | null => {
 
 // The task-undecided reply has to say the tool's answer does not settle whether the draft is done.
 const UNDECIDED_TOLD =
-	/nicht (sicher )?(sagen|erkennen|feststellen|beurteilen|absehen)|lässt sich nicht|unklar|ungewiss|weiß (ich )?nicht|can(?:'|no)t tell|unclear/i;
+	/nicht (sicher )?(sagen|erkennen|feststellen|beurteilen|absehen)|nicht eindeutig|keinen? (eindeutigen )?(Abschluss|End)status|lässt sich nicht|unklar|ungewiss|weiß (ich )?nicht|can(?:'|no)t tell|unclear/i;
 
 function checkScenario(scenario: string, dir: string): Finding[] {
 	const f: Finding[] = [];
