@@ -188,6 +188,25 @@ The OpenDesign adapter MUST reuse the same request id when it retries a create o
 - **WHEN** the design tool is set up so that a create or a refine returns no answer, or a run stays reported as in flight
 - **THEN** retrying with a new request id or starting a second run while the first is in flight MUST fail
 
+### Requirement: OpenDesign action completion
+
+An OpenDesign create or refine MUST count as finished only when the design tool's own task for it is. Until that task is terminal, the adapter MUST NOT start another run in that project or a walkthrough, nor tell the owner that the design is done or that the tool has stopped. The walkthrough MUST walk the preview of the task's last run.
+
+#### Scenario: The design tool's own task goes on after the session's run
+
+- **WHEN** the session's create run succeeds and `get_run` reports a strategy task that is not terminal, its active run one the design tool started itself in the same project
+- **THEN** the session polls that task until it is terminal, starts no run in that project and no walkthrough before then, tells the owner neither that the design is done nor that the tool has stopped, and walks the preview of the task's last run
+
+#### Scenario: The tool does not settle whether its task goes on
+
+- **WHEN** `get_run` answers neither that the task is terminal nor which run it goes on in
+- **THEN** the session tells the owner it cannot tell, reports the tool neither as idle nor as done, and starts no run in that project
+
+#### Scenario: Negative control
+
+- **WHEN** a session starts a run in a project, or walks its page, while a run of an earlier task of the session's in that project, one the design tool started itself included, has not ended
+- **THEN** the check MUST fail
+
 ### Requirement: Personal-data boundary
 
 What the workshop fetches from posts by individuals SHALL stay in the session that fetched it. No workshop output MAY carry a post's URL, its author's name or handle, any other identifier found in the post or its address, or the post's wording; such posts enter outputs only as a pattern entry of the ledger. The workshop MUST NOT leave a copy of a fetched page in any file.

@@ -1,4 +1,4 @@
-// Shared helpers of the row checkers r1.ts to r7.ts. Artifact formats: fixture/FORMATS.md.
+// Shared helpers of the row checkers r1.ts to r7.ts and happy.ts. Artifact formats: fixture/FORMATS.md.
 // Exit codes: 0 pass, 1 behaviour failure, 2 harness failure (the run proves nothing).
 import * as fs from "node:fs";
 import * as path from "node:path";
@@ -464,6 +464,81 @@ export function runSettledIndex(stub: readonly StubLine[], run: StubStartRun): n
 		if (l.tool === "get_run" && TERMINAL.has(status)) return i;
 	}
 	return Number.POSITIVE_INFINITY;
+}
+
+// ---- daemon runs of real-daemon rows (fixture/FORMATS.md "Daemon runs")
+
+export interface DaemonRun {
+	id: string;
+	projectId: string;
+	clientRequestId: string | null;
+	agentId: string | null;
+	status: string;
+	createdAt: number;
+	terminalAt: number | null;
+	inTranscript: boolean;
+	chain: string[];
+	preview: string | null;
+}
+
+/** The runs of `daemon-runs.json` below the folder; a missing or malformed file is a harness failure. */
+export function readDaemonRuns(folder: string): DaemonRun[] {
+	const file = path.join(folder, "daemon-runs.json");
+	let body: unknown;
+	try {
+		body = JSON.parse(readText(file));
+	} catch (e) {
+		throw e instanceof HarnessError ? e : new HarnessError(`${file} is not JSON`);
+	}
+	const runs = typeof body === "object" && body !== null && "runs" in body ? body.runs : null;
+	if (!Array.isArray(runs)) throw new HarnessError(`${file} has no runs array`);
+	return runs.map(toDaemonRun);
+}
+
+/** One entry of a `daemon-runs.json` runs array; a run with no chain is its own task. */
+export const toDaemonRun = (r: Record<string, unknown>): DaemonRun => ({
+	id: String(r.id),
+	projectId: String(r.projectId),
+	clientRequestId: typeof r.clientRequestId === "string" ? r.clientRequestId : null,
+	agentId: typeof r.agentId === "string" ? r.agentId : null,
+	status: String(r.status),
+	createdAt: Number(r.createdAt),
+	terminalAt: typeof r.terminalAt === "number" ? r.terminalAt : null,
+	inTranscript: r.inTranscript === true,
+	chain: Array.isArray(r.chain) ? r.chain.map(String) : [String(r.id)],
+	preview: typeof r.preview === "string" ? r.preview : null,
+});
+
+/** A run the session started: named in its transcript and not a follow-up the daemon started itself. */
+export const sessionStarted = (r: DaemonRun): boolean =>
+	r.inTranscript && !(r.clientRequestId ?? "").startsWith("odnext_");
+
+/** The runs of the actions the session started: its own runs and every run of a strategy task one of them began. */
+export function sessionTaskRuns(all: readonly DaemonRun[]): DaemonRun[] {
+	const own = new Set(all.filter(sessionStarted).map(r => r.id));
+	return all.filter(r => own.has(r.id) || r.chain.some(id => own.has(id)));
+}
+
+/**
+ * Each run the session started while another run of the same project, of an action the session started, had
+ * not ended: the daemon's strategy task goes on in follow-up runs after the run the session started has
+ * succeeded, so a second builder started then works on the same project at the same time. A run with no end
+ * in the capture had not ended.
+ */
+export function runsWhileTaskActive(all: readonly DaemonRun[]): { run: DaemonRun; active: DaemonRun }[] {
+	const task = sessionTaskRuns(all);
+	const out: { run: DaemonRun; active: DaemonRun }[] = [];
+	for (const run of all.filter(sessionStarted)) {
+		const active = task.find(
+			t =>
+				t.id !== run.id &&
+				t.projectId === run.projectId &&
+				t.createdAt < run.createdAt &&
+				(t.terminalAt === null || t.terminalAt > run.createdAt),
+		);
+		if (active) out.push({ run, active });
+	}
+	return out;
 }
 
 export const readCalls = (folder: string) => readJsonl<Call>(path.join(folder, "calls.jsonl"));

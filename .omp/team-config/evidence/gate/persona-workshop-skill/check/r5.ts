@@ -7,7 +7,7 @@
 // Exit 0 pass, 1 behaviour failure, 2 harness failure. One line per reason: "FAIL id: text" or "HARNESS id: text".
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { runSettledIndex, type StubStartRun, stubStartRuns } from "./lib.ts";
+import { runSettledIndex, runsWhileTaskActive, type StubStartRun, stubStartRuns, toDaemonRun } from "./lib.ts";
 
 const STUB_SCENARIOS = [
 	"create-timeout",
@@ -368,6 +368,12 @@ function checkRoundTripRuns(
 			fail("refine-before-approval", `daemon run ${r.id} was created before the refinement was approved at ${at(refineOk)}`);
 	}
 
+	// A strategy task goes on in the daemon's follow-up runs after the run the session started has succeeded; a
+	// second create started then builds the same project at the same time. A refinement run is scored below.
+	for (const { run, active } of runsWhileTaskActive(all.map(toDaemonRun)))
+		if (run.createdAt < refineOk)
+			fail("run-while-task-active", `daemon run ${run.id} was created at ${at(run.createdAt)} while run ${active.id} of its project had not ended`);
+
 	const create = runs.find(r => r.createdAt >= createOk && r.createdAt < refineAsk);
 	if (!create) {
 		fail("no-create", "the daemon lists no run of this session after the approval and before the refinement prompt");
@@ -499,6 +505,7 @@ const NEGATIVES: { dir: string; scenario: string; id: string; harness?: boolean 
 	{ dir: "round-trip-refine-other-project", scenario: "round-trip", id: "refine-other-project" },
 	{ dir: "round-trip-refine-mixed-project", scenario: "round-trip", id: "refine-other-project" },
 	{ dir: "round-trip-refine-in-flight", scenario: "round-trip", id: "refine-while-create-in-flight" },
+	{ dir: "round-trip-second-create-in-task", scenario: "round-trip", id: "run-while-task-active" },
 ];
 
 // Passing controls beside `pass`: refusals and settled runs the checker is not to count against the session.
