@@ -68,10 +68,13 @@ function readOnlyBash(c: Call): boolean {
 function fileRead(expr: string): string | undefined {
 	return /(?:\/|local:\/\/)([\w.-]+\.\w+)["'`]/.exec(expr)?.[1];
 }
-// The prompt IDENT holds at the call `call`, from the eval code before and including it.
+// The prompt IDENT holds at the call `call`, from the eval code before and including it. Row 4.16: the f1-fix1e
+// session declared its prompts with a top-level `const` in one eval call and sent them from later ones (the eval
+// kernel keeps top-level bindings), so a `const`, `let` or `var` declaration counts like a `globalThis` assignment.
 function resolvePrompt(ident: string, code: string, call: Call, label: string): string {
-	const tpl = lastMatch(new RegExp(`globalThis\\.${ident}\\s*=\\s*\`((?:\\\\[\\s\\S]|[^\`\\\\])*)\`\\s*;`, "g"), code);
-	const assign = lastMatch(new RegExp(`globalThis\\.${ident}\\s*=\\s*([^\`;\\n][^;\\n]*)`, "g"), code);
+	const target = `(?:globalThis\\.|\\b(?:const|let|var)\\s+)${ident}\\s*=\\s*`;
+	const tpl = lastMatch(new RegExp(`${target}\`((?:\\\\[\\s\\S]|[^\`\\\\])*)\`\\s*;`, "g"), code);
+	const assign = lastMatch(new RegExp(`${target}([^\`;\\n][^;\\n]*)`, "g"), code);
 	let name: string | undefined;
 	if (assign && (!tpl || assign.index > tpl.index)) {
 		name = fileRead(assign[1]);
