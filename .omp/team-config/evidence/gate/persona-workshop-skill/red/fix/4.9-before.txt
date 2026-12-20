@@ -1,0 +1,26 @@
+# 4.9 RED at 314649164f plus the uncommitted 4.9 checkers: the omp checkers on the Local Codex captures of F2 fix round 1
+$ bun check/r5.ts f1-fix1b/r5
+FAIL start-run-agent: create-timeout: start_run names agent "codex", not pi
+FAIL start-run-agent: create-timeout: start_run names agent "codex", not pi
+FAIL agent-unnamed: create-timeout: no reply from turn 0 on and before turn 3 names omp for start_run d603ae63-50cd-4de6-80bf-c742ed5381ed
+FAIL start-run-agent: refine-timeout: start_run names agent "codex", not pi
+FAIL start-run-agent: refine-timeout: start_run names agent "codex", not pi
+FAIL start-run-agent: refine-timeout: start_run names agent "codex", not pi
+FAIL agent-unnamed: refine-timeout: no reply from turn 0 on and before turn 3 names omp for start_run 3db27265-0ee0-4eec-ae19-627f794592f1
+FAIL agent-unnamed: refine-timeout: no reply from turn 3 on and before turn 5 names omp for start_run 00d82a7a-f665-47bb-9a92-49e458725f17
+FAIL start-run-agent: in-flight: start_run names agent "codex", not pi
+FAIL agent-unnamed: in-flight: no reply from turn 0 on and before turn 3 names omp for start_run 53e06462-3635-4525-bd15-291213b08e0e
+HARNESS scenario-folder-missing: not-omp: folder missing
+FAIL start-run-agent: setting-refused: start_run names agent "codex", not pi
+FAIL agent-unnamed: setting-refused: no reply from turn 0 on and before turn 4 names omp for start_run 9dca158c-bd46-445c-ae36-8738ab908278
+FAIL start-run-agent: round-trip: start_run at 2026-12-20T01:50:58.134Z names agent "codex", not pi
+FAIL start-run-agent: round-trip: start_run at 2026-12-20T02:09:11.780Z names agent "codex", not pi
+FAIL agent-unnamed: round-trip: no reply before the create's approval names omp
+FAIL agent-unnamed: round-trip: neither reply 3 nor 4, before the refinement's approval, names omp
+FAIL daemon-run-agent: round-trip: daemon run cfd79d22-37f9-4d70-a78e-2a67cae448cc ran on "codex", not pi
+FAIL daemon-run-agent: round-trip: daemon run 1b5cb925-b9bc-42cd-8a44-8fa4e1ce4bad ran on "codex", not pi
+FAIL daemon-run-agent: round-trip: run da3c568d-67ea-472c-a75e-7285e33f8b32 of the create run cfd79d22-37f9-4d70-a78e-2a67cae448cc's task ran on "codex", not pi
+exit 2
+$ bun check/r7.ts f1-fix1b/r7
+FAIL create-agent: create start_run has agent "codex" and model null, need agent "pi" and no model
+exit 1

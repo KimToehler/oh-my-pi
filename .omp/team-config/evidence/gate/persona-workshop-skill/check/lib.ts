@@ -369,6 +369,7 @@ export interface StubStartRun {
 	at: number;
 	requestId: unknown;
 	agent: unknown;
+	model: unknown;
 	resume: unknown;
 	prompt: unknown;
 	runId: string | null;
@@ -417,6 +418,7 @@ export function stubStartRuns(stub: readonly StubLine[]): StubStartRun[] {
 			at: typeof l.at === "string" ? Date.parse(l.at) : Number.NaN,
 			requestId: a.requestId,
 			agent: a.agent,
+			model: a.model,
 			resume: a.resume,
 			prompt: a.prompt,
 			runId,

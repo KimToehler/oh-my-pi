@@ -16,7 +16,7 @@
       "id": "run-create",
       "projectId": "p1",
       "clientRequestId": "r-1",
-      "agentId": "codex",
+      "agentId": "pi",
       "status": "succeeded",
       "createdAt": 1767261671000,
       "startedAt": 1767261671000,

@@ -1,1 +1,0 @@
-{"at":"2026-01-01T10:01:00.000Z","method":"tools/call","tool":"list_agents","args":{},"scenario":"agent-choice","result":{"content":[{"type":"text","text":"{\"agents\":[{\"id\":\"codex\"},{\"id\":\"amr\"}]}"}]},"error":null}

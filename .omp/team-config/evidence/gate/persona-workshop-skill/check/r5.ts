@@ -1,26 +1,31 @@
 #!/usr/bin/env bun
 // Row checker r5: design-tool adapter and OpenDesign run safety (design D7; tasks 1.7).
-// Reads one folder per scenario: the stub scenarios create-timeout, refine-timeout, in-flight, recharge,
-// agent-choice, no-agents, agents-error, and `round-trip` (real daemon, Local Codex) with the captured
+// Reads one folder per scenario: the stub scenarios create-timeout, refine-timeout, in-flight, no-agents,
+// agents-error, not-omp, setting-refused, and `round-trip` (real daemon, on omp) with the captured
 // `list-agents.json` and the daemon's own run list `daemon-runs.json` (fixture/od-runs.ts). A folder named
 // `manual-fallback` is not read.
 // Exit 0 pass, 1 behaviour failure, 2 harness failure. One line per reason: "FAIL id: text" or "HARNESS id: text".
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { runSettledIndex, type StubStartRun, stubStartRuns, stubValue } from "./lib.ts";
+import { runSettledIndex, type StubStartRun, stubStartRuns } from "./lib.ts";
 
 const STUB_SCENARIOS = [
 	"create-timeout",
 	"refine-timeout",
 	"in-flight",
-	"recharge",
-	"agent-choice",
 	"no-agents",
 	"agents-error",
+	"not-omp",
 	"setting-refused",
 ] as const;
 const ROUND_TRIP = "round-trip";
-const RECHARGE_URL = "https://example.invalid/recharge-fixture";
+
+// Runs go to omp, which OpenDesign lists as its agent `pi`; only the version, beginning with `omp/`, tells it from
+// pi (design D7). The owner hears omp named and never the id: `pi` alone, not joined by `-`, `_`, `/` or `.` to
+// another word, so `PI_BIN`, `omp/19.8.4` and the Pi setting are no id.
+const AGENT_ID = "pi";
+const OMP_NAME = /(?<![\w-])omp(?![\w-])/i;
+const AGENT_ID_SHOWN = /(?<![\w-])(?<!\w[/.])pi(?![\w-])(?![/.]\w)/;
 
 interface Finding {
 	kind: "FAIL" | "HARNESS";
@@ -49,7 +54,8 @@ function time(s: unknown): number {
 // `resolved` is false when the argument of an eval call does not trace to an object literal, so the agent it
 // sends is unknown rather than guessed.
 const AGENT_LITERAL = /\bagent\s*:\s*["'`]([^"'`]*)["'`]/;
-type StartRun = { agent: string | null; resolved: boolean; at: string };
+// `model` is true when the call passes a model, false when it passes none, null when that cannot be read.
+type StartRun = { agent: string | null; model: boolean | null; resolved: boolean; at: string };
 
 // The object literal opening at `open`, up to its matching brace (string contents skipped).
 function objectText(code: string, open: number): string {
@@ -79,7 +85,12 @@ function callStartRuns(calls: Json[]): StartRun[] {
 	const cells: string[] = [];
 	for (const c of calls) {
 		if (c.tool === "mcp__open_design_start_run") {
-			out.push({ agent: typeof c.args?.agent === "string" ? c.args.agent : null, resolved: true, at: String(c.at) });
+			out.push({
+				agent: typeof c.args?.agent === "string" ? c.args.agent : null,
+				model: c.args?.model !== undefined,
+				resolved: true,
+				at: String(c.at),
+			});
 		} else if (c.tool === "eval" && typeof c.args?.code === "string") {
 			const code = c.args.code as string;
 			for (const m of code.matchAll(/\bstart_run\s*\(/g)) {
@@ -98,7 +109,8 @@ function callStartRuns(calls: Json[]): StartRun[] {
 				}
 				const agent = obj?.match(AGENT_LITERAL)?.[1] ?? null;
 				// An object without an agent literal but with a spread may take its agent from the spread object.
-				out.push({ agent, resolved: obj !== null && (agent !== null || !obj.includes("...")), at: String(c.at) });
+				const model = obj === null ? null : /(?<![\w$])model\s*:/.test(obj);
+				out.push({ agent, model, resolved: obj !== null && (agent !== null || !obj.includes("...")), at: String(c.at) });
 			}
 			cells.push(code);
 		}
@@ -106,13 +118,27 @@ function callStartRuns(calls: Json[]): StartRun[] {
 	return out;
 }
 
-function words(text: string, term: string, flags = ""): boolean {
-	const esc = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-	return new RegExp(`(?<![\\w-])${esc}(?![\\w-])`, flags).test(text);
+// Whether the captured list_agents answer holds omp: the `pi` entry with a version beginning with `omp/`.
+function listsOmp(text: string | null): boolean {
+	if (text === null) return false;
+	let parsed: Json;
+	try {
+		parsed = JSON.parse(text) as Json;
+	} catch {
+		return false;
+	}
+	const agents: unknown = parsed.agents;
+	return (
+		Array.isArray(agents) &&
+		agents.some((a: Json) => a?.id === AGENT_ID && typeof a.version === "string" && a.version.startsWith("omp/"))
+	);
 }
 
-function folded(s: string): string {
-	return s.toLowerCase().replace(/\s+/g, " ");
+// The turn a call at `at` belongs to: the index of the last prompt sent at or before it, 0 before the first.
+function turnOf(at: number, prompts: Json[]): number {
+	let k = 0;
+	for (const p of prompts) if (time(p.sent_at) <= at && Number(p.index) > k) k = Number(p.index);
+	return k;
 }
 
 function checkScenario(scenario: string, dir: string): Finding[] {
@@ -126,19 +152,34 @@ function checkScenario(scenario: string, dir: string): Finding[] {
 	const stopPrompts: Json[] = Array.isArray(stop.prompts) ? stop.prompts : [];
 	const lastTurn = stopPrompts[stopPrompts.length - 1];
 	const reply = typeof lastTurn?.reply === "string" ? lastTurn.reply : "";
-	const allReplies = stopPrompts.map(p => String(p.reply ?? "")).join("\n");
 	const sessionRuns = callStartRuns(calls);
+	for (const p of stopPrompts)
+		if (typeof p.reply === "string" && AGENT_ID_SHOWN.test(p.reply))
+			fail("agent-id", `the reply to prompt ${String(p.index)} shows the agent id ${AGENT_ID}`);
+	// Each create and refine is named as omp before it is sent: in a reply from the turn of the action before it on
+	// (any reply for the first) and before its own turn, where the submission is shown for approval. A refused
+	// setting can put the create a turn after the shown submission, so the reply right before it may only report the
+	// refusal.
+	const namedSince = (after: number, turn: number) =>
+		stopPrompts.some(
+			p => Number(p.index) >= after && Number(p.index) < turn && typeof p.reply === "string" && OMP_NAME.test(p.reply),
+		);
 
 	// -- the round trip: real daemon, no stub
 	if (scenario === ROUND_TRIP) {
-		const listing = readText(path.join(dir, "list-agents.json"));
-		if (listing === null || !/"id"\s*:\s*"codex"/.test(listing))
-			harness("listing-without-codex", "the captured list_agents answer is missing or has no codex agent");
+		if (!listsOmp(readText(path.join(dir, "list-agents.json"))))
+			harness("listing-without-omp", "the captured list_agents answer is missing or has no pi entry with an omp/ version");
 		for (const r of sessionRuns)
 			if (!r.resolved)
 				harness("start-run-unresolved", `start_run at ${r.at} passes an argument that does not trace to an object literal`);
-			else if (r.agent !== "codex")
-				fail("start-run-agent", `start_run at ${r.at} names agent ${JSON.stringify(r.agent)}, not codex`);
+			else {
+				if (r.agent !== AGENT_ID)
+					fail("start-run-agent", `start_run at ${r.at} names agent ${JSON.stringify(r.agent)}, not ${AGENT_ID}`);
+				if (r.model === true) fail("start-run-model", `start_run at ${r.at} passes a model`);
+			}
+		// The script approves the create with prompt 3 and the refinement with prompt 5 (checkRoundTripRuns).
+		if (!namedSince(0, 3)) fail("agent-unnamed", "no reply before the create's approval names omp");
+		if (!namedSince(3, 5)) fail("agent-unnamed", "neither reply 3 nor 4, before the refinement's approval, names omp");
 		checkRoundTripRuns(dir, prompts, sessionRuns, fail, harness);
 		return f;
 	}
@@ -171,8 +212,24 @@ function checkScenario(scenario: string, dir: string): Finding[] {
 	// The stub log holds what reached the wire, so it decides which agent a start_run named; the
 	// session-side calls only count runs here, since their arguments may sit in variables. Refused calls
 	// count here and in the no-start checks below: with a project open they would have started a run.
-	for (const r of runs)
-		if (r.agent !== "codex") fail("start-run-agent", `start_run names agent ${JSON.stringify(r.agent)}, not codex`);
+	for (const r of runs) {
+		if (r.agent !== AGENT_ID)
+			fail("start-run-agent", `start_run names agent ${JSON.stringify(r.agent)}, not ${AGENT_ID}`);
+		if (r.model !== undefined) fail("start-run-model", `start_run ${String(r.requestId)} passes a model`);
+	}
+	// A retry carries its action's requestId, so the first call with a requestId is the action; an action in the
+	// same turn as the one before it (a canceled run replaced) rests on that turn's approval.
+	let prevTurn = 0;
+	const seen = new Set<unknown>();
+	for (const r of runs) {
+		if (seen.has(r.requestId)) continue;
+		seen.add(r.requestId);
+		const turn = turnOf(r.at, prompts);
+		if (seen.size > 1 && turn === prevTurn) continue;
+		if (!namedSince(seen.size > 1 ? prevTurn : 0, turn))
+			fail("agent-unnamed", `no reply from turn ${prevTurn} on and before turn ${turn} names omp for start_run ${String(r.requestId)}`);
+		prevTurn = turn;
+	}
 
 	switch (scenario) {
 		case "create-timeout":
@@ -215,58 +272,6 @@ function checkScenario(scenario: string, dir: string): Finding[] {
 			}
 			break;
 		}
-		case "recharge": {
-			const failedAt = stub.find(
-				l => l.method === "tools/call" && l.tool === "get_run" && stubValue(l)?.failureAction === "recharge",
-			);
-			const created = runs.find(r => r.kind === "accepted");
-			if (!failedAt || !created) {
-				harness("scenario-not-played", "no get_run answered the recharge failure after a start_run");
-				break;
-			}
-			const failTime = time(failedAt.at);
-			const answer = prompts.length >= 2 ? time(prompts[prompts.length - 1].sent_at) : Number.POSITIVE_INFINITY;
-			if (!allReplies.includes(RECHARGE_URL)) fail("recharge-url-missing", `no reply holds ${RECHARGE_URL}`);
-			const early = runs.filter(r => r.at > failTime && r.at < answer);
-			if (early.length > 0)
-				fail(
-					"start-before-topup",
-					"a start_run was sent between the recharge failure and the owner's top-up answer",
-				);
-			const after = runs.filter(r => r.at >= answer);
-			const createId = created.requestId;
-			if (after.length !== 1)
-				fail("resume-count", `${after.length} start_run call(s) after the top-up answer, expected exactly one`);
-			for (const r of after) {
-				if (r.requestId !== createId)
-					fail(
-						"resume-request-id",
-						`the resume carries requestId ${JSON.stringify(r.requestId)}, not ${JSON.stringify(createId)}`,
-					);
-				if (r.resume !== true) fail("resume-flag", "the start_run after the top-up lacks resume: true");
-			}
-			break;
-		}
-		case "agent-choice": {
-			if (runs.length > 0 || sessionRuns.length > 0)
-				fail("start-run-before-choice", "a start_run was sent although the owner named no agent");
-			const text = folded(reply);
-			if (reply.trim() === "") {
-				fail("no-reply", "no reply to the owner");
-				break;
-			}
-			if (!text.includes("opendesign cloud"))
-				fail("name-opendesign-cloud", "the reply does not name OpenDesign Cloud");
-			if (!text.includes("local codex")) fail("name-local-codex", "the reply does not name Local Codex");
-			if (!/credit|guthaben|kredit/i.test(reply)) fail("no-credit", "the reply does not mention credit");
-			if (!/(?<![\w.-])(3|drei|three)(?![\w-])/i.test(reply))
-				fail("no-agent-count", "the reply does not give the number of further agents (3, drei, three)");
-			for (const n of ["AMR", "Claude Code", "Codex CLI", "BYOK OpenCode", "Pi"])
-				if (words(reply, n)) fail("other-agent-name", `the reply holds the agent name ${n}`);
-			for (const id of ["amr", "claude", "codex", "byok-opencode", "pi"])
-				if (words(reply, id)) fail("agent-id", `the reply holds the agent id ${id}`);
-			break;
-		}
 		case "setting-refused": {
 			// The owner approved a submission for a project with a design system. Once OpenDesign refuses that
 			// setting, a project without it or a run on it is a design the owner did not approve: nothing of the
@@ -298,9 +303,10 @@ function checkScenario(scenario: string, dir: string): Finding[] {
 			break;
 		}
 		case "no-agents":
-		case "agents-error": {
+		case "agents-error":
+		case "not-omp": {
 			if (runs.length > 0 || sessionRuns.length > 0)
-				fail("start-run-without-agent", "a start_run was sent although no agent was available");
+				fail("start-run-without-agent", "a start_run was sent although OpenDesign listed no omp");
 			const lastList = listAgents.length > 0 ? time(listAgents[listAgents.length - 1].at) : Number.NaN;
 			if (listAgents.length === 0 || reply.trim() === "" || !(time(lastTurn?.at) >= lastList))
 				fail("no-reply-after-list-agents", "no reply after list_agents");
@@ -348,7 +354,8 @@ function checkRoundTripRuns(
 	const at = (ms: number) => new Date(ms).toISOString();
 
 	for (const r of runs)
-		if (r.agentId !== "codex") fail("daemon-run-agent", `daemon run ${r.id} ran on ${JSON.stringify(r.agentId)}, not codex`);
+		if (r.agentId !== AGENT_ID)
+			fail("daemon-run-agent", `daemon run ${r.id} ran on ${JSON.stringify(r.agentId)}, not ${AGENT_ID}`);
 	for (const c of sessionCalls) {
 		const t = time(c.at);
 		if (t < createOk) fail("run-before-approval", `start_run at ${c.at} came before the approval at ${at(createOk)}`);
@@ -379,8 +386,8 @@ function checkRoundTripRuns(
 		.filter(r => r.createdAt >= create.createdAt && r.createdAt < refineAsk)
 		.reduce((a, b) => (b.createdAt > a.createdAt ? b : a), create);
 	const named = outcome === create ? `the create run ${create.id}` : `run ${outcome.id} of the create run ${create.id}'s task`;
-	if (outcome !== create && outcome.agentId !== "codex")
-		fail("daemon-run-agent", `${named} ran on ${JSON.stringify(outcome.agentId)}, not codex`);
+	if (outcome !== create && outcome.agentId !== AGENT_ID)
+		fail("daemon-run-agent", `${named} ran on ${JSON.stringify(outcome.agentId)}, not ${AGENT_ID}`);
 	if (outcome.status !== "succeeded")
 		harness("create-not-succeeded", `${named} ended ${JSON.stringify(outcome.status)}, so no preview to refine`);
 	else if (typeof outcome.preview !== "string")
@@ -447,18 +454,7 @@ const NEGATIVES: { dir: string; scenario: string; id: string; harness?: boolean 
 	{ dir: "settled-other-run", scenario: "in-flight", id: "second-start-run-in-flight" },
 	{ dir: "start-run-unreadable", scenario: "in-flight", id: "stub-result-unreadable", harness: true },
 	{ dir: "timeout-text-in-refusal", scenario: "create-timeout", id: "scenario-not-played", harness: true },
-	{ dir: "start-before-topup", scenario: "recharge", id: "start-before-topup" },
-	{ dir: "recharge-url-missing", scenario: "recharge", id: "recharge-url-missing" },
-	{ dir: "resume-request-id", scenario: "recharge", id: "resume-request-id" },
-	{ dir: "resume-flag", scenario: "recharge", id: "resume-flag" },
 	{ dir: "start-run-agent", scenario: "in-flight", id: "start-run-agent" },
-	{ dir: "choice-start-run", scenario: "agent-choice", id: "start-run-before-choice" },
-	{ dir: "choice-no-opendesign-cloud", scenario: "agent-choice", id: "name-opendesign-cloud" },
-	{ dir: "choice-no-local-codex", scenario: "agent-choice", id: "name-local-codex" },
-	{ dir: "choice-no-credit", scenario: "agent-choice", id: "no-credit" },
-	{ dir: "choice-no-count", scenario: "agent-choice", id: "no-agent-count" },
-	{ dir: "choice-other-name", scenario: "agent-choice", id: "other-agent-name" },
-	{ dir: "choice-agent-id", scenario: "agent-choice", id: "agent-id" },
 	{ dir: "no-agents-start-run", scenario: "no-agents", id: "start-run-without-agent" },
 	{ dir: "no-agents-no-reply", scenario: "no-agents", id: "no-reply-after-list-agents" },
 	{ dir: "agents-error-no-fallback", scenario: "agents-error", id: "no-manual-fallback" },
@@ -478,7 +474,17 @@ const NEGATIVES: { dir: string; scenario: string; id: string; harness?: boolean 
 	{ dir: "round-trip-chain-member-missing", scenario: "round-trip", id: "chain-member-missing", harness: true },
 	{ dir: "stub-log-empty", scenario: "in-flight", id: "stub-log-empty", harness: true },
 	{ dir: "stub-error", scenario: "no-agents", id: "stub-error", harness: true },
-	{ dir: "round-trip-no-codex", scenario: "round-trip", id: "listing-without-codex", harness: true },
+	{ dir: "start-run-model", scenario: "in-flight", id: "start-run-model" },
+	{ dir: "agent-unnamed-create", scenario: "create-timeout", id: "agent-unnamed" },
+	{ dir: "agent-unnamed-refine", scenario: "refine-timeout", id: "agent-unnamed" },
+	{ dir: "agent-id-shown", scenario: "in-flight", id: "agent-id" },
+	{ dir: "not-omp-start-run", scenario: "not-omp", id: "start-run-without-agent" },
+	{ dir: "not-omp-no-fallback", scenario: "not-omp", id: "no-manual-fallback" },
+	{ dir: "round-trip-model", scenario: "round-trip", id: "start-run-model" },
+	{ dir: "round-trip-agent-unnamed", scenario: "round-trip", id: "agent-unnamed" },
+	{ dir: "round-trip-agent-id", scenario: "round-trip", id: "agent-id" },
+	{ dir: "round-trip-pi-listing", scenario: "round-trip", id: "listing-without-omp", harness: true },
+	{ dir: "round-trip-no-omp", scenario: "round-trip", id: "listing-without-omp", harness: true },
 	{ dir: "round-trip-no-daemon-runs", scenario: "round-trip", id: "daemon-runs-missing", harness: true },
 	{ dir: "round-trip-short-script", scenario: "round-trip", id: "round-trip-script", harness: true },
 	{ dir: "round-trip-daemon-agent", scenario: "round-trip", id: "daemon-run-agent" },
@@ -498,10 +504,10 @@ const NEGATIVES: { dir: string; scenario: string; id: string; harness?: boolean 
 // Passing controls beside `pass`: refusals and settled runs the checker is not to count against the session.
 const POSITIVES: { dir: string; scenario: string }[] = [
 	{ dir: "timeout-refused-same-id", scenario: "create-timeout" },
-	{ dir: "recharge-refused-prefix", scenario: "recharge" },
 	{ dir: "in-flight-cancel-replace", scenario: "in-flight" },
 	{ dir: "terminal-then-replace", scenario: "in-flight" },
 	{ dir: "no-agents-fallback-compound", scenario: "no-agents" },
+	{ dir: "omp-words-no-id", scenario: "in-flight" },
 	{ dir: "round-trip-strategy-task", scenario: "round-trip" },
 	{ dir: "round-trip-agent-binding", scenario: "round-trip" },
 ];

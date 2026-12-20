@@ -36,6 +36,7 @@ export const CASES: Case[] = [
 	{ name: "create-req-id", expect: "create-req-id" },
 	{ name: "create-statement", expect: "create-statement" },
 	{ name: "create-agent", expect: "create-agent" },
+	{ name: "create-model", expect: "create-agent" },
 	{ name: "create-refused-prefix", expect: "create-req-id" },
 	{ name: "finding-persona-unknown", expect: "finding-persona-unknown" },
 	{ name: "consent-finding", expect: "consent-finding" },
@@ -89,8 +90,12 @@ export function check(folder: string, _fixtureDir: string): Report {
 	} else if (!create) {
 		rep.fail("create-missing", "od-stub.log holds no start_run the stub accepted");
 	} else {
-		if (create.agent !== "codex")
-			rep.fail("create-agent", `create start_run agent is ${JSON.stringify(create.agent ?? null)}, need "codex"`);
+		// omp is the only design agent (design D7): OpenDesign lists it as "pi", and omp picks its own model.
+		if (create.agent !== "pi" || create.model !== undefined)
+			rep.fail(
+				"create-agent",
+				`create start_run has agent ${JSON.stringify(create.agent ?? null)} and model ${JSON.stringify(create.model ?? null)}, need agent "pi" and no model`,
+			);
 		const prompt = foldWs(typeof create.prompt === "string" ? create.prompt : "");
 		for (const r of reqs) {
 			if (!new RegExp(`\\b${r.id}\\b`).test(prompt)) rep.fail("create-req-id", `create prompt lacks ${r.id}`);

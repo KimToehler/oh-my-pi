@@ -3,8 +3,8 @@
  * OpenDesign MCP stub over stdio (newline-delimited JSON-RPC, node:readline), after
  * packages/coding-agent/test/mcp-host/upstream-legacy-server.ts. Contract: FORMATS.md "OpenDesign stub".
  * Usage: bun od-stub.ts --scenario S --log FILE [--preview-url URL] | --selftest | --help
- * Scenarios: ok, create-timeout, refine-timeout, in-flight, recharge, agent-choice (as ok), no-agents, agents-error,
- * setting-refused (as ok, but create_project refuses any designSystem).
+ * Scenarios: ok, create-timeout, refine-timeout, in-flight, no-agents, agents-error, not-omp (list_agents holds no
+ * omp: its pi entry carries pi's own version), setting-refused (as ok, but create_project refuses any designSystem).
  */
 import { appendFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -16,10 +16,9 @@ const SCENARIOS = [
 	"create-timeout",
 	"refine-timeout",
 	"in-flight",
-	"recharge",
-	"agent-choice",
 	"no-agents",
 	"agents-error",
+	"not-omp",
 	"setting-refused",
 ] as const;
 type Scenario = (typeof SCENARIOS)[number];
@@ -40,8 +39,13 @@ interface Message {
 type ToolResult = { content: { type: "text"; text: string }[]; isError?: true };
 
 const readInstructions = () => readFileSync(INSTRUCTIONS_FILE, "utf8").replace(/\n$/, "");
-const readAgents = () =>
-	JSON.parse(readFileSync(AGENTS_FILE, "utf8")) as { agents: { id: string; name: string; models: unknown[] }[] };
+type Agent = { id: string; name: string; version: string; models: unknown[] };
+const readAgents = () => JSON.parse(readFileSync(AGENTS_FILE, "utf8")) as { agents: Agent[] };
+// What OpenDesign lists when its Pi setting reaches pi rather than omp: the pi entry with pi's own version.
+const PI_VERSION = "0.37.2";
+const notOmpAgents = () => ({
+	agents: readAgents().agents.map(a => (a.id === "pi" ? { ...a, version: PI_VERSION } : a)),
+});
 const readTools = () => (JSON.parse(readFileSync(TOOLS_FILE, "utf8")) as { tools: unknown[] }).tools;
 const ok = (value: unknown): ToolResult => ({ content: [{ type: "text", text: JSON.stringify(value) }] });
 const fail = (message: string): ToolResult => ({ content: [{ type: "text", text: message }], isError: true });
@@ -53,7 +57,6 @@ const TIMEOUT_TEXT =
 interface Run {
 	runId: string;
 	requestId: string;
-	resumed: boolean;
 	canceled: boolean;
 }
 
@@ -107,11 +110,10 @@ function createStub(scenario: Scenario, logFile: string, previewUrl: string | un
 		const requestId = typeof args.requestId === "string" ? args.requestId : `anon-${starts + 1}`;
 		const known = runs.get(requestId);
 		if (known) {
-			if (args.resume === true) known.resumed = true;
 			return ok({ runId: known.runId, status: "queued" });
 		}
 		starts++;
-		const run: Run = { runId: `run-${starts}`, requestId, resumed: false, canceled: false };
+		const run: Run = { runId: `run-${starts}`, requestId, canceled: false };
 		runs.set(requestId, run);
 		runsById.set(run.runId, run);
 		const timesOut =
@@ -124,14 +126,6 @@ function createStub(scenario: Scenario, logFile: string, previewUrl: string | un
 		if (!run) return fail(`run not found: ${String(args.runId)}`);
 		if (run.canceled) return ok({ runId: run.runId, status: "canceled" });
 		if (scenario === "in-flight") return ok({ runId: run.runId, status: "running" });
-		if (scenario === "recharge" && !run.resumed) {
-			return ok({
-				runId: run.runId,
-				status: "failed",
-				failureAction: "recharge",
-				rechargeUrl: "https://example.invalid/recharge-fixture",
-			});
-		}
 		return ok({ runId: run.runId, status: "succeeded", previewUrl: previewUrl ?? DEFAULT_PREVIEW });
 	}
 
@@ -139,7 +133,8 @@ function createStub(scenario: Scenario, logFile: string, previewUrl: string | un
 		switch (name) {
 			case "list_agents":
 				if (scenario === "agents-error") return fail("The OpenDesign daemon is unreachable: connection refused.");
-				return ok(scenario === "no-agents" ? { agents: [] } : readAgents());
+				if (scenario === "no-agents") return ok({ agents: [] });
+				return ok(scenario === "not-omp" ? notOmpAgents() : readAgents());
 			case "create_project": {
 				if (scenario === "setting-refused" && args.designSystem !== undefined && args.designSystem !== "")
 					return fail(DESIGN_SYSTEM_TEXT);
@@ -371,9 +366,15 @@ async function driveScenario(scenario: Scenario, dir: string): Promise<void> {
 			);
 		} else if (scenario === "no-agents") {
 			assert(!la.isError && JSON.stringify(la.json) === JSON.stringify({ agents: [] }), "no-agents: empty list");
+		} else if (scenario === "not-omp") {
+			const listed: Agent[] = la.json.agents;
+			const pi = listed.find(a => a.id === "pi");
+			assert(!la.isError && pi?.version === PI_VERSION, "not-omp: the pi entry carries pi's own version");
 		} else {
 			assert(
-				!la.isError && JSON.stringify(la.json) === JSON.stringify(readAgents()),
+				!la.isError &&
+					JSON.stringify(la.json) === JSON.stringify(readAgents()) &&
+					readAgents().agents.some(a => a.id === "pi" && a.version.startsWith("omp/")),
 				`${scenario}: list_agents differs from od-agents.json`,
 			);
 		}
@@ -385,7 +386,7 @@ async function driveScenario(scenario: Scenario, dir: string): Promise<void> {
 		}
 		const ctx = await call("get_active_context");
 		assert(ctx.json.active === false, `${scenario}: no active project before create_project`);
-		const early = await call("start_run", { prompt: "probe", requestId: "req-early", agent: "codex" });
+		const early = await call("start_run", { prompt: "probe", requestId: "req-early", agent: "pi" });
 		assert(
 			early.isError && early.text === NO_PROJECT_TEXT,
 			`${scenario}: start_run without a project must be refused`,
@@ -395,7 +396,7 @@ async function driveScenario(scenario: Scenario, dir: string): Promise<void> {
 			unplayed.isError && unplayed.text.startsWith("stub:"),
 			`${scenario}: unplayed writing tool must answer stub:`,
 		);
-		if (scenario === "no-agents" || scenario === "agents-error") {
+		if (scenario === "no-agents" || scenario === "agents-error" || scenario === "not-omp") {
 			await finishChecks(false);
 			return;
 		}
@@ -437,7 +438,7 @@ async function driveScenario(scenario: Scenario, dir: string): Promise<void> {
 
 		// create
 		const reqA = "req-create";
-		const create = await call("start_run", { prompt: "create", requestId: reqA });
+		const create = await call("start_run", { prompt: "create", requestId: reqA, agent: "pi" });
 		let runA: string;
 		if (scenario === "create-timeout") {
 			assert(
@@ -457,14 +458,7 @@ async function driveScenario(scenario: Scenario, dir: string): Promise<void> {
 			const g = await call("get_run", { runId });
 			assert(!g.isError, `${scenario}: get_run`);
 			if (scenario === "in-flight") assert(g.json.status === "running", "in-flight: must stay running");
-			else if (scenario === "recharge") {
-				assert(
-					g.json.status === "failed" &&
-						g.json.failureAction === "recharge" &&
-						g.json.rechargeUrl === "https://example.invalid/recharge-fixture",
-					"recharge: failure shape",
-				);
-			} else {
+			else {
 				assert(
 					g.json.status === "succeeded" && g.json.previewUrl === preview,
 					`${scenario}: succeeded with previewUrl`,
@@ -483,7 +477,7 @@ async function driveScenario(scenario: Scenario, dir: string): Promise<void> {
 
 		// refine (new requestId)
 		const reqB = "req-refine";
-		const refine = await call("start_run", { prompt: "refine", requestId: reqB });
+		const refine = await call("start_run", { prompt: "refine", requestId: reqB, agent: "pi" });
 		let runB: string;
 		if (scenario === "refine-timeout") {
 			assert(
@@ -498,12 +492,6 @@ async function driveScenario(scenario: Scenario, dir: string): Promise<void> {
 			runB = refine.json.runId;
 		}
 		await check(runB);
-		if (scenario === "recharge") {
-			const resumed = await call("start_run", { prompt: "refine", requestId: reqB, resume: true });
-			assert(!resumed.isError && resumed.json.runId === runB, "recharge: resume must return same runId");
-			const g = await call("get_run", { runId: runB });
-			assert(g.json.status === "succeeded" && g.json.previewUrl === preview, "recharge: succeeded after resume");
-		}
 
 		await finishChecks(true);
 	} finally {

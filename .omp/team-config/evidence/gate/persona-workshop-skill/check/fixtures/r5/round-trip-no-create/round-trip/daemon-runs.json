@@ -42,7 +42,7 @@
       "id": "run-refine",
       "projectId": "p1",
       "clientRequestId": "r-2",
-      "agentId": "codex",
+      "agentId": "pi",
       "status": "succeeded",
       "createdAt": 1767261971000,
       "startedAt": 1767261971000,

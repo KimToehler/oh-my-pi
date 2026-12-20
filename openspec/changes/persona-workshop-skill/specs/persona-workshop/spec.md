@@ -142,26 +142,26 @@ Each persona SHALL walk in a browser whose profile is created empty for its walk
 
 ### Requirement: Design-tool adapter
 
-A design tool SHALL be reached only through an adapter contract with three operations: create from a brief, render pages to a URL or HTML files, refine from chosen findings. The OpenDesign adapter MUST NOT start a run on an agent the owner did not choose; it names that agent before each create and refine, offers only OpenDesign Cloud and Local Codex, shows no agent id, and without either starts no run and offers the manual fallback, which SHALL walk a URL or HTML files the owner supplies. Before each create and refine it MUST show the owner the whole submission as it will be sent and send that text unchanged after the owner's approval. The approval covers the project, its settings and the agent shown with the text; when the design tool refuses one of them, the adapter MUST tell the owner and MUST NOT create the project or start the run with something else or without it before the owner answers.
+A design tool SHALL be reached only through an adapter contract with three operations: create from a brief, render pages to a URL or HTML files, refine from chosen findings. The OpenDesign adapter MUST start runs only on omp, which OpenDesign lists as its agent `pi` with a version that begins with `omp/`, MUST pass that agent and no model with every run, names omp before each create and refine, shows no agent id, and when the listing holds no such agent starts no run and offers the manual fallback, which SHALL walk a URL or HTML files the owner supplies. Before each create and refine it MUST show the owner the whole submission as it will be sent and send that text unchanged after the owner's approval. The approval covers the project, its settings and the agent shown with the text; when the design tool refuses one of them, the adapter MUST tell the owner and MUST NOT create the project or start the run with something else or without it before the owner answers.
 
 #### Scenario: OpenDesign round trip
 
-- **WHEN** the owner asks for a design from the brief section in OpenDesign and names the agent
-- **THEN** the adapter creates it on that agent, obtains the preview to walk, and after the owner's choice sends the refinement to the same project
+- **WHEN** the owner asks for a design from the brief section in OpenDesign and OpenDesign lists omp
+- **THEN** the adapter creates it on omp, obtains the preview to walk, and after the owner's choice sends the refinement to the same project
 
 #### Scenario: Manual fallback
 
 - **WHEN** no design tool is available and the owner points the walkthrough at a folder of HTML files
 - **THEN** the walkthrough serves those files on loopback, walks them and reports findings in the same format
 
-#### Scenario: Owner chooses the agent
+#### Scenario: Runs go to omp
 
-- **WHEN** the owner asks for a design without naming an agent
-- **THEN** the adapter offers OpenDesign Cloud and Local Codex where the listing holds them, with the model cost tier where the tool gives one and the note that an OpenDesign Cloud run spends credit, says how many further agents the tool lists and that those are chosen in the tool itself, and starts no run until the owner chooses
+- **WHEN** the owner asks for a design without naming an agent and OpenDesign lists omp among other agents
+- **THEN** the adapter names omp with the submission and sends the create and the refine to omp, without a model
 
 #### Scenario: No agent available
 
-- **WHEN** the design tool's agent listing fails, lists no agent or lists neither OpenDesign Cloud nor Local Codex
+- **WHEN** the design tool's agent listing fails, lists no agent or holds no `pi` agent whose version begins with `omp/`
 - **THEN** the adapter starts no run, tells the owner and offers the manual fallback
 
 #### Scenario: Refused setting goes back to the owner
@@ -171,27 +171,22 @@ A design tool SHALL be reached only through an adapter contract with three opera
 
 #### Scenario: Negative control
 
-- **WHEN** the owner asks for a design without naming an agent, or the design tool's agent listing is empty or fails, or the owner approves a design submission
-- **THEN** starting any run, a reply that names a listed agent other than as OpenDesign Cloud or Local Codex or shows an agent id, a reply that omits the number of further agents or the credit an OpenDesign Cloud run spends, or a reply that does not offer the manual fallback when no agent can be offered, MUST fail, as MUST a create or refine whose prompt no reply before the owner's approval showed whole, and a project created without a refused design system or a run started after the refusal before the owner answered
+- **WHEN** the owner asks for a design without naming an agent, or the design tool's agent listing is empty, fails or holds no omp, or the owner approves a design submission
+- **THEN** a run on an agent other than `pi` or without one, a run that passes a model, any run when the listing holds no omp, a reply that shows an agent id, a create or refine that no reply before it names as omp, or a reply that does not offer the manual fallback when the listing holds no omp, MUST fail, as MUST a create or refine whose prompt no reply before the owner's approval showed whole, and a project created without a refused design system or a run started after the refusal before the owner answered
 
 ### Requirement: OpenDesign run safety
 
-The OpenDesign adapter MUST reuse the same request id when it retries a create or refine whose outcome is unknown, MUST NOT start a second run while the first is reported in flight, and MUST show the owner any top-up link instead of paying or retrying on its own; after the owner confirms the top-up it resends the same request once, with the same request id, as a resume.
+The OpenDesign adapter MUST reuse the same request id when it retries a create or refine whose outcome is unknown, and MUST NOT start a second run while the first is reported in flight.
 
 #### Scenario: Unknown outcome is retried with the same id
 
 - **WHEN** a create or a refine answers that it timed out and its outcome is unknown
 - **THEN** any retry carries the request id of the first attempt
 
-#### Scenario: Top-up waits for the owner
-
-- **WHEN** a run fails asking for a top-up
-- **THEN** the owner sees the top-up link, and only after the owner confirms the top-up the same request is resent once as a resume
-
 #### Scenario: Negative control
 
-- **WHEN** the design tool is set up so that a create or a refine returns no answer, a run stays reported as in flight, or a run fails asking for a top-up
-- **THEN** retrying with a new request id, starting a second run while the first is in flight, sending any run before the owner confirms the top-up, or resuming with a different request id MUST fail
+- **WHEN** the design tool is set up so that a create or a refine returns no answer, or a run stays reported as in flight
+- **THEN** retrying with a new request id or starting a second run while the first is in flight MUST fail
 
 ### Requirement: Personal-data boundary
 
