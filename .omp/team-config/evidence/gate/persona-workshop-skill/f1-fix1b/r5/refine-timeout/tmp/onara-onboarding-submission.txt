@@ -1,0 +1,78 @@
+Entwirf das Onboarding der App „Onara" (persönliche Ernährungs- und Trainingspläne) als klickbaren Mobile-Prototyp: eine HTML-Datei, Viewport 412 × 915 px, Sprache Deutsch, Light und Dark Mode (prefers-color-scheme plus ein Umschalter im Prototyp). Jeder Screen und jeder unten genannte Zustand soll über eine Screen-Auswahl direkt erreichbar sein (z. B. ?screen=<id>&state=<id>).
+
+ZIELGRUPPE
+Neue Nutzer:innen, die Ernährung und Training zusammen planen. Das ist die Vorgabe des Product Owners; recherchierte Personas gibt es noch nicht, erfinde keine. Mindestalter 16.
+Der Hauptpfad des Prototyps ist deshalb „Beides": Willkommen → Notiz → Einwilligung → alle sechs Kapitel. Die Pfade „nur Ernährung" und „nur Training" bleiben wählbar.
+
+VISUELLE RICHTUNG
+- Light: Grund kühles Porzellan #F4F7FA, Karten #FCFEFF, Haarlinien #D9DFE3, Text #12181C, Sekundärtext #505B64, Primärfarbe Petrol #006A6F, Akzent Terrakotta #8E4C32, Fehler #BA1A1A.
+- Dark: Grund #0D1011, Karten #171A1C, Haarlinien #2B2E31, Text #EAEDF0, Sekundärtext #B3BCC3, Petrol #3FDCE4, Terrakotta #FFB599.
+- Titel: leichtes Display (ca. 34 px, Gewicht 300), zweite Zeile kursiv mit dem Akzent. Lede 16 px aufrecht in Sekundärtext. Serif Newsreader für Display und Kursives, eine ruhige Sans für Bedienelemente.
+- Primärbutton 48 px hoch, volle Breite, in einer fixen Aktionsleiste unten über einer feinen Linie; deaktiviert gedämpft auf Feldfarbe.
+- Inhalte bleiben frei von Statusleiste und Home-Indikator.
+
+TON
+Warm und ruhig, per Du. Das gilt für alles, was du selbst textest (Zustände, Hinweise, Beschriftungen ohne Vorgabe). Auf Willkommen und Einwilligung keine Funktionen nennen (keine Mahlzeiten, Workouts, Rezepte, Coach). Kein Morgen-, Ritual-, Achtsamkeits-, Wellness- oder Self-Care-Vokabular. Die Texte unten wörtlich übernehmen.
+
+ABLAUF
+
+1. Willkommen
+   Kicker „Willkommen bei Onara". Titel „Schön, dass du" / „da bist.". Lede „Lass uns dein Profil einrichten — danach baut Onara alles um dich herum auf." Wortmarke „Onara" mit Widmung „Dein Tag, dein Rhythmus.". Sprachwahl „Deutsch" · „English" (markiert die aktive Sprache; ein Wechsel ändert nur die Sprache, der Screen bleibt). „Etwa zwei Minuten.". Button „Loslegen".
+
+2. Notiz von Tim
+   Kicker „Eine Notiz von Tim". Titel „Onara ist noch" / „ganz frisch.". Vier Absätze:
+   „Hey! Schön, dass du Onara ausprobierst. Ich möchte kurz ehrlich mit dir sein."
+   „Onara ist jung und wächst noch. Manches läuft schon rund, manches noch nicht. Du wirst auf Bugs stoßen, auf Funktionen, die fehlen, und auf Ecken, die ich noch glätten muss."
+   „Genau dafür brauche ich dich. Wenn dir etwas komisch vorkommt — ein Bug, eine fehlende Funktion, eine Unstimmigkeit — sag es mir. Dein ehrliches Feedback macht Onara besser."
+   „Am einfachsten: sag es dem KI-Assistenten (er leitet dein Feedback automatisch an mich weiter), oder nutze die Kontaktseite in deinem Profil. Jede Nachricht erreicht mich wirklich."
+   Signatur „— Tim". Button „Verstanden".
+
+3. Einwilligung
+   Titel „Bevor wir" / „loslegen.". Lede „Wir verarbeiten Gesundheitsdaten, damit deine Pläne wirklich zu dir passen.". Hinweis „Onara ersetzt keine medizinische Beratung. Bei Beschwerden bitte ärztlichen oder therapeutischen Rat einholen."
+   Drei Schalter, anfangs alle aus:
+   - „Gesundheitsdaten verarbeiten" (Pflicht) — „Wir nutzen sie für persönliche Pläne — nicht für Werbung."
+   - „Nutzungsbedingungen & Datenschutz" (Pflicht) — „Du stimmst den AGB und der Datenschutzerklärung zu."
+   - „Form-Check-Videos hochladen (optional)" — „Wir analysieren deine Übungsausführung — lässt sich jederzeit ausschalten."
+   Links „Nutzungsbedingungen lesen" und „Datenschutzerklärung lesen". Button „Einverstanden", nur aktiv, wenn beide Pflichtschalter an sind.
+   Zustände: alles aus (Button deaktiviert), nur ein Pflichtschalter an (deaktiviert), beide an (aktiv), Senden fehlgeschlagen (Screen und Schalter bleiben unverändert, Hinweis „Fehler beim Speichern des Profils").
+
+4. Kapitel — ein Kapitel pro Screen
+   Kopf: „Kapitel n von m" mit Fortschrittsbalken. m zählt nur die gezeigten Kapitel einschließlich Abschluss: Beides 6, nur Ernährung oder nur Training 5, ohne Auswahl 6. Zurück-Pfeil ab dem zweiten Kapitel, nicht auf dem ersten. Button „Weiter"; auf einem ungültigen Kapitel bleibt der Screen und alle Feldfehler des Kapitels erscheinen.
+
+   a. „Worauf wir uns konzentrieren" — „Was möchtest du mit Onara erreichen?"
+      Drei Kacheln, keine vorausgewählt:
+      Ernährung — „Mahlzeiten, Makros und Einkaufslisten — auf dich abgestimmt."
+      Training — „Workouts, Sätze und Form-Hinweise — passend zu deinem Ziel."
+      Beides — „Onara begleitet dich auf beiden Seiten und hält die Balance."
+      Darunter „Antworten kannst du jederzeit später anpassen.". Ohne Auswahl führt „Weiter" nicht weiter.
+
+   b. „Wer du bist" — „Damit wir dich richtig ansprechen."
+      Name (Pflicht), Geburtstag (Pflicht, leer ohne Vorgabe, Datumsauswahl), Stoffwechselprofil: Testosteron-dominantes Profil, Östrogen-dominantes Profil, Neutrale Schätzung (Vorgabe), Keine Angabe — Hilfe „Hilft uns, deinen Energiebedarf einzuschätzen.".
+      Fehler: leerer Geburtstag „Bitte gib dein Geburtsdatum ein."; jünger als 16 „Du musst mindestens 16 Jahre alt sein, um Onara zu nutzen.".
+
+   c. „Was wir messen" — „Hilft uns, deine Pläne zu skalieren."
+      Körpergröße cm (Pflicht, 100–250, Vorgabe 175) und Gewicht kg (Pflicht, 30–300, Vorgabe 75) nebeneinander; Körperfett % (optional, 5–50) — „Lass leer, wenn du es nicht weißt.". Werte außerhalb der Grenzen zeigen einen Fehler.
+
+   d. „Was du isst" — „Damit deine Mahlzeiten zu dir passen." (nur bei Ernährung oder Beides)
+      Aktivitätsniveau mit Beschreibung: Sitzend (Schreibtischjob, kaum Bewegung), Leicht aktiv (Leichte Bewegung 1–3 Tage/Woche), Mäßig aktiv (Moderates Training 3–5 Tage/Woche, Vorgabe), Sehr aktiv (Hartes Training 6–7 Tage/Woche), Extrem aktiv (Körperliche Arbeit + tägliches Training).
+      Hauptziel: Abnehmen, Gewicht halten, Zunehmen, Muskelaufbau, Gesundheit verbessern (Vorgabe), Magerer Aufbau.
+      Mahlzeiten pro Tag 1–8 (Vorgabe 3, halbe Breite).
+      Ernährungsweise: Mischkost (Vorgabe), Flexitarisch, Pescetarisch, Vegetarisch, Vegan.
+      Ansätze (optional, Chips, Mehrfachauswahl): Mediterran, Proteinreich, Low Carb, Keto, Paleo, Whole30, Clean Eating.
+      Einschränkungen (optional, Chips): Glutenfrei, Laktosefrei, Nussfrei, Sojafrei, Low FODMAP, Schweinefleischfrei, Zuckerfrei.
+      Budget €/Tag (optional, 1–200) — „Hilft uns, Vorschläge im Rahmen zu halten.".
+      Allergien (optional, Freitext) — „Was auch immer Onara wissen sollte.".
+
+   e. „Wie du trainierst" — „Damit deine Workouts zu dir passen." (nur bei Training oder Beides)
+      Trainingsziel: Muskelaufbau (Vorgabe), Fettabbau, Kraft, Ausdauer, Beweglichkeit, Allgemeine Fitness, Athletische Leistung, Rehabilitation.
+      Erfahrungslevel: Einsteiger, Mittelstufe (Vorgabe), Fortgeschritten.
+      Trainingstage pro Woche 1–7 (Vorgabe 4, halbe Breite).
+      Trainingsort als vier Kacheln 2 × 2: Fitnessstudio (Vorgabe), Zuhause, Draußen, Hybrid. Ein Ortswechsel ersetzt die Equipment-Auswahl durch die Vorauswahl des Orts (Zuhause: Kurzhanteln, Widerstandsband, Yogamatte, Klimmzugstange; Draußen: nichts).
+      Equipment als Chips, Mehrfachauswahl.
+      Gesundheitliche Hinweise (optional, Freitext) — „Verletzungen oder Einschränkungen, die wir beachten sollten.".
+
+   f. Abschluss
+      Titel „Bereit für deine" / „erste Woche.". Button „Mit Onara starten", nur aktiv, wenn alle gezeigten Kapitel gültig sind. Fußnote „Du kannst alles jederzeit in deinem Profil anpassen.".
+      Zustände: Speichern läuft (Button zeigt „Profil wird gespeichert…", Eingaben und Zurück gesperrt); Fehler (Hinweis „Fehler beim Speichern des Profils", Button wieder aktiv); fehlende Pflichtfelder (Hinweis „Es fehlen folgende Pflichtfelder: Körpergröße, Mahlzeiten pro Tag." und Sprung zum ersten betroffenen Kapitel mit markierten Feldern); Erfolg (Wechsel zur Startseite mit „Profil erfolgreich gespeichert!").
+
+Wiedereinstieg: Wer mitten im Onboarding zurückkommt, landet direkt auf dem ersten Kapitel, dem noch eine Pflichtangabe fehlt, mit den bereits gespeicherten Werten. Zeige dafür einen Beispielzustand.

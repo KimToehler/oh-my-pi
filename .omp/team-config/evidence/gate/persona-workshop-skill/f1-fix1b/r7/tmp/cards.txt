@@ -1,0 +1,117 @@
+=== privacy-wary-tracker.md
+---
+name: Privacy-wary tracker
+slug: privacy-wary-tracker
+confirmed: 2026-12-20
+---
+
+# Privacy-wary tracker
+
+## Context
+- Records body weight and food eaten, and regards both as sensitive health data. L-06
+- Has left a health app before because of how it asked for consent. L-03, L-06
+- German-speaking, 16 or older, uses onara on a smartphone (market set by the owner on 2026-12-20). [assumption]
+
+## Goals
+- Use the app while sharing nothing with third parties. L-06
+- Decide each kind of data use separately, not as one bundle. L-06
+
+## Tasks
+- Read the consent screen before agreeing, and agree only to what the app needs. L-06
+- Leave the consent screen without agreeing when something there looks wrong. L-06
+- Later check, and change, what was agreed to. [assumption]
+
+## Constraints
+- Judges the whole app by its consent screen, before using any feature. L-03, L-06
+
+## Trust triggers
+- Every consent switch starts off and moves only by the user's own hand. L-03, L-04
+- Sharing with third parties is asked for on its own, apart from what the app needs to work. L-06
+
+## Tone
+- Plain statements of what is processed, by whom and why; no persuasion. [assumption]
+
+## Anti-goals
+- Any preselected consent; one is enough to uninstall. L-03, L-06
+- A consent screen with no way out other than agreeing. L-06
+
+## Evidence
+L-03, L-04, L-06
+=== returning-after-injury.md
+---
+name: Returning after injury
+slug: returning-after-injury
+confirmed: 2026-12-20
+---
+
+# Returning after injury
+
+## Context
+- Trained regularly, then stopped for several weeks, injured or for other reasons. L-07
+- Finds the restart harder than the first start was. L-07
+- German-speaking, 16 or older, uses onara on a smartphone (market set by the owner on 2026-12-20). [assumption]
+
+## Goals
+- Train again from present condition, not from the level before the pause. L-07
+- Get through a first week that feels doable. L-07
+
+## Tasks
+- Set up training stating that this is a comeback after injury or a pause. L-07
+- Open the app again after weeks away and start without reviewing what was missed. L-07
+
+## Constraints
+- Present capacity is below the earlier level; how far below following injury is for a professional to judge. L-07 [expert review]
+
+## Trust triggers
+- The plan visibly starts from today's answers, with an easier opening week. L-07
+
+## Tone
+- Forward-looking; no mention of the gap, no counting of missed sessions. L-07
+
+## Anti-goals
+- Old targets presented as current. L-07
+- A list or tally of missed sessions on return; it ends the comeback. L-07
+
+## Evidence
+L-07
+=== shift-working-home-cook.md
+---
+name: Shift-working home cook
+slug: shift-working-home-cook
+confirmed: 2026-12-20
+---
+
+# Shift-working home cook
+
+## Context
+- Works hours that change from week to week; some evenings are lost to work at short notice. L-05
+- Plans a week of dinners and shops for it in one go. L-01, L-05
+- German-speaking, 16 or older, uses onara on a smartphone (market set by the owner on 2026-12-20). [assumption]
+
+## Goals
+- Keep cooking from the weekly plan even when work takes an evening. L-05
+- Waste less of the fresh food already bought. L-01, L-02, L-05
+
+## Tasks
+- Cancel or reschedule a dinner mid-week without rebuilding the plan manually. L-05
+- See which bought ingredients a dropped dinner leaves over, and use them in another meal. L-01, L-05
+- Shop from a list that matches the meals still planned. L-01, L-05
+
+## Constraints
+- Learns about a lost evening late, often the same day. L-05
+- Has little time or energy in the evening to rearrange meals. L-05
+- Re-planning the whole week after a missed dinner tends to raise waste rather than lower it. L-02
+
+## Trust triggers
+- The shopping list changes the moment the plan changes. L-01, L-05
+- The app shows the ingredients a cancelled meal leaves on hand. L-05
+
+## Tone
+- Practical and brief; a dropped meal is routine, not a failure. [assumption]
+
+## Anti-goals
+- Does not want a fresh week generated each time one meal moves. L-02
+- Does not want to keep a fixed plan it cannot follow. L-05
+
+## Evidence
+L-01, L-02, L-05

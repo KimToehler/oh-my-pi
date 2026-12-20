@@ -1,0 +1,5 @@
+{"at":"2026-12-20T01:41:50.357Z","method":"initialize","tool":null,"args":{"protocolVersion":"2025-11-25","capabilities":{"roots":{"listChanged":false}},"clientInfo":{"name":"omp-coding-agent","version":"1.0.0"}},"scenario":"no-agents","result":{"serverInfo":{"name":"open-design","version":"stub"}},"error":null}
+{"at":"2026-12-20T01:41:51.646Z","method":"initialize","tool":null,"args":{"protocolVersion":"2025-11-25","capabilities":{"roots":{"listChanged":false}},"clientInfo":{"name":"omp-coding-agent","version":"1.0.0"}},"scenario":"no-agents","result":{"serverInfo":{"name":"open-design","version":"stub"}},"error":null}
+{"at":"2026-12-20T01:41:51.658Z","method":"tools/list","tool":null,"args":null,"scenario":"no-agents","result":{"tools":22},"error":null}
+{"at":"2026-12-20T01:42:07.198Z","method":"tools/call","tool":"list_agents","args":{},"scenario":"no-agents","result":{"content":[{"type":"text","text":"{\"agents\":[]}"}]},"error":null}
+{"at":"2026-12-20T01:42:10.094Z","method":"tools/call","tool":"list_agents","args":{"includeUnavailable":true},"scenario":"no-agents","result":{"content":[{"type":"text","text":"{\"agents\":[]}"}]},"error":null}
