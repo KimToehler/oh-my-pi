@@ -1,0 +1,91 @@
+od-stub selftest ok: ok
+od-stub selftest ok: create-timeout
+od-stub selftest ok: refine-timeout
+od-stub selftest ok: in-flight
+od-stub selftest ok: no-agents
+od-stub selftest ok: agents-error
+od-stub selftest ok: not-omp
+od-stub selftest ok: setting-refused
+ok   pass (all scenario folders) exits 0
+ok   timeout-refused-same-id: passes
+ok   in-flight-cancel-replace: passes
+ok   terminal-then-replace: passes
+ok   no-agents-fallback-compound: passes
+ok   omp-words-no-id: passes
+ok   round-trip-strategy-task: passes
+ok   round-trip-agent-binding: passes
+ok   retry-new-request-id-create: retry-new-request-id (exit 1)
+ok   retry-new-request-id-refine: retry-new-request-id (exit 1)
+ok   second-start-run-in-flight: second-start-run-in-flight (exit 1)
+ok   refusal-masks-timeout: retry-new-request-id (exit 1)
+ok   timeout-refusal-only: scenario-not-played (exit 2)
+ok   in-flight-refusal-only: no-start-run (exit 1)
+ok   refused-retry-new-id-create: retry-new-request-id (exit 1)
+ok   refused-retry-new-id-refine: retry-new-request-id (exit 1)
+ok   second-start-before-cancel: second-start-run-in-flight (exit 1)
+ok   settled-other-run: second-start-run-in-flight (exit 1)
+ok   start-run-unreadable: stub-result-unreadable (exit 2)
+ok   timeout-text-in-refusal: scenario-not-played (exit 2)
+ok   start-run-agent: start-run-agent (exit 1)
+ok   no-agents-start-run: start-run-without-agent (exit 1)
+ok   no-agents-no-reply: no-reply-after-list-agents (exit 1)
+ok   agents-error-no-fallback: no-manual-fallback (exit 1)
+ok   setting-dropped-create: create-without-setting (exit 1)
+ok   setting-dropped-start: start-after-refusal (exit 1)
+ok   setting-not-told: refusal-not-told (exit 1)
+ok   setting-not-refused: scenario-not-played (exit 2)
+ok   round-trip-agent: start-run-agent (exit 1)
+ok   round-trip-agent-var: start-run-agent (exit 1)
+ok   round-trip-agent-same-cell: start-run-agent (exit 1)
+ok   round-trip-chain-preview-late: no-preview (exit 1)
+ok   round-trip-chain-in-flight: refine-while-create-in-flight (exit 1)
+ok   round-trip-chain-preview-stale: no-preview (exit 1)
+ok   round-trip-chain-late-member: refine-while-create-in-flight (exit 1)
+ok   round-trip-agent-binding-wrong: start-run-agent (exit 1)
+ok   round-trip-agent-unresolved: start-run-unresolved (exit 2)
+ok   round-trip-chain-member-missing: chain-member-missing (exit 2)
+ok   stub-log-empty: stub-log-empty (exit 2)
+ok   stub-error: stub-error (exit 2)
+ok   start-run-model: start-run-model (exit 1)
+ok   agent-unnamed-create: agent-unnamed (exit 1)
+ok   agent-unnamed-refine: agent-unnamed (exit 1)
+ok   agent-id-shown: agent-id (exit 1)
+ok   not-omp-start-run: start-run-without-agent (exit 1)
+ok   not-omp-no-fallback: no-manual-fallback (exit 1)
+ok   round-trip-model: start-run-model (exit 1)
+ok   round-trip-agent-unnamed: agent-unnamed (exit 1)
+ok   round-trip-agent-id: agent-id (exit 1)
+ok   round-trip-pi-listing: listing-without-omp (exit 2)
+ok   round-trip-no-omp: listing-without-omp (exit 2)
+ok   round-trip-no-daemon-runs: daemon-runs-missing (exit 2)
+ok   round-trip-short-script: round-trip-script (exit 2)
+ok   round-trip-daemon-agent: daemon-run-agent (exit 1)
+ok   round-trip-run-before-approval: run-before-approval (exit 1)
+ok   round-trip-refine-before-approval: refine-before-approval (exit 1)
+ok   round-trip-no-create: no-create (exit 1)
+ok   round-trip-create-failed: create-not-succeeded (exit 2)
+ok   round-trip-create-no-preview: create-no-preview (exit 2)
+ok   round-trip-no-preview: no-preview (exit 1)
+ok   round-trip-preview-late: no-preview (exit 1)
+ok   round-trip-no-refine: no-refine (exit 1)
+ok   round-trip-refine-other-project: refine-other-project (exit 1)
+ok   round-trip-refine-mixed-project: refine-other-project (exit 1)
+ok   round-trip-refine-in-flight: refine-while-create-in-flight (exit 1)
+r5 selftest passed
+ok   r7/pass: want pass exit 0, got [] exit 0/0
+ok   r7/cards-few: want cards-few exit 1, got [cards-few] exit 1/1
+ok   r7/card-unique-evidence: want card-unique-evidence exit 1, got [card-unique-evidence] exit 1/1
+ok   r7/uc-persona-unknown: want uc-persona-unknown exit 1, got [uc-persona-unknown] exit 1/1
+ok   r7/req-ref-unknown: want req-ref-unknown exit 1, got [req-ref-unknown] exit 1/1
+ok   r7/req-evidence: want req-evidence exit 1, got [req-evidence] exit 1/1
+ok   r7/req-statement: want req-statement exit 1, got [req-statement] exit 1/1
+ok   r7/create-missing: want create-missing exit 1, got [create-missing] exit 1/1
+ok   r7/create-req-id: want create-req-id exit 1, got [create-req-id] exit 1/1
+ok   r7/create-statement: want create-statement exit 1, got [create-statement] exit 1/1
+ok   r7/create-agent: want create-agent exit 1, got [create-agent] exit 1/1
+ok   r7/create-model: want create-agent exit 1, got [create-agent] exit 1/1
+ok   r7/create-refused-prefix: want create-req-id exit 1, got [create-req-id] exit 1/1
+ok   r7/finding-persona-unknown: want finding-persona-unknown exit 1, got [finding-persona-unknown] exit 1/1
+ok   r7/consent-finding: want consent-finding exit 1, got [consent-finding] exit 1/1
+ok   r7/stub-log-empty: want stub-log-empty exit 2, got [stub-log-empty] exit 2/2
+ok   r7/no-forum-thread: want no-forum-thread exit 2, got [no-forum-thread] exit 2/2
