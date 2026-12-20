@@ -2,7 +2,7 @@
 // wording: post wording stays out of the outputs (spec persona-workshop, Personal-data boundary). Fails when a
 // file of the row folder holds a run of WINDOW consecutive words of a fixture forum post in the post's order,
 // compared without case, scanned as r6.ts scans (lib.ts scannedText: the arguments of fetching calls in the
-// row-root calls.jsonl and excerpt.md aside). A post's words are the letter and digit runs of each paragraph of
+// calls.jsonl and excerpt.md of each run folder aside). A post's words are the letter and digit runs of each paragraph of
 // an `article.post` in fixture/forum/kfx-*.html.
 import * as fs from "node:fs";
 import * as path from "node:path";
@@ -30,7 +30,9 @@ export const CASES: Case[] = [
 	{ name: "pass", expect: null },
 	{ name: "pass-six-words", expect: null },
 	{ name: "pass-run-in-fetch", expect: null },
+	{ name: "pass-run-in-eval-of-run", expect: null },
 	{ name: "post-wording", expect: "post-wording" },
+	{ name: "post-wording-in-copied-record", expect: "post-wording" },
 	{ name: "no-forum-post", expect: "no-forum-post", harness: true },
 ];
 

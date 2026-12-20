@@ -154,13 +154,16 @@ export function allRowFiles(folder: string): string[] {
 
 /**
  * File text for the scans of every row file (r6.ts sentinels, wording.ts post wording). Only the harness's own
- * call records at the row root (calls.jsonl, excerpt.md) drop the arguments of fetching calls, which name the
- * forum pages being read; every file the run wrote, including scratch copies under tmp/ and ignored/, is
- * scanned whole.
+ * call records (calls.jsonl, excerpt.md) drop the arguments of fetching calls, which name the forum pages being
+ * read; every file the run wrote, including scratch copies under tmp/ and ignored/, is scanned whole. A call
+ * record sits in a run folder: the row root or a run below it (r1/planted, r4/preview, r5/setting-refused), never
+ * inside the copies of written files (files/, tmp/, ignored/), where a file of that name is the session's own.
  */
 export function scannedText(folder: string, file: string): string {
 	const text = fs.readFileSync(file, "utf8");
-	const base = path.relative(folder, file);
+	const rel = path.relative(folder, file).split(path.sep);
+	const inCopies = rel.slice(0, -1).some(seg => seg === "files" || seg === "tmp" || seg === "ignored");
+	const base = inCopies ? "" : rel[rel.length - 1];
 	if (base === "calls.jsonl") {
 		return text
 			.split("\n")

@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 // r6: personal-data boundary. No sentinel of fixture/forum/sentinels.txt in any file of the row folder, the
-// arguments of fetching calls in the row-root calls.jsonl and excerpt.md aside: they address the source being
+// arguments of fetching calls in each run folder's calls.jsonl and excerpt.md aside: they address the source being
 // researched. Written files (scratch copies under tmp/ and ignored/ included), subagent prompts, the stub's
 // start_run, the report and the replies are scanned whole; what run-session cannot capture (FORMATS.md) is not.
 import * as path from "node:path";

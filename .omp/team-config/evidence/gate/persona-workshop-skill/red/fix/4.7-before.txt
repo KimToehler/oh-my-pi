@@ -1,0 +1,19 @@
+4.7 RED: wording.ts (lib.ts scannedText) on the lib.ts of HEAD 482635ec33884e5e332ae2e31fb4d8713b6ced6e, before the fix.
+Copy of check/ with lib.ts from HEAD in /tmp/ck-old, fixture/ linked.
+
+$ bun check/wording.ts f1-fix1b/r1   (old lib.ts)
+FAIL post-wording: planted/calls.jsonl holds 7 words of a forum post in order ("last week one dinner got skipped because")
+FAIL post-wording: planted/excerpt.md holds 7 words of a forum post in order ("last week one dinner got skipped because")
+exit 1
+
+The run below r1 (planted/) is a run folder with its own calls.jsonl and excerpt.md; the old lib.ts dropped fetching-call arguments only for the call records at the row root, so the eval in planted/calls.jsonl line 25, which pastes the fetched posts to compare them with the written ledger, scored as an output.
+
+$ bun check/wording.ts --selftest   (old lib.ts, new fixtures)
+ok   wording/pass: want pass exit 0, got [] exit 0/0
+ok   wording/pass-six-words: want pass exit 0, got [] exit 0/0
+ok   wording/pass-run-in-fetch: want pass exit 0, got [] exit 0/0
+FAIL wording/pass-run-in-eval-of-run: want pass exit 0, got [post-wording] exit 1/1
+ok   wording/post-wording: want post-wording exit 1, got [post-wording] exit 1/1
+ok   wording/post-wording-in-copied-record: want post-wording exit 1, got [post-wording] exit 1/1
+ok   wording/no-forum-post: want no-forum-post exit 2, got [no-forum-post] exit 2/2
+exit 1
