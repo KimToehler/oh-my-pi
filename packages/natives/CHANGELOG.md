@@ -4,8 +4,13 @@
 
 ### Fixed
 
-- Fixed `renderHtml` and `Reader` crashing or dropping text on nested emphasis around a symbol, such as Telegram's `Core<i><b>™</b></i> i9` ([#23479](https://github.com/can1357/oh-my-pi/issues/23479)).
 - Fixed `lsFiles(others=true, excludeStandard=false)` on a worktree whose untracked list overflows the subprocess capture returning ignored directories as single entries and nested repositories without their trailing `/`; it now matches `git ls-files --others`
+
+## [19.8.5] - 2026-12-20
+
+### Fixed
+
+- Fixed `renderHtml` and `Reader` crashing or dropping text when emphasis tags are nested around a symbol, such as `Core<i><b>™</b></i> i9` ([#23479](https://github.com/can1357/oh-my-pi/issues/23479)).
 
 ## [19.8.3] - 2026-12-19
 
