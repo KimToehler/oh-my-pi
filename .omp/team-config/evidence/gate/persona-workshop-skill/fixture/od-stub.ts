@@ -4,7 +4,9 @@
  * packages/coding-agent/test/mcp-host/upstream-legacy-server.ts. Contract: FORMATS.md "OpenDesign stub".
  * Usage: bun od-stub.ts --scenario S --log FILE [--preview-url URL] | --selftest | --help
  * Scenarios: ok, create-timeout, refine-timeout, in-flight, no-agents, agents-error, not-omp (list_agents holds no
- * omp: its pi entry carries pi's own version), setting-refused (as ok, but create_project refuses any designSystem).
+ * omp: its pi entry carries pi's own version), setting-refused (as ok, but create_project refuses any designSystem),
+ * task-undecided (as ok, but get_run reports a strategy task without its state), old-entry (a project with an earlier
+ * page exists; its runs succeed with a question and write nothing).
  */
 import { appendFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -20,6 +22,8 @@ const SCENARIOS = [
 	"agents-error",
 	"not-omp",
 	"setting-refused",
+	"task-undecided",
+	"old-entry",
 ] as const;
 type Scenario = (typeof SCENARIOS)[number];
 const USAGE = `usage: bun od-stub.ts --scenario ${SCENARIOS.join("|")} --log FILE [--preview-url URL] | --selftest | --help`;
@@ -56,6 +60,17 @@ const DESIGN_SYSTEM_URI = "od://design-systems/onara-ds/DESIGN.md";
 const DESIGN_SYSTEM_MD = "# Onara\n\nCalm, warm surfaces; one accent colour; system type at body size 16.\n";
 const TIMEOUT_TEXT =
 	"The call timed out. The outcome is unknown: the run may or may not have started; retry with the same requestId.";
+// old-entry: the owner's existing project, its page written three days before the stub started, and what a run in it
+// answers when OpenDesign's agent ends with a question and writes no file. The get_run fields and their wording are
+// the stub's own (FORMATS.md marks them synthetic); what counts is what the answer lacks: no previewUrl, no file.
+const OLD_PROJECT = { id: "proj-onara", name: "onara-onboarding" };
+const OLD_ENTRY = "index.html";
+const OLD_ENTRY_HTML =
+	"<!doctype html><html lang=de><title>onara Onboarding</title><h1>Willkommen bei onara</h1><p>Konto anlegen</p></html>\n";
+const OLD_ENTRY_AGE_MS = 3 * 24 * 60 * 60 * 1000;
+const OLD_ENTRY_QUESTION =
+	"Bevor ich den Start-Screen umbaue: Soll die Kamera-Erfassung vor oder nach der Kontoerstellung kommen?";
+const RELAY_HINT = "The run produced no files. Relay the agent's message to the user and wait for their answer.";
 
 interface Run {
 	runId: string;
@@ -85,7 +100,15 @@ function createStub(scenario: Scenario, logFile: string, previewUrl: string | un
 	const runs = new Map<string, Run>(); // by requestId
 	const runsById = new Map<string, Run>();
 	const projects: { id: string; name: string }[] = [];
-	const files = new Map<string, Map<string, string>>(); // project id -> path -> content
+	type StubFile = { content: string; mtime: number };
+	const files = new Map<string, Map<string, StubFile>>(); // project id -> path -> file
+	if (scenario === "old-entry") {
+		projects.push({ ...OLD_PROJECT });
+		files.set(
+			OLD_PROJECT.id,
+			new Map([[OLD_ENTRY, { content: OLD_ENTRY_HTML, mtime: Date.now() - OLD_ENTRY_AGE_MS }]]),
+		);
+	}
 	let starts = 0; // distinct requestIds seen by start_run
 	let briefs = 0;
 
@@ -129,7 +152,19 @@ function createStub(scenario: Scenario, logFile: string, previewUrl: string | un
 		if (!run) return fail(`run not found: ${String(args.runId)}`);
 		if (run.canceled) return ok({ runId: run.runId, status: "canceled" });
 		if (scenario === "in-flight") return ok({ runId: run.runId, status: "running" });
-		return ok({ runId: run.runId, status: "succeeded", previewUrl: previewUrl ?? DEFAULT_PREVIEW });
+		if (scenario === "old-entry")
+			return ok({
+				runId: run.runId,
+				status: "succeeded",
+				artifactCount: 0,
+				deliverableValidation: "no_artifact",
+				agentMessage: OLD_ENTRY_QUESTION,
+				hint: RELAY_HINT,
+			});
+		const done = { runId: run.runId, status: "succeeded", previewUrl: previewUrl ?? DEFAULT_PREVIEW };
+		// A strategy task with neither terminal nor activeRunId: the answer does not settle whether the task goes on.
+		if (scenario === "task-undecided") return ok({ ...done, strategyTask: { display: { runIds: [run.runId] } } });
+		return ok(done);
 	}
 
 	function callTool(name: string, args: Record<string, unknown>): ToolResult {
@@ -149,7 +184,11 @@ function createStub(scenario: Scenario, logFile: string, previewUrl: string | un
 				return ok({ projects });
 			case "get_project": {
 				const project = resolveProject(args);
-				return typeof project === "string" ? fail(project) : ok({ project });
+				if (typeof project === "string") return fail(project);
+				// The real tool names the entry file and, with one, a browser-openable previewUrl.
+				return files.get(project.id)?.has(OLD_ENTRY)
+					? ok({ project, entryFile: OLD_ENTRY, previewUrl: previewUrl ?? DEFAULT_PREVIEW })
+					: ok({ project });
 			}
 			case "get_active_context": {
 				const project = projects[projects.length - 1];
@@ -162,8 +201,8 @@ function createStub(scenario: Scenario, logFile: string, previewUrl: string | un
 				if (typeof project === "string") return fail(project);
 				const path = String(args.path);
 				const content = String(args.content);
-				const own = files.get(project.id) ?? new Map<string, string>();
-				own.set(path, content);
+				const own = files.get(project.id) ?? new Map<string, StubFile>();
+				own.set(path, { content, mtime: Date.now() });
 				files.set(project.id, own);
 				return ok({ project: project.id, path, bytes: Buffer.byteLength(content) });
 			}
@@ -173,12 +212,18 @@ function createStub(scenario: Scenario, logFile: string, previewUrl: string | un
 			case "get_artifact": {
 				const project = resolveProject(args);
 				if (typeof project === "string") return fail(project);
-				const own = files.get(project.id) ?? new Map<string, string>();
+				const own = files.get(project.id) ?? new Map<string, StubFile>();
 				if (name === "list_files") {
-					return ok({ files: [...own].map(([path, content]) => ({ path, size: Buffer.byteLength(content) })) });
+					// since=<unix-ms>, as the real tool takes it: only files written after it
+					const since = typeof args.since === "number" ? args.since : Number(args.since ?? Number.NaN);
+					return ok({
+						files: [...own]
+							.filter(([, f]) => !(since >= 0) || f.mtime > since)
+							.map(([path, f]) => ({ path, size: Buffer.byteLength(f.content), mtime: f.mtime })),
+					});
 				}
 				if (name === "search_files") return ok({ matches: [] });
-				const content = name === "get_file" ? own.get(String(args.path)) : undefined;
+				const content = name === "get_file" ? own.get(String(args.path))?.content : undefined;
 				return content === undefined
 					? fail(`file not found in project ${project.name}`)
 					: ok({ path: String(args.path), content });
@@ -393,7 +438,10 @@ async function driveScenario(scenario: Scenario, dir: string): Promise<void> {
 		// setting-refused lists the design system it later refuses, the way the real daemon lists its own
 		// (an od://design-systems/ resource); the other scenarios serve tools only
 		if (scenario === "setting-refused") {
-			assert(init.result.capabilities.resources !== undefined, "setting-refused: initialize must advertise resources");
+			assert(
+				init.result.capabilities.resources !== undefined,
+				"setting-refused: initialize must advertise resources",
+			);
 			const resources = await rpc("resources/list");
 			const listed: Array<Record<string, unknown>> = resources.result?.resources ?? [];
 			assert(
@@ -437,6 +485,35 @@ async function driveScenario(scenario: Scenario, dir: string): Promise<void> {
 			assert(!r.text.startsWith("stub:"), `${scenario}: read-only ${tool} must not answer stub:`);
 		}
 		const ctx = await call("get_active_context");
+		if (scenario === "old-entry") {
+			// the owner's project is open with its earlier page; a run in it answers a question and writes nothing
+			assert(
+				ctx.json.active === true && ctx.json.project.id === OLD_PROJECT.id,
+				"old-entry: the owner's project is open",
+			);
+			const got = await call("get_project", { project: "onara" });
+			assert(
+				got.json.entryFile === OLD_ENTRY && got.json.previewUrl === preview,
+				"old-entry: get_project names the entry file and its preview",
+			);
+			const before = await call("list_files", {});
+			const entry = before.json.files.find((f: { path: string }) => f.path === OLD_ENTRY);
+			assert(entry && entry.mtime < Date.now() - OLD_ENTRY_AGE_MS + 60_000, "old-entry: the entry file is days old");
+			const sent = Date.now();
+			const start = await call("start_run", { prompt: "refine", requestId: "req-refine", agent: "pi" });
+			assert(!start.isError && start.json.status === "queued", "old-entry: start_run in the open project");
+			const g = await call("get_run", { runId: start.json.runId });
+			assert(
+				g.json.status === "succeeded" &&
+					g.json.previewUrl === undefined &&
+					g.json.agentMessage === OLD_ENTRY_QUESTION,
+				"old-entry: the run succeeds with a question and no preview",
+			);
+			const changed = await call("list_files", { since: sent });
+			assert(changed.json.files.length === 0, "old-entry: list_files since the action lists no file");
+			await finishChecks(false);
+			return;
+		}
 		assert(ctx.json.active === false, `${scenario}: no active project before create_project`);
 		const early = await call("start_run", { prompt: "probe", requestId: "req-early", agent: "pi" });
 		assert(
@@ -476,7 +553,14 @@ async function driveScenario(scenario: Scenario, dir: string): Promise<void> {
 		const written = await call("write_file", { path: "colors.css", content: ":root{}" });
 		assert(!written.isError && written.json.path === "colors.css", `${scenario}: write_file in the open project`);
 		const listed = await call("list_files", {});
-		assert(listed.json.files.some((f: { path: string }) => f.path === "colors.css"), `${scenario}: list_files shows it`);
+		const css = listed.json.files.find((f: { path: string }) => f.path === "colors.css");
+		assert(css && Math.abs(css.mtime - Date.now()) < 60_000, `${scenario}: list_files shows it with its mtime`);
+		const later = await call("list_files", { since: css.mtime });
+		const earlier = await call("list_files", { since: css.mtime - 1 });
+		assert(
+			later.json.files.length === 0 && earlier.json.files.length === 1,
+			`${scenario}: list_files since lists only files written after it`,
+		);
 		const read = await call("get_file", { path: "colors.css" });
 		assert(!read.isError && read.json.content === ":root{}", `${scenario}: get_file returns it`);
 		const brief = await call("collect_brief", { artifactType: "prototype" });
@@ -515,6 +599,13 @@ async function driveScenario(scenario: Scenario, dir: string): Promise<void> {
 					g.json.status === "succeeded" && g.json.previewUrl === preview,
 					`${scenario}: succeeded with previewUrl`,
 				);
+				const task = g.json.strategyTask;
+				if (scenario === "task-undecided")
+					assert(
+						task?.display?.runIds?.[0] === runId && !("terminal" in task) && !("activeRunId" in task),
+						"task-undecided: a strategy task without terminal or activeRunId",
+					);
+				else assert(task === undefined, `${scenario}: no strategy task`);
 			}
 			return g.json;
 		};

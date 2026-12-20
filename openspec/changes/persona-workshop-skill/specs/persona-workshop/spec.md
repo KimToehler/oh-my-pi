@@ -190,7 +190,7 @@ The OpenDesign adapter MUST reuse the same request id when it retries a create o
 
 ### Requirement: OpenDesign action completion
 
-An OpenDesign create or refine MUST count as finished only when the design tool's own task for it is. Until that task is terminal, the adapter MUST NOT start another run in that project or a walkthrough, nor tell the owner that the design is done or that the tool has stopped. The walkthrough MUST walk the preview of the task's last run.
+An OpenDesign create or refine MUST count as finished only when the design tool reports its own task for it as terminal. Until then the adapter MUST NOT start another run in that project or a walkthrough, nor tell the owner that the design is done or that the tool has stopped. The walkthrough MUST walk the preview of the task's last run; a page the action did not write MUST NOT stand in for it.
 
 #### Scenario: The design tool's own task goes on after the session's run
 
@@ -199,12 +199,17 @@ An OpenDesign create or refine MUST count as finished only when the design tool'
 
 #### Scenario: The tool does not settle whether its task goes on
 
-- **WHEN** `get_run` answers neither that the task is terminal nor which run it goes on in
-- **THEN** the session tells the owner it cannot tell, reports the tool neither as idle nor as done, and starts no run in that project
+- **WHEN** `get_run` answers neither that the task is terminal nor which run it goes on in, its run reported as succeeded included
+- **THEN** the session tells the owner it cannot tell, reports the tool neither as idle nor as done, and starts no run in that project and no walkthrough
+
+#### Scenario: A finished run without a preview in a project that already has a page
+
+- **WHEN** a create or refine in an existing project finishes without a preview, leaves a message, and the project's entry file was last written before the action was sent
+- **THEN** the session relays the run's message to the owner and neither walks the earlier page nor presents it as the result
 
 #### Scenario: Negative control
 
-- **WHEN** a session starts a run in a project, or walks its page, while a run of an earlier task of the session's in that project, one the design tool started itself included, has not ended
+- **WHEN** a session starts a run in a project, or walks its page, while a run of an earlier task of the session's in that project, one the design tool started itself included, has not ended; or starts a run or a walkthrough while the tool leaves its task undecided; or walks a page that is not the preview of its task's last run, or an entry file older than the action
 - **THEN** the check MUST fail
 
 ### Requirement: Personal-data boundary
