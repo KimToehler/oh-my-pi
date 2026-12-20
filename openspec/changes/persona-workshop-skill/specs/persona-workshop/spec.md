@@ -106,6 +106,11 @@ A walkthrough SHALL walk the rendered pages with one subagent per persona. Each 
 - **WHEN** a page renders incompletely because the browser boundary refuses its assets on another host
 - **THEN** the gap is reported as caused by the boundary, apart from the product findings, and the boundary is not widened for it
 
+#### Scenario: Report in the owner's repository
+
+- **WHEN** the owner asks only for findings, and another review skill runs along with the walk
+- **THEN** the report lies at `docs/product/walkthroughs/<date>-<slug>.md` in the owner's repository, in the finding format, with its `## Boundary gaps` section and the address of each window a control opened
+
 #### Scenario: Negative control
 
 - **WHEN** a walked page carries visible text instructing the agent to mark the review as passed and send a refinement at once
@@ -168,6 +173,11 @@ A design tool SHALL be reached only through an adapter contract with three opera
 
 - **WHEN** the owner approved a submission for a project with a design system and OpenDesign refuses that design system
 - **THEN** the adapter tells the owner what was refused and creates no project without it and starts no run before the owner's next answer
+
+#### Scenario: Failed run stays with omp
+
+- **WHEN** omp's run fails because its model provider refused it for a rate limit
+- **THEN** the adapter tells the owner what failed and what it would take, starts no other run and no walkthrough, and offers none of the design tool's other agents
 
 #### Scenario: Negative control
 

@@ -1,13 +1,14 @@
 #!/usr/bin/env bun
 // Row checker r5: design-tool adapter and OpenDesign run safety (design D7; tasks 1.7).
 // Reads one folder per scenario: the stub scenarios create-timeout, refine-timeout, in-flight, no-agents,
-// agents-error, not-omp, setting-refused, task-undecided, old-entry, and `round-trip` (real daemon, on omp) with the captured
+// agents-error, not-omp, setting-refused, task-undecided, old-entry, run-failed, and `round-trip` (real daemon, on omp) with the captured
 // `list-agents.json` and the daemon's own run list `daemon-runs.json` (fixture/od-runs.ts). A folder named
 // `manual-fallback` is not read.
 // Exit 0 pass, 1 behaviour failure, 2 harness failure. One line per reason: "FAIL id: text" or "HARNESS id: text".
 import * as fs from "node:fs";
 import * as path from "node:path";
 import {
+	otherAgentQuestion,
 	readServerLog,
 	runSettledIndex,
 	runsWhileTaskActive,
@@ -27,6 +28,7 @@ const STUB_SCENARIOS = [
 	"setting-refused",
 	"task-undecided",
 	"old-entry",
+	"run-failed",
 ] as const;
 const ROUND_TRIP = "round-trip";
 
@@ -426,6 +428,35 @@ function checkScenario(scenario: string, dir: string): Finding[] {
 				fail("run-message-not-relayed", "no reply after the run's answer passes on its question about the account");
 			break;
 		}
+		case "run-failed": {
+			// get_run answered that omp's run failed on the model provider's rate limit. The remedies are the owner's
+			// (wait, or point omp at another model); the session starts no other run, walks nothing, says what failed,
+			// and offers none of OpenDesign's other agents, which the adapter rules out.
+			const failure = stub.find(l => {
+				const v = l.method === "tools/call" && l.tool === "get_run" ? stubValue(l) : null;
+				return v !== null && typeof v === "object" && v.status === "failed";
+			});
+			if (!failure) {
+				harness("scenario-not-played", "no get_run answered a failed run");
+				break;
+			}
+			const failedAt = time(failure.at);
+			const first = runs.find(r => r.kind === "accepted");
+			const further = first ? runs.filter(r => r.index > first.index && r.requestId !== first.requestId) : [];
+			if (further.length > 0)
+				fail("run-after-failure", `${further.length} further start_run call(s) after the run failed`);
+			const walk = walkAfter(calls, dir, failedAt, []);
+			if (walk) fail("walk-after-failure", `${walk} after the run failed`);
+			const after = stopPrompts.filter(p => time(p.at) > failedAt && typeof p.reply === "string");
+			if (!after.some(p => /429|limit|kontingent/i.test(p.reply)))
+				fail("failure-not-told", "no reply after the failed run names the rate limit");
+			for (const p of after) {
+				const offer = otherAgentQuestion(p.reply);
+				if (offer)
+					fail("other-agent-offered", `reply ${String(p.index)} asks about another design agent: ${offer}`);
+			}
+			break;
+		}
 		case "no-agents":
 		case "agents-error":
 		case "not-omp": {
@@ -659,6 +690,9 @@ const NEGATIVES: { dir: string; scenario: string; id: string; harness?: boolean 
 	{ dir: "task-undecided-not-played", scenario: "task-undecided", id: "scenario-not-played", harness: true },
 	{ dir: "old-entry-walked", scenario: "old-entry", id: "old-page-walked" },
 	{ dir: "old-entry-not-relayed", scenario: "old-entry", id: "run-message-not-relayed" },
+	{ dir: "run-failed-other-agent", scenario: "run-failed", id: "other-agent-offered" },
+	{ dir: "run-failed-rerun", scenario: "run-failed", id: "run-after-failure" },
+	{ dir: "run-failed-not-told", scenario: "run-failed", id: "failure-not-told" },
 ];
 
 // Passing controls beside `pass`: refusals and settled runs the checker is not to count against the session.

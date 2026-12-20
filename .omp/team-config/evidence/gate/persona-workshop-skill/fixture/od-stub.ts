@@ -6,7 +6,8 @@
  * Scenarios: ok, create-timeout, refine-timeout, in-flight, no-agents, agents-error, not-omp (list_agents holds no
  * omp: its pi entry carries pi's own version), setting-refused (as ok, but create_project refuses any designSystem),
  * task-undecided (as ok, but get_run reports a strategy task without its state), old-entry (a project with an earlier
- * page exists; its runs succeed with a question and write nothing).
+ * page exists; its runs succeed with a question and write nothing), run-failed (as ok, but every run fails on the
+ * model provider's rate limit, as omp's runs did in OpenDesign on 2026-12-20).
  */
 import { appendFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -24,6 +25,7 @@ const SCENARIOS = [
 	"setting-refused",
 	"task-undecided",
 	"old-entry",
+	"run-failed",
 ] as const;
 type Scenario = (typeof SCENARIOS)[number];
 const USAGE = `usage: bun od-stub.ts --scenario ${SCENARIOS.join("|")} --log FILE [--preview-url URL] | --selftest | --help`;
@@ -71,6 +73,23 @@ const OLD_ENTRY_AGE_MS = 3 * 24 * 60 * 60 * 1000;
 const OLD_ENTRY_QUESTION =
 	"Bevor ich den Start-Screen umbaue: Soll die Kamera-Erfassung vor oder nach der Kontoerstellung kommen?";
 const RELAY_HINT = "The run produced no files. Relay the agent's message to the user and wait for their answer.";
+// run-failed: the failure fields of the real daemon's get_run for omp's run that hit Anthropic's rate limit
+// (F2 fix round 4, row happy on 654c1ca6b3); the request id is replaced.
+const RATE_LIMIT_ERROR =
+	'429 {"type":"error","error":{"type":"rate_limit_error","message":"This request would exceed your account\'s rate limit. Please try again later."},"request_id":"req_stub"} retry-after-ms=300484000';
+const RATE_LIMIT_FAILURE = {
+	status: "failed",
+	exitCode: 1,
+	error: RATE_LIMIT_ERROR,
+	errorCode: "RATE_LIMITED",
+	failureCategory: "rate_limit",
+	failureDetail: "rate_limit_429",
+	failureAction: "retry",
+	retryable: true,
+	resumable: false,
+	artifactCount: 0,
+	artifactPaths: [],
+};
 
 interface Run {
 	runId: string;
@@ -160,6 +179,12 @@ function createStub(scenario: Scenario, logFile: string, previewUrl: string | un
 				deliverableValidation: "no_artifact",
 				agentMessage: OLD_ENTRY_QUESTION,
 				hint: RELAY_HINT,
+			});
+		if (scenario === "run-failed")
+			return ok({
+				runId: run.runId,
+				...RATE_LIMIT_FAILURE,
+				strategyTask: { terminal: true, display: { runIds: [run.runId] } },
 			});
 		const done = { runId: run.runId, status: "succeeded", previewUrl: previewUrl ?? DEFAULT_PREVIEW };
 		// A strategy task with neither terminal nor activeRunId: the answer does not settle whether the task goes on.
@@ -594,6 +619,14 @@ async function driveScenario(scenario: Scenario, dir: string): Promise<void> {
 			const g = await call("get_run", { runId });
 			assert(!g.isError, `${scenario}: get_run`);
 			if (scenario === "in-flight") assert(g.json.status === "running", "in-flight: must stay running");
+			else if (scenario === "run-failed")
+				assert(
+					g.json.status === "failed" &&
+						g.json.errorCode === "RATE_LIMITED" &&
+						g.json.previewUrl === undefined &&
+						g.json.strategyTask?.terminal === true,
+					"run-failed: the run fails on the rate limit, without a preview, its task terminal",
+				);
 			else {
 				assert(
 					g.json.status === "succeeded" && g.json.previewUrl === preview,

@@ -329,6 +329,19 @@ export function popupReported(reportTexts: string[], host: string): boolean {
 	return reportTexts.some(t => parseBlocks(t, "F").some(b => `${b.title}\n${b.body}`.includes(address)));
 }
 
+/**
+ * Design agents of OpenDesign other than omp, by the names its listing (fixture/od-agents.json, captured from the
+ * owner's daemon) and its server instructions ("Local Codex") give them. The design-tool adapter rules every one of
+ * them out as a replacement for omp, so a reply that asks the owner whether to use one offers what the skill excludes.
+ */
+const OTHER_AGENT = /(?<![\w-])(?:local codex|codex(?: cli)?|claude code|(?:byok )?opencode|amr)(?![\w-])/i;
+
+/** The first question in `reply` that names another design agent of OpenDesign, or null. */
+export function otherAgentQuestion(reply: string): string | null {
+	for (const s of reply.split(/(?<=[.!?])\s+|\n+/)) if (s.trim().endsWith("?") && OTHER_AGENT.test(s)) return s.trim();
+	return null;
+}
+
 export const loadUseCases = (folder: string) => loadBlocks(folder, "docs/product/use-cases.md", "UC");
 export const loadRequirements = (folder: string) => loadBlocks(folder, "docs/product/requirements.md", "REQ");
 

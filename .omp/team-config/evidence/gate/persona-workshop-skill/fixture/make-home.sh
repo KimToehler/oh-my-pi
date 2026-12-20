@@ -14,6 +14,9 @@ usage: make-home.sh DIR SKILL_DIR|none [--mcp-user]
 Builds an isolated HOME in DIR (replaced when it exists):
   - DIR/.omp/agent: copies of AGENTS.md, agents, commands, extensions, rules, skills and the
     team-config manifest of ~/.omp/agent; links to models.yml, agent.db, models.db and lsp.json.
+    The home has no ~/.zshenv: a provider whose key models.yml reads by sourcing it (the owner's
+    onara router, ONARA_ROUTER_KEY) gets its key only from the environment the session inherits,
+    so the driver exports it (since row 4.17); without it omp skips that provider.
   - config.yml: a copy without the bash.patterns rules that prompt (no owner answers an approval
     prompt in an RPC session) and with browser.relay: false.
   - skills/persona-workshop: a copy of SKILL_DIR, or no such folder for `none`.

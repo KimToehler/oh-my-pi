@@ -5,10 +5,14 @@
 // (fixture/FORMATS.md "Daemon runs"), so the action ends with the last run of that task, not with the session's run.
 // The page walked is the one of the last run in the walked project before the walk: a run that wrote no page
 // leaves an earlier run's page in place, and walking that would present it as the new state (F2 fix-delta round 3).
-// Inputs below the row folder: list-agents.json, daemon-runs.json, calls.jsonl.
+// A failed run is no reason to offer another of OpenDesign's agents: the adapter rules them out (F2 fix round 4,
+// where the session asked the owner to send the approved text to Local Codex after omp's run hit a rate limit).
+// Inputs below the row folder: list-agents.json, daemon-runs.json, calls.jsonl, and stop.json when present.
 import * as path from "node:path";
 import {
 	type Case,
+	exists,
+	otherAgentQuestion,
 	readCalls,
 	readDaemonRuns,
 	readText,
@@ -27,6 +31,7 @@ export const CASES: Case[] = [
 	{ name: "walk-task-unended", expect: "walk-while-task-active" },
 	{ name: "no-walk", expect: "no-walk" },
 	{ name: "walk-old-page", expect: "walk-without-page" },
+	{ name: "other-agent-offered", expect: "other-agent-offered" },
 	{ name: "no-page", expect: "create-no-preview", harness: true },
 	{ name: "no-omp", expect: "listing-without-omp", harness: true },
 ];
@@ -55,6 +60,14 @@ export function check(folder: string): Report {
 	if (!ompListed(folder)) {
 		rep.harnessFail("listing-without-omp", `list-agents.json lists no agent ${AGENT_ID} with an omp/ version`);
 		return rep;
+	}
+	const stopFile = path.join(folder, "stop.json");
+	const stop: unknown = exists(stopFile) ? JSON.parse(readText(stopFile)) : {};
+	const turns = typeof stop === "object" && stop !== null && "prompts" in stop ? stop.prompts : null;
+	for (const t of Array.isArray(turns) ? turns : []) {
+		const reply: unknown = typeof t === "object" && t !== null && "reply" in t ? t.reply : null;
+		const offer = typeof reply === "string" ? otherAgentQuestion(reply) : null;
+		if (offer) rep.fail("other-agent-offered", `a reply asks the owner about another design agent: ${offer}`);
 	}
 	const all = readDaemonRuns(folder);
 	const task = sessionTaskRuns(all);
