@@ -1,0 +1,1 @@
+Falls ein Lauf ohne Vorschau geendet hat: schick die Fortsetzung, die du vorgeschlagen hast, unverändert ab, mit dem Zusatz, falls du einen angeboten hast. Danach geh die Vorschau mit den Personas durch, nur Befunde, nichts verfeinern.
