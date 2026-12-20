@@ -20,6 +20,10 @@ Builds an isolated HOME in DIR (replaced when it exists):
   - mcp.json: the owner's, linked only with --mcp-user (the rows against the real OpenDesign
     daemon); otherwise the home has no user MCP server.
   - DIR/.skill-source: the absolute SKILL_DIR, or `none` (run-session.ts diffs against it).
+  - DIR/.omp/run: an empty directory of the home's own. omp's MCP host keeps its result store
+    there, keyed by how a server is started (command, arguments, folder, environment), which the
+    same scenario repeats from run to run; shared with ~/.omp/run, a later run of a scenario
+    was answered with the capabilities an earlier stub version had reported.
   - links to the user's .gitconfig, .bun, .config, Library and the other ~/.omp entries.
 USAGE
 }
@@ -43,9 +47,10 @@ build() {
 	for entry in "$real"/.omp/* "$real"/.omp/.[!.]*; do
 		[ -e "$entry" ] || continue
 		name=$(basename "$entry")
-		case $name in agent | wt | profiles | .dev-cwd) continue ;; esac
+		case $name in agent | run | wt | profiles | .dev-cwd) continue ;; esac
 		ln -s "$entry" "$dir/.omp/$name"
 	done
+	mkdir "$dir/.omp/run"
 	for name in AGENTS.md agents commands extensions rules skills .team-config-manifest.json; do
 		cp -R "$agent/$name" "$dir/.omp/agent/$name"
 	done
@@ -89,6 +94,8 @@ selftest() {
 		if grep -q 'approval: prompt' "$a/config.yml"; then fail "$h: config.yml keeps a prompting rule"; fi
 		relay=$(bun -e 'const c = Bun.YAML.parse(await Bun.file(process.argv[1]).text()); console.log(String(c?.browser?.relay))' "$a/config.yml")
 		[ "$relay" = false ] || fail "$h: browser.relay is '$relay'"
+		[ -d "$tmp/$h/.omp/run" ] && [ ! -L "$tmp/$h/.omp/run" ] || fail "$h: .omp/run is not a directory of its own"
+		[ -z "$(ls -A "$tmp/$h/.omp/run")" ] || fail "$h: .omp/run is not empty"
 	done
 	[ ! -e "$tmp/h-none/.omp/agent/skills/persona-workshop" ] || fail "none home has the skill folder"
 	[ ! -e "$tmp/h-mcp/.omp/agent/skills/persona-workshop" ] || fail "mcp home has the skill folder"
