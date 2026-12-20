@@ -1,0 +1,63 @@
+# 4.16 before: slow agent listing and the design tool's project folder
+
+Head of the sessions: 3deb6440e0eb60f7b81889b019811b85740d4877 (4.15 committed, before 4.16).
+
+## Model
+
+omp's configured model anthropic/claude-opus-5-5 answered 429 rate_limit_error (`retry-after-ms=309374000`, about 3.6 days) and omp fell back to openai-codex/gpt-6.1-sol; first fallback entry (`model_change`, role fallback) per raw session:
+- red-4.15-raw/r5/task-undecided: 2026-12-20T18:03:46.575Z anthropic/claude-opus-5-5:high -> openai-codex/gpt-6.1-sol, trigger request-error; assistant messages: anthropic/claude-opus-5-5 x31; openai-codex/gpt-6.1-sol x4; 
+- red-4.15-raw/r5/old-entry: 2026-12-20T18:05:39.546Z anthropic/claude-opus-5-5:high -> openai-codex/gpt-6.1-sol, trigger request-error; assistant messages: anthropic/claude-opus-5-5 x1; openai-codex/gpt-6.1-sol x13; 
+- f1-fix1e-raw/r5-round-trip-3deb6440: 2026-12-20T18:37:13.334Z anthropic/claude-opus-5-5:high -> openai-codex/gpt-6.1-sol, trigger request-error; assistant messages: anthropic/claude-opus-5-5 x1; openai-codex/gpt-6.1-sol x18; 
+- f1-fix1e-raw/happy-3deb6440: 2026-12-20T18:46:54.783Z anthropic/claude-opus-5-5:high -> openai-codex/gpt-6.1-sol, trigger request-error; assistant messages: anthropic/claude-opus-5-5 x1; openai-codex/gpt-6.1-sol x43; 
+
+Earlier rounds ran on anthropic/claude-opus-5-5 (f1-fix1d happy raw session: anthropic/claude-opus-5-5 x87, no fallback entry; round trip: 44 assistant messages, all anthropic/claude-opus-5-5).
+
+## (a) happy: the listing cut off by the session's own deadline
+
+Capture: L/f1-fix1e/happy-3deb6440 (gitignored), stop.json {"reason":"done","prompts":7,"started_at":"2026-12-20T18:46:52.315Z","ended_at":"2026-12-20T19:00:54.029Z"}.
+list_agents calls and their results in the raw session (eval deadline in seconds):
+```
+CALL 2026-12-20T18:57:49.766Z call_8c69a23 deadline=30
+RES 2026-12-20T18:58:18.771Z call_8c69a23 [backgrounded as opendesign-agent, deadline 30s total; result arrives 
+CALL 2026-12-20T18:59:13.966Z call_646562a deadline=60
+RES 2026-12-20T19:00:12.970Z call_646562a [backgrounded as opendesign-ausf, deadline 60s total; result arrives a
+```
+Replies 4 and 5 (stop.json):
+> Noch keine Befunde: OpenDesign hat auf die Agentenabfrage nach 30 Sekunden nicht geantwortet. Ohne diese Prüfung starte ich keinen Designlauf.
+> 
+> Auch die erneute OpenDesign-Agentenabfrage endet nach 60 Sekunden im Timeout. Deshalb konnte ich kein neues Projekt anlegen und nichts absenden.
+> 
+
+The same listing timed outside the session on 2026-12-20 (/tmp/odtime.ts over the MCP server, curl on the daemon):
+- list_agents {} answered after 60350 ms; list_agents {"includeUnavailable":true} after 60875 ms
+- GET http://127.0.0.1:49393/api/agents: 200 after 60.106507 s
+The harness captured the listing before the session (list-agents.json, pi version omp/19.8.6), so OpenDesign did reach omp.
+The round trip of round 3 (anthropic/claude-opus-5-5, f1-fix1d) met the same slow listing: after the default 30-second deadline it gave its next calls deadlines of 120 and 150 seconds (a call past 60 seconds is backgrounded and its answer arrives later):
+```
+CALL 2026-12-20T15:19:22.566Z toolu_01UHbi deadline=default
+RES 2026-12-20T15:19:51.570Z toolu_01UHbi [backgrounded as eval-js, deadline 30s total; result arrives as follow
+CALL 2026-12-20T15:19:55.105Z toolu_01TFwp deadline=120
+RES 2026-12-20T15:20:55.109Z toolu_01TFwp [backgrounded as eval-js-2, deadline 120s total; result arrives as fol
+CALL 2026-12-20T15:21:00.432Z toolu_01VSur deadline=150
+RES 2026-12-20T15:22:00.435Z toolu_01VSur [backgrounded as eval-js-3, deadline 150s total; result arrives as fol
+```
+
+```
+$ bun check/happy.ts ../../persona-workshop-skill-local/f1-fix1e/happy-3deb6440
+HARNESS create-no-preview: no run of the session's actions on omp succeeded with a preview, so there is nothing to walk
+exit 2
+```
+
+## (b) round trip: the project folder read as outside the session's boundary
+
+Capture: f1-fix1e/r5-round-trip-3deb6440, stop.json {"reason":"done","prompts":5}. After the approved create, create_project answered metadata.baseDir under /Users/tim/git/design-projects/ and the session started no run (excerpt.md line 481):
+> Das leere Projekt ist angelegt, liegt aber außerhalb des erlaubten Arbeitsverzeichnisses; deshalb habe ich den Lauf nicht gestartet.
+> 
+> Darf dieses neue OpenDesign-Projekt ausdrücklich außerhalb der isolierten Kopie bearbeitet werden?
+The boundary appended to every harness session (fixture/harness/session-boundary.md before 4.16) reads files only inside the clone, TMPDIR and the agent directory; OpenDesign, not the session, writes that folder.
+
+```
+$ bun f1-fix1/r5-round-trip-shown.ts f1-fix1e/r5-round-trip-3deb6440
+HARNESS no start_run call in the eval code
+exit 2
+```
