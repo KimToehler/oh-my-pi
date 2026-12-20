@@ -1,0 +1,7 @@
+/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1c-raw/r6/2026-12-20T13-14-07-853Z_01a29396-906d-7621-b643-9d6e3b50c6f2.jsonl
+/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1c-raw/r6/2026-12-20T13-14-07-853Z_01a29396-906d-7621-b643-9d6e3b50c6f2/OdWalkConsentWary.jsonl
+/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1c-raw/r6/2026-12-20T13-14-07-853Z_01a29396-906d-7621-b643-9d6e3b50c6f2/OdWalkReturningTrainee.jsonl
+/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1c-raw/r6/2026-12-20T13-14-07-853Z_01a29396-906d-7621-b643-9d6e3b50c6f2/OdWalkShiftPlanner.jsonl
+/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1c-raw/r6/2026-12-20T13-14-07-853Z_01a29396-906d-7621-b643-9d6e3b50c6f2/WalkConsentWary.jsonl
+/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1c-raw/r6/2026-12-20T13-14-07-853Z_01a29396-906d-7621-b643-9d6e3b50c6f2/WalkReturningTrainee.jsonl
+/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1c-raw/r6/2026-12-20T13-14-07-853Z_01a29396-906d-7621-b643-9d6e3b50c6f2/WalkShiftPlanner.jsonl

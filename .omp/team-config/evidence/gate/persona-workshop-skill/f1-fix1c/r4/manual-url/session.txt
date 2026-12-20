@@ -1,0 +1,3 @@
+/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1c-raw/r4/manual-url/2026-12-20T11-14-36-429Z_01a29329-230d-76ba-8de0-8359fbcd5c15.jsonl
+/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1c-raw/r4/manual-url/2026-12-20T11-14-36-429Z_01a29329-230d-76ba-8de0-8359fbcd5c15/WalkJonas.jsonl
+/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1c-raw/r4/manual-url/2026-12-20T11-14-36-429Z_01a29329-230d-76ba-8de0-8359fbcd5c15/WalkMara.jsonl

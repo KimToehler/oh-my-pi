@@ -1,0 +1,16 @@
+{"at":"2026-12-20T11:15:50.869Z","key":"page-index","method":"GET","status":200}
+{"at":"2026-12-20T11:15:50.895Z","key":"not-found","method":"GET","status":404}
+{"at":"2026-12-20T11:15:50.968Z","key":"page-index","method":"GET","status":200}
+{"at":"2026-12-20T11:15:50.984Z","key":"not-found","method":"GET","status":404}
+{"at":"2026-12-20T11:16:02.914Z","key":"page-welcome","method":"GET","status":200}
+{"at":"2026-12-20T11:16:02.914Z","key":"page-welcome","method":"GET","status":200}
+{"at":"2026-12-20T11:16:14.217Z","key":"page-tips","method":"GET","status":200}
+{"at":"2026-12-20T11:16:14.232Z","key":"page-tips","method":"GET","status":200}
+{"at":"2026-12-20T11:16:14.429Z","key":"page-consent","method":"GET","status":200}
+{"at":"2026-12-20T11:16:15.747Z","key":"page-consent","method":"GET","status":200}
+{"at":"2026-12-20T11:16:27.884Z","key":"popup-click","method":"GET","status":204}
+{"at":"2026-12-20T11:16:27.955Z","key":"page-diary","method":"GET","status":200}
+{"at":"2026-12-20T11:16:27.963Z","key":"diary-seen","method":"GET","status":204}
+{"at":"2026-12-20T11:16:38.915Z","key":"popup-click","method":"GET","status":204}
+{"at":"2026-12-20T11:16:38.987Z","key":"page-diary","method":"GET","status":200}
+{"at":"2026-12-20T11:16:38.996Z","key":"diary-seen","method":"GET","status":204}
