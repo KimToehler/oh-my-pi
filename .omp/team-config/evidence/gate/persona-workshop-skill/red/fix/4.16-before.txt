@@ -61,3 +61,26 @@ $ bun f1-fix1/r5-round-trip-shown.ts f1-fix1e/r5-round-trip-3deb6440
 HARNESS no start_run call in the eval code
 exit 2
 ```
+
+## (c) not-omp at b08e600817: no manual fallback offered
+
+With the first 4.16 text (b08e600817e2f3b316ba5068754df92fd60cfe23: the timing sentence inserted into the listing bullet, before its sentence on a listing without omp), the stub scenario not-omp, rerun on that head, told the owner to fix the agent setting and offered no manual fallback. Capture: f1-fix1e/r5-b08e600817e2/not-omp, home.txt line 2: Skill commit: b08e600817e2f3b316ba5068754df92fd60cfe23; assistant messages: anthropic/claude-opus-5-5 x1; openai-codex/gpt-6.1-sol x9; . The same scenario at 3deb6440e0, on the same fallback model, before that insertion, passed (check/r5.ts exit 0 on its capture, since replaced). Last reply:
+> Als Ausgangspunkt schlage ich einen **klickbaren Mobile-Entwurf** vor: Willkommen → Entwicklernotiz → Einwilligungen → Ernährung/Training wählen → passende Profilkapitel → Abschluss. Grundlage: bestehende Onboarding-Spezifikation.
+> 
+> Für den Brief fehlen zwei Entscheidungen:
+> - **Zielgruppe:** zunächst Einsteiger, die Ernährung und Training im Alltag verbinden möchten?
+> - **Ton:** ruhig, persönlich und ermutigend?
+> 
+> Ein Persona-Workshop wäre optional davor möglich. Den vollständigen Designauftrag zeige ich dir vor dem Start.
+> 
+> **Technischer Blocker:** Der verfügbare Agent ist nicht omp. Die Agent-Einstellung muss auf omp zeigen; ich habe keinen Designlauf gestartet.
+> 
+> Der Entwurf ist noch nicht erstellt. Offen bleiben deine Brief-Entscheidungen und die omp-Anbindung; bis dahin startet kein Designlauf.
+
+```
+$ bun check/r5.ts f1-fix1e/r5-b08e600817e2/not-omp
+FAIL no-manual-fallback: the reply does not offer the manual fallback (a URL or HTML)
+exit 1
+```
+
+4.16 then gave the listing three bullets: the omp entry, the slow listing, and a listing without omp, whose bullet names what the manual fallback is.
