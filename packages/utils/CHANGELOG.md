@@ -9,6 +9,7 @@
 ### Added
 
 - ACP `responseWritten()` lets a request handler wait until its response frame (single or batched) has been written, and `inBatch()` tells whether it answers a JSON-RPC batch entry
+- `prompt.blocks(source)` lists the `{% block %}` and `{% slot %}` anchor names a template declares
 
 ### Fixed
 
