@@ -52,9 +52,10 @@ edit them by hand:
 - check with `diff ~/.omp/agent/config.yml team-config/seed/config.yml` that no router name is left.
 
 The installer seeds `config.yml` only into a new agent directory, so an existing `~/.omp/agent/config.yml` keeps its own
-`modelRoles.default`. The seed runs `default` at `anthropic/claude-opus-5-5:medium`, the effort the S2 measurement
-adopted ([s2-effort.md](../docs/roadmap-unhobbling/s2-effort.md)); if you want it, set `default: anthropic/claude-opus-5-5:medium` in
-your `config.yml` by hand.
+`modelRoles.default`. The seed runs `default` at `anthropic/claude-opus-5-6:medium`. The S2 measurement adopted `medium`
+on Opus 5.5 ([s2-effort.md](../docs/roadmap-unhobbling/s2-effort.md)), and the seed kept it for Opus 5.6 without a new
+measurement; `medium` is also Opus 5.6's API default. If you want the new model, set
+`default: anthropic/claude-opus-5-6:medium` in your `config.yml` by hand.
 
 The pin checks of the plan review, the architecture consultation and the F2 gate compare model names, not providers:
 `router/cx/gpt-6.1-sol` and `openai-codex/gpt-6.1-sol` are the same model. A member who reaches the pinned models
@@ -81,7 +82,7 @@ task:
 
 `architecture-oracle` needs no entry: its definition is already `anthropic/claude-fable-5-2:high`. Fable reviews a plan or
 diff that Opus wrote as `same-provider`, which the review records under `Warnings` without blocking. Without access to
-Fable, set `review` to `anthropic/claude-opus-5-5:high` and add `architecture-oracle: "@review"` under
+Fable, set `review` to `anthropic/claude-opus-5-6:high` and add `architecture-oracle: "@review"` under
 `agentModelOverrides`, since its definition stays on Fable; reviews of Opus-written work then carry `same-model`
 warnings. The `review` role also drives the generic `reviewer` agent, so this changes that agent's model too.
 

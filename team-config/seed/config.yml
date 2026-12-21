@@ -1,9 +1,9 @@
 setupVersion: 2
 modelRoles:
-  default: anthropic/claude-opus-5-5:medium
-  slow: anthropic/claude-opus-5-5:xhigh
-  plan: anthropic/claude-opus-5-5:xhigh
-  task: anthropic/claude-sonnet-5-5:medium
+  default: anthropic/claude-opus-5-6:medium
+  slow: anthropic/claude-opus-5-6:xhigh
+  plan: anthropic/claude-opus-5-6:xhigh
+  task: anthropic/claude-sonnet-5-6:medium
   smol: openai-codex/gpt-6-luna:low
   tiny: anthropic/claude-haiku-5-5
   commit: anthropic/claude-haiku-5-5
@@ -11,7 +11,7 @@ modelRoles:
   advisor: openai-codex/gpt-6.1-terra:medium
   oracle: openai-codex/gpt-6.1-sol:xhigh
   review: openai-codex/gpt-6.1-terra:high
-  deep: anthropic/claude-opus-5-5:high
+  deep: anthropic/claude-opus-5-6:high
 cycleOrder:
   - task
   - default
@@ -27,7 +27,7 @@ retry:
   # A model without a same-vendor fallback surfaces its usage limit.
   fallbackChains:
     anthropic/claude-fable-5-2:
-      - anthropic/claude-opus-5-5
+      - anthropic/claude-opus-5-6
 modelProviderOrder:
   - anthropic
   - openai-codex
