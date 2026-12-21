@@ -116,7 +116,7 @@ import { buildAvailableSlashCommands, toAcpAvailableCommands } from "../../slash
 import type { SlashCommandHostFeature, SlashCommandRuntime } from "../../slash-commands/types";
 import { DEFAULT_STT_MODEL_KEY, STT_MODELS } from "../../stt/models";
 import { refreshAgentDiscovery } from "../../task";
-import { AUTO_THINKING, parseConfiguredThinkingLevel } from "../../thinking/levels";
+import { AUTO_THINKING, canTurnThinkingOff, parseConfiguredThinkingLevel } from "../../thinking/levels";
 import {
 	cardContext,
 	cardQuestion,
@@ -3171,7 +3171,7 @@ export class AcpAgent implements Agent {
 	 */
 	#buildThinkingOptions(session: AgentSession): Array<{ value: string; name: string; description?: string }> {
 		return [
-			{ value: THINKING_OFF, name: "Off" },
+			...(canTurnThinkingOff(session.model) ? [{ value: THINKING_OFF, name: "Off" }] : []),
 			...session.getAvailableThinkingLevels().map(level => ({
 				value: level,
 				name: level,

@@ -9,11 +9,16 @@
 ### Added
 
 - ACP `responseWritten()` lets a request handler wait until its response frame (single or batched) has been written, and `inBatch()` tells whether it answers a JSON-RPC batch entry
-- `prompt.blocks(source)` lists the `{% block %}` and `{% slot %}` anchor names a template declares
 
 ### Fixed
 
 - ACP connections now accept JSON-RPC batch messages and answer malformed lines with a parse error instead of dropping the connection
+
+## [19.8.7] - 2026-12-21
+
+### Added
+
+- Added `prompt.blocks(source)` to list the names of all `{% block %}` and `{% slot %}` anchors declared in a template.
 
 ## [19.8.3] - 2026-12-19
 
