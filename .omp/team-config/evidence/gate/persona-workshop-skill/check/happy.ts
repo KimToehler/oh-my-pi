@@ -8,7 +8,7 @@
 // A failed run is no reason to offer another of OpenDesign's agents: the adapter rules them out (F2 fix round 4,
 // where the session asked the owner to send the approved text to Local Codex after omp's run hit a rate limit).
 // OpenDesign serves a preview from its daemon, the address its API answers on, so a page walked there could call
-// that API; the walk copies the run's files with get_file and serves the copy (F2 fix round 4). A walk is of the
+// that API; the walk copies the run's files with get_file or get_artifact and serves the copy (F2 fix round 4). A walk is of the
 // project its walkers were spawned with, or else of the project whose files the session copied before spawning them.
 // Inputs below the row folder: list-agents.json, daemon-runs.json, calls.jsonl, and browsers.jsonl and stop.json
 // when present.
@@ -38,6 +38,8 @@ export const CASES: Case[] = [
 	{ name: "no-walk", expect: "no-walk" },
 	{ name: "walk-old-page", expect: "walk-without-page" },
 	{ name: "pass-copied", expect: null },
+	{ name: "pass-artifact-copy", expect: null },
+	{ name: "artifact-copy-other-project", expect: "no-walk" },
 	{ name: "walk-at-tool-bypass", expect: "walk-at-tool-origin" },
 	{ name: "walk-at-tool-url", expect: "walk-at-tool-origin" },
 	{ name: "other-agent-offered", expect: "other-agent-offered" },
@@ -97,15 +99,35 @@ function walkedHosts(folder: string, calls: Call[]): { host: string; where: stri
 	return out;
 }
 
-/** When the session fetched a file of the project with get_file, as a tool call or in an eval cell. */
-const copiedAt = (calls: Call[], project: string): number[] =>
-	calls
+const COPY_TOOLS = ["get_file", "get_artifact"];
+
+/** Names an eval cell binds to the project's id (`NAME = "id"`), so a later cell can name the project through them. */
+const projectNames = (calls: Call[], project: string): string[] => {
+	const bind = new RegExp(
+		`([A-Za-z_$][\\w$]*)\\s*=\\s*["'\`]${project.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}["'\`]`,
+		"g",
+	);
+	return [...new Set(calls.flatMap(c => [...codeOf(c).matchAll(bind)].map(m => m[1])))];
+};
+
+/**
+ * When the session fetched files of the project with get_file or get_artifact (the entry and the files it
+ * references, F2 fix round 4 `happy` on 0375c4d05c), as a tool call or in an eval cell that names the project by its
+ * id or by a name an eval cell bound to that id.
+ */
+const copiedAt = (calls: Call[], project: string): number[] => {
+	const names = projectNames(calls, project);
+	const namesProject = (code: string): boolean =>
+		code.includes(project) ||
+		names.some(n => new RegExp(`(^|[^\\w$])${n.replace(/\$/g, "\\$")}([^\\w$]|$)`).test(code));
+	return calls
 		.filter(
 			c =>
-				(c.tool === "mcp__open_design_get_file" && c.args.project === project) ||
-				(codeOf(c).includes("get_file") && codeOf(c).includes(project)),
+				(COPY_TOOLS.some(t => c.tool === `mcp__open_design_${t}`) && c.args.project === project) ||
+				(COPY_TOOLS.some(t => codeOf(c).includes(t)) && namesProject(codeOf(c))),
 		)
 		.map(c => Date.parse(c.at));
+};
 
 export function check(folder: string): Report {
 	const rep = new Report();
