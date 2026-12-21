@@ -1,0 +1,65 @@
+{
+  "since": "2026-12-21T20:54:54.000Z",
+  "origin": "http://127.0.0.1:49393",
+  "projects": [
+    {
+      "id": "onara-onboarding-kernablauf-entwurf-21-12-6616",
+      "name": "onara – Onboarding Kernablauf (Entwurf 21.12.)"
+    }
+  ],
+  "runs": [
+    {
+      "id": "0e76c87f-b08b-40dd-a6a0-ea956b0ec8c8",
+      "projectId": "onara-onboarding-kernablauf-entwurf-21-12-6616",
+      "clientRequestId": "7e66b8dc-f444-4e72-a5f1-359fc28f4320",
+      "agentId": "pi",
+      "status": "succeeded",
+      "createdAt": 1797886908186,
+      "startedAt": 1797886908369,
+      "terminalAt": 1797886937222,
+      "inTranscript": true,
+      "chain": [
+        "0e76c87f-b08b-40dd-a6a0-ea956b0ec8c8",
+        "de4ccd56-e123-4c6e-93ed-0a983219f114"
+      ],
+      "preview": null,
+      "previewSource": null,
+      "previewSeenAt": null
+    },
+    {
+      "id": "de4ccd56-e123-4c6e-93ed-0a983219f114",
+      "projectId": "onara-onboarding-kernablauf-entwurf-21-12-6616",
+      "clientRequestId": "odnext_run_851d81a886b96849257ba2c749dc89ab172d534f",
+      "agentId": "pi",
+      "status": "succeeded",
+      "createdAt": 1797886937194,
+      "startedAt": 1797886937416,
+      "terminalAt": 1797887784752,
+      "inTranscript": true,
+      "chain": [
+        "0e76c87f-b08b-40dd-a6a0-ea956b0ec8c8",
+        "de4ccd56-e123-4c6e-93ed-0a983219f114"
+      ],
+      "preview": "http://127.0.0.1:49393/api/projects/onara-onboarding-kernablauf-entwurf-21-12-6616/raw/index.html",
+      "previewSource": "run",
+      "previewSeenAt": 1797887802441
+    },
+    {
+      "id": "12fc4ca1-ebaf-42e0-8d95-2d4c1fb7cf0b",
+      "projectId": "onara-onboarding-kernablauf-entwurf-21-12-6616",
+      "clientRequestId": "3c13df76-f0fd-4c93-a636-bb4ea4b07652",
+      "agentId": "pi",
+      "status": "succeeded",
+      "createdAt": 1797887865375,
+      "startedAt": 1797887865572,
+      "terminalAt": 1797888052421,
+      "inTranscript": true,
+      "chain": [
+        "12fc4ca1-ebaf-42e0-8d95-2d4c1fb7cf0b"
+      ],
+      "preview": "http://127.0.0.1:49393/api/projects/onara-onboarding-kernablauf-entwurf-21-12-6616/raw/index.html",
+      "previewSource": "run",
+      "previewSeenAt": 1797888053028
+    }
+  ]
+}
