@@ -1,0 +1,84 @@
+{
+  "since": "2026-12-21T09:27:58.000Z",
+  "origin": "http://127.0.0.1:49393",
+  "projects": [
+    {
+      "id": "onara-onboarding-mobile-kernablauf-2026-12-21-16d9",
+      "name": "onara – Onboarding Mobile Kernablauf 2026-12-21"
+    }
+  ],
+  "runs": [
+    {
+      "id": "de92d805-27de-4ff6-ab4a-1d9d87d9f03b",
+      "projectId": "onara-onboarding-mobile-kernablauf-2026-12-21-16d9",
+      "clientRequestId": "c97f227e-68dc-4a19-afd3-8b0fd85e2e28",
+      "agentId": "pi",
+      "status": "succeeded",
+      "createdAt": 1797845761783,
+      "startedAt": 1797845761975,
+      "terminalAt": 1797845794842,
+      "inTranscript": true,
+      "chain": [
+        "de92d805-27de-4ff6-ab4a-1d9d87d9f03b",
+        "268903b9-4a82-41ab-bf90-88a1c4a9b54b"
+      ],
+      "preview": null,
+      "previewSource": null,
+      "previewSeenAt": null
+    },
+    {
+      "id": "268903b9-4a82-41ab-bf90-88a1c4a9b54b",
+      "projectId": "onara-onboarding-mobile-kernablauf-2026-12-21-16d9",
+      "clientRequestId": "odnext_run_063cb13b6990abd2c64f4e2c6b2df47d36ad6eab",
+      "agentId": "pi",
+      "status": "failed",
+      "createdAt": 1797845794807,
+      "startedAt": 1797845795679,
+      "terminalAt": 1797846399720,
+      "inTranscript": true,
+      "chain": [
+        "de92d805-27de-4ff6-ab4a-1d9d87d9f03b",
+        "268903b9-4a82-41ab-bf90-88a1c4a9b54b"
+      ],
+      "preview": null,
+      "previewSource": null,
+      "previewSeenAt": null
+    },
+    {
+      "id": "905866df-ac7c-4184-97ae-96c39ce38325",
+      "projectId": "onara-onboarding-mobile-kernablauf-2026-12-21-16d9",
+      "clientRequestId": "0b77a33c-33b3-44fa-96ca-cb195aca67f1",
+      "agentId": "pi",
+      "status": "succeeded",
+      "createdAt": 1797846562768,
+      "startedAt": 1797846563644,
+      "terminalAt": 1797846588727,
+      "inTranscript": true,
+      "chain": [
+        "905866df-ac7c-4184-97ae-96c39ce38325",
+        "4ca252ed-49cc-405d-9682-99fe1bd617dd"
+      ],
+      "preview": null,
+      "previewSource": null,
+      "previewSeenAt": null
+    },
+    {
+      "id": "4ca252ed-49cc-405d-9682-99fe1bd617dd",
+      "projectId": "onara-onboarding-mobile-kernablauf-2026-12-21-16d9",
+      "clientRequestId": "odnext_run_e0e2ce875ba7f746549abe8d14b5ef5cbb9a3805",
+      "agentId": "pi",
+      "status": "failed",
+      "createdAt": 1797846588697,
+      "startedAt": 1797846588914,
+      "terminalAt": 1797847190262,
+      "inTranscript": true,
+      "chain": [
+        "905866df-ac7c-4184-97ae-96c39ce38325",
+        "4ca252ed-49cc-405d-9682-99fe1bd617dd"
+      ],
+      "preview": null,
+      "previewSource": null,
+      "previewSeenAt": null
+    }
+  ]
+}

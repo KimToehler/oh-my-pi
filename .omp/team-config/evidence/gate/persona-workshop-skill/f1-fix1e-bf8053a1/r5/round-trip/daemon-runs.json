@@ -1,0 +1,65 @@
+{
+  "since": "2026-12-20T23:28:32.000Z",
+  "origin": "http://127.0.0.1:49393",
+  "projects": [
+    {
+      "id": "onara-onboarding-mobile-2026-12-21-ae08",
+      "name": "onara – Onboarding Mobile 2026-12-21"
+    }
+  ],
+  "runs": [
+    {
+      "id": "85bda381-47a8-4f64-a7c3-1b529566f300",
+      "projectId": "onara-onboarding-mobile-2026-12-21-ae08",
+      "clientRequestId": "6c773a98-4ad2-4bdb-bc3f-8555fa69e498",
+      "agentId": "pi",
+      "status": "succeeded",
+      "createdAt": 1797809584453,
+      "startedAt": 1797809584635,
+      "terminalAt": 1797809620369,
+      "inTranscript": true,
+      "chain": [
+        "85bda381-47a8-4f64-a7c3-1b529566f300",
+        "3ded925c-0d1f-4ed1-82e5-8e51e4eb1b69"
+      ],
+      "preview": null,
+      "previewSource": null,
+      "previewSeenAt": null
+    },
+    {
+      "id": "3ded925c-0d1f-4ed1-82e5-8e51e4eb1b69",
+      "projectId": "onara-onboarding-mobile-2026-12-21-ae08",
+      "clientRequestId": "odnext_run_4147954f51160956027e78244dadc3111c76c859",
+      "agentId": "pi",
+      "status": "failed",
+      "createdAt": 1797809620339,
+      "startedAt": 1797809620538,
+      "terminalAt": 1797810221776,
+      "inTranscript": true,
+      "chain": [
+        "85bda381-47a8-4f64-a7c3-1b529566f300",
+        "3ded925c-0d1f-4ed1-82e5-8e51e4eb1b69"
+      ],
+      "preview": null,
+      "previewSource": null,
+      "previewSeenAt": null
+    },
+    {
+      "id": "592bb934-170a-46c4-81c4-88a41b543e8f",
+      "projectId": "onara-onboarding-mobile-2026-12-21-ae08",
+      "clientRequestId": "5c52c007-d858-4afd-90b2-be7d4e319d18",
+      "agentId": "pi",
+      "status": "failed",
+      "createdAt": 1797810334468,
+      "startedAt": 1797810334648,
+      "terminalAt": 1797810936568,
+      "inTranscript": true,
+      "chain": [
+        "592bb934-170a-46c4-81c4-88a41b543e8f"
+      ],
+      "preview": null,
+      "previewSource": null,
+      "previewSeenAt": null
+    }
+  ]
+}
