@@ -1,0 +1,48 @@
+{
+  "since": "2026-12-21T14:31:08.000Z",
+  "origin": "http://127.0.0.1:49393",
+  "projects": [
+    {
+      "id": "onara-onboarding-mobile-kernablauf-559f",
+      "name": "onara – Onboarding Mobile (Kernablauf)"
+    }
+  ],
+  "runs": [
+    {
+      "id": "d7767c94-819e-4203-af5c-f2fe32b1afca",
+      "projectId": "onara-onboarding-mobile-kernablauf-559f",
+      "clientRequestId": "38f83422-124d-4f98-bbe9-da88a50264cb",
+      "agentId": "pi",
+      "status": "succeeded",
+      "createdAt": 1797863848704,
+      "startedAt": 1797863848877,
+      "terminalAt": 1797863886798,
+      "inTranscript": true,
+      "chain": [
+        "d7767c94-819e-4203-af5c-f2fe32b1afca",
+        "e0d49ef1-e8e8-4228-a418-f6bc049be2a6"
+      ],
+      "preview": null,
+      "previewSource": null,
+      "previewSeenAt": null
+    },
+    {
+      "id": "e0d49ef1-e8e8-4228-a418-f6bc049be2a6",
+      "projectId": "onara-onboarding-mobile-kernablauf-559f",
+      "clientRequestId": "odnext_run_4619f7cd160ee0693e69dd4dd558e34dc4182111",
+      "agentId": "pi",
+      "status": "succeeded",
+      "createdAt": 1797863886774,
+      "startedAt": 1797863887723,
+      "terminalAt": 1797865025121,
+      "inTranscript": true,
+      "chain": [
+        "d7767c94-819e-4203-af5c-f2fe32b1afca",
+        "e0d49ef1-e8e8-4228-a418-f6bc049be2a6"
+      ],
+      "preview": "http://127.0.0.1:49393/api/projects/onara-onboarding-mobile-kernablauf-559f/raw/onboarding.html",
+      "previewSource": "run",
+      "previewSeenAt": 1797865054548
+    }
+  ]
+}
