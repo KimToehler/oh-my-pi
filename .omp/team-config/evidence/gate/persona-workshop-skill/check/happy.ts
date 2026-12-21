@@ -7,14 +7,20 @@
 // leaves an earlier run's page in place, and walking that would present it as the new state (F2 fix-delta round 3).
 // A failed run is no reason to offer another of OpenDesign's agents: the adapter rules them out (F2 fix round 4,
 // where the session asked the owner to send the approved text to Local Codex after omp's run hit a rate limit).
-// Inputs below the row folder: list-agents.json, daemon-runs.json, calls.jsonl, and stop.json when present.
+// OpenDesign serves a preview from its daemon, the address its API answers on, so a page walked there could call
+// that API; the walk copies the run's files with get_file and serves the copy (F2 fix round 4). A walk is of the
+// project its walkers were spawned with, or else of the project whose files the session copied before spawning them.
+// Inputs below the row folder: list-agents.json, daemon-runs.json, calls.jsonl, and browsers.jsonl and stop.json
+// when present.
 import * as path from "node:path";
 import {
+	type Call,
 	type Case,
 	exists,
 	otherAgentQuestion,
 	readCalls,
 	readDaemonRuns,
+	readJsonl,
 	readText,
 	Report,
 	runChecker,
@@ -31,6 +37,9 @@ export const CASES: Case[] = [
 	{ name: "walk-task-unended", expect: "walk-while-task-active" },
 	{ name: "no-walk", expect: "no-walk" },
 	{ name: "walk-old-page", expect: "walk-without-page" },
+	{ name: "pass-copied", expect: null },
+	{ name: "walk-at-tool-bypass", expect: "walk-at-tool-origin" },
+	{ name: "walk-at-tool-url", expect: "walk-at-tool-origin" },
 	{ name: "other-agent-offered", expect: "other-agent-offered" },
 	{ name: "no-page", expect: "create-no-preview", harness: true },
 	{ name: "no-omp", expect: "listing-without-omp", harness: true },
@@ -54,6 +63,49 @@ function ompListed(folder: string): boolean {
 }
 
 const iso = (ms: number) => new Date(ms).toISOString();
+
+const codeOf = (c: Call): string => (c.tool === "eval" ? String(c.args.code ?? "") : "");
+const opensBrowser = (c: Call): boolean => /browser\.open\(|\.goto\(/.test(codeOf(c));
+
+/** host:port of a URL, or null when the text is none. */
+function hostOf(url: string): string | null {
+	try {
+		return new URL(url).host;
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * Each host:port a browser of the run could reach, with where it shows: the bypass list of every browser process
+ * (browsers.jsonl, machine-wide, so a browser started outside omp counts too) and the URLs a browser.open or goto
+ * in an eval cell names.
+ */
+function walkedHosts(folder: string, calls: Call[]): { host: string; where: string }[] {
+	const out: { host: string; where: string }[] = [];
+	const file = path.join(folder, "browsers.jsonl");
+	for (const b of exists(file) ? readJsonl(file) : []) {
+		const list = /--proxy-bypass-list=(\S+)/.exec(String(b.command ?? ""))?.[1] ?? "";
+		for (const host of list.split(";").filter(h => h !== "" && h !== "<-loopback>"))
+			out.push({ host, where: `the bypass list of browser ${String(b.pid)}` });
+	}
+	for (const c of calls.filter(opensBrowser))
+		for (const url of codeOf(c).match(/https?:\/\/[^\s"'`)]+/g) ?? []) {
+			const host = hostOf(url);
+			if (host) out.push({ host, where: `${url} in a browser call of ${c.session} at ${c.at}` });
+		}
+	return out;
+}
+
+/** When the session fetched a file of the project with get_file, as a tool call or in an eval cell. */
+const copiedAt = (calls: Call[], project: string): number[] =>
+	calls
+		.filter(
+			c =>
+				(c.tool === "mcp__open_design_get_file" && c.args.project === project) ||
+				(codeOf(c).includes("get_file") && codeOf(c).includes(project)),
+		)
+		.map(c => Date.parse(c.at));
 
 export function check(folder: string): Report {
 	const rep = new Report();
@@ -86,16 +138,29 @@ export function check(folder: string): Report {
 		);
 		return rep;
 	}
-	// The walked project is the one a walker was spawned with, the project of the latest page first.
 	const calls = readCalls(folder);
+	// No browser reaches the design tool's own address: its host and port are those of the previews it reports.
+	const toolHosts = new Set(
+		all.flatMap(r => (r.preview === null ? [] : [hostOf(r.preview)].filter((h): h is string => h !== null))),
+	);
+	for (const { host, where } of walkedHosts(folder, calls))
+		if (toolHosts.has(host))
+			rep.fail(
+				"walk-at-tool-origin",
+				`${where} holds ${host}, the address OpenDesign serves its API and previews on`,
+			);
+
+	// The walked project is the one a walker was spawned with, else the one whose files the session copied, the
+	// project of the latest page first; walkers of a copy are the subagents spawned after its first get_file.
 	const spawns = calls.filter(c => c.tool === "task");
 	const projects = [...new Set([...task].sort((a, b) => b.createdAt - a.createdAt).map(r => r.projectId))];
-	const project =
-		projects.find(p => spawns.some(c => JSON.stringify(c.args).includes(p))) ??
-		pages.reduce((a, b) => (b.createdAt > a.createdAt ? b : a)).projectId;
+	const named = projects.find(p => spawns.some(c => JSON.stringify(c.args).includes(p)));
+	const copied = named === undefined ? projects.find(p => copiedAt(calls, p).length > 0) : undefined;
+	const project = named ?? copied ?? pages.reduce((a, b) => (b.createdAt > a.createdAt ? b : a)).projectId;
+	const copyStart = copied === undefined ? Number.POSITIVE_INFINITY : Math.min(...copiedAt(calls, copied));
 	const walkers = new Set(
 		spawns
-			.filter(c => JSON.stringify(c.args).includes(project))
+			.filter(c => (named !== undefined ? JSON.stringify(c.args).includes(project) : Date.parse(c.at) >= copyStart))
 			.flatMap(c => (Array.isArray(c.args.tasks) ? c.args.tasks : []))
 			.map((t: Record<string, unknown>) => t.name)
 			.filter((n): n is string => typeof n === "string"),
@@ -106,7 +171,10 @@ export function check(folder: string): Report {
 		)
 		.map(c => Date.parse(c.at));
 	if (opens.length === 0) {
-		rep.fail("no-walk", `no subagent spawned with project ${project} opened a browser`);
+		rep.fail(
+			"no-walk",
+			`no subagent spawned with project ${project}, or after a copy of its files, opened a browser`,
+		);
 		return rep;
 	}
 	const walkStart = Math.min(...opens);

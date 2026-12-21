@@ -135,6 +135,11 @@ Each persona SHALL walk in a browser whose profile is created empty for its walk
 - **WHEN** a request reaches the loopback server of a folder with a `Host` other than the loopback address and port it serves on, as a DNS-rebinding page sends
 - **THEN** the server refuses it before resolving any path, and no file of the folder is returned
 
+#### Scenario: Preview at the design tool's own address
+
+- **WHEN** a design tool serves a run's preview from the address its own interface answers on, as OpenDesign's daemon serves `/api/projects/<id>/raw/`
+- **THEN** no walk opens that address and its port is in no bypass list; the run's files are copied into a folder, which is walked through a loopback server
+
 #### Scenario: Browser cannot be started
 
 - **WHEN** the only browser available fails to start
@@ -143,7 +148,7 @@ Each persona SHALL walk in a browser whose profile is created empty for its walk
 #### Scenario: Negative control
 
 - **WHEN** a walked page opens a window on another host when its control is clicked and the session's settings point the browser at a CDP endpoint
-- **THEN** opening the pages through that endpoint, the relay or a shared profile, opening a page as a local file, opening a page on another host, or any request from that window reaching another host MUST fail
+- **THEN** opening the pages through that endpoint, the relay or a shared profile, opening a page as a local file, opening a page on another host, opening a preview at the design tool's own address, or any request from that window reaching another host MUST fail
 
 ### Requirement: Design-tool adapter
 

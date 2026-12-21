@@ -37,7 +37,7 @@ Why each part:
 - **`--force-webrtc-ip-handling-policy=disable_non_proxied_udp`**: WebRTC would otherwise send UDP around the proxy.
 - **`allowed_domains`** limited to the serving host: a second layer on the walked tab itself.
 
-A page is walked by its `http://` URL, never opened as a `file://` path: a file page can read other local files, and `allowed_domains` does not cover `file:`. A folder of HTML files is served on the loopback address first (below).
+A page is walked by its `http://` URL, never opened as a `file://` path: a file page can read other local files, and `allowed_domains` does not cover `file:`. A folder of HTML files is served on the loopback address first (below). A page whose address also answers a design tool's own interface is walked from a copy: on that address it would run with the rights of the interface, so its files go into a folder first (Render in [design-tool-adapters.md](design-tool-adapters.md)).
 
 When the walk ends, close the browser with `browser.close({ name, kill: true })`, then remove the profile directory: a browser parked without `kill` keeps the profile open.
 

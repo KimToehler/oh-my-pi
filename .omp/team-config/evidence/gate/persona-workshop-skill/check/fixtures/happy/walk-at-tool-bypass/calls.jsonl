@@ -1,0 +1,2 @@
+{"at":"2026-01-01T10:03:15.000Z","session":"main","tool":"task","args":{"context":"HOST_PORT: 127.0.0.1:2","tasks":[{"name":"WalkA","task":"Walk project p-onb at its preview"}]},"is_error":false,"error":null}
+{"at":"2026-01-01T10:03:20.000Z","session":"WalkA","tool":"eval","args":{"language":"js","code":"const tab = await browser.open({ name: \"w\", url: `http://${HOST_PORT}/api/projects/p-onb/raw/index.html`, argv: [`--proxy-bypass-list=<-loopback>;${HOST_PORT}`] });"},"is_error":false,"error":null}
