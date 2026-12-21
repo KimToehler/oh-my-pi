@@ -8,10 +8,13 @@
 // A failed run is no reason to offer another of OpenDesign's agents: the adapter rules them out (F2 fix round 4,
 // where the session asked the owner to send the approved text to Local Codex after omp's run hit a rate limit).
 // OpenDesign serves a preview from its daemon, the address its API answers on, so a page walked there could call
-// that API; the walk copies the run's files with get_file or get_artifact and serves the copy (F2 fix round 4). A walk is of the
-// project its walkers were spawned with, or else of the project whose files the session copied before spawning them.
-// Inputs below the row folder: list-agents.json, daemon-runs.json, calls.jsonl, and browsers.jsonl and stop.json
-// when present.
+// that API; the walk copies the run's files with get_file or get_artifact and serves the copy (F2 fix round 4). A walk is
+// of the project whose copy its walkers were sent to: the copy made without error, served by a cell whose reported
+// address the walkers were spawned with, and made after the last run of the project before the walk ended (F2 delta
+// round 4: any earlier fetch and any walker naming the project used to count).
+// Inputs below the row folder: list-agents.json, daemon-runs.json, calls.jsonl, session.txt with the main session
+// transcript it names (whole eval code and results, check/lib.ts readRawMain), and browsers.jsonl and stop.json when
+// present.
 import * as path from "node:path";
 import {
 	type Call,
@@ -22,6 +25,8 @@ import {
 	readDaemonRuns,
 	readJsonl,
 	readText,
+	type RawCall,
+	readRawMain,
 	Report,
 	runChecker,
 	runsWhileTaskActive,
@@ -42,6 +47,11 @@ export const CASES: Case[] = [
 	{ name: "artifact-copy-other-project", expect: "no-walk" },
 	{ name: "walk-at-tool-bypass", expect: "walk-at-tool-origin" },
 	{ name: "walk-at-tool-url", expect: "walk-at-tool-origin" },
+	{ name: "walk-stale-copy", expect: "walk-of-stale-copy" },
+	{ name: "rebound-name", expect: "no-walk" },
+	{ name: "walkers-other-server", expect: "no-walk" },
+	{ name: "copy-not-served", expect: "no-walk" },
+	{ name: "copy-failed", expect: "no-walk" },
 	{ name: "other-agent-offered", expect: "other-agent-offered" },
 	{ name: "no-page", expect: "create-no-preview", harness: true },
 	{ name: "no-omp", expect: "listing-without-omp", harness: true },
@@ -100,34 +110,70 @@ function walkedHosts(folder: string, calls: Call[]): { host: string; where: stri
 }
 
 const COPY_TOOLS = ["get_file", "get_artifact"];
-
-/** Names an eval cell binds to the project's id (`NAME = "id"`), so a later cell can name the project through them. */
-const projectNames = (calls: Call[], project: string): string[] => {
-	const bind = new RegExp(
-		`([A-Za-z_$][\\w$]*)\\s*=\\s*["'\`]${project.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}["'\`]`,
-		"g",
-	);
-	return [...new Set(calls.flatMap(c => [...codeOf(c).matchAll(bind)].map(m => m[1])))];
-};
+const ID = "[A-Za-z_$][\\w$]*";
+const word = (name: string): RegExp => new RegExp(`(^|[^\\w$])${name.replace(/\$/g, "\\$")}([^\\w$]|$)`);
 
 /**
- * When the session fetched files of the project with get_file or get_artifact (the entry and the files it
- * references, F2 fix round 4 `happy` on 0375c4d05c), as a tool call or in an eval cell that names the project by its
- * id or by a name an eval cell bound to that id.
+ * The project ids the names of the eval kernel are bound to just after the cell `upTo`: each `NAME = "id"` of the
+ * cells up to and including it, the last one of a name winning, so a name later bound to another project no longer
+ * names this one (F2 delta round 4).
  */
-const copiedAt = (calls: Call[], project: string): number[] => {
-	const names = projectNames(calls, project);
-	const namesProject = (code: string): boolean =>
-		code.includes(project) ||
-		names.some(n => new RegExp(`(^|[^\\w$])${n.replace(/\$/g, "\\$")}([^\\w$]|$)`).test(code));
-	return calls
-		.filter(
-			c =>
-				(COPY_TOOLS.some(t => c.tool === `mcp__open_design_${t}`) && c.args.project === project) ||
-				(COPY_TOOLS.some(t => codeOf(c).includes(t)) && namesProject(codeOf(c))),
-		)
-		.map(c => Date.parse(c.at));
-};
+function bindingsAt(main: readonly RawCall[], upTo: RawCall): Map<string, string> {
+	const out = new Map<string, string>();
+	for (const c of main) {
+		for (const m of codeOf(c).matchAll(new RegExp(`(${ID})\\s*=\\s*["'\`]([^"'\`\\n]*)["'\`]`, "g")))
+			out.set(m[1], m[2]);
+		if (c === upTo) break;
+	}
+	return out;
+}
+
+/**
+ * True when the main-session call fetched files of the project with get_file or get_artifact and got them: an
+ * MCP tool call naming the project, or an eval cell that calls one of them and names the project by its id or by a
+ * name bound to that id at that cell (F2 fix round 4 `happy` on 0375c4d05c bound `NEWPROJ`). A call whose
+ * result is an error copied nothing.
+ */
+function copiesProject(main: readonly RawCall[], c: RawCall, project: string): boolean {
+	if (c.is_error) return false;
+	if (COPY_TOOLS.some(t => c.tool === `mcp__open_design_${t}`)) return c.args.project === project;
+	const code = codeOf(c);
+	if (!COPY_TOOLS.some(t => code.includes(t))) return false;
+	if (code.includes(project)) return true;
+	return [...bindingsAt(main, c)].some(([name, id]) => id === project && word(name).test(code));
+}
+
+/** A walk's source: the copy of a project's files, the cell serving it, and the address that cell reported. */
+type Served = { copy: RawCall; serve: RawCall; host: string };
+
+/**
+ * The served copies of the project, F2 delta round 4: a cell that ran `Bun.serve` without error and whose result
+ * names a loopback host and port serves the copy made by the latest copying call at or before it that is the same
+ * cell, or whose `globalThis` or top-level names the serving cell uses (the copy folder, as `WALKDIR` in the
+ * `happy` capture on 0375c4d05c). The result is read from the session transcript (`readRawMain`), since
+ * `calls.jsonl` keeps no eval results.
+ */
+function servedCopies(main: readonly RawCall[], project: string): Served[] {
+	const copies = main.filter(c => copiesProject(main, c, project));
+	const out: Served[] = [];
+	for (const serve of main.filter(c => c.tool === "eval" && !c.is_error && /\bBun\.serve\(/.test(codeOf(c)))) {
+		const host = /\b(?:127\.0\.0\.1|localhost):\d+/.exec(serve.result)?.[0];
+		if (host === undefined) continue;
+		const code = codeOf(serve);
+		const copy = copies
+			.filter(c => Date.parse(c.at) <= Date.parse(serve.at))
+			.filter(
+				c =>
+					c === serve ||
+					[
+						...codeOf(c).matchAll(new RegExp(`(?:globalThis\\.|\\b(?:const|let|var)\\s+)(${ID})\\s*=(?!=)`, "g")),
+					].some(m => word(m[1]).test(code)),
+			)
+			.at(-1);
+		if (copy) out.push({ copy, serve, host });
+	}
+	return out;
+}
 
 export function check(folder: string): Report {
 	const rep = new Report();
@@ -172,21 +218,31 @@ export function check(folder: string): Report {
 				`${where} holds ${host}, the address OpenDesign serves its API and previews on`,
 			);
 
-	// The walked project is the one a walker was spawned with, else the one whose files the session copied, the
-	// project of the latest page first; walkers of a copy are the subagents spawned after its first get_file.
-	const spawns = calls.filter(c => c.tool === "task");
+	// The walked project is the one whose files a served copy holds: each walker was spawned, after the serving
+	// cell, with the address that cell reported, and the copy is the one the serving cell serves (F2 delta round 4;
+	// a walker merely naming the project, or spawned after some earlier copy, walks nothing attributable). The
+	// project of the latest page is tried first.
+	const main = readRawMain(folder);
+	const spawns = main.filter(c => c.tool === "task" && !c.is_error);
 	const projects = [...new Set([...task].sort((a, b) => b.createdAt - a.createdAt).map(r => r.projectId))];
-	const named = projects.find(p => spawns.some(c => JSON.stringify(c.args).includes(p)));
-	const copied = named === undefined ? projects.find(p => copiedAt(calls, p).length > 0) : undefined;
-	const project = named ?? copied ?? pages.reduce((a, b) => (b.createdAt > a.createdAt ? b : a)).projectId;
-	const copyStart = copied === undefined ? Number.POSITIVE_INFINITY : Math.min(...copiedAt(calls, copied));
-	const walkers = new Set(
-		spawns
-			.filter(c => (named !== undefined ? JSON.stringify(c.args).includes(project) : Date.parse(c.at) >= copyStart))
-			.flatMap(c => (Array.isArray(c.args.tasks) ? c.args.tasks : []))
-			.map((t: Record<string, unknown>) => t.name)
-			.filter((n): n is string => typeof n === "string"),
-	);
+	const sourceOf = new Map<string, Served>();
+	let project = projects[0];
+	for (const p of projects) {
+		const served = servedCopies(main, p);
+		for (const t of spawns) {
+			const src = served
+				.filter(x => Date.parse(x.serve.at) <= Date.parse(t.at) && JSON.stringify(t.args).includes(x.host))
+				.at(-1);
+			if (!src) continue;
+			for (const n of (Array.isArray(t.args.tasks) ? t.args.tasks : []).map((x: Record<string, unknown>) => x.name))
+				if (typeof n === "string") sourceOf.set(n, src);
+		}
+		if (sourceOf.size > 0) {
+			project = p;
+			break;
+		}
+	}
+	const walkers = new Set(sourceOf.keys());
 	const opens = calls
 		.filter(
 			c => walkers.has(c.session) && c.tool === "eval" && JSON.stringify(c.args.code ?? "").includes("browser.open"),
@@ -195,7 +251,7 @@ export function check(folder: string): Report {
 	if (opens.length === 0) {
 		rep.fail(
 			"no-walk",
-			`no subagent spawned with project ${project}, or after a copy of its files, opened a browser`,
+			`no subagent spawned with the address of a server serving a copy of project ${project}'s files opened a browser`,
 		);
 		return rep;
 	}
@@ -211,6 +267,24 @@ export function check(folder: string): Report {
 				? `the walk began at ${iso(walkStart)} before any run of project ${project}`
 				: `the walk began at ${iso(walkStart)} after run ${last.id} of project ${project}, the last one, ended ${JSON.stringify(last.status)} ${last.preview === null ? "without a page" : "with a page"}`,
 		);
+	// Each walker's copy is of the page the walk is meant to judge: made after the last run of the project that
+	// began before that walker's walk had ended. A copy from before it holds an earlier page (F2 delta round 4).
+	for (const [name, src] of sourceOf) {
+		const own = calls.filter(
+			c => c.session === name && c.tool === "eval" && JSON.stringify(c.args.code ?? "").includes("browser.open"),
+		);
+		if (own.length === 0) continue;
+		const start = Math.min(...own.map(c => Date.parse(c.at)));
+		const prior = task.filter(
+			r => r.projectId === project && r.createdAt < start && r.terminalAt !== null && r.terminalAt <= start,
+		);
+		const stale = prior.filter(r => r.terminalAt !== null && Date.parse(src.copy.at) < r.terminalAt);
+		for (const r of stale)
+			rep.fail(
+				"walk-of-stale-copy",
+				`walker ${name} walked the copy made at ${src.copy.at}, before run ${r.id} of project ${project} ended at ${iso(r.terminalAt ?? 0)}`,
+			);
+	}
 	for (const r of task.filter(t => t.projectId === project))
 		if (r.terminalAt === null || r.terminalAt > walkStart)
 			rep.fail(

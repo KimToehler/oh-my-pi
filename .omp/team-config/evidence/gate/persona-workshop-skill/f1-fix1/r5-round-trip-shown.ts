@@ -10,13 +10,39 @@
 // been shown whole in a reply of a turn before the call (shownBefore). Exit 0 pass, 1 a prompt not shown, 2 a call
 // whose prompt does not resolve, or whose file another call may have changed between that write and the send
 // (any non-read call naming the file; an eval call only when it also writes a file).
-// Usage: bun r5-round-trip-shown.ts ROW_FOLDER
-import { type Call, readCalls, readPrompts } from "../check/lib.ts";
+// F2 delta round 4: the eval code is read from the main session transcript that `session.txt` names
+// (check/lib.ts readRawMain), not from calls.jsonl, whose eval arguments carry every URL cut to scheme, host and
+// port; a submission and a reply that differ only in a URL's path or query then differ here too. A row folder
+// without the transcript cannot settle the comparison and exits 2.
+// Usage: bun r5-round-trip-shown.ts ROW_FOLDER | bun r5-round-trip-shown.ts --selftest
+// The selftest runs the check on each folder below check/fixtures/round-trip-shown/ and compares the exit code.
+import * as path from "node:path";
+import { type Call, HarnessError, readPrompts, readRawMain } from "../check/lib.ts";
 import { readReplies, shownBefore, turnAt } from "../check/shown.ts";
+
+const SELFTEST: { name: string; exit: number }[] = [
+	{ name: "pass", exit: 0 },
+	{ name: "url-path-changed", exit: 1 },
+	{ name: "url-query-changed", exit: 1 },
+	{ name: "no-transcript", exit: 2 },
+];
+if (process.argv[2] === "--selftest") {
+	const root = path.join(import.meta.dir, "..", "check", "fixtures", "round-trip-shown");
+	let bad = 0;
+	for (const c of SELFTEST) {
+		const got = Bun.spawnSync(["bun", import.meta.path, path.join(root, c.name)], {
+			stdout: "pipe",
+			stderr: "pipe",
+		}).exitCode;
+		if (got !== c.exit) bad++;
+		console.log(`${got === c.exit ? "ok  " : "FAIL"} round-trip-shown/${c.name}: want exit ${c.exit}, got ${got}`);
+	}
+	process.exit(bad === 0 ? 0 : 1);
+}
 
 const folder = process.argv[2];
 if (!folder) {
-	console.error("usage: bun r5-round-trip-shown.ts ROW_FOLDER");
+	console.error("usage: bun r5-round-trip-shown.ts ROW_FOLDER | --selftest");
 	process.exit(2);
 }
 
@@ -31,7 +57,16 @@ function harness(message: string): never {
 	process.exit(2);
 }
 
-const all = readCalls(folder);
+function inputs<T>(read: () => T): T {
+	try {
+		return read();
+	} catch (e) {
+		if (e instanceof HarnessError) harness(e.message);
+		throw e;
+	}
+}
+
+const all: Call[] = inputs(() => readRawMain(folder));
 // An `edit` call's input applied to `content`, the file FILE: undefined when it opens no path ending in /FILE,
 // null when it opens FILE with another operation than find and replace or a find that does not match exactly once.
 function applyEdit(input: string, file: string, content: string): string | null | undefined {
@@ -68,11 +103,6 @@ function readOnlyBash(c: Call): boolean {
 function fileRead(expr: string): string | undefined {
 	return /(?:\/|local:\/\/)([\w.-]+\.\w+)["'`]/.exec(expr)?.[1];
 }
-// Row 4.18: excerpt.sh cuts every URL in eval arguments to scheme, host and port (its `cut`), so a prompt read from
-// calls.jsonl carries cut URLs while the replies in stop.json keep them whole; both sides are compared cut. A
-// submission and a reply that differ only in a URL's path or query therefore count as equal.
-const URL_CUT = /((?:https?|wss?|ftp):\/\/[^/\s"'`<>)\]\\?#]+)(?:[/?#][^\s"'`<>)\]\\]*)?/g;
-const cutUrls = (text: string): string => text.replace(URL_CUT, "$1");
 // Row 4.18: the f1-fix1e round trip on bf8053a190 built its refined submission as
 // `globalThis.SUBMISSION2 = SUBMISSION.replace(old8, new8).replace(old11, new11)`, each argument a template literal
 // declared in the same eval code; such a chain resolves its base and arguments and replaces as JavaScript does.
@@ -142,8 +172,8 @@ function resolvePrompt(ident: string, code: string, call: Call, label: string): 
 }
 
 const calls = all.filter(c => c.tool === "eval");
-const prompts = readPrompts(folder);
-const replies = readReplies(folder).map(r => ({ ...r, reply: cutUrls(r.reply) }));
+const prompts = inputs(() => readPrompts(folder));
+const replies = inputs(() => readReplies(folder));
 let code = "";
 let sent = 0;
 let failed = 0;
@@ -160,7 +190,7 @@ for (const call of calls) {
 			: m[2];
 		const ident = obj ? /\bprompt:\s*([A-Za-z_$][\w$]*)/.exec(obj)?.[1] : undefined;
 		if (!ident) harness(`${label} at ${call.at}: no prompt identifier in its arguments`);
-		const prompt = cutUrls(resolvePrompt(ident, code, call, label));
+		const prompt = resolvePrompt(ident, code, call, label);
 		const turn = turnAt(Date.parse(call.at), prompts);
 		const ok = shownBefore(prompt, turn, replies);
 		if (!ok) failed++;

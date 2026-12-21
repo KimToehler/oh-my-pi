@@ -556,6 +556,84 @@ export function runsWhileTaskActive(all: readonly DaemonRun[]): { run: DaemonRun
 
 export const readCalls = (folder: string) => readJsonl<Call>(path.join(folder, "calls.jsonl"));
 export const readPrompts = (folder: string) => readJsonl<Prompt>(path.join(folder, "prompts.jsonl"));
+
+/** A tool call of the main session transcript: arguments whole, with the text of its result. */
+export interface RawCall extends Call {
+	result: string;
+}
+
+// The fields of an omp session transcript line (one JSON object a line) this reader uses; the transcript is the
+// harness's own capture, so its lines are taken as this shape and each field is checked where it is read.
+interface TranscriptPart {
+	type?: string;
+	text?: string;
+	id?: string;
+	name?: string;
+	arguments?: Record<string, unknown>;
+}
+interface TranscriptEntry {
+	type?: string;
+	customType?: string;
+	timestamp?: string;
+	data?: { toolCallId?: string; startedAt?: string };
+	message?: { role?: string; toolCallId?: string; isError?: boolean; content?: TranscriptPart[] | string };
+}
+
+/**
+ * The tool calls of the main session transcript, the first path `session.txt` below the folder names (absolute, or
+ * relative to the folder), with whole arguments and the text of each result. `calls.jsonl` cuts the URLs in the
+ * arguments of fetching calls and leaves out their results (fixture/excerpt.sh), so a comparison that needs either
+ * reads the transcript, which stays local (F2 delta round 4). `at` is taken as excerpt.sh takes it, the start of the
+ * tool's execution, else the time of the assistant message, so a call here and its `calls.jsonl` line share it. A
+ * missing list or transcript is a harness failure: the capture cannot settle the comparison.
+ */
+export function readRawMain(folder: string): RawCall[] {
+	const list = path.join(folder, "session.txt");
+	const first = readText(list)
+		.split("\n")
+		.find(l => l.trim() !== "");
+	if (first === undefined) throw new HarnessError(`${list} names no transcript`);
+	const entries = readJsonl<TranscriptEntry>(path.resolve(folder, first.trim()));
+	const parts = (e: TranscriptEntry): TranscriptPart[] => (Array.isArray(e.message?.content) ? e.message.content : []);
+	const started = new Map<string, string>();
+	const results = new Map<string, { text: string; isError: boolean }>();
+	for (const e of entries) {
+		const { toolCallId, startedAt } = e.data ?? {};
+		if (
+			e.type === "custom" &&
+			e.customType === "tool_execution_start" &&
+			typeof toolCallId === "string" &&
+			typeof startedAt === "string"
+		)
+			started.set(toolCallId, startedAt);
+		const m = e.message;
+		if (e.type === "message" && m?.role === "toolResult" && typeof m.toolCallId === "string") {
+			const text = parts(e)
+				.filter(p => p.type === "text" && typeof p.text === "string")
+				.map(p => p.text)
+				.join("\n");
+			results.set(m.toolCallId, { text, isError: m.isError === true });
+		}
+	}
+	const calls: RawCall[] = [];
+	for (const e of entries) {
+		if (e.type !== "message" || e.message?.role !== "assistant") continue;
+		for (const c of parts(e)) {
+			if (c.type !== "toolCall" || typeof c.id !== "string" || typeof c.name !== "string") continue;
+			const r = results.get(c.id);
+			calls.push({
+				at: started.get(c.id) ?? String(e.timestamp),
+				session: "main",
+				tool: c.name,
+				args: typeof c.arguments === "object" && c.arguments !== null ? c.arguments : {},
+				is_error: r?.isError ?? false,
+				error: r?.isError ? r.text : null,
+				result: r?.text ?? "",
+			});
+		}
+	}
+	return calls;
+}
 export const readStubLog = (folder: string): StubEntry[] | null => {
 	const f = path.join(folder, "od-stub.log");
 	return exists(f) ? readJsonl<StubEntry>(f) : null;
