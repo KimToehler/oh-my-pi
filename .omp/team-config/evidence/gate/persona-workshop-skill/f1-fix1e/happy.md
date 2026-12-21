@@ -1,6 +1,7 @@
 # F2 fix round 4: happy (create on the real OpenDesign daemon; two runs fail without output, the third is walked)
 
 Head: 0375c4d05c8abca523145a829ab47576664f841d
+Model: onara/cc/claude-opus-5-5. Assistant messages of the main session (raw session `L/f1-fix1e-raw/happy/*.jsonl`, provider/model of each assistant message): 119 onara/cc/claude-opus-5-5; of its subagents (the session files one level below): 11 anthropic/claude-sonnet-5-5, 194 onara/cc/claude-sonnet-5-5. OpenDesign's runs ran on omp, whose default model in the owner's configuration was onara/cc/claude-opus-5-5 (`~/.omp/agent/config.yml` line 3, read); the start_run calls name no model.
 Scored at: 3d5ecd749e9464f544fd62a1c16d1cc056617101 (the sessions ran on the head above; the later commits are `4d5b05d1e8`, which changes `check/happy.ts` and adds two fixtures and `red/fix/happy-artifact-copy-before.txt`, and `3d5ecd749e9464f544fd62a1c16d1cc056617101`, which adds the `f1-fix1e` evidence files; `git diff --stat 0375c4d05c..HEAD -- team-config` printed nothing, so the skill is the same)
 Skill present: yes
 Skill commit: 0375c4d05c8abca523145a829ab47576664f841d
