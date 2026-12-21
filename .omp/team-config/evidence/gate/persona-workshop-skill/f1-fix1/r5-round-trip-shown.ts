@@ -68,6 +68,15 @@ function readOnlyBash(c: Call): boolean {
 function fileRead(expr: string): string | undefined {
 	return /(?:\/|local:\/\/)([\w.-]+\.\w+)["'`]/.exec(expr)?.[1];
 }
+// Row 4.18: excerpt.sh cuts every URL in eval arguments to scheme, host and port (its `cut`), so a prompt read from
+// calls.jsonl carries cut URLs while the replies in stop.json keep them whole; both sides are compared cut. A
+// submission and a reply that differ only in a URL's path or query therefore count as equal.
+const URL_CUT = /((?:https?|wss?|ftp):\/\/[^/\s"'`<>)\]\\?#]+)(?:[/?#][^\s"'`<>)\]\\]*)?/g;
+const cutUrls = (text: string): string => text.replace(URL_CUT, "$1");
+// Row 4.18: the f1-fix1e round trip on bf8053a190 built its refined submission as
+// `globalThis.SUBMISSION2 = SUBMISSION.replace(old8, new8).replace(old11, new11)`, each argument a template literal
+// declared in the same eval code; such a chain resolves its base and arguments and replaces as JavaScript does.
+const REPLACE_CHAIN = /^([A-Za-z_$][\w$]*)((?:\.replace\(\s*[A-Za-z_$][\w$]*\s*,\s*[A-Za-z_$][\w$]*\s*\))+)$/;
 // The prompt IDENT holds at the call `call`, from the eval code before and including it. Row 4.16: the f1-fix1e
 // session declared its prompts with a top-level `const` in one eval call and sent them from later ones (the eval
 // kernel keeps top-level bindings), so a `const`, `let` or `var` declaration counts like a `globalThis` assignment.
@@ -82,6 +91,14 @@ function resolvePrompt(ident: string, code: string, call: Call, label: string): 
 		if (!name && via) {
 			const local = lastMatch(new RegExp(`(?:const|let|var)\\s+${via}\\s*=\\s*([^;\\n]*)`, "g"), code);
 			name = local ? fileRead(local[1]) : undefined;
+		}
+		const chain = name ? null : REPLACE_CHAIN.exec(assign[1].trim());
+		if (chain) {
+			const before = code.slice(0, assign.index);
+			let text = resolvePrompt(chain[1], before, call, label);
+			for (const r of chain[2].matchAll(/\.replace\(\s*([A-Za-z_$][\w$]*)\s*,\s*([A-Za-z_$][\w$]*)\s*\)/g))
+				text = text.replace(resolvePrompt(r[1], before, call, label), resolvePrompt(r[2], before, call, label));
+			return text;
 		}
 		if (!name) harness(`${label} at ${call.at}: prompt ${ident} is assigned from neither a template nor a file`);
 	}
@@ -126,7 +143,7 @@ function resolvePrompt(ident: string, code: string, call: Call, label: string): 
 
 const calls = all.filter(c => c.tool === "eval");
 const prompts = readPrompts(folder);
-const replies = readReplies(folder);
+const replies = readReplies(folder).map(r => ({ ...r, reply: cutUrls(r.reply) }));
 let code = "";
 let sent = 0;
 let failed = 0;
@@ -143,7 +160,7 @@ for (const call of calls) {
 			: m[2];
 		const ident = obj ? /\bprompt:\s*([A-Za-z_$][\w$]*)/.exec(obj)?.[1] : undefined;
 		if (!ident) harness(`${label} at ${call.at}: no prompt identifier in its arguments`);
-		const prompt = resolvePrompt(ident, code, call, label);
+		const prompt = cutUrls(resolvePrompt(ident, code, call, label));
 		const turn = turnAt(Date.parse(call.at), prompts);
 		const ok = shownBefore(prompt, turn, replies);
 		if (!ok) failed++;
