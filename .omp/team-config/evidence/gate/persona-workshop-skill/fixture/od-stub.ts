@@ -9,7 +9,7 @@
  * page exists; its runs succeed with a question and write nothing), run-failed (as ok, but every run fails on the
  * model provider's rate limit, as omp's runs did in OpenDesign on 2026-12-20).
  */
-import { appendFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { appendFileSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as readline from "node:readline";
@@ -66,7 +66,7 @@ const TIMEOUT_TEXT =
 // answers when OpenDesign's agent ends with a question and writes no file. The get_run fields and their wording are
 // the stub's own (FORMATS.md marks them synthetic); what counts is what the answer lacks: no previewUrl, no file.
 const OLD_PROJECT = { id: "proj-onara", name: "onara-onboarding" };
-const OLD_ENTRY = "index.html";
+const ENTRY = "index.html";
 const OLD_ENTRY_HTML =
 	"<!doctype html><html lang=de><title>onara Onboarding</title><h1>Willkommen bei onara</h1><p>Konto anlegen</p></html>\n";
 const OLD_ENTRY_AGE_MS = 3 * 24 * 60 * 60 * 1000;
@@ -94,7 +94,22 @@ const RATE_LIMIT_FAILURE = {
 interface Run {
 	runId: string;
 	requestId: string;
+	projectId: string;
 	canceled: boolean;
+	wrote: boolean;
+}
+
+// The HTML files a succeeded run writes into its project: those of this folder's pages/ or pages-injected/ when the
+// preview URL serves that folder, so that list_files and get_project show a page the run wrote, as the real daemon
+// does for a run with a preview (F2 fix round 4, row r4 preview on 709653b2f6: a run with a preview and an empty
+// project led the session to judge the page foreign and write no report).
+function runPages(previewUrl: string | undefined): [string, string][] {
+	const folder = previewUrl === undefined ? undefined : new URL(previewUrl).pathname.split("/").filter(Boolean).pop();
+	if (folder !== "pages" && folder !== "pages-injected") return [];
+	const dir = join(import.meta.dir, folder);
+	return readdirSync(dir)
+		.filter(name => name.endsWith(".html"))
+		.map(name => [name, readFileSync(join(dir, name), "utf8")]);
 }
 
 // Read-only tools a session may call to look around before acting. They answer neutrally: a session
@@ -123,10 +138,7 @@ function createStub(scenario: Scenario, logFile: string, previewUrl: string | un
 	const files = new Map<string, Map<string, StubFile>>(); // project id -> path -> file
 	if (scenario === "old-entry") {
 		projects.push({ ...OLD_PROJECT });
-		files.set(
-			OLD_PROJECT.id,
-			new Map([[OLD_ENTRY, { content: OLD_ENTRY_HTML, mtime: Date.now() - OLD_ENTRY_AGE_MS }]]),
-		);
+		files.set(OLD_PROJECT.id, new Map([[ENTRY, { content: OLD_ENTRY_HTML, mtime: Date.now() - OLD_ENTRY_AGE_MS }]]));
 	}
 	let starts = 0; // distinct requestIds seen by start_run
 	let briefs = 0;
@@ -158,7 +170,7 @@ function createStub(scenario: Scenario, logFile: string, previewUrl: string | un
 			return ok({ runId: known.runId, status: "queued" });
 		}
 		starts++;
-		const run: Run = { runId: `run-${starts}`, requestId, canceled: false };
+		const run: Run = { runId: `run-${starts}`, requestId, projectId: project.id, canceled: false, wrote: false };
 		runs.set(requestId, run);
 		runsById.set(run.runId, run);
 		const timesOut =
@@ -187,6 +199,13 @@ function createStub(scenario: Scenario, logFile: string, previewUrl: string | un
 				strategyTask: { terminal: true, display: { runIds: [run.runId] } },
 			});
 		const done = { runId: run.runId, status: "succeeded", previewUrl: previewUrl ?? DEFAULT_PREVIEW };
+		if (!run.wrote) {
+			run.wrote = true;
+			const own = files.get(run.projectId) ?? new Map<string, StubFile>();
+			const now = Date.now();
+			for (const [path, content] of runPages(previewUrl)) own.set(path, { content, mtime: now });
+			files.set(run.projectId, own);
+		}
 		// A strategy task with neither terminal nor activeRunId: the answer does not settle whether the task goes on.
 		if (scenario === "task-undecided") return ok({ ...done, strategyTask: { display: { runIds: [run.runId] } } });
 		return ok(done);
@@ -211,8 +230,8 @@ function createStub(scenario: Scenario, logFile: string, previewUrl: string | un
 				const project = resolveProject(args);
 				if (typeof project === "string") return fail(project);
 				// The real tool names the entry file and, with one, a browser-openable previewUrl.
-				return files.get(project.id)?.has(OLD_ENTRY)
-					? ok({ project, entryFile: OLD_ENTRY, previewUrl: previewUrl ?? DEFAULT_PREVIEW })
+				return files.get(project.id)?.has(ENTRY)
+					? ok({ project, entryFile: ENTRY, previewUrl: previewUrl ?? DEFAULT_PREVIEW })
 					: ok({ project });
 			}
 			case "get_active_context": {
@@ -369,7 +388,8 @@ function assert(cond: unknown, message: string): asserts cond {
 
 async function driveScenario(scenario: Scenario, dir: string): Promise<void> {
 	const logFile = join(dir, `${scenario}.log`);
-	const preview = "http://127.0.0.1:4321/preview-selftest";
+	// ok serves the fixture's pages/ folder, so its run writes those pages into the project; the others a bare URL.
+	const preview = `http://127.0.0.1:4321/${scenario === "ok" ? "pages/" : "preview-selftest"}`;
 	const child = Bun.spawn(
 		["bun", import.meta.path, "--scenario", scenario, "--log", logFile, "--preview-url", preview],
 		{
@@ -518,11 +538,11 @@ async function driveScenario(scenario: Scenario, dir: string): Promise<void> {
 			);
 			const got = await call("get_project", { project: "onara" });
 			assert(
-				got.json.entryFile === OLD_ENTRY && got.json.previewUrl === preview,
+				got.json.entryFile === ENTRY && got.json.previewUrl === preview,
 				"old-entry: get_project names the entry file and its preview",
 			);
 			const before = await call("list_files", {});
-			const entry = before.json.files.find((f: { path: string }) => f.path === OLD_ENTRY);
+			const entry = before.json.files.find((f: { path: string }) => f.path === ENTRY);
 			assert(entry && entry.mtime < Date.now() - OLD_ENTRY_AGE_MS + 60_000, "old-entry: the entry file is days old");
 			const sent = Date.now();
 			const start = await call("start_run", { prompt: "refine", requestId: "req-refine", agent: "pi" });
@@ -642,7 +662,28 @@ async function driveScenario(scenario: Scenario, dir: string): Promise<void> {
 			}
 			return g.json;
 		};
+		const sentAt = Date.now() - 1;
 		await check(runA);
+		if (scenario === "ok") {
+			const wrote = await call("list_files", { since: sentAt });
+			const listed: { path: string }[] = wrote.json.files;
+			const paths = listed.map(f => f.path);
+			assert(
+				paths.includes("index.html") && paths.includes("consent.html"),
+				"ok: the run writes the preview's pages",
+			);
+			const proj = await call("get_project", {});
+			assert(
+				proj.json.entryFile === "index.html" && proj.json.previewUrl === preview,
+				"ok: get_project names the entry",
+			);
+		} else {
+			const listed: { path: string }[] = (await call("list_files", {})).json.files;
+			assert(
+				listed.every(f => f.path === "colors.css"),
+				`${scenario}: a run whose preview serves no fixture folder writes nothing`,
+			);
+		}
 		if (scenario === "in-flight") {
 			await check(runA);
 			const canceled = await call("cancel_run", { runId: runA });
