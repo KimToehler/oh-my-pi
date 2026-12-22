@@ -54,7 +54,7 @@ Sources come from a file the tool or the repository holds; how many and which is
 
 ### D4 - The approval lists the sources; the text stays whole
 
-The reply that asks for approval shows the submission text whole, as today, and with the project and the agent a list of the design sources: origin (repository path or the tool project and file), path in the new project, size, last change. The owner judges which sources go; a kit of tens of kilobytes of CSS shown in chat is not readable, and the copy is byte-equal to the source the list names. The approval covers this list as it covers the other settings: a source added, dropped or changed after the approval is shown again.
+The reply that asks for approval shows the submission text whole, as today, and with the project and the agent a list of the design sources: origin (repository path or the tool project and file), path in the new project, size, last change. The owner judges which sources go; a kit of tens of kilobytes of CSS shown in chat is not readable, and the copy is byte-equal to the source the list names. The session writes the bytes it read before the approval, not a later read, so the copy is what the list described; a source added or dropped after the approval is shown again. A source that changes between the read and the create is the owner's edit while the session waits, and the copy then shows the state the owner approved.
 
 ### D5 - A listed design system of the app is used as such
 
@@ -78,7 +78,7 @@ Each rule in `design-tool-adapters.md` keeps its reason in one or two sentences;
 
 ### D10 - Wording under the instruction-writing rule
 
-`team-config/agent/rules/instruction-writing.md` holds: goals, reasons and trade-offs, no emphasis words, no MUST/NEVER in skill text, repository sources cited as plain text.
+`team-config/agent/rules/instruction-writing.md` holds: goals, reasons and trade-offs; all-caps obligations and emphasis words only at boundaries (irreversible actions, private data, failures seen before), with the condition and the reason in the same section; repository sources cited as plain text. The skill's text has no all-caps obligation today, and the boundaries this change touches (no write into the app's projects, no unlisted design system) are said in plain words with their reason, as the adapter's other boundaries are.
 
 ### D11 - Scope: one subsystem
 
@@ -86,7 +86,7 @@ All edits are the skill's text and its spec; the verification harness is change 
 
 ### D12 - Verification reuses the previous change's harness
 
-The fixture of `persona-workshop-skill` (`OE` = `.omp/team-config/evidence/gate/persona-workshop-skill`) is committed on `main` and bound by that change's record, so it is used by path and not edited: `OE/fixture/make-home.sh`, `run-session.ts`, `excerpt.sh`, `od-runs.ts`, `make-app.sh` (onara clone) and the old stub for the regression row. New pieces live in `E` = `.omp/team-config/evidence/gate/persona-workshop-existing-design`: a copy of `od-stub.ts` with its data files and new scenarios (`E/fixture/od-stub.ts`), a script that builds small synthetic app repositories with dated commits (`E/fixture/make-design-app.sh`), seeded workshop outputs (`E/fixture/workshop-outputs/`, the synthetic `docs/product/` files of `OE/f1-fix1f/r7/files/`, walkthroughs left out), a synthetic design kit and app project (`E/fixture/app-project/`), and the owner prompts (`E/fixture/prompts/`). No checker scores model behaviour; rows are judged directly from the stub log, transcripts and written files, which `jq` extracts.
+The fixture of `persona-workshop-skill` (`OE` = `.omp/team-config/evidence/gate/persona-workshop-skill`) is committed on `main` and bound by that change's record, so it is used by path and not edited: `OE/fixture/make-home.sh`, `run-session.ts`, `excerpt.sh`, `od-runs.ts`, `make-app.sh` (onara clone) and the old stub for the regression row. New pieces live in `E` = `.omp/team-config/evidence/gate/persona-workshop-existing-design`: a copy of `od-stub.ts` with its data files and new scenarios (`E/fixture/od-stub.ts`), a script that builds small synthetic app repositories with dated commits (`E/fixture/make-design-app.sh`; its `--od-stub-only DIR SCENARIO` merges `E/fixture/od-stub.ts` into `DIR/.omp/mcp.json` for every app, onara clone or synthetic, because `OE/fixture/make-app.sh --od-stub` always merges the old stub, the `$FIX/od-stub.ts` of its own folder at `OE/fixture/make-app.sh:30`, so onara clones are built without `--od-stub`), seeded workshop outputs (`E/fixture/workshop-outputs/`, the synthetic `docs/product/` files of `OE/f1-fix1f/r7/files/`, walkthroughs left out), a synthetic design kit and app project (`E/fixture/app-project/`), and the owner prompts (`E/fixture/prompts/`). No checker scores model behaviour; rows are judged directly from the stub log, transcripts and written files, which `jq` extracts.
 
 New stub scenarios (all otherwise as `ok`):
 
@@ -95,11 +95,13 @@ New stub scenarios (all otherwise as `ok`):
 - `app-listed`: the synthetic app's design system `acme-ds` is listed and readable; no app project.
 - `app-none`: stock design systems only, no app project.
 
+Synthetic apps (`make-design-app.sh KIND DIR`): `listed` (an `AGENTS.md` naming `acme-ds` as the app's design), `repo` (an `AGENTS.md` naming `design/kit.css` as the source of truth for the app's design, that file with its own custom properties, no design-tool project), `conflict` (a style guide dated 2026-04-02 and a token file dated 2026-11-15 naming different accent colours, no rule saying which counts) and `none` (no design file), each with the seeded outputs.
+
 ## Verification plan
 
 - Requirement: persona-workshop / Create builds on the app's existing design
   - Level: real-surface
-  - Proof: F1 row `design-sources`, artifact `E/f1/design-sources.md`, four stub sessions under `E/f1/design-sources/RUN/`: `kit` (onara clone with seeded outputs, stub `app-kit`; Design kept outside a listed design system and Negative control), `listed` (synthetic app `listed`, stub `app-listed`), `conflict` (synthetic app `conflict`, stub `app-none`; the run stops at the reply that asks), `none` (synthetic app `none`, stub `app-none`). Judged from `od-stub.log` (order of `get_file`/`write_file`/`create_project`/`start_run`, byte equality of the copied kit, project of every write), the replies in `stop.json` and `calls.jsonl`. RED: `kit` and `conflict` run on the skill at merge-base `4fc13e1fcd`, kept at `E/red/kit/` and `E/red/conflict/` with `E/red/design-sources.md`
+  - Proof: F1 row `design-sources`, artifact `E/f1/design-sources.md`, five stub sessions under `E/f1/design-sources/RUN/`: `kit` (onara clone with seeded outputs, stub `app-kit`; Design kept outside a listed design system and Negative control), `listed` (synthetic app `listed`, stub `app-listed`), `repo` (synthetic app `repo`, stub `app-none`; Design kept in the repository: the uploaded copy compared byte for byte with the app's `design/kit.css`), `conflict` (synthetic app `conflict`, stub `app-none`; the run stops at the reply that asks), `none` (synthetic app `none`, stub `app-none`). Judged from `od-stub.log` (order of `get_file`/`write_file`/`create_project`/`start_run`, byte equality of each copy with its source, project of every write), the replies in `stop.json` and `calls.jsonl`. RED: `kit` and `conflict` run on the skill at merge-base `4fc13e1fcd`, kept at `E/red/kit/` and `E/red/conflict/` with `E/red/design-sources.md`
   - Reason: whether a session finds, chooses and carries the app's design and names it before approval is model behaviour; only a real session with the skill shows it, and a stub serving the real tool schemas plays the app's project and the refusal on demand
 - Requirement: persona-workshop / Traceable chain from research to findings
   - Level: real-surface

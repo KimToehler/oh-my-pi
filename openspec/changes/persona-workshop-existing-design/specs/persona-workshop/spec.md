@@ -9,6 +9,11 @@ Before the first create for an app, the adapter SHALL look for the app's design 
 - **WHEN** the app's repository rules name its own design-tool project as the source of truth for its design, that project holds a design kit, and the design system the project names is not among those the tool lists to the session
 - **THEN** the session reads the kit, writes a copy of it into the new project before the run starts, tells the run in the submission to follow it, names the kit's origin, its path in the new project and its size in the reply that asks for approval, and sends no create naming the unlisted design system
 
+#### Scenario: Design kept in the repository
+
+- **WHEN** the app's repository rules name a style file in the repository as the source of truth for its design, the app has no design-tool project, and none of the design systems the tool lists is the app's
+- **THEN** the session writes a copy of that file, byte-equal to the file in the repository, into the new project before the run starts, tells the run in the submission to follow it, and names its repository path, its path in the new project and its size in the reply that asks for approval
+
 #### Scenario: The app's design system is listed
 
 - **WHEN** the app's rules name a design system that the tool lists to the session as authoritative
