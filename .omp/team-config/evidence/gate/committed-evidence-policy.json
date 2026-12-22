@@ -1,0 +1,127 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/committed-evidence-policy",
+  "plan_sha256": "53c7f204f425ee904ce214efe86159fd79f42702d0389cf88696d8207abc3301",
+  "reviewed_sha": "8171af7bc0cf59d20316080573b45523103d8ffe",
+  "diff_base": "f650ae26f0bb3f8fee42c165df0b3204a99c2c8c",
+  "reviewers_run": [
+    "implementation-audit",
+    "strategic-risk-review"
+  ],
+  "decision_reason": "Class auth-secrets-pii requires both invocations: the wave 2 auditor reported a security delta for the guidance harness, which passes existing provider credential commands into disposable agent directories.",
+  "mandatory_class": "auth-secrets-pii",
+  "implementation_models": [
+    "anthropic/claude-opus-5-6"
+  ],
+  "qa": [
+    {
+      "name": "min-happy",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/committed-evidence-policy/f1/min-happy.md",
+      "artifact_sha256": "57d516e51a59d0ac7cefc76fa33d5aea3a92f2baf9fba34c0dc8c4f6600bf6b2"
+    },
+    {
+      "name": "min-edge",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/committed-evidence-policy/f1/min-edge.md",
+      "artifact_sha256": "cea6e13e5446d81f8df861fb7c511b32ca2fa783c7bdd7618905df095ac0efde"
+    },
+    {
+      "name": "min-regression",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/committed-evidence-policy/f1/min-regression.md",
+      "artifact_sha256": "1c048b0d7cf6fdaec7d0fff999c672dc3d4e808041a25437f79b4d4b460568dd"
+    },
+    {
+      "name": "req-type-size",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/committed-evidence-policy/f1/req-type-size.md",
+      "artifact_sha256": "64cb333f0f6883c1bf330888d2ea2f786b6426a74266d10b092a3d3a41cc05d5"
+    },
+    {
+      "name": "req-total",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/committed-evidence-policy/f1/req-total.md",
+      "artifact_sha256": "8c8682e29bdd5a2d5fc029cf7482aeb1e792f51f5d2ad4e28a5659541ab1075d"
+    },
+    {
+      "name": "req-transcript",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/committed-evidence-policy/f1/req-transcript.md",
+      "artifact_sha256": "ef068dc1d2b9bc231073b912f1b63f2d94a7064f5110e56d6b432b6ca5d91138"
+    },
+    {
+      "name": "req-snapshot",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/committed-evidence-policy/f1/req-snapshot.md",
+      "artifact_sha256": "1530da8c7f9f4dc83b8ea407687e3322461573f816d1c00c55be26b4b3a51f9a"
+    },
+    {
+      "name": "req-validator",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/committed-evidence-policy/f1/req-validator.md",
+      "artifact_sha256": "0b2a18a4680e6da3bb504c6c3d501765a9dc33126196d0f97d81f72770dc275d"
+    },
+    {
+      "name": "req-raw-dir",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/committed-evidence-policy/f1/req-raw-dir.md",
+      "artifact_sha256": "cf666e6c83d3e06b1229fa116c19692191564cd2c8b76dd934214f597e819173"
+    },
+    {
+      "name": "req-guidance",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/committed-evidence-policy/f1/req-guidance.md",
+      "artifact_sha256": "0966daf367187572c4f4887d2bb55074ad5f92efe9a20f586e8e6cbe61f52a22"
+    },
+    {
+      "name": "req-ignore",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/committed-evidence-policy/f1/req-ignore.md",
+      "artifact_sha256": "bc19defbf30b6650372d7d1440fe0ef360d4aa3de52e11de12df7fff0b3951ba"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    },
+    {
+      "invocation": "strategic-risk-review",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/committed-evidence-policy/wave-3/trailer-implementation-audit.md",
+      "trailer_sha256": "af89f905bc6ce2a7061643c890c0b795c550e351a86de4383552227b91e564c3",
+      "note": ".omp/team-config/evidence/gate/committed-evidence-policy/wave-3/trailer-implementation-audit.md"
+    },
+    {
+      "invocation": "strategic-risk-review",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/committed-evidence-policy/wave-3/trailer-strategic-risk-review.md",
+      "trailer_sha256": "5d2b13f1e51267aeeb1f481d285293e639f41b1452f077cbd8dae3f49adf33ef",
+      "note": ".omp/team-config/evidence/gate/committed-evidence-policy/wave-3/trailer-strategic-risk-review.md"
+    }
+  ],
+  "blockers": [
+    {
+      "id": "B1",
+      "severity": "high",
+      "location": ".omp/team-config/evidence/gate/committed-evidence-policy/qa/check-text.mjs:18",
+      "coverage": "not-testable: the checker was removed; qa/check-evidence.mjs --selftest covers its replacement",
+      "fix_sha": "e3d9f9139178daf0664ac14f3ca8a337fb55a7f5"
+    }
+  ]
+}
