@@ -1,8 +1,9 @@
 /**
  * Model checks of the team-config install.
  *
- * - `checkShippedSelectors` checks every model selector the team config ships (seed `config.yml` and
- *   `agent/agents/*.md`) against the bundled catalog; the installer refuses to install when it finds any.
+ * - `checkShippedSelectors` checks every model selector the team config ships (seed `config.yml`,
+ *   `agent/agents/*.md` and omp's built-in plan-reviewer definition) against the bundled catalog; the installer refuses
+ *   to install when it finds any that does not resolve.
  * - `checkGatePins` resolves the gate agents' pins in an installed agent dir with the shipped resolver and returns a
  *   warning per pin that does not resolve; warnings never fail the install.
  */
@@ -21,6 +22,15 @@ import { PinError, resolvePin } from "../team-config/agent/skills/review-work/sc
 
 /** The agents whose pins the merge gate compares against what ran. */
 export const GATE_AGENTS = ["plan-reviewer", "blocker-verifier", "architecture-oracle", "auditor"] as const;
+
+/**
+ * The one managed file whose source lies outside `team-config/agent/`: omp's built-in plan-reviewer definition, so its
+ * prompt and model exist once. `target` is agent-dir-relative, `source` repository-relative; both `/`-separated.
+ */
+export const BUILT_IN_PLAN_REVIEWER = {
+	target: "agents/plan-reviewer.md",
+	source: "packages/coding-agent/src/prompts/agents/plan-reviewer.md",
+} as const;
 
 const SEED_FILE = "seed/config.yml";
 const AGENTS_DIR = "agent/agents";
@@ -151,10 +161,21 @@ async function agentDefinitionNames(dir: string): Promise<string[]> {
 	}
 }
 
+/** Text of the built-in plan-reviewer definition in `repoDir`; undefined when absent, which the installer refuses on. */
+export async function readBuiltInPlanReviewer(repoDir: string): Promise<string | undefined> {
+	try {
+		return await Bun.file(path.join(repoDir, BUILT_IN_PLAN_REVIEWER.source)).text();
+	} catch (err) {
+		if (isEnoent(err)) return undefined;
+		throw err;
+	}
+}
+
 /**
  * Problem lines for every model selector the team config in `repoDir` ships: the seed's `modelRoles` and
  * `task.agentModelOverrides` values, the keys and entries of its `retry.fallbackChains`, and the `model` of every
- * `agent/agents/*.md`. Empty when all of them name a bundled model with a supported effort.
+ * `agent/agents/*.md` and of the built-in plan-reviewer definition. Empty when all of them name a bundled model with a
+ * supported effort.
  */
 export async function checkShippedSelectors(repoDir: string): Promise<string[]> {
 	const teamConfigDir = path.join(repoDir, "team-config");
@@ -176,12 +197,15 @@ export async function checkShippedSelectors(repoDir: string): Promise<string[]> 
 		problems.push(...checkValue(SEED_FILE, `retry.fallbackChains.${from}`, chain, roles));
 	}
 
+	const checkDefinition = (file: string, text: string) => {
+		const { model } = parseFrontmatter(text).frontmatter;
+		if (model !== undefined) problems.push(...checkValue(file, "model", model, roles));
+	};
 	const agentsDir = path.join(teamConfigDir, AGENTS_DIR);
-	for (const name of await agentDefinitionNames(agentsDir)) {
-		const { frontmatter } = parseFrontmatter(await Bun.file(path.join(agentsDir, name)).text());
-		if (frontmatter.model === undefined) continue;
-		problems.push(...checkValue(`${AGENTS_DIR}/${name}`, "model", frontmatter.model, roles));
-	}
+	for (const name of await agentDefinitionNames(agentsDir))
+		checkDefinition(`${AGENTS_DIR}/${name}`, await Bun.file(path.join(agentsDir, name)).text());
+	const builtIn = await readBuiltInPlanReviewer(repoDir);
+	if (builtIn !== undefined) checkDefinition(BUILT_IN_PLAN_REVIEWER.source, builtIn);
 	return problems;
 }
 

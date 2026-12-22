@@ -3,10 +3,23 @@ import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import { getSupportedEfforts } from "@oh-my-pi/pi-catalog/model-thinking";
 import { getBundledModels } from "@oh-my-pi/pi-catalog/models";
-import { expandRoleAlias, normalizeModelPatternList } from "@oh-my-pi/pi-coding-agent/config/model-resolver";
+import {
+	expandRoleAlias,
+	normalizeModelPatternList,
+	resolveEffectiveAgentModelSelection,
+} from "@oh-my-pi/pi-coding-agent/config/model-resolver";
 import { MAX_THINKING_SUFFIX_OPTIONS, parseModelString } from "@oh-my-pi/pi-coding-agent/config/model-selector";
-import { isEnoent, parseFrontmatter, TempDir } from "@oh-my-pi/pi-utils";
-import { type InstallOptions, installTeamConfig, runInstall, teamConfigTargets } from "./install-team-config";
+import { getBundledAgent } from "@oh-my-pi/pi-coding-agent/task/agents";
+import { discoverAgents } from "@oh-my-pi/pi-coding-agent/task/discovery";
+import { __saveDirsForTests, isEnoent, parseFrontmatter, setAgentDir, TempDir } from "@oh-my-pi/pi-utils";
+import { resolvePin } from "../team-config/agent/skills/review-work/scripts/reviewer-pin.mjs";
+import {
+	type InstallOptions,
+	type InstallReport,
+	installTeamConfig,
+	runInstall,
+	teamConfigTargets,
+} from "./install-team-config";
 import { checkShippedSettingReferences } from "./team-config-settings";
 
 const dirs: TempDir[] = [];
@@ -14,20 +27,45 @@ afterEach(async () => {
 	await Promise.all(dirs.splice(0).map(dir => dir.remove()));
 });
 
-async function setup(files: Record<string, string>) {
+const REPO_DIR = path.join(import.meta.dir, "..");
+/** Where the checkout keeps omp's built-in plan-reviewer definition, and where the installer puts it. */
+const BUILT_IN = "packages/coding-agent/src/prompts/agents/plan-reviewer.md";
+const INSTALLED = "agents/plan-reviewer.md";
+
+function builtInDefinition(model: string, body = "body"): string {
+	return `---\nname: plan-reviewer\ndescription: reviews plans\nmodel: ${model}\n---\n${body}\n`;
+}
+
+interface Fixture {
+	repoDir: string;
+	agentDir: string;
+	/** The checkout's built-in plan-reviewer definition. */
+	builtIn: string;
+	install: (extra?: Partial<InstallOptions>) => Promise<InstallReport>;
+	/** Path of a file below the checkout's `team-config/`. */
+	repo: (rel: string) => string;
+	/** Path of a file in the agent dir. */
+	agent: (rel: string) => string;
+	read: (file: string) => Promise<string>;
+}
+
+/** A fixture checkout with `files` below `team-config/` and a small built-in plan-reviewer definition. */
+async function setup(files: Record<string, string>): Promise<Fixture> {
 	const tmp = await TempDir.create("team-config-");
 	dirs.push(tmp);
 	const repoDir = path.join(tmp.path(), "repo");
 	const agentDir = path.join(tmp.path(), "agent");
 	await fs.mkdir(path.join(repoDir, "team-config", "agent"), { recursive: true });
 	for (const [rel, content] of Object.entries(files)) await Bun.write(path.join(repoDir, "team-config", rel), content);
+	const builtIn = path.join(repoDir, BUILT_IN);
+	await Bun.write(builtIn, builtInDefinition("openai-codex/gpt-6.1-sol:high"));
 	let run = 0;
 	const install = (extra?: Partial<InstallOptions>) =>
 		installTeamConfig({ repoDir, agentDir, timestamp: `t${++run}`, ...extra });
 	const repo = (rel: string) => path.join(repoDir, "team-config", rel);
 	const agent = (rel: string) => path.join(agentDir, rel);
 	const read = (file: string) => Bun.file(file).text();
-	return { repoDir, agentDir, install, repo, agent, read };
+	return { repoDir, agentDir, builtIn, install, repo, agent, read };
 }
 
 describe("installTeamConfig", () => {
@@ -868,7 +906,8 @@ describe("team config providers", () => {
 
 /** Why `selector` is not one `provider/model` with an effort (`effort` when given), or undefined when it is. */
 function pinProblem(selector: unknown, effort?: string): string | undefined {
-	const patterns = Array.isArray(selector) ? selector : normalizeModelPatternList(String(selector ?? ""));
+	if (Array.isArray(selector)) return "a list, not one model";
+	const patterns = normalizeModelPatternList(String(selector ?? ""));
 	if (patterns.length === 0) return "no model";
 	if (patterns.length > 1) return "several models";
 	const pattern = String(patterns[0]);
@@ -884,17 +923,21 @@ function pinProblem(selector: unknown, effort?: string): string | undefined {
 /** Every pin of an installed agent dir that breaks its spec's rule, as `<setting>: <problem>`; the rules name no model. */
 async function shippedPinProblems(agentDir: string): Promise<string[]> {
 	const config = Bun.YAML.parse(await Bun.file(path.join(agentDir, "config.yml")).text()) as SeededModelConfig;
-	const { frontmatter } = parseFrontmatter(
-		await Bun.file(path.join(agentDir, "agents", "architecture-oracle.md")).text(),
+	const [oracle, reviewer] = await Promise.all(
+		["architecture-oracle.md", "plan-reviewer.md"].map(
+			async name => parseFrontmatter(await Bun.file(path.join(agentDir, "agents", name)).text()).frontmatter,
+		),
 	);
-	const tools = Array.isArray(frontmatter.tools) ? frontmatter.tools.join(", ") : String(frontmatter.tools);
+	const tools = Array.isArray(oracle.tools) ? oracle.tools.join(", ") : String(oracle.tools);
+	const override = config.task?.agentModelOverrides?.["plan-reviewer"];
 	const checks: [setting: string, problem: string | undefined][] = [
-		["task.agentModelOverrides.plan-reviewer", pinProblem(config.task?.agentModelOverrides?.["plan-reviewer"])],
+		["plan-reviewer.md model", pinProblem(reviewer.model)],
+		["task.agentModelOverrides.plan-reviewer", override === undefined ? undefined : `seed sets ${override}`],
 		["modelRoles.default", pinProblem(config.modelRoles?.default, "medium")],
 		["modelRoles.slow", pinProblem(config.modelRoles?.slow, "xhigh")],
 		["modelRoles.plan", pinProblem(config.modelRoles?.plan, "xhigh")],
-		["architecture-oracle.md model", pinProblem(frontmatter.model)],
-		["architecture-oracle.md tools", tools === "read, grep, glob" ? undefined : tools],
+		["architecture-oracle.md model", pinProblem(oracle.model)],
+		["architecture-oracle.md tools", tools === "read, grep, glob" ? undefined : tools || "no tools"],
 	];
 	return checks.flatMap(([setting, problem]) => (problem ? [`${setting}: ${problem}`] : []));
 }
@@ -909,26 +952,38 @@ describe("shipped pins", () => {
 
 	/** Pins that follow the rules on models the team config does not ship; each case breaks one of them. */
 	const valid = {
-		reviewer: "plan-reviewer: anthropic/claude-next:low",
+		reviewer: "model: anthropic/claude-next:low",
+		overrides: "auditor: a/b:high",
 		default: "openai-codex/gpt-next:medium",
 		slow: "openai-codex/gpt-next:xhigh",
 		plan: "anthropic/claude-next:xhigh",
 		model: "model: openai-codex/gpt-next:max",
 		tools: "read, grep, glob",
 	};
-	const REVIEWER = "task.agentModelOverrides.plan-reviewer";
+	const REVIEWER = "plan-reviewer.md model";
 	const cases: [name: string, change: Partial<typeof valid>, problems: string[]][] = [
 		["accepts every role and agent on another model with the efforts kept", {}, []],
-		["reports plan-reviewer without a pin", { reviewer: "auditor: a/b:high" }, [`${REVIEWER}: no model`]],
+		["reports plan-reviewer without a model", { reviewer: "color: blue" }, [`${REVIEWER}: no model`]],
 		[
 			"reports plan-reviewer on a role reference",
-			{ reviewer: 'plan-reviewer: "@advisor"' },
+			{ reviewer: 'model: "@advisor"' },
 			[`${REVIEWER}: role reference @advisor`],
 		],
 		[
-			"reports plan-reviewer without an effort",
-			{ reviewer: "plan-reviewer: a/b" },
-			[`${REVIEWER}: no effort in a/b`],
+			"reports plan-reviewer with several models",
+			{ reviewer: "model: a/b:high, a/c:high" },
+			[`${REVIEWER}: several models`],
+		],
+		[
+			"reports plan-reviewer with a one-entry list",
+			{ reviewer: "model:\n  - a/b:high" },
+			[`${REVIEWER}: a list, not one model`],
+		],
+		["reports plan-reviewer without an effort", { reviewer: "model: a/b" }, [`${REVIEWER}: no effort in a/b`]],
+		[
+			"reports a seed that overrides plan-reviewer",
+			{ overrides: "plan-reviewer: a/b:high" },
+			["task.agentModelOverrides.plan-reviewer: seed sets a/b:high"],
 		],
 		[
 			"reports architecture-oracle without a model",
@@ -946,6 +1001,11 @@ describe("shipped pins", () => {
 			["architecture-oracle.md model: several models"],
 		],
 		[
+			"reports architecture-oracle with a one-entry list",
+			{ model: "model:\n  - a/b:high" },
+			["architecture-oracle.md model: a list, not one model"],
+		],
+		[
 			"reports architecture-oracle without an effort",
 			{ model: "model: a/b" },
 			["architecture-oracle.md model: no effort in a/b"],
@@ -954,6 +1014,16 @@ describe("shipped pins", () => {
 			"reports architecture-oracle with an editing tool",
 			{ tools: "read, grep, glob, edit" },
 			["architecture-oracle.md tools: read, grep, glob, edit"],
+		],
+		[
+			"reports architecture-oracle with an empty tool list",
+			{ tools: "[]" },
+			["architecture-oracle.md tools: no tools"],
+		],
+		[
+			"reports architecture-oracle with an empty tools string",
+			{ tools: '""' },
+			["architecture-oracle.md tools: no tools"],
 		],
 		["reports the default role at high", { default: "a/b:high" }, ["modelRoles.default: effort high, not medium"]],
 		["reports the default role without an effort", { default: "a/b" }, ["modelRoles.default: no effort in a/b"]],
@@ -968,7 +1038,11 @@ describe("shipped pins", () => {
 			const pins = { ...valid, ...change };
 			await Bun.write(
 				path.join(tmp.path(), "config.yml"),
-				`modelRoles:\n  default: ${pins.default}\n  slow: ${pins.slow}\n  plan: ${pins.plan}\ntask:\n  agentModelOverrides:\n    ${pins.reviewer}\n`,
+				`modelRoles:\n  default: ${pins.default}\n  slow: ${pins.slow}\n  plan: ${pins.plan}\ntask:\n  agentModelOverrides:\n    ${pins.overrides}\n`,
+			);
+			await Bun.write(
+				path.join(tmp.path(), "agents", "plan-reviewer.md"),
+				`---\nname: plan-reviewer\n${pins.reviewer}\n---\nbody\n`,
 			);
 			await Bun.write(
 				path.join(tmp.path(), "agents", "architecture-oracle.md"),
@@ -1235,6 +1309,222 @@ describe("shipped setting references", () => {
 describe("repository team config", () => {
 	test("names only registered omp settings", async () => {
 		expect(await checkShippedSettingReferences(path.join(import.meta.dir, ".."))).toEqual([]);
+	});
+});
+
+describe("built-in plan-reviewer", () => {
+	/** The plan-reviewer pin of an installed agent dir, resolved by the gate's own resolver. */
+	async function installedPin(agentDir: string): Promise<{ pin: string; source: string[] }> {
+		const config = Bun.YAML.parse(await Bun.file(path.join(agentDir, "config.yml")).text()) as SeededModelConfig;
+		const settings: Record<string, unknown> = {
+			modelRoles: config.modelRoles,
+			"task.agentModelOverrides": config.task?.agentModelOverrides,
+		};
+		return resolvePin("plan-reviewer", {
+			readSetting: (key: string) => settings[key],
+			agentsDir: path.join(agentDir, "agents"),
+		});
+	}
+
+	test("a fresh install from the repository is byte-identical to the built-in definition", async () => {
+		const tmp = await TempDir.create("team-config-built-in-");
+		dirs.push(tmp);
+		const agentDir = path.join(tmp.path(), "agent");
+		const report = await installTeamConfig({ repoDir: REPO_DIR, agentDir, timestamp: "t1" });
+		expect(report.added).toContain(INSTALLED);
+		const installed = await fs.readFile(path.join(agentDir, INSTALLED));
+		expect(installed.equals(await fs.readFile(path.join(REPO_DIR, BUILT_IN)))).toBe(true);
+	});
+
+	test("omp dispatches the installed definition with the built-in tools, output schema and structured flag", async () => {
+		const t = await setup({ "seed/config.yml": "setupVersion: 2\n" });
+		const definition = await Bun.file(path.join(REPO_DIR, BUILT_IN)).text();
+		await Bun.write(t.builtIn, definition.replace(/^model:.*$/m, `model: ${KNOWN}:low`));
+		await t.install();
+		const home = path.dirname(t.agentDir);
+		const restoreDirs = __saveDirsForTests();
+		try {
+			setAgentDir(t.agentDir);
+			const agent = (await discoverAgents(home, home)).agents.find(({ name }) => name === "plan-reviewer");
+			const bundled = getBundledAgent("plan-reviewer");
+			if (!agent || !bundled) throw new Error("plan-reviewer not found");
+			expect(agent.source).toBe("user");
+			expect({ tools: agent.tools, output: agent.output, structured: agent.structured }).toEqual({
+				tools: bundled.tools,
+				output: bundled.output,
+				structured: true,
+			});
+			expect(resolveEffectiveAgentModelSelection({ agentModel: agent.model }).patterns).toEqual([`${KNOWN}:low`]);
+		} finally {
+			restoreDirs();
+		}
+	});
+
+	test("a new built-in model reaches an existing installation without touching config.yml", async () => {
+		const t = await setup({ "seed/config.yml": "setupVersion: 2\n" });
+		await t.install();
+		const config = "# mine\nmodelRoles:\n  review: anthropic/claude-opus-5-5:high\n";
+		await Bun.write(t.agent("config.yml"), config);
+		expect((await installedPin(t.agentDir)).pin).toBe("openai-codex/gpt-6.1-sol:high");
+
+		await Bun.write(t.builtIn, builtInDefinition(`${KNOWN}:low`));
+		const report = await t.install();
+		expect(report.updated).toEqual([INSTALLED]);
+		expect(report.backupDir).toBeUndefined();
+		expect(await installedPin(t.agentDir)).toMatchObject({ pin: `${KNOWN}:low`, source: [t.agent(INSTALLED)] });
+		expect(await t.read(t.agent("config.yml"))).toBe(config);
+	});
+
+	for (const [kind, value, pin] of [
+		["model", `${KNOWN}:low`, `${KNOWN}:low`],
+		["role", '"@review"', "openai-codex/gpt-6.1-terra:high"],
+	] as const) {
+		test(`a member's override set to a ${kind} keeps winning after an install`, async () => {
+			const t = await setup({ "seed/config.yml": "setupVersion: 2\n" });
+			const config = `modelRoles:\n  review: openai-codex/gpt-6.1-terra:high\ntask:\n  agentModelOverrides:\n    plan-reviewer: ${value}\n`;
+			await Bun.write(t.agent("config.yml"), config);
+			expect((await t.install()).added).toContain(INSTALLED);
+			expect((await installedPin(t.agentDir)).pin).toBe(pin);
+			expect(await t.read(t.agent("config.yml"))).toBe(config);
+		});
+	}
+
+	test("a personal definition from before is saved in the run's backup", async () => {
+		const t = await setup({});
+		await Bun.write(t.agent(INSTALLED), "personal\n");
+		const report = await t.install();
+		expect(report.updated).toEqual([INSTALLED]);
+		expect(await t.read(t.agent(INSTALLED))).toBe(await t.read(t.builtIn));
+		expect(await t.read(path.join(report.backupDir ?? "", INSTALLED))).toBe("personal\n");
+	});
+
+	test("refuses an unknown model and an unknown setting reference by the built-in file's path", async () => {
+		const t = await setup({});
+		await Bun.write(
+			t.builtIn,
+			builtInDefinition(`${UNKNOWN}:high`, "Run `omp config get computer.backgroundFallback`."),
+		);
+		const message = await refusal(() => t.install());
+		expect(message).toContain(`${BUILT_IN} model: ${UNKNOWN}:high: unknown model`);
+		expect(message).toContain(`${BUILT_IN}:6 omp config get computer.backgroundFallback: unknown setting`);
+		expect(await fs.exists(t.agentDir)).toBe(false);
+	});
+
+	const broken: [name: string, named: string, breakIt: (t: Fixture) => Promise<void>][] = [
+		["a missing built-in definition", BUILT_IN, t => fs.rm(t.builtIn)],
+		[
+			"a built-in definition that is a link",
+			BUILT_IN,
+			async t => {
+				const real = path.join(t.repoDir, "real.md");
+				await fs.rename(t.builtIn, real);
+				await fs.symlink(real, t.builtIn);
+			},
+		],
+		[
+			"a second definition in the team config",
+			`team-config/agent/${INSTALLED}`,
+			async t => {
+				await fs.mkdir(t.repo("agent/agents"), { recursive: true });
+				await fs.copyFile(t.builtIn, t.repo(`agent/${INSTALLED}`));
+			},
+		],
+	];
+	for (const [name, named, breakIt] of broken) {
+		test(`refuses ${name} before any write, also for an installed profile`, async () => {
+			const t = await setup({ "seed/config.yml": "setupVersion: 2\n", "agent/rules/r.md": "rule\n" });
+			const profileDir = path.join(path.dirname(t.agentDir), "profiles", "p", "agent");
+			await installTeamConfig({ repoDir: t.repoDir, agentDir: profileDir, timestamp: "t0" });
+			const before = await snapshot(profileDir);
+			await Bun.write(t.repo("agent/rules/r.md"), "rule 2\n");
+			await breakIt(t);
+			for (const targets of [[t.agentDir], [profileDir, t.agentDir]]) {
+				const message = await refusal(() => runInstall({ repoDir: t.repoDir, targets, timestamp: "t1" }));
+				expect(message).toContain(named);
+				expect(message).toContain("nothing was installed");
+			}
+			expect(await fs.exists(t.agentDir)).toBe(false);
+			expect(await snapshot(profileDir)).toEqual(before);
+		});
+	}
+});
+
+describe("retired plan-reviewer override", () => {
+	const KEY = "task.agentModelOverrides.plan-reviewer";
+	/** Both values a team seed ever shipped for the key. */
+	const SEEDED = ["onara/cx/gpt-6.1-sol:high", "openai-codex/gpt-6.1-sol:high"];
+
+	/** Installs into an agent dir whose config.yml already holds `content`, which has to survive byte for byte. */
+	async function noticesFor(content: string): Promise<{ configPath: string; notices: string[] }> {
+		const t = await setup({ "seed/config.yml": "team: 1\n" });
+		await Bun.write(t.agent("config.yml"), content);
+		const { notices } = await t.install();
+		expect(await t.read(t.agent("config.yml"))).toBe(content);
+		expect(await t.read(t.agent("agents/plan-reviewer.md"))).toBe(await t.read(t.builtIn));
+		return { configPath: path.join(await fs.realpath(t.agentDir), "config.yml"), notices };
+	}
+
+	for (const value of SEEDED) {
+		test(`names the file, key and value for the seeded ${value}`, async () => {
+			const { configPath, notices } = await noticesFor(
+				`task:\n  agentModelOverrides:\n    plan-reviewer: ${value} # seeded\n`,
+			);
+			expect(notices).toHaveLength(1);
+			for (const part of [configPath, KEY, value]) expect(notices[0]).toContain(part);
+		});
+	}
+
+	const silent: [name: string, content: string][] = [
+		["a role", 'task:\n  agentModelOverrides:\n    plan-reviewer: "@review"\n'],
+		["a model no seed shipped", "task:\n  agentModelOverrides:\n    plan-reviewer: anthropic/claude-opus-5-6:high\n"],
+		["an absent key", 'task:\n  agentModelOverrides:\n    reviewer: "@review"\n'],
+		["invalid YAML", `task: [unterminated\n  agentModelOverrides:\n    plan-reviewer: ${SEEDED[0]}\n`],
+	];
+	for (const [name, content] of silent) {
+		test(`gives no notice for ${name}`, async () => {
+			expect((await noticesFor(content)).notices).toEqual([]);
+		});
+	}
+
+	test("prints both notices when both retired settings are present", async () => {
+		const { notices } = await noticesFor(
+			`plan:\n  autosaveDir: .omo/plans\ntask:\n  agentModelOverrides:\n    plan-reviewer: ${SEEDED[1]}\n`,
+		);
+		expect(notices).toHaveLength(2);
+		expect(notices.filter(notice => notice.includes("plan.autosaveDir"))).toHaveLength(1);
+		expect(notices.filter(notice => notice.includes(KEY))).toHaveLength(1);
+	});
+
+	test("--with-profiles prints the notice only in the section of the profile that holds the value", async () => {
+		const tmp = await TempDir.create("team-config-cli-");
+		dirs.push(tmp);
+		const home = tmp.path();
+		const defaultDir = path.join(home, ".omp", "agent");
+		const profileDir = path.join(home, ".omp", "profiles", "p", "agent");
+		await installTeamConfig({ repoDir: REPO_DIR, agentDir: profileDir, timestamp: "t0" });
+		const configPath = path.join(profileDir, "config.yml");
+		const config = Bun.YAML.parse(await Bun.file(configPath).text()) as {
+			task: { agentModelOverrides: Record<string, string> };
+		};
+		config.task.agentModelOverrides["plan-reviewer"] = SEEDED[0];
+		const content = JSON.stringify(config);
+		await Bun.write(configPath, content);
+		const result = Bun.spawnSync(
+			[process.execPath, path.join(import.meta.dir, "install-team-config.ts"), "--with-profiles"],
+			{ cwd: home, env: { HOME: home, PATH: "/usr/bin:/bin" } },
+		);
+		expect({ exitCode: result.exitCode, stderr: result.stderr.toString() }).toEqual({ exitCode: 0, stderr: "" });
+		const blocks = result.stdout.toString().split(/^(?=Team config → )/m);
+		const [defaultBlock, profileBlock] = [defaultDir, profileDir].map(dir =>
+			blocks.find(block => block.startsWith(`Team config → ${dir}\n`)),
+		);
+		expect(defaultBlock).toBeDefined();
+		expect(defaultBlock).not.toContain("notice:");
+		const notices = profileBlock?.split("\n").filter(line => line.startsWith("  notice: ")) ?? [];
+		expect(notices).toHaveLength(1);
+		for (const part of [path.join(await fs.realpath(profileDir), "config.yml"), KEY, SEEDED[0]])
+			expect(notices[0]).toContain(part);
+		expect(await Bun.file(configPath).text()).toBe(content);
 	});
 });
 

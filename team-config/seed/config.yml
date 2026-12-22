@@ -56,7 +56,6 @@ task:
   showResolvedModelBadge: true
   agentModelOverrides:
     reviewer: "@review"
-    plan-reviewer: openai-codex/gpt-6.1-sol:high
 autolearn:
   enabled: true
 memory:
