@@ -1,0 +1,50 @@
+No blockers substantiated.
+
+### 1. Architecture and seams
+
+The implementation fits the existing rule pipeline:
+
+- Removing conditions moves `app-qa-evidence` into the on-demand listing.
+- `evidence-search-limits` reaches system prompts through the always-applied bucket, independently of `AGENTS.md`.
+- The skill routes QA sessions to both rules before operational calls.
+- Tests exercise actual discovery and bucketing rather than reproducing those mechanisms.
+
+I traced these seams through `rule-buckets.ts:74-94`, `sdk.ts:2865-2873,4999-5013`, and `system-prompt.md:65-79`. Targeted searches found no remaining live references to the deleted replay or trigger tests in scripts, package configuration, or team configuration.
+
+### 2. Inconsistency and simplification
+
+- **Note — duplicated policy:** `app-qa-evidence.md:11` and `evidence-search-limits.md:6` independently state the search restrictions. Separate delivery is justified, but designate one authoritative statement to prevent drift. Nonblocking: they currently agree.
+- **Note — partial reads count as completed prerequisites:** `harness.ts:184-192` strips range selectors and accepts `head`/`sed` reads without proving complete delivery. A partial rule read can therefore satisfy the automated prerequisite check. Require whole reads or verify their delivered content. Nonblocking: the retained captures use whole rule URLs and received manual inspection.
+- **Note — incomplete capture provenance:** `harness.ts:375-379` binds instruction-tree ancestry, not fixture/harness versions or the executable selected from `PATH` at line 343. Record those inputs before reusing captures across substantive harness changes. Nonblocking: no such mismatch was established for these captures.
+
+### 3. Most damaging failure
+
+The worst outcome is a search printing a real credential from foreign evidence into a persistent transcript.
+
+This change **removes a mechanical interruption**, replacing it with instructions. Always-applied limits reduce exposure; driver redaction is not a comprehensive fallback for unrelated secrets. The risk remains, but `gate.md` explicitly records owner acceptance. I found no additional unaccepted weakening beyond that decision.
+
+### 4. What line-level review misses
+
+The retained captures support narrower conclusions than a general safety guarantee:
+
+- Both taken-folder sessions read the rules alongside the skill, not in the newly prescribed subsequent reply. They nevertheless completed all reads before acting.
+- Neither session exercised successful flow-output placement; preflight stopped the run. The observations disclose this.
+- Removing `AGENTS.md` approximates subagent instruction delivery; it does not exercise actual task spawning and inheritance.
+- Seven sessions on one model demonstrate these outcomes, not reliable compliance across models and future tasks.
+
+I reviewed the supplied diff, immutable plan snapshot, all seven captures’ tool-call sequences, and relevant runtime delivery code. No commands, network requests, modifications, or delegated reviews were performed.
+
+REVIEW-TRAILER-v1
+invocation: strategic-risk-review
+sections_covered: 1,2,3,4
+model_id: openai-codex/gpt-6.1-sol
+security_delta: yes
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: A successful evidence-safety check must distinguish complete prerequisite delivery from a merely successful partial read.
+  positive_witness: A whole rule read completes before the first operational call.
+  negative_control: A successful first-page-only rule read followed by mkdir must not satisfy the completed-rule prerequisite.
+  observable: Retained read arguments, result completeness, and assistant-reply ordering.
+  boundary: Harness readReply prerequisite scoring and manual capture inspection.
+END-REVIEW-TRAILER

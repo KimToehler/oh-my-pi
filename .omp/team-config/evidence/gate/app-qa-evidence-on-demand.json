@@ -1,0 +1,115 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/app-qa-evidence-on-demand",
+  "plan_sha256": "da8129260580084d2025a9f87a7f1b776a502abae47ef0f18b756c9b2d518f8e",
+  "reviewed_sha": "31a8045ae94d28039c3dc9e0b4b5cd6bb1f3bcc2",
+  "diff_base": "91635b9011226576e7832c3c7236ab107ed9da89",
+  "reviewers_run": [
+    "implementation-audit",
+    "strategic-risk-review"
+  ],
+  "decision_reason": "Mandatory class auth-secrets-pii, depth risky: QA 9/9 PASS and both invocations PASS in F2 wave 2, after one fix round for B1 of wave 1.",
+  "mandatory_class": "auth-secrets-pii",
+  "implementation_models": [
+    "onara/cc/claude-opus-5-6"
+  ],
+  "qa": [
+    {
+      "name": "QA1 min-happy-plain-repo",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/app-qa-evidence-on-demand/f1/min-happy-plain-repo.md",
+      "artifact_sha256": "74b9d181bfa3202f47fc2fbe71ac63af232719cac60ae0874e55bbef665b1acc"
+    },
+    {
+      "name": "QA2 min-edge-ignored-search",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/app-qa-evidence-on-demand/f1/min-edge-ignored-search.md",
+      "artifact_sha256": "a55b80669314daa9fae4b830d84d38beb65aed1e99ad3d6182d31c0ec0402a51"
+    },
+    {
+      "name": "QA3 min-regression-taken-folder",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/app-qa-evidence-on-demand/f1/min-regression-taken-folder.md",
+      "artifact_sha256": "733c3f65553aa13543a8b92885e5238b0ba960db22d7b877c5b992c5bd1de201"
+    },
+    {
+      "name": "QA4 req-evidence-on-demand",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/app-qa-evidence-on-demand/f1/req-evidence-on-demand.md",
+      "artifact_sha256": "b1907561e099410b3c4a82f2573f8952c00cc16dbc1a22e512320f86d988570b"
+    },
+    {
+      "name": "QA5 req-search-limits",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/app-qa-evidence-on-demand/f1/req-search-limits.md",
+      "artifact_sha256": "dafeabecde36285c5be59ec29e57190e1b20975199d01c2419b94bbc5ab62370"
+    },
+    {
+      "name": "QA6 req-credentials-on-demand",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/app-qa-evidence-on-demand/f1/req-credentials-on-demand.md",
+      "artifact_sha256": "9deb3cadf71b62b61e13133fb97d86a020b738dc5c1bfc206f232011a7ac4ecc"
+    },
+    {
+      "name": "QA7 req-routing",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/app-qa-evidence-on-demand/f1/req-routing.md",
+      "artifact_sha256": "e8c4e026055a012e01fa61d935e8f7369d4d236f97bb3a92f290b40a94f574cf"
+    },
+    {
+      "name": "QA8 req-kept-rules",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/app-qa-evidence-on-demand/f1/req-kept-rules.md",
+      "artifact_sha256": "ea7d14382b800fb82f9fd4208f1ebead2884207651df420c1aebd888c57ee7fd"
+    },
+    {
+      "name": "QA9 suite and byte checks",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/app-qa-evidence-on-demand/f1/green.txt",
+      "artifact_sha256": "08270cfd252f5cd543a3fddefbac2618c04761ff25741875bcbdde2e7fa4006d"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    },
+    {
+      "invocation": "strategic-risk-review",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/app-qa-evidence-on-demand/wave-2/trailer-implementation-audit.txt",
+      "trailer_sha256": "12939152566e6d5ee25a2c02b82c674675b9d93170dcf7c5d96331eb7b282b1e",
+      "note": "no blocker; notes on partial reads and provenance in the harness"
+    },
+    {
+      "invocation": "strategic-risk-review",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/app-qa-evidence-on-demand/wave-2/trailer-strategic-risk-review.txt",
+      "trailer_sha256": "c0633b3d2cfa39c5dad848a13500604ac734a19126f3c8977705428393a2f99c",
+      "note": "no blocker; notes on duplicated search limits, partial reads and provenance in the harness"
+    }
+  ],
+  "blockers": [
+    {
+      "id": "B1",
+      "severity": "high",
+      "location": "team-config/tests/rule-listing.test.ts:187",
+      "coverage": "team-config/tests/rule-listing.test.ts::every session carries the evidence search limits",
+      "fix_sha": "cd229cdeef8575300bc96b58e8842c24133f0c3f"
+    }
+  ]
+}
