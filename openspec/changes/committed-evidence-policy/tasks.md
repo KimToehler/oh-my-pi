@@ -13,7 +13,7 @@
 
 ## 3. Ignore policy
 
-- [ ] 3.1 Write `team-config/tests/evidence-ignore.test.ts` first, one test per scenario of `Repository ignore policy`, run it on the unchanged files and keep its output at `E/red/ignore.txt`, preserved scenarios labelled baseline-pass; then change `.gitignore` and the README block to the allow list (design D4), describe `evidence/raw/` and the policy in the README section `Where plans and gate state live`, and add the note on open gates and on replacing the block to its upgrade steps. Verify: `bun test team-config/tests/evidence-ignore.test.ts`
+- [x] 3.1 Write `team-config/tests/evidence-ignore.test.ts` first, one test per scenario of `Repository ignore policy`, run it on the unchanged files and keep its output at `E/red/ignore.txt`, preserved scenarios labelled baseline-pass; then change `.gitignore` and the README block to the allow list (design D4), describe `evidence/raw/` and the policy in the README section `Where plans and gate state live`, and add the note on open gates and on replacing the block to its upgrade steps. Verify: `bun test team-config/tests/evidence-ignore.test.ts`
 
 ## 4. Instructions
 

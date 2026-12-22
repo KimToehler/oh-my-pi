@@ -51,16 +51,33 @@ packages/ai/test/.temp-images/
 
 # Project specific
 !.omp/
-# team-config state: only gate records (evidence/gate) and reviewer trailers (*trailer*.txt/.md) stay addable;
-# ledger, gate-deltas, frontend-design state and QA output are local.
+# team-config state: of evidence/gate only the types of the evidence policy (review-work, scripts/gate-layout.mjs) and
+# reviewer trailers (*trailer*.txt/.md) are addable; ledger, gate-deltas, frontend-design state, QA output and
+# evidence/raw are local. Same lines as the block in team-config/README.md.
 /.omp/team-config/*
 !/.omp/team-config/evidence/
 /.omp/team-config/evidence/**/*
 !/.omp/team-config/evidence/**/
-!/.omp/team-config/evidence/gate/**
+!/.omp/team-config/evidence/gate/**/*.[mM][dD]
+!/.omp/team-config/evidence/gate/**/*.[tT][xX][tT]
+!/.omp/team-config/evidence/gate/**/*.[jJ][sS][oO][nN]
+!/.omp/team-config/evidence/gate/**/*.[lL][oO][gG]
+!/.omp/team-config/evidence/gate/**/*.[xX][mM][lL]
+!/.omp/team-config/evidence/gate/**/*.[yY][aA][mM][lL]
+!/.omp/team-config/evidence/gate/**/*.[yY][mM][lL]
+!/.omp/team-config/evidence/gate/**/*.[sS][hH]
+!/.omp/team-config/evidence/gate/**/*.[jJ][sS]
+!/.omp/team-config/evidence/gate/**/*.[mM][jJ][sS]
+!/.omp/team-config/evidence/gate/**/*.[tT][sS]
+!/.omp/team-config/evidence/gate/**/*.[pP][yY]
+!/.omp/team-config/evidence/gate/**/*.[pP][nN][gG]
+!/.omp/team-config/evidence/gate/**/*.[jJ][pP][gG]
+!/.omp/team-config/evidence/gate/**/*.[jJ][pP][eE][gG]
+!/.omp/team-config/evidence/gate/**/*.[wW][eE][bB][pP]
 !/.omp/team-config/evidence/**/*trailer*.txt
 !/.omp/team-config/evidence/**/*trailer*.md
 /.omp/team-config/evidence/**/gate-deltas/
+/.omp/team-config/evidence/raw/
 # plan-mode autosaves (<TOPIC>_PLAN.md) are session-local; commit a plan under a slug name instead
 /.omp/plans/*_PLAN.md
 .omp/plugins/

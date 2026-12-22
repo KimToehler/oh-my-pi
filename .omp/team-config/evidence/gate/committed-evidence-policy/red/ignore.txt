@@ -1,0 +1,39 @@
+# RED, task 3.1, on the code of 8506d750fa6955f3e5de05eef56b042551842c85 (the script or file under test unchanged)
+$ bun test team-config/tests/evidence-ignore.test.ts
+exit code 1
+
+(pass) this repository > keeps gate records and reviewer trailers addable  [baseline-pass: behaviour this change preserves]
+(pass) this repository > keeps QA output below a record's evidence directory addable  [baseline-pass: behaviour this change preserves]
+(pass) this repository > keeps every type the policy lists addable, in any letter case  [baseline-pass: the unchanged block admits every file; see the mutations below]
+(pass) this repository > ignores scratch-named QA output  [baseline-pass: behaviour this change preserves]
+(fail) this repository > ignores raw types below a record's evidence directory
+(pass) this repository > ignores local QA output  [baseline-pass: behaviour this change preserves]
+(fail) this repository > ignores everything below the raw directory, a file named like a trailer included
+(pass) this repository > never makes the ledger or the gate deltas addable  [baseline-pass: behaviour this change preserves]
+(pass) a project with the README block > keeps gate records and reviewer trailers addable  [baseline-pass: behaviour this change preserves]
+(pass) a project with the README block > keeps QA output below a record's evidence directory addable  [baseline-pass: behaviour this change preserves]
+(pass) a project with the README block > keeps every type the policy lists addable, in any letter case  [baseline-pass: the unchanged block admits every file; see the mutations below]
+(fail) a project with the README block > ignores scratch-named QA output
+(fail) a project with the README block > ignores raw types below a record's evidence directory
+(fail) a project with the README block > ignores local QA output
+(fail) a project with the README block > ignores everything below the raw directory, a file named like a trailer included
+(fail) a project with the README block > never makes the ledger or the gate deltas addable
+ 9 pass
+ 7 fail
+Ran 16 tests across 1 file.
+
+The test of the listed types cannot fail before the change, so it was run on two mutations of the changed blocks:
+
+Mutation: the .webp line removed from both blocks
+exit code 1
+(fail) this repository > keeps every type the policy lists addable, in any letter case
+(fail) a project with the README block > keeps every type the policy lists addable, in any letter case
+ 14 pass
+ 2 fail
+
+Mutation: the .png line matching lower case only in both blocks
+exit code 1
+(fail) this repository > keeps every type the policy lists addable, in any letter case
+(fail) a project with the README block > keeps every type the policy lists addable, in any letter case
+ 14 pass
+ 2 fail

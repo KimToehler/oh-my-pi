@@ -177,22 +177,54 @@ The team config follows omp's own locations; omp does not load `.omp/team-config
 - `.omp/team-config/` holds the team-config state of a project:
   - `evidence/`: local scratch and reviewer trailers, `evidence/<plan basename>/…`;
   - `evidence/gate/`: gate records (`<plan basename>.json`) and the record's evidence directory (the record path without `.json`, `<plan basename>/`), which holds the F3 integration-review report (`f3-integration-review-report.md`) and the QA artifacts the record cites (`wave-<n>/`, `f1/`);
+  - `evidence/raw/<slug>/`: complete command output and session transcripts of a change, only in the main checkout and never committed; `evidence-policy.mjs raw-dir` creates it, and you can delete it at any time;
   - `ledger.jsonl`: the gate-convergence ledger;
   - `gate-deltas/`: delta-review artifacts;
   - `frontend-design/`: the design state ledger (`state.md`).
 
-Only `evidence/gate/**` and `*trailer*` files under `evidence/` are meant to be committed; everything else is local. Add this block to a project's `.gitignore`, after any `!.omp/` rule:
+Only evidence below `evidence/gate/` and the reviewer trailers (`*trailer*.txt`, `*trailer*.md`) are meant to be committed; everything else is local. A record's evidence directory holds reports, short text excerpts, scripts and images, never session transcripts:
+
+- types: `.md .txt .json .log .xml .yaml .yml .sh .js .mjs .ts .py .png .jpg .jpeg .webp`;
+- at most 128 KiB per text file and 512 KiB per image, and 200 files and 4 MiB per evidence directory.
+
+`review-work` enforces this twice: `gate-convergence.mjs snapshot` refuses before a reviewer is dispatched, `validate-gate-record.mjs` before the merge. To check a directory yourself, run `node ~/.omp/agent/skills/review-work/scripts/evidence-policy.mjs check --repo . --dir <evidence directory>`.
+
+Add this block to a project's `.gitignore`, after any `!.omp/` rule:
 
 ```gitignore
 /.omp/team-config/*
 !/.omp/team-config/evidence/
 /.omp/team-config/evidence/**/*
 !/.omp/team-config/evidence/**/
-!/.omp/team-config/evidence/gate/**
-!/.omp/team-config/evidence/**/*trailer*
+!/.omp/team-config/evidence/gate/**/*.[mM][dD]
+!/.omp/team-config/evidence/gate/**/*.[tT][xX][tT]
+!/.omp/team-config/evidence/gate/**/*.[jJ][sS][oO][nN]
+!/.omp/team-config/evidence/gate/**/*.[lL][oO][gG]
+!/.omp/team-config/evidence/gate/**/*.[xX][mM][lL]
+!/.omp/team-config/evidence/gate/**/*.[yY][aA][mM][lL]
+!/.omp/team-config/evidence/gate/**/*.[yY][mM][lL]
+!/.omp/team-config/evidence/gate/**/*.[sS][hH]
+!/.omp/team-config/evidence/gate/**/*.[jJ][sS]
+!/.omp/team-config/evidence/gate/**/*.[mM][jJ][sS]
+!/.omp/team-config/evidence/gate/**/*.[tT][sS]
+!/.omp/team-config/evidence/gate/**/*.[pP][yY]
+!/.omp/team-config/evidence/gate/**/*.[pP][nN][gG]
+!/.omp/team-config/evidence/gate/**/*.[jJ][pP][gG]
+!/.omp/team-config/evidence/gate/**/*.[jJ][pP][eE][gG]
+!/.omp/team-config/evidence/gate/**/*.[wW][eE][bB][pP]
+!/.omp/team-config/evidence/**/*trailer*.txt
+!/.omp/team-config/evidence/**/*trailer*.md
+/.omp/team-config/evidence/**/gate-deltas/
+/.omp/team-config/evidence/raw/
 ```
 
 The default gate record location is `.omp/team-config/evidence/gate/<plan basename>.json`; any other tracked path inside the repository still works (for example `docs/evidence/<slug>/merge-gate.json`). Records carry the schema id `team-config.merge-gate/v3`. Records written earlier (`omo.merge-gate/v1`, `omo.merge-gate/v2`) are an archive: they stay readable but back no new merge claim, so re-run review-work for open work.
+
+### Upgrading to the evidence policy
+
+1. Finish open gates before you install. A gate whose review already ran and whose evidence directory breaks the policy needs one more review wave, because removing a file changes the reviewed commit.
+2. Replace the ignore block in every project with the one above. An older block leaves transcripts addable, and `raw-dir` refuses until `/.omp/team-config/evidence/raw/` is ignored. Files that are already tracked stay tracked.
+3. Restart every omp session after deploying.
 
 ### Upgrading from the `.omo` layout
 
