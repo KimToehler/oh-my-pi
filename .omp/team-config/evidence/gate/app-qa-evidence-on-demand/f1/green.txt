@@ -1,29 +1,12 @@
-head: d27ab470529934ccbac13b84ddf473bf685ee165
+head: cd229cdeef8575300bc96b58e8842c24133f0c3f
 $ bun run test:team-config
 $ bun test --timeout 120000 team-config/tests team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs scripts/install-team-config.test.ts team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts team-config/agent/skills/review-work/scripts/model-name.test.ts team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts team-config/agent/skills/review-work/scripts/install-openspec-workflow.test.ts scripts/ensure-openspec-cli.test.ts team-config/agent/skills/context-review/scripts/measure-context.test.ts team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs
-bun test v1.5.0 (9749a871a)
-warning: in the working copy of 'evidence/merge-gate.json', LF will be replaced by CRLF the next time Git touches it
-
  1227 pass
  0 fail
- 1838 expect() calls
-Ran 1227 tests across 16 files. [463.68s]
+Ran 1227 tests across 16 files. [490.44s]
 [exit 0] bun run test:team-config
 $ bun run check:tools
 $ oxlint . && oxfmt --check 'packages/*/src/**/*.{ts,tsx}' 'packages/*/{test,bench,examples,scripts}/**/*.ts' 'packages/*/*.ts' 'scripts/**/*.ts'
-team-config/agent/skills/visual-qa/scripts/image-diff.ts:71:19: warning unicorn(no-new-array): Do not use `new Array(singleArgument)`. help: It's not clear whether the argument is meant to be the length of the array or the only element. If the argument is the array's length, consider using `Array.from({ length: n })`. If the argument is the only element, use `[element]`.
-team-config/agent/skills/visual-qa/scripts/image-diff.ts:72:20: warning unicorn(no-new-array): Do not use `new Array(singleArgument)`. help: It's not clear whether the argument is meant to be the length of the array or the only element. If the argument is the array's length, consider using `Array.from({ length: n })`. If the argument is the only element, use `[element]`.
-openspec/changes/archive/2026-12-16-instruction-audit/check-audit.ts:125:7: warning unicorn(prefer-string-starts-ends-with): Prefer String#startsWith over a regex with a caret. help: Replace `/^## /.test(line.text)` with `line.text.startsWith('## ')`.
-openspec/changes/archive/2026-12-16-instruction-audit/check-audit.ts:126:31: warning unicorn(prefer-string-starts-ends-with): Prefer String#startsWith over a regex with a caret. help: Replace `/^Base commit:/.test(line.text)` with `line.text.startsWith('Base commit:')`.
-openspec/changes/archive/2026-12-16-instruction-audit/check-audit.ts:127:7: warning unicorn(prefer-string-starts-ends-with): Prefer String#startsWith over a regex with a caret. help: Replace `/^Decision:/.test(line.text)` with `line.text.startsWith('Decision:')`.
-packages/agent/src/agent.ts:2022:9: warning eslint(no-unused-vars): Variable 'model' is declared but never used. Unused variables should start with a '_'. help: Consider removing this declaration.
-team-config/agent/skills/programming/scripts/typescript/check-no-excuse-rules.ts:287:9: warning eslint(no-unused-vars): Variable 'commentRanges' is declared but never used. Unused variables should start with a '_'. help: Consider removing this declaration.
-packages/ai/test/antigravity-cli-host.test.ts:905:26: warning unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily. help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
-packages/ai/test/antigravity-cli-host.test.ts:961:26: warning unicorn(no-useless-spread): Using a spread operator here creates a new array unnecessarily. help: `for…of` can iterate over iterable, it's unnecessary to convert to an array.
-Checking formatting...
-
-All matched files use the correct format.
-Finished in 188ms on 7961 files using 18 threads.
 [exit 0] bun run check:tools
 $ bun .omp/team-config/evidence/gate/app-qa-evidence-on-demand/harness.ts selftest
 selftest: ok (25 captures, model configuration, texts)
