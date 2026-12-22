@@ -1,0 +1,103 @@
+name: Fork CI
+
+# The fork's own signal on GitHub-hosted runners: type check plus the areas the
+# fork maintains itself (ACP, team config). Upstream's `CI` (ci.yml) sends push
+# jobs to vmon runners this fork does not have, so its runs queue until GitHub
+# cancels them; that workflow is disabled in the fork's Actions settings instead
+# of being edited here, which keeps ci.yml free of merge conflicts.
+
+on:
+   push:
+      # `ci/**` lets a workflow change run before it reaches main.
+      branches: [main, "ci/**"]
+      paths-ignore:
+         - ".omp/plans/**"
+         - ".omp/team-config/evidence/**"
+         - ".omo/**"
+         - "docs/**"
+         - "openspec/**"
+   workflow_dispatch:
+
+permissions:
+   contents: read
+
+concurrency:
+   group: fork-ci-${{ github.ref }}
+   cancel-in-progress: true
+
+jobs:
+   native_addon:
+      name: Native addon (linux-x64)
+      if: github.repository != 'can1357/oh-my-pi'
+      runs-on: ubuntu-22.04
+      timeout-minutes: 120
+      steps:
+         - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+         # Exact match only: the addon must come from this commit's native
+         # sources, so a cache hit skips the build and a miss rebuilds it.
+         - name: Restore addon built from the same native sources
+           id: addon
+           uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+           with:
+              path: ci-natives
+              key: fork-natives-linux-x64-${{ hashFiles('Cargo.toml', 'Cargo.lock', 'MODULE.bazel', 'MODULE.bazel.lock', 'rust-toolchain.toml', '.bazelrc', '.bazelignore', '.bazelversion', 'bazel/**', 'crates/**', 'BUILD.bazel') }}
+         - id: bazel
+           if: steps.addon.outputs.cache-hit != 'true'
+           uses: ./.github/actions/bazel-cache
+         - name: Build addon
+           if: steps.addon.outputs.cache-hit != 'true'
+           run: |
+              set -euo pipefail
+              bazelisk --bazelrc="${{ steps.bazel.outputs.rc }}" build //:natives-linux-x64
+              mkdir -p ci-natives/natives-linux-x64
+              cp -L bazel-bin/natives-linux-x64/*.node ci-natives/natives-linux-x64/
+         - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+           with:
+              name: natives-linux-x64
+              path: ci-natives
+              if-no-files-found: error
+              retention-days: 1
+
+   check:
+      name: Type check and lint
+      if: github.repository != 'can1357/oh-my-pi'
+      runs-on: ubuntu-22.04
+      timeout-minutes: 20
+      steps:
+         - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+         - uses: ./.github/actions/bun-install
+         - run: bun run check:ts
+
+   acp:
+      name: ACP tests
+      needs: [native_addon]
+      runs-on: ubuntu-22.04
+      timeout-minutes: 20
+      steps:
+         - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+         - uses: ./.github/actions/bun-install
+         - uses: ./.github/actions/native-artifacts
+           with:
+              targets: linux-x64
+         - name: Protocol library
+           working-directory: packages/utils
+           run: bun test ./test/acp.test.ts
+         - name: Agent
+           if: ${{ !cancelled() }}
+           working-directory: packages/coding-agent
+           run: bun test --parallel=2 ./test/*acp*.test.ts
+
+   team_config:
+      name: Team config tests
+      needs: [native_addon]
+      runs-on: ubuntu-22.04
+      timeout-minutes: 30
+      steps:
+         - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+         - uses: ./.github/actions/bun-install
+         - uses: ./.github/actions/native-artifacts
+           with:
+              targets: linux-x64
+         - name: Install the pinned OpenSpec CLI
+           run: npm install -g "@fission-ai/openspec@$(tr -d '[:space:]' < team-config/openspec-version)"
+         - run: bun run test:team-config
