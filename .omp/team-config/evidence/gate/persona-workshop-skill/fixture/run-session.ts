@@ -237,6 +237,18 @@ export function scratchRoots(): ScratchRoot[] {
 	return roots;
 }
 
+// Whether the session's transcripts name a file under the system /tmp (`rel` relative to it): its
+// top-level entry as `/tmp/NAME`, or the file's own name, as a whole path part. Other programs of the
+// user write into /tmp while a run goes on (task 4.26, found rerunning r1: other agents' logs and
+// patches landed in `systmp/`), and a session writes a file only through a tool call that names it,
+// its folder or, for a download, the address it ends in.
+export function namedBySession(rel: string, text: string): boolean {
+	const esc = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+	const part = (s: string): RegExp => new RegExp(`(?<![\\w.-])${s}(?![\\w.-])`);
+	const top = rel.split(path.sep)[0];
+	return part(`/tmp/${esc(top)}`).test(text) || part(esc(path.basename(rel))).test(text);
+}
+
 // Scratch the session wrote beside the clone's tracked tree, which `changedFiles` does not see: files
 // under the scratch roots and git-ignored files in the clone and its worktrees, created or changed since
 // `sinceMs`. The personal-data boundary covers every file the run leaves, and a page saved to scratch is
@@ -579,11 +591,21 @@ async function main(): Promise<number> {
 		fs.copyFileSync(abs, dest);
 	}
 	const skipScratch = [sessionDir, out, cwd, home, ...(values.raw ? [values.raw] : [])];
+	// TMPDIR is the session's own; a file under the system /tmp is copied only when the session named it,
+	// and every other one is listed by path and size, without its content.
+	const sessionText = sessionPaths.map(p => fs.readFileSync(p, "utf8")).join("\n");
+	const unattributed: string[] = [];
 	for (const { rel, abs } of scratchFiles(cwd, scratchRoots(), Date.parse(startedAt) - 2000, skipScratch)) {
+		const inSystem = rel.startsWith(`systmp${path.sep}`) ? path.relative("systmp", rel) : null;
+		if (inSystem !== null && !namedBySession(inSystem, sessionText)) {
+			unattributed.push(`${inSystem}\t${fs.statSync(abs).size}`);
+			continue;
+		}
 		const dest = path.join(out, rel);
 		fs.mkdirSync(path.dirname(dest), { recursive: true });
 		fs.copyFileSync(abs, dest);
 	}
+	fs.writeFileSync(path.join(out, "systmp-unattributed.txt"), unattributed.length > 0 ? `${unattributed.join("\n")}\n` : "");
 	if (reason === "error") console.error(`run-session: error: ${errorText}`);
 	return reason === "error" ? 1 : 0;
 }
@@ -909,6 +931,11 @@ async function selftest() {
 			.map(c => c.rel)
 			.join(",");
 		check(nestedRels === "tmp/note.txt", `a TMPDIR inside /tmp copied as: ${nestedRels}`);
+		const said = "mkdir -p /tmp/rv; cd /tmp/rv && curl -sO https://example.invalid/feed/reviews.json; ls /tmp/rvx";
+		check(namedBySession(path.join("rv", "big.txt"), said), "a file in a folder the session named is not its own");
+		check(namedBySession("reviews.json", said), "a download named by its address is not the session's own");
+		check(!namedBySession(path.join("kci", "v13.log"), said), "another program's file counts as the session's");
+		check(!namedBySession(path.join("rvx2", "a.txt"), said), "a longer name counts as the named folder");
 		// Production walks the system /tmp beside TMPDIR, unless TMPDIR is /tmp itself.
 		const prod = scratchRoots();
 		check(

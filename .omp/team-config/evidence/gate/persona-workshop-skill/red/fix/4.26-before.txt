@@ -1,0 +1,9 @@
+# 4.26 RED: a file another program writes into the system /tmp during a run (red/fix/4.26-foreign-red.ts; run-session.ts with make-home.sh and harness/ at 11f7a1eac3, and the worktree's), TMPDIR a fresh folder under the user's temporary folder
+$ TMPDIR=FRESH bun red/fix/4.26-foreign-red.ts 11f7a1eac3:fixture/run-session.ts
+run-session exit 0
+foreign /tmp file copied into systmp/, not listed in systmp-unattributed.txt
+exit 1
+$ TMPDIR=FRESH bun red/fix/4.26-foreign-red.ts fixture/run-session.ts
+run-session exit 0
+foreign /tmp file not copied into systmp/, listed in systmp-unattributed.txt
+exit 0
