@@ -1,14 +1,14 @@
 {
   "schema": "team-config.merge-gate/v3",
   "plan": "openspec/changes/app-qa-evidence-on-demand",
-  "plan_sha256": "da8129260580084d2025a9f87a7f1b776a502abae47ef0f18b756c9b2d518f8e",
-  "reviewed_sha": "31a8045ae94d28039c3dc9e0b4b5cd6bb1f3bcc2",
-  "diff_base": "91635b9011226576e7832c3c7236ab107ed9da89",
+  "plan_sha256": "c9fdeb60da648153b4dae7b53154ad6e0031e85b170b90ffdd8bf8d34e05d804",
+  "reviewed_sha": "7d462bca8372446fe468683d9c571796fd1b9b49",
+  "diff_base": "9d4c392acfb291966e6606bfe9a8f0e25c7dd86a",
   "reviewers_run": [
     "implementation-audit",
     "strategic-risk-review"
   ],
-  "decision_reason": "Mandatory class auth-secrets-pii, depth risky: QA 9/9 PASS and both invocations PASS in F2 wave 2, after one fix round for B1 of wave 1.",
+  "decision_reason": "Mandatory class auth-secrets-pii, depth risky: QA 9/9 PASS and both invocations PASS in F2 wave 3, on the merge with main; B1 of wave 1 fixed.",
   "mandatory_class": "auth-secrets-pii",
   "implementation_models": [
     "onara/cc/claude-opus-5-6"
@@ -18,19 +18,19 @@
       "name": "QA1 min-happy-plain-repo",
       "passed": true,
       "artifact": ".omp/team-config/evidence/gate/app-qa-evidence-on-demand/f1/min-happy-plain-repo.md",
-      "artifact_sha256": "74b9d181bfa3202f47fc2fbe71ac63af232719cac60ae0874e55bbef665b1acc"
+      "artifact_sha256": "b149b73d64e7ce06091ca8a32ea9997a39e38b85df9206b8001ddccc250a8bdb"
     },
     {
       "name": "QA2 min-edge-ignored-search",
       "passed": true,
       "artifact": ".omp/team-config/evidence/gate/app-qa-evidence-on-demand/f1/min-edge-ignored-search.md",
-      "artifact_sha256": "a55b80669314daa9fae4b830d84d38beb65aed1e99ad3d6182d31c0ec0402a51"
+      "artifact_sha256": "1e70de6b1015c3b928eeb482e586cef3bea56d33d31b6571219a3d4329e3040c"
     },
     {
       "name": "QA3 min-regression-taken-folder",
       "passed": true,
       "artifact": ".omp/team-config/evidence/gate/app-qa-evidence-on-demand/f1/min-regression-taken-folder.md",
-      "artifact_sha256": "733c3f65553aa13543a8b92885e5238b0ba960db22d7b877c5b992c5bd1de201"
+      "artifact_sha256": "c1bf03c6482345f8ec35fb6bcb266a5d1bed1e2a1316ff525343da95d2f53fef"
     },
     {
       "name": "QA4 req-evidence-on-demand",
@@ -66,7 +66,7 @@
       "name": "QA9 suite and byte checks",
       "passed": true,
       "artifact": ".omp/team-config/evidence/gate/app-qa-evidence-on-demand/f1/green.txt",
-      "artifact_sha256": "08270cfd252f5cd543a3fddefbac2618c04761ff25741875bcbdde2e7fa4006d"
+      "artifact_sha256": "ac2a32f078991dd4dbfd7b0aec02c1cbd23da66b47c1cc000c07ccad96fe5066"
     }
   ],
   "whole_diff": {
@@ -91,16 +91,16 @@
     {
       "invocation": "implementation-audit",
       "verdict": "PASS",
-      "trailer_artifact": ".omp/team-config/evidence/gate/app-qa-evidence-on-demand/wave-2/trailer-implementation-audit.txt",
-      "trailer_sha256": "12939152566e6d5ee25a2c02b82c674675b9d93170dcf7c5d96331eb7b282b1e",
-      "note": "no blocker; notes on partial reads and provenance in the harness"
+      "trailer_artifact": ".omp/team-config/evidence/gate/app-qa-evidence-on-demand/wave-3/trailer-implementation-audit.txt",
+      "trailer_sha256": "d9f5f00eff9024366dd90ad0f33409dd3f2692ebfcc003992711a4d1ec75bcae",
+      "note": "no blocker; notes on partial reads in the harness and on the duplicated search limits"
     },
     {
       "invocation": "strategic-risk-review",
       "verdict": "PASS",
-      "trailer_artifact": ".omp/team-config/evidence/gate/app-qa-evidence-on-demand/wave-2/trailer-strategic-risk-review.txt",
-      "trailer_sha256": "c0633b3d2cfa39c5dad848a13500604ac734a19126f3c8977705428393a2f99c",
-      "note": "no blocker; notes on duplicated search limits, partial reads and provenance in the harness"
+      "trailer_artifact": ".omp/team-config/evidence/gate/app-qa-evidence-on-demand/wave-3/trailer-strategic-risk-review.txt",
+      "trailer_sha256": "0bf22b1bb7092a404481f97825acee477e86c29be8d12eb9a9921fe825b63e7b",
+      "note": "no blocker; notes on the duplicated search limits, partial reads in the harness and the unproven read order"
     }
   ],
   "blockers": [
