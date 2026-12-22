@@ -46,6 +46,13 @@ and test name in an evidence, gate, or plan record comes from a command in the s
 Run `git cat-file -e <sha>` and `git show --name-only <sha>` before declaring the record
 done. A validator checks shape, not truth.
 
+**Commit the excerpt, keep the raw output local.** A committed evidence file holds the command,
+its exit code and the lines that decide the verdict. Complete output and session transcripts go
+to the directory `node ~/.omp/agent/skills/review-work/scripts/evidence-policy.mjs raw-dir --repo
+<repo> --slug <change>` prints, which outlives the task worktree; never cite a path there as
+proof. `evidence-policy.mjs check --repo <repo> --dir <evidence dir>` judges staged evidence
+before the commit. App QA driver output stays where `rule://ui-automation-credentials` puts it.
+
 **QA commit subjects state the verdict.** Name the surface driven and the observed outcome;
 say explicitly when a run was inconclusive or blocked. Never let a subject imply a scenario
 passed that the evidence does not establish.

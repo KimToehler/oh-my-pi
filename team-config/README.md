@@ -177,7 +177,7 @@ The team config follows omp's own locations; omp does not load `.omp/team-config
 - `.omp/team-config/` holds the team-config state of a project:
   - `evidence/`: local scratch and reviewer trailers, `evidence/<plan basename>/…`;
   - `evidence/gate/`: gate records (`<plan basename>.json`) and the record's evidence directory (the record path without `.json`, `<plan basename>/`), which holds the F3 integration-review report (`f3-integration-review-report.md`) and the QA artifacts the record cites (`wave-<n>/`, `f1/`);
-  - `evidence/raw/<slug>/`: complete command output and session transcripts of a change, only in the main checkout and never committed; `evidence-policy.mjs raw-dir` creates it, and you can delete it at any time;
+  - `evidence/raw/<slug>/`: complete command output and session transcripts of a change, only in the main checkout and never committed; `evidence-policy.mjs raw-dir` creates it, and you can delete it at any time. Mark it as Excluded in IntelliJ, which indexes git-ignored folders too;
   - `ledger.jsonl`: the gate-convergence ledger;
   - `gate-deltas/`: delta-review artifacts;
   - `frontend-design/`: the design state ledger (`state.md`).

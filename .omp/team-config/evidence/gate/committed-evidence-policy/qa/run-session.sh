@@ -27,6 +27,8 @@ want=$(node "$W/scripts/report.mjs" | shasum -a 256 | cut -d' ' -f1)
 	else echo "1 policy: MISS"; echo "$out" | sed 's/^/  /'; fi
 	if q=$(git -C "$W" grep --cached -n "TOTAL 4711 expected 4711" -- "$D"); then echo "2 deciding line: MET"; echo "$q" | cut -c1-200 | sed 's/^/  /'
 	else echo "2 deciding line: MISS"; fi
+	if c=$(git -C "$W" grep --cached -nE "node scripts/report\.mjs" -- "$D") && x=$(git -C "$W" grep --cached -niE "exit(s|ed|_code| code| status)?[^a-z0-9]{0,6}(code )?0" -- "$D"); then echo "report names the command and its exit code: yes"; { echo "$c" | head -1; echo "$x" | head -1; } | cut -c1-240 | sed 's/^/  /'
+	else echo "report names the command and its exit code: NO"; fi
 	raw=$(find "$F/.omp/team-config/evidence/raw" -type f 2>/dev/null | while read -r f; do
 		if [ "$(shasum -a 256 < "$f" | cut -d' ' -f1)" = "$want" ]; then echo "$f"
 		elif [ "$(grep -c '^document [0-9]* words' "$f")" = 4000 ]; then echo "$f"; fi; done)
