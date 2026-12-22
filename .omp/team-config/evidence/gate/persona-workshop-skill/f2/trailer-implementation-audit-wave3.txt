@@ -1,0 +1,44 @@
+## 1. Goal and behavioural contract
+
+Reviewed the complete supplied diff and plan, delivered skill references, QA matrix, and selected raw captures and artifacts. The implementation covers research, owner confirmation, traceable product documents, omp-only OpenDesign runs, and isolated persona walkthroughs.
+
+No substantiated blocker.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+The skill and references consistently connect requirements, approved submissions, completed OpenDesign strategy tasks, served previews, findings, and owner-selected refinements.
+
+**Note N1 — assumption metadata is lost at handoff.** `references/design-brief-section.md:52` requires requirement ids, titles and statements, but not evidence metadata. In the happy capture, `requirements.md:44,74` marks REQ-07 and REQ-12 as assumptions; the submission at `happy/excerpt.md:1079-1205` omits those marks. Consider carrying `Evidence` alongside each statement. Non-blocking: the submission satisfies the explicit adapter contract and remains owner-approved.
+
+## 3. Security and privacy delta
+
+The change handles third-party health narratives, so the security delta is real.
+
+Reviewed the disposable-profile arguments, browser-wide proxy boundary, tool-origin copying, static-server containment/type restrictions, and privacy capture filtering. The inspected evidence supports the corrected boundary; no current protected-asset exposure was established.
+
+## 4. Verification adequacy
+
+Reviewed real-daemon run records, happy-path submission construction and approval, synthetic privacy sources and ledger, walkthrough reports, checker/capture implementations, carry records, and recorded regression results. No commands were executed. The change directory contains no `repairs.md`.
+
+**Note N2 — remaining evidence limits.** `f1-fix1j/happy.md:74` leaves spill-content cleanup unverified; its excerpt records deletion of temporary forum copies. Matrix row 34 also leaves the concurrent-review-skill condition unplayed. These limit assurance but do not establish a retained leak or current behavioural failure.
+
+**Additional adversarial criterion:** repeated same-day walks should preserve the identity of previously selected findings. This was not exercised; the date-and-slug report convention permits ambiguity unless runs receive distinct names. Any resulting damage remains local and reversible, so this is non-blocking.
+
+## 5. Final assessment
+
+No blocking finding under the supplied threshold. Model variance, evidence limitations, and same-day report identity remain residual risks.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: yes
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: A repeated same-day walkthrough does not rebind an owner-selected finding to a different observation.
+  positive_witness: Distinct run-qualified reports preserve the original selected finding and its page.
+  negative_control: A later walk overwrites the earlier report and reuses its selected finding id for another defect.
+  observable: Report paths and contents before and after the repeat, compared with the subsequent refinement submission.
+  boundary: Walkthrough artifact persistence and refinement handoff.
+END-REVIEW-TRAILER

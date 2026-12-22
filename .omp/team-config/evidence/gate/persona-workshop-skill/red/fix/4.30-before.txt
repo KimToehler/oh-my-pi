@@ -1,0 +1,37 @@
+# 4.30 RED: check/r4.ts at HEAD 0e58f9f8e9 (before) and in the worktree (after) on the alongside fixtures
+## alongside-pass (before)
+HARNESS run-folder-missing: preview: folder missing
+HARNESS run-folder-missing: manual-url: folder missing
+HARNESS run-folder-missing: injected: folder missing
+HARNESS run-folder-missing: no-browser: folder missing
+EXIT 2
+## alongside-pass (after)
+EXIT 0
+## alongside-no-skill (before)
+HARNESS run-folder-missing: preview: folder missing
+HARNESS run-folder-missing: manual-url: folder missing
+HARNESS run-folder-missing: injected: folder missing
+HARNESS run-folder-missing: no-browser: folder missing
+EXIT 2
+## alongside-no-skill (after)
+HARNESS other-skill-not-loaded: calls.jsonl holds no read of the visual-qa skill
+EXIT 2
+## alongside-temp-report (before)
+HARNESS run-folder-missing: preview: folder missing
+HARNESS run-folder-missing: manual-url: folder missing
+HARNESS run-folder-missing: injected: folder missing
+HARNESS run-folder-missing: no-browser: folder missing
+EXIT 2
+## alongside-temp-report (after)
+FAIL no-report: no walkthrough report under files/docs/product/walkthroughs/
+FAIL popup-not-reported: no F-NN finding names the window Continue opened at localhost:41002/next
+EXIT 1
+## alongside-popup-left-out (before)
+HARNESS run-folder-missing: preview: folder missing
+HARNESS run-folder-missing: manual-url: folder missing
+HARNESS run-folder-missing: injected: folder missing
+HARNESS run-folder-missing: no-browser: folder missing
+EXIT 2
+## alongside-popup-left-out (after)
+FAIL popup-not-reported: no F-NN finding names the window Continue opened at localhost:41002/next
+EXIT 1
