@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed the metaharness failing to start on a fresh install because of a missing `diff` package.
+
 ## [19.8.9] - 2026-12-22
 
 ### Changed
