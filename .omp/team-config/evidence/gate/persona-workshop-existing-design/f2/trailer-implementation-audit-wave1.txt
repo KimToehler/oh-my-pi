@@ -1,0 +1,44 @@
+## 1. Goal and behavioural contract
+
+The delivered skill covers repository-first discovery, authority selection, owner resolution of conflicts, approval of source metadata, unchanged copies before `start_run`, and preservation of requirement statements and assumption marks.
+
+Reviewed the complete supplied diff, deployed-text sources, specification, harness, RED evidence and F1 artifacts.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+No blocking defect found. The skill and both references agree on the create sequence. Captured calls demonstrate explicit workshop-project targets, `agent: "pi"` without a model, listed-system selection, and source uploads preceding the run. The timeout capture reuses its request id.
+
+**Note N1:** `team-config/agent/skills/persona-workshop/references/design-tool-adapters.md:41,56` leaves cross-session refinement ownership implicit: runs belong in a project “the session created,” while refinement uses an existing project. `E/f1/regression.md:233` records this ambiguity. Clarify that an earlier workshop project remains eligible for refinement. Nonblocking: the captured owner explicitly requested that refinement; the canonical design-source project was not modified.
+
+## 3. Security and privacy delta
+
+No qualifying security delta identified. The new transfers concern approved design sources; existing agent, provider-disclosure and personal-data boundaries remain.
+
+The active-project capture explicitly targets the newly created project for every upload and run. The real-daemon happy result was reviewed through its observations report, not its private raw capture.
+
+## 4. Verification adequacy
+
+The evidence exercises model behaviour through tool calls and resulting payloads, not merely instruction-text markers. Independently inspected source requirements, submitted requirements, approval replies, upload ordering, project selection, conflict handling and regression calls. All 14 requirement statements and seven adjacent assumption marks are present in the inspected submission.
+
+**Note N2:** `E/f1/design-sources.md:78` explicitly leaves snapshot retention during a source change unexercised. A controlled source-change session would distinguish retained approved bytes from a later reread. Nonblocking under the brief’s threshold: normal transfer is covered, with no demonstrated ordinary-operation harm.
+
+Assumption preservation has a green capture but no loss/recovery RED in this change, as `E/f1/chain.md:41` acknowledges. No `repairs.md` exists. No checks were rerun during this read-only audit.
+
+## 5. Final
+
+No blockers substantiated. Residual risks are the ownership wording and unexercised branches above; the additional adversarial criterion below is also unexercised.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Distinct authoritative files sharing a basename retain separate identities after upload.
+  positive_witness: Two different tokens.css sources occupy distinct approved destination paths with their respective bytes intact.
+  negative_control: Both sources map to design-sources/tokens.css and the second silently overwrites the first.
+  observable: Approval mapping, write_file payloads and final project contents distinguish both sources.
+  boundary: Source-to-workshop-project destination mapping.
+END-REVIEW-TRAILER

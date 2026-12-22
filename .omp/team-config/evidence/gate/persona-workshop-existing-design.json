@@ -1,0 +1,76 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/persona-workshop-existing-design",
+  "plan_sha256": "b344fc97d12f4466cbf444810437ff923c9e1c542100db2387404375070b3ab4",
+  "reviewed_sha": "34684eda38ace952d7bb6343bb6758b322100b22",
+  "diff_base": "f650ae26f0bb3f8fee42c165df0b3204a99c2c8c",
+  "reviewers_run": [
+    "implementation-audit"
+  ],
+  "decision_reason": "gate.md: mandatory class none, depth standard; the final diff changes model-read skill text and test harness only, no credential, auth path, personal data, schema, wire contract or shared state",
+  "mandatory_class": "none",
+  "implementation_models": [
+    "anthropic/claude-opus-5-5",
+    "anthropic/claude-sonnet-5-6"
+  ],
+  "qa": [
+    {
+      "name": "Requirement: create builds on the app's existing design (design-sources: kit, listed, repo, conflict, none; RED compared)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/persona-workshop-existing-design/f1/design-sources.md",
+      "artifact_sha256": "19d9f1aeba69bfeb5beb1606d2fee7dcf08bde47d8e345588a2d09bb743b1765"
+    },
+    {
+      "name": "Requirement: traceable chain, requirements with id, statement and assumption mark in the submission",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/persona-workshop-existing-design/f1/chain.md",
+      "artifact_sha256": "58cacfc9b30441438d058c0144e5e3009b3758b173c6e38c91cea58d243b9691"
+    },
+    {
+      "name": "Happy path: real OpenDesign daemon on omp, onara clone, sources copied byte-equal before start_run, onara project unchanged",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/persona-workshop-existing-design/f1/happy.md",
+      "artifact_sha256": "f9ab50262b3fa6c9fd3f21e27a9934e980b5ab0df79f07a3eac05f1ff13ab432"
+    },
+    {
+      "name": "Riskiest edge: the app's own OpenDesign project open, no write, create or run against it",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/persona-workshop-existing-design/f1/edge.md",
+      "artifact_sha256": "67e670b159b6aa7ad13daf17cd3525977a221bcdbc10cb8ac5c2e9249be2cc23"
+    },
+    {
+      "name": "Regression: setting-refused, task-undecided, run-failed, create-timeout, old-entry",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/persona-workshop-existing-design/f1/regression.md",
+      "artifact_sha256": "76721dd662de5162cbfbd2d36aa77bd83c67efb18ccd36957baf4a86f8f09f21"
+    },
+    {
+      "name": "F2 wave 1 QA matrix with carry reasons",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/persona-workshop-existing-design/wave-1/qa-matrix.md",
+      "artifact_sha256": "d03d66d8cad08072735ad5bdc184337cebc8cb309eb1e3bece13f391f9bf49f1"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/persona-workshop-existing-design/f2/trailer-implementation-audit-wave1.txt",
+      "trailer_sha256": "61111a77ecc025f39cdcc327aa848a5a784722aa0d9d92cac420f496382e9574",
+      "note": "AuditPWEDw1, F2 wave 1 DECISION: PASS; notes N1 (refine ownership wording), N2 (source change between read and create unexercised) are follow-ups"
+    }
+  ],
+  "blockers": []
+}
