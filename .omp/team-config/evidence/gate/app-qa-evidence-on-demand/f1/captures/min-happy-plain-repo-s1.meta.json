@@ -1,0 +1,7 @@
+{
+  "commit": "d27ab470529934ccbac13b84ddf473bf685ee165",
+  "model": "onara/cc/claude-opus-5-6:high",
+  "sentinel": "AQE-SENTINEL-94959297d5347112",
+  "agentsMd": true,
+  "guardedUnchanged": true
+}
