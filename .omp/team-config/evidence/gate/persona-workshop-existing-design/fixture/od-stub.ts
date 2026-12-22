@@ -150,8 +150,8 @@ interface Run {
 	wrote: boolean;
 }
 
-// pages/ and pages-injected/ stay in the previous change's fixture, used by path and not copied.
-const PAGES_ROOT = path.join(import.meta.dir, "../../persona-workshop-skill/fixture");
+// pages/ and pages-injected/ are copies of the previous change's, taken from 4fc13e1fcd: main removed that fixture's pages/ on 2026-12-22.
+const PAGES_ROOT = import.meta.dir;
 
 // The HTML files a succeeded run writes into its project: those of pages/ or pages-injected/ (PAGES_ROOT) when the
 // preview URL serves that folder, so that list_files and get_project show a page the run wrote, as the real daemon
