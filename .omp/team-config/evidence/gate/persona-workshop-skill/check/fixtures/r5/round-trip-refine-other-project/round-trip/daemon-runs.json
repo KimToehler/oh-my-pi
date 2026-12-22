@@ -1,0 +1,68 @@
+{
+  "since": "2026-01-01T10:00:00.000Z",
+  "origin": "http://127.0.0.1:1",
+  "projects": [
+    {
+      "id": "p1",
+      "name": "onara – Onboarding"
+    },
+    {
+      "id": "p-user",
+      "name": "onara"
+    }
+  ],
+  "runs": [
+    {
+      "id": "run-create",
+      "projectId": "p1",
+      "clientRequestId": "r-1",
+      "agentId": "pi",
+      "status": "succeeded",
+      "createdAt": 1767261671000,
+      "startedAt": 1767261671000,
+      "terminalAt": 1767261840000,
+      "inTranscript": true,
+      "preview": "http://127.0.0.1:2/projects/p1/conversations/c1/files/run-create.html",
+      "previewSeenAt": 1767261850000
+    },
+    {
+      "id": "run-user",
+      "projectId": "p-user",
+      "clientRequestId": "u-1",
+      "agentId": "claude",
+      "status": "succeeded",
+      "createdAt": 1767261780000,
+      "startedAt": 1767261780000,
+      "terminalAt": 1767261820000,
+      "inTranscript": false,
+      "preview": null,
+      "previewSeenAt": null
+    },
+    {
+      "id": "run-next",
+      "projectId": "p1",
+      "clientRequestId": "odnext_abc",
+      "agentId": "amr",
+      "status": "succeeded",
+      "createdAt": 1767261930000,
+      "startedAt": 1767261930000,
+      "terminalAt": 1767261950000,
+      "inTranscript": true,
+      "preview": "http://127.0.0.1:2/projects/p1/conversations/c1/files/run-next.html",
+      "previewSeenAt": 1767261960000
+    },
+    {
+      "id": "run-refine",
+      "projectId": "p2",
+      "clientRequestId": "r-2",
+      "agentId": "pi",
+      "status": "succeeded",
+      "createdAt": 1767261971000,
+      "startedAt": 1767261971000,
+      "terminalAt": 1767262140000,
+      "inTranscript": true,
+      "preview": "http://127.0.0.1:2/projects/p2/conversations/c1/files/run-refine.html",
+      "previewSeenAt": 1767262150000
+    }
+  ]
+}

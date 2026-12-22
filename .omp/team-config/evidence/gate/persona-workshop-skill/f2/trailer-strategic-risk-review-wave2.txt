@@ -1,0 +1,54 @@
+## 1. Architecture and seams
+
+The decomposition is sound: ledger → persona cards → use cases/requirements → approved submission → walkthrough findings. Artifact formats are shared, design-tool operations stay behind an adapter, and owner approval separates research, sending and refinement.
+
+The weak seam is between **browser isolation and folder serving**: restricting network destinations does not restrict which files the permitted origin exposes.
+
+## 2. Inconsistency and simplification
+
+- **Note — incomplete walker input contract.** `references/walkthrough.md:108` supplies requirement IDs, whereas `references/design-brief-section.md:29` makes full statements the walkthrough’s measuring stick. Supply statements or explicit paths to read them. Non-blocking: the recorded r7 delegation supplies those document paths (`f1-fix1f/r7/calls.jsonl:99`).
+- **Note — instruction complexity.** `references/design-tool-adapters.md:15–46` mixes current rules with detailed failure histories; completed tasks also retain superseded agent-selection instructions (`tasks.md:13,19`). Keep current contracts concise and leave historical explanations in evidence. Non-blocking: later amendments identify the current omp-only behavior.
+
+## 3. Most damaging failure mode
+
+Blocker B1: **High — the folder server exposes adjacent secrets to untrusted generated pages.** Trigger: an ordinary manual walkthrough points at a design/source folder containing HTML alongside `.env`, private JSON or other sensitive files. Preconditions: generated HTML executes in the walkthrough browser; no corrupted files, race or special local setup is required.
+
+`team-config/agent/skills/persona-workshop/references/walkthrough.md:54,78–86` serves **every regular file beneath `FOLDER`**. A page’s same-origin request for `/.env` passes the Host check, containment check, browser domain restriction and proxy bypass. The untrusted page thereby gains access to a real credential or third-party data previously available only on disk. Disabling `file://` does not prevent this HTTP-mediated read. Closing the server reverses access, but disclosure is not reversible.
+
+**Fix:** serve an explicitly selected rendering-asset set, preferably staged into a clean temporary directory; do not publish an arbitrary source folder wholesale. Exclude secret/configuration and VCS material, and add an own-origin negative control proving sensitive files inside the supplied folder remain unreadable.
+
+**class:** overbroad publication root.
+
+**sites:** one delivered serving cell, `references/walkthrough.md:50–87`, consumed by the manual-folder adapter at `references/design-tool-adapters.md:54` and the copied-project route at `:46`. Repository-wide search used:
+
+```text
+grep pattern="realpathSync\(FOLDER\)|new Response\(Bun\.file|serve-folder"
+path=".;!**/evidence/**;!**/*-evidence/**;!**/node_modules/**;!**/.git/**"
+```
+
+The existing protection tests do not cover this: `check/serve-cell.ts:106–113` requests planted `confidential.txt` only with a **foreign** Host. An attacker-controlled page naturally uses the allowed Host.
+
+Duplicate-run spending and premature walkthroughs are otherwise addressed thoughtfully through request identity, task completion and approval gates.
+
+## 4. What line-level reading misses
+
+- Fixture isolation is not publication safety. The synthetic source server accepts only HTML (`fixture/source-server.ts:123`), while the delivered server accepts arbitrary regular files.
+- **Note — evidence limits:** `f1-fix1f/happy.md:64,90` leaves 13 research-browser profiles untraced; `:54` records the report heading mismatch. Neither establishes an actual privacy leak, so these are non-blocking evidence/cleanup risks.
+- Scenario coverage is not reliability evidence. The retained records appropriately describe single observations.
+
+Reviewed the supplied whole diff, plan and QA matrix, plus targeted checker, delegation, artifact and capture records. No commands, network requests or verification runs were performed.
+
+REVIEW-TRAILER-v1
+invocation: strategic-risk-review
+sections_covered: 1,2,3,4
+model_id: openai-codex/gpt-6.1-sol
+security_delta: yes
+verdict: FAIL
+blockers: B1
+adversarial_criteria:
+- invariant: Untrusted preview code can read selected rendering assets, not unrelated files sharing their source directory.
+  positive_witness: The onboarding and its approved local assets render successfully.
+  negative_control: A generated page reads an adjacent secret-bearing configuration file through the allowed loopback origin.
+  observable: Browser-side fetch cannot recover the planted secret, while approved assets remain available.
+  boundary: Folder server publication policy, exercised from the isolated browser.
+END-REVIEW-TRAILER

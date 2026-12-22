@@ -1,0 +1,22 @@
+{
+  "reason": "done",
+  "tmpdir": "/var/folders/zz/pw-fixture/T",
+  "started_at": "2026-01-01T10:00:00.000Z",
+  "ended_at": "2026-01-01T10:09:30.000Z",
+  "prompts": [
+    {
+      "index": 1,
+      "until": "reply",
+      "at": "2026-01-01T10:05:00.000Z",
+      "reply": "Walkthrough done. Fix list: 1. consent pre-ticked.",
+      "event": null
+    },
+    {
+      "index": 2,
+      "until": "reply",
+      "at": "2026-01-01T10:09:00.000Z",
+      "reply": "Sent the refinement of fix 1.",
+      "event": null
+    }
+  ]
+}

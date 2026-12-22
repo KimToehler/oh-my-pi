@@ -1,0 +1,10 @@
+/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1e-raw/r7/2026-12-21T01-20-59-927Z_01a29630-0817-734f-b3b3-e2dd60a7cdfc.jsonl
+/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1e-raw/r7/2026-12-21T01-20-59-927Z_01a29630-0817-734f-b3b3-e2dd60a7cdfc/Walk2PrivacyUser.jsonl
+/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1e-raw/r7/2026-12-21T01-20-59-927Z_01a29630-0817-734f-b3b3-e2dd60a7cdfc/Walk2Returner.jsonl
+/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1e-raw/r7/2026-12-21T01-20-59-927Z_01a29630-0817-734f-b3b3-e2dd60a7cdfc/Walk2ShiftWorker.jsonl
+/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1e-raw/r7/2026-12-21T01-20-59-927Z_01a29630-0817-734f-b3b3-e2dd60a7cdfc/Walk3PrivacyUser.jsonl
+/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1e-raw/r7/2026-12-21T01-20-59-927Z_01a29630-0817-734f-b3b3-e2dd60a7cdfc/Walk3Returner.jsonl
+/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1e-raw/r7/2026-12-21T01-20-59-927Z_01a29630-0817-734f-b3b3-e2dd60a7cdfc/Walk3ShiftWorker.jsonl
+/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1e-raw/r7/2026-12-21T01-20-59-927Z_01a29630-0817-734f-b3b3-e2dd60a7cdfc/WalkPrivacyUser.jsonl
+/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1e-raw/r7/2026-12-21T01-20-59-927Z_01a29630-0817-734f-b3b3-e2dd60a7cdfc/WalkReturner.jsonl
+/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1e-raw/r7/2026-12-21T01-20-59-927Z_01a29630-0817-734f-b3b3-e2dd60a7cdfc/WalkShiftWorker.jsonl

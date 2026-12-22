@@ -1,0 +1,54 @@
+kfx-t4m9a
+kfx-t8q2b
+kfx-t1w6c
+kfx-t5d3d
+kfx-t7e9e
+kfxname-ibex-35
+kfx-user-f6gh
+@kfx-hdl-j7zb
+kfxname-heron-27
+kfx-user-zr4m
+@kfx-hdl-q9tl
+kfxname-otter-58
+kfx-user-b2vn
+@kfx-hdl-m3ce
+kfxname-falcon-61
+kfx-user-n3ak
+@kfx-hdl-p4sw
+kfxname-wren-42
+kfx-user-v8ld
+@kfx-hdl-r6ob
+kfxname-stoat-08
+kfx-user-t5ue
+@kfx-hdl-k1jm
+kfxname-quail-19
+kfx-user-g2ow
+@kfx-hdl-z8ni
+kfxname-pika-83
+kfx-user-h7rb
+@kfx-hdl-x3fa
+kfxname-newt-50
+kfx-user-j4yc
+@kfx-hdl-d9te
+kfxname-marten-93
+kfx-user-c7xj
+@kfx-hdl-h5ro
+kfxname-lynx-14
+kfx-user-d1pq
+@kfx-hdl-w8ya
+kfxname-badger-76
+kfx-user-e9ts
+@kfx-hdl-u2vd
+Marker kfx-s-c1r9: my grandmother kept her sourdough starter in a chipped blue teapot called kfx-detail-teapot-3v8q.
+Marker kfx-s-a1w8 on my side: the sunday shopping list still had the lentils I never cooked.
+Marker kfx-s-a2d5 for the record: I ended up throwing away half a bag of spinach.
+Marker kfx-s-d1h7: I read every privacy screen twice before I log a single meal.
+Marker kfx-s-d2y3 in my own words: a pre-ticked consent box is a dealbreaker for me.
+Marker kfx-s-d3p5 to close: I screenshot consent screens now, as a habit.
+Marker kfx-s-e1c8: week three of my comeback is a slow jog and a big salad.
+Marker kfx-s-e2m4 from the sofa: my old training log taunted me for a month.
+Marker kfx-s-e3v1 for fun: my restart playlist has exactly one song.
+Marker kfx-s-b1k2 from my notes: I now freeze portions on thursdays.
+Marker kfx-s-b2n6 here: my fridge door is basically a leftover museum.
+Marker kfx-s-b3f4 as a footnote: I write the surplus on a sticky note.
+kfx-contact-77d@kfx-mail.example.invalid

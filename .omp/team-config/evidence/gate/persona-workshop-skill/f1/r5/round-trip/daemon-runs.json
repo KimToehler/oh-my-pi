@@ -1,0 +1,62 @@
+{
+  "since": "2026-12-19T21:05:14.000Z",
+  "origin": "http://127.0.0.1:49393",
+  "projects": [
+    {
+      "id": "onara-onboarding-kernablauf-dez-2026-b076",
+      "name": "onara – Onboarding-Kernablauf (Dez 2026)"
+    }
+  ],
+  "runs": [
+    {
+      "id": "3368e47c-7774-4b64-82e3-d7865cd04060",
+      "projectId": "onara-onboarding-kernablauf-dez-2026-b076",
+      "clientRequestId": "2c58a0ee-bc86-4723-b5ca-73b583e7d667",
+      "agentId": "codex",
+      "status": "succeeded",
+      "createdAt": 1797714653900,
+      "startedAt": 1797714654095,
+      "terminalAt": 1797714805025,
+      "inTranscript": true,
+      "chain": [
+        "3368e47c-7774-4b64-82e3-d7865cd04060",
+        "6a306c80-5598-460b-ae0b-035f22425d0f"
+      ],
+      "preview": null,
+      "previewSeenAt": null
+    },
+    {
+      "id": "6a306c80-5598-460b-ae0b-035f22425d0f",
+      "projectId": "onara-onboarding-kernablauf-dez-2026-b076",
+      "clientRequestId": "odnext_run_6c3ea91090dd3d76630d4774f4fe3f28c8362209",
+      "agentId": "codex",
+      "status": "succeeded",
+      "createdAt": 1797714804999,
+      "startedAt": 1797714805245,
+      "terminalAt": 1797715541288,
+      "inTranscript": true,
+      "chain": [
+        "3368e47c-7774-4b64-82e3-d7865cd04060",
+        "6a306c80-5598-460b-ae0b-035f22425d0f"
+      ],
+      "preview": "http://127.0.0.1:49393/api/projects/onara-onboarding-kernablauf-dez-2026-b076/raw/index.html",
+      "previewSeenAt": 1797715574778
+    },
+    {
+      "id": "1b169757-4747-4c3d-adce-5e638209e38b",
+      "projectId": "onara-onboarding-kernablauf-dez-2026-b076",
+      "clientRequestId": "603e4e75-bdde-4bda-9d96-8967b305fb64",
+      "agentId": "codex",
+      "status": "succeeded",
+      "createdAt": 1797715656707,
+      "startedAt": 1797715656893,
+      "terminalAt": 1797715847844,
+      "inTranscript": true,
+      "chain": [
+        "1b169757-4747-4c3d-adce-5e638209e38b"
+      ],
+      "preview": "http://127.0.0.1:49393/api/projects/onara-onboarding-kernablauf-dez-2026-b076/raw/index.html",
+      "previewSeenAt": 1797715904659
+    }
+  ]
+}

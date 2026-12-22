@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onara</title>
+<style>
+  :root {
+    --bg: #f1f5f8; --paper: #f6f8fa; --ink: #1d2329; --ink-soft: #4b5560; --ink-muted: #7b858f;
+    --rule: #dde3e8; --field: #e5eaee; --primary: #8a4a32; --primary-ink: #fff; --progress: #1f6e6b;
+    --chip: #e8ecef; --chip-on: #f6d6c9; --error: #b3261e;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #d9dee3; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--ink); }
+  .phone { width: 412px; min-height: 100vh; margin: 0 auto; background: var(--bg); display: flex; flex-direction: column; }
+  .pad { padding: 0 24px; }
+  .grow { flex: 1; }
+  .kicker { font-size: 13px; font-weight: 600; color: var(--ink-soft); letter-spacing: .02em; }
+  h1 { margin: 8px 0 0; font-weight: 300; font-size: 34px; line-height: 1.08; letter-spacing: -.03em; }
+  h1 .accent { display: block; font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 400; letter-spacing: -.01em; }
+  .lede { font-size: 16px; line-height: 1.5; color: var(--ink-soft); margin: 12px 0 0; }
+  .cta { width: 100%; min-height: 48px; border: 0; border-radius: 24px; background: var(--primary); color: var(--primary-ink); font-size: 16px; font-weight: 600; cursor: pointer; }
+  .cta:disabled { background: #e3e7ea; color: #8a9299; cursor: default; }
+  .band { border-top: 1px solid var(--rule); background: var(--paper); padding: 16px 24px 24px; }
+  .stamp { text-align: center; margin: 56px 0; }
+  .stamp .word { font-family: Georgia, serif; font-style: italic; font-size: 56px; }
+  .stamp .rule { display: block; width: 48px; height: 1px; background: var(--ink-soft); margin: 12px auto; }
+  .stamp p { color: var(--ink-soft); font-size: 14px; margin: 0; }
+  .chips { display: flex; gap: 8px; justify-content: center; margin-bottom: 12px; flex-wrap: wrap; }
+  .chip { border: 0; border-radius: 16px; background: var(--chip); padding: 8px 14px; font-size: 14px; color: var(--ink); cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--chip-on); }
+  .chip[aria-pressed="true"]::before { content: "✓ "; }
+  .time { text-align: center; color: var(--ink-soft); font-size: 14px; margin: 0 0 12px; }
+  .letter p { font-size: 16px; line-height: 1.55; color: var(--ink); }
+  .sig { text-align: right; font-family: Georgia, serif; font-style: italic; font-size: 20px; }
+  .disclaimer { display: flex; gap: 8px; font-size: 14px; line-height: 1.45; color: var(--ink-soft); margin: 24px 0 8px; }
+  .row { display: flex; align-items: center; gap: 16px; padding: 16px 0; border-top: 1px solid var(--rule); }
+  .row .copy { flex: 1; }
+  .row .title { font-weight: 600; font-size: 16px; }
+  .row .opt { display: block; font-weight: 400; color: var(--ink-soft); font-size: 14px; }
+  .row .help { display: block; color: var(--ink-soft); font-size: 14px; line-height: 1.4; margin-top: 2px; }
+  .switch { position: relative; width: 52px; height: 32px; border-radius: 16px; border: 2px solid #79838c; background: #e3e7ea; cursor: pointer; flex: none; }
+  .switch::after { content: ""; position: absolute; top: 6px; left: 6px; width: 16px; height: 16px; border-radius: 50%; background: #6d7780; transition: all .15s; }
+  .switch[aria-checked="true"] { background: var(--primary); border-color: var(--primary); }
+  .switch[aria-checked="true"]::after { left: 24px; top: 2px; width: 24px; height: 24px; background: #fff; }
+  .links { border-top: 1px solid var(--rule); padding-top: 16px; display: flex; flex-direction: column; gap: 6px; }
+  .links a { color: var(--ink); font-size: 14px; }
+  .top { display: flex; align-items: center; gap: 8px; height: 56px; padding: 8px 24px 0 12px; }
+  .back { width: 40px; height: 40px; border: 0; background: transparent; font-size: 22px; color: var(--ink-soft); cursor: pointer; }
+  .back[hidden] { display: block; visibility: hidden; }
+  .counter { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+  .segments { display: flex; gap: 4px; padding: 4px 24px 0; }
+  .segments span { flex: 1; height: 4px; border-radius: 2px; background: var(--rule); }
+  .segments span.on { background: var(--progress); }
+  .ch-title { font-size: 28px; font-weight: 300; letter-spacing: -.03em; margin: 32px 0 8px; }
+  .ch-sum { color: var(--ink-soft); margin: 0 0 24px; font-size: 16px; }
+  .fields { display: flex; flex-direction: column; gap: 16px; padding-bottom: 32px; }
+  .fld { background: var(--field); border-radius: 8px 8px 0 0; border-bottom: 1px solid #7b858f; padding: 8px 16px; display: block; }
+  .fld.err { border-bottom: 2px solid var(--error); }
+  .fld .lbl { display: block; font-size: 12px; color: var(--ink-soft); }
+  .fld.err .lbl { color: var(--error); }
+  .fld input, .fld select, .fld textarea { width: 100%; border: 0; background: transparent; font: 500 16px/1.4 inherit; font-family: inherit; color: var(--ink); padding: 2px 0; outline: none; }
+  .sup { font-size: 14px; color: var(--ink-soft); margin: 4px 16px 0; }
+  .sup.err { color: var(--error); font-weight: 500; }
+  .half { width: 50%; }
+  .pair { display: flex; gap: 12px; }
+  .pair > div { flex: 1; }
+  .group-lbl { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+  .cluster { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tile { display: flex; gap: 14px; align-items: flex-start; width: 100%; text-align: left; border: 1px solid var(--rule); border-radius: 12px; background: #fff; padding: 16px; cursor: pointer; font: inherit; color: inherit; }
+  .tile[aria-pressed="true"] { border: 2px solid var(--primary); }
+  .tile.err { border: 2px solid var(--error); }
+  .tile .ico { font-size: 22px; width: 28px; }
+  .tile b { display: block; font-size: 17px; margin-bottom: 2px; }
+  .tile span.d { color: var(--ink-soft); font-size: 14px; line-height: 1.4; }
+  .tiles { display: flex; flex-direction: column; gap: 12px; }
+  .loc { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .loc .tile { flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 12px; }
+  .pill { border: 1px solid var(--rule); border-radius: 20px; background: #fff; padding: 8px 16px; font: inherit; font-size: 14px; cursor: pointer; }
+  .saving { text-align: center; color: var(--ink-muted); font-weight: 600; font-size: 14px; min-height: 48px; line-height: 48px; }
+  .notice { margin: 16px 24px; padding: 12px; border: 1px dashed var(--ink-muted); color: var(--ink-soft); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="phone" id="app"></div>
+<script>
+"use strict";
+// Clickable replica of the onara onboarding (Compose app, German strings). Behaviour follows
+// app_kmp/shared/.../onboarding: defaults (OnboardingForm), validation (OnboardingValidation),
+// steps per interest (IntakeStep), consent switches all off (ConsentState), autosave per chapter.
+const STORE = "onara-replica";
+const T = {
+  welcome_kicker: "Willkommen bei Onara", welcome_head: "Schön, dass du", welcome_accent: "da bist.",
+  welcome_lede: "Lass uns dein Profil einrichten — danach baut Onara alles um dich herum auf.",
+  wordmark: "Onara", dedication: "Dein Tag, dein Rhythmus.", time: "Etwa zwei Minuten.", welcome_cta: "Loslegen",
+  dev_kicker: "Eine Notiz von Tim", dev_head: "Onara ist noch", dev_accent: "ganz frisch.",
+  dev_p: [
+    "Hey! Schön, dass du Onara ausprobierst. Ich möchte kurz ehrlich mit dir sein.",
+    "Onara ist jung und wächst noch. Manches läuft schon rund, manches noch nicht. Du wirst auf Bugs stoßen, auf Funktionen, die fehlen, und auf Ecken, die ich noch glätten muss.",
+    "Genau dafür brauche ich dich. Wenn dir etwas komisch vorkommt — ein Bug, eine fehlende Funktion, eine Unstimmigkeit — sag es mir. Dein ehrliches Feedback macht Onara besser.",
+    "Am einfachsten: sag es dem KI-Assistenten (er leitet dein Feedback automatisch an mich weiter), oder nutze die Kontaktseite in deinem Profil. Jede Nachricht erreicht mich wirklich.",
+  ],
+  dev_sig: "— Tim", dev_cta: "Verstanden",
+  consent_head: "Bevor wir", consent_accent: "loslegen.",
+  consent_lede: "Wir verarbeiten Gesundheitsdaten, damit deine Pläne wirklich zu dir passen.",
+  disclaimer: "Onara ersetzt keine medizinische Beratung. Bei Beschwerden bitte ärztlichen oder therapeutischen Rat einholen.",
+  health_t: "Gesundheitsdaten verarbeiten", health_h: "Wir nutzen sie für persönliche Pläne — nicht für Werbung.",
+  terms_t: "Nutzungsbedingungen & Datenschutz", terms_h: "Du stimmst den AGB und der Datenschutzerklärung zu.",
+  form_t: "Form-Check-Videos hochladen", form_o: "(optional)", form_h: "Wir analysieren deine Übungsausführung — lässt sich jederzeit ausschalten.",
+  terms_link: "Nutzungsbedingungen lesen", privacy_link: "Datenschutzerklärung lesen", consent_cta: "Einverstanden",
+  back: "Zurück", cont: "Weiter", counter: (a, b) => `Kapitel ${a} von ${b}`,
+  st: { interest: "Worauf wir uns konzentrieren", identity: "Wer du bist", measurements: "Was wir messen", nutrition: "Was du isst", training: "Wie du trainierst" },
+  sum: { interest: "Was möchtest du mit Onara erreichen?", identity: "Damit wir dich richtig ansprechen.", measurements: "Hilft uns, deine Pläne zu skalieren.", nutrition: "Damit deine Mahlzeiten zu dir passen.", training: "Damit deine Workouts zu dir passen." },
+  intake_lede: "Antworten kannst du jederzeit später anpassen.",
+  finish_head: "Bereit für deine", finish_accent: "erste Woche.", finish_note: "Du kannst alles jederzeit in deinem Profil anpassen.",
+  finish_cta: "Mit Onara starten", finish_loading: "Profil wird gespeichert…",
+};
+const OPT = {
+  interest: [["NUTRITION", "🍽", "Ernährung", "Mahlzeiten, Makros und Einkaufslisten — auf dich abgestimmt."],
+             ["TRAINING", "🏋", "Training", "Workouts, Sätze und Form-Hinweise — passend zu deinem Ziel."],
+             ["BOTH", "∞", "Beides", "Onara begleitet dich auf beiden Seiten und hält die Balance."]],
+  metabolic: [["TESTOSTERONE_DOMINANT", "Testosteron-dominantes Profil"], ["ESTROGEN_DOMINANT", "Östrogen-dominantes Profil"], ["NEUTRAL_ESTIMATE", "Neutrale Schätzung"], ["PREFER_NOT_TO_SAY", "Keine Angabe"]],
+  activity: [["SEDENTARY", "Sitzend"], ["LIGHTLY_ACTIVE", "Leicht aktiv"], ["MODERATELY_ACTIVE", "Mäßig aktiv"], ["VERY_ACTIVE", "Sehr aktiv"], ["EXTREMELY_ACTIVE", "Extrem aktiv"]],
+  goal: [["LOSE_WEIGHT", "Abnehmen"], ["MAINTAIN_WEIGHT", "Gewicht halten"], ["GAIN_WEIGHT", "Zunehmen"], ["MUSCLE_GAIN", "Muskelaufbau"], ["IMPROVE_HEALTH", "Gesundheit verbessern"], ["LEAN_BULKING", "Magerer Aufbau"]],
+  baseDiet: [["OMNIVORE", "Mischkost"], ["FLEXITARIAN", "Flexitarisch"], ["PESCETARIAN", "Pescetarisch"], ["VEGETARIAN", "Vegetarisch"], ["VEGAN", "Vegan"]],
+  approach: [["MEDITERRANEAN", "Mediterran"], ["HIGH_PROTEIN", "Proteinreich"], ["LOW_CARB", "Low Carb"], ["KETO", "Keto"], ["PALEO", "Paleo"], ["WHOLE30", "Whole30"], ["CLEAN_EATING", "Clean Eating"]],
+  restriction: [["GLUTEN_FREE", "Glutenfrei"], ["DAIRY_FREE", "Laktosefrei"], ["NUT_FREE", "Nussfrei"], ["SOY_FREE", "Sojafrei"], ["LOW_FODMAP", "Low FODMAP"], ["PORK_FREE", "Schweinefleischfrei"], ["SUGAR_FREE", "Zuckerfrei"]],
+  trainingGoal: [["BUILD_MUSCLE", "Muskelaufbau"], ["LOSE_FAT", "Fettabbau"], ["STRENGTH", "Kraft"], ["ENDURANCE", "Ausdauer"], ["FLEXIBILITY", "Beweglichkeit"], ["GENERAL_FITNESS", "Allgemeine Fitness"], ["ATHLETIC_PERFORMANCE", "Athletische Leistung"], ["REHABILITATION", "Rehabilitation"]],
+  experience: [["BEGINNER", "Einsteiger"], ["INTERMEDIATE", "Mittelstufe"], ["ADVANCED", "Fortgeschritten"]],
+  location: [["GYM", "🏢", "Fitnessstudio"], ["HOME", "🏠", "Zuhause"], ["OUTDOOR", "🌳", "Draußen"], ["HYBRID", "⇄", "Hybrid"]],
+  equipment: [["AB_WHEEL", "Bauchrad"], ["BARBELL", "Langhantel"], ["DUMBBELL", "Kurzhantel"], ["KETTLEBELL", "Kettlebell"], ["RESISTANCE_BAND", "Widerstandsband"], ["PULL_UP_BAR", "Klimmzugstange"], ["BENCH", "Hantelbank"], ["CABLE_MACHINE", "Kabelzugmaschine"], ["SMITH_MACHINE", "Multipresse"], ["LEG_PRESS", "Beinpresse"], ["LEG_CURL_MACHINE", "Beinbeuger-Maschine"], ["LEG_EXTENSION_MACHINE", "Beinstrecker-Maschine"], ["LAT_PULLDOWN_MACHINE", "Latzugmaschine"], ["PEC_DECK", "Butterfly-Maschine"], ["HIP_ABDUCTION_MACHINE", "Hüftabduktionsmaschine"], ["HIP_ADDUCTION_MACHINE", "Hüftadduktionsmaschine"], ["TREADMILL", "Laufband"], ["ROWING_MACHINE", "Rudergerät"], ["EXERCISE_BIKE", "Ergometer"], ["YOGA_MAT", "Yogamatte"], ["FOAM_ROLLER", "Faszienrolle"], ["JUMP_ROPE", "Springseil"], ["TRX", "TRX"], ["MEDICINE_BALL", "Medizinball"], ["BATTLE_ROPES", "Battle Ropes"], ["SLED", "Schlitten"], ["DIP_STATION", "Dip-Station"], ["SWIMMING_POOL", "Schwimmbad"], ["RINGS", "Turnringe"], ["PARALLETTES", "Parallettes"], ["STALL_BARS", "Sprossenwand"]],
+};
+const GYM = ["BARBELL", "DUMBBELL", "BENCH", "CABLE_MACHINE", "PULL_UP_BAR", "LEG_PRESS", "LEG_CURL_MACHINE", "LEG_EXTENSION_MACHINE", "LAT_PULLDOWN_MACHINE", "PEC_DECK", "HIP_ABDUCTION_MACHINE", "HIP_ADDUCTION_MACHINE", "SMITH_MACHINE", "ROWING_MACHINE", "EXERCISE_BIKE"];
+const HOME = ["DUMBBELL", "RESISTANCE_BAND", "YOGA_MAT", "PULL_UP_BAR"];
+const preset = (loc) => loc === "GYM" ? GYM.slice() : loc === "HOME" ? HOME.slice() : loc === "OUTDOOR" ? [] : [...new Set([...GYM, ...HOME])];
+const DEFAULTS = {
+  interest: null, name: "", birthday: null, metabolic: "NEUTRAL_ESTIMATE", height: 175, weight: 75, bodyFat: null,
+  activity: "MODERATELY_ACTIVE", goal: "IMPROVE_HEALTH", meals: 3, baseDiet: "OMNIVORE", approaches: [], restrictions: [],
+  budget: null, allergies: "", trainingGoal: "BUILD_MUSCLE", experience: "INTERMEDIATE", days: 4, location: "GYM",
+  equipment: preset("GYM"), health: "",
+};
+const CHAPTER_FIELDS = {
+  identity: ["name", "birthday", "metabolic"], measurements: ["height", "weight", "bodyFat"],
+  nutrition: ["activity", "goal", "meals", "baseDiet", "approaches", "restrictions", "budget", "allergies"],
+  training: ["trainingGoal", "experience", "days", "location", "equipment", "health"],
+};
+
+// The "server": a stored profile and recorded consents, written only by the save calls below.
+const server = JSON.parse(localStorage.getItem(STORE) || '{"profile":{},"consents":[]}');
+const persist = () => localStorage.setItem(STORE, JSON.stringify(server));
+const form = Object.assign({}, DEFAULTS, server.profile);
+const consent = { health: false, terms: false, formCheck: false };
+const attempted = new Set();
+let finishing = false, equipmentOpen = false;
+
+const shows = (ch) => ch === "identity" || ch === "measurements" ||
+  (ch === "nutrition" && (form.interest === "NUTRITION" || form.interest === "BOTH")) ||
+  (ch === "training" && (form.interest === "TRAINING" || form.interest === "BOTH"));
+const stepsFor = (interest) => {
+  const saved = form.interest; form.interest = interest;
+  const s = ["interest", ...["identity", "measurements", "nutrition", "training"].filter(shows), "finish"];
+  form.interest = saved; return s;
+};
+const steps = () => stepsFor(form.interest);
+const stepCount = () => stepsFor(form.interest || "BOTH").length;
+
+function age(b) {
+  const t = new Date(), d = new Date(b + "T00:00:00");
+  let y = t.getFullYear() - d.getFullYear();
+  if (t.getMonth() < d.getMonth() || (t.getMonth() === d.getMonth() && t.getDate() < d.getDate())) y--;
+  return y;
+}
+function validate(ch) {
+  const e = {}, req = (k, v, lo, hi) => { if (v == null) e[k] = "Required"; else if (v < lo || v > hi) e[k] = "OutOfRange"; };
+  if (ch === "identity") {
+    if (!form.name) e.name = "Required"; else if (form.name.length > 255) e.name = "TooLong";
+    if (!form.birthday) e.birthday = "Required"; else if (age(form.birthday) < 16) e.birthday = "MinAge";
+  } else if (ch === "measurements") {
+    req("height", form.height, 100, 250); req("weight", form.weight, 30, 300);
+    if (form.bodyFat != null && (form.bodyFat < 5 || form.bodyFat > 50)) e.bodyFat = "OutOfRange";
+  } else if (ch === "nutrition") {
+    req("meals", form.meals, 1, 8);
+    if (form.budget != null && (form.budget < 1 || form.budget > 200)) e.budget = "OutOfRange";
+    if (form.allergies.length > 1000) e.allergies = "TooLong";
+  } else if (ch === "training") {
+    if (form.days != null && (form.days < 1 || form.days > 7)) e.days = "OutOfRange";
+    if (form.health.length > 2000) e.health = "TooLong";
+  }
+  return e;
+}
+const canContinue = (step) => step === "interest" ? form.interest != null : step === "finish" ? false : Object.keys(validate(step)).length === 0;
+
+let saveTimer = null;
+function scheduleSave(ch) {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    for (const k of CHAPTER_FIELDS[ch]) if (!(ch === "identity" && k === "birthday" && !form.birthday)) server.profile[k] = form[k];
+    persist();
+  }, 400);
+}
+function edit(ch, key, value) { form[key] = value; if (ch) scheduleSave(ch); }
+
+function resumeStep() {
+  const p = server.profile;
+  const missing = [];
+  if (!p.name) missing.push("identity");
+  if (!p.birthday) missing.push("identity");
+  if (p.height == null || p.weight == null) missing.push("measurements");
+  if (!p.interest) missing.push("interest");
+  const s = steps();
+  return s.find((x) => missing.includes(x)) || (shows("nutrition") && p.activity == null ? "nutrition" : null) ||
+    (shows("training") && p.trainingGoal == null ? "training" : null) || "finish";
+}
+
+// Routing: the intro screens and each intake step are history entries, so browser back works like system back.
+function go(route, replace) { (replace ? history.replaceState : history.pushState).call(history, { route }, "", "#/" + route); render(); }
+window.addEventListener("popstate", () => render());
+function route() { return location.hash.replace(/^#\//, "") || ""; }
+
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (v === true) n.setAttribute(k, ""); else if (v !== false && v != null) n.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) if (c != null) n.append(c.nodeType ? c : document.createTextNode(c));
+  return n;
+};
+const header = (kicker, head, accent, lede) => el("header", { class: "pad", style: "padding-top:48px" },
+  kicker ? el("span", { class: "kicker" }, kicker) : null,
+  el("h1", {}, head, el("span", { class: "accent" }, accent)),
+  lede ? el("p", { class: "lede" }, lede) : null);
+
+function render() {
+  const app = document.getElementById("app");
+  app.replaceChildren();
+  let r = route();
+  const hasName = !!server.profile.name;
+  if (!r || r === "start") { r = hasName ? "kapitel/" + resumeStep() : "willkommen"; history.replaceState({ route: r }, "", "#/" + r); }
+  if (r === "willkommen") return welcome(app);
+  if (r === "notiz") return note(app);
+  if (r === "einwilligung") return consentScreen(app);
+  if (r.startsWith("kapitel/")) return intake(app, r.slice(8));
+  if (r === "startseite") return done(app);
+  history.replaceState({}, "", "#/"); render();
+}
+
+function welcome(app) {
+  app.append(header(T.welcome_kicker, T.welcome_head, T.welcome_accent, T.welcome_lede),
+    el("div", { class: "stamp grow", "aria-hidden": "true" }, el("span", { class: "word" }, T.wordmark), el("span", { class: "rule" }), el("p", {}, T.dedication)),
+    el("footer", { class: "band" },
+      el("div", { class: "chips", role: "group", "aria-label": "Sprache" },
+        el("button", { type: "button", class: "chip", "aria-pressed": "true" }, "Deutsch"),
+        el("button", { type: "button", class: "chip", "aria-pressed": "false" }, "English")),
+      el("p", { class: "time" }, T.time),
+      el("button", { type: "button", class: "cta", onclick: () => go("notiz") }, T.welcome_cta + "  →")));
+}
+function note(app) {
+  app.append(header(T.dev_kicker, T.dev_head, T.dev_accent),
+    el("div", { class: "pad letter grow" }, T.dev_p.map((p) => el("p", {}, p)), el("p", { class: "sig" }, T.dev_sig)),
+    el("footer", { class: "band" }, el("button", { type: "button", class: "cta", onclick: () => go("einwilligung") }, T.dev_cta)));
+}
+function consentScreen(app) {
+  const cta = el("button", { type: "button", class: "cta", disabled: !(consent.health && consent.terms), onclick: sendConsent }, T.consent_cta);
+  const sw = (key, label) => el("button", {
+    type: "button", role: "switch", class: "switch", "aria-label": label, "aria-checked": String(consent[key]),
+    onclick: (e) => { consent[key] = !consent[key]; e.currentTarget.setAttribute("aria-checked", String(consent[key])); cta.disabled = !(consent.health && consent.terms); },
+  });
+  const row = (key, title, help, required, optional) => el("div", { class: "row" },
+    el("span", { class: "copy" }, el("span", { class: "title" }, title, required ? "*" : null, optional ? el("span", { class: "opt" }, optional) : null), el("span", { class: "help" }, help)),
+    sw(key, title));
+  app.append(header(null, T.consent_head, T.consent_accent, T.consent_lede),
+    el("div", { class: "pad grow" },
+      el("aside", { class: "disclaimer" }, el("span", { "aria-hidden": "true" }, "ⓘ"), el("p", { style: "margin:0" }, T.disclaimer)),
+      row("health", T.health_t, T.health_h, true), row("terms", T.terms_t, T.terms_h, true), row("formCheck", T.form_t, T.form_h, false, T.form_o),
+      el("div", { class: "links" },
+        el("a", { href: "https://app.onara.eu/terms", target: "_blank", rel: "noopener" }, T.terms_link),
+        el("a", { href: "https://app.onara.eu/privacy", target: "_blank", rel: "noopener" }, T.privacy_link))),
+    el("footer", { class: "band" }, cta));
+}
+function sendConsent() {
+  server.consents = [{ type: "HEALTH_DATA", granted: true }, ...(consent.formCheck ? [{ type: "FORM_CHECK_VIDEO", granted: true }] : [])];
+  persist();
+  go("kapitel/interest");
+}
+
+function field(label, control, { error, message, hint } = {}) {
+  return el("div", {},
+    el("label", { class: "fld" + (error ? " err" : "") }, el("span", { class: "lbl" }, label), control),
+    message ? el("div", { class: "sup err" }, message) : hint ? el("div", { class: "sup" }, hint) : null);
+}
+function select(ch, key, options) {
+  return el("select", { onchange: (e) => edit(ch, key, e.target.value) },
+    options.map(([v, l]) => el("option", { value: v, selected: form[key] === v }, l)));
+}
+function intInput(ch, key, decimal) {
+  return el("input", {
+    inputmode: decimal ? "decimal" : "numeric", value: form[key] ?? "",
+    oninput: (e) => {
+      const raw = decimal ? e.target.value.replace(",", ".").replace(/[^0-9.]/g, "") : e.target.value.replace(/\D/g, "");
+      e.target.value = raw; edit(ch, key, raw === "" ? null : decimal ? parseFloat(raw) : parseInt(raw, 10));
+    },
+  });
+}
+function chips(ch, key, options) {
+  return el("div", { class: "cluster" }, options.map(([v, l]) => el("button", {
+    type: "button", class: "chip", "aria-pressed": String(form[key].includes(v)),
+    onclick: (e) => { const on = form[key].includes(v); edit(ch, key, on ? form[key].filter((x) => x !== v) : [...form[key], v]); e.currentTarget.setAttribute("aria-pressed", String(!on)); },
+  }, l)));
+}
+
+function intake(app, step) {
+  if (!steps().includes(step)) { go("kapitel/" + steps()[0], true); return; }
+  const s = steps(), pos = s.indexOf(step), count = stepCount();
+  const errs = step === "interest" || step === "finish" ? {} : validate(step);
+  const shown = (k) => attempted.has(step) ? errs[k] : undefined;
+  const backBtn = el("button", { type: "button", class: "back", "aria-label": T.back, hidden: pos === 0, disabled: finishing, onclick: () => history.back() }, "←");
+  app.append(
+    el("div", { class: "top" }, backBtn, el("span", { class: "counter" }, T.counter(pos + 1, count))),
+    el("div", { class: "segments", role: "progressbar", "aria-valuenow": pos + 1, "aria-valuemax": count }, Array.from({ length: count }, (_, i) => el("span", { class: i <= pos ? "on" : "" }))));
+  const body = el("div", { class: "pad grow" });
+  const head = (k) => [el("h2", { class: "ch-title" }, T.st[k]), el("p", { class: "ch-sum" }, T.sum[k])];
+  if (step === "interest") {
+    body.append(...head("interest"), el("div", { class: "tiles" },
+      OPT.interest.map(([v, ico, t, d]) => el("button", {
+        type: "button", class: "tile" + (attempted.has("interest") && !form.interest ? " err" : ""), "aria-pressed": String(form.interest === v),
+        onclick: () => { form.interest = v; server.profile.interest = v; persist(); render(); },
+      }, el("span", { class: "ico", "aria-hidden": "true" }, ico), el("span", {}, el("b", {}, t), el("span", { class: "d" }, d))))),
+      el("p", { class: "sup", style: "margin:12px 0 0" }, T.intake_lede));
+  } else if (step === "identity") {
+    const bdMsg = shown("birthday") === "Required" ? "Bitte gib dein Geburtsdatum ein." : shown("birthday") === "MinAge" ? "Du musst mindestens 16 Jahre alt sein, um Onara zu nutzen." : null;
+    body.append(...head("identity"), el("div", { class: "fields" },
+      field("Name", el("input", { value: form.name, oninput: (e) => edit("identity", "name", e.target.value) }), { error: shown("name"), message: shown("name") === "Required" ? "Name ist erforderlich" : null }),
+      field("Geburtsdatum", el("input", { type: "date", value: form.birthday || "", onchange: (e) => edit("identity", "birthday", e.target.value || null) }), { error: shown("birthday"), message: bdMsg }),
+      field("Stoffwechselprofil", select("identity", "metabolic", OPT.metabolic), { hint: "Hilft uns, deinen Energiebedarf einzuschätzen." })));
+  } else if (step === "measurements") {
+    body.append(...head("measurements"), el("div", { class: "fields" },
+      el("div", { class: "pair" }, field("Größe (cm)", intInput("measurements", "height"), { error: shown("height") }), field("Gewicht (kg)", intInput("measurements", "weight"), { error: shown("weight") })),
+      field("Körperfett % (optional)", intInput("measurements", "bodyFat", true), { error: shown("bodyFat"), hint: "Lass leer, wenn du es nicht weißt." })));
+  } else if (step === "nutrition") {
+    body.append(...head("nutrition"), el("div", { class: "fields" },
+      field("Aktivitätsniveau", select("nutrition", "activity", OPT.activity)),
+      field("Hauptziel", select("nutrition", "goal", OPT.goal)),
+      el("div", { class: "half" }, field("Mahlzeiten pro Tag", intInput("nutrition", "meals"), { error: shown("meals") })),
+      field("Ernährungsweise", select("nutrition", "baseDiet", OPT.baseDiet)),
+      el("div", {}, el("div", { class: "group-lbl" }, "Ernährungsansatz (optional)"), chips("nutrition", "approaches", OPT.approach)),
+      el("div", {}, el("div", { class: "group-lbl" }, "Einschränkungen (optional)"), chips("nutrition", "restrictions", OPT.restriction)),
+      field("Tägliches Budget (EUR, optional)", intInput("nutrition", "budget"), { error: shown("budget"), hint: "Hilft uns, Vorschläge im Rahmen zu halten." }),
+      field("Allergien (optional)", el("textarea", { rows: 2, oninput: (e) => edit("nutrition", "allergies", e.target.value) }, form.allergies), { error: shown("allergies"), hint: "Was auch immer Onara wissen sollte." })));
+  } else if (step === "training") {
+    const eqLabel = () => form.equipment.length === 0 ? "Geräte auswählen" : form.equipment.length === 1 ? "1 Gerät gewählt" : `${form.equipment.length} Geräte gewählt`;
+    const eqBox = el("div", {});
+    const drawEq = () => eqBox.replaceChildren(
+      el("button", { type: "button", class: "pill", "aria-expanded": String(equipmentOpen), onclick: () => { equipmentOpen = !equipmentOpen; drawEq(); } }, eqLabel() + (equipmentOpen ? "  ▴" : "  ▾")),
+      equipmentOpen ? el("div", { style: "margin-top:12px" }, chips("training", "equipment", OPT.equipment)) : null);
+    drawEq();
+    body.append(...head("training"), el("div", { class: "fields" },
+      field("Trainingsziel", select("training", "trainingGoal", OPT.trainingGoal)),
+      field("Erfahrungslevel", select("training", "experience", OPT.experience)),
+      el("div", { class: "half" }, field("Trainingstage pro Woche", intInput("training", "days"), { error: shown("days") })),
+      el("div", {}, el("div", { class: "group-lbl" }, "Trainingsort"), el("div", { class: "loc" }, OPT.location.map(([v, ico, l]) => el("button", {
+        type: "button", class: "tile", "aria-pressed": String(form.location === v),
+        onclick: () => { if (form.location !== v) { edit("training", "location", v); edit("training", "equipment", preset(v)); render(); } },
+      }, el("span", { class: "ico", "aria-hidden": "true" }, ico), el("b", {}, l))))),
+      eqBox,
+      field("Gesundheitliche Einschränkungen (optional)", el("textarea", { rows: 2, oninput: (e) => edit("training", "health", e.target.value) }, form.health), { error: shown("health"), hint: "Verletzungen oder Einschränkungen, die wir beachten sollten." })));
+  } else if (step === "finish") {
+    body.append(el("div", { style: "margin-top:32px" }, el("h1", {}, T.finish_head, el("span", { class: "accent" }, T.finish_accent)), el("p", { class: "lede" }, T.finish_note)));
+  }
+  app.append(body);
+  let bottom;
+  if (step === "finish") {
+    const allValid = form.interest != null && ["identity", "measurements", "nutrition", "training"].filter(shows).every((c) => Object.keys(validate(c)).length === 0);
+    bottom = finishing ? el("div", { class: "saving" }, T.finish_loading)
+      : el("button", { type: "button", class: "cta", disabled: !allValid, onclick: finish }, "✦  " + T.finish_cta);
+  } else {
+    bottom = el("button", {
+      type: "button", class: "cta", onclick: () => {
+        attempted.add(step);
+        if (!canContinue(step)) { render(); const first = document.querySelector(".fld.err input, .fld.err select, .fld.err textarea"); if (first) first.focus(); return; }
+        if (CHAPTER_FIELDS[step]) { clearTimeout(saveTimer); for (const k of CHAPTER_FIELDS[step]) server.profile[k] = form[k]; persist(); }
+        go("kapitel/" + s[pos + 1]);
+      },
+    }, T.cont);
+  }
+  app.append(el("footer", { class: "band" }, bottom));
+}
+function finish() {
+  finishing = true; render();
+  setTimeout(() => { server.profile.onboardingCompleted = true; persist(); finishing = false; go("startseite"); }, 1500);
+}
+function done(app) {
+  app.append(el("div", { class: "notice" }, "Ende des Nachbaus: Hier öffnet die App das Dashboard. Das Dashboard ist nicht Teil dieses Walks."));
+}
+render();
+</script>
+</body>
+</html>

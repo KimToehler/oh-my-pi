@@ -1,0 +1,4 @@
+{"at":"2026-12-19T21:03:56.112Z","method":"initialize","tool":null,"args":{"protocolVersion":"2025-11-25","capabilities":{"roots":{"listChanged":false}},"clientInfo":{"name":"omp-coding-agent","version":"1.0.0"}},"scenario":"no-agents","result":{"serverInfo":{"name":"open-design","version":"stub"}},"error":null}
+{"at":"2026-12-19T21:03:56.130Z","method":"tools/call","tool":"list_agents","args":{},"scenario":"no-agents","result":{"content":[{"type":"text","text":"{\"agents\":[]}"}]},"error":null}
+{"at":"2026-12-19T21:03:56.130Z","method":"tools/list","tool":null,"args":null,"scenario":"no-agents","result":{"tools":22},"error":null}
+{"at":"2026-12-19T21:03:59.254Z","method":"tools/call","tool":"list_agents","args":{"includeUnavailable":true},"scenario":"no-agents","result":{"content":[{"type":"text","text":"{\"agents\":[]}"}]},"error":null}

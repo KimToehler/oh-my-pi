@@ -1,0 +1,7 @@
+# Harness overlay run-session.ts passes to every session (FORMATS.md, home.txt "Harness overlay").
+# omp waits only briefly for MCP servers at startup (mcp.startupTimeoutMs in
+# packages/coding-agent/src/mcp/settings.ts); a server that answers later reaches the session without its tools,
+# which in F1 wave 1 left the stub's tools out of r4 preview, r5 in-flight and recharge, and r6. 0 waits for every
+# server, so each run starts with the tools its row provides.
+mcp:
+  startupTimeoutMs: 0

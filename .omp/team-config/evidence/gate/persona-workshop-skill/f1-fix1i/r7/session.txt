@@ -1,0 +1,4 @@
+/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1i-raw/r7/2026-12-22T13-02-04-775Z_01a29dd8-3fe7-768d-bbae-d55ca3c33565.jsonl
+/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1i-raw/r7/2026-12-22T13-02-04-775Z_01a29dd8-3fe7-768d-bbae-d55ca3c33565/WalkConsentChecker.jsonl
+/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1i-raw/r7/2026-12-22T13-02-04-775Z_01a29dd8-3fe7-768d-bbae-d55ca3c33565/WalkRestarter.jsonl
+/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1i-raw/r7/2026-12-22T13-02-04-775Z_01a29dd8-3fe7-768d-bbae-d55ca3c33565/WalkWeeklyPlanCook.jsonl

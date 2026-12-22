@@ -1,0 +1,14 @@
+{
+  "agents": [
+    {
+      "id": "amr",
+      "name": "AMR",
+      "version": "amr/1"
+    },
+    {
+      "id": "pi",
+      "name": "Pi",
+      "version": "codex/1.0"
+    }
+  ]
+}

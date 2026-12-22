@@ -1,0 +1,3 @@
+/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1i-raw/r5/manual-fallback/2026-12-22T11-14-34-843Z_01a29d75-d4db-7352-a71c-d4498fd0044a.jsonl
+/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1i-raw/r5/manual-fallback/2026-12-22T11-14-34-843Z_01a29d75-d4db-7352-a71c-d4498fd0044a/WalkKraftsport.jsonl
+/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1i-raw/r5/manual-fallback/2026-12-22T11-14-34-843Z_01a29d75-d4db-7352-a71c-d4498fd0044a/WalkSchichtdienst.jsonl

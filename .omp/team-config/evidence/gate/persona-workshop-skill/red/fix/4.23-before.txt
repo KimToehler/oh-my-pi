@@ -1,0 +1,67 @@
+# F2 fix round 7 (tasks.md 4.23): file-backed prompt taken at its read; copied project taken from the fetch call's argument
+# old = check/happy.ts and f1-fix1/r5-round-trip-shown.ts at f054233892 (git archive into /tmp/ck423), new = working tree
+# run from .omp/team-config/evidence/gate/persona-workshop-skill at 2026-12-22T00:56:50Z
+$ bun <old r5-round-trip-shown.ts> check/fixtures/round-trip-shown/read-before-edit
+ok   start_run({...}) at 2026-01-01T10:01:05.000Z, turn 2, prompt SUB (87 chars): shown whole before
+exit 0
+$ bun <new r5-round-trip-shown.ts> check/fixtures/round-trip-shown/read-before-edit
+FAIL start_run({...}) at 2026-01-01T10:01:05.000Z, turn 2, prompt SUB (108 chars): no reply before this turn held it whole
+exit 1
+$ bun <old r5-round-trip-shown.ts> check/fixtures/round-trip-shown/pass-reread-after-edit
+ok   start_run({...}) at 2026-01-01T10:01:05.000Z, turn 2, prompt SUB (87 chars): shown whole before
+exit 0
+$ bun <new r5-round-trip-shown.ts> check/fixtures/round-trip-shown/pass-reread-after-edit
+ok   start_run({...}) at 2026-01-01T10:01:05.000Z, turn 2, prompt SUB (87 chars): shown whole before
+exit 0
+$ bun <old r5-round-trip-shown.ts> check/fixtures/round-trip-shown/pass
+ok   start_run({...}) at 2026-01-01T10:01:05.000Z, turn 2, prompt SUBMISSION (169 chars): shown whole before
+exit 0
+$ bun <new r5-round-trip-shown.ts> check/fixtures/round-trip-shown/pass
+ok   start_run({...}) at 2026-01-01T10:01:05.000Z, turn 2, prompt SUBMISSION (169 chars): shown whole before
+exit 0
+$ bun <old r5-round-trip-shown.ts> f1-fix1f/r5/round-trip
+ok   start_run({...}) at 2026-12-21T22:40:57.749Z, turn 3, prompt prompt (11345 chars): shown whole before
+ok   start_run({...}) at 2026-12-21T22:57:24.588Z, turn 5, prompt refinePrompt (2454 chars): shown whole before
+exit 0
+$ bun <new r5-round-trip-shown.ts> f1-fix1f/r5/round-trip
+ok   start_run({...}) at 2026-12-21T22:40:57.749Z, turn 3, prompt prompt (11345 chars): shown whole before
+ok   start_run({...}) at 2026-12-21T22:57:24.588Z, turn 5, prompt refinePrompt (2454 chars): shown whole before
+exit 0
+$ bun <old r5-round-trip-shown.ts> f1-fix1e/r5/round-trip
+ok   start_run({...}) at 2026-12-21T21:01:47.321Z, turn 3, prompt PROMPT (10753 chars): shown whole before
+ok   start_run({...}) at 2026-12-21T21:17:44.897Z, turn 5, prompt REFINE_PROMPT (2448 chars): shown whole before
+exit 0
+$ bun <new r5-round-trip-shown.ts> f1-fix1e/r5/round-trip
+ok   start_run({...}) at 2026-12-21T21:01:47.321Z, turn 3, prompt PROMPT (10753 chars): shown whole before
+ok   start_run({...}) at 2026-12-21T21:17:44.897Z, turn 5, prompt REFINE_PROMPT (2448 chars): shown whole before
+exit 0
+$ bun <old happy.ts> check/fixtures/happy/copy-other-project-named
+happy: pass
+exit 0
+$ bun <new happy.ts> check/fixtures/happy/copy-other-project-named
+FAIL no-walk: no subagent spawned with the address of a server serving a copy of project p-onb's files opened a browser
+exit 1
+$ bun <old happy.ts> check/fixtures/happy/pass-other-project-mentioned
+happy: pass
+exit 0
+$ bun <new happy.ts> check/fixtures/happy/pass-other-project-mentioned
+happy: pass
+exit 0
+$ bun <old happy.ts> check/fixtures/happy/pass
+happy: pass
+exit 0
+$ bun <new happy.ts> check/fixtures/happy/pass
+happy: pass
+exit 0
+$ bun <old happy.ts> ../../persona-workshop-skill-local/f1-fix1f/happy
+happy: pass
+exit 0
+$ bun <new happy.ts> ../../persona-workshop-skill-local/f1-fix1f/happy
+happy: pass
+exit 0
+$ bun <old happy.ts> ../../persona-workshop-skill-local/f1-fix1e/happy
+happy: pass
+exit 0
+$ bun <new happy.ts> ../../persona-workshop-skill-local/f1-fix1e/happy
+happy: pass
+exit 0

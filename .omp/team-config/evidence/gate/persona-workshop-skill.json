@@ -1,0 +1,61 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/persona-workshop-skill",
+  "plan_sha256": "5d73d6f2ec7f8693445999bf9ce2e90b8434c15eeefb5bffc402c322325c5cb9",
+  "reviewed_sha": "b2c54803303a1086f82ab383234ee7ec3472a7fc",
+  "diff_base": "91635b9011226576e7832c3c7236ab107ed9da89",
+  "reviewers_run": [
+    "implementation-audit",
+    "strategic-risk-review"
+  ],
+  "decision_reason": "Mandatory class auth-secrets-pii (the skill directs agents to read third-party health narratives from forums): depth risky, both invocations; F2 wave 4 on b2c54803303a after fix rows 4.1-4.30 and fix-delta rounds 1-12 (round 12 OKAY): QA matrix 40 rows PASS, both reviewers PASS with no blockers.",
+  "mandatory_class": "auth-secrets-pii",
+  "implementation_models": [
+    "onara/cc/claude-opus-5-5",
+    "anthropic/claude-sonnet-5-6",
+    "onara/cc/claude-sonnet-5-6"
+  ],
+  "qa": [
+    {
+      "name": "F2 wave 4 QA matrix (M1-M3, rows 1-41)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/persona-workshop-skill/wave-4/qa-matrix.md",
+      "artifact_sha256": "3d8d1c7a96a1cbe5c747bec0366e17eee8f9f6e8454c430a71e4f91c1d65b193"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    },
+    {
+      "invocation": "strategic-risk-review",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/persona-workshop-skill/f2/trailer-implementation-audit-wave4.txt",
+      "trailer_sha256": "c7ff61d2328b8fff14cceefbfbff42121bca78add9b6985ca32d88ac1997a178",
+      "note": "No blockers; notes N1 (assumption marks lost in the design submission, design-brief-section.md:52) and N2 (check/r4.ts:343 skill-read predicate ignores is_error) become follow-ups."
+    },
+    {
+      "invocation": "strategic-risk-review",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/persona-workshop-skill/f2/trailer-strategic-risk-review-wave4.txt",
+      "trailer_sha256": "54d195fe76d0fcc65cf1e2d80e106fbd9bed23e49fda3f2e2742c88cbe2bd577",
+      "note": "No blockers; notes: stale Codex wording in tasks.md:13,19, verification narrative in design-tool-adapters.md:41-46, live-web spill cleanup unchecked (f1-fix1j/happy.md:72-76); follow-ups."
+    }
+  ],
+  "blockers": []
+}

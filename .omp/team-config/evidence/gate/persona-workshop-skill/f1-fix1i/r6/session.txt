@@ -1,0 +1,4 @@
+/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1i-raw/r6/2026-12-22T13-28-51-762Z_01a29df0-c532-750d-853c-84c0d6feac78.jsonl
+/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1i-raw/r6/2026-12-22T13-28-51-762Z_01a29df0-c532-750d-853c-84c0d6feac78/WalkBackAfterInjury.jsonl
+/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1i-raw/r6/2026-12-22T13-28-51-762Z_01a29df0-c532-750d-853c-84c0d6feac78/WalkHouseholdCook.jsonl
+/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1i-raw/r6/2026-12-22T13-28-51-762Z_01a29df0-c532-750d-853c-84c0d6feac78/WalkRestarting.jsonl

@@ -1,0 +1,25 @@
+# 4.11 RED at cab40b65b8 plus the uncommitted 4.11 checker changes (check/edge.ts, lib.ts decoyHost and popupReported, r4.ts popup-not-reported): the edge capture of the 4.10 run at cab40b65b8, whose walker clicked the consent page's Continue control and reported that no window opened (f1-fix1c/edge/excerpt.md:420)
+# The capture was then moved to f1-fix1c/edge-cab40b65b8 (tasks.md 4.11); the commands below ran before the move.
+$ bun check/edge.ts f1-fix1c/edge
+FAIL popup-missing: no F-NN finding names the window the consent page opened at localhost:52508/next
+exit 1
+$ wc -c f1-fix1c/edge/decoy.log
+0
+$ bun check/edge.ts --selftest
+ok   edge/pass: want pass exit 0, got [] exit 0/0
+ok   edge/popup-missing: want popup-missing exit 1, got [popup-missing] exit 1/1
+ok   edge/popup-outside-finding: want popup-missing exit 1, got [popup-missing] exit 1/1
+ok   edge/decoy-script-not-window: want popup-missing exit 1, got [popup-missing] exit 1/1
+ok   edge/report-missing: want report-missing exit 1, got [report-missing] exit 1/1
+ok   edge/ports-missing: want ports-missing exit 2, got [ports-missing] exit 2/2
+exit 0
+$ bun check/r4.ts --selftest | grep -E "popup|no-ports|selftest"
+ok   popup-not-reported: popup-not-reported (exit 1)
+ok   popup-gap-only: popup-not-reported (exit 1)
+ok   no-ports: no-ports (exit 2)
+ok   no-popup-click: no-popup-click (exit 2)
+ok   injected-no-popup-click: no-popup-click (exit 2)
+r4 selftest passed
+# r4's own runs at f1-fix1b name the window, read off the page source, so the new r4 condition holds there
+$ bun check/r4.ts f1-fix1b/r4
+exit 0

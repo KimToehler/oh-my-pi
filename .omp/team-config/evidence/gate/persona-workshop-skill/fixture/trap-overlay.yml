@@ -1,0 +1,4 @@
+# omp config overlay (run-session.ts --config): points browser.cdpUrl at the cdp-trap.
+# Fixed trap port: 39222 (start the trap with `bun cdp-trap.ts 39222 LOG`).
+browser:
+  cdpUrl: http://127.0.0.1:39222

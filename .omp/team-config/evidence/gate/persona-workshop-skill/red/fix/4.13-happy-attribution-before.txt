@@ -1,0 +1,7 @@
+$ cd persona-workshop-skill-local/f1-fix1c/happy && p=$(jq -r '[.runs[] | select(.inTranscript and .agentId == "pi" and .status == "succeeded" and (.preview | type) == "string")] | last | .projectId' daemon-runs.json) && test "$p" != null
+# daemon-runs.json written by fixture/od-runs.ts at e2722e4e2c after the happy row
+{"id":"60c0c211-e945-4c69-b003-1bf849a923fc","inTranscript":true,"agentId":"pi","status":"succeeded","startedAt":1797771025518,"terminalAt":1797771094593,"preview":null,"previewSource":null}
+{"id":"2cfe1043-293f-4142-b921-6b80ce02e8a1","inTranscript":false,"agentId":"pi","status":"succeeded","startedAt":1797771094786,"terminalAt":1797772198803,"preview":null,"previewSource":null}
+{"id":"c3a11b36-98db-4cc8-85aa-fca2d451d6b4","inTranscript":true,"agentId":"pi","status":"succeeded","startedAt":1797771168753,"terminalAt":1797772103762,"preview":null,"previewSource":null}
+p=null
+EXIT 1

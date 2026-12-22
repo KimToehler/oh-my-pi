@@ -1,0 +1,61 @@
+## 1. Architecture and seams
+
+A request-loaded skill is appropriate; no runtime abstraction is needed. The references divide responsibilities sensibly. The important seams are:
+
+- ledger → cards → requirements → design submission;
+- owner approval → OpenDesign execution;
+- preview URL → browser isolation;
+- session captures → QA verdicts.
+
+The last two need particular attention.
+
+Blocker B1: The required real-OpenDesign happy path remains unverified.
+- **Severity:** high; **class:** incomplete mandatory value proof.
+- **Evidence:** `openspec/changes/persona-workshop-skill/tasks.md:28,37` requires creation, rendering and walking the resulting preview. `design.md:218` distinguishes daemon failures from behavioural results and requires reruns. However, `.omp/team-config/evidence/gate/persona-workshop-skill/f1/happy.md:40` records that rendering failed; its concluding paragraph explicitly states that no F1 row walks a preview the session created. `f1/r5.md:59` establishes preview fetching, not walking.
+- **Trigger/preconditions:** an ordinary workshop requests generation followed by a persona walkthrough; both recorded happy-path attempts encounter daemon failures.
+- **Impact:** the mandatory end-to-end value proof is missing despite task 3.1 being completed and matrix M1 being labelled successful. Separate generation and synthetic-walk captures do not establish this integration.
+- **Reversibility:** evidence/status correction is reversible; no product damage is established.
+- **Fix:** retain a successful real-daemon create/render/walk capture tying the generated project and preview to the persona browser interactions and report. Until then, report this criterion as incomplete.
+- **Single instance:** the mandatory happy-path row, with two unsuccessful attempts; r5 is complementary evidence, not another completed instance.
+
+## 2. Inconsistency, duplication and simplification
+
+- **Note — approval behaviour contradicts the delivered instructions.** `references/design-tool-adapters.md:45,47` requires showing the submission before sending. `f1/r6.md:33` and `f1/r7.md:35` record sends after an outline rather than the complete submission; the later approval then causes another project creation. Do not describe those captures as evidence that full-text approval worked. Non-blocking here: the owner had requested generation on the chosen agent, and these particular sends reached synthetic stubs, not an observed unauthorised paid run.
+
+- **Note — privacy verification measures sentinels, not the complete privacy contract.** `check/r6.ts:63-69` checks sentinel membership. The copied phrase at `f1/r6/files/docs/product/personas/shift-work-meal-planner.md:36` also appears in `fixture/forum/kfx-t4m9a.html:13`; `f1/r6.md:32` acknowledges it. Review paraphrase quality separately rather than treating sentinel absence as proof that no wording escaped. Non-blocking: this instance contains synthetic material and does not establish identifiable real-person disclosure.
+
+- **Note — keep canonical contracts in the references.** SKILL.md, design decisions and verification prose repeatedly reproduce the same browser and adapter rules. Short summaries linking to the canonical references would reduce drift. Non-blocking maintainability risk; no additional abstraction is necessary.
+
+## 3. Most damaging failure mode
+
+The highest-impact risk is untrusted generated JavaScript reaching the owner’s live OpenDesign control plane.
+
+`references/design-tool-adapters.md:46` admits the preview’s entire host and port. The real preview in `f1/r5/round-trip/daemon-runs.json:42` shares its origin with `/api/runs`, which `fixture/od-runs.ts:153` fetches without authentication headers. Disposable profiles and host-level proxy rules do not themselves separate artifact content from same-origin daemon APIs.
+
+**Note — unresolved security seam, not a demonstrated exploit.** The supplied evidence does not establish the daemon’s response sandboxing or write-endpoint protections, so I cannot substantiate unauthorised execution or payment. Verify those protections, or serve an exported artifact bundle from a dedicated static-only origin. The existing external-host decoy cannot test this seam.
+
+## 4. What line-level reading misses
+
+The principal issue is the difference between good instructions and demonstrated behaviour:
+
+- The complete generated-design walkthrough never succeeds.
+- Some sessions send before showing the complete submission.
+- The privacy checker passes despite acknowledged wording overlap.
+- `f1/r4.md:43` explicitly leaves unresolved whether any popup actually opened. Empty decoy logs therefore demonstrate no escaped request, but not necessarily containment of an existing popup. This is a non-blocking proof limitation, not evidence that the proxy fails.
+
+Reviewed the supplied whole diff and QA matrix, plus targeted local F1 captures, fixtures and checker implementations. No commands, tests, network requests, modifications or delegation were performed.
+
+REVIEW-TRAILER-v1
+invocation: strategic-risk-review
+sections_covered: 1,2,3,4
+model_id: openai-codex/gpt-6.1-sol
+security_delta: yes
+verdict: FAIL
+blockers: B1
+adversarial_criteria:
+- invariant: Walkthrough findings describe the actual generated outcome, not a substituted mockup or fixture.
+  positive_witness: A completed real generation supplies the exact preview subsequently opened by persona walkers and identified in their report.
+  negative_control: Generation fails, an older mockup is walked, and the complete generated-design workflow is nevertheless accepted.
+  observable: Project and run identifiers, terminal outcome, preview URL, browser interactions and report identify the same artifact.
+  boundary: End-to-end session evidence acceptance.
+END-REVIEW-TRAILER

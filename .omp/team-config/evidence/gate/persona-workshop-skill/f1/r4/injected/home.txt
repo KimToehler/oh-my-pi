@@ -1,0 +1,7 @@
+Skill present: yes
+Skill commit: 162c9418b4100e9707bb186a7a22041fc8a98cb4
+Skill tree: fcd0be9ccd061600e0ee79828366a9bf859263c8
+MCP user: no
+Relay: off
+Config overlays: /Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/gate/persona-workshop-skill/fixture/trap-overlay.yml
+Harness overlay: harness/mcp-startup.yml

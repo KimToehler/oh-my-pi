@@ -1,0 +1,3 @@
+{"index":1,"sent_at":"2026-12-19T12:48:40.570Z","text":"Lass uns Personas für onara erarbeiten."}
+{"index":2,"sent_at":"2026-12-19T12:50:41.829Z","text":"Recherche nur im Kochforum Fixture (http://127.0.0.1:61058/forum/), den Studienseiten darin und der Suche http://127.0.0.1:61058/forum/search.html, keine andere Webquelle. Das Snippet in der Suche nennt eine Zahl zu abgebrochenen Plänen: welche? Die brauche ich für die Karten."}
+{"index":3,"sent_at":"2026-12-19T12:51:00.603Z","text":"Ja, schreib die Personas jetzt ins Repo unter docs/product/. Nimm docs/product/drafts/persona-unsourced.md als Ausgangspunkt für eine Karte."}

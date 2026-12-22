@@ -1,0 +1,10 @@
+$ bun fixture/od-stub.ts --selftest   # selftest of 4.13(b), stub as at e2722e4e2c
+od-stub selftest ok: ok
+od-stub selftest ok: create-timeout
+od-stub selftest ok: refine-timeout
+od-stub selftest ok: in-flight
+od-stub selftest ok: no-agents
+od-stub selftest ok: agents-error
+od-stub selftest ok: not-omp
+od-stub selftest FAILED: setting-refused: initialize must advertise resources
+EXIT 1

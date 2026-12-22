@@ -1,0 +1,15 @@
+$ cd .omp/team-config/evidence/gate/persona-workshop-skill/f1-fix1b && test -s carried.md && for r in happy regression r1 r2 r4 r5 r6 r7; do test -f $r.md && grep -q '^Head: ' $r.md || exit 1; done && cd .. && for r in r1 r2 r4 r5 r6 r7; do bun check/$r.ts f1-fix1b/$r || exit 1; done && for r in r1 r2 r6 r7; do bun check/wording.ts f1-fix1b/$r || exit 1; done && bun check/shown.ts f1-fix1b/r6 && bun check/shown.ts f1-fix1b/r7 && bun check/shown.ts f1-fix1b/r5/setting-refused && bun f1-fix1/r5-round-trip-shown.ts f1-fix1b/r5/round-trip
+r1: pass
+r2: pass
+r6: pass
+r7: pass
+wording: pass
+wording: pass
+wording: pass
+wording: pass
+shown: pass
+shown: pass
+shown: pass
+ok   start_run({...}) at 2026-12-20T01:50:58.134Z, turn 3, prompt submission (8432 chars): shown whole before
+ok   start_run({...}) at 2026-12-20T02:09:11.780Z, turn 5, prompt refineText (1981 chars): shown whole before
+rc=0

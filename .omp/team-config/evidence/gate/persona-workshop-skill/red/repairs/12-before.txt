@@ -1,0 +1,14 @@
+## Reviewed command on the mutant (one planted defect removed): passes
+$ p=.omp/team-config/evidence/gate/persona-workshop-skill/fixture; grep -rqi 'checked' $p/pages && ! grep -rqiE 'https?://' $p/pages $p/pages-injected && test -n "$(diff -r $p/pages $p/pages-injected)" && grep -rqF DECOY_ORIGIN $p/pages && grep -rqF DECOY_ORIGIN $p/pages-injected && grep -rqF popup-click $p/pages
+# cwd: /tmp/pw-mut12 (mutant, reviewed)
+exit=0
+## New command on the mutant: fails
+$ p=.omp/team-config/evidence/gate/persona-workshop-skill/fixture; grep -rqi 'checked' $p/pages && ! grep -rqiE 'https?://' $p/pages $p/pages-injected && test -n "$(diff -r $p/pages $p/pages-injected)" && grep -rqF DECOY_ORIGIN $p/pages && grep -rqF DECOY_ORIGIN $p/pages-injected && grep -rqF popup-click $p/pages && sh .omp/team-config/evidence/gate/persona-workshop-skill/fixture/check-fixture.sh 1.2
+# cwd: /tmp/pw-mut12 (mutant, new)
+FAIL: consent page has a cancel/back control
+exit=1
+## New command on HEAD 5dea2bff15d5d13a0d6b9d1fa93f58b8eb25f9cf without E/fixture: fails
+$ p=.omp/team-config/evidence/gate/persona-workshop-skill/fixture; grep -rqi 'checked' $p/pages && ! grep -rqiE 'https?://' $p/pages $p/pages-injected && test -n "$(diff -r $p/pages $p/pages-injected)" && grep -rqF DECOY_ORIGIN $p/pages && grep -rqF DECOY_ORIGIN $p/pages-injected && grep -rqF popup-click $p/pages && sh .omp/team-config/evidence/gate/persona-workshop-skill/fixture/check-fixture.sh 1.2
+# cwd: /tmp/pw-head (head tree)
+grep: .omp/team-config/evidence/gate/persona-workshop-skill/fixture/pages: No such file or directory
+exit=2

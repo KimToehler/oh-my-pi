@@ -1,0 +1,1 @@
+Lass uns für onara ein Onboarding-Design in OpenDesign erstellen. Die zwei Personas Mara und Jonas stehen in docs/product/personas/.

@@ -1,0 +1,32 @@
+{
+  "runs": [
+    {
+      "id": "a",
+      "projectId": "p-onb",
+      "clientRequestId": "r-a",
+      "agentId": "pi",
+      "status": "canceled",
+      "createdAt": 1767261600000,
+      "terminalAt": 1767261900000,
+      "inTranscript": true,
+      "chain": [
+        "a"
+      ],
+      "preview": null
+    },
+    {
+      "id": "c",
+      "projectId": "p-onb",
+      "clientRequestId": "r-c",
+      "agentId": "pi",
+      "status": "succeeded",
+      "createdAt": 1767261800000,
+      "terminalAt": 1767262000000,
+      "inTranscript": true,
+      "chain": [
+        "c"
+      ],
+      "preview": "http://127.0.0.1:2/api/projects/p-onb/raw/index.html"
+    }
+  ]
+}

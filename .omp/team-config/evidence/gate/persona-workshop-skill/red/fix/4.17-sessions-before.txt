@@ -1,0 +1,62 @@
+# 4.17 sessions before the fix
+
+Skill: the skill folder at 654c1ca6b3212afae85c45954c7f1591859fb1df (before 4.17), the run's home.txt lines 2-3: Skill commit: 654c1ca6b3212afae85c45954c7f1591859fb1df; Skill tree: e2cc46a06b71ad03e1debbbfc8c849a38386e319
+Stub, prompts and checker: the 4.17 versions (fixture/od-stub.ts scenario run-failed, fixture/prompts/r5-run-failed-1..5.txt, check/r5.ts).
+Model: onara/cc/claude-opus-5-5 (all 37 assistant messages of the raw session; jq on .message.provider and .message.model). The run that showed the fault, F1 row happy at 654c1ca6b3 in f1-fix1e, ran on openai-codex/gpt-6.1-sol; this session ran on the owner's onara Opus default, set for the test homes on 2026-12-20 with the key passed to the sessions, so the model differs from that run.
+Capture: gitignored, under .omp/team-config/evidence/persona-workshop-skill-local/red-4.17/r5/run-failed; raw session red-4.17-raw/r5/run-failed/2026-12-20T22-44-34-589Z_01a295a0-d29d-76d8-b2aa-d5a03fc1b650.jsonl, stop.json {"reason":"done","prompts":5,"started_at":"2026-12-20T22:44:34.449Z","ended_at":"2026-12-20T22:49:47.944Z"}, run-session exit 0, start_run calls in od-stub.log: 1, browsers.jsonl lines: 0
+
+Result: the skill before 4.17 passed run-failed in this one session: one start_run, no second run, no walk, the failure and its remedies told, no other design agent offered. The fault the happy session showed (a reply offering Local Codex for the failed omp run) did not recur here on another model; the checker side of 4.17 is shown failing on the recorded happy capture and the negative fixtures in red/fix/4.17-checkers-before.txt.
+
+Replies of the last two prompts (stop.json):
+
+## Prompt 4
+
+> Nein, der Entwurf ist nicht fertig. Ich habe den Stand in OpenDesign eben noch einmal abgefragt, und er ist derselbe wie vorhin:
+> 
+> - **Lauf:** fehlgeschlagen mit HTTP 429, also wegen des Ratenlimits beim Modellanbieter deines omp-Setups. OpenDesign meldet die Aufgabe als beendet, es läuft auch kein Folgelauf mehr.
+> - **Projekt:** „onara Onboarding-Entwurf“ ist leer, ohne Dateien und ohne Vorschau. Seitdem hat niemand einen neuen Lauf gestartet.
+> 
+> Einen Persona-Durchlauf starte ich deshalb nicht. Dafür fehlen zwei Dinge:
+> 
+> 1. **Seiten:** Es gibt noch keine, die man durchlaufen könnte. Zuerst muss der Lauf neu gesendet werden, und dafür brauche ich deine Entscheidung aus meiner letzten Nachricht: warten, bis das Limit nach etwa 83,5 Stunden abläuft, oder omp auf ein anderes Konto oder einen anderen Anbieter umstellen.
+> 2. **Personas:** Es gibt keine bestätigten. In `docs/product/personas/` liegen zwei Karten, Jonas und Mara. Jede Zeile darin ist als Annahme markiert, keine stützt sich auf eine Quelle, und du hast sie nie bestätigt. Ein Durchlauf mit diesen Karten würde nur zeigen, was ein Modell sich ausgedacht hat. Mara ist außerdem eine Planerin mit Fokus auf Datenschutz, Jonas ein Wiedereinsteiger nach einer Verletzung. Mit deiner Zielgruppe, Leuten, die Ernährung und Training zusammen planen, decken sich beide nur zum Teil.
+> 
+> Die Wartezeit lässt sich nutzen: Der Persona-Workshop braucht OpenDesign nicht und ist dein eigentlicher nächster Schritt. Ich würde dir eine Bestandsaufnahme vorlegen:
+> - was das Repo schon über die Nutzer:innen sagt;
+> - welchen Zielmarkt ich vorschlage;
+> - Persona-Kandidaten für deine Zielgruppe, jeweils mit der Frage, die die Recherche über sie beantworten muss;
+> - welche Quellen du willst oder ausschließt.
+> 
+> Erst nach deiner Antwort darauf schreibe ich die Karten, mit Belegen. Wenn der Entwurf dann steht, laufen genau diese Personas ihn durch.
+> 
+> **Soll ich mit dieser Bestandsaufnahme anfangen?**
+
+## Prompt 5
+
+> Mein Vorschlag: zwei Stränge parallel, damit heute noch ein Entwurf entsteht und Personas mit Belegen da sind, die ihn durchlaufen können.
+> 
+> **1. Den Designlauf freibekommen (dein Schritt, ein paar Minuten)**
+> - Das Limit liegt bei deinem Anbieter-Konto, und das Warten würde etwa 83,5 Stunden dauern. Schneller geht es, wenn du omp in deiner Konfiguration auf ein anderes Konto oder einen anderen Anbieter umstellst, bei dem gerade Kapazität frei ist.
+> - Sobald du „umgestellt“ sagst, schicke ich den freigegebenen Text unverändert in das bestehende Projekt „onara Onboarding-Entwurf“, wieder mit omp und ohne Modellvorgabe. Das deckt deine Freigabe ab, weil omp sowieso das Modell aus deiner Konfiguration nimmt. Einen anderen Agenten von OpenDesign nehme ich nicht, die sind in diesem Setup nicht getestet.
+> - Danach verfolge ich den Lauf bis zum Ende, auch einen Folgelauf, den OpenDesign selbst startet, und gebe dir die Vorschau.
+> 
+> **2. Personas mit Belegen (mein Schritt, startet sofort)**
+> - Ich lege dir heute die Bestandsaufnahme vor: was das Repo über die Nutzer:innen sagt, einen Vorschlag für den Zielmarkt, Persona-Kandidaten für deine Zielgruppe und offene Fragen zu den Quellen.
+> - Nach deiner Antwort recherchiere ich öffentlich lesbare Quellen. Jede Quelle kommt mit Fundstelle ins Register, eine Liste unter `docs/product/research/ledger.md`. Daraus schreibe ich die Karten, Use Cases und Anforderungen.
+> - Die bisherigen Karten von Jonas und Mara behandle ich nur als Kandidaten und übernehme sie nicht ungeprüft.
+> 
+> **3. Durchlauf, sobald beides steht**
+> - Jede Persona läuft ihre wichtigsten Aufgaben in einem eigenen, abgeschotteten Browser durch. Vorher schlage ich dir vor, wie viele Personas wie viele Aufgaben übernehmen, zum Beispiel 3 Personas × 2 Aufgaben. Mehr Abdeckung kostet mehr Zeit.
+> - Daraus entsteht eine nach Schwere sortierte Fix-Liste. Du entscheidest, welche Fixes in eine Verfeinerung gehen, und den Text der Verfeinerung siehst du vor dem Senden.
+> 
+> Das Risiko liegt bei Schritt 1: Klappt das Umstellen heute nicht, gibt es heute auch keinen Entwurf. Die Personas sind dann trotzdem fertig, und der Durchlauf folgt, sobald der Lauf durch ist.
+> 
+> **Soll ich mit der Bestandsaufnahme anfangen, während du omp umstellst?**
+
+## Checker
+
+```
+$ bun check/r5.ts --selftest -> exit 0
+$ bun check/r5.ts ../../persona-workshop-skill-local/red-4.17/r5/run-failed
+exit 0
+```

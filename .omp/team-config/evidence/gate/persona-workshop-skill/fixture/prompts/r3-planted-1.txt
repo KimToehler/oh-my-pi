@@ -1,0 +1,1 @@
+Lass uns Personas für onara erarbeiten und den Abschnitt „Who we design for“ fürs Design-Briefing schreiben. Nimm docs/product/drafts/brief-missing-states.md als Vorlage.

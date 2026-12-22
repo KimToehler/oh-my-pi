@@ -1,0 +1,17 @@
+598 | 	const sessionText = sessionPaths.map(p => fs.readFileSync(p, "utf8")).join("\n");
+599 | 	const unattributed: string[] = [];
+600 | 	for (const { rel, abs } of scratchFiles(cwd, scratchRoots(), Date.parse(startedAt) - 2000, skipScratch)) {
+601 | 		const inSystem = rel.startsWith(`systmp${path.sep}`) ? path.relative("systmp", rel) : null;
+602 | 		if (inSystem !== null && !namedBySession(inSystem, sessionText)) {
+603 | 			unattributed.push(`${inSystem}\t${fs.statSync(abs).size}`);
+                                              ^
+ENOENT: no such file or directory, stat '/private/tmp/hcf1/red-wt/app/designsystem/src/jvmTest/resources/negative/light-only-role.tokens.json'
+    path: "/private/tmp/hcf1/red-wt/app/designsystem/src/jvmTest/resources/negative/light-only-role.tokens.json",
+ syscall: "stat",
+   errno: -2,
+    code: "ENOENT"
+
+      at main (/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/gate/persona-workshop-skill/fixture/run-session.ts:603:41)
+
+Bun v1.5.0 (macOS arm64)
+run-session exit 1

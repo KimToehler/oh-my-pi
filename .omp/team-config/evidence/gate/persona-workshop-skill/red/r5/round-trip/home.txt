@@ -1,0 +1,4 @@
+Skill present: no
+MCP user: yes
+Relay: off
+Config overlays: none

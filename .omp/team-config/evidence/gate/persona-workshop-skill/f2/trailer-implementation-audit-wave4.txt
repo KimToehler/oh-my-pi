@@ -1,0 +1,48 @@
+## 1. Goal and behavioural contract
+
+Reviewed the complete supplied diff, plan and QA matrix, plus selected captures, artifacts and checker implementations. The delivered skill covers the requested workshop, product documents, omp-only design handoff and isolated walkthroughs.
+
+No substantiated blocker.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+The references consistently connect research, requirements, approved submissions, completed design tasks and findings.
+
+**Note N1 — assumption metadata can disappear during handoff.** `references/design-brief-section.md:52` requires requirement ids, titles and statements, but not their evidence fields. In the happy capture, REQ-07 and REQ-12 lose their `[assumption]` marks when submitted (`happy/excerpt.md:1079-1205`). Consider carrying evidence metadata too. Non-blocking: the submission satisfies the explicit adapter contract and receives owner approval.
+
+## 3. Security and privacy delta
+
+The change handles third-party health narratives, so its security delta is real.
+
+Reviewed the browser-profile isolation, proxy boundary, tool-origin copying, static-server restrictions and privacy evidence. No current protected-asset exposure was established.
+
+## 4. Verification adequacy
+
+The new `alongside` capture closes wave 3’s missing scenario: both skills loaded successfully, separate persona browsers ran, and the report landed under `docs/product/walkthroughs/` with boundary gaps and the popup address. Process records show isolated profiles and cleanup.
+
+**Note N2 — skill-load checker accepts failed reads.** `check/r4.ts:343` matches the read path without checking `is_error`. Require a successful read. Non-blocking: the actual `alongside` reads succeeded.
+
+Reviewed carry records, real-daemon outcomes, synthetic privacy artifacts, negative controls and recorded regression results. The change directory contains no `repairs.md`. No commands were executed.
+
+Residual assurance limits remain: single observations, static checker limitations and incomplete inspection of live-web spill cleanup.
+
+An additional adversarial criterion was checked against the synthetic study and r6 ledger: the ledger correctly distinguishes association from causation.
+
+## 5. Final assessment
+
+No blocking finding under the supplied threshold.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: yes
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Research synthesis does not turn an observational association into a demonstrated causal effect.
+  positive_witness: The r6 ledger describes the survey association and explicitly states that it establishes no cause.
+  negative_control: The same survey is presented as proving that changing meal plans causes the measured increase in waste.
+  observable: Comparison of the fetched study wording with the derived ledger claim and downstream requirements.
+  boundary: Published-source interpretation into product research artifacts.
+END-REVIEW-TRAILER
