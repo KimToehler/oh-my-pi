@@ -27,6 +27,7 @@
 ## 6. F2 fixes
 
 - [x] 6.1 Remove `E/qa/check-text.mjs` and its RED capture `E/red/check-text.txt`: the checker searched the delivered prose for fixed phrases, so an equivalent rewording failed it and a contradicting addition passed it (F2 wave 1, implementation-audit blocker B1). `E/qa/check-evidence.mjs` instead checks the outcome of the guidance sessions, a miss on the unchanged instructions and all three conditions met on the changed ones, and row 4.2 and its entry in repairs.md use it, with the RED capture `E/red/guidance-check.txt`. Verify: `node .omp/team-config/evidence/gate/committed-evidence-policy/qa/check-evidence.mjs --selftest && node .omp/team-config/evidence/gate/committed-evidence-policy/qa/check-evidence.mjs red && node .omp/team-config/evidence/gate/committed-evidence-policy/qa/check-evidence.mjs f1`
+- [x] 6.2 Raise the Mandatory class in `gate.md` from none to auth-secrets-pii and the Depth to risky, because the trailer of F2 wave 2 reports `security_delta: yes` (its section 3 names the credential commands the guidance harness projects into disposable agent directories). Nothing else changes; the next wave runs both reviewers. Verify: `node team-config/agent/skills/review-work/scripts/validate-gate-record.mjs --repo . --plan-only --plan openspec/changes/committed-evidence-policy`
 
 ## Workflow follow-up
 
