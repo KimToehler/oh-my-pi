@@ -1,0 +1,12 @@
+CalNotificationsAvailable	0
+ck429/happy-old.ts	29353
+hp-cell.txt	7905
+hpcode.txt	58292
+hst1j.txt	3448
+kci/CheckIn.row25.kt	18644
+kci/f1-chain10.log	2287
+kci/g25s.log	4312
+kci/g25u.log	5314
+kci/red25.log	61371
+kci/red25.msgs	209
+ktt-full.log	19131

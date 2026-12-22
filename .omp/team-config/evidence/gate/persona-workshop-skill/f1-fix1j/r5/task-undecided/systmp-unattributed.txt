@@ -1,0 +1,4 @@
+kci/g22s.log	82940
+kci/g22u.log	5093
+kci/red22.log	61367
+kci/red22.msgs	226

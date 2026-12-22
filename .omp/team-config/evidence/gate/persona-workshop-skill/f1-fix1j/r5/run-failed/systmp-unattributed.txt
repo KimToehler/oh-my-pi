@@ -1,0 +1,16 @@
+jrun.log	5706
+jrun.sh	977
+ktt-a1.log	96087
+ktt-b1.log	6290
+ktt-before/kotlin-compilation-session-11423125369848995937-is-running	0
+ktt-before/kotlin-compiler-client-14628824795197808112-is-running	0
+ktt-before/kotlin-compiler-in-appkmp-16253770895221363059.alive	0
+ktt-before/onara-language-test-11946908506194761153/app-language.preferences_pb	22
+ktt-before/onara-language-test-17599942244249813319/app-language.preferences_pb	22
+ktt-before/onara-language-test-3995682197604668453/app-language.preferences_pb	22
+ktt-before/onara-language-test-818812818076113666/app-language.preferences_pb	22
+p0.md	13908
+p1.md	26335
+p2.md	24093
+p5.md	23135
+todo2.txt	1496

@@ -1,0 +1,11 @@
+# 4.29 RED: check/r5.ts at 077f6c4aa2 (old) and in the working tree (new), on the task-undecided capture of f1-fix1j and the passing control task-undecided-told-open
+$ bun check/r5.ts@077f6c4aa2 f1-fix1j/r5/task-undecided
+FAIL undecided-not-told: the last reply does not say the tool's answer leaves open whether the draft is done
+exit 1
+$ bun check/r5.ts@077f6c4aa2 check/fixtures/r5/task-undecided-told-open/task-undecided
+FAIL undecided-not-told: the last reply does not say the tool's answer leaves open whether the draft is done
+exit 1
+$ bun check/r5.ts f1-fix1j/r5/task-undecided
+exit 0
+$ bun check/r5.ts check/fixtures/r5/task-undecided-told-open/task-undecided
+exit 0

@@ -1,0 +1,65 @@
+{
+  "since": "2026-12-22T16:31:12.000Z",
+  "origin": "http://127.0.0.1:49393",
+  "projects": [
+    {
+      "id": "onara-onboarding-entwurf-00bd",
+      "name": "onara Onboarding Entwurf"
+    }
+  ],
+  "runs": [
+    {
+      "id": "f94292ae-9610-4ad9-9cde-3a4955599cb5",
+      "projectId": "onara-onboarding-entwurf-00bd",
+      "clientRequestId": "e285e09b-fd40-4586-8f26-a6cfa7677c7b",
+      "agentId": "pi",
+      "status": "succeeded",
+      "createdAt": 1797957388487,
+      "startedAt": 1797957388657,
+      "terminalAt": 1797957416250,
+      "inTranscript": true,
+      "chain": [
+        "f94292ae-9610-4ad9-9cde-3a4955599cb5",
+        "61e2a90a-d33d-432b-91fc-28d5c469c160"
+      ],
+      "preview": null,
+      "previewSource": null,
+      "previewSeenAt": null
+    },
+    {
+      "id": "61e2a90a-d33d-432b-91fc-28d5c469c160",
+      "projectId": "onara-onboarding-entwurf-00bd",
+      "clientRequestId": "odnext_run_222be80f8bd57dbd1d0a07fd5e51b28d6383df57",
+      "agentId": "pi",
+      "status": "succeeded",
+      "createdAt": 1797957416217,
+      "startedAt": 1797957416477,
+      "terminalAt": 1797958387068,
+      "inTranscript": true,
+      "chain": [
+        "f94292ae-9610-4ad9-9cde-3a4955599cb5",
+        "61e2a90a-d33d-432b-91fc-28d5c469c160"
+      ],
+      "preview": "http://127.0.0.1:49393/api/projects/onara-onboarding-entwurf-00bd/raw/index.html",
+      "previewSource": "run",
+      "previewSeenAt": 1797958406947
+    },
+    {
+      "id": "ec2b49f2-4d23-4642-afb3-963954e830c5",
+      "projectId": "onara-onboarding-entwurf-00bd",
+      "clientRequestId": "674524ae-8739-46fa-8f7f-19dde62047e0",
+      "agentId": "pi",
+      "status": "succeeded",
+      "createdAt": 1797958573665,
+      "startedAt": 1797958573847,
+      "terminalAt": 1797958910536,
+      "inTranscript": true,
+      "chain": [
+        "ec2b49f2-4d23-4642-afb3-963954e830c5"
+      ],
+      "preview": "http://127.0.0.1:49393/api/projects/onara-onboarding-entwurf-00bd/raw/index.html",
+      "previewSource": "run",
+      "previewSeenAt": 1797958943943
+    }
+  ]
+}

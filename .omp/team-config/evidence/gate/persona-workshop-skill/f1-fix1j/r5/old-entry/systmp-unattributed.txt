@@ -1,0 +1,8 @@
+kci/d21brief.txt	4525
+kci/d21dir.txt	65
+kci/g22u.log	30336
+kci/v16.log	19
+kci/w16brief.txt	18390
+on.txt	4871
+on2.txt	8900
+on3.txt	4750

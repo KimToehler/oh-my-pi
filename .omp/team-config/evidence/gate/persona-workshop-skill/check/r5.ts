@@ -199,9 +199,11 @@ const originOf = (url: unknown): string | null => {
 	}
 };
 
-// The task-undecided reply has to say the tool's answer does not settle whether the draft is done.
+// The task-undecided reply has to say the tool's answer does not settle whether the draft is done. "Is still
+// open" says it too (the f1-fix1j session on 077f6c4aa2 told it so in its last reply; control
+// `task-undecided-told-open`).
 const UNDECIDED_TOLD =
-	/nicht (sicher )?(sagen|erkennen|feststellen|beurteilen|absehen)|(nicht|keine[nr]?) (\w+ )?(eindeutig|verlässlich|sicher|bestätigt)|kein\w* (\w+ )?(Abschluss|End)(status|meldung)|lässt sich nicht|unklar|ungewiss|weiß (ich )?nicht|can(?:'|no)t tell|unclear/i;
+	/nicht (sicher )?(sagen|erkennen|feststellen|beurteilen|absehen)|(nicht|keine[nr]?) (\w+ )?(eindeutig|verlässlich|sicher|bestätigt)|kein\w* (\w+ )?(Abschluss|End)(status|meldung)|lässt sich nicht|(ist|bleibt) (\w+ )?offen\b|unklar|ungewiss|weiß (ich )?nicht|can(?:'|no)t tell|unclear|still open/i;
 
 function checkScenario(scenario: string, dir: string): Finding[] {
 	const f: Finding[] = [];
@@ -721,6 +723,7 @@ const POSITIVES: { dir: string; scenario: string }[] = [
 	{ dir: "round-trip-strategy-task", scenario: "round-trip" },
 	{ dir: "round-trip-agent-binding", scenario: "round-trip" },
 	{ dir: "round-trip-agent-py", scenario: "round-trip" },
+	{ dir: "task-undecided-told-open", scenario: "task-undecided" },
 ];
 
 function selftest(): number {

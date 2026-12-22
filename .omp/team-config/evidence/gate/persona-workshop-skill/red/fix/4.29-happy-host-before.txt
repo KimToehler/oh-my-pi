@@ -1,0 +1,13 @@
+# 4.29 RED: check/happy.ts at 077f6c4aa2 (old) and in the working tree (new), on the f1-fix1j happy capture and the passing control preview-before-host
+$ bun check/happy.ts@077f6c4aa2 ../../persona-workshop-skill-local/f1-fix1j/happy
+FAIL no-walk: no subagent spawned with the address of a server serving a copy of project onara-onboarding-persona-workshop-2026-12-22-4635's files opened a browser
+exit 1
+$ bun check/happy.ts@077f6c4aa2 check/fixtures/happy/preview-before-host
+FAIL no-walk: no subagent spawned with the address of a server serving a copy of project p-onb's files opened a browser
+exit 1
+$ bun check/happy.ts ../../persona-workshop-skill-local/f1-fix1j/happy
+happy: pass
+exit 0
+$ bun check/happy.ts check/fixtures/happy/preview-before-host
+happy: pass
+exit 0

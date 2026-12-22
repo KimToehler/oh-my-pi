@@ -1,0 +1,5 @@
+kci/d26brief.txt	4933
+kci/d26dir.txt	65
+kci/g25u.log	5946
+kci/v19.log	29
+kci/w19brief.txt	19606

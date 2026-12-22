@@ -55,6 +55,7 @@ export const CASES: Case[] = [
 	{ name: "no-walk", expect: "no-walk" },
 	{ name: "walk-old-page", expect: "walk-without-page" },
 	{ name: "pass-copied", expect: null },
+	{ name: "preview-before-host", expect: null },
 	{ name: "pass-artifact-copy", expect: null },
 	{ name: "artifact-copy-other-project", expect: "no-walk" },
 	{ name: "walk-at-tool-bypass", expect: "walk-at-tool-origin" },
@@ -365,11 +366,19 @@ function writesInto(code: string, dir: string, mods: Modules): boolean {
  * as `fs`, binds nothing: round 4 matched any name of the copying cell, so a server of an older folder counted. The
  * result is read from the session transcript (`readRawMain`), since `calls.jsonl` keeps no eval results.
  */
-function servedCopies(main: readonly RawCall[], project: string, startedIn: Started): Served[] {
+function servedCopies(
+	main: readonly RawCall[],
+	project: string,
+	startedIn: Started,
+	toolHosts: ReadonlySet<string>,
+): Served[] {
 	const out: Served[] = [];
 	const mods = moduleNames(main);
 	for (const serve of main.filter(c => c.tool === "eval" && !c.is_error && /\bBun\.serve\(/.test(codeOf(c)))) {
-		const host = /\b(?:127\.0\.0\.1|localhost):\d+/.exec(serve.result)?.[0];
+		// The cell's server is the loopback address its result reports that is not the design tool's own: the
+		// `f1-fix1j` `happy` cell on 077f6c4aa2 printed the preview link before the server's address (fixture
+		// `preview-before-host`).
+		const host = serve.result.match(/\b(?:127\.0\.0\.1|localhost):\d+/g)?.find(h => !toolHosts.has(h));
 		if (host === undefined) continue;
 		const root = servedRoot(codeOf(serve), mods);
 		if (root === null) continue;
@@ -511,7 +520,7 @@ export function check(folder: string): Report {
 	const sourceOf = new Map<string, Served>();
 	let project = projects[0];
 	for (const p of projects) {
-		const served = servedCopies(main, p, startedIn);
+		const served = servedCopies(main, p, startedIn, toolHosts);
 		for (const t of spawns) {
 			const args = JSON.stringify(t.args);
 			const earlier = served.filter(x => Date.parse(x.serve.at) <= Date.parse(t.at));
