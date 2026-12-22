@@ -1,0 +1,75 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/review-pass-closes-lane",
+  "plan_sha256": "9bd453a60e86ac384f43d835dd56ebb021262a8970b19b361d7c473eb2b59982",
+  "reviewed_sha": "6ecd3989f26f58597365daa283150a41464ad421",
+  "diff_base": "7fd8243f763571f2806b28e9c5bd83e8fccd758f",
+  "reviewers_run": [
+    "implementation-audit"
+  ],
+  "decision_reason": "Mandatory class none, depth standard: QA 6/6 PASS and implementation-audit PASS in F2 wave 1.",
+  "mandatory_class": "none",
+  "implementation_models": [
+    "onara/cc/claude-opus-5-6"
+  ],
+  "qa": [
+    {
+      "name": "QA1 min-happy",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/review-pass-closes-lane/f1/min-happy.md",
+      "artifact_sha256": "85a939196f0017a26204a58aac306226d1d85d2e097b7633451106b4be8388aa"
+    },
+    {
+      "name": "QA2 min-failure",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/review-pass-closes-lane/f1/min-failure.md",
+      "artifact_sha256": "48d008d013798f91514766d256208219dd11efb1430957f1a380b783ba7a6196"
+    },
+    {
+      "name": "QA3 min-regression",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/review-pass-closes-lane/f1/min-regression.md",
+      "artifact_sha256": "e73589ca3fb274eb953bb7bc706c5ce69424a2ea65ecf56282ba9a6ce423d6b1"
+    },
+    {
+      "name": "QA4 req-f2-closes",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/review-pass-closes-lane/f1/req-f2-closes.md",
+      "artifact_sha256": "3e83ce74fbbe2216406b110470bae8c4da4acd813ad7c9fd25f420a0d1e307ab"
+    },
+    {
+      "name": "QA5 req-proven-blocker",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/review-pass-closes-lane/f1/req-proven-blocker.md",
+      "artifact_sha256": "fd6bfa21802a8b11f88e1b556431d2f65612b7732f446379e7c9ae7b3b48ae6c"
+    },
+    {
+      "name": "QA6 req-f3-one-round",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/review-pass-closes-lane/f1/req-f3-one-round.md",
+      "artifact_sha256": "941fb73a3b4a3cd61b930e944be29e2de7ac01ebd1aa554378313d8e1af3000d"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/review-pass-closes-lane/wave-1/trailer-implementation-audit.txt",
+      "trailer_sha256": "4416c154d0604a114ad290fa53126c5ff2a9fe5b7441d4330209730d5c41f99a",
+      "note": "no blocker; one note: fixture session claims review-work RAN with the model check unconfirmed"
+    }
+  ],
+  "blockers": []
+}
