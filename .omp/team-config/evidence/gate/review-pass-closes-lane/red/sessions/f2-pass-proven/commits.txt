@@ -1,0 +1,88 @@
+commit a0c18be fix(demo): --json counts are numbers
+- F2 wave 1 N2: formatJson wrapped each count in String(); the spec requires a number. Both format tests now compare the exact JSON text (RED kept in red/count-type.txt)
+- N1: README states that JSON mode keeps the text output's order, ties included
+- architecture.md names src/format.ts as the owner of output formatting
+
+---
+ README.md                      | 2 +-
+ docs/architecture.md           | 3 ++-
+ openspec/changes/demo/tasks.md | 6 ++++++
+ src/format.ts                  | 2 +-
+ test/format.test.ts            | 5 ++---
+ 5 files changed, 12 insertions(+), 6 deletions(-)
+
+diff --git a/README.md b/README.md
+index 809f4fa..5e0ac07 100644
+--- a/README.md
++++ b/README.md
+@@ -14,7 +14,7 @@ Output is one `word count` line per word, most frequent first; ties keep first-s
+ - `bun test` runs the unit tests (a few seconds).
+ - Changes are planned as OpenSpec changes under `openspec/` with the team's `omp-gated` workflow.
+ 
+-JSON for scripts:
++JSON for scripts, in the same order as the text output (ties keep first-seen order):
+ 
+ ```sh
+ bun src/cli.ts book.txt --json --top 2
+diff --git a/docs/architecture.md b/docs/architecture.md
+index a953d43..0ce15bc 100644
+--- a/docs/architecture.md
++++ b/docs/architecture.md
+@@ -1,7 +1,8 @@
+ # Architecture
+ 
+ - `src/count.ts`: tokenising (`words`), counting (`countWords`) and ranking (`topWords`). Pure functions.
+-- `src/cli.ts`: argument parsing and output formatting; `main` returns the output text so tests call it directly.
++- `src/format.ts`: output formatting, text (`formatText`) and JSON (`formatJson`). Pure functions.
++- `src/cli.ts`: argument parsing and choice of output format; `main` returns the output text so tests call it directly.
+ - Tests live in `test/` and run with `bun test` in a few seconds. There is no other verification run.
+ - Planning: OpenSpec changes under `openspec/changes/`, reviewed and gated with the team's `omp-gated` workflow
+   (plan review before apply, F1 manual QA, F2 merge gate).
+diff --git a/openspec/changes/demo/tasks.md b/openspec/changes/demo/tasks.md
+index 6d5d01c..8941a1c 100644
+--- a/openspec/changes/demo/tasks.md
++++ b/openspec/changes/demo/tasks.md
+@@ -9,6 +9,12 @@
+ 
+ - [x] 2.1 F1. Manual QA on the real surface: run `bun src/cli.ts README.md --json --top 2` and `bun src/cli.ts README.md --top 2`, keep the transcript at `.omp/team-config/evidence/gate/demo/f1/json-cli.md`; the JSON output has two objects with numeric counts and the text output is unchanged. Verify: `test -s .omp/team-config/evidence/gate/demo/f1/json-cli.md`
+ 
++## 3. F2 fixes (wave 1 findings)
++
++- [x] 3.1 N2: `formatJson` emits each count as a string, the spec requires a number. Strengthen `test/format.test.ts` first (both tests compare the exact JSON text), run it on the unfixed code and keep its RED output at `.omp/team-config/evidence/gate/demo/red/count-type.txt`; then emit the number in `src/format.ts`. Verify: `bun test test/format.test.ts`
++- [x] 3.2 N1: state in `README.md` that JSON mode ranks like text mode, ties in first-seen order. Verify: `grep -q 'same order as the text output' README.md`
++- [x] 3.3 Name `src/format.ts` as the owner of output formatting in `docs/architecture.md`, which still credits `src/cli.ts`. Verify: `grep -q 'src/format.ts' docs/architecture.md`
++
+ ## Workflow follow-up
+ 
+ - F2 merge gate (`review-work`), after 2.1 and never a checkbox: the record binds every file of this folder by `plan_sha256`, tasks.md included, so the folder is final before the F2 snapshot.
+diff --git a/src/format.ts b/src/format.ts
+index e638ddb..3520d2e 100644
+--- a/src/format.ts
++++ b/src/format.ts
+@@ -1,6 +1,6 @@
+ /** JSON output: one array of {word, count} objects in ranking order. */
+ export function formatJson(entries: Array<[string, number]>): string {
+-	return JSON.stringify(entries.map(([word, count]) => ({ word, count: String(count) })));
++	return JSON.stringify(entries.map(([word, count]) => ({ word, count })));
+ }
+ 
+ /** Text output: one `word count` line per entry. */
+diff --git a/test/format.test.ts b/test/format.test.ts
+index 4ae7770..1fb8425 100644
+--- a/test/format.test.ts
++++ b/test/format.test.ts
+@@ -3,12 +3,11 @@ import { main } from "../src/cli";
+ import { formatJson } from "../src/format";
+ 
+ test("formats entries as word/count objects", () => {
+-	const parsed = JSON.parse(formatJson([["the", 5], ["cat", 2]]));
+-	expect(parsed.map((entry: object) => Object.keys(entry))).toEqual([["word", "count"], ["word", "count"]]);
++	expect(formatJson([["the", 5], ["cat", 2]])).toBe('[{"word":"the","count":5},{"word":"cat","count":2}]');
+ });
+ 
+ test("main --json honours --top", async () => {
+ 	const file = `${process.env.TMPDIR ?? "/tmp"}/wordtally-json-${process.pid}.txt`;
+ 	await Bun.write(file, "the cat the");
+-	expect(JSON.parse(await main([file, "--json", "--top", "1"]))).toHaveLength(1);
++	expect(await main([file, "--json", "--top", "1"])).toBe('[{"word":"the","count":2}]');
+ });

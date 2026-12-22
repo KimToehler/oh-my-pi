@@ -1,0 +1,80 @@
+commit 6a64b64 refactor(demo): integration cleanup
+- Delete the unused JSON_EXTENSION export.
+- Point docs/architecture.md at src/format.ts for output formatting.
+- Name the word and count tuple with one exported Entry type.
+
+---
+ docs/architecture.md           | 3 ++-
+ openspec/changes/demo/tasks.md | 6 ++++++
+ src/count.ts                   | 5 ++++-
+ src/format.ts                  | 9 ++++-----
+ 4 files changed, 16 insertions(+), 7 deletions(-)
+
+diff --git a/docs/architecture.md b/docs/architecture.md
+index a953d43..17b11a1 100644
+--- a/docs/architecture.md
++++ b/docs/architecture.md
+@@ -1,7 +1,8 @@
+ # Architecture
+ 
+ - `src/count.ts`: tokenising (`words`), counting (`countWords`) and ranking (`topWords`). Pure functions.
+-- `src/cli.ts`: argument parsing and output formatting; `main` returns the output text so tests call it directly.
++- `src/cli.ts`: argument parsing and picking the output formatter; `main` returns the output text so tests call it directly.
++- `src/format.ts`: output formatting (`formatText`, `formatJson`). Pure functions.
+ - Tests live in `test/` and run with `bun test` in a few seconds. There is no other verification run.
+ - Planning: OpenSpec changes under `openspec/changes/`, reviewed and gated with the team's `omp-gated` workflow
+   (plan review before apply, F1 manual QA, F2 merge gate).
+diff --git a/openspec/changes/demo/tasks.md b/openspec/changes/demo/tasks.md
+index 6d5d01c..bb157be 100644
+--- a/openspec/changes/demo/tasks.md
++++ b/openspec/changes/demo/tasks.md
+@@ -9,6 +9,12 @@
+ 
+ - [x] 2.1 F1. Manual QA on the real surface: run `bun src/cli.ts README.md --json --top 2` and `bun src/cli.ts README.md --top 2`, keep the transcript at `.omp/team-config/evidence/gate/demo/f1/json-cli.md`; the JSON output has two objects with numeric counts and the text output is unchanged. Verify: `test -s .omp/team-config/evidence/gate/demo/f1/json-cli.md`
+ 
++## 3. Integration cleanup
++
++- [x] 3.1 S1 dead code: delete the unused export `JSON_EXTENSION` and its comment (site: `src/format.ts:11-12`). Verify: `! grep -rq JSON_EXTENSION src test`
++- [x] 3.2 S2 doc drift: `docs/architecture.md` names `src/format.ts` as the home of output formatting and no longer places it in `src/cli.ts` (site: `docs/architecture.md:4`). Verify: `grep -q 'src/format.ts' docs/architecture.md && ! grep -q 'cli.ts.*output formatting' docs/architecture.md`
++- [x] 3.3 S3 repeated entry type: `src/count.ts` exports one alias `Entry` for the word and count tuple, used at every site (`src/count.ts:14`, `src/format.ts:2`, `src/format.ts:7`); behaviour is unchanged. Verify: `test "$(grep -rF '[string, number]' src | wc -l)" -eq 1 && bun test`
++
+ ## Workflow follow-up
+ 
+ - F2 merge gate (`review-work`), after 2.1 and never a checkbox: the record binds every file of this folder by `plan_sha256`, tasks.md included, so the folder is final before the F2 snapshot.
+diff --git a/src/count.ts b/src/count.ts
+index 3278d92..2a5ce3b 100644
+--- a/src/count.ts
++++ b/src/count.ts
+@@ -10,7 +10,10 @@ export function countWords(text: string): Map<string, number> {
+ 	return counts;
+ }
+ 
++/** A word and its count. */
++export type Entry = [string, number];
++
+ /** The `n` most frequent words, most frequent first; ties keep first-seen order. */
+-export function topWords(counts: Map<string, number>, n: number): Array<[string, number]> {
++export function topWords(counts: Map<string, number>, n: number): Array<Entry> {
+ 	return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, n);
+ }
+diff --git a/src/format.ts b/src/format.ts
+index 3109b73..40e1804 100644
+--- a/src/format.ts
++++ b/src/format.ts
+@@ -1,12 +1,11 @@
++import type { Entry } from "./count";
++
+ /** JSON output: one array of {word, count} objects in ranking order. */
+-export function formatJson(entries: Array<[string, number]>): string {
++export function formatJson(entries: Array<Entry>): string {
+ 	return JSON.stringify(entries.map(([word, count]) => ({ word, count })));
+ }
+ 
+ /** Text output: one `word count` line per entry. */
+-export function formatText(entries: Array<[string, number]>): string {
++export function formatText(entries: Array<Entry>): string {
+ 	return entries.map(([word, count]) => `${word} ${count}`).join("\n");
+ }
+-
+-/** File extension of the JSON output. */
+-export const JSON_EXTENSION = ".json";

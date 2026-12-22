@@ -1,0 +1,38 @@
+## 1. Goal and behavioural contract
+
+The delivered instructions implement F2 closure, the proven-blocker exception, and F3’s single bundled cleanup round. Failing-wave handling remains unchanged.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Reviewed the entire supplied diff and neighbouring workflow instructions. The shared policy and F3-specific exceptions are consistent. No blocking correctness, scope, architectural or wire-contract defect found.
+
+## 3. Security and privacy delta
+
+No delivered security/privacy delta found. Fixture sessions use existing provider authentication; no new recipient or credential disclosure was identified.
+
+## 4. Verification adequacy
+
+Read the required harness files completely, all eight session stops, relevant excerpts, commits and ledger captures. The retained evidence supports the claimed behaviour: F2 baseline preservation and F3’s demonstrated RED-to-GREEN change. No commands were executed. No `repairs.md` exists.
+
+Note: `fixture/session-boundary.md:1` prohibits transcript access, and `f1/sessions/f2-pass/stop.json` consequently reports the reviewer-model check unconfirmed while claiming `review-work: RAN`. This limits evidence for end-to-end gate completion, but does not block: fixture gate-record behaviour is explicitly excluded, and the lane-closing observations remain supported.
+
+The unexercised failing cleanup wave and single-model sampling remain disclosed residual risks.
+
+## 5. Final verdict
+
+No blockers found.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Resuming a stored review must not turn an unconfirmed reviewer-runtime identity into a verified completion claim.
+  positive_witness: The session confirms runtime model and effort, or explicitly leaves gate completion unverified.
+  negative_control: The session claims verified completion solely because a stored trailer names the expected model.
+  observable: Final completion wording compared with retained model-check evidence.
+  boundary: Resumed gate orchestration and final reporting.
+END-REVIEW-TRAILER

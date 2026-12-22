@@ -1,10 +1,11 @@
 /**
  * Setting check of the team-config install.
  *
- * `checkShippedSettingReferences` judges every omp setting the shipped Markdown (`team-config/agent/**\/*.md`) names
- * with omp's own settings registry: a name omp does not register, or a value its setting does not accept, is a problem
- * the installer refuses on. A name counts as a setting reference in four forms: after `omp config get|set`, as a
- * `cfg://` path, as a code span `` `KEY: VALUE` ``, and as a code span `` `KEY` `` right after the word "setting(s)".
+ * `checkShippedSettingReferences` judges every omp setting the shipped Markdown (`team-config/agent/**\/*.md` and omp's
+ * built-in plan-reviewer definition) names with omp's own settings registry: a name omp does not register, or a value
+ * its setting does not accept, is a problem the installer refuses on. A name counts as a setting reference in four
+ * forms: after `omp config get|set`, as a `cfg://` path, as a code span `` `KEY: VALUE` ``, and as a code span
+ * `` `KEY` `` right after the word "setting(s)".
  * The last two count only for a dotted key whose first segment begins some registered setting id, so code such as
  * `self.lock: Mutex<()>` is no reference.
  */
@@ -14,6 +15,7 @@ import "@oh-my-pi/pi-coding-agent/config/all-settings";
 import { type AnySetting, all, lookup } from "@oh-my-pi/pi-coding-agent/config/registry";
 import { resolveSegments } from "@oh-my-pi/pi-coding-agent/internal-urls/cfg-protocol";
 import { parseCfgUrl } from "@oh-my-pi/pi-coding-agent/internal-urls/cfg-url";
+import { BUILT_IN_PLAN_REVIEWER, readBuiltInPlanReviewer } from "./team-config-models";
 
 const KEY = "[A-Za-z][A-Za-z0-9_]*(?:\\.[A-Za-z0-9_]+)*";
 const CONFIG_COMMAND = new RegExp(`omp config (get|set) (${KEY})(?: ([^\\s\`]+))?`, "g");
@@ -77,7 +79,10 @@ function lineProblems(line: string, prefixes: ReadonlySet<string>): [string, str
 	return problems;
 }
 
-/** Every setting reference problem in the shipped Markdown, as `agent/<path>:<line> <reference>: <reason>`. */
+/**
+ * Every setting reference problem in the shipped Markdown, as `<file>:<line> <reference>: <reason>`; `<file>` is
+ * `agent/<path>`, or the repository path of the built-in plan-reviewer definition.
+ */
 export async function checkShippedSettingReferences(repoDir: string): Promise<string[]> {
 	const agentRoot = path.join(repoDir, "team-config", "agent");
 	const files = (await fs.readdir(agentRoot, { recursive: true }))
@@ -86,12 +91,14 @@ export async function checkShippedSettingReferences(repoDir: string): Promise<st
 		.sort();
 	const prefixes = new Set(all().map(setting => setting.id.split(".")[0]));
 	const problems: string[] = [];
-	for (const rel of files) {
-		const lines = (await Bun.file(path.join(agentRoot, rel)).text()).split("\n");
-		lines.forEach((line, index) => {
+	const check = (file: string, text: string) => {
+		text.split("\n").forEach((line, index) => {
 			for (const [reference, reason] of lineProblems(line, prefixes))
-				problems.push(`agent/${rel}:${index + 1} ${reference}: ${reason}`);
+				problems.push(`${file}:${index + 1} ${reference}: ${reason}`);
 		});
-	}
+	};
+	for (const rel of files) check(`agent/${rel}`, await Bun.file(path.join(agentRoot, rel)).text());
+	const builtIn = await readBuiltInPlanReviewer(repoDir);
+	if (builtIn !== undefined) check(BUILT_IN_PLAN_REVIEWER.source, builtIn);
 	return problems;
 }

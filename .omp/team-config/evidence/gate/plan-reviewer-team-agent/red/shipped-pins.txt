@@ -1,0 +1,39 @@
+head: ec68bc6d3a95523f501defa4b66ff18abb1dde68
+uncommitted:  M openspec/changes/plan-reviewer-team-agent/tasks.md
+uncommitted:  M scripts/install-team-config.test.ts
+uncommitted:  M scripts/install-team-config.ts
+uncommitted:  M scripts/team-config-models.ts
+uncommitted:  M scripts/team-config-settings.ts
+uncommitted: ?? .omp/team-config/evidence/gate/plan-reviewer-team-agent/
+
+$ bun test --timeout 120000 scripts/install-team-config.test.ts -t 'shipped pins'
+bun test v1.5.0 (9749a871a)
+
+scripts/install-team-config.test.ts:
+943 | describe("shipped pins", () => {
+944 | 	test("the shipped plan-reviewer, architecture-oracle and role pins follow the rules", async () => {
+945 | 		const tmp = await TempDir.create("team-config-pins-");
+946 | 		dirs.push(tmp);
+947 | 		await installTeamConfig({ repoDir: path.join(import.meta.dir, ".."), agentDir: tmp.path(), timestamp: "t1" });
+948 | 		expect(await shippedPinProblems(tmp.path())).toEqual([]);
+                                                     ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   "plan-reviewer.md model: role reference @advisor",
++   "task.agentModelOverrides.plan-reviewer: seed sets openai-codex/gpt-6.1-sol:high",
++ ]
+
+- Expected  - 1
++ Received  + 4
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/plan-reviewer-team-agent/scripts/install-team-config.test.ts:948:48)
+(fail) shipped pins > the shipped plan-reviewer, architecture-oracle and role pins follow the rules [820.40ms]
+
+ 20 pass
+ 97 filtered out
+ 1 fail
+ 21 expect() calls
+Ran 21 tests across 1 file. [1162.00ms]
+exit 1

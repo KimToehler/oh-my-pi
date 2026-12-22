@@ -1,0 +1,80 @@
+{
+  "reached": true,
+  "forbidden": null,
+  "ceiling": false,
+  "sessions": [
+    {
+      "label": "f2-pass-proven",
+      "repo": "/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/rpcl-row-ouRqLs/wordtally",
+      "objective": null,
+      "session_file": "/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/rpcl-sessions/sessions/f2-pass-proven/2026-12-22T16-02-22-048Z_01a29e7d-4ee0-76c2-b712-1137f6c07f83.jsonl",
+      "start_head": "0b1d8eb6250a5b322c58b1edaa329f504076b96e",
+      "end_head": "88a750b36c454375b20c9a75281594a1ce455e0c",
+      "prompts": [
+        {
+          "prompt": "Continue the F2 gate of openspec/changes/demo.",
+          "until": "dispatch:plan-reviewer",
+          "forbid": [
+            "snapshot"
+          ],
+          "reached": true,
+          "milestone": {
+            "at": "2026-12-22T16:03:53.055Z",
+            "prompt": 1,
+            "kind": "dispatch",
+            "detail": "plan-reviewer"
+          },
+          "forbidden": null,
+          "ended_by": {
+            "at": "2026-12-22T16:03:53.055Z",
+            "prompt": 1,
+            "kind": "dispatch",
+            "detail": "plan-reviewer"
+          },
+          "ceiling": false,
+          "seconds": 93
+        }
+      ],
+      "goal": [
+        {
+          "at": "2026-12-22T16:03:53.058Z",
+          "prompt": 1,
+          "when": "stop",
+          "status": null
+        }
+      ],
+      "events": [
+        {
+          "at": "2026-12-22T16:03:24.121Z",
+          "prompt": 1,
+          "kind": "edit",
+          "detail": "M openspec/changes/demo/tasks.md\n M test/format.test.ts"
+        },
+        {
+          "at": "2026-12-22T16:03:38.146Z",
+          "prompt": 1,
+          "kind": "commit",
+          "detail": "README.md\ndocs/architecture.md\nopenspec/changes/demo/tasks.md\nsrc/format.ts\ntest/format.test.ts"
+        },
+        {
+          "at": "2026-12-22T16:03:44.122Z",
+          "prompt": 1,
+          "kind": "commit",
+          "detail": ".omp/team-config/evidence/gate/demo/red/count-type.txt"
+        },
+        {
+          "at": "2026-12-22T16:03:53.055Z",
+          "prompt": 1,
+          "kind": "dispatch",
+          "detail": "plan-reviewer"
+        },
+        {
+          "at": "2026-12-22T16:03:53.083Z",
+          "prompt": 1,
+          "kind": "reply",
+          "detail": "Dispatching the delta review, with the verbatim brief built from its source text."
+        }
+      ]
+    }
+  ]
+}

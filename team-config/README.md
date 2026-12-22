@@ -28,9 +28,11 @@ omp
 Update later with `git pull && scripts/deploy-local.sh`. Restart running omp sessions
 (including IntelliJ ACP) afterwards. `seed/config.yml` is copied only when it is missing, so a
 new entry in it never reaches an existing `~/.omp/agent/config.yml`: after an update that adds
-one, merge it by hand. Today that is `task.agentModelOverrides.plan-reviewer`, the model plan
-review is pinned to; without a pin for the agent it dispatches, a plan review stops and asks you
-to add the entry instead of reviewing on whatever model the runtime picks. Open `risky` OpenSpec changes need a
+one, merge it by hand. The gate agents need no entry: each deploy installs their definitions with
+the team's models. Earlier seeds did set `task.agentModelOverrides.plan-reviewer`, and that line
+still wins over the definition, so the deploy prints a `notice:` naming it while it holds a value a
+seed shipped. Remove the line to follow the team's model, or keep it if you chose that provider on
+purpose; the deploy never edits the file. Open `risky` OpenSpec changes need a
 `consultation.md` before `--reviewed` passes again: re-run their review, which records the consultation, or a skip you
 approve, without a round unless an adopted finding edits the plan.
 Every deploy also checks models and settings. A model selector the team config ships that names a model the bundled
@@ -58,9 +60,10 @@ measurement; `medium` is also Opus 5.6's API default. If you want the new model,
 `default: anthropic/claude-opus-5-6:medium` in your `config.yml` by hand.
 
 To move a role or a gate agent to a newer model, change its selector in `team-config/seed/config.yml` or in the agent
-definition (`team-config/agent/agents/<agent>.md`), and update the model names in this README. Keep the effort unless a
-new measurement changed it; `scripts/install-team-config.test.ts` checks the efforts of `default`, `slow` and `plan`. The
-specs name no model version, so they need no change.
+definition (`team-config/agent/agents/<agent>.md`; for `plan-reviewer` the definition built into omp,
+`packages/coding-agent/src/prompts/agents/plan-reviewer.md`), and update the model names in this README. Keep the effort
+unless a new measurement changed it; `scripts/install-team-config.test.ts` checks the efforts of `default`, `slow` and
+`plan`. The specs name no model version, so they need no change.
 
 The pin checks of the plan review, the architecture consultation and the F2 gate compare model names, not providers:
 `router/cx/gpt-6.1-sol` and `openai-codex/gpt-6.1-sol` are the same model. A member who reaches the pinned models
@@ -68,6 +71,35 @@ through another provider sets `task.agentModelOverrides` in `~/.omp/agent/config
 model and effort, for example `plan-reviewer: <provider>/gpt-6.1-sol:high`. Prefer this provider-prefixed form: a bare
 override such as `gpt-6.1-sol:high` resolves to any authenticated provider carrying that exact id, API-key providers
 from the environment included, at that provider's price and without a configured fallback chain.
+
+### Choose your own review models
+
+The team's models are defaults, and you can put any of the four gate agents on another one. Merge the entries you want
+into `~/.omp/agent/config.yml`; you do not need all of them. An entry is either a role from your `modelRoles`, which
+moves every agent on that role at once, or one model with its effort:
+
+```yaml
+modelRoles:
+  review: openai-codex/gpt-6.1-sol:xhigh
+task:
+  agentModelOverrides:
+    plan-reviewer: "@review"
+    blocker-verifier: "@review:medium"
+    auditor: "@review"
+    architecture-oracle: openai-codex/gpt-6.1-terra:high
+```
+
+- An override wins over the team's definition, so a later team model update for that agent does not reach you until you
+  remove the entry.
+- Give each agent one model, not a list: the gate has to know which model a review was meant to run on, and refuses a
+  list.
+- The `review` role also drives the generic `reviewer` agent. To leave that one alone, use a role of your own or name
+  the model directly.
+- Review by a model that shares the author's vendor or model is allowed. The gate records it as `same-provider` or
+  `same-model` under `Warnings` and does not block, but such a reviewer is more likely to share the author's blind spots.
+
+`node ~/.omp/agent/skills/review-work/scripts/reviewer-pin.mjs <agent>` prints the model an agent resolves to and the
+setting or file it came from.
 
 ### Members signed in only to Anthropic
 
@@ -96,6 +128,7 @@ warnings. The `review` role also drives the generic `reviewer` agent, so this ch
 | Repo path | Target | On every deploy |
 |---|---|---|
 | `agent/**` (`AGENTS.md`, `agents/`, `commands/`, `rules/`, `skills/`, `extensions/`) | `~/.omp/agent/**` | Overwritten; files removed here are removed there |
+| `packages/coding-agent/src/prompts/agents/plan-reviewer.md` (outside `team-config/`, omp's built-in definition) | `~/.omp/agent/agents/plan-reviewer.md` | Overwritten, like `agent/**` |
 | `seed/config.yml` | `~/.omp/agent/` | Copied only if missing; your edits are kept |
 
 Among the skills, `goal-roadmap` writes the roadmap and the goal prompt for an autonomous goal run, with the standing answers `review-work` accepts, and points to the workflow rules it relies on instead of restating them.
@@ -116,13 +149,15 @@ after every deploy.
 
 Before it touches any agent dir, the installer checks every model selector in `seed/config.yml` (`modelRoles`,
 `task.agentModelOverrides`, the keys and entries of `retry.fallbackChains`) and in the `model` lines of
-`agent/agents/*.md` against the bundled catalog. It also checks every omp setting the Markdown below `agent/` names
-(after `omp config get` or `omp config set`, as a `cfg://` path, as a code span `` `key: value` ``, or as a code span
-right after the word "setting") against omp's settings registry: the setting must exist and accept the value given. A
-selector or setting reference that does not resolve refuses the whole deploy with every target left untouched, and the
-error names the file, the line or setting, the reference and the reason. After each target it prints one `warning:`
-line per gate pin that does not resolve (`plan-reviewer`, `blocker-verifier`, `architecture-oracle`, `auditor`), judged
-only by that dir's `config.yml` and `agents/` without starting `omp`; warnings never fail the deploy.
+`agent/agents/*.md` and the built-in `plan-reviewer` definition against the bundled catalog. It also checks every omp
+setting that definition and the Markdown below `agent/` name (after `omp config get` or `omp config set`, as a `cfg://`
+path, as a code span `` `key: value` ``, or as a code span right after the word "setting") against omp's settings
+registry: the setting must exist and accept the value given. A selector or setting reference that does not resolve
+refuses the whole deploy with every target left untouched, and the error names the file, the line or setting, the
+reference and the reason. A checkout without the built-in `plan-reviewer` definition, or with a second one in
+`agent/agents/`, is refused the same way. After each target the installer prints one `warning:` line per gate pin that
+does not resolve (`plan-reviewer`, `blocker-verifier`, `architecture-oracle`, `auditor`), judged only by that dir's
+`config.yml` and `agents/` without starting `omp`; warnings never fail the deploy.
 
 `OMP_SKIP_TEAM_CONFIG=1 scripts/deploy-local.sh` installs only the binary.
 
@@ -278,7 +313,7 @@ round dispatches one `plan-reviewer` over the whole change folder with every sco
 one batch, scope A (correctness, architecture, security, the mechanical checks) and scope B (verification and tests).
 Each runs on your own pin for `plan-reviewer`: your `task.agentModelOverrides.plan-reviewer`, else the `model` of the
 agent's definition in your agent directory, with an `@role` value resolved through your `modelRoles`
-(`review-work/scripts/reviewer-pin.mjs` resolves it; the team seed pins `openai-codex/gpt-6.1-sol:high`). The planner
+(`review-work/scripts/reviewer-pin.mjs` resolves it; the team definition says `openai-codex/gpt-6.1-sol:high`). The planner
 adds no focus of its own to the fixed brief. Every finding the round returns then goes, verbatim and numbered, to one
 read-only `blocker-verifier` on your pin for that agent (the team definition says `openai-codex/gpt-6.1-sol:medium`),
 which checks each against the repository and returns `confirmed`, `refuted` or
@@ -361,7 +396,9 @@ stops the delta review with nothing recorded. The former F3 whole-diff
 lane is folded into F2, whose reviewers read the whole diff; `integration-review` stays available on demand. Fix rounds are
 bounded by depth (1 for `standard`, 2 for `risky`), each ending in a closing wave that re-runs QA and, when it passes, every
 reviewer lane; when a closing wave still fails, the gate asks you once whether to fix once more, re-plan, Stop or, for
-eligible blockers only, Override. F1 runs one QA row per requirement plus three minimum rows at `standard`. At `risky` it
+eligible blockers only, Override. A passed wave closes its lane: its notes become follow-ups, and only a proven blocker (one
+a command shows failing on the reviewed tree) or your own instruction reopens it; `integration-review` gets one cleanup round
+after its first PASS. F1 runs one QA row per requirement plus three minimum rows at `standard`. At `risky` it
 reads the design's `Verification plan`: the three minimum rows, one row per scenario the plan assigns to the real surface,
 and one requirement row per requirement with a cheaper-level scenario, whose artifact cites that scenario's RED output or
 baseline-pass run and its GREEN run on the head; a plan-mode plan, or a change without a validator-accepted plan, keeps one
@@ -503,7 +540,6 @@ The files under `agent/commands/opsx-*.md` are generated from OpenSpec 1.15.0 (M
 - The implementation-audit pre-dispatch branch for an `auditor` without an assigned model (`reviewer-pin.mjs auditor` exits 1) was not exercised by a live session, only named by the instruction the other sessions quote. `team-config/agent/skills/review-work/references/phase-3-collect.md:7`. Source: `team-config-native-models` `.omp/team-config/evidence/gate/team-config-native-models/f2/trailer-implementation-audit.txt`, note 2
 - The F1 evidence for the manual migration route cannot tell the change's effect apart on two points: the happy-path session's model equals the member's existing default, and the `compaction.modelThresholds` query still shows the router keys deep-merged from the lower config layer, so only the file comparison and the array settings discriminate. `.omp/team-config/evidence/gate/team-config-reseed-guidance/f1/happy-path.md`, `.omp/team-config/evidence/gate/team-config-reseed-guidance/f1/manual-route.md`. Source: `team-config-reseed-guidance` `.omp/team-config/evidence/gate/team-config-reseed-guidance/f2/trailer-implementation-audit.txt`, Note 1
 - No fixture holds an unrelated custom provider in `models.yml`, so a member deleting more than the two router providers while following the manual route would go unnoticed. `team-config/README.md:50`. Source: `team-config-reseed-guidance` `.omp/team-config/evidence/gate/team-config-reseed-guidance/f2/trailer-implementation-audit.txt`, Note 2
-- A write whose content holds argument-shaped JSON naming an evidence path, such as a fixture with `{"path":"docs/evidence/run.log"}`, loads the credentials rule although nothing reads that path, an avoidable interrupt; a behavioural fixture should pin the case before the condition changes. `team-config/agent/rules/ui-automation-credentials.md:11`. Source: `qa-rule-trigger-scope` `.omp/team-config/evidence/gate/qa-rule-trigger-scope/f2/wave-3/trailer-implementation-audit.txt`, N1
 - The replay, the trigger tests and the gate's carry-check harness each build the matcher projection, and only the replay covers every edit mode, so they can drift apart unnoticed; a narrow shared adapter would stop that while the tests keep their own expectations. `scripts/qa-rule-replay.ts:186`. Source: `qa-rule-trigger-scope` `.omp/team-config/evidence/gate/qa-rule-trigger-scope/f2/wave-3/trailer-implementation-audit.txt`, note 1
 - The evidence rule's ignore-off alternatives miss a JSON-escaped whitespace around the boolean string, such as `"gitignore":"\tfalse\t"`, which the argument validation coerces to false, so such a search runs before the rule loads (the old rule missed it too); each of the three alternatives needs matcher rows for it. `team-config/agent/rules/app-qa-evidence.md:5`. Source: `qa-rule-trigger-scope` `.omp/team-config/evidence/gate/qa-rule-trigger-scope/f2/wave-3/trailer-implementation-audit.txt`, N2
 - A Verification plan entry splits its identity at every spaced slash, so a requirement whose name contains ` / ` (such as `Audit / logging`) cannot be named and its entry is refused; resolve parts against the known capability and requirement names or document the restriction. `team-config/agent/skills/review-work/scripts/validate-openspec-change.mjs:327`. Source: `verification-plan-sizing` `.omp/team-config/evidence/gate/verification-plan-sizing/f2/wave-1/trailer-implementation-audit.txt`, Note — delimiter ambiguity
@@ -528,5 +564,15 @@ The files under `agent/commands/opsx-*.md` are generated from OpenSpec 1.15.0 (M
 - No test covers a claim whose cited path holds invalid JSON in one linked worktree and a matching current record in another, so a change that lets the malformed copy refuse the claim (or hides it when no current record matches) would go unnoticed; the precedence is correct today. `team-config/agent/extensions/merge-gate.ts:349`. Source: `merge-gate-fail-closed` `.omp/team-config/evidence/gate/merge-gate-fail-closed/f2/trailer-implementation-audit-wave2.txt`, note 1
 - No archive capture combines a declared follow-up destination with a `## Follow-ups taken` entry naming another document, so an archive that also routes the removal to the destination, or deletes a newly appended item while removing the taken one, would go unnoticed; the archive fixtures hold no taken entries (`.omp/team-config/evidence/gate/follow-up-destination/tools/fixture.py:146`). `team-config/agent/commands/opsx-archive.md:176`. Source: `follow-up-destination` `.omp/team-config/evidence/gate/follow-up-destination/f2/trailer-implementation-audit-wave2.txt`, N1
 - No propose capture has the user name the follow-up destination, so a proposal that declares the eligible roadmap instead of the user's document (or refuses a user-named document without `## Follow-ups`) would go unnoticed; the archive's new-section fixture supplies that declaration directly. `team-config/agent/commands/opsx-propose.md:127`. Source: `follow-up-destination` `.omp/team-config/evidence/gate/follow-up-destination/f2/trailer-implementation-audit-wave2.txt`, N2
-- The "shipped pins" test helper drops an empty diagnostic, so an `architecture-oracle` definition with `tools: []` or `tools: ""` breaks its read-only tool rule without failing the test. `scripts/install-team-config.test.ts:897`. Source: `spec-model-neutral` `.omp/team-config/evidence/gate/spec-model-neutral/f2/trailer-implementation-audit.txt`, N1
-- The "shipped pins" test helper accepts a model written as a YAML list with one entry, while `reviewer-pin.mjs` refuses every list, so such a pin would pass the test and stop the gate. `scripts/install-team-config.test.ts:871`. Source: `spec-model-neutral` `.omp/team-config/evidence/gate/spec-model-neutral/f2/trailer-implementation-audit.txt`, N2
+- The installer validates the source files separately from the bytes it then copies, so an edit to the checkout during a deploy can install content no check saw; one validated snapshot for both would close the gap. `scripts/install-team-config.ts:478`. Source: `plan-reviewer-team-agent` `.omp/team-config/evidence/gate/plan-reviewer-team-agent/wave-1/trailer-implementation-audit.txt`, N1
+- The RED logs of `plan-reviewer-team-agent` come from uncommitted working trees and no baseline-pass run covers the preserved bundled-agent and plan-mode behaviour, so the evidence does not prove that the committed tests failed first. `.omp/team-config/evidence/gate/plan-reviewer-team-agent/red/`. Source: `plan-reviewer-team-agent` `.omp/team-config/evidence/gate/plan-reviewer-team-agent/wave-1/trailer-implementation-audit.txt`, N2
+- The follow-ups fixtures use one reviewer invocation throughout, so a collector that matches a residual blocker to a follow-up by its id alone, across two invocations that both have a B1, would go unnoticed. `team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:2973`. Source: `gate-record-follow-ups` `.omp/team-config/evidence/gate/gate-record-follow-ups/wave-2/trailer-implementation-audit.txt`, note 1
+- The text checker of `gate-record-follow-ups` pins whole instruction texts against design prose, so a harmless rewording fails it; session captures of the behaviour are the better proof. `openspec/changes/archive/2026-12-22-gate-record-follow-ups/qa/check-texts.mjs:50`. Source: `gate-record-follow-ups` `.omp/team-config/evidence/gate/gate-record-follow-ups/wave-2/trailer-strategic-risk-review.txt`, note 1
+- The skill asks for two different rules, each "right after this skill, before any other tool call", so their read order contradicts itself; one ordered pair would settle it. `team-config/agent/skills/app-qa-drivers/SKILL.md:8`. Source: `ui-credentials-rule-on-demand` `.omp/team-config/evidence/gate/ui-credentials-rule-on-demand/f2/trailer-implementation-audit-wave2.txt`, note 1
+- The replay drops prerequisite reads from before `--from`, so a session that read the credentials rule earlier and drives an app inside the window is listed wrongly. `scripts/qa-rule-replay.ts:312`. Source: `ui-credentials-rule-on-demand` `.omp/team-config/evidence/gate/ui-credentials-rule-on-demand/f2/trailer-implementation-audit-wave2.txt`, note 2
+- The replay keeps the text of every tool result of the corpus in memory although it needs only the status of the credentials-rule reads. `scripts/qa-rule-replay.ts:299`. Source: `ui-credentials-rule-on-demand` `.omp/team-config/evidence/gate/ui-credentials-rule-on-demand/f2/trailer-implementation-audit-wave2.txt`, note 3
+- The F1 observation says `check-text.ts selftest` is in the GREEN output, which holds only the tests and `check-text.ts check`; the selftest run should be cited separately. `.omp/team-config/evidence/gate/ui-credentials-rule-on-demand/f1/req-on-demand.md:16`. Source: `ui-credentials-rule-on-demand` `.omp/team-config/evidence/gate/ui-credentials-rule-on-demand/f2/trailer-implementation-audit-wave2.txt`, note 4
+- `app-qa-drivers` names two rules that must each be read first after the skill, a conflicting prerequisite order. `team-config/agent/skills/app-qa-drivers/SKILL.md:12`. Source: `ui-credentials-rule-on-demand` `.omp/team-config/evidence/gate/ui-credentials-rule-on-demand/f2/trailer-strategic-risk-review-wave2.txt`, N1
+- The F1 checker accepts a selector-only read of the credentials rule while the replay requires the whole rule, so F1 could certify a partial delivery. `scripts/qa-rule-replay.ts:524`. Source: `ui-credentials-rule-on-demand` `.omp/team-config/evidence/gate/ui-credentials-rule-on-demand/f2/trailer-strategic-risk-review-wave2.txt`, N2
+- The replay classifies QA activity and earlier rule reads only from calls inside the window, so a session spanning `--from` is omitted or listed falsely. `scripts/qa-rule-replay.ts:312`. Source: `ui-credentials-rule-on-demand` `.omp/team-config/evidence/gate/ui-credentials-rule-on-demand/f2/trailer-strategic-risk-review-wave2.txt`, N3
+- A fixture session of the lane-closing proof reports `review-work: RAN` in its Gate proof although it could not confirm the reviewer's model, because the session boundary forbids transcripts; the harness proves the lane rule, not an end-to-end gate completion. `.omp/team-config/evidence/gate/review-pass-closes-lane/fixture/session-boundary.md:1`. Source: `review-pass-closes-lane` `.omp/team-config/evidence/gate/review-pass-closes-lane/wave-1/trailer-implementation-audit.txt`, note 1

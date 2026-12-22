@@ -1,0 +1,27 @@
+head: 0b030f5b847c77445533fd0765a5b684d86305ce
+uncommitted outside the evidence: 0
+
+$ export HOME="$T"
+$ D="$T/.omp/agent"; P="$T/.omp/profiles/p/agent"
+$ PI_CODING_AGENT_DIR="$D" bun scripts/install-team-config.ts > /dev/null
+$ PI_CODING_AGENT_DIR="$P" bun scripts/install-team-config.ts > /dev/null
+$ sed -i.bak 's|^    reviewer: "@review"|&\n    plan-reviewer: onara/cx/gpt-6.1-sol:high|' "$P/config.yml"
+$ grep -n 'plan-reviewer' "$P/config.yml"
+$ absent 'plan-reviewer' "$D/config.yml"
+$ shasum -a 256 "$D/config.yml" "$P/config.yml" | tee "$T/before"
+$ bun scripts/install-team-config.ts --with-profiles | tee "$T/out"
+$ shasum -a 256 "$D/config.yml" "$P/config.yml" | tee "$T/after"
+$ cmp "$T/before" "$T/after"
+$ test "$(grep -c 'notice:' "$T/out")" = 1
+$ sed -n '/profiles\/p\/agent$/,$p' "$T/out" | grep -c 'notice: .*profiles/p/agent/config.yml: task.agentModelOverrides.plan-reviewer is "onara/cx/gpt-6.1-sol:high"'
+
+59:    plan-reviewer: onara/cx/gpt-6.1-sol:high
+af4ffde142dae7dfea79dab041450868a466eb0788baa043384786729fcc136d  <tmp>/.omp/agent/config.yml
+36527538af4864a2f883d33c12364ba5b86cdebb224a5d19a5baf8638b98d86b  <tmp>/.omp/profiles/p/agent/config.yml
+Team config → <tmp>/.omp/agent
+Team config → <tmp>/.omp/profiles/p/agent
+  notice: <tmp>/.omp/profiles/p/agent/config.yml: task.agentModelOverrides.plan-reviewer is "onara/cx/gpt-6.1-sol:high", which an earlier team seed set. Remove that line and plan-reviewer follows agents/plan-reviewer.md and later team model updates; keep it if you chose that provider on purpose.
+af4ffde142dae7dfea79dab041450868a466eb0788baa043384786729fcc136d  <tmp>/.omp/agent/config.yml
+36527538af4864a2f883d33c12364ba5b86cdebb224a5d19a5baf8638b98d86b  <tmp>/.omp/profiles/p/agent/config.yml
+1
+exit 0
