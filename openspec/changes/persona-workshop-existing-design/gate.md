@@ -1,0 +1,9 @@
+# Gate
+
+- **Mandatory class**: none
+- **Depth**: standard (the class is none)
+- **Risk tier**: product
+- **Author's risk assessment**: The change ships model-read text of an existing team skill (its OpenDesign adapter, the create submission and the design step of `SKILL.md`) to every agent dir; no code, validator, setting or wire format changes. The new behaviour reads the app's repository and its own design-tool project and writes copies of design files into the project the session creates; those files go to the model provider omp uses, as the submission already does, and are design files, not personal data or credentials, so the class is none. What could break: a session that writes into the owner's real design-tool project (the app's project is read, never written; the `edge` row makes that project the open one), a create that starts before the owner saw which sources go along, a stale or wrong source copied as the app's design (the app's rules decide, otherwise the owner), and a run-safety or approval rule weakened when its history moves out of the adapter (the `regression` row reruns the five stub scenarios those histories came from). Each is visible and reversible: a generated project can be deleted, and no app repository file changes.
+- **Whole-diff review**: not needed (whole-diff surface reviewed in F2)
+- **Accepted residual risks**: whether a generated page actually looks like the app is recorded as an observation of the `happy` row, not checked, because the design tool's output varies from run to run and the skill can only carry the design, not enforce it
+- **Out of scope for blocking**: onara's own design setup (the stale design-system reference in its OpenDesign project and the globs of its design rules) belongs to the onara repository and the owner's OpenDesign settings; findings there become follow-ups in onara

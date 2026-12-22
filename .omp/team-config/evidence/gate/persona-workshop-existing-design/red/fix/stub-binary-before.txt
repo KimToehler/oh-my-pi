@@ -1,0 +1,9 @@
+# RED: E/fixture/od-stub.ts at HEAD 71247c88014d061a8022652e85bb564e431d6ec6 plus only the new selftest assertion (binary write) and the file-list allowance for icon.png
+$ bun od-stub.ts --selftest
+od-stub selftest FAILED: ok: a base64 write is binary: listed with its decoded size, refused by get_file as the daemon does
+exit 1
+
+# GREEN: E/fixture/od-stub.ts with the fix
+$ bun od-stub.ts --selftest
+exit 0
+15

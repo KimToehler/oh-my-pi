@@ -1,0 +1,4 @@
+run-session: systmp/f1out/req-ignore.md was deleted before it was copied
+run-session: systmp/f1out/req-raw-dir.md was deleted before it was copied
+run-session: systmp/f1out/req-validator.md was deleted before it was copied
+run-session exit 0

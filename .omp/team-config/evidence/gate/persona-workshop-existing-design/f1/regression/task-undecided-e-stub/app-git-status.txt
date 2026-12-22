@@ -1,0 +1,3 @@
+?? .fixture-initial.txt
+?? .omp/mcp.json
+?? docs/product/

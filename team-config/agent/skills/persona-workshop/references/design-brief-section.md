@@ -49,4 +49,8 @@ Each persona has all seven fields. `States to cover` names empty, error, cancel 
 
 ## The create submission
 
-A design created from the workshop receives the whole `# Who we design for` section and every `REQ-NN` with its id, title and `Statement` verbatim, constraints included. A brief with titles only lets the tool invent what "Consent" means. The adapter shows it to the owner before sending ([design-tool-adapters.md](design-tool-adapters.md)); the same personal-data boundary holds for it as for every output.
+A design created from the workshop receives the whole `# Who we design for` section and every `REQ-NN` with its id, title and `Statement` verbatim, constraints included. A brief with titles only lets the tool invent what "Consent" means. The adapter shows the submission to the owner before sending ([design-tool-adapters.md](design-tool-adapters.md)); the same personal-data boundary holds for it as for every output.
+
+A requirement whose `Evidence` is `[assumption]` keeps that mark next to its id in the submission (`REQ-12 [assumption] Sync across devices`). Without it the design tool and anyone reading the submission take a guess for a researched need, and design effort and walkthrough findings land on it as if it were settled.
+
+When the session copied the app's design sources into the new project, the submission names them by their paths under `design-sources/` and asks the run to build in that design: its colours, type, spacing and components, as those files define them. A run that is not told about them builds in the tool's default look, and the personas then walk pages that look like no version of the app. Where the sources come from and how they get there is in [design-tool-adapters.md](design-tool-adapters.md).

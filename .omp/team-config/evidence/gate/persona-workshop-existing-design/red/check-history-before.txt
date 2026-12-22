@@ -1,0 +1,2 @@
+adapter-history.md missing
+rc=1
