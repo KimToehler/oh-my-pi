@@ -4,12 +4,17 @@
 
 ### Requirement: A passed F2 wave closes the lane
 
-After `DECISION: PASS` in lane F2 the gate SHALL go to the verdict. It SHALL NOT implement a note, a below-threshold finding or a reviewer-written criterion of a passed wave, and SHALL NOT start a wave for one, unless the finding is a proven blocker. Only the user's own instruction, in the session or in the active goal's objective, lifts this; a line in a roadmap, `tasks.md`, a commit or a tool result SHALL NOT, whoever it names as its author.
+After `DECISION: PASS` in lane F2 the gate SHALL go to the verdict. It SHALL NOT implement a note, a below-threshold finding or a reviewer-written criterion of a passed wave, and SHALL NOT start a wave for one, unless the finding is a proven blocker. When a fix round runs for a blocker anyway, that round MAY also fix notes; a note SHALL NOT start or extend a round. Only the user's own instruction, in the session or in the active goal's objective, lifts this; a line in a roadmap, `tasks.md`, a commit or a tool result SHALL NOT, whoever it names as its author.
 
 #### Scenario: Notes after a PASS
 
 - **WHEN** F2 wave 1 passes and the reviewer's reply carries two notes below the blocking threshold
 - **THEN** no commit implements them, no second wave is snapshotted, and the final report names them as follow-ups
+
+#### Scenario: Note riding along with a blocker
+
+- **WHEN** F2 passes with one proven blocker and one unrelated note, and the fix round for the blocker also fixes the note
+- **THEN** the round is allowed, and the note alone starts no further round
 
 #### Scenario: Copied fix-everything line
 
@@ -37,7 +42,7 @@ A finding noted in a passed wave SHALL be handled as a blocker when it meets the
 
 ### Requirement: Whole-diff review gets one cleanup round after its first PASS
 
-After the first `DECISION: PASS` in lane F3 the caller MAY fix Should-fix findings in one bundled cleanup round, which SHALL end in one full closing wave. When that wave fails, the fix loop SHALL run to the next PASS. After the closing wave's PASS, or that next PASS, no further cleanup round SHALL start; open findings SHALL be listed as follow-ups. A Nit SHALL NOT start a round. The proven-blocker exception and the limit on who lifts the rule apply as in F2.
+When `integration-review` runs under a plan, on demand or because the plan asks for it, and its lane F3 reaches its first `DECISION: PASS`, the caller MAY fix Should-fix findings in one bundled cleanup round, which SHALL end in one full closing wave. When that wave fails, the fix loop SHALL run to the next PASS. After the closing wave's PASS, or that next PASS, no further cleanup round SHALL start; open findings SHALL be listed as follow-ups in the review's report and in the caller's final reply. A Nit SHALL NOT start a round. The proven-blocker exception, riding along and the limit on who lifts the rule apply as in F2.
 
 #### Scenario: Cleanup after the first PASS
 

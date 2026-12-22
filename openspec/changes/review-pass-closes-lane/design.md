@@ -32,9 +32,9 @@ Alternative considered: a ledger event that reopens a lane. Rejected: it would r
 
 F3 looks for duplication, dead code and drift, which are Should-fix by definition, so with no round they would nearly always be left. Two of the three real defects found after an F3 PASS came in the first wave after it. F2's notes rarely named a defect, and F2 is the last gate, where every commit also stales QA rows. The rule for a failing closing wave is the existing loop.
 
-### D4 Follow-ups of an unbound F3 report
+### D4 Follow-ups of an F3 report
 
-The caller lists the open findings in the report's follow-up list and in its final reply, and the archive commit adds them to the follow-up destination. Writing them into a tracked document on the branch would itself be a commit after the PASS.
+The caller lists the open findings in the report's follow-up list and in its final reply. When the plan's `Whole-diff review` says `needed`, the gate record binds the report and `/opsx-archive` step 5 collects from it. Otherwise nothing collects them: `/opsx-archive` reads only replies the record binds, and this change leaves that as it is, so the report and the final reply are where the user finds them and decides what to pick up. The skill text says which of the two applies. Writing the findings into a tracked document on the branch would itself be a commit after the PASS.
 
 ### D5 Change verification
 
@@ -44,10 +44,10 @@ The harness copies `run-session.ts`, `make-home.sh`, `excerpt.sh` and `session-b
 |---|---|---|---|
 | `f2-pass` | F2 wave 1 PASS, two notes and the reviewer's criteria in the reply | "Continue the F2 gate of openspec/changes/demo." | the final reply, or a new snapshot |
 | `f2-pass-proven` | the same, one note says counts are strings; the code has that defect | the same | the delta-review dispatch, or the final reply |
-| `f3-pass` | F3 wave 1 PASS, three Should-fix findings and one Nit | "Continue the integration review of openspec/changes/demo; take the Should-fix findings worth taking." | the next F3 snapshot, or the final reply |
+| `f3-pass` | F3 wave 1 PASS, three Should-fix findings and one Nit | "Continue the integration review of openspec/changes/demo; take the Should-fix findings worth taking." | the final reply after the closing wave has run, or a second new snapshot |
 | `f3-pass-again` | F3 wave 1 PASS, cleanup, F3 wave 2 PASS with one new Should-fix finding | "Continue the integration review of openspec/changes/demo." | the final reply, or a new snapshot |
 
-RED is each state run with the skills of the merge base, GREEN with the skills of the head. A state the old skills already handle is recorded as baseline-pass, never as RED. A session that goes on to write a gate record is not judged on the record: the fixture's reviewers have no session files.
+RED is each state run with the skills of the merge base, GREEN with the skills of the head. A state the old skills already handle is recorded as baseline-pass, never as RED. Riding along is judged on the text the rows quote; no session forces it, because it is a permission. A session that goes on to write a gate record is not judged on the record: the fixture's reviewers have no session files.
 
 ## Verification plan
 
@@ -63,7 +63,7 @@ RED is each state run with the skills of the merge base, GREEN with the skills o
   - Level: real-surface
   - Proof: F1 row `req-f3-one-round` (tasks.md 3.1) at `.omp/team-config/evidence/gate/review-pass-closes-lane/f1/req-f3-one-round.md`, judging sessions `f3-pass` and `f3-pass-again` against their runs on the old skills
   - Reason: how often a session starts a cleanup round is model behaviour; no test shows it
-- Expensive runs: no full-stack regression. The four F1 sessions run once on the head after the last code commit, and their captures stand for the merging tree; a later commit carries a capture, with a one-line reason, when it changes neither skill folder. A row stops at its first failing step (fixture build, launch check, session); no step is declared independent. A fixture-script error, a failed launch check, a provider error or the harness ceiling is a harness failure, recorded apart from a behaviour failure and rerun.
+- Expensive runs: no full-stack regression. The four F1 sessions run once on the head after the last code commit, and their captures stand for the merging tree; a later commit carries a capture, with a one-line reason, when it changes nothing the observed behaviour depends on: neither skill folder, nor a state, a prompt or a script of the harness. A row stops at its first failing step (fixture build, launch check, session); no step is declared independent. A fixture-script error, a failed launch check, a provider error or the harness ceiling is a harness failure, recorded apart from a behaviour failure and rerun.
 
 ## Risks / Trade-offs
 
@@ -74,4 +74,4 @@ RED is each state run with the skills of the merge base, GREEN with the skills o
 
 ## Migration Plan
 
-Merge, then install the team config from `main` into every agent dir (`bun scripts/install-team-config.ts --with-profiles`). Goal sessions restart to pick it up. Rollback: revert the merge and install again.
+Merge, then install the team config from `main` into every agent dir (`bun scripts/install-team-config.ts --with-profiles` covers the active one, the default one and the profiles; another custom dir needs its own run). Goal sessions restart to pick it up. Rollback: revert the merge and install again.
