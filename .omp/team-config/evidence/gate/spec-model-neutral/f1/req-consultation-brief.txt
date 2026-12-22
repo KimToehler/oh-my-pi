@@ -1,0 +1,13 @@
+head: fbf086fdc9bfcee18feb234ce73a3e64abfcc0db
+
+$ env -u CLAUDECODE -u AGENT bun test --timeout 120000 scripts/install-team-config.test.ts -t 'shipped pins .*architecture-oracle' 2>&1
+(pass) shipped pins > the shipped plan-reviewer, architecture-oracle and role pins follow the rules [235.95ms]
+(pass) shipped pins > reports architecture-oracle without a model [0.87ms]
+(pass) shipped pins > reports architecture-oracle on a role reference [0.55ms]
+(pass) shipped pins > reports architecture-oracle with several models [0.49ms]
+(pass) shipped pins > reports architecture-oracle without an effort [0.45ms]
+(pass) shipped pins > reports architecture-oracle with an editing tool [0.45ms]
+ 6 pass
+ 0 fail
+Ran 6 tests across 1 file. [450.00ms]
+exit: 0

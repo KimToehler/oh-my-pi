@@ -1,0 +1,41 @@
+head: fbf086fdc9bfcee18feb234ce73a3e64abfcc0db
+
+$ bun .omp/team-config/evidence/gate/spec-model-neutral/check-specs.ts
+PASS openspec-plan-review: A dispatch counts only on its pinned model
+exit: 0
+
+$ env -u CLAUDECODE -u AGENT bun test --timeout 120000 team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts -t 'reviewer-pin' 2>&1
+(pass) reviewer-pin > override through a role [239.41ms]
+(pass) reviewer-pin > level on the alias [231.61ms]
+(pass) reviewer-pin > level on the outer alias of a nested role [229.46ms]
+(pass) reviewer-pin > definition without an override [221.44ms]
+(pass) reviewer-pin > override wins over the definition [225.58ms]
+(pass) reviewer-pin > no override and no definition names the override [221.06ms]
+(pass) reviewer-pin > unset role names modelRoles [232.18ms]
+(pass) reviewer-pin > unset role in a definition names modelRoles, with no roles configured at all [220.81ms]
+(pass) reviewer-pin > list names the override: an array [306.32ms]
+(pass) reviewer-pin > list names the override: a comma list [215.67ms]
+(pass) reviewer-pin > list in a role names the role [318.76ms]
+(pass) reviewer-pin > role cycle names the setting [221.16ms]
+(pass) reviewer-pin > CLI exits 1 with the setting on stderr [306.57ms]
+(pass) reviewer-pin > CLI exits 1 naming omp when it is not on PATH [87.56ms]
+(pass) reviewer-pin > README Claude-only configuration resolves every gate agent to Claude [479.27ms]
+(pass) reviewer-pin > resolvePin with a source reads only that source [220.70ms]
+ 16 pass
+ 0 fail
+Ran 16 tests across 1 file. [4.02s]
+exit: 0
+
+$ env -u CLAUDECODE -u AGENT bun test --timeout 120000 team-config/agent/skills/review-work/scripts/model-name.test.ts 2>&1
+(pass) model-name > prints one model name per selector, ignoring provider, effort and case [79.32ms]
+(pass) model-name > exits 2 without a selector, so an empty session list never matches a pin [75.40ms]
+(pass) model-name --independence > independence: same-model across routes [74.95ms]
+(pass) model-name --independence > same-provider by vendor [76.41ms]
+(pass) model-name --independence > cross-provider [78.13ms]
+(pass) model-name --independence > unprovable for an unknown family or no author [234.86ms]
+(pass) model-name --independence > unprovable for an unresolved model, even beside a same-model author [76.74ms]
+(pass) model-name --independence > --independence CLI prints the label, and exits 2 without a review model [151.31ms]
+ 8 pass
+ 0 fail
+Ran 8 tests across 1 file. [890.00ms]
+exit: 0

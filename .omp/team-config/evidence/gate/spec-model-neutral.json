@@ -1,0 +1,123 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/spec-model-neutral",
+  "plan_sha256": "c4e0fa966ddcbde59dddb3578ac6742849d751753637a6b00e22009e0da5bbf0",
+  "reviewed_sha": "f9925c5bfcbb6c4e396e0c05c9eae81a844466ec",
+  "diff_base": "d6315948535d6430bffae255afa985832446748a",
+  "reviewers_run": [
+    "implementation-audit"
+  ],
+  "decision_reason": "Mandatory class none, so depth standard: one implementation-audit. The diff changes spec text, one test block and one README paragraph.",
+  "mandatory_class": "none",
+  "implementation_models": [
+    "onara/cc/claude-opus-5-6"
+  ],
+  "qa": [
+    {
+      "name": "F1 happy-path: install into a new agent directory; default at medium, slow and plan at xhigh",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/spec-model-neutral/f1/happy-path.txt",
+      "artifact_sha256": "07b5a33b40898a247943e7855979748f4e22c22bf4c001fab53b937eea1aecab"
+    },
+    {
+      "name": "F1 riskiest-edge: check-specs.ts --selftest refuses four broken deltas and accepts the correct one",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/spec-model-neutral/f1/riskiest-edge.txt",
+      "artifact_sha256": "f959b98f31382449810746f63556843a6af6dac540bba15cfe6a2317794597c2"
+    },
+    {
+      "name": "F1 regression: bun run test:team-config: 1288 pass, 0 fail across 17 files",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/spec-model-neutral/f1/regression.txt",
+      "artifact_sha256": "5b95ea1f10811e76ae139137efe50b89e38dfc1775fbc22b3c3e87e1eca8bc4c"
+    },
+    {
+      "name": "F1 req-reviewer-briefs: Fixed reviewer briefs on a pinned model",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/spec-model-neutral/f1/req-reviewer-briefs.txt",
+      "artifact_sha256": "b69610ffa2f525886361593532d904c376484683fc3d6dc28288b772d6845fca"
+    },
+    {
+      "name": "F1 req-review-dispatch: A dispatch counts only on its pinned model",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/spec-model-neutral/f1/req-review-dispatch.txt",
+      "artifact_sha256": "537eb9a25981811ca9a2ead6e784d5863b0e6ec1b998a987dc9bbd8557457094"
+    },
+    {
+      "name": "F1 req-consultation-brief: Fixed consultation brief on the pinned agent",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/spec-model-neutral/f1/req-consultation-brief.txt",
+      "artifact_sha256": "cbe1713e441978c467ac1e2630f056995e6d58f4d21411ef8f4ef225e27c0c1a"
+    },
+    {
+      "name": "F1 req-consultation-counts: A consultation counts only on its pinned model",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/spec-model-neutral/f1/req-consultation-counts.txt",
+      "artifact_sha256": "4dccc87a7290811c1398477e8eccb16cfd80ee193b5aa955874441fdc6345cc9"
+    },
+    {
+      "name": "F1 req-gate-reviewers: Gate reviewers run on their pinned model",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/spec-model-neutral/f1/req-gate-reviewers.txt",
+      "artifact_sha256": "dddf8edb6da777511483d409f53f25a02959045af92e9345fd947f49a3c17748"
+    },
+    {
+      "name": "F1 req-fix-delta: A fix-delta verdict counts only on its pinned model",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/spec-model-neutral/f1/req-fix-delta.txt",
+      "artifact_sha256": "cb439f54ef52bfc091d8fbd1b25da56513ac19350d32307720a66ba4f6acea8f"
+    },
+    {
+      "name": "F1 req-member-pin: A gate agent's pin comes from the member's configuration",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/spec-model-neutral/f1/req-member-pin.txt",
+      "artifact_sha256": "f4a36be61e7e9d5bd00bf8ee03ca515990f7d9934ecce41d12e7b7de1705d966"
+    },
+    {
+      "name": "F1 req-independence: Independence from the author is a warning",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/spec-model-neutral/f1/req-independence.txt",
+      "artifact_sha256": "bce30095b1d5f4107c61b0f04a5ab35371465d3df1653b1bc851cef6fdff2158"
+    },
+    {
+      "name": "F1 req-built-in-providers: Team config names only built-in providers",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/spec-model-neutral/f1/req-built-in-providers.txt",
+      "artifact_sha256": "0aabda757feea405c71d3984fe89bbc7a93138aa4a581da4cd62f8b0e1bbdf5d"
+    },
+    {
+      "name": "F1 req-selector-check: Shipped model selectors are checked before any change",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/spec-model-neutral/f1/req-selector-check.txt",
+      "artifact_sha256": "5d19525abd677d78d2945d3c0350779a8e8fd39412152dab448f2f9ea1c0491c"
+    },
+    {
+      "name": "F1 req-seed-effort: Seed default role runs at the measured effort, plus an install that leaves an existing config.yml unchanged",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/spec-model-neutral/f1/req-seed-effort.txt",
+      "artifact_sha256": "4c731cfed74ddea94f2adf472e6240afca2a644938ad017109d0ad269c2c52da"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/spec-model-neutral/f2/trailer-implementation-audit.txt",
+      "trailer_sha256": "ed4e88467ac0d11ad8f4fe26ffee4e714cdfaaf0a91af6a91fa8f269bbb9d4d7",
+      "note": "No blockers; notes N1 and N2 on malformed tools and single-element model arrays in the test helper"
+    }
+  ],
+  "blockers": []
+}

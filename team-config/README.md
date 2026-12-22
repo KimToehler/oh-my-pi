@@ -57,6 +57,11 @@ on Opus 5.5 ([s2-effort.md](../docs/roadmap-unhobbling/s2-effort.md)), and the s
 measurement; `medium` is also Opus 5.6's API default. If you want the new model, set
 `default: anthropic/claude-opus-5-6:medium` in your `config.yml` by hand.
 
+To move a role or a gate agent to a newer model, change its selector in `team-config/seed/config.yml` or in the agent
+definition (`team-config/agent/agents/<agent>.md`), and update the model names in this README. Keep the effort unless a
+new measurement changed it; `scripts/install-team-config.test.ts` checks the efforts of `default`, `slow` and `plan`. The
+specs name no model version, so they need no change.
+
 The pin checks of the plan review, the architecture consultation and the F2 gate compare model names, not providers:
 `router/cx/gpt-6.1-sol` and `openai-codex/gpt-6.1-sol` are the same model. A member who reaches the pinned models
 through another provider sets `task.agentModelOverrides` in `~/.omp/agent/config.yml` to that provider with the pinned
