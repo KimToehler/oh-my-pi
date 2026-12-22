@@ -4,11 +4,11 @@
 - **Reviewed digest**: 98d48742f39e70f5f9c9d448d42ef09a4ee9f954b273b80a6f4606b6d8b698b0
 - **Depth**: standard
 - **Reviewer**: plan-reviewer, InnovativeFlea
-- **Verifier**: blocker-verifier, none
-- **Models**: InnovativeFlea openai-codex/gpt-6.1-sol
+- **Verifier**: blocker-verifier, PartialOstrich
+- **Models**: InnovativeFlea openai-codex/gpt-6.1-sol, PartialOstrich openai-codex/gpt-6.1-sol
 - **Round**: 1
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: none
 - **Override**: none
 
 ## Blockers
@@ -19,12 +19,12 @@
    **Defect**: With a proven blocker and an unrelated note in the same passed F2 reply, the design permits fixing both, but the new requirement forbids implementing the unrelated note. Following the implementation task can therefore violate its own gate criterion. The conflicting instruction text is reversible.
    **Evidence**: openspec/changes/review-pass-closes-lane/proposal.md:16 permits notes to ride along in blocker rounds; design.md:21 explicitly delivers that permission. However, specs/post-implementation-review/spec.md:7 forbids implementing a note unless that finding is itself a proven blocker.
    **Change**: Align the requirement and scenarios with the chosen riding-along policy. If riding along remains permitted, explicitly allow notes within an already-required blocker round without letting them initiate or extend a round.
-   **Verifier**: not triaged: the verifier has not returned
+   **Verifier**: confirmed, blocking true: Proposal.md's Riding along bullet permits notes in an already-required blocker round, and design.md D1 explicitly includes that permission in the delivered skill text. The delta spec's first requirement instead forbids implementing any note unless that finding is itself a proven blocker. A passed reply containing a proven blocker and an unrelated note therefore triggers contradictory delivered rules. This affects the intended stopping policy, not merely proof wording; the planned sessions do not resolve the contradiction.
 2. **Area**: Correctness — unbound F3 follow-up routing
    **Defect**: After an optional F3 report leaves findings open while Whole-diff review is not needed, the unchanged archive command cannot collect those findings. Listing them in the report and final reply does not implement D4's promised archive routing. The omission is recoverable manually, but normal archive execution misses the stated outcome.
    **Evidence**: openspec/changes/review-pass-closes-lane/design.md:35-37 promises that the archive commit adds findings from an unbound F3 report to the destination. team-config/agent/commands/opsx-archive.md:172-176 restricts collection to the validator output and explicitly excludes unbound replies. team-config/agent/skills/review-work/scripts/validate-gate-record.mjs:838-845 includes the F3 report only when whole_diff.run is true. Task 2.1 changes neither routing component.
    **Change**: Specify an executable route for unbound F3 findings that respects the archive command's source restrictions, or explicitly revise the promised outcome to retained report/final-reply follow-ups only. Add verification of whichever archival outcome remains promised.
-   **Verifier**: not triaged: the verifier has not returned
+   **Verifier**: confirmed, blocking true: Design.md D4 promises archive routing for open findings from an unbound F3 report. opsx-archive.md step 5 expressly permits only validator output and excludes unbound replies; validate-gate-record.mjs includes whole_diff.report only when whole_diff.run is true. Task 2.1 changes neither routing component nor specifies another executable route. Thus an optional unbound F3 report's findings are omitted during normal archive execution, contrary to D4. The planned sessions stop before archive and do not verify this material follow-up outcome.
 
 ## Residuals
 
