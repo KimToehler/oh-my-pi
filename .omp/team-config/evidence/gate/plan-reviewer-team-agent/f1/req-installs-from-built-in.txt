@@ -1,0 +1,39 @@
+head: 0b030f5b847c77445533fd0765a5b684d86305ce
+uncommitted outside the evidence: 0
+
+$ bun test --timeout 120000 scripts/install-team-config.test.ts -t 'built-in plan-reviewer' 2>&1 | grep -E '^\((pass|fail)\)|^ *[0-9]+ (pass|fail)$|^Ran '
+$ mkdir "$T/copy"
+$ git archive HEAD scripts team-config packages/coding-agent/src/prompts/agents package.json | tar -x -C "$T/copy"
+$ ln -s "$PWD/node_modules" "$T/copy/node_modules"
+$ PI_CODING_AGENT_DIR="$T/control" bun "$T/copy/scripts/install-team-config.ts" > /dev/null
+$ test -s "$T/control/agents/plan-reviewer.md"
+$ echo "control: the complete copy installs"
+$ rm "$T/copy/packages/coding-agent/src/prompts/agents/plan-reviewer.md"
+$ s=0; PI_CODING_AGENT_DIR="$T/agent" bun "$T/copy/scripts/install-team-config.ts" > "$T/out" 2>&1 || s=$?
+$ echo "without the source file: exit $s"
+$ test "$s" != 0
+$ grep -E 'nothing was installed|plan-reviewer.md: ' "$T/out"
+$ grep -F 'packages/coding-agent/src/prompts/agents/plan-reviewer.md: missing' "$T/out" > /dev/null
+$ test ! -e "$T/agent"
+$ echo "no agent directory created"
+
+(pass) built-in plan-reviewer > a fresh install from the repository is byte-identical to the built-in definition [479.32ms]
+(pass) built-in plan-reviewer > omp dispatches the installed definition with the built-in tools, output schema and structured flag [9.71ms]
+(pass) built-in plan-reviewer > a new built-in model reaches an existing installation without touching config.yml [8.05ms]
+(pass) built-in plan-reviewer > a member's override set to a model keeps winning after an install [3.98ms]
+(pass) built-in plan-reviewer > a member's override set to a role keeps winning after an install [3.38ms]
+(pass) built-in plan-reviewer > a personal definition from before is saved in the run's backup [4.21ms]
+(pass) built-in plan-reviewer > refuses an unknown model and an unknown setting reference by the built-in file's path [1.80ms]
+(pass) built-in plan-reviewer > refuses a missing built-in definition before any write, also for an installed profile [5.80ms]
+(pass) built-in plan-reviewer > refuses a built-in definition that is a link before any write, also for an installed profile [6.22ms]
+(pass) built-in plan-reviewer > refuses a second definition in the team config before any write, also for an installed profile [6.12ms]
+ 10 pass
+ 0 fail
+Ran 10 tests across 1 file. [974.00ms]
+control: the complete copy installs
+without the source file: exit 1
+492 | 			`The team config names omp settings or setting values omp does not accept, so nothing was installed:\n${settingProblems.map(problem => `  ${problem}`).join("\n")}`,
+error: The team config needs exactly one plan-reviewer definition, so nothing was installed:
+  packages/coding-agent/src/prompts/agents/plan-reviewer.md: missing
+no agent directory created
+exit 0

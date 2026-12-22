@@ -1,0 +1,19 @@
+head: 0b030f5b847c77445533fd0765a5b684d86305ce
+uncommitted outside the evidence: 0
+
+$ export PI_CODING_AGENT_DIR="$T/agent"
+$ bun scripts/install-team-config.ts > "$T/out"
+$ grep -E '^Team config|notice:|warning:' "$T/out"
+$ grep -E '^  added' "$T/out" | tr ',' '\n' | grep -x ' agents/plan-reviewer.md'
+$ absent 'notice:|warning:' "$T/out"
+$ cmp packages/coding-agent/src/prompts/agents/plan-reviewer.md "$T/agent/agents/plan-reviewer.md"
+$ grep -n '^model:' "$T/agent/agents/plan-reviewer.md"
+$ node "$T/agent/skills/review-work/scripts/reviewer-pin.mjs" plan-reviewer | tee "$T/pin"
+$ grep -F "$(sed -n 's/^model: //p' "$T/agent/agents/plan-reviewer.md")" "$T/pin" > /dev/null
+$ grep -F "agent/agents/plan-reviewer.md" "$T/pin" > /dev/null
+
+Team config → <tmp>/agent
+ agents/plan-reviewer.md
+5:model: openai-codex/gpt-6.1-sol:high
+{"agent":"plan-reviewer","pin":"openai-codex/gpt-6.1-sol:high","model":"gpt-6.1-sol","effort":"high","source":["<tmp>/agent/agents/plan-reviewer.md"]}
+exit 0

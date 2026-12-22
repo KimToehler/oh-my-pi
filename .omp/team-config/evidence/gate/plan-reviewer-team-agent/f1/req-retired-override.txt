@@ -1,0 +1,17 @@
+head: 0b030f5b847c77445533fd0765a5b684d86305ce
+uncommitted outside the evidence: 0
+
+$ bun test --timeout 120000 scripts/install-team-config.test.ts -t 'retired plan-reviewer override' 2>&1 | grep -E '^\((pass|fail)\)|^ *[0-9]+ (pass|fail)$|^Ran '
+
+(pass) retired plan-reviewer override > names the file, key and value for the seeded onara/cx/gpt-6.1-sol:high [7.05ms]
+(pass) retired plan-reviewer override > names the file, key and value for the seeded openai-codex/gpt-6.1-sol:high [3.29ms]
+(pass) retired plan-reviewer override > gives no notice for a role [3.28ms]
+(pass) retired plan-reviewer override > gives no notice for a model no seed shipped [3.24ms]
+(pass) retired plan-reviewer override > gives no notice for an absent key [3.57ms]
+(pass) retired plan-reviewer override > gives no notice for invalid YAML [3.48ms]
+(pass) retired plan-reviewer override > prints both notices when both retired settings are present [3.77ms]
+(pass) retired plan-reviewer override > --with-profiles prints the notice only in the section of the profile that holds the value [1625.38ms]
+ 8 pass
+ 0 fail
+Ran 8 tests across 1 file. [1.88s]
+exit 0
