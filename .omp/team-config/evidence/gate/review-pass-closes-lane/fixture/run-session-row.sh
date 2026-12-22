@@ -46,6 +46,11 @@ esac
 
 out="$E/$SIDE/sessions/$NAME"
 [ ! -e "$out" ] || { echo "run-session-row: $out exists; move the earlier attempt aside first" >&2; exit 1; }
+# omp reads the router key from the environment, which the owner's ~/.zshenv sets; the session's HOME
+# has no such file. Hand over this one variable and never print it.
+if [ -z "${ONARA_ROUTER_KEY:-}" ]; then ONARA_ROUTER_KEY="$(zsh -c 'printf %s "${ONARA_ROUTER_KEY:-}"')"; fi
+[ -n "$ONARA_ROUTER_KEY" ] || { echo "run-session-row: ONARA_ROUTER_KEY is not set" >&2; exit 1; }
+export ONARA_ROUTER_KEY
 work="$(mktemp -d "${TMPDIR:-/tmp}/rpcl-row-XXXXXX")"
 repo="$work/wordtally"
 bun "$FIXTURE_DIR/make-state.ts" "$NAME" "$repo" >/dev/null

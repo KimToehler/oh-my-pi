@@ -216,7 +216,9 @@ async function dispatched(agent: string) {
 	await emit("dispatch", agent);
 }
 
+let anyMessage = false;
 client.onEvent(async (event: AgentEvent) => {
+	if (event.type === "message_start" && event.message.role === "assistant") anyMessage = true;
 	if (event.type === "tool_execution_start") {
 		const args = (event.args ?? {}) as Record<string, unknown>;
 		if (event.toolName === "ask") {
@@ -260,12 +262,19 @@ for (stepIndex = 0; stepIndex < steps.length; stepIndex++) {
 	const timer = setInterval(() => void checkRepo(), POLL_MS);
 	const ceiling = setTimeout(() => stepDone?.resolve({ reached: false, ceiling: true }), CEILING_MS);
 	const started = Date.now();
+	// A prompt the provider refuses at once settles nothing: without this the run waits for the ceiling.
+	const silent = setTimeout(() => {
+		if (anyMessage) return;
+		console.error("run-session: harness failure, no assistant message within 2 minutes");
+		process.exit(3);
+	}, 120_000);
 	// Creating a goal starts its continuation turn at once, so a prompt can find the agent busy:
 	// steer delivers it into that turn instead of waiting for the turn to end.
 	await client.prompt(step.prompt, undefined, "steer");
 	const outcome = await stepDone.promise;
 	clearInterval(timer);
 	clearTimeout(ceiling);
+	clearTimeout(silent);
 	stepDone = null;
 	await goalStatus("stop");
 	await client.abort();
