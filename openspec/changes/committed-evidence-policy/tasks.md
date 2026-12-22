@@ -4,12 +4,12 @@
 
 ## 1. Evidence policy
 
-- [ ] 1.1 Write `S/evidence-policy.test.mjs` first, one test per scenario of the requirements `Evidence files keep an allowed type and size`, `An evidence directory keeps a bounded total`, `A session transcript is refused by its content` and `Raw captures have a local place that outlives the worktree`, run it without the script and keep its RED output at `E/red/policy.txt`; then add the constants to `S/gate-layout.mjs` and write `S/evidence-policy.mjs` with `check` and `raw-dir` (design D1, D2, D5). Verify: `bun test team-config/agent/skills/review-work/scripts/evidence-policy.test.mjs`
+- [x] 1.1 Write `S/evidence-policy.test.mjs` first, one test per scenario of the requirements `Evidence files keep an allowed type and size`, `An evidence directory keeps a bounded total`, `A session transcript is refused by its content` and `Raw captures have a local place that outlives the worktree`, run it without the script and keep its RED output at `E/red/policy.txt`; then add the constants to `S/gate-layout.mjs` and write `S/evidence-policy.mjs` with `check` and `raw-dir` (design D1, D2, D5). Verify: `bun test team-config/agent/skills/review-work/scripts/evidence-policy.test.mjs`
 
 ## 2. Gate scripts
 
-- [ ] 2.1 Write the `snapshot` tests of the design's Verification plan first in `S/gate-convergence.test.mjs`, run them on the unchanged script and keep their output at `E/red/snapshot.txt`, preserved scenarios labelled baseline-pass; then run the check at the start of `snapshot` (design D3). Verify: `bun test team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs`
-- [ ] 2.2 Write the validator tests of the design's Verification plan first in `S/validate-gate-record.test.mjs`, run them on the unchanged script and keep their output at `E/red/validator.txt`, preserved scenarios labelled baseline-pass; then run the check on the record's evidence directory after the record validated (design D3). Verify: `bun test team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs`
+- [x] 2.1 Write the `snapshot` tests of the design's Verification plan first in `S/gate-convergence.test.mjs`, run them on the unchanged script and keep their output at `E/red/snapshot.txt`, preserved scenarios labelled baseline-pass; then run the check at the start of `snapshot` (design D3). Verify: `bun test team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs`
+- [x] 2.2 Write the validator tests of the design's Verification plan first in `S/validate-gate-record.test.mjs`, run them on the unchanged script and keep their output at `E/red/validator.txt`, preserved scenarios labelled baseline-pass; then run the check on the record's evidence directory after the record validated (design D3). Verify: `bun test team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs`
 
 ## 3. Ignore policy
 

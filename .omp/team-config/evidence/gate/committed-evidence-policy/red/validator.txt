@@ -1,0 +1,15 @@
+# RED, task 2.2, on the code of 7ef45cd43bbc9a8c65238d450598566807a82ff8 (the script or file under test unchanged)
+$ bun test team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs -t "evidence policy"
+exit code 1
+
+(pass) evidence policy: evidence within the policy passes  [baseline-pass: behaviour this change preserves]
+(fail) evidence policy: a record outside the default folder is judged on its own evidence directory
+(fail) evidence policy: an override does not accept refused evidence
+(fail) evidence policy: negative control, a file the record does not bind is judged too
+(fail) evidence policy: a refused file committed with the record after the review is found
+(pass) evidence policy: --plan-only does not judge the evidence directory  [baseline-pass: behaviour this change preserves]
+(pass) evidence policy: --trailer does not judge the evidence directory  [baseline-pass: behaviour this change preserves]
+(pass) evidence policy: --follow-ups does not judge the evidence directory  [baseline-pass: behaviour this change preserves]
+ 4 pass
+ 4 fail
+Ran 8 tests across 1 file. [8.04s]

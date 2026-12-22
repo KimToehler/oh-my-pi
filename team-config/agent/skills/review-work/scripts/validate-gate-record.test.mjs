@@ -3319,3 +3319,89 @@ for (const [label, probe] of [
     }
   })
 }
+
+// ---------------------------------------------------------------------------------------------
+// Evidence policy: a full run judges every tracked file below the record's evidence directory, bound by the record or
+// not. The other modes judge other things and stay as they are. One test per scenario of `committed-evidence`.
+// ---------------------------------------------------------------------------------------------
+const EVIDENCE_RECORD = "evidence/merge-gate.json"
+
+// A committed reviewed tree that already holds `files` below the record's evidence directory, and a record on top of it.
+function withEvidence(files, body, { record = EVIDENCE_RECORD } = {}) {
+  withScratchRepo({}, (repository) => {
+    for (const [relative, content] of Object.entries(files)) qaRow(repository, relative, content)
+    commitAll(repository, "evidence in the reviewed tree")
+    body(repository, scratchArtifacts(repository, {}, { record }))
+  })
+}
+
+test("evidence policy: evidence within the policy passes", () => {
+  withEvidence({ "evidence/merge-gate/f1/report.md": "$ node run.mjs\nexit code 0\nTOTAL 3\n" }, (repository, artifacts) => {
+    const result = runScratch(repository, artifacts)
+    assert.equal(result.status, 0, result.stderr)
+    assert.equal(result.stdout, "passed\n")
+  })
+})
+
+test("evidence policy: a record outside the default folder is judged on its own evidence directory", () => {
+  const record = "docs/evidence/demo/merge-gate.json"
+  withEvidence({ "docs/evidence/demo/merge-gate/f1/out.txt": "x".repeat(200000) }, (repository, artifacts) => {
+    const result = runScratch(repository, artifacts)
+    expectFinding(result, "evidence")
+    assert.match(result.stderr, /docs\/evidence\/demo\/merge-gate\/f1\/out\.txt: .*200000/)
+  }, { record })
+})
+
+test("evidence policy: an override does not accept refused evidence", () => {
+  const overridden = (repository, artifacts) => {
+    writeFileSync(artifacts.trailerPath, failTrailer("B1", "Blocker B1: a"))
+    repository.git("add", "--", path.relative(repository.directory, artifacts.trailerPath))
+    rewriteRecord(repository, artifacts, (r) => {
+      r.verdicts[0].verdict = "FAIL"
+      r.verdicts[0].trailer_sha256 = planDigest(artifacts.trailerPath)
+      r.override = { by: "tim", reason: "accepted" }
+      r.downgrades = [downgradeOf("B1")]
+    })
+    return runScratch(repository, artifacts)
+  }
+  withEvidence({ "evidence/merge-gate/f1/run.md": "$ node run.mjs\nexit code 1\n" }, (repository, artifacts) => {
+    const result = overridden(repository, artifacts)
+    assert.equal(result.stdout, "overridden\n", result.stderr)
+  })
+  withEvidence({ "evidence/merge-gate/f1/run.jsonl": "{}\n" }, (repository, artifacts) => {
+    const result = overridden(repository, artifacts)
+    expectFinding(result, "evidence")
+    assert.match(result.stderr, /merge-gate\/f1\/run\.jsonl: /)
+  })
+})
+
+test("evidence policy: negative control, a file the record does not bind is judged too", () => {
+  withEvidence({ "evidence/merge-gate/f1/suite.txt": "x".repeat(200000) }, (repository, artifacts) => {
+    const result = runScratch(repository, artifacts)
+    expectFinding(result, "evidence")
+    assert.match(result.stderr, /merge-gate\/f1\/suite\.txt: .*200000/)
+  })
+})
+
+test("evidence policy: a refused file committed with the record after the review is found", () => {
+  withScratchRepo({}, (repository) => {
+    const row = qaRow(repository, "evidence/merge-gate/wave-1/suite.txt", "x".repeat(200000))
+    const artifacts = scratchArtifacts(repository, { qa: [row] })
+    commitAll(repository)
+    expectFinding(runScratch(repository, artifacts), "evidence")
+  })
+})
+
+for (const [mode, args, expected] of [
+  ["--plan-only", ({ planPath }) => ["--plan-only", "--plan", planPath], /^passed\n$/],
+  ["--trailer", ({ planPath, trailerPath }) => ["--trailer", trailerPath, "--invocation", "implementation-audit", "--verdict", "PASS", "--plan", planPath], /^passed\n$/],
+  ["--follow-ups", () => ["--follow-ups", "--record", EVIDENCE_RECORD], /^follow-ups of evidence\/merge-gate\.json\n/],
+]) {
+  test(`evidence policy: ${mode} does not judge the evidence directory`, () => {
+    withEvidence({ "evidence/merge-gate/f1/run.jsonl": "{}\n" }, (repository, artifacts) => {
+      const result = spawnSync(process.execPath, [validator, ...args(artifacts), "--repo", repository.directory], { encoding: "utf8" })
+      assert.equal(result.status, 0, result.stderr)
+      assert.match(result.stdout, expected)
+    })
+  })
+}

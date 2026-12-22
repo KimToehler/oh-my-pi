@@ -8,8 +8,9 @@ import { createHash } from "node:crypto"
 import { appendFileSync, chmodSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import path from "node:path"
 import { parseArgs } from "node:util"
+import { EVIDENCE_REMEDY, evidenceFindings } from "./evidence-policy.mjs"
 import { buildBundle, FolderPlanError, snapshotFolder } from "./folder-plan.mjs"
-import { GATE_DELTAS_DIR, LEDGER_PATH, LEFT_OUT_DIR, MAX_ARTIFACT_BYTES } from "./gate-layout.mjs"
+import { GATE_DELTAS_DIR, GATE_RECORD_DIR, LEDGER_PATH, LEFT_OUT_DIR, MAX_ARTIFACT_BYTES } from "./gate-layout.mjs"
 import { mergeGateSection, planContent, readRiskTier, scanMarkdown } from "./plan-contract.mjs"
 import { checkTrailer, TrailerError } from "./trailer.mjs"
 
@@ -371,6 +372,11 @@ const commands = {
 
   snapshot(ctx) {
     const lane = requireLane(ctx.values)
+    // First of all, also before an existing snapshot is printed again: a committed capture can only be removed without
+    // another wave while no reviewer holds the commit.
+    const evidenceDir = path.join(GATE_RECORD_DIR, path.basename(ctx.key, ".md"))
+    const findings = evidenceFindings(ctx.repo, evidenceDir)
+    if (findings.length > 0) fail(`the evidence policy refuses committed files:\n${findings.join("\n")}\nRemove them from the branch; ${EVIDENCE_REMEDY}`)
     const state = gateState(ctx)
     if (trackedChanges(ctx.repo) !== "") {
       fail("working tree has uncommitted tracked changes; commit them (and review them as a delta) before the wave")

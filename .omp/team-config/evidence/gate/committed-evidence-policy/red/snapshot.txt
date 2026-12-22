@@ -1,0 +1,12 @@
+# RED, task 2.1, on the code of 7ef45cd43bbc9a8c65238d450598566807a82ff8 (the script or file under test unchanged)
+$ bun test team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs -t "evidence policy"
+exit code 1
+
+(pass) evidence policy: evidence within the policy, or none, leaves snapshot as before  [baseline-pass: behaviour this change preserves]
+(fail) evidence policy: a change folder's evidence directory carries the folder's name
+(pass) evidence policy: another plan's evidence does not stop this plan's wave  [baseline-pass: behaviour this change preserves]
+(fail) evidence policy: negative control, a committed session transcript stops the wave in either lane and writes nothing
+(fail) evidence policy: a snapshot taken before the policy existed is not printed again for refused evidence
+ 2 pass
+ 3 fail
+Ran 5 tests across 1 file. [4.79s]
