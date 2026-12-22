@@ -5,8 +5,8 @@
 import * as fs from "node:fs";
 import * as fsp from "node:fs/promises";
 import * as path from "node:path";
+import { structuredPatchHunks } from "@oh-my-pi/pi-natives";
 import { isRecord } from "@oh-my-pi/pi-utils/type-guards";
-import { createTwoFilesPatch } from "diff";
 
 export interface ConfigFile {
 	/** POSIX path relative to the config root. */
@@ -227,6 +227,17 @@ export interface ConfigDiff {
 	changedFiles: string[];
 }
 
+/** Standard unified diff of one file; an empty side starts at line 0, as `patch` and `git apply` expect. */
+function unifiedPatch(oldName: string, newName: string, oldText: string, newText: string): string {
+	const lines = ["=".repeat(67), `--- ${oldName}`, `+++ ${newName}`];
+	for (const hunk of structuredPatchHunks(oldText, newText)) {
+		const oldStart = hunk.oldLines === 0 ? hunk.oldStart - 1 : hunk.oldStart;
+		const newStart = hunk.newLines === 0 ? hunk.newStart - 1 : hunk.newStart;
+		lines.push(`@@ -${oldStart},${hunk.oldLines} +${newStart},${hunk.newLines} @@`, ...hunk.lines);
+	}
+	return `${lines.join("\n")}\n`;
+}
+
 /** Unified diff from `parent` to `child` plus the sorted list of added/removed/modified paths. */
 export function diffConfigs(parent: readonly ConfigFile[], child: readonly ConfigFile[]): ConfigDiff {
 	const decoder = new TextDecoder();
@@ -246,7 +257,7 @@ export function diffConfigs(parent: readonly ConfigFile[], child: readonly Confi
 			continue;
 		}
 		patches.push(
-			createTwoFilesPatch(
+			unifiedPatch(
 				old ? `a/${rel}` : "/dev/null",
 				next ? `b/${rel}` : "/dev/null",
 				old ? decoder.decode(old.bytes) : "",
