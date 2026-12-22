@@ -113,10 +113,10 @@ import {
 	runAcpBuiltinSlashCommand,
 } from "../../slash-commands/acp-builtins";
 import { buildAvailableSlashCommands, toAcpAvailableCommands } from "../../slash-commands/available-commands";
-import type { SlashCommandRuntime } from "../../slash-commands/types";
+import type { SlashCommandHostFeature, SlashCommandRuntime } from "../../slash-commands/types";
 import { DEFAULT_STT_MODEL_KEY, STT_MODELS } from "../../stt/models";
 import { refreshAgentDiscovery } from "../../task";
-import { AUTO_THINKING, parseConfiguredThinkingLevel } from "../../thinking/levels";
+import { AUTO_THINKING, canTurnThinkingOff, parseConfiguredThinkingLevel } from "../../thinking/levels";
 import {
 	cardContext,
 	cardQuestion,
@@ -198,6 +198,11 @@ import { cfgPlanEnabled } from "../../plan-mode/settings";
 import { currentTheme } from "@oh-my-pi/pi-tui/theme/runtime";
 import { extensionTheme } from "../../ui/extensions/render-output";
 
+/**
+ * `/plan` drives the session mode. ACP runs no loop controller, and its goal mode is the `goal` session mode,
+ * not `/goal` or `/guided-goal`.
+ */
+const ACP_HOST_FEATURES: Record<SlashCommandHostFeature, boolean> = { plan: true, loop: false, goal: false };
 const DEFAULT_PLAN_FILE_URL = "local://PLAN.md";
 /** Plan-approval select values: `approve:<role>` per execution tier, or bare `approve` without tiers. */
 const PLAN_APPROVE_VALUE = "approve";
@@ -3166,7 +3171,7 @@ export class AcpAgent implements Agent {
 	 */
 	#buildThinkingOptions(session: AgentSession): Array<{ value: string; name: string; description?: string }> {
 		return [
-			{ value: THINKING_OFF, name: "Off" },
+			...(canTurnThinkingOff(session.model) ? [{ value: THINKING_OFF, name: "Off" }] : []),
 			...session.getAvailableThinkingLevels().map(level => ({
 				value: level,
 				name: level,
@@ -3625,7 +3630,7 @@ export class AcpAgent implements Agent {
 	}
 
 	async #buildAvailableCommands(session: AgentSession): Promise<AvailableCommand[]> {
-		return toAcpAvailableCommands(await buildAvailableSlashCommands(session));
+		return toAcpAvailableCommands(await buildAvailableSlashCommands(session, ACP_HOST_FEATURES));
 	}
 
 	#toSessionInfo(session: StoredSessionInfo): SessionInfo {

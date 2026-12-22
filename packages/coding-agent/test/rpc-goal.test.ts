@@ -5,6 +5,7 @@ import * as path from "node:path";
 import { RpcClient } from "@oh-my-pi/pi-coding-agent/modes/rpc/rpc-client";
 import type { RpcSessionState } from "@oh-my-pi/pi-coding-agent/modes/rpc/rpc-types";
 import { removeWithRetries, withTimeout } from "@oh-my-pi/pi-utils";
+import { untilSettled } from "./helpers/rpc-settled";
 
 /**
  * The rejection of a request to the RPC child. Settled before `expect` sees it:
@@ -19,6 +20,21 @@ async function rejectionOf(request: Promise<unknown>): Promise<unknown> {
 }
 
 const toolsOf = (state: RpcSessionState) => state.dumpTools?.map(tool => tool.name) ?? [];
+
+/** The text of every user message in the transcript, in order. */
+async function userTexts(rpc: RpcClient): Promise<string[]> {
+	const texts: string[] = [];
+	for (const message of await rpc.getMessages()) {
+		if (message.role !== "user") continue;
+		const { content } = message;
+		texts.push(
+			typeof content === "string"
+				? content
+				: content.map(block => (block.type === "text" ? block.text : "")).join(""),
+		);
+	}
+	return texts;
+}
 
 describe("RPC goal command", () => {
 	let client: RpcClient | undefined;
@@ -59,18 +75,6 @@ describe("RPC goal command", () => {
 		});
 		await client.start();
 		return client;
-	}
-
-	/** Runs `action`, then waits for the next session_settled frame. */
-	async function untilSettled(rpc: RpcClient, label: string, action: () => Promise<unknown>): Promise<void> {
-		const settled = Promise.withResolvers<void>();
-		const unsubscribe = rpc.onSessionSettled(() => settled.resolve());
-		try {
-			await action();
-			await withTimeout(settled.promise, 15_000, `${label} never settled`);
-		} finally {
-			unsubscribe();
-		}
 	}
 
 	/** Resolves once an event matching `match` arrives; dispose to unsubscribe. */
@@ -474,6 +478,133 @@ describe("RPC goal command", () => {
 		}
 		// The host prompt re-armed continuation; a goal turn follows it.
 		expect(results).toEqual([false]);
+	}, 30_000);
+
+	test("/goal and /guided-goal are listed over RPC", async () => {
+		const rpc = await start({ continuation: false });
+		const names = (await rpc.getAvailableCommands()).map(command => command.name);
+		expect(names).toContain("goal");
+		expect(names).toContain("guided-goal");
+	}, 30_000);
+
+	test("/goal <objective> runs the objective as the first turn; subcommands manage the goal", async () => {
+		const rpc = await start({ continuation: false, script: "idle" });
+		const toolsBefore = toolsOf(await rpc.getState());
+		await untilSettled(rpc, "/goal first turn", () => rpc.prompt("/goal ship it"));
+		let state = await rpc.getState();
+		expect(state.goal?.goal).toMatchObject({ objective: "ship it", status: "active" });
+		expect(toolsOf(state)).toContain("goal");
+		expect(await userTexts(rpc)).toEqual(["ship it"]);
+		expect(await continuationCount(rpc)).toBe(0);
+
+		// Budget changes apply to the active goal; an invalid budget leaves it as it is.
+		await rpc.prompt("/goal budget 5000");
+		expect((await rpc.getState()).goal?.goal.tokenBudget).toBe(5000);
+		await rpc.prompt("/goal budget off");
+		expect((await rpc.getState()).goal?.goal.tokenBudget).toBeUndefined();
+		await rpc.prompt("/goal budget 0");
+		expect((await rpc.getState()).goal?.goal.tokenBudget).toBeUndefined();
+		await rpc.prompt("/goal budget 12k");
+		expect((await rpc.getState()).goal?.goal.tokenBudget).toBeUndefined();
+
+		// `set` replaces the active goal and runs the new objective once.
+		await untilSettled(rpc, "/goal set", () => rpc.prompt("/goal set new thing"));
+		expect((await rpc.getState()).goal?.goal).toMatchObject({ objective: "new thing", status: "active" });
+		expect(await userTexts(rpc)).toEqual(["ship it", "new thing"]);
+
+		// A paused goal gives back its tool and refuses a new objective until resumed.
+		await rpc.prompt("/goal pause");
+		state = await rpc.getState();
+		expect(state.goal?.goal.status).toBe("paused");
+		expect(toolsOf(state)).toEqual(toolsBefore);
+		await rpc.prompt("/goal other");
+		expect((await rpc.getState()).goal?.goal).toMatchObject({ objective: "new thing", status: "paused" });
+		expect(await userTexts(rpc)).toEqual(["ship it", "new thing"]);
+
+		await rpc.prompt("/goal resume");
+		expect((await rpc.getState()).goal?.goal.status).toBe("active");
+		await rpc.prompt("/goal drop");
+		state = await rpc.getState();
+		expect(state.goal).toBeNull();
+		expect(toolsOf(state)).toEqual(toolsBefore);
+	}, 30_000);
+
+	test("with rpc continuation opted in, /goal <objective> runs one prompt turn, then continues until complete", async () => {
+		const rpc = await start({ continuation: true });
+		await untilSettled(rpc, "/goal to completion", () => rpc.prompt("/goal finish the task"));
+		expect((await rpc.getState()).goal).toBeNull();
+		expect(await userTexts(rpc)).toEqual(["finish the task"]);
+		expect(await continuationCount(rpc)).toBe(1);
+	}, 30_000);
+
+	test("/guided-goal sends the interview kickoff and exposes the goal tool without creating a goal", async () => {
+		const rpc = await start({ continuation: false, script: "idle" });
+		await untilSettled(rpc, "/guided-goal kickoff", () => rpc.prompt("/guided-goal tighten tests"));
+		const state = await rpc.getState();
+		expect(state.goal).toBeNull();
+		expect(toolsOf(state)).toContain("goal");
+		const [kickoff] = await userTexts(rpc);
+		expect(kickoff).toContain("<rough-goal>");
+		expect(kickoff).toContain("tighten tests");
+
+		// The tool belongs to the interview's session.
+		await rpc.newSession();
+		expect(toolsOf(await rpc.getState())).not.toContain("goal");
+	}, 30_000);
+
+	test("a goal set by hand after /guided-goal gives back the interview's tool when dropped", async () => {
+		const rpc = await start({ continuation: false, script: "idle" });
+		const toolsBefore = toolsOf(await rpc.getState());
+		await untilSettled(rpc, "/guided-goal kickoff", () => rpc.prompt("/guided-goal tighten tests"));
+		await untilSettled(rpc, "/goal first turn", () => rpc.prompt("/goal tighten tests"));
+		expect(toolsOf(await rpc.getState())).toContain("goal");
+		await rpc.prompt("/goal drop");
+		const state = await rpc.getState();
+		expect(state.goal).toBeNull();
+		expect(toolsOf(state)).toEqual(toolsBefore);
+	}, 30_000);
+
+	test("a busy session refuses /goal and /guided-goal without a streamingBehavior, and queues them with one", async () => {
+		const rpc = await start({ continuation: false, script: "slow" });
+		using stalled = nextEvent(rpc, event => event.type === "message_end" && event.message?.role === "user");
+		await rpc.prompt("first, stalls");
+		await withTimeout(stalled.promise, 10_000, "First run's model call never started");
+
+		// Refused before any goal change: no goal, no goal tool.
+		await rpc.prompt("/goal ship it");
+		await rpc.prompt("/guided-goal ship it");
+		let state = await rpc.getState();
+		expect(state.goal).toBeNull();
+		expect(toolsOf(state)).not.toContain("goal");
+
+		// Queued behind the running turn, the objective runs once as the next turn.
+		await rpc.prompt("/goal ship it", undefined, "followUp");
+		expect((await rpc.getState()).goal?.goal).toMatchObject({ objective: "ship it", status: "active" });
+		await untilSettled(rpc, "Queued goal turn", () => rpc.promptAndWait("/goaltest-release"));
+		state = await rpc.getState();
+		expect(state.goal?.goal.objective).toBe("ship it");
+		expect(await userTexts(rpc)).toEqual(["first, stalls", "ship it"]);
+	}, 30_000);
+
+	test("a queued /goal is removed by the invocation the client sent", async () => {
+		const rpc = await start({ continuation: false, script: "slow" });
+		using stalled = nextEvent(rpc, event => event.type === "message_end" && event.message?.role === "user");
+		await rpc.prompt("first, stalls");
+		await withTimeout(stalled.promise, 10_000, "First run's model call never started");
+		await rpc.prompt("/goal ship it", undefined, "followUp");
+		expect((await rpc.removeQueuedMessage("/goal ship it", "followUp")).removed).toBe(true);
+		await untilSettled(rpc, "Stalled turn", () => rpc.promptAndWait("/goaltest-release"));
+		expect(await userTexts(rpc)).toEqual(["first, stalls"]);
+	}, 30_000);
+
+	test("plan mode refuses /goal and /guided-goal", async () => {
+		const rpc = await start({ continuation: false, plan: true });
+		await rpc.prompt("/goal ship it");
+		await rpc.prompt("/guided-goal ship it");
+		const state = await rpc.getState();
+		expect(state.goal).toBeNull();
+		expect(state.messageCount).toBe(0);
+		expect(toolsOf(state)).not.toContain("goal");
 	}, 30_000);
 
 	test("/plan switches plan mode over RPC and refuses while a goal is set", async () => {

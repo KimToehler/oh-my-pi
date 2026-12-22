@@ -238,6 +238,7 @@ export const AXES: Readonly<Record<string, AxisDef>> = {
 		"disabled",
 		"adaptive",
 		"between-tools",
+		"low-effort",
 	]),
 	"escape-builtin-tool-names": wire("escapeBuiltinToolNames", ["anthropic"]),
 	"fast-mode": wire("fastMode", ["anthropic"]),
@@ -261,6 +262,9 @@ export const AXES: Readonly<Record<string, AxisDef>> = {
 	"supports-mid-conversation-tool-changes": wire("supportsMidConversationToolChanges", ["anthropic"]),
 	"supports-per-message-effort": wire("supportsPerMessageEffort", ["anthropic"]),
 	"supports-thinking-display-updates": wire("supportsThinkingDisplayUpdates", ["anthropic"]),
+	"supports-thinking-display-titles": wire("supportsThinkingDisplayTitles", ["anthropic"]),
+	"sends-thinking-heartbeat": wire("sendsThinkingHeartbeat", ["anthropic"]),
+	"uncapped-strict-schemas": wire("uncappedStrictSchemas", ["anthropic"]),
 	"supports-server-compaction": wire("supportsServerCompaction", ["anthropic", "bedrock"]),
 	"supports-message-threads": wire("supportsMessageThreads", ["anthropic"]),
 	"supports-between-tools-thinking": wire("supportsBetweenToolsThinking", ["anthropic"]),
@@ -321,6 +325,8 @@ export const AXES: Readonly<Record<string, AxisDef>> = {
 	"thinking-default-level": { key: "defaultLevel", set: "thinking", shape: "scalar", values: STANDARD_EFFORTS },
 	"thinking-effort-budgets": { key: "effortBudgets", set: "thinking", shape: "object" },
 	"thinking-effort-map": { key: "effortMap", set: "thinking", shape: "object" },
+	/** Alias-only `thinking-effort-map`: folds an effort the ladder does not serve; never rewrites a served one. */
+	"thinking-effort-aliases": { key: "effortAliases", set: "thinking", shape: "object" },
 	"thinking-efforts": { key: "efforts", set: "thinking", shape: "array", values: THINKING_EFFORTS, emptyArray: true },
 	"thinking-mode": {
 		key: "mode",

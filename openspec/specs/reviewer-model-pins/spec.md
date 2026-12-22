@@ -11,18 +11,18 @@ The pin of `plan-reviewer`, `blocker-verifier`, `architecture-oracle` and `audit
 
 #### Scenario: Override through a role
 
-- **WHEN** the configuration sets `task.agentModelOverrides.auditor` to `@review` and `modelRoles.review` to `anthropic/claude-opus-5-5:high`, and `auditor.md` names `openai-codex/gpt-6.1-sol:high`
-- **THEN** the `auditor` pin is `anthropic/claude-opus-5-5:high`, its model name `claude-opus-5-5` and its effort `high`, and the resolution names both settings as its source
+- **WHEN** the configuration sets `task.agentModelOverrides.auditor` to `@review` and `modelRoles.review` to `anthropic/claude-a:high`, and `auditor.md` names `openai-codex/gpt-a:high`
+- **THEN** the `auditor` pin is `anthropic/claude-a:high`, its model name `claude-a` and its effort `high`, and the resolution names both settings as its source
 
 #### Scenario: Level on the alias
 
-- **WHEN** the override for `blocker-verifier` is `@review:medium` and `modelRoles.review` is `anthropic/claude-opus-5-5:high`
-- **THEN** the pin is `anthropic/claude-opus-5-5:medium`
+- **WHEN** the override for `blocker-verifier` is `@review:medium` and `modelRoles.review` is `anthropic/claude-a:high`
+- **THEN** the pin is `anthropic/claude-a:medium`
 
 #### Scenario: Definition without an override
 
-- **WHEN** the configuration has no override for `architecture-oracle` and its definition names `anthropic/claude-fable-5-2:high`
-- **THEN** the pin is `anthropic/claude-fable-5-2:high` from the definition
+- **WHEN** the configuration has no override for `architecture-oracle` and its definition names `anthropic/claude-c:high`
+- **THEN** the pin is `anthropic/claude-c:high` from the definition
 
 #### Scenario: Negative control
 
@@ -66,22 +66,22 @@ For plan review and consultation, the author's models SHALL be known only when t
 
 #### Scenario: Claude reviewer of a Claude author
 
-- **WHEN** the author ran on `anthropic/claude-opus-5-5` and a counted `plan-reviewer` dispatch ran on `anthropic/claude-sonnet-5-5`
+- **WHEN** the author ran on `anthropic/claude-a` and a counted `plan-reviewer` dispatch ran on `anthropic/claude-b`
 - **THEN** its label is `same-provider`, the report warns about it, and its verdict counts
 
 #### Scenario: Same model through another route
 
-- **WHEN** the author ran on `anthropic/claude-opus-5-5` and the dispatch ran on `router/cc/claude-opus-5-5`
+- **WHEN** the author ran on `anthropic/claude-a` and the dispatch ran on `router/cc/claude-a`
 - **THEN** its label is `same-model`
 
 #### Scenario: Re-review in a fresh session
 
-- **WHEN** a session that did not create the change, running on `openai-codex/gpt-6.1-sol`, overwrites its `proposal.md` and then reviews the plan, and its counted `plan-reviewer` dispatch ran on `anthropic/claude-fable-5-2`
+- **WHEN** a session that did not create the change, running on `openai-codex/gpt-a`, overwrites its `proposal.md` and then reviews the plan, and its counted `plan-reviewer` dispatch ran on `anthropic/claude-c`
 - **THEN** that dispatch is labelled `unprovable` and listed as a warning, not `cross-provider` against the reviewing session's model, and its verdict counts
 
 #### Scenario: Negative control
 
-- **WHEN** a `same-provider` or `same-model` label blocks the review or makes the dispatch not count, `anthropic/claude-opus-5-5` and `router/cc/claude-opus-5-5` are labelled `cross-provider`, or a dispatch is labelled against the models of a reviewing session that did not create the change folder, even one that wrote its files
+- **WHEN** a `same-provider` or `same-model` label blocks the review or makes the dispatch not count, `anthropic/claude-a` and `router/cc/claude-a` are labelled `cross-provider`, or a dispatch is labelled against the models of a reviewing session that did not create the change folder, even one that wrote its files
 - **THEN** that labelling or review of that instruction MUST fail
 
 ### Requirement: A member with only Anthropic can run every gate agent

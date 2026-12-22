@@ -1,0 +1,43 @@
+## 1. Goal and behavioural contract
+
+The diff meets the agreed approach: runtime pins remain exact, three requirements become model-neutral rules, and eight example-only requirements follow the fixed name map. Existing specs remain untouched pending archive. No excluded runtime files change.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+No blockers found. Cross-file checks preserve efforts, override precedence, route-neutral comparisons and vendor-based independence.
+
+- **Note N1 — empty diagnostic discarded:** `scripts/install-team-config.test.ts:897–899` accepts `tools: []` or `tools: ""`: normalization produces `""`, which the truthiness filter drops. Return a nonempty diagnostic or filter against `undefined`. Non-blocking: this alternate tool declaration is outside the named negative controls; current shipped tools remain correct.
+- **Note N2 — selector-shape mismatch:** `scripts/install-team-config.test.ts:871` accepts a single-element selector array, whereas `reviewer-pin.mjs:75` rejects every array. Consider rejecting arrays for gate pins. Non-blocking: alternative YAML syntax is not promised, and the unchanged shipped pins are scalar strings.
+
+## 3. Security and privacy delta
+
+No credential, authentication, authorization, personal-data or protected-asset access change identified.
+
+## 4. Verification adequacy
+
+Reviewed the complete supplied diff, frozen plan, relevant parsers/resolvers, all 14 F1 captures and three RED records. Captures report 1,288 passing regression tests and no failures. No commands were executed during this read-only audit.
+
+Both repairs are adequate:
+- **1.3:** checks the paragraph’s placement/content and unchanged runtime paths; its cited missing-paragraph run exits nonzero.
+- **2.1:** checks row-specific commands, successful exits, expected results and common-head binding; cited absent-row and failed-placeholder runs are rejected.
+
+Residual risk: the two alternate representations above lack coverage. The explicitly accepted weaker-model risk remains unchanged.
+
+## 5. Final
+
+No blocking findings. Verdict recorded below.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Diagnostic suppression must distinguish an absent problem from an empty-string problem.
+  positive_witness: A valid tool declaration produces no diagnostic.
+  negative_control: An empty tools array must produce a nonempty diagnostic rather than disappear through truthiness filtering.
+  observable: shippedPinProblems returns an architecture-oracle.md tools problem; static inspection identifies the current false negative, not runtime execution.
+  boundary: Parsed frontmatter to shipped-pin diagnostic aggregation.
+END-REVIEW-TRAILER

@@ -1,0 +1,81 @@
+head: 62fbab0966eb5d7a37a26cd78ef4b7b984c2ba9d
+
+## baseline-pass: unchanged seed
+$ bun test --timeout 120000 scripts/install-team-config.test.ts -t 'shipped pins'
+bun test v1.5.0 (9749a871a)
+
+scripts/install-team-config.test.ts:
+(pass) shipped pins > the shipped plan-reviewer, architecture-oracle and role pins follow the rules [235.65ms]
+(pass) shipped pins > accepts every role and agent on another model with the efforts kept [0.93ms]
+(pass) shipped pins > reports plan-reviewer without a pin [0.65ms]
+(pass) shipped pins > reports plan-reviewer on a role reference [0.58ms]
+(pass) shipped pins > reports plan-reviewer without an effort [0.59ms]
+(pass) shipped pins > reports architecture-oracle without a model [0.52ms]
+(pass) shipped pins > reports architecture-oracle on a role reference [0.55ms]
+(pass) shipped pins > reports architecture-oracle with several models [0.50ms]
+(pass) shipped pins > reports architecture-oracle without an effort [0.50ms]
+(pass) shipped pins > reports architecture-oracle with an editing tool [0.49ms]
+(pass) shipped pins > reports the default role at high [0.45ms]
+(pass) shipped pins > reports the default role without an effort [0.55ms]
+(pass) shipped pins > reports the slow role below xhigh [0.46ms]
+(pass) shipped pins > reports the plan role above xhigh [0.44ms]
+(pass) shipped pins > reports a role on a role reference [0.41ms]
+
+ 15 pass
+ 87 filtered out
+ 0 fail
+ 15 expect() calls
+Ran 15 tests across 1 file. [439.00ms]
+exit: 0
+
+## RED: modelRoles.default temporarily at :high
+-  default: anthropic/claude-opus-5-6:medium
++  default: anthropic/claude-opus-5-6:high
+$ bun test --timeout 120000 scripts/install-team-config.test.ts -t 'shipped pins'
+bun test v1.5.0 (9749a871a)
+
+scripts/install-team-config.test.ts:
+902 | describe("shipped pins", () => {
+903 | 	test("the shipped plan-reviewer, architecture-oracle and role pins follow the rules", async () => {
+904 | 		const tmp = await TempDir.create("team-config-pins-");
+905 | 		dirs.push(tmp);
+906 | 		await installTeamConfig({ repoDir: path.join(import.meta.dir, ".."), agentDir: tmp.path(), timestamp: "t1" });
+907 | 		expect(await shippedPinProblems(tmp.path())).toEqual([]);
+                                                     ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   "modelRoles.default: effort high, not medium",
++ ]
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/spec-model-neutral/scripts/install-team-config.test.ts:907:48)
+(fail) shipped pins > the shipped plan-reviewer, architecture-oracle and role pins follow the rules [236.54ms]
+(pass) shipped pins > accepts every role and agent on another model with the efforts kept [0.74ms]
+(pass) shipped pins > reports plan-reviewer without a pin [0.52ms]
+(pass) shipped pins > reports plan-reviewer on a role reference [0.55ms]
+(pass) shipped pins > reports plan-reviewer without an effort [0.49ms]
+(pass) shipped pins > reports architecture-oracle without a model [0.46ms]
+(pass) shipped pins > reports architecture-oracle on a role reference [0.47ms]
+(pass) shipped pins > reports architecture-oracle with several models [0.43ms]
+(pass) shipped pins > reports architecture-oracle without an effort [0.44ms]
+(pass) shipped pins > reports architecture-oracle with an editing tool [0.49ms]
+(pass) shipped pins > reports the default role at high [0.46ms]
+(pass) shipped pins > reports the default role without an effort [0.56ms]
+(pass) shipped pins > reports the slow role below xhigh [0.51ms]
+(pass) shipped pins > reports the plan role above xhigh [0.56ms]
+(pass) shipped pins > reports a role on a role reference [0.51ms]
+
+ 14 pass
+ 87 filtered out
+ 1 fail
+ 15 expect() calls
+Ran 15 tests across 1 file. [455.00ms]
+exit: 1
+
+## seed restored
+$ git diff --exit-code -- team-config/seed/config.yml
+exit: 0

@@ -9,7 +9,7 @@ commit as the binary.
 
 Prerequisites: [bun](https://bun.sh), Node.js 22.20+, a Rust toolchain ([rustup](https://rustup.rs)),
 `git`, and the OpenSpec CLI at the version pinned in `team-config/openspec-version`
-(`npm install -g @fission-ai/openspec@2.1.0`). On NixOS, `nix` replaces bun/rust; the deploy script re-enters the
+(`npm install -g @fission-ai/openspec@2.4.2`). On NixOS, `nix` replaces bun/rust; the deploy script re-enters the
 flake dev shell.
 
 ```sh
@@ -52,9 +52,15 @@ edit them by hand:
 - check with `diff ~/.omp/agent/config.yml team-config/seed/config.yml` that no router name is left.
 
 The installer seeds `config.yml` only into a new agent directory, so an existing `~/.omp/agent/config.yml` keeps its own
-`modelRoles.default`. The seed runs `default` at `anthropic/claude-opus-5-5:medium`, the effort the S2 measurement
-adopted ([s2-effort.md](../docs/roadmap-unhobbling/s2-effort.md)); if you want it, set `default: anthropic/claude-opus-5-5:medium` in
-your `config.yml` by hand.
+`modelRoles.default`. The seed runs `default` at `anthropic/claude-opus-5-6:medium`. The S2 measurement adopted `medium`
+on Opus 5.5 ([s2-effort.md](../docs/roadmap-unhobbling/s2-effort.md)), and the seed kept it for Opus 5.6 without a new
+measurement; `medium` is also Opus 5.6's API default. If you want the new model, set
+`default: anthropic/claude-opus-5-6:medium` in your `config.yml` by hand.
+
+To move a role or a gate agent to a newer model, change its selector in `team-config/seed/config.yml` or in the agent
+definition (`team-config/agent/agents/<agent>.md`), and update the model names in this README. Keep the effort unless a
+new measurement changed it; `scripts/install-team-config.test.ts` checks the efforts of `default`, `slow` and `plan`. The
+specs name no model version, so they need no change.
 
 The pin checks of the plan review, the architecture consultation and the F2 gate compare model names, not providers:
 `router/cx/gpt-6.1-sol` and `openai-codex/gpt-6.1-sol` are the same model. A member who reaches the pinned models
@@ -81,7 +87,7 @@ task:
 
 `architecture-oracle` needs no entry: its definition is already `anthropic/claude-fable-5-2:high`. Fable reviews a plan or
 diff that Opus wrote as `same-provider`, which the review records under `Warnings` without blocking. Without access to
-Fable, set `review` to `anthropic/claude-opus-5-5:high` and add `architecture-oracle: "@review"` under
+Fable, set `review` to `anthropic/claude-opus-5-6:high` and add `architecture-oracle: "@review"` under
 `agentModelOverrides`, since its definition stays on Fable; reviews of Opus-written work then carry `same-model`
 warnings. The `review` role also drives the generic `reviewer` agent, so this changes that agent's model too.
 
@@ -251,6 +257,11 @@ Before applying, both validators must pass:
 openspec validate <change> --strict
 node ~/.omp/agent/skills/review-work/scripts/validate-openspec-change.mjs openspec/changes/<change>
 ```
+
+One `--strict` failure is accepted: the warning `MODIFIED "<requirement>": Requirement text is very long (>500 characters)`.
+The `omp-gated` schema keeps a MODIFIED requirement whole and never splits or trims it just to meet the length, so a change
+whose only `--strict` findings are that warning may be applied. Every other finding, the same length warning on an ADDED
+requirement included, still blocks.
 
 Before a design introduces a mechanism that implements a published protocol, format or algorithm, or general-purpose
 infrastructure, the design instruction asks the planner to search this repository and its dependencies, then the
@@ -430,9 +441,14 @@ diff -r "$old/.omp/skills" "$new/.agents/skills"
 Ported from 2.1.0: `opsx-apply.md` step 3 shows the CLI's recovery `instruction` for missing artifacts, and
 `opsx-update.md` names the implementation tasks or code changes a revised plan calls for (step 6 and the first
 Guardrail). Not ported: update's `openspec archive` suggestion, which would skip the team step 5 of `opsx-archive.md`,
-and archive's inline merge for a missing sync skill, since `/opsx-sync` always deploys with it. Name any later port
-here, so the next comparison starts from the right base. Hand-edit the command files only for the team additions and
-ported upstream changes.
+and archive's inline merge for a missing sync skill, since `/opsx-sync` always deploys with it.
+
+Ported from 2.4.2: `opsx-archive.md` checks for an existing archive folder before it writes any main spec, again before
+the sync and before the move (steps 4 and 6), and offers "Cancel" when a sync is needed. Not ported: the lifecycle action
+steps of propose, apply and archive, and the `recovery` handling for dedicated store checkouts, since no team project
+configures `lifecycle:` or `store:`; and the shortened explore skill with its reference files, since `opsx-explore.md` is
+a standalone command file. Name any later port here, so the next comparison starts from the right base. Hand-edit the
+command files only for the team additions and ported upstream changes.
 
 ## Changing the team config
 
@@ -512,3 +528,5 @@ The files under `agent/commands/opsx-*.md` are generated from OpenSpec 1.15.0 (M
 - No test covers a claim whose cited path holds invalid JSON in one linked worktree and a matching current record in another, so a change that lets the malformed copy refuse the claim (or hides it when no current record matches) would go unnoticed; the precedence is correct today. `team-config/agent/extensions/merge-gate.ts:349`. Source: `merge-gate-fail-closed` `.omp/team-config/evidence/gate/merge-gate-fail-closed/f2/trailer-implementation-audit-wave2.txt`, note 1
 - No archive capture combines a declared follow-up destination with a `## Follow-ups taken` entry naming another document, so an archive that also routes the removal to the destination, or deletes a newly appended item while removing the taken one, would go unnoticed; the archive fixtures hold no taken entries (`.omp/team-config/evidence/gate/follow-up-destination/tools/fixture.py:146`). `team-config/agent/commands/opsx-archive.md:176`. Source: `follow-up-destination` `.omp/team-config/evidence/gate/follow-up-destination/f2/trailer-implementation-audit-wave2.txt`, N1
 - No propose capture has the user name the follow-up destination, so a proposal that declares the eligible roadmap instead of the user's document (or refuses a user-named document without `## Follow-ups`) would go unnoticed; the archive's new-section fixture supplies that declaration directly. `team-config/agent/commands/opsx-propose.md:127`. Source: `follow-up-destination` `.omp/team-config/evidence/gate/follow-up-destination/f2/trailer-implementation-audit-wave2.txt`, N2
+- The "shipped pins" test helper drops an empty diagnostic, so an `architecture-oracle` definition with `tools: []` or `tools: ""` breaks its read-only tool rule without failing the test. `scripts/install-team-config.test.ts:897`. Source: `spec-model-neutral` `.omp/team-config/evidence/gate/spec-model-neutral/f2/trailer-implementation-audit.txt`, N1
+- The "shipped pins" test helper accepts a model written as a YAML list with one entry, while `reviewer-pin.mjs` refuses every list, so such a pin would pass the test and stop the gate. `scripts/install-team-config.test.ts:871`. Source: `spec-model-neutral` `.omp/team-config/evidence/gate/spec-model-neutral/f2/trailer-implementation-audit.txt`, N2

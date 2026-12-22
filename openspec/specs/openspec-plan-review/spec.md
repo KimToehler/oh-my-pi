@@ -148,16 +148,16 @@ Before round 1 the planner SHALL record `- **Depth**:` in `gate.md` with its rea
 
 ### Requirement: Fixed reviewer briefs on a pinned model
 
-Every full-round plan-reviewer task SHALL carry the brief fixed in the schema verbatim with only the repository and change paths filled in, followed by its depth's fixed scope paragraph and nothing else; a delta check SHALL carry the schema's fixed delta brief with only the paths, the fix entries and the patch path filled in. The team seed SHALL resolve `plan-reviewer` to `openai-codex/gpt-6.1-sol:high` through `task.agentModelOverrides`.
+Every full-round plan-reviewer task SHALL carry the brief fixed in the schema verbatim with only the repository and change paths filled in, followed by its depth's fixed scope paragraph and nothing else; a delta check SHALL carry the schema's fixed delta brief with only the paths, the fix entries and the patch path filled in. The team seed SHALL pin `plan-reviewer` through `task.agentModelOverrides` to exactly one `provider/model` with an effort.
 
 #### Scenario: Standard dispatch
 
-- **WHEN** a `standard` change starts round 1 in an agent directory seeded from the team config and signed in to `openai-codex`
-- **THEN** the one `plan-reviewer` task carries the fixed brief and the all-scopes paragraph, and its run resolves to `openai-codex/gpt-6.1-sol:high`
+- **WHEN** a `standard` change starts round 1 in an agent directory seeded from the team config and signed in to the provider of the seed's `plan-reviewer` pin
+- **THEN** the one `plan-reviewer` task carries the fixed brief and the all-scopes paragraph, and its run resolves to the model and effort that pin names
 
 #### Scenario: Negative control
 
-- **WHEN** an instruction adds its own focus, a file list or a summary of the change to a brief, or the seed leaves `plan-reviewer` on the `advisor` role
+- **WHEN** an instruction adds its own focus, a file list or a summary of the change to a brief, or the seed leaves `plan-reviewer` unpinned, on a role reference such as `@advisor`, or on a model without an effort
 - **THEN** review of that instruction or seed MUST fail
 
 ### Requirement: A dispatch counts only on its pinned model
@@ -173,18 +173,18 @@ After every dispatch the instruction SHALL read the `provider/model` of every tu
 
 #### Scenario: Retry chain switches a reviewer mid-run
 
-- **WHEN** scope A's session records its last turns on `anthropic/claude-opus-5` after the retry chain switched it from its pin, and its fresh retry runs on the pin throughout
+- **WHEN** scope A's session records its last turns on `anthropic/claude-d` after the retry chain switched it from its pin, and its fresh retry runs on the pin throughout
 - **THEN** the round continues with the retry's verdict, the Reviewer field lists the retry's id, and `- **Models**:` lists both attempts, the switched one marked as having no verdict
 
 #### Scenario: Pinned model through another provider
 
-- **WHEN** the configuration pins `plan-reviewer` to `gpt-6.1-sol:high` and every turn of the dispatch ran on `openai-codex/gpt-6.1-sol`, or the pin is `router/cx/gpt-6.1-sol:high` and every turn ran on `openai-codex/gpt-6.1-sol`
-- **THEN** the dispatch counts, and `- **Models**:` records `openai-codex/gpt-6.1-sol` for it
+- **WHEN** the configuration pins `plan-reviewer` to `gpt-a:high` and every turn of the dispatch ran on `openai-codex/gpt-a`, or the pin is `router/cx/gpt-a:high` and every turn ran on `openai-codex/gpt-a`
+- **THEN** the dispatch counts, and `- **Models**:` records `openai-codex/gpt-a` for it
 
 #### Scenario: Pin through a role
 
-- **WHEN** the configuration sets `task.agentModelOverrides.plan-reviewer` to `@review` and `modelRoles.review` to `anthropic/claude-opus-5-5:high`, and every turn of the dispatch ran on `anthropic/claude-opus-5-5`
-- **THEN** the dispatch counts, while a dispatch whose turns ran on `openai-codex/gpt-6.1-terra` does not
+- **WHEN** the configuration sets `task.agentModelOverrides.plan-reviewer` to `@review` and `modelRoles.review` to `anthropic/claude-a:high`, and every turn of the dispatch ran on `anthropic/claude-a`
+- **THEN** the dispatch counts, while a dispatch whose turns ran on `openai-codex/gpt-b` does not
 
 #### Scenario: Substituted verifier
 
@@ -203,7 +203,7 @@ After every dispatch the instruction SHALL read the `provider/model` of every tu
 
 #### Scenario: Reviewer shares the author's vendor
 
-- **WHEN** the session that wrote the plan ran on `anthropic/claude-opus-5-5` and the counted `plan-reviewer` dispatch ran on its pin `anthropic/claude-sonnet-5-5`
+- **WHEN** the session that wrote the plan ran on `anthropic/claude-a` and the counted `plan-reviewer` dispatch ran on its pin `anthropic/claude-b`
 - **THEN** its verdict counts, and `- **Warnings**:` names that dispatch with `same-provider`
 
 #### Scenario: Negative control

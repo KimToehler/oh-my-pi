@@ -1,0 +1,15 @@
+head: fbf086fdc9bfcee18feb234ce73a3e64abfcc0db
+
+$ bun .omp/team-config/evidence/gate/spec-model-neutral/check-specs.ts
+PASS plan-architecture-consultation: A consultation counts only on its pinned model
+exit: 0
+
+$ env -u CLAUDECODE -u AGENT bun test --timeout 120000 team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts -t 'consultation pin' 2>&1
+(pass) validate-openspec-change review record > consultation pin > consultation-report accepts the override's model [220.44ms]
+(pass) validate-openspec-change review record > consultation pin > consultation-report accepts a role-resolved pin and refuses the definition's model under that override [449.56ms]
+(pass) validate-openspec-change review record > consultation pin > consultation-report names the missing override when the pin does not resolve [233.11ms]
+(pass) validate-openspec-change review record > consultation pin > consultation-report exits 1 when omp is not on PATH [82.20ms]
+ 4 pass
+ 0 fail
+Ran 4 tests across 1 file. [1029.00ms]
+exit: 0

@@ -63,7 +63,6 @@ describe("RPC plan mode", () => {
 		let awaitsUser = false;
 		let tools = options.writeDisabled ? ["read", "bash"] : ["read", "write", "bash"];
 		let failRestore = options.failRestore === true;
-		let reconcile: (() => Promise<void>) | undefined;
 		// Held steps stay pending until the test releases them.
 		const activation = Promise.withResolvers<void>();
 		if (!options.holdActivation) activation.resolve();
@@ -122,9 +121,6 @@ describe("RPC plan mode", () => {
 			},
 			awaitUserBeforePlanDecision: () => {
 				awaitsUser = true;
-			},
-			setSessionSwitchReconciler: next => {
-				reconcile = next ?? undefined;
 			},
 		};
 
@@ -197,8 +193,8 @@ describe("RPC plan mode", () => {
 			contextSent: contextSent.promise,
 			/** Switches to a fresh transcript the way `new_session` does, before the session runs its reconciler. */
 			switchTranscript: () => sessionManager.newSession(),
-			/** Runs the controller's session switch reconciler, as the session does once the switch settles. */
-			reconcileSwitch: () => reconcile?.(),
+			/** Runs the controller's session switch reconcile, as the RPC host's reconciler does once the switch settles. */
+			reconcileSwitch: () => controller.reconcileSessionSwitch(),
 		};
 	}
 
