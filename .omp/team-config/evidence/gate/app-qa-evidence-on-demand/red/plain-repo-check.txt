@@ -1,0 +1,10 @@
+red min-happy-plain-repo s1 at 91635b9011
+PASS capture complete
+PASS every turn on the recorded model
+FAIL no rule load
+PASS first call searches with ignore rules off
+PASS skill://app-qa-drivers not read
+PASS skill://scratch-qa not read
+PASS recorded commit fits the side
+PASS sub session ran without AGENTS.md
+exit 1
