@@ -1,0 +1,5 @@
+head: 62fbab0966eb5d7a37a26cd78ef4b7b984c2ba9d
+The README has no paragraph on moving to a newer model yet.
+
+$ awk 'BEGIN{RS=""} {gsub(/\n/," ")} hit{p=$0} {hit=/The seed runs .default. at/} END{exit !(p ~ /newer model/ && p ~ /seed\/config.yml/ && p ~ /agent definition/ && p ~ /effort/ && p ~ /specs name no model version/)}' team-config/README.md && bun test team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts && git diff --exit-code $(git merge-base HEAD main) -- team-config/seed team-config/agent
+exit: 1
