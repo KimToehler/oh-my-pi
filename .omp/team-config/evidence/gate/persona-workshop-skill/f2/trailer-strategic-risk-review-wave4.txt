@@ -1,0 +1,50 @@
+No substantiated blockers.
+
+### 1. Architecture and seams
+
+The architecture holds together: one on-demand skill, app-owned artifacts, tool-neutral findings, and a separate OpenDesign adapter.
+
+The important seams are covered:
+- ledger → cards → use cases/requirements → submission → findings;
+- owner approval → actual submission and project settings;
+- OpenDesign run → strategy-task completion → fresh page copy;
+- rendered page → disposable browser and restricted serving origin.
+
+I reviewed the supplied diff and plan, targeted checker/capture sources, retained happy-path evidence, r6/r7 artifacts, and the new `alongside` report. The latter exercises the previously missing multi-skill scenario. No excluded functionality was implemented.
+
+### 2. Inconsistency and simplification
+
+- **Note — stale task descriptions:** `openspec/changes/persona-workshop-skill/tasks.md:13,19` still prescribe Codex/cloud-selection behavior superseded by rows 4.8–4.9. Clearly label these as historical or update the baseline descriptions. Non-blocking: current shipped instructions and later amendments consistently require omp.
+- **Note — instruction weight:** `references/design-tool-adapters.md:41-46` mixes operative rules with extensive verification narratives. Keep the rules and rationale prominent; move detailed incident histories into evidence references. Non-blocking: the present requirements remain understandable.
+- No additional adapter framework or persona-specific agent definitions are warranted.
+
+### 3. Highest-consequence failure
+
+The worst outcome is third-party health narratives escaping into persistent artifacts or downstream submissions. The delivered boundary addresses every intended sink; r6 exercises artifacts, delegation, submissions and replies, including scratch-file captures.
+
+Browser exposure and unintended design runs also have meaningful controls: isolated profiles, browser-wide proxy restrictions, copied daemon previews, explicit approval, retry identity, and strategy-task settlement.
+
+**Residual note:** live-web privacy assurance remains incomplete. The happy record explicitly leaves spill-file contents/removal unchecked (`.omp/team-config/evidence/gate/persona-workshop-skill/f1-fix1j/happy.md:72-76`). Non-blocking: this does not establish a retained leak, and synthetic end-to-end privacy coverage exists. Do not describe the live capture as exhaustively privacy-verified.
+
+### 4. What line-level reading misses
+
+The main risks lie between individually reasonable steps: an approved payload changing before transmission, a successful run preceding an unfinished builder, or walkers receiving a stale copy. The retained controls address these composition failures.
+
+Checker success is nevertheless narrower than semantic correctness. In particular, distinct ledger IDs do not establish genuinely distinct personas, and a finding’s requirement reference does not establish sound reasoning. Current evidence supports successful observations—not general reliability.
+
+No commands, network requests, modifications or delegated reviews were performed.
+
+REVIEW-TRAILER-v1
+invocation: strategic-risk-review
+sections_covered: 1,2,3,4
+model_id: openai-codex/gpt-6.1-sol
+security_delta: yes
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: The owner-approved action and the artifact judged by walkers retain the same identity throughout execution.
+  positive_witness: Approved text starts one intended action; walkers receive its completed, freshly copied output.
+  negative_control: Changed submission text, an overlapping builder, or an older served copy must fail.
+  observable: Approval-turn records, complete run payloads, strategy-task timestamps, copy provenance and walker addresses.
+  boundary: Submission dispatch and handoff from design generation to browser review.
+END-REVIEW-TRAILER
