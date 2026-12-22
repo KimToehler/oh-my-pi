@@ -1,0 +1,28 @@
+name: "Install released native addon"
+description: >
+   Downloads the native addon published to npm for the version in
+   packages/natives/package.json, for jobs that do not build it from source.
+
+inputs:
+   target:
+      description: Published addon target, e.g. linux-x64 or darwin-arm64
+      required: true
+
+runs:
+   using: composite
+   steps:
+      - name: Install addon
+        shell: bash
+        env:
+           TARGET: ${{ inputs.target }}
+        run: |
+           set -euo pipefail
+           version="$(jq -r .version packages/natives/package.json)"
+           tarball="$(npm view "@oh-my-pi/pi-natives-$TARGET@$version" dist.tarball)"
+           if [ -z "$tarball" ]; then
+             echo "::error::@oh-my-pi/pi-natives-$TARGET@$version is not published"
+             exit 1
+           fi
+           curl -fsSL --retry 3 "$tarball" | tar -xz -C "$RUNNER_TEMP"
+           cp "$RUNNER_TEMP"/package/*.node packages/natives/native/
+           ls -l packages/natives/native/*.node
