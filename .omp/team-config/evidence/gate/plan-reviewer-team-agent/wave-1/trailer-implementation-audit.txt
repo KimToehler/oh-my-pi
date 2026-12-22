@@ -1,0 +1,40 @@
+## 1. Goal and behavioural contract
+
+Implementation meets the goal: one prompt source, managed installation, no seeded override, informational migration notice, and documented member choices. Existing member configuration remains untouched.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Traced installation through validation, manifest ownership, backup, discovery and model selection. The mapped definition uses the existing managed-file pipeline. Override precedence and structured-output fields remain intact. Plan-mode review still supplies its selected model explicitly. The resolver and schema briefs are unchanged in the supplied diff.
+
+**Note N1:** `scripts/install-team-config.ts:478-505` validates source content separately from the bytes subsequently installed. A concurrent checkout edit could bypass validation. Nonblocking: this requires racing local modifications, excluded by the brief’s threshold. A shared validated snapshot would close the gap.
+
+## 3. Security and privacy delta
+
+No credential, authentication, authorization or personal-data delta found. Existing destination containment and symlink-backup protections also cover the newly installed definition.
+
+## 4. Verification adequacy
+
+Reviewed both test files, the F1 script, seven captures and four RED logs. Coverage exercises installation, updates, override precedence, backups, refusal before writes, profile-specific notices and executable README examples. Captured regression results show 1,313 team-config tests and 45 coding-agent tests passing, plus `check:ts` exiting zero.
+
+**Note N2:** The RED logs identify dirty working trees rather than committed test snapshots; no baseline-pass capture accompanies the preserved bundled-agent/plan-mode behavior. Retain committed-test RED provenance and baseline results. Nonblocking: the recorded failures match the added behavioral tests, and current regression evidence passes.
+
+No `repairs.md` exists. No verification commands were run during this read-only audit.
+
+## 5. Final
+
+No blocking findings; residual risks are noted above.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Installing over an existing agent-file symlink must replace the link without modifying its external target.
+  positive_witness: The installed definition becomes a regular file, the original symlink is preserved in backup, and the external target remains byte-identical.
+  negative_control: Installation follows the symlink and overwrites its external target.
+  observable: Installed-file lstat, backup readlink, and external-target bytes before and after installation.
+  boundary: scripts/install-team-config.ts inspect, backup and replaceFile.
+END-REVIEW-TRAILER

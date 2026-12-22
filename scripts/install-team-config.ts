@@ -4,6 +4,9 @@
  *
  * - `team-config/agent/**` is managed: every file is mirrored into the agent dir and recorded in
  *   `<agentDir>/.team-config-manifest.json`. A file that left the repo is removed on the next run.
+ * - omp's built-in plan-reviewer definition (`packages/coding-agent/src/prompts/agents/plan-reviewer.md`) is managed the
+ *   same way as `agents/plan-reviewer.md`, so its prompt and model exist once in the repo. A checkout without that file,
+ *   or with a second copy in `team-config/agent/agents/`, refuses the whole run before any target is touched.
  * - `team-config/seed/*` is copied only when the target does not exist yet (config.yml).
  * - Files outside the manifest are never touched. Before a file is overwritten or removed, any
  *   content this installer did not write itself (a local edit, or a same-named file that predates
@@ -34,7 +37,7 @@ import {
 	normalizeProfileName,
 	resolveEquivalentPath,
 } from "@oh-my-pi/pi-utils";
-import { checkGatePins, checkShippedSelectors } from "./team-config-models";
+import { BUILT_IN_PLAN_REVIEWER, checkGatePins, checkShippedSelectors } from "./team-config-models";
 import { checkShippedSettingReferences } from "./team-config-settings";
 
 const MANIFEST_NAME = ".team-config-manifest.json";
@@ -394,19 +397,39 @@ interface RemoveStep {
 }
 
 /**
- * Notice for a user config.yml whose `plan.autosaveDir` still points into a `.omo` directory.
+ * Every value a team seed ever set for `task.agentModelOverrides.plan-reviewer`. The list is closed: the seed no longer
+ * sets the key, so any other value is the member's own choice.
+ */
+const SEEDED_PLAN_REVIEWER_OVERRIDES: readonly unknown[] = [
+	"onara/cx/gpt-6.1-sol:high",
+	"openai-codex/gpt-6.1-sol:high",
+];
+
+/**
+ * Notices for retired settings in a user's config.yml: a `plan.autosaveDir` that still points into a `.omo` directory,
+ * and a plan-reviewer override an earlier seed wrote, which keeps team model updates away from that agent.
  * Missing file or unparseable YAML yields no notice; the file is never written.
  */
-async function planDirectoryNotice(configPath: string): Promise<string | undefined> {
-	let dir: unknown;
+async function retiredSettingNotices(configPath: string): Promise<string[]> {
+	let config: {
+		plan?: { autosaveDir?: unknown };
+		task?: { agentModelOverrides?: Record<string, unknown> };
+	} | null;
 	try {
-		const parsed = Bun.YAML.parse(await Bun.file(configPath).text()) as { plan?: { autosaveDir?: unknown } } | null;
-		dir = parsed?.plan?.autosaveDir;
+		config = Bun.YAML.parse(await Bun.file(configPath).text()) as typeof config;
 	} catch {
-		return undefined;
+		return [];
 	}
-	if (typeof dir !== "string" || !dir.split(/[\\/]/).includes(".omo")) return undefined;
-	return `${configPath}: plan.autosaveDir is "${dir}". Remove that key and plans default to .omp/plans.`;
+	const notices: string[] = [];
+	const dir = config?.plan?.autosaveDir;
+	if (typeof dir === "string" && dir.split(/[\\/]/).includes(".omo"))
+		notices.push(`${configPath}: plan.autosaveDir is "${dir}". Remove that key and plans default to .omp/plans.`);
+	const override = config?.task?.agentModelOverrides?.["plan-reviewer"];
+	if (SEEDED_PLAN_REVIEWER_OVERRIDES.includes(override))
+		notices.push(
+			`${configPath}: task.agentModelOverrides.plan-reviewer is "${override}", which an earlier team seed set. Remove that line and plan-reviewer follows ${BUILT_IN_PLAN_REVIEWER.target} and later team model updates; keep it if you chose that provider on purpose.`,
+		);
+	return notices;
 }
 
 /** Throw if `<agentDir>/backups` exists as anything but a real directory. */
@@ -422,16 +445,44 @@ async function assertBackupsRoot(backupsRoot: string): Promise<void> {
 	if (!stat.isDirectory()) throw new Error(`Expected a directory but found a file: ${backupsRoot}`);
 }
 
+/** Kind of the entry at `file` (links not followed), or undefined when nothing is there. */
+async function kindAt(file: string): Promise<string | undefined> {
+	try {
+		return entryKind(await fs.lstat(file));
+	} catch (err) {
+		if (isEnoent(err)) return undefined;
+		throw err;
+	}
+}
+
+/** Why the plan-reviewer definition has no single regular source file in `repoDir`; empty when it has one. */
+async function checkPlanReviewerSource(repoDir: string): Promise<string[]> {
+	const { source, target } = BUILT_IN_PLAN_REVIEWER;
+	const problems: string[] = [];
+	const kind = await kindAt(path.join(repoDir, source));
+	if (kind !== "file") problems.push(`${source}: ${kind ? `is a ${kind}, not a regular file` : "missing"}`);
+	const second = `team-config/agent/${target}`;
+	if (await kindAt(path.join(repoDir, second)))
+		problems.push(`${second}: second definition; ${target} is installed from ${source}`);
+	return problems;
+}
+
 export async function installTeamConfig(options: InstallOptions): Promise<InstallReport> {
 	const managedRoot = path.join(options.repoDir, "team-config", "agent");
 	const seedRoot = path.join(options.repoDir, "team-config", "seed");
 
 	// Phase 0: a shipped model selector that names no bundled model, an unsupported effort or an unset role, and a
 	// shipped Markdown reference to an omp setting or value omp does not accept, refuse the whole install before anything
-	// is read from or written to the agent dir. One error names every problem of both checks.
+	// is read from or written to the agent dir. So does a missing or doubled plan-reviewer definition. One error names
+	// every problem of all checks.
+	const sourceProblems = await checkPlanReviewerSource(options.repoDir);
 	const selectorProblems = await checkShippedSelectors(options.repoDir);
 	const settingProblems = await checkShippedSettingReferences(options.repoDir);
 	const refusals: string[] = [];
+	if (sourceProblems.length > 0)
+		refusals.push(
+			`The team config needs exactly one plan-reviewer definition, so nothing was installed:\n${sourceProblems.map(problem => `  ${problem}`).join("\n")}`,
+		);
 	if (selectorProblems.length > 0)
 		refusals.push(
 			`The team config ships model selectors that do not resolve, so nothing was installed:\n${selectorProblems.map(problem => `  ${problem}`).join("\n")}`,
@@ -444,11 +495,12 @@ export async function installTeamConfig(options: InstallOptions): Promise<Instal
 
 	// Phase 1: enumerate and read every source exactly once, then plan every mutation. Nothing is written here.
 	// The in-memory bytes are what gets hashed AND what phase 2 writes, so the manifest always describes installed content.
-	const managedFiles = await listFiles(managedRoot);
+	const { source: builtInSource, target: builtInTarget } = BUILT_IN_PLAN_REVIEWER;
+	const managedFiles = [...(await listFiles(managedRoot)), builtInTarget].sort();
 	const seedFiles = await listFiles(seedRoot, true);
 	const sources = new Map<string, { bytes: Uint8Array; hash: string; mode: number }>();
 	for (const rel of managedFiles) {
-		const src = path.join(managedRoot, rel);
+		const src = rel === builtInTarget ? path.join(options.repoDir, builtInSource) : path.join(managedRoot, rel);
 		const bytes = await Bun.file(src).bytes();
 		sources.set(rel, { bytes, hash: hashBytes(bytes), mode: (await fs.stat(src)).mode & 0o777 });
 	}
@@ -648,9 +700,7 @@ export async function installTeamConfig(options: InstallOptions): Promise<Instal
 		throw new Error(`Team config files were applied but the manifest was not updated: ${message}`, { cause: err });
 	}
 
-	const configPath = path.join(agentDir, "config.yml");
-	const notice = await planDirectoryNotice(configPath);
-	if (notice) report.notices.push(notice);
+	report.notices.push(...(await retiredSettingNotices(path.join(agentDir, "config.yml"))));
 	return report;
 }
 

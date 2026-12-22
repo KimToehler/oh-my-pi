@@ -28,9 +28,11 @@ omp
 Update later with `git pull && scripts/deploy-local.sh`. Restart running omp sessions
 (including IntelliJ ACP) afterwards. `seed/config.yml` is copied only when it is missing, so a
 new entry in it never reaches an existing `~/.omp/agent/config.yml`: after an update that adds
-one, merge it by hand. Today that is `task.agentModelOverrides.plan-reviewer`, the model plan
-review is pinned to; without a pin for the agent it dispatches, a plan review stops and asks you
-to add the entry instead of reviewing on whatever model the runtime picks. Open `risky` OpenSpec changes need a
+one, merge it by hand. The gate agents need no entry: each deploy installs their definitions with
+the team's models. Earlier seeds did set `task.agentModelOverrides.plan-reviewer`, and that line
+still wins over the definition, so the deploy prints a `notice:` naming it while it holds a value a
+seed shipped. Remove the line to follow the team's model, or keep it if you chose that provider on
+purpose; the deploy never edits the file. Open `risky` OpenSpec changes need a
 `consultation.md` before `--reviewed` passes again: re-run their review, which records the consultation, or a skip you
 approve, without a round unless an adopted finding edits the plan.
 Every deploy also checks models and settings. A model selector the team config ships that names a model the bundled
@@ -58,9 +60,10 @@ measurement; `medium` is also Opus 5.6's API default. If you want the new model,
 `default: anthropic/claude-opus-5-6:medium` in your `config.yml` by hand.
 
 To move a role or a gate agent to a newer model, change its selector in `team-config/seed/config.yml` or in the agent
-definition (`team-config/agent/agents/<agent>.md`), and update the model names in this README. Keep the effort unless a
-new measurement changed it; `scripts/install-team-config.test.ts` checks the efforts of `default`, `slow` and `plan`. The
-specs name no model version, so they need no change.
+definition (`team-config/agent/agents/<agent>.md`; for `plan-reviewer` the definition built into omp,
+`packages/coding-agent/src/prompts/agents/plan-reviewer.md`), and update the model names in this README. Keep the effort
+unless a new measurement changed it; `scripts/install-team-config.test.ts` checks the efforts of `default`, `slow` and
+`plan`. The specs name no model version, so they need no change.
 
 The pin checks of the plan review, the architecture consultation and the F2 gate compare model names, not providers:
 `router/cx/gpt-6.1-sol` and `openai-codex/gpt-6.1-sol` are the same model. A member who reaches the pinned models
@@ -68,6 +71,35 @@ through another provider sets `task.agentModelOverrides` in `~/.omp/agent/config
 model and effort, for example `plan-reviewer: <provider>/gpt-6.1-sol:high`. Prefer this provider-prefixed form: a bare
 override such as `gpt-6.1-sol:high` resolves to any authenticated provider carrying that exact id, API-key providers
 from the environment included, at that provider's price and without a configured fallback chain.
+
+### Choose your own review models
+
+The team's models are defaults, and you can put any of the four gate agents on another one. Merge the entries you want
+into `~/.omp/agent/config.yml`; you do not need all of them. An entry is either a role from your `modelRoles`, which
+moves every agent on that role at once, or one model with its effort:
+
+```yaml
+modelRoles:
+  review: openai-codex/gpt-6.1-sol:xhigh
+task:
+  agentModelOverrides:
+    plan-reviewer: "@review"
+    blocker-verifier: "@review:medium"
+    auditor: "@review"
+    architecture-oracle: openai-codex/gpt-6.1-terra:high
+```
+
+- An override wins over the team's definition, so a later team model update for that agent does not reach you until you
+  remove the entry.
+- Give each agent one model, not a list: the gate has to know which model a review was meant to run on, and refuses a
+  list.
+- The `review` role also drives the generic `reviewer` agent. To leave that one alone, use a role of your own or name
+  the model directly.
+- Review by a model that shares the author's vendor or model is allowed. The gate records it as `same-provider` or
+  `same-model` under `Warnings` and does not block, but such a reviewer is more likely to share the author's blind spots.
+
+`node ~/.omp/agent/skills/review-work/scripts/reviewer-pin.mjs <agent>` prints the model an agent resolves to and the
+setting or file it came from.
 
 ### Members signed in only to Anthropic
 
@@ -96,6 +128,7 @@ warnings. The `review` role also drives the generic `reviewer` agent, so this ch
 | Repo path | Target | On every deploy |
 |---|---|---|
 | `agent/**` (`AGENTS.md`, `agents/`, `commands/`, `rules/`, `skills/`, `extensions/`) | `~/.omp/agent/**` | Overwritten; files removed here are removed there |
+| `packages/coding-agent/src/prompts/agents/plan-reviewer.md` (outside `team-config/`, omp's built-in definition) | `~/.omp/agent/agents/plan-reviewer.md` | Overwritten, like `agent/**` |
 | `seed/config.yml` | `~/.omp/agent/` | Copied only if missing; your edits are kept |
 
 Among the skills, `goal-roadmap` writes the roadmap and the goal prompt for an autonomous goal run, with the standing answers `review-work` accepts, and points to the workflow rules it relies on instead of restating them.
@@ -115,13 +148,15 @@ after every deploy.
 
 Before it touches any agent dir, the installer checks every model selector in `seed/config.yml` (`modelRoles`,
 `task.agentModelOverrides`, the keys and entries of `retry.fallbackChains`) and in the `model` lines of
-`agent/agents/*.md` against the bundled catalog. It also checks every omp setting the Markdown below `agent/` names
-(after `omp config get` or `omp config set`, as a `cfg://` path, as a code span `` `key: value` ``, or as a code span
-right after the word "setting") against omp's settings registry: the setting must exist and accept the value given. A
-selector or setting reference that does not resolve refuses the whole deploy with every target left untouched, and the
-error names the file, the line or setting, the reference and the reason. After each target it prints one `warning:`
-line per gate pin that does not resolve (`plan-reviewer`, `blocker-verifier`, `architecture-oracle`, `auditor`), judged
-only by that dir's `config.yml` and `agents/` without starting `omp`; warnings never fail the deploy.
+`agent/agents/*.md` and the built-in `plan-reviewer` definition against the bundled catalog. It also checks every omp
+setting that definition and the Markdown below `agent/` name (after `omp config get` or `omp config set`, as a `cfg://`
+path, as a code span `` `key: value` ``, or as a code span right after the word "setting") against omp's settings
+registry: the setting must exist and accept the value given. A selector or setting reference that does not resolve
+refuses the whole deploy with every target left untouched, and the error names the file, the line or setting, the
+reference and the reason. A checkout without the built-in `plan-reviewer` definition, or with a second one in
+`agent/agents/`, is refused the same way. After each target the installer prints one `warning:` line per gate pin that
+does not resolve (`plan-reviewer`, `blocker-verifier`, `architecture-oracle`, `auditor`), judged only by that dir's
+`config.yml` and `agents/` without starting `omp`; warnings never fail the deploy.
 
 `OMP_SKIP_TEAM_CONFIG=1 scripts/deploy-local.sh` installs only the binary.
 
@@ -277,7 +312,7 @@ round dispatches one `plan-reviewer` over the whole change folder with every sco
 one batch, scope A (correctness, architecture, security, the mechanical checks) and scope B (verification and tests).
 Each runs on your own pin for `plan-reviewer`: your `task.agentModelOverrides.plan-reviewer`, else the `model` of the
 agent's definition in your agent directory, with an `@role` value resolved through your `modelRoles`
-(`review-work/scripts/reviewer-pin.mjs` resolves it; the team seed pins `openai-codex/gpt-6.1-sol:high`). The planner
+(`review-work/scripts/reviewer-pin.mjs` resolves it; the team definition says `openai-codex/gpt-6.1-sol:high`). The planner
 adds no focus of its own to the fixed brief. Every finding the round returns then goes, verbatim and numbered, to one
 read-only `blocker-verifier` on your pin for that agent (the team definition says `openai-codex/gpt-6.1-sol:medium`),
 which checks each against the repository and returns `confirmed`, `refuted` or

@@ -1,0 +1,9 @@
+# Gate
+
+- **Mandatory class**: none
+- **Depth**: standard (the class is none)
+- **Risk tier**: product
+- **Author's risk assessment**: The change moves one model pin from the seed into the agent definition, lets the installer take one managed file from a second place, adds a printed notice and a README section. If the installer change is wrong, a deploy could refuse to run, or install a gate without its plan reviewer; the gate then stops with a message instead of reviewing on another model, because the pin resolver is unchanged. A wrong definition line would review plans on the wrong model for everyone at the next deploy; the shipped-pins test covers that. It touches no credentials, no schema, no contract outside this repository and no state machine, so the class is `none`. The tier is `product` because a built-in agent of the omp binary changes its default model.
+- **Whole-diff review**: not needed (whole-diff surface reviewed in F2)
+- **Accepted residual risks**: Members who still hold the earlier seed entry stay on its model until they remove the line; the notice tells them, and nothing is edited for them. A member who deliberately wants exactly that value sees the notice on every deploy. Without the team config and without an OpenAI Codex sign-in, a manual `plan-reviewer` dispatch no longer follows the `advisor` role: it needs an override, or gets whatever fallback the task tool applies when no named model is usable. Rolling back to an earlier commit removes the installed definition, so a member who already removed the override gets the existing gate pin warning and has to add it again.
+- **Out of scope for blocking**: The other built-in agents and their models; the `plan.review.models` default; the resolver `reviewer-pin.mjs`; wording of README sections this change does not touch.

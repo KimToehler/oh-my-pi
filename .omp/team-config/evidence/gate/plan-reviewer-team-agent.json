@@ -1,0 +1,81 @@
+{
+	"schema": "team-config.merge-gate/v3",
+	"plan": "openspec/changes/plan-reviewer-team-agent",
+	"plan_sha256": "74e1a66652c2c667417d8a80cb00433e9cbcf158cbcb17a69b4a089078e1a19f",
+	"reviewed_sha": "b101fcb3dbd3e4847bbd9a7d4ad7e8c2cb2c09f1",
+	"diff_base": "701caebe0244685dc876b78647ca1bf1cf0ffbbd",
+	"reviewers_run": [
+		"implementation-audit"
+	],
+	"decision_reason": "Mandatory class none gives depth standard: one implementation-audit. The final diff adds no recipient, persisted field, auth path, schema, wire contract or shared state.",
+	"mandatory_class": "none",
+	"implementation_models": [
+		"onara/cc/claude-opus-5-6"
+	],
+	"qa": [
+		{
+			"name": "happy-path",
+			"passed": true,
+			"artifact": ".omp/team-config/evidence/gate/plan-reviewer-team-agent/f1/happy-path.txt",
+			"artifact_sha256": "9c9d45d3b6df18573ef64197cf0085a8dec1dae0c8535102b9af31e7e6e2b0d0"
+		},
+		{
+			"name": "riskiest-edge",
+			"passed": true,
+			"artifact": ".omp/team-config/evidence/gate/plan-reviewer-team-agent/f1/riskiest-edge.txt",
+			"artifact_sha256": "377ab62d7736c32496ed761027e7c8da9852ea51dd87c89d2a675182346c956f"
+		},
+		{
+			"name": "regression",
+			"passed": true,
+			"artifact": ".omp/team-config/evidence/gate/plan-reviewer-team-agent/f1/regression.txt",
+			"artifact_sha256": "75e9b0fd1dbf8f36bb95b1112442106be01ad8df5f83f2d25cd924a2c3e6f835"
+		},
+		{
+			"name": "req-installs-from-built-in",
+			"passed": true,
+			"artifact": ".omp/team-config/evidence/gate/plan-reviewer-team-agent/f1/req-installs-from-built-in.txt",
+			"artifact_sha256": "16f269fd1972f136f6fd65c0b8a5e39622c83c5b9e9e26c52313a66d78dced96"
+		},
+		{
+			"name": "req-retired-override",
+			"passed": true,
+			"artifact": ".omp/team-config/evidence/gate/plan-reviewer-team-agent/f1/req-retired-override.txt",
+			"artifact_sha256": "d1a976c9372cf5d658f71d1af6fdacc437e8c9eb2eeeffec665c88545ee6d5a1"
+		},
+		{
+			"name": "req-readme-own-models",
+			"passed": true,
+			"artifact": ".omp/team-config/evidence/gate/plan-reviewer-team-agent/f1/req-readme-own-models.txt",
+			"artifact_sha256": "6d1374cc737237cb59ebd5dd9aa57775eb01fdabccebf1e68f5d4564fdead138"
+		},
+		{
+			"name": "req-pinned-model",
+			"passed": true,
+			"artifact": ".omp/team-config/evidence/gate/plan-reviewer-team-agent/f1/req-pinned-model.txt",
+			"artifact_sha256": "65597633ad31477762f3b29279990f6f022d6caa997a52ce674c2b9d788c89cd"
+		}
+	],
+	"whole_diff": {
+		"run": false,
+		"reason": "whole-diff surface reviewed in F2"
+	},
+	"resolution": [
+		{
+			"invocation": "implementation-audit",
+			"agent": "auditor",
+			"model": "openai-codex/gpt-6.1-sol",
+			"independence": "cross-provider"
+		}
+	],
+	"verdicts": [
+		{
+			"invocation": "implementation-audit",
+			"verdict": "PASS",
+			"trailer_artifact": ".omp/team-config/evidence/gate/plan-reviewer-team-agent/wave-1/trailer-implementation-audit.txt",
+			"trailer_sha256": "636f3e016f3b03a3c7797d14c20e7100a93481f0613de38bd575dfc4b5840c97",
+			"note": "No blockers; notes N1 and N2 in the trailer file"
+		}
+	],
+	"blockers": []
+}

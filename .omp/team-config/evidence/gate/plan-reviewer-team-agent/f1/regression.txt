@@ -1,0 +1,16 @@
+head: 0b030f5b847c77445533fd0765a5b684d86305ce
+uncommitted outside the evidence: 0
+
+$ bun run test:team-config 2>&1 | grep -E '^\(fail\)|^ *[0-9]+ (pass|fail)$|^Ran '
+$ bun test --timeout 120000 packages/coding-agent/test/bundled-agent-parsing.test.ts packages/coding-agent/test/plan-review-dispatch.test.ts packages/coding-agent/test/plan-review.test.ts 2>&1 | grep -E '^\(fail\)|^ *[0-9]+ (pass|fail)$|^Ran '
+$ bun run check:ts > "$T/check" 2>&1
+$ echo "check:ts exit 0"
+
+ 1313 pass
+ 0 fail
+Ran 1313 tests across 17 files. [632.25s]
+ 45 pass
+ 0 fail
+Ran 45 tests across 3 files. [2.33s]
+check:ts exit 0
+exit 0
