@@ -101,16 +101,16 @@ A change SHALL get at most one counted consultation, across session interruption
 
 ### Requirement: Fixed consultation brief on the pinned agent
 
-The consultation SHALL be one fresh `architecture-oracle` task item that carries the consultation brief fixed in the schema verbatim, with only the repository root and change directory filled in, and no `model`. The agent SHALL be read-only, with tools `read, grep, glob`, and pinned in its definition to `anthropic/claude-fable-5-2:high`.
+The consultation SHALL be one fresh `architecture-oracle` task item that carries the consultation brief fixed in the schema verbatim, with only the repository root and change directory filled in, and no `model`. The agent SHALL be read-only, with tools `read, grep, glob`, and pinned in its definition to exactly one `provider/model` with an effort.
 
 #### Scenario: Seeded dispatch
 
-- **WHEN** a `risky` change is consulted in an agent directory installed from the team config, signed in to `anthropic`, with no `task.agentModelOverrides` entry for `architecture-oracle`
-- **THEN** the one `architecture-oracle` item carries the fixed brief with both paths filled in, and its session file records only `anthropic/claude-fable-5-2`
+- **WHEN** a `risky` change is consulted in an agent directory installed from the team config, signed in to the provider that definition names, with no `task.agentModelOverrides` entry for `architecture-oracle`
+- **THEN** the one `architecture-oracle` item carries the fixed brief with both paths filled in, and its session file records only the `provider/model` that definition names
 
 #### Scenario: Negative control
 
-- **WHEN** an instruction adds a focus, a file list or a summary of the change to the consultation brief or sets `model` on the item, or the agent definition grants an editing tool or names a model other than `anthropic/claude-fable-5-2:high`
+- **WHEN** an instruction adds a focus, a file list or a summary of the change to the consultation brief or sets `model` on the item, or the agent definition grants an editing tool or names no model, a role reference, several models or a model without an effort
 - **THEN** review of that instruction or definition MUST fail
 
 ### Requirement: A consultation counts only on its pinned model
@@ -119,23 +119,23 @@ Before its first attempt, on every path into the consultation (a `risky` change,
 
 #### Scenario: Installation without the model entry
 
-- **WHEN** no provider in the agent directory can reach `claude-fable-5-2`, the configuration sets no override for `architecture-oracle`, and both consultation attempts run on another model
+- **WHEN** no provider in the agent directory can reach the model the agent's definition names, the configuration sets no override for `architecture-oracle`, and both consultation attempts run on another model
 - **THEN** neither report is used, and the user is asked to skip with a reason or to stop, quoting the models each attempt ran on
 
 #### Scenario: Configured override
 
-- **WHEN** the agent directory's config sets `task.agentModelOverrides` for `architecture-oracle` to `openai-codex/gpt-6.1-sol`, every turn of the attempt ran on `openai-codex/gpt-6.1-sol`, and its final yield is an accepted report
-- **THEN** the report check accepts the attempt, and Models records `openai-codex/gpt-6.1-sol` for it
+- **WHEN** the agent directory's config sets `task.agentModelOverrides` for `architecture-oracle` to `openai-codex/gpt-a`, every turn of the attempt ran on `openai-codex/gpt-a`, and its final yield is an accepted report
+- **THEN** the report check accepts the attempt, and Models records `openai-codex/gpt-a` for it
 
 #### Scenario: Override through a role
 
-- **WHEN** the override for `architecture-oracle` is `@deep`, `modelRoles.deep` is `anthropic/claude-opus-5-5:high`, and every turn of the attempt ran on `anthropic/claude-opus-5-5`
-- **THEN** the report check accepts the attempt, while an attempt with a turn on `anthropic/claude-fable-5-2` is refused
+- **WHEN** the override for `architecture-oracle` is `@deep`, `modelRoles.deep` is `anthropic/claude-a:high`, and every turn of the attempt ran on `anthropic/claude-a`
+- **THEN** the report check accepts the attempt, while an attempt with a turn on `anthropic/claude-c` is refused
 
 #### Scenario: Same model through another provider
 
-- **WHEN** the agent directory's config sets `task.agentModelOverrides` for `architecture-oracle` to `router/cc/claude-fable-5-2:high`, every turn of the attempt ran on `router/cc/claude-fable-5-2`, and its final yield is an accepted report
-- **THEN** the report check accepts the attempt, and Models records `router/cc/claude-fable-5-2` for it
+- **WHEN** the agent directory's config sets `task.agentModelOverrides` for `architecture-oracle` to `router/cc/claude-c:high`, every turn of the attempt ran on `router/cc/claude-c`, and its final yield is an accepted report
+- **THEN** the report check accepts the attempt, and Models records `router/cc/claude-c` for it
 
 #### Scenario: No assignment
 

@@ -79,22 +79,22 @@ The check SHALL run after the dispatch and again after any trailer repair answer
 
 #### Scenario: Same model through another provider
 
-- **WHEN** `task.agentModelOverrides.auditor` is `router/cx/gpt-6.1-sol:high`, every turn of an `implementation-audit` dispatch ran on `router/cx/gpt-6.1-sol` at effort `high`, and its trailer `model_id` is `router/cx/gpt-6.1-sol`
-- **THEN** the gate dispatches, the dispatch counts, and the record carries `router/cx/gpt-6.1-sol` as the invocation's resolved model
+- **WHEN** `task.agentModelOverrides.auditor` is `router/cx/gpt-a:high`, every turn of an `implementation-audit` dispatch ran on `router/cx/gpt-a` at effort `high`, and its trailer `model_id` is `router/cx/gpt-a`
+- **THEN** the gate dispatches, the dispatch counts, and the record carries `router/cx/gpt-a` as the invocation's resolved model
 
 #### Scenario: Trailer names another route
 
-- **WHEN** every turn of a dispatch ran on `openai-codex/gpt-6.1-sol` at the pinned effort and its trailer `model_id` is `router/cx/gpt-6.1-sol`
+- **WHEN** every turn of a dispatch ran on `openai-codex/gpt-a` at the pinned effort and its trailer `model_id` is `router/cx/gpt-a`
 - **THEN** the dispatch does not count and the invocation gets the bounded fresh retry
 
 #### Scenario: Configuration overrides the pin
 
-- **WHEN** `task.agentModelOverrides.auditor` is `@review`, `modelRoles.review` is `anthropic/claude-opus-5-5:high`, and `auditor.md` names `openai-codex/gpt-6.1-sol:high`
-- **THEN** the gate dispatches, and a dispatch counts only when every turn ran on `claude-opus-5-5` at effort `high`
+- **WHEN** `task.agentModelOverrides.auditor` is `@review`, `modelRoles.review` is `anthropic/claude-a:high`, and `auditor.md` names `openai-codex/gpt-a:high`
+- **THEN** the gate dispatches, and a dispatch counts only when every turn ran on `claude-a` at effort `high`
 
 #### Scenario: Pin without an effort
 
-- **WHEN** `task.agentModelOverrides.auditor` is `anthropic/claude-fable-5-2`, which names no effort, and every turn of an `implementation-audit` dispatch ran on `anthropic/claude-fable-5-2` with a matching trailer
+- **WHEN** `task.agentModelOverrides.auditor` is `anthropic/claude-c`, which names no effort, and every turn of an `implementation-audit` dispatch ran on `anthropic/claude-c` with a matching trailer
 - **THEN** the dispatch counts at whatever effort its session records
 
 #### Scenario: No assignment
@@ -104,7 +104,7 @@ The check SHALL run after the dispatch and again after any trailer repair answer
 
 #### Scenario: Claude auditor on a Claude diff
 
-- **WHEN** a counted `implementation-audit` dispatch ran on `anthropic/claude-opus-5-5` and the diff's `implementation_models` hold `anthropic/claude-opus-5-5`
+- **WHEN** a counted `implementation-audit` dispatch ran on `anthropic/claude-a` and the diff's `implementation_models` hold `anthropic/claude-a`
 - **THEN** the invocation's verdict stands, the record carries `same-model` as before, and the final report's `## Warnings` names that invocation with `same-model`
 
 #### Scenario: Retry also substituted
@@ -330,17 +330,17 @@ Before each F2 fix-delta dispatch the gate SHALL resolve the `plan-reviewer` pin
 
 #### Scenario: Dispatch on the pin
 
-- **WHEN** the `plan-reviewer` pin is `openai-codex/gpt-6.1-sol:high` and every turn of a fix-delta dispatch ran on `openai-codex/gpt-6.1-sol` at effort `high`
+- **WHEN** the `plan-reviewer` pin is `openai-codex/gpt-a:high` and every turn of a fix-delta dispatch ran on `openai-codex/gpt-a` at effort `high`
 - **THEN** its result is written to `verdict.json` and `GC delta` records it
 
 #### Scenario: Pinned model through another provider
 
-- **WHEN** the pin is `router/cx/gpt-6.1-sol:high` and every turn of the dispatch ran on `openai-codex/gpt-6.1-sol` at effort `high`
+- **WHEN** the pin is `router/cx/gpt-a:high` and every turn of the dispatch ran on `openai-codex/gpt-a` at effort `high`
 - **THEN** the verdict counts
 
 #### Scenario: Credential fallback to the parent model
 
-- **WHEN** the pinned model has no working credentials, so a fix-delta dispatch runs on the parent session's `anthropic/claude-opus-5-5` and returns OKAY
+- **WHEN** the pinned model has no working credentials, so a fix-delta dispatch runs on the parent session's `anthropic/claude-a` and returns OKAY
 - **THEN** no `verdict.json` is written, the reply is kept as evidence in the delta directory, and one fresh retry is dispatched after the pin is resolved again
 
 #### Scenario: Retry also substituted
@@ -350,7 +350,7 @@ Before each F2 fix-delta dispatch the gate SHALL resolve the `plan-reviewer` pin
 
 #### Scenario: Model switched mid-run
 
-- **WHEN** a dispatch's session records turns on `openai-codex/gpt-6.1-sol` and later turns on `anthropic/claude-opus-5` after the retry chain switched it
+- **WHEN** a dispatch's session records turns on `openai-codex/gpt-a` and later turns on `anthropic/claude-d` after the retry chain switched it
 - **THEN** the verdict does not count, as for a dispatch on another model
 
 #### Scenario: Same model, lower effort
@@ -365,7 +365,7 @@ Before each F2 fix-delta dispatch the gate SHALL resolve the `plan-reviewer` pin
 
 #### Scenario: Reviewer on the implementer's model
 
-- **WHEN** a counted fix-delta dispatch ran on its pin `anthropic/claude-opus-5-5` and the gate's implementation models hold `anthropic/claude-opus-5-5`
+- **WHEN** a counted fix-delta dispatch ran on its pin `anthropic/claude-a` and the gate's implementation models hold `anthropic/claude-a`
 - **THEN** its verdict is recorded as usual, and the final report's `## Warnings` names that delta dispatch with `same-model`
 
 #### Scenario: Negative control
