@@ -9,7 +9,7 @@ commit as the binary.
 
 Prerequisites: [bun](https://bun.sh), Node.js 22.20+, a Rust toolchain ([rustup](https://rustup.rs)),
 `git`, and the OpenSpec CLI at the version pinned in `team-config/openspec-version`
-(`npm install -g @fission-ai/openspec@2.1.0`). On NixOS, `nix` replaces bun/rust; the deploy script re-enters the
+(`npm install -g @fission-ai/openspec@2.4.2`). On NixOS, `nix` replaces bun/rust; the deploy script re-enters the
 flake dev shell.
 
 ```sh
@@ -257,6 +257,11 @@ openspec validate <change> --strict
 node ~/.omp/agent/skills/review-work/scripts/validate-openspec-change.mjs openspec/changes/<change>
 ```
 
+One `--strict` failure is accepted: the warning `MODIFIED "<requirement>": Requirement text is very long (>500 characters)`.
+The `omp-gated` schema keeps a MODIFIED requirement whole and never splits or trims it just to meet the length, so a change
+whose only `--strict` findings are that warning may be applied. Every other finding, the same length warning on an ADDED
+requirement included, still blocks.
+
 Before a design introduces a mechanism that implements a published protocol, format or algorithm, or general-purpose
 infrastructure, the design instruction asks the planner to search this repository and its dependencies, then the
 platform, then maintained libraries, stopping at the first that covers it, with `web_search`, `read` and the deps.dev
@@ -435,9 +440,14 @@ diff -r "$old/.omp/skills" "$new/.agents/skills"
 Ported from 2.1.0: `opsx-apply.md` step 3 shows the CLI's recovery `instruction` for missing artifacts, and
 `opsx-update.md` names the implementation tasks or code changes a revised plan calls for (step 6 and the first
 Guardrail). Not ported: update's `openspec archive` suggestion, which would skip the team step 5 of `opsx-archive.md`,
-and archive's inline merge for a missing sync skill, since `/opsx-sync` always deploys with it. Name any later port
-here, so the next comparison starts from the right base. Hand-edit the command files only for the team additions and
-ported upstream changes.
+and archive's inline merge for a missing sync skill, since `/opsx-sync` always deploys with it.
+
+Ported from 2.4.2: `opsx-archive.md` checks for an existing archive folder before it writes any main spec, again before
+the sync and before the move (steps 4 and 6), and offers "Cancel" when a sync is needed. Not ported: the lifecycle action
+steps of propose, apply and archive, and the `recovery` handling for dedicated store checkouts, since no team project
+configures `lifecycle:` or `store:`; and the shortened explore skill with its reference files, since `opsx-explore.md` is
+a standalone command file. Name any later port here, so the next comparison starts from the right base. Hand-edit the
+command files only for the team additions and ported upstream changes.
 
 ## Changing the team config
 
