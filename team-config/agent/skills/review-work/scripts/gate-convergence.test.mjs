@@ -1200,3 +1200,84 @@ test("wave trailer: a trailer above the 1 MiB artifact bound is refused", (t) =>
   assert.match(result.stderr, /above the 1048576-byte limit/)
   assert.deepEqual(waveEvents(s), [])
 })
+
+// Evidence policy: every `snapshot` run judges the committed files below the plan's evidence directory first, so a
+// refused capture is removed before a reviewer holds the commit. One test per scenario of `committed-evidence`.
+const GATE_EVIDENCE = ".omp/team-config/evidence/gate"
+const SESSION_FILE = `{"type":"title","v":1}\n{"type":"session","version":3,"id":"fixture"}\n`
+
+function commitEvidence(s, relative, content) {
+  const file = path.join(s.repo, GATE_EVIDENCE, relative)
+  mkdirSync(path.dirname(file), { recursive: true })
+  writeFileSync(file, content)
+  // The sandbox ignores `.omp/`; the forced add stands for a capture that slipped past the ignore policy.
+  s.git("add", "-f", "--", `${GATE_EVIDENCE}/${relative}`)
+  s.git("commit", "-q", "-m", `evidence ${relative}`)
+}
+
+const deltaFiles = (s) => {
+  const dir = path.join(s.repo, ".omp", "team-config", "gate-deltas")
+  return existsSync(dir) ? readdirSync(dir).sort() : []
+}
+
+test("evidence policy: evidence within the policy, or none, leaves snapshot as before", (t) => {
+  const without = sandbox(t)
+  without.gc("baseline", "--sha", "HEAD")
+  assert.match(without.gc("snapshot", "--lane", "F2").stdout, /^PLAN .+$/m)
+  const s = sandbox(t)
+  commitEvidence(s, "demo/f1/report.md", "$ node run.mjs\nexit code 0\nTOTAL 3\n")
+  s.gc("baseline", "--sha", "HEAD")
+  const snap = s.gc("snapshot", "--lane", "F2")
+  assert.equal(snap.status, 0, snap.stderr)
+  assert.match(snap.stdout, /^PLAN .+$/m)
+  assert.ok(existsSync(first(snap.stdout)))
+})
+
+test("evidence policy: a change folder's evidence directory carries the folder's name", (t) => {
+  const s = sandbox(t)
+  changeFolder(s)
+  commitEvidence(s, "demo/f1/out.txt", "x".repeat(200000))
+  folderGc(s, "baseline", "--sha", "HEAD")
+  const refused = folderGc(s, "snapshot", "--lane", "F2")
+  assert.equal(refused.status, 1, refused.stdout)
+  assert.match(refused.stderr, /gate\/demo\/f1\/out\.txt: .*200000/)
+  assert.deepEqual(deltaFiles(s), [])
+})
+
+test("evidence policy: another plan's evidence does not stop this plan's wave", (t) => {
+  const s = sandbox(t)
+  commitEvidence(s, "other/f1/out.txt", "x".repeat(200000))
+  s.gc("baseline", "--sha", "HEAD")
+  const snap = s.gc("snapshot", "--lane", "F2")
+  assert.equal(snap.status, 0, snap.stderr)
+})
+
+test("evidence policy: negative control, a committed session transcript stops the wave in either lane and writes nothing", (t) => {
+  for (const lane of ["F2", "F3"]) {
+    const s = sandbox(t)
+    commitEvidence(s, "demo/f1/session.txt", SESSION_FILE)
+    s.gc("baseline", "--sha", "HEAD")
+    const refused = s.gc("snapshot", "--lane", lane)
+    assert.equal(refused.status, 1, `${lane}: ${refused.stdout}`)
+    assert.equal(refused.stdout, "")
+    assert.match(refused.stderr, /gate\/demo\/f1\/session\.txt: .*session transcript/)
+    assert.deepEqual(deltaFiles(s), [], lane)
+  }
+})
+
+test("evidence policy: a snapshot taken before the policy existed is not printed again for refused evidence", (t) => {
+  const s = sandbox(t)
+  s.gc("baseline", "--sha", "HEAD")
+  const file = first(s.gc("snapshot", "--lane", "F2").stdout)
+  commitEvidence(s, "demo/f1/session.txt", SESSION_FILE)
+  assert.equal(s.gc("exempt", "--sha", "HEAD", "--reason", "evidence only").status, 0)
+  // The snapshot an older script wrote on this very commit: same HEAD, same plan bytes, so only the policy can refuse.
+  const seeded = { ...JSON.parse(readFileSync(file, "utf8")), sha: s.head(), tree: s.git("rev-parse", "HEAD^{tree}") }
+  writeFileSync(file, `${JSON.stringify(seeded)}\n`)
+  const before = deltaFiles(s)
+  const again = s.gc("snapshot", "--lane", "F2")
+  assert.equal(again.status, 1, again.stdout)
+  assert.equal(again.stdout, "")
+  assert.match(again.stderr, /session transcript/)
+  assert.deepEqual(deltaFiles(s), before)
+})

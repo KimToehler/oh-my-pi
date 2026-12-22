@@ -25,3 +25,16 @@ export const LEFT_OUT_DIR = `${EVIDENCE_DIR.split(path.sep).join("/")}/`
 export const GATE_RECORD_DIR = path.join(EVIDENCE_DIR, "gate")
 export const LEDGER_PATH = path.join(STATE_DIR, "ledger.jsonl")
 export const GATE_DELTAS_DIR = path.join(STATE_DIR, "gate-deltas")
+// Raw captures of a session, one directory per change: never committed, and kept in the main worktree so that removing
+// a task worktree does not delete them. `evidence-policy.mjs raw-dir` hands the directories out.
+export const RAW_DIR = path.join(EVIDENCE_DIR, "raw")
+
+// What gate evidence a change may commit (openspec capability `committed-evidence`), enforced by evidence-policy.mjs.
+// The ignore block of the team-config README and of this repository lists the same extensions;
+// team-config/tests/evidence-ignore.test.ts holds them together.
+export const EVIDENCE_TEXT_EXTENSIONS = [".md", ".txt", ".json", ".log", ".xml", ".yaml", ".yml", ".sh", ".js", ".mjs", ".ts", ".py"]
+export const EVIDENCE_IMAGE_EXTENSIONS = [".png", ".jpg", ".jpeg", ".webp"]
+export const MAX_EVIDENCE_TEXT_BYTES = 128 * 1024
+export const MAX_EVIDENCE_IMAGE_BYTES = 512 * 1024
+export const MAX_EVIDENCE_FILES = 200
+export const MAX_EVIDENCE_TOTAL_BYTES = 4 * 1024 * 1024

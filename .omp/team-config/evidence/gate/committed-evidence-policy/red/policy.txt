@@ -1,0 +1,31 @@
+# RED, task 1.1: evidence-policy.test.mjs without evidence-policy.mjs, on 7ef45cd43bbc9a8c65238d450598566807a82ff8
+$ bun test team-config/agent/skills/review-work/scripts/evidence-policy.test.mjs
+exit code 1
+
+(fail) type and size: evidence within the limits passes
+(fail) type and size: files above the limit are named with their size
+(fail) type and size: types that are not listed are refused
+(fail) type and size: a symlink is refused whatever its name
+(fail) type and size: a file git does not track is not judged
+(fail) type and size: negative control, the staged bytes count, not the working tree
+(fail) total: a directory at both bounds passes
+(fail) total: too many files are one finding on the directory
+(fail) total: a neighbouring directory with the same prefix is not counted
+(fail) total: negative control, many files within their own limit exceed the total
+(fail) transcript: a report that quotes a header line passes
+(fail) transcript: a header after a title line is found
+(fail) transcript: negative control, a renamed session file is found although Git calls it binary
+(fail) transcript: the user's git grep settings do not hide it
+(fail) check: a directory outside the repository and an unreadable index are errors, not a pass
+(fail) raw-dir: run from a linked worktree, the capture outlives that worktree
+(fail) raw-dir: a directory that already exists is printed again and left unchanged
+(fail) raw-dir: a slug that is not one plain path segment is refused and creates nothing
+(fail) raw-dir: negative control, an addable directory is refused, names the missing line and creates nothing
+(fail) raw-dir: the main worktree's ignore rules decide, not the linked worktree's
+(fail) raw-dir: a bare main repository has no place for it
+ 0 pass
+ 21 fail
+Ran 21 tests across 1 file. [2.98s]
+
+First error of each failing test:
+     11 Module not found "team-config/agent/skills/review-work/scripts/evidence-policy.mjs"

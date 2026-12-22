@@ -5,6 +5,7 @@ import { readFileSync, realpathSync, statSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
+import { EVIDENCE_REMEDY, evidenceFindings } from "./evidence-policy.mjs"
 import { buildBundle, bundleDigest, FolderPlanError, snapshotFolder } from "./folder-plan.mjs"
 import { MAX_ARTIFACT_BYTES, RECORD_SCHEMA } from "./gate-layout.mjs"
 import { independence } from "./model-name.mjs"
@@ -347,6 +348,14 @@ function qaMayBePinned(context, reviewedSha, absolutePath) {
   if (insideEvidenceDir === "" || insideEvidenceDir === ".." || insideEvidenceDir.startsWith(`..${path.sep}`) || path.isAbsolute(insideEvidenceDir)) return false
   const relative = path.relative(context.repo, absolutePath).split(path.sep).join("/")
   return absentAtReviewedSha(context, reviewedSha, relative)
+}
+
+// Every tracked file below the record's evidence directory, not only the ones the record binds: an unbound capture is
+// what the policy is about.
+function assertEvidencePolicy(repo, recordPath) {
+  if (!recordPath.endsWith(".json")) return
+  const findings = evidenceFindings(repo, recordPath.slice(0, -".json".length))
+  if (findings.length > 0) block("evidence", `the evidence policy refuses tracked files:\n${findings.join("\n")}\n${EVIDENCE_REMEDY}`)
 }
 
 // The gate demands two things that collide head-on: the evidence must be durable in the repository,
@@ -952,7 +961,10 @@ function main() {
   // PHASE 2 begins here. The plan and every trailer are pinned by `validateRecord` against their
   // recorded digests; the record itself cannot self-bind, so it has its own admission.
   pinRecordPath(context, recordPath)
-  return validateRecord(parseRecord(recordPath), context)
+  const outcome = validateRecord(parseRecord(recordPath), context)
+  // Last, so a record with other defects reports those first. An override accepts reviewer findings, never this one.
+  assertEvidencePolicy(repo, recordPath)
+  return outcome
 }
 
 // stdout carries exactly one outcome word (passed | overridden | blocked); stderr carries the
