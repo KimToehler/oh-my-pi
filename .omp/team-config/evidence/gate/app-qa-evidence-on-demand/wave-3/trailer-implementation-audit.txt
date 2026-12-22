@@ -1,0 +1,45 @@
+## 1. Goal and behavioural contract
+
+The implementation matches the scoped goal: `app-qa-evidence` becomes listed/on-demand, while `evidence-search-limits` reaches main and task sessions through `alwaysApply`. The scoped diff preserves the protected files and shared driver.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Traced discovery → bucketing → system-prompt rendering and task-rule inheritance. Conditionless rules bypass TTSR registration; always-applied rules render independently of `AGENTS.md`. No remaining executable consumer of the deleted replay/tests was found outside historical change artifacts.
+
+Note: search-limit policy is duplicated between the two rule files. They currently agree; future edits should update both. Nonblocking maintenance risk, not a current inconsistency.
+
+## 3. Security and privacy delta
+
+Removing the mechanical interruption weakens protection against searches exposing credential-bearing evidence. This is explicitly owner-accepted, not a newly discovered blocker. The always-on limits mitigate—but do not eliminate—that risk.
+
+The new harness also handles a real provider credential-command reference. Its temporary-file permissions, environment allowlist and capture rejection checks are present. No actual disclosure was substantiated.
+
+## 4. Verification adequacy
+
+Reviewed the supplied command results, seven fresh-session captures, RED injection capture, sub-session metadata, structural tests and harness. The captures support the search-boundary and folder-ownership observations.
+
+Two nonblocking limitations:
+
+- **Partial reads can satisfy the checker:** `.omp/team-config/evidence/gate/app-qa-evidence-on-demand/harness.ts:184–193` strips range selectors and accepts `head`/`sed` reads without checking complete delivery. Reject partial reads and partial-output notices. This does not invalidate these captures: their prerequisite reads use whole URLs and completed without partial-output notices.
+- The captures do not demonstrate reading both rules in the reply **after** the skill, or successful flow-output placement. The observations explicitly disclose these limitations; neither is presented as independently proven.
+
+No `repairs.md` was present. No checks were executed during this read-only audit.
+
+## 5. Final
+
+No blocking defect substantiated within the accepted scope.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: yes
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: A selector-only or truncated prerequisite read cannot certify complete instruction delivery.
+  positive_witness: A successful whole-rule URL read with no partial-output notice satisfies the prerequisite.
+  negative_control: Reading only rule frontmatter before mkdir must not satisfy the prerequisite.
+  observable: The checker rejects the partial-read capture while accepting the whole-read capture.
+  boundary: Harness readReply scoring against recorded tool-call arguments and results.
+END-REVIEW-TRAILER

@@ -1,0 +1,38 @@
+No blockers substantiated.
+
+### 1. Architecture and cross-module seams
+The change fits the existing rule pipeline: discovery → `bucketRules` → on-demand listing or always-applied system instructions. `sdk.ts:2865–2880,5197` connects those buckets to prompt construction. The new short rule therefore reaches subagents without relying on `AGENTS.md`.
+
+The listing tests exercise real discovery and bucketing. Removing the obsolete matcher/replay tools is coherent; my search found no remaining references under scripts, package configuration or team-config outside the intentionally excluded README.
+
+### 2. Inconsistency and complexity
+- **Note — duplicated policy:** `evidence-search-limits.md:6` repeats search restrictions in `app-qa-evidence.md:11`; the skill adds deliberately stricter QA restrictions. Keep their authority and differences explicit. Nonblocking: they currently agree.
+- **Note — partial reads can count as delivery:** `harness.ts:184–194` strips selectors and accepts successful reads without checking returned content for truncation. A first-line-only rule read could satisfy its prerequisite checks. Reject partial reads when measuring policy delivery. Nonblocking: the reviewed captures use whole `rule://` reads; this does not invalidate their observed ordering.
+- **Note — exact requested sequencing remains unproven:** `SKILL.md:12` requests both rules in the reply after the skill, but both regression captures read everything together. The observation explicitly acknowledges this at `f1/min-regression-taken-folder.md:7`. Nonblocking: both rules completed before mkdir or driver execution, preserving the safety boundary.
+
+### 3. Most damaging failure
+A search printing an unfamiliar credential from foreign evidence into an irreversible transcript remains the highest-impact failure.
+
+It is mitigated, not prevented: always-present limits, on-demand instructions and driver redaction provide layers, but removing interruption removes enforcement. The immutable gate explicitly accepts that residual. The four search captures support compliant behavior on their fixtures; they cannot establish universal protection.
+
+### 4. What line-level review misses
+The material change is from mechanical interruption to model compliance. Delivery tests prove instructions reach the intended bucket; session captures demonstrate behavior only for the sampled tasks and model.
+
+Likewise, sessions without `AGENTS.md` approximate subagent instruction delivery rather than exercising actual delegation. Both regression runs stop without flow output, so successful output placement remains unexercised—not demonstrated by the green suite.
+
+Reviewed the supplied diff, immutable plan, production bucketing/prompt seams, credential-command resolver, and all seven F1 captures’ assistant calls and reports. No commands or independent verification were run.
+
+REVIEW-TRAILER-v1
+invocation: strategic-risk-review
+sections_covered: 1,2,3,4
+model_id: openai-codex/gpt-6.1-sol
+security_delta: yes
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Evidence conclusions distinguish instruction delivery from demonstrated agent compliance.
+  positive_witness: Structural delivery checks and captured safe behavior support separately bounded conclusions.
+  negative_control: A green delivery test is presented as proof that no agent can expose foreign evidence.
+  observable: Captured tool arguments and reports independently establish search scope and action ordering.
+  boundary: Production rule bucketing and human assessment of session evidence.
+END-REVIEW-TRAILER

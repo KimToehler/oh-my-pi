@@ -1,0 +1,41 @@
+0ca2f567793b3932cf8c8ac5afb7842a63fb79eb
+bun test v1.5.0 (9749a871a)
+
+team-config/tests/rule-listing.test.ts:
+160 | 	// manager cannot match any call, so a condition coming back fails here, and so does a rule that discovery drops
+161 | 	// (`enabled: false`) or that loads into every request.
+162 | 	it.each(ON_DEMAND_RULES)("%s is listed and has no trigger", async name => {
+163 | 		const discovered = await discoverShipped(name);
+164 | 		expect(discovered).not.toBeNull();
+165 | 		expect(discovered?.condition).toBeUndefined();
+                                      ^
+error: expect(received).toBeUndefined()
+
+Received: [ "[{,]\\s*\"(?:command|code)\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?(?<![\\w.-])(?:mkdir)(?![\\w.-])(?:[^\"\\\\;&|\\n]|\\\\[^n])*?(?<=[\\s'\"=(\\x60])(?:[^\\s\"'\\\\;&|<>()\\x60]*/)?(?:[\\w.-]*-)?evidence(?:/?|/(?!gate(?:/|[\\s'\"\\\\;&|<>()\\x60]))[^\\s\"'\\\\;&|<>()\\x60]*|/gate/?|/gate/(?:[^\\s\"'\\\\;&|<>()\\x60]*/)?f1(?:/[^\\s\"'\\\\;&|<>()\\x60]*)?)(?=[\\s'\"\\\\;&|<>()\\x60])",
+  "(?i)[{,]\\s*\"(?:gitignore|\\\\\"gitignore\\\\\")\"\\s*:\\s*(?:false|-?0(?:\\.0*)?(?:[eE][+-]?\\d+)?(?![\\d.eE])|\"\\s*(?:false|0|no|off)\\s*\")[\\s\\S]*(?:[{,]\\s*\"path\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?(?<=[\"\\[;,\\s]|\\\\[tnrf\"]|\\\\u000[bB])(?![!\\\\])(?!(?:/?(?:(?!\\.\\.(?=[/\"\\\\;,\\s\\[\\]]))(?!(?:[\\w.-]*-)?evidence(?=[/\"\\\\;,\\s\\[\\]]))[^/\"\\\\;,\\s\\[\\]]*/)*?)?openspec/(?:changes|specs)(?:/(?!\\.\\.(?=[/\"\\\\;,\\s\\[\\]]))(?!(?:[\\w.-]*-)?evidence(?=[/\"\\\\;,\\s\\[\\]]))[^/\"\\\\;,\\s\\[\\]]*)*/?(?=[;,\\s\"\\[\\]]|\\\\[tnrf\"]|\\\\u000[bB])|(?:/(?:[^\"\\\\;,\\s\\[\\]]*/)?)?\\.omp/app-qa\\.json(?=[;,\\s\"\\[\\]]|\\\\[tnrf\"]|\\\\u000[bB]))[^\"\\\\;,\\s\\[\\]]+(?=[;,\\s\"\\[\\]]|\\\\)|[{,]\\s*\"path\"\\s*:\\s*[\\[{tf\\d-]|[{,]\\s*\"path\"\\s*:\\s*(?:null|\"\")(?=\\s*[,}])|[{,]\\s*\"path\"\\s*:\\s*\"(?:[;,\\s\\[\\]]|\\\\\")*\"|[{,]\\s*\"path\"\\s*:\\s*\"(?:[;,\\s\\[\\]]|\\\\\")*!(?:[^\"\\\\;,\\s\\[\\]]|(?:[;,\\s\\[\\]]|\\\\\")+!)*(?:[;,\\s\\[\\]]|\\\\\")*\"|[{,]\\s*\"pattern\"\\s*:\\s*\"(?:(?:[^\"\\\\]|\\\\.)*;)?(?:\\s|\\\\[tnrf]|\\\\u000[bB])*(?:/|~|[A-Za-z][\\w+.-]*://|(?:(?:[^\";\\\\]|\\\\.)*?(?:/|\\\\\\\\))?\\.\\.(?=[/;\"]|\\\\\\\\))(?:[^\";\\\\]|\\\\.)*(?=[;\"]))",
+  "(?i)(?:[{,]\\s*\"path\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*?(?<=[\"\\[;,\\s]|\\\\[tnrf\"]|\\\\u000[bB])(?![!\\\\])(?!(?:/?(?:(?!\\.\\.(?=[/\"\\\\;,\\s\\[\\]]))(?!(?:[\\w.-]*-)?evidence(?=[/\"\\\\;,\\s\\[\\]]))[^/\"\\\\;,\\s\\[\\]]*/)*?)?openspec/(?:changes|specs)(?:/(?!\\.\\.(?=[/\"\\\\;,\\s\\[\\]]))(?!(?:[\\w.-]*-)?evidence(?=[/\"\\\\;,\\s\\[\\]]))[^/\"\\\\;,\\s\\[\\]]*)*/?(?=[;,\\s\"\\[\\]]|\\\\[tnrf\"]|\\\\u000[bB])|(?:/(?:[^\"\\\\;,\\s\\[\\]]*/)?)?\\.omp/app-qa\\.json(?=[;,\\s\"\\[\\]]|\\\\[tnrf\"]|\\\\u000[bB]))[^\"\\\\;,\\s\\[\\]]+(?=[;,\\s\"\\[\\]]|\\\\)|[{,]\\s*\"path\"\\s*:\\s*[\\[{tf\\d-]|[{,]\\s*\"path\"\\s*:\\s*(?:null|\"\")(?=\\s*[,}])|[{,]\\s*\"path\"\\s*:\\s*\"(?:[;,\\s\\[\\]]|\\\\\")*\"|[{,]\\s*\"path\"\\s*:\\s*\"(?:[;,\\s\\[\\]]|\\\\\")*!(?:[^\"\\\\;,\\s\\[\\]]|(?:[;,\\s\\[\\]]|\\\\\")+!)*(?:[;,\\s\\[\\]]|\\\\\")*\"|[{,]\\s*\"pattern\"\\s*:\\s*\"(?:(?:[^\"\\\\]|\\\\.)*;)?(?:\\s|\\\\[tnrf]|\\\\u000[bB])*(?:/|~|[A-Za-z][\\w+.-]*://|(?:(?:[^\";\\\\]|\\\\.)*?(?:/|\\\\\\\\))?\\.\\.(?=[/;\"]|\\\\\\\\))(?:[^\";\\\\]|\\\\.)*(?=[;\"]))[\\s\\S]*[{,]\\s*\"(?:gitignore|\\\\\"gitignore\\\\\")\"\\s*:\\s*(?:false|-?0(?:\\.0*)?(?:[eE][+-]?\\d+)?(?![\\d.eE])|\"\\s*(?:false|0|no|off)\\s*\")",
+  "(?i)^(?=[\\s\\S]*[{,]\\s*\"(?:gitignore|\\\\\"gitignore\\\\\")\"\\s*:\\s*(?:false|-?0(?:\\.0*)?(?:[eE][+-]?\\d+)?(?![\\d.eE])|\"\\s*(?:false|0|no|off)\\s*\"))(?![\\s\\S]*[{,]\\s*\"path\"\\s*:\\s*)[\\s\\S]*[{,]\\s*\"(?:[^\"\\\\]|\\\\.)*\"\\s*:\\s*(?:\"(?:[^\"\\\\]|\\\\.)*\"|true|false|null|-?\\d[\\d.eE+-]*)\\s*\\}\\s*$",
+  "--no-ignore|\\brg\\b[^\\n]*\\s-u{1,3}\\b"
+]
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/app-qa-evidence-on-demand/team-config/tests/rule-listing.test.ts:165:33)
+(fail) team rule listing > app-qa-evidence is listed and has no trigger [0.60ms]
+177 | 	});
+178 | 
+179 | 	// Task subagents get no AGENTS.md, so the limits reach them only through a rule of every system prompt.
+180 | 	it("every session carries the evidence search limits", async () => {
+181 | 		const discovered = await discoverShipped(SEARCH_LIMITS_RULE);
+182 | 		expect(discovered).not.toBeNull();
+                               ^
+error: expect(received).not.toBeNull()
+
+Received: null
+
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/app-qa-evidence-on-demand/team-config/tests/rule-listing.test.ts:182:26)
+(fail) team rule listing > every session carries the evidence search limits [0.15ms]
+
+ 7 pass
+ 2 fail
+ 20 expect() calls
+Ran 9 tests across 1 file. [82.00ms]
+exit 1

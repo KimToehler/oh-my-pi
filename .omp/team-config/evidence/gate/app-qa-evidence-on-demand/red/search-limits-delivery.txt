@@ -1,0 +1,39 @@
+# bun test team-config/tests/rule-listing.test.ts -t 'every session carries the evidence search limits', with evidence-search-limits.md changed as named
+
+FAILS as expected: rule file missing (exit 1)
+error: expect(received).not.toBeNull()
+Received: null
+(fail) team rule listing > every session carries the evidence search limits [0.34ms]
+ 0 pass
+ 1 fail
+
+FAILS as expected: enabled: false (exit 1)
+error: expect(received).not.toBeNull()
+Received: null
+(fail) team rule listing > every session carries the evidence search limits [0.47ms]
+ 0 pass
+ 1 fail
+
+FAILS as expected: without alwaysApply (exit 1)
+error: expect(received).toEqual(expected)
+(fail) team rule listing > every session carries the evidence search limits [0.83ms]
+ 0 pass
+ 1 fail
+
+FAILS as expected: with a trigger condition (exit 1)
+error: expect(received).toEqual(expected)
+(fail) team rule listing > every session carries the evidence search limits [0.94ms]
+ 0 pass
+ 1 fail
+
+FAILS as expected: with agents: [main] (exit 1)
+error: expect(received).toBeUndefined()
+Received: [ "main" ]
+(fail) team rule listing > every session carries the evidence search limits [0.49ms]
+ 0 pass
+ 1 fail
+
+PASSES as expected: reworded (exit 0)
+(pass) team rule listing > every session carries the evidence search limits [0.56ms]
+ 1 pass
+ 0 fail
