@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "open-design": {
+      "type": "stdio",
+      "command": "bun",
+      "args": [
+        "/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-existing-design/.omp/team-config/evidence/gate/persona-workshop-existing-design/fixture/od-stub.ts",
+        "--scenario",
+        "task-undecided",
+        "--log",
+        "/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/pwed/task-undecided-e-stub-1797973585/app/od-stub.log",
+        "--preview-url",
+        "http://127.0.0.1:49921/pages/"
+      ]
+    }
+  }
+}

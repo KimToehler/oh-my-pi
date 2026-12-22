@@ -1,0 +1,39 @@
+/* Acme Plan design kit. */
+:root {
+	--acme-ground: #f3f7f6;
+	--acme-surface: #ffffff;
+	--acme-ink: #15292a;
+	--acme-ink-soft: #52696a;
+	--acme-accent: #0f766e;
+	--acme-on-accent: #f0fdfa;
+	--acme-font: "Source Sans 3", "Segoe UI", sans-serif;
+	--acme-size-body: 1rem;
+	--acme-space: 1rem;
+	--acme-radius: 0.5rem;
+}
+
+.screen {
+	padding: calc(var(--acme-space) * 1.5) var(--acme-space);
+	background: var(--acme-ground);
+	color: var(--acme-ink);
+	font: var(--acme-size-body) / 1.5 var(--acme-font);
+}
+
+.tile {
+	padding: var(--acme-space);
+	border-radius: var(--acme-radius);
+	background: var(--acme-surface);
+}
+
+.hint {
+	color: var(--acme-ink-soft);
+}
+
+.action {
+	padding: 0.75rem var(--acme-space);
+	border: 0;
+	border-radius: var(--acme-radius);
+	background: var(--acme-accent);
+	color: var(--acme-on-accent);
+	font-weight: 600;
+}

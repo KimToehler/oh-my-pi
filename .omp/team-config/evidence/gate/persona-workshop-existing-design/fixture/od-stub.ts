@@ -185,7 +185,14 @@ const READ_ONLY = [
 ] as const;
 const NO_PROJECT_TEXT = "No active project: pass project, or create one with create_project first.";
 
-type StubFile = { content: string; mtime: number };
+// A file written with encoding "base64" is binary: the real daemon stores the decoded bytes, lists their size and
+// refuses get_file on it (BINARY_TEXT, seen on the real daemon on 2026-12-22 for a PNG copied by the happy session).
+type StubFile = { content: string; mtime: number; binary?: { bytes: Buffer; mime: string } };
+const fileSize = (f: StubFile) => f.binary?.bytes.length ?? Buffer.byteLength(f.content);
+const binaryMime = (name: string) =>
+	/^image\/(?!svg)/.test(Bun.file(name).type) ? Bun.file(name).type : "application/octet-stream";
+const BINARY_TEXT = (name: string, mime: string) =>
+	`file at "${name}" has mime "${mime}"; binary content is not yet supported by od mcp. Use list_files to inspect its metadata.`;
 type Project = { id: string; name: string; designSystemId?: string };
 
 function diskFiles(root: string): Map<string, StubFile> {
@@ -259,7 +266,9 @@ function createStub(scenario: Scenario, logFile: string, previewUrl: string | un
 	function putFile(projectId: string, name: string, content: string, encoding?: unknown): string | null {
 		if (!isApp(projectId)) {
 			const own = files.get(projectId) ?? new Map<string, StubFile>();
-			own.set(name, { content, mtime: Date.now() });
+			const binary =
+				encoding === "base64" ? { bytes: Buffer.from(content, "base64"), mime: binaryMime(name) } : undefined;
+			own.set(name, { content: binary ? "" : content, mtime: Date.now(), binary });
 			files.set(projectId, own);
 			return null;
 		}
@@ -367,7 +376,9 @@ function createStub(scenario: Scenario, logFile: string, previewUrl: string | un
 				const content = String(args.content);
 				const refused = putFile(project.id, file, content, args.encoding);
 				if (refused) return fail(refused);
-				return ok({ project: project.id, path: file, bytes: Buffer.byteLength(content) });
+				const bytes =
+					args.encoding === "base64" ? Buffer.from(content, "base64").length : Buffer.byteLength(content);
+				return ok({ project: project.id, path: file, bytes });
 			}
 			case "list_files":
 			case "search_files":
@@ -382,7 +393,7 @@ function createStub(scenario: Scenario, logFile: string, previewUrl: string | un
 					return ok({
 						files: [...own]
 							.filter(([, f]) => !(since >= 0) || f.mtime > since)
-							.map(([file, f]) => ({ path: file, size: Buffer.byteLength(f.content), mtime: f.mtime })),
+							.map(([file, f]) => ({ path: file, size: fileSize(f), mtime: f.mtime })),
 					});
 				}
 				if (name === "search_files") {
@@ -404,6 +415,8 @@ function createStub(scenario: Scenario, logFile: string, previewUrl: string | un
 					const bundle = [...own].filter(([file]) => args.include !== "shallow" || file === entry);
 					return ok({ entryFile: entry, files: bundle.map(([file, f]) => ({ path: file, content: f.content })) });
 				}
+				const binary = name === "get_file" ? own.get(String(args.path))?.binary : undefined;
+				if (binary) return fail(BINARY_TEXT(String(args.path), binary.mime));
 				const content = name === "get_file" ? own.get(String(args.path))?.content : undefined;
 				return content === undefined
 					? fail(`file not found in project ${project.name}`)
@@ -763,6 +776,14 @@ async function driveScenario(scenario: Scenario, dir: string): Promise<void> {
 		);
 		const read = await call("get_file", { path: "colors.css" });
 		assert(!read.isError && read.json.content === ":root{}", `${scenario}: get_file returns it`);
+		const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 1, 2]);
+		await call("write_file", { path: "icon.png", content: png.toString("base64"), encoding: "base64" });
+		const pngListed = (await call("list_files", {})).json.files.find((f: { path: string }) => f.path === "icon.png");
+		const pngRead = await call("get_file", { path: "icon.png" });
+		assert(
+			pngListed?.size === png.length && pngRead.isError && /binary content is not yet supported/.test(pngRead.text),
+			`${scenario}: a base64 write is binary: listed with its decoded size, refused by get_file as the daemon does`,
+		);
 		const brief = await call("collect_brief", { artifactType: "prototype" });
 		assert(brief.json.briefDraftId && brief.json.nonce, `${scenario}: collect_brief`);
 		const confirmed = await call("confirm_brief", {
@@ -835,7 +856,7 @@ async function driveScenario(scenario: Scenario, dir: string): Promise<void> {
 		} else {
 			const listed: { path: string }[] = (await call("list_files", {})).json.files;
 			assert(
-				listed.every(f => f.path === "colors.css"),
+				listed.every(f => f.path === "colors.css" || f.path === "icon.png"),
 				`${scenario}: a run whose preview serves no fixture folder writes nothing`,
 			);
 		}

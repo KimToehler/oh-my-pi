@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "open-design": {
+      "type": "stdio",
+      "command": "bun",
+      "args": [
+        "/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-existing-design/.omp/team-config/evidence/gate/persona-workshop-existing-design/fixture/od-stub.ts",
+        "--scenario",
+        "app-none",
+        "--log",
+        "/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/pwed/none-1797971790/app/od-stub.log"
+      ]
+    }
+  }
+}

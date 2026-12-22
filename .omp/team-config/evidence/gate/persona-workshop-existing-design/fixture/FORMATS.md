@@ -13,6 +13,8 @@ A copy of the previous stub with its data files. Its old scenarios are unchanged
 - `app-listed`: no app project; also lists and reads `od://design-systems/acme-ds/DESIGN.md`.
 - `app-none`: no app project, the two stock systems only.
 
+In every scenario a `write_file` with `encoding: "base64"` stores the decoded bytes: `write_file` and `list_files` give their size, and `get_file` refuses the file with the real daemon's text (`file at "<path>" has mime "<mime>"; binary content is not yet supported by od mcp. ...`, `image/*` for images, else `application/octet-stream`), as the real daemon answered the happy session on 2026-12-22. Before this, the stub returned the base64 text from `get_file` and counted its length, and the `task-undecided` reruns stopped before `start_run` because the copies looked damaged (`f1/regression/task-undecided`, `f1/regression/task-undecided-e-stub`; RED in `red/fix/stub-binary-before.txt`).
+
 ## The app project's copy
 
 `app-kit` and `app-active` need `--app-dir SOMEWHERE/app-project`: at each stub start that folder is replaced by a copy of `app-project/` (`tasks/redesign-kit.css`, `redesign/heute.html`). It must lie outside the app repository, so the kit exists only in the design-tool project; `make-design-app.sh --od-stub-only` passes `DIR.od/app-project` for app repository `DIR`. `resolvedDir` is that path. Whatever the session wrote into the app project is there after the run and in `od-stub.log`; a restart of the stub replaces the folder, the log keeps the calls.

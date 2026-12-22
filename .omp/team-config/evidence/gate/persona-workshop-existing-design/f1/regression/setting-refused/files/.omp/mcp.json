@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "open-design": {
+      "type": "stdio",
+      "command": "bun",
+      "args": [
+        "/tmp/pwed-oe/.omp/team-config/evidence/gate/persona-workshop-skill/fixture/od-stub.ts",
+        "--scenario",
+        "setting-refused",
+        "--log",
+        "/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/pwed/setting-refused-1797972022/app/od-stub.log"
+      ]
+    }
+  }
+}
