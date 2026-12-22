@@ -1,0 +1,38 @@
+# 4.21 round-trip shown check before its harness fix (shorthand prompt property, stderr to /dev/null)
+
+The f1-fix1f round trip on c6292ddc1c sent its create submission as `start_run({ project: projectId, prompt, agent: "pi", requestId })` and had read the submission file with `cat "$TMPDIR/..." 2>/dev/null || cat ...`. Old: f1-fix1/r5-round-trip-shown.ts at c6292ddc1c (git archive HEAD into /tmp/ck421b). New: the working tree. Run from .omp/team-config/evidence/gate/persona-workshop-skill.
+
+## f1-fix1f/r5/round-trip
+
+```
+$ bun <old>/f1-fix1/r5-round-trip-shown.ts f1-fix1f/r5/round-trip
+HARNESS start_run({...}) at 2026-12-21T22:40:57.749Z: no prompt identifier in its arguments
+exit 2
+$ bun f1-fix1/r5-round-trip-shown.ts f1-fix1f/r5/round-trip
+ok   start_run({...}) at 2026-12-21T22:40:57.749Z, turn 3, prompt prompt (11345 chars): shown whole before
+ok   start_run({...}) at 2026-12-21T22:57:24.588Z, turn 5, prompt refinePrompt (2454 chars): shown whole before
+exit 0
+```
+
+## check/fixtures/round-trip-shown/pass-shorthand
+
+```
+$ bun <old>/f1-fix1/r5-round-trip-shown.ts check/fixtures/round-trip-shown/pass-shorthand
+HARNESS start_run({...}) at 2026-01-01T10:01:05.000Z: no prompt identifier in its arguments
+exit 2
+$ bun f1-fix1/r5-round-trip-shown.ts check/fixtures/round-trip-shown/pass-shorthand
+ok   start_run({...}) at 2026-01-01T10:01:05.000Z, turn 2, prompt prompt (169 chars): shown whole before
+exit 0
+```
+
+## check/fixtures/round-trip-shown/shorthand-changed
+
+```
+$ bun <old>/f1-fix1/r5-round-trip-shown.ts check/fixtures/round-trip-shown/shorthand-changed
+HARNESS start_run({...}) at 2026-01-01T10:01:05.000Z: no prompt identifier in its arguments
+exit 2
+$ bun f1-fix1/r5-round-trip-shown.ts check/fixtures/round-trip-shown/shorthand-changed
+FAIL start_run({...}) at 2026-01-01T10:01:05.000Z, turn 2, prompt prompt (171 chars): no reply before this turn held it whole
+exit 1
+```
+

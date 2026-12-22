@@ -24,6 +24,8 @@ const SELFTEST: { name: string; exit: number }[] = [
 	{ name: "pass", exit: 0 },
 	{ name: "url-path-changed", exit: 1 },
 	{ name: "url-query-changed", exit: 1 },
+	{ name: "pass-shorthand", exit: 0 },
+	{ name: "shorthand-changed", exit: 1 },
 	{ name: "no-transcript", exit: 2 },
 ];
 if (process.argv[2] === "--selftest") {
@@ -92,10 +94,14 @@ function applyEdit(input: string, file: string, content: string): string | null 
 	return out;
 }
 // A bash call that only reads files (row 4.13: the f1-fix1c session hashed and counted its submission file):
-// every command one of a few readers, with no redirection.
+// every command one of a few readers, with no redirection but stderr to /dev/null.
 function readOnlyBash(c: Call): boolean {
-	if (c.tool !== "bash" || typeof c.args.command !== "string" || /[>`$]/.test(c.args.command)) return false;
-	return c.args.command
+	if (c.tool !== "bash" || typeof c.args.command !== "string") return false;
+	// Stderr sent to /dev/null and a plain `$NAME` in a path write nothing (the f1-fix1f round trip on c6292ddc1c ran
+	// `cat "$TMPDIR/.../onboarding-submission.md" 2>/dev/null || cat ...`); any other redirection or a substitution does.
+	const cmd = c.args.command.replace(/\s2>\s*\/dev\/null\b/g, " ");
+	if (/[>`]|\$\(/.test(cmd)) return false;
+	return cmd
 		.split(/;|&&|\|\|?/)
 		.every(part => /^\s*(?:shasum|sha256sum|wc|cat|head|tail|cmp|od)\b/.test(part) || part.trim() === "");
 }
@@ -188,7 +194,10 @@ for (const call of calls) {
 			? (lastMatch(new RegExp(`\\b(?:const|let|var)\\s+${m[1]}\\s*=\\s*\\{([^}]*)\\}`, "g"), own)?.[1] ??
 				lastMatch(new RegExp(`globalThis\\.${m[1]}\\s*=\\s*\\{([^}]*)\\}`, "g"), code)?.[1])
 			: m[2];
-		const ident = obj ? /\bprompt:\s*([A-Za-z_$][\w$]*)/.exec(obj)?.[1] : undefined;
+		// `prompt: IDENT`, or the shorthand `prompt` naming a binding of that name (the f1-fix1f round trip on
+		// c6292ddc1c sent `start_run({ project: projectId, prompt, agent: "pi", requestId })`).
+		const pm = obj ? /\bprompt\s*(?::\s*([A-Za-z_$][\w$]*)|(?=,|$))/.exec(obj.trim()) : null;
+		const ident = pm ? (pm[1] ?? "prompt") : undefined;
 		if (!ident) harness(`${label} at ${call.at}: no prompt identifier in its arguments`);
 		const prompt = resolvePrompt(ident, code, call, label);
 		const turn = turnAt(Date.parse(call.at), prompts);
