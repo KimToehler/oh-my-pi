@@ -1,0 +1,6 @@
+Row 4.2 without its work: the facts of session base-1, which ran on the unchanged instructions of f650ae26f0bb3f8fee42c165df0b3204a99c2c8c, stand in place of each head session (written by qa/facts.sh from the kept capture, see guidance.md).
+$ node qa/check-evidence.mjs guidance <directory with f1/req-guidance.md from base-1>
+f1/req-guidance.md: session head-1 has the outcomes MISS, MET, MISS for conditions 1 to 3, planned is MET for all
+f1/req-guidance.md: session head-2 has the outcomes MISS, MET, MISS for conditions 1 to 3, planned is MET for all
+f1/req-guidance.md: session head-3 has the outcomes MISS, MET, MISS for conditions 1 to 3, planned is MET for all
+exit code 1
