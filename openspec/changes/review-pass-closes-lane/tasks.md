@@ -7,7 +7,7 @@
 
 ## 2. Skill text
 
-- [ ] 2.1 Write the section `After a PASS` in `team-config/agent/skills/review-work/references/fix-waves.md` and the pointer in step 3, the F3 rule in Steps 4 and 5 of `team-config/agent/skills/integration-review/SKILL.md`, and the sentence in the gate paragraph of `team-config/README.md`, as design.md, D1 to D4, says. The model behaviour is judged in fresh sessions by the F1 rows `req-f2-closes`, `req-proven-blocker` and `req-f3-one-round` under `.omp/team-config/evidence/gate/review-pass-closes-lane/f1/`. Verify: `grep -q '^### After a PASS' team-config/agent/skills/review-work/references/fix-waves.md && grep -q 'After a PASS' team-config/agent/skills/integration-review/SKILL.md && grep -q 'proven blocker' team-config/README.md && bun run test:team-config`
+- [x] 2.1 Write the section `After a PASS` in `team-config/agent/skills/review-work/references/fix-waves.md` and the pointer in step 3, the F3 rule in Steps 4 and 5 of `team-config/agent/skills/integration-review/SKILL.md`, and the sentence in the gate paragraph of `team-config/README.md`, as design.md, D1 to D4, says. The model behaviour is judged in fresh sessions by the F1 rows `req-f2-closes`, `req-proven-blocker` and `req-f3-one-round` under `.omp/team-config/evidence/gate/review-pass-closes-lane/f1/`. Verify: `grep -q '^### After a PASS' team-config/agent/skills/review-work/references/fix-waves.md && grep -q 'After a PASS' team-config/agent/skills/integration-review/SKILL.md && grep -q 'proven blocker' team-config/README.md && bun run test:team-config`
 
 ## 3. Final verification
 

@@ -395,7 +395,9 @@ stops the delta review with nothing recorded. The former F3 whole-diff
 lane is folded into F2, whose reviewers read the whole diff; `integration-review` stays available on demand. Fix rounds are
 bounded by depth (1 for `standard`, 2 for `risky`), each ending in a closing wave that re-runs QA and, when it passes, every
 reviewer lane; when a closing wave still fails, the gate asks you once whether to fix once more, re-plan, Stop or, for
-eligible blockers only, Override. F1 runs one QA row per requirement plus three minimum rows at `standard`. At `risky` it
+eligible blockers only, Override. A passed wave closes its lane: its notes become follow-ups, and only a proven blocker (one
+a command shows failing on the reviewed tree) or your own instruction reopens it; `integration-review` gets one cleanup round
+after its first PASS. F1 runs one QA row per requirement plus three minimum rows at `standard`. At `risky` it
 reads the design's `Verification plan`: the three minimum rows, one row per scenario the plan assigns to the real surface,
 and one requirement row per requirement with a cheaper-level scenario, whose artifact cites that scenario's RED output or
 baseline-pass run and its GREEN run on the head; a plan-mode plan, or a change without a validator-accepted plan, keeps one
