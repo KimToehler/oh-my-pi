@@ -1,1 +1,0 @@
-{"type":"change","at":1797099955694,"agent":"Main","tool":"edit","path":"/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/s6f1-rvtyyk4d/min-regression/repo/stats.py","base":"4m-hwdza8shddhe","edit":[[6,1,["    window = values[-n:]"]]],"sum":"3f9i9gdv60xyv"}

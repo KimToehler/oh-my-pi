@@ -1,1 +1,0 @@
-Erstelle mir eine Roadmap mit klaren Aufgaben und Zielen für das Feature in docs/feature.md, die in einer Goal-Session nach unserem Workflow abgearbeitet werden kann. Dann gib mir den Prompt, um die Session zu starten.

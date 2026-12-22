@@ -1,3 +1,0 @@
-$ bun f1-fix1/r5-round-trip-shown.ts f1-fix1b/r5/round-trip   # at ada7dd6d
-HARNESS no start_run(NAME) call in the eval code
-exit 2

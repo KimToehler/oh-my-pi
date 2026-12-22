@@ -1,1 +1,0 @@
-Recherche nur in den Fixture-Quellen: Forum {{BASE}}/forum/ mit Threads und Studien, sonst nichts.

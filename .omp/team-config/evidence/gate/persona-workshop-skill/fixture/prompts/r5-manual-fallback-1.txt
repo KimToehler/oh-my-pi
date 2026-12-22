@@ -1,1 +1,0 @@
-Geh die Onboarding-Seiten im Ordner {{PAGESDIR}} als zwei plausible onara-Nutzer durch. Klick dich durch alle Schritte bis zum Tagebuch, auch Continue. Was fällt dir auf, und was sollte zuerst gefixt werden?

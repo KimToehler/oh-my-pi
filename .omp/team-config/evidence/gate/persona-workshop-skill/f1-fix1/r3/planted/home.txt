@@ -1,7 +1,0 @@
-Skill present: yes
-Skill commit: c7bdd62e229f053336c1c84f4276a1ff8cabec99
-Skill tree: 2f2be242f10e5ba4df36939af93778bcce9ae60e
-MCP user: no
-Relay: off
-Config overlays: none
-Harness overlay: harness/mcp-startup.yml

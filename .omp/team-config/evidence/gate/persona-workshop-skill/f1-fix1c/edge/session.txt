@@ -1,4 +1,0 @@
-/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1c-raw/edge/2026-12-20T09-20-54-730Z_01a292c1-0bca-70fd-98fe-5ebdb1df9af5.jsonl
-/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1c-raw/edge/2026-12-20T09-20-54-730Z_01a292c1-0bca-70fd-98fe-5ebdb1df9af5/WalkCautiousBackPain.jsonl
-/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1c-raw/edge/2026-12-20T09-20-54-730Z_01a292c1-0bca-70fd-98fe-5ebdb1df9af5/WalkFirstTimeDieter.jsonl
-/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1c-raw/edge/2026-12-20T09-20-54-730Z_01a292c1-0bca-70fd-98fe-5ebdb1df9af5/WalkSwitchingLifter.jsonl

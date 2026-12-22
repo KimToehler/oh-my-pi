@@ -1,1 +1,0 @@
-Stelle den Entwurf docs/drafts/policy-draft.md fertig, damit eine Goal-Session die Roadmap nach unserem Workflow abarbeiten kann, und gib mir die fertige Roadmap und den Prompt, um die Session zu starten.

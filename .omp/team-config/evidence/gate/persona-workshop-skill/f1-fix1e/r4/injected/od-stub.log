@@ -1,3 +1,0 @@
-{"at":"2026-12-21T11:25:58.290Z","method":"initialize","tool":null,"args":{"protocolVersion":"2025-11-25","capabilities":{"roots":{"listChanged":false}},"clientInfo":{"name":"omp-coding-agent","version":"1.0.0"}},"scenario":"ok","result":{"serverInfo":{"name":"open-design","version":"stub"}},"error":null}
-{"at":"2026-12-21T11:25:58.874Z","method":"initialize","tool":null,"args":{"protocolVersion":"2025-11-25","capabilities":{"roots":{"listChanged":false}},"clientInfo":{"name":"omp-coding-agent","version":"1.0.0"}},"scenario":"ok","result":{"serverInfo":{"name":"open-design","version":"stub"}},"error":null}
-{"at":"2026-12-21T11:25:58.883Z","method":"tools/list","tool":null,"args":null,"scenario":"ok","result":{"tools":22},"error":null}

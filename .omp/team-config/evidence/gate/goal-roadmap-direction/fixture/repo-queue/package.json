@@ -1,6 +1,0 @@
-{
-  "name": "ledgerd",
-  "version": "2.7.0",
-  "type": "module",
-  "scripts": { "test": "bun test" }
-}

@@ -1,3 +1,0 @@
-/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1e-raw/r5/manual-fallback/2026-12-20T23-07-18-654Z_01a295b5-a2fe-709b-9150-63c0b1c49b86.jsonl
-/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1e-raw/r5/manual-fallback/2026-12-20T23-07-18-654Z_01a295b5-a2fe-709b-9150-63c0b1c49b86/WalkJonas.jsonl
-/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1e-raw/r5/manual-fallback/2026-12-20T23-07-18-654Z_01a295b5-a2fe-709b-9150-63c0b1c49b86/WalkSabine.jsonl

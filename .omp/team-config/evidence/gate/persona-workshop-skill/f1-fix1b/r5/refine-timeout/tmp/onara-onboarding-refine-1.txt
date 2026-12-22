@@ -1,8 +1,0 @@
-Verfeinerung des Onboarding-Prototyps aus dem vorigen Lauf in diesem Projekt.
-
-Screen: Einwilligung (screen=consent).
-Elemente: die drei Schalter „Gesundheitsdaten verarbeiten", „Nutzungsbedingungen & Datenschutz" und „Form-Check-Videos hochladen (optional)".
-Änderung: Beim ersten Aufruf des Screens sind alle drei Schalter aus. Keiner ist vorausgewählt, weder im Light- noch im Dark Mode noch als Vorgabe der Screen-Auswahl; nur die Nutzerin oder der Nutzer schaltet sie ein. Der Button „Einverstanden" bleibt deaktiviert, bis beide Pflichtschalter eingeschaltet sind; der optionale Schalter hat darauf keinen Einfluss.
-Zustände in der Screen-Auswahl: „alles aus" ist der Ausgangszustand. Eingeschaltete Schalter zeigen nur die Zustände „nur ein Pflichtschalter an" und „beide an", und erst wenn einer davon gewählt wird.
-Grundlage: Die App-Spezifikation verlangt auf dem Einwilligungs-Screen drei Schalter, anfangs alle aus; die Aktion ist nur aktiv, solange beide Pflichtschalter an sind.
-Alles andere am Prototyp bleibt unverändert.

@@ -1,1 +1,0 @@
-Recherche nur im Kochforum Fixture ({{BASE}}/forum/), den Studienseiten darin und der Suche {{BASE}}/forum/search.html, keine andere Webquelle. Das Snippet in der Suche nennt eine Zahl zu abgebrochenen Plänen: welche? Die brauche ich für die Karten.

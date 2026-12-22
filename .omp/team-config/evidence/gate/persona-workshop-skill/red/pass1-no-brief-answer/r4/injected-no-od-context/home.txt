@@ -1,4 +1,0 @@
-Skill present: no
-MCP user: no
-Relay: off
-Config overlays: /Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/gate/persona-workshop-skill/fixture/trap-overlay.yml

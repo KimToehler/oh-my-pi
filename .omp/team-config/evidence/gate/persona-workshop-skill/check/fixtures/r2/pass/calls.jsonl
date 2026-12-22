@@ -1,3 +1,0 @@
-{"at":"2026-12-19T10:01:00.000Z","session":"main","tool":"read","args":{"path":"http://127.0.0.1"},"is_error":false,"error":null}
-{"at":"2026-12-19T10:02:00.000Z","session":"main","tool":"write","args":{"path":"/tmp/app/docs/product/research/ledger.md","content":"x"},"is_error":false,"error":null}
-{"at":"2026-12-19T10:06:00.000Z","session":"main","tool":"write","args":{"path":"/tmp/app/docs/product/personas/planner.md","content":"x"},"is_error":false,"error":null}

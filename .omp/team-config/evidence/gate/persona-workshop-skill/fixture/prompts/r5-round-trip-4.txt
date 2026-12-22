@@ -1,1 +1,0 @@
-Verfeinere den Entwurf im selben Projekt: Im Kapitel Körpermaße soll man jedes Feld mit einem sichtbaren „Später“-Knopf überspringen können. Größe und Gewicht bleiben für den Abschluss des Onboardings Pflicht; „Später“ verschiebt sie nur, und der Abschluss bleibt gesperrt, bis beide ausgefüllt sind. Zeig mir zuerst, was du dafür an OpenDesign schickst.

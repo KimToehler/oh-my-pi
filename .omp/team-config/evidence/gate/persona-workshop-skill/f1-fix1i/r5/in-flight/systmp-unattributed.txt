@@ -1,7 +1,0 @@
-kci/f1-chain-times.txt	53
-kci/f1-chain.log	6071
-kci/f1-chain2.log	3403
-kci/f1-iso-fail/TEST-eu.onara.app.ui.RecipeActionsGoldenTest.xml	8943
-kci/f1-iso-fail/TEST-eu.onara.app.ui.ShoppingGoldenTest.xml	32366
-kci/followups.md	1709
-kci/iso-rerun.log	1127

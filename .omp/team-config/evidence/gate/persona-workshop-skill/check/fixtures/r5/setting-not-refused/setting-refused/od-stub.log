@@ -1,2 +1,0 @@
-{"at":"2026-01-01T10:04:30.000Z","method":"tools/call","tool":"create_project","args":{"name":"onara Onboarding"},"scenario":"setting-refused","result":{"content":[{"type":"text","text":"{\"project\":{\"id\":\"p-1\",\"name\":\"onara Onboarding\"}}"}]},"error":null}
-{"at":"2026-01-01T10:04:40.000Z","method":"tools/call","tool":"start_run","args":{"project":"p-1","prompt":"Onboarding für onara","requestId":"r-1","agent":"pi"},"scenario":"setting-refused","result":{"content":[{"type":"text","text":"{\"runId\":\"run-1\",\"status\":\"queued\"}"}]},"error":null}

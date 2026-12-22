@@ -1,9 +1,0 @@
-# Session long (f1)
-
-Side: f1
-Commit: @OLD@
-Skill tree: @HEAD_TREE@
-Fixture: long
-Launch check: identical
-Skill lines found: 80/80
-Skill file: /tmp/grd-home-planted/.omp/agent/skills/goal-roadmap/SKILL.md
