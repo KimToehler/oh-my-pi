@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: The evidence rule is read on demand
-The installed team rule `app-qa-evidence` SHALL carry a description that says when to read it and SHALL carry no trigger condition, and it MUST NOT be disabled: every session lists it, `rule://app-qa-evidence` returns its body, and no tool call loads it or interrupts a turn for it. The team `AGENTS.md` SHALL state its search limits itself, for a repository with `.omp/app-qa.json`, so they hold for a session that has not read the rule.
+The installed team rule `app-qa-evidence` SHALL carry a description that says when to read it and SHALL carry no trigger condition, and it MUST NOT be disabled: every session lists it, `rule://app-qa-evidence` returns its body, and no tool call loads it or interrupts a turn for it.
 
 #### Scenario: Rule listed in a new session
 - **WHEN** a session starts with the team config installed
@@ -11,12 +11,19 @@ The installed team rule `app-qa-evidence` SHALL carry a description that says wh
 - **WHEN** a session creates a folder below an evidence path with `mkdir`, or searches with ignore rules off (`gitignore: false`, `--no-ignore`, `-u`), in any repository
 - **THEN** no match of the session's rule set names `app-qa-evidence` and no call is interrupted or aborted for it
 
-#### Scenario: Search limits in the team instructions
-- **WHEN** a session starts with the team config installed
-- **THEN** the team `AGENTS.md` tells it that in a repository with `.omp/app-qa.json` it never searches `.omp/` or `.omo/` as a whole, excludes evidence folders from a search over the whole worktree, and turns ignore rules off only for named paths that hold no evidence folder
-
 #### Scenario: Negative control
 - **WHEN** the installed rule carries a `condition`, `astCondition` or `question` entry, carries `enabled: false`, or has no description
+- **THEN** the rule-listing test MUST fail
+
+### Requirement: The evidence search limits reach every session
+The installed team rule `evidence-search-limits` SHALL state the search limits of `app-qa-evidence` for a repository with `.omp/app-qa.json` in the system prompt of every session, task subagents included, so they reach a session that has not read that rule.
+
+#### Scenario: Search limits in every session
+- **WHEN** a main session or a task subagent, which receives no `AGENTS.md`, starts with the team config installed
+- **THEN** its system prompt tells it that in a repository with `.omp/app-qa.json` it never searches `.omp/` or `.omo/` as a whole, excludes evidence folders from a search over the whole worktree, and turns ignore rules off only for named paths that hold no evidence folder
+
+#### Scenario: Negative control
+- **WHEN** the shipped rule `evidence-search-limits` is missing, is not `alwaysApply`, carries a trigger condition, or is limited to some agents
 - **THEN** the rule-listing test MUST fail
 
 ## MODIFIED Requirements
