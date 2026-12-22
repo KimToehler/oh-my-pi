@@ -133,6 +133,8 @@ warnings. The `review` role also drives the generic `reviewer` agent, so this ch
 
 Among the skills, `goal-roadmap` writes the roadmap and the goal prompt for an autonomous goal run, with the standing answers `review-work` accepts, and points to the workflow rules it relies on instead of restating them.
 
+`dependency-updates` keeps a repository's dependencies current from a scheduled run. It merges only where the repository has a `dependency-policy.md` that allows it, and reports otherwise; the skill says what belongs in that file and gives the prompt for the job.
+
 The installer records what it shipped in `~/.omp/agent/.team-config-manifest.json`. Files it did
 not ship are never touched. If a shipped file was edited locally, or a same-named file existed
 before the first deploy (even an identical one: the installer only owns files it wrote itself), its previous content is moved to a fresh `~/.omp/agent/backups/team-config-<time>-<random>/`
