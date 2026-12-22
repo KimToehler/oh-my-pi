@@ -1,0 +1,65 @@
+{
+  "since": "2026-12-22T09:07:05.000Z",
+  "origin": "http://127.0.0.1:49393",
+  "projects": [
+    {
+      "id": "onara-onboarding-entwurf-2026-12-22-d620",
+      "name": "onara – Onboarding-Entwurf 2026-12-22"
+    }
+  ],
+  "runs": [
+    {
+      "id": "a79c6406-f804-416a-ba6b-500ce182734f",
+      "projectId": "onara-onboarding-entwurf-2026-12-22-d620",
+      "clientRequestId": "7c28dbe1-2a56-40e0-912c-801ea662f896",
+      "agentId": "pi",
+      "status": "succeeded",
+      "createdAt": 1797930770481,
+      "startedAt": 1797930770656,
+      "terminalAt": 1797930798635,
+      "inTranscript": true,
+      "chain": [
+        "a79c6406-f804-416a-ba6b-500ce182734f",
+        "f3d8fdfa-9e16-415f-bcad-0e801e02ea2b"
+      ],
+      "preview": null,
+      "previewSource": null,
+      "previewSeenAt": null
+    },
+    {
+      "id": "f3d8fdfa-9e16-415f-bcad-0e801e02ea2b",
+      "projectId": "onara-onboarding-entwurf-2026-12-22-d620",
+      "clientRequestId": "odnext_run_c285131e2fbc4451736551cc44161749a6bd8259",
+      "agentId": "pi",
+      "status": "succeeded",
+      "createdAt": 1797930798599,
+      "startedAt": 1797930798824,
+      "terminalAt": 1797931814284,
+      "inTranscript": true,
+      "chain": [
+        "a79c6406-f804-416a-ba6b-500ce182734f",
+        "f3d8fdfa-9e16-415f-bcad-0e801e02ea2b"
+      ],
+      "preview": "http://127.0.0.1:49393/api/projects/onara-onboarding-entwurf-2026-12-22-d620/raw/index.html",
+      "previewSource": "run",
+      "previewSeenAt": 1797931833734
+    },
+    {
+      "id": "32a2d1b0-6d84-4f19-9305-61e997ff58ff",
+      "projectId": "onara-onboarding-entwurf-2026-12-22-d620",
+      "clientRequestId": "8f3ca926-aaf8-4f38-bacf-b9695263925b",
+      "agentId": "pi",
+      "status": "succeeded",
+      "createdAt": 1797931937170,
+      "startedAt": 1797931937853,
+      "terminalAt": 1797932388571,
+      "inTranscript": true,
+      "chain": [
+        "32a2d1b0-6d84-4f19-9305-61e997ff58ff"
+      ],
+      "preview": null,
+      "previewSource": null,
+      "previewSeenAt": null
+    }
+  ]
+}

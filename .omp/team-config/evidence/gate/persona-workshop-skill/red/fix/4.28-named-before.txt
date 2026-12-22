@@ -1,0 +1,5 @@
+# 4.28 RED: namedBySession of fixture/run-session.ts at 3732a1b1b1 (old) and in the worktree (new), on the file the f1-fix1h round trip copied into systmp/ and on the round trip's main transcript
+$ old: namedBySession("kci/green/ui/TEST-eu.onara.app.ui.shell.ShellRailTest.xml", <../../persona-workshop-skill-local/f1-fix1h-raw/r5/round-trip/*.jsonl>)
+true
+$ new: namedBySession("kci/green/ui/TEST-eu.onara.app.ui.shell.ShellRailTest.xml", <../../persona-workshop-skill-local/f1-fix1h-raw/r5/round-trip/*.jsonl>)
+false

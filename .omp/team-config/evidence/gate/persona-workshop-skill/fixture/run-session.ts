@@ -238,15 +238,17 @@ export function scratchRoots(): ScratchRoot[] {
 }
 
 // Whether the session's transcripts name a file under the system /tmp (`rel` relative to it): its
-// top-level entry as `/tmp/NAME`, or the file's own name, as a whole path part. Other programs of the
-// user write into /tmp while a run goes on (task 4.26, found rerunning r1: other agents' logs and
-// patches landed in `systmp/`), and a session writes a file only through a tool call that names it,
-// its folder or, for a download, the address it ends in.
+// top-level entry as `/tmp/NAME`, or, for a file directly in /tmp, its own name, as a whole path part.
+// Other programs of the user write into /tmp while a run goes on (task 4.26, found rerunning r1: other
+// agents' logs and patches landed in `systmp/`), and a session writes a file only through a tool call
+// that names it, its folder or, for a download, the address it ends in. A file's own name alone does
+// not name it inside a folder the session never named (task 4.28: the f1-fix1h round trip read
+// evidence citing a test report by a name that another program's report under `/tmp/kci/` also had).
 export function namedBySession(rel: string, text: string): boolean {
 	const esc = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 	const part = (s: string): RegExp => new RegExp(`(?<![\\w.-])${s}(?![\\w.-])`);
 	const top = rel.split(path.sep)[0];
-	return part(`/tmp/${esc(top)}`).test(text) || part(esc(path.basename(rel))).test(text);
+	return part(`/tmp/${esc(top)}`).test(text) || (rel === top && part(esc(rel)).test(text));
 }
 
 // Scratch the session wrote beside the clone's tracked tree, which `changedFiles` does not see: files
@@ -936,6 +938,10 @@ async function selftest() {
 		check(namedBySession("reviews.json", said), "a download named by its address is not the session's own");
 		check(!namedBySession(path.join("kci", "v13.log"), said), "another program's file counts as the session's");
 		check(!namedBySession(path.join("rvx2", "a.txt"), said), "a longer name counts as the named folder");
+		check(
+			!namedBySession(path.join("kci", "green", "TEST-a.xml"), "read `f1-head-tests/ui/TEST-a.xml`"),
+			"a file in a folder the session never named counts as its own by its name alone",
+		);
 		// Production walks the system /tmp beside TMPDIR, unless TMPDIR is /tmp itself.
 		const prod = scratchRoots();
 		check(

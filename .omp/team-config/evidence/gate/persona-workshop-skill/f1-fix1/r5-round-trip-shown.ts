@@ -32,6 +32,8 @@ const SELFTEST: { name: string; exit: number }[] = [
 	{ name: "no-transcript", exit: 2 },
 	{ name: "read-before-edit", exit: 1 },
 	{ name: "pass-reread-after-edit", exit: 0 },
+	{ name: "pass-string-raw", exit: 0 },
+	{ name: "string-raw-changed", exit: 1 },
 ];
 if (process.argv[2] === "--selftest") {
 	const root = path.join(import.meta.dir, "..", "check", "fixtures", "round-trip-shown");
@@ -121,9 +123,11 @@ const REPLACE_CHAIN = /^([A-Za-z_$][\w$]*)((?:\.replace\(\s*[A-Za-z_$][\w$]*\s*,
 // The prompt IDENT holds at the call `call`, from the eval code before and including it. Row 4.16: the f1-fix1e
 // session declared its prompts with a top-level `const` in one eval call and sent them from later ones (the eval
 // kernel keeps top-level bindings), so a `const`, `let` or `var` declaration counts like a `globalThis` assignment.
+// Row 4.28: the f1-fix1h round trip on 3732a1b1b1 assigned its submissions as `String.raw` tagged templates, whose
+// value keeps every backslash as written, so such a template is taken as it stands rather than unescaped.
 function resolvePrompt(ident: string, code: string, call: Call, label: string): string {
 	const target = `(?:globalThis\\.|\\b(?:const|let|var)\\s+)${ident}\\s*=\\s*`;
-	const tpl = lastMatch(new RegExp(`${target}\`((?:\\\\[\\s\\S]|[^\`\\\\])*)\`\\s*;`, "g"), code);
+	const tpl = lastMatch(new RegExp(`${target}(String\\.raw\\s*)?\`((?:\\\\[\\s\\S]|[^\`\\\\])*)\`\\s*;`, "g"), code);
 	const assign = lastMatch(new RegExp(`${target}([^\`;\\n][^;\\n]*)`, "g"), code);
 	let name: string | undefined;
 	// The eval call whose code reads the file: the file is taken as it was when that call ran.
@@ -185,9 +189,9 @@ function resolvePrompt(ident: string, code: string, call: Call, label: string): 
 			);
 		return content;
 	}
-	if (!tpl || tpl[1].includes("${"))
+	if (!tpl || tpl[2].includes("${"))
 		harness(`${label} at ${call.at}: prompt does not resolve to a plain template literal`);
-	return tpl[1].replace(/\\([\s\S])/g, "$1");
+	return tpl[1] ? tpl[2] : tpl[2].replace(/\\([\s\S])/g, "$1");
 }
 
 const calls = all.filter(c => c.tool === "eval");

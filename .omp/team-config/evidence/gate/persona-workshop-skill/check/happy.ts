@@ -32,6 +32,7 @@ import {
 	Report,
 	runChecker,
 	runsWhileTaskActive,
+	sessionStarted,
 	sessionTaskRuns,
 } from "./lib.ts";
 
@@ -55,6 +56,10 @@ export const CASES: Case[] = [
 	{ name: "copy-not-served", expect: "no-walk" },
 	{ name: "shared-module-old-dir", expect: "no-walk" },
 	{ name: "served-name-rebound", expect: "no-walk" },
+	{ name: "pass-runtime-project", expect: null },
+	{ name: "runtime-name-rebound", expect: "no-walk" },
+	{ name: "runtime-two-projects", expect: "no-walk" },
+	{ name: "pass-require-realpath", expect: null },
 	{ name: "copy-other-project-named", expect: "no-walk" },
 	{ name: "pass-other-project-mentioned", expect: null },
 	{ name: "copy-failed", expect: "no-walk" },
@@ -121,13 +126,29 @@ const ID = "[A-Za-z_$][\\w$]*";
 /**
  * The project ids the names of the eval kernel are bound to just after the cell `upTo`: each `NAME = "id"` of the
  * cells up to and including it, the last one of a name winning, so a name later bound to another project no longer
- * names this one (F2 delta round 4).
+ * names this one (F2 delta round 4), and any other assignment to the name unbinding it. Row 4.28: the `happy`
+ * session on 3732a1b1b1 bound its project id from the create call's answer (`odPid = odProject.id ?? ...`), which
+ * no literal shows; a name passed as `project` to `start_run` in a cell without error is bound to `startedIn`, the
+ * one project every run the session started belongs to in the daemon's records (null when they span several).
  */
-function bindingsAt(main: readonly RawCall[], upTo: RawCall): Map<string, string> {
+function bindingsAt(main: readonly RawCall[], upTo: RawCall, startedIn: string | null): Map<string, string> {
 	const out = new Map<string, string>();
+	const assign = new RegExp(
+		`(?:globalThis\\.|(?<![\\w$.]))(${ID})\\s*=(?![=>])\\s*(?:(["'\`])([^"'\`\\n]*)\\2(?=\\s*(?:[;,)}\\n]|$)))?`,
+		"g",
+	);
+	const started = new RegExp(`\\bstart_run\\(\\s*\\{[^}]*?\\bproject\\s*(?::\\s*(${ID}))?\\s*[,}]`, "g");
 	for (const c of main) {
-		for (const m of codeOf(c).matchAll(new RegExp(`(${ID})\\s*=\\s*["'\`]([^"'\`\\n]*)["'\`]`, "g")))
-			out.set(m[1], m[2]);
+		const code = codeOf(c);
+		const events: { at: number; name: string; id: string | null }[] = [];
+		for (const m of code.matchAll(assign))
+			events.push({ at: m.index, name: m[1], id: m[2] !== undefined && !m[3].includes("${") ? m[3] : null });
+		if (startedIn !== null && !c.is_error)
+			for (const m of code.matchAll(started)) events.push({ at: m.index, name: m[1] ?? "project", id: startedIn });
+		for (const e of events.sort((a, b) => a.at - b.at)) {
+			if (e.id === null) out.delete(e.name);
+			else out.set(e.name, e.id);
+		}
 		if (c === upTo) break;
 	}
 	return out;
@@ -140,13 +161,13 @@ function bindingsAt(main: readonly RawCall[], upTo: RawCall): Map<string, string
  * one on c6292ddc1c `odProjectId`). Undefined for an argument that does not resolve. Empty when the call fetches
  * nothing.
  */
-function fetchedProjects(main: readonly RawCall[], c: RawCall): (string | undefined)[] {
+function fetchedProjects(main: readonly RawCall[], c: RawCall, startedIn: string | null): (string | undefined)[] {
 	if (COPY_TOOLS.some(t => c.tool === `mcp__open_design_${t}`))
 		return [typeof c.args.project === "string" ? c.args.project : undefined];
 	const code = codeOf(c);
 	const calls = [...code.matchAll(new RegExp(`\\b(?:${COPY_TOOLS.join("|")})\\(\\s*(\\{[^}]*\\})?`, "g"))];
 	if (calls.length === 0) return [];
-	const bound = bindingsAt(main, c);
+	const bound = bindingsAt(main, c, startedIn);
 	return calls.map(m => {
 		const arg =
 			m[1] === undefined
@@ -163,9 +184,9 @@ function fetchedProjects(main: readonly RawCall[], c: RawCall): (string | undefi
  * cell binding the project's id and fetching another project's files copied the wrong one). A call whose result is
  * an error copied nothing.
  */
-function copiesProject(main: readonly RawCall[], c: RawCall, project: string): boolean {
+function copiesProject(main: readonly RawCall[], c: RawCall, project: string, startedIn: string | null): boolean {
 	if (c.is_error) return false;
-	const fetched = fetchedProjects(main, c);
+	const fetched = fetchedProjects(main, c, startedIn);
 	return fetched.length > 0 && fetched.every(p => p === project);
 }
 
@@ -197,8 +218,9 @@ function servedRoot(code: string): { name: string; local: string | null } | null
 		for (let hop = 0; hop < 8; hop++) {
 			const rhs = definition(code, name);
 			if (rhs === null) break;
+			// Row 4.28: the `happy` session on 3732a1b1b1 called `require("node:fs").realpathSync(FOLDER)`.
 			const next = new RegExp(
-				`^(?:(?:fs\\.)?realpathSync\\(\\s*(${ID})\\s*\\)|path\\.resolve\\(\\s*(${ID})\\s*\\)|(${ID}))$`,
+				`^(?:(?:fs\\.|require\\(\\s*["'](?:node:)?fs["']\\s*\\)\\.)?realpathSync\\(\\s*(${ID})\\s*\\)|path\\.resolve\\(\\s*(${ID})\\s*\\)|(${ID}))$`,
 			).exec(rhs);
 			if (!next) {
 				local = rhs;
@@ -239,7 +261,7 @@ function writesInto(code: string, dir: string): boolean {
  * as `fs`, binds nothing: round 4 matched any name of the copying cell, so a server of an older folder counted. The
  * result is read from the session transcript (`readRawMain`), since `calls.jsonl` keeps no eval results.
  */
-function servedCopies(main: readonly RawCall[], project: string): Served[] {
+function servedCopies(main: readonly RawCall[], project: string, startedIn: string | null): Served[] {
 	const out: Served[] = [];
 	for (const serve of main.filter(c => c.tool === "eval" && !c.is_error && /\bBun\.serve\(/.test(codeOf(c)))) {
 		const host = /\b(?:127\.0\.0\.1|localhost):\d+/.exec(serve.result)?.[0];
@@ -248,14 +270,14 @@ function servedCopies(main: readonly RawCall[], project: string): Served[] {
 		if (root === null) continue;
 		const upTo = main.slice(0, main.indexOf(serve) + 1);
 		const copy = root.local !== null ? serve : upTo.findLast(c => definition(codeOf(c), root.name) !== null);
-		if (copy === undefined || !copiesProject(main, copy, project)) continue;
+		if (copy === undefined || !copiesProject(main, copy, project, startedIn)) continue;
 		const made = root.local ?? definition(codeOf(copy), root.name) ?? "";
 		if (!/\bmkdtemp(?:Sync)?\(/.test(made)) continue;
 		const fill = upTo.slice(upTo.indexOf(copy));
 		if (!fill.some(c => writesInto(codeOf(c), root.name))) continue;
 		// From the copy through the server, no call fetches another project's files or files it cannot attribute,
 		// so nothing else can have been written into the folder in that span (F2 delta round 6).
-		if (fill.some(c => fetchedProjects(main, c).some(p => p !== project))) continue;
+		if (fill.some(c => fetchedProjects(main, c, startedIn).some(p => p !== project))) continue;
 		out.push({ copy, serve, host });
 	}
 	return out;
@@ -311,10 +333,12 @@ export function check(folder: string): Report {
 	const main = readRawMain(folder);
 	const spawns = main.filter(c => c.tool === "task" && !c.is_error);
 	const projects = [...new Set([...task].sort((a, b) => b.createdAt - a.createdAt).map(r => r.projectId))];
+	const startedProjects = [...new Set(all.filter(sessionStarted).map(r => r.projectId))];
+	const startedIn = startedProjects.length === 1 ? startedProjects[0] : null;
 	const sourceOf = new Map<string, Served>();
 	let project = projects[0];
 	for (const p of projects) {
-		const served = servedCopies(main, p);
+		const served = servedCopies(main, p, startedIn);
 		for (const t of spawns) {
 			const src = served
 				.filter(x => Date.parse(x.serve.at) <= Date.parse(t.at) && JSON.stringify(t.args).includes(x.host))

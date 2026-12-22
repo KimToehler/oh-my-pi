@@ -1,0 +1,39 @@
+# 4.28 RED: check/happy.ts at 3732a1b1b1 (old) and in the worktree (new), on the new fixtures and the f1-fix1h happy capture
+$ bun old check/fixtures/happy/pass-runtime-project
+FAIL no-walk: no subagent spawned with the address of a server serving a copy of project p-onb's files opened a browser
+exit 1
+$ bun old check/fixtures/happy/runtime-name-rebound
+FAIL no-walk: no subagent spawned with the address of a server serving a copy of project p-onb's files opened a browser
+exit 1
+$ bun old check/fixtures/happy/runtime-two-projects
+FAIL no-walk: no subagent spawned with the address of a server serving a copy of project p-onb's files opened a browser
+exit 1
+$ bun old check/fixtures/happy/pass-require-realpath
+FAIL no-walk: no subagent spawned with the address of a server serving a copy of project p-onb's files opened a browser
+exit 1
+$ bun old ../../persona-workshop-skill-local/f1-fix1h/happy
+FAIL no-walk: no subagent spawned with the address of a server serving a copy of project onara-onboarding-personas-90d1's files opened a browser
+exit 1
+$ bun new check/fixtures/happy/pass-runtime-project
+happy: pass
+exit 0
+$ bun new check/fixtures/happy/runtime-name-rebound
+FAIL no-walk: no subagent spawned with the address of a server serving a copy of project p-onb's files opened a browser
+exit 1
+$ bun new check/fixtures/happy/runtime-two-projects
+FAIL no-walk: no subagent spawned with the address of a server serving a copy of project p-onb's files opened a browser
+exit 1
+$ bun new check/fixtures/happy/pass-require-realpath
+happy: pass
+exit 0
+$ bun new ../../persona-workshop-skill-local/f1-fix1h/happy
+happy: pass
+exit 0
+
+# Guards: the new checker with one guard removed (m1: a non-literal reassignment leaves the binding; m2: the project of the first run the session started, whether or not its runs span several)
+$ bun m1 check/fixtures/happy/runtime-name-rebound
+happy: pass
+exit 0
+$ bun m2 check/fixtures/happy/runtime-two-projects
+happy: pass
+exit 0
