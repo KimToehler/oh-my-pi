@@ -244,6 +244,11 @@ export function scratchRoots(): ScratchRoot[] {
 // that names it, its folder or, for a download, the address it ends in. A file's own name alone does
 // not name it inside a folder the session never named (task 4.28: the f1-fix1h round trip read
 // evidence citing a test report by a name that another program's report under `/tmp/kci/` also had).
+// A mention is a heuristic, not provenance (F2 delta round 9): a folder the session's code names only at run
+// time (`mkdtemp` under `/tmp`, a path built from parts) is never named, so its files land in
+// `systmp-unattributed.txt`, and another program's file directly in /tmp is copied when its name appears in a
+// transcript. So a row record claims scratch coverage only after reading the session's file-writing calls
+// against `systmp/` and `systmp-unattributed.txt`.
 export function namedBySession(rel: string, text: string): boolean {
 	const esc = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 	const part = (s: string): RegExp => new RegExp(`(?<![\\w.-])${s}(?![\\w.-])`);

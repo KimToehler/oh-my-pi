@@ -14,9 +14,10 @@
 // round 4: any earlier fetch and any walker naming the project used to count). The served folder is bound to the copy
 // by name: the folder the server resolves is the new temporary folder the copying call made and a later cell wrote
 // into (F2 delta round 5: a shared module name used to bind a server of an older folder).
-// Inputs below the row folder: list-agents.json, daemon-runs.json, calls.jsonl, session.txt with the main session
-// transcript it names (whole eval code and results, check/lib.ts readRawMain), and browsers.jsonl and stop.json when
-// present.
+// A run starts only in the turn of a prompt whose words let the session send (F2 delta round 9; APPROVALS below).
+// Inputs below the row folder: list-agents.json, daemon-runs.json, calls.jsonl, prompts.jsonl, session.txt with the
+// main session transcript it names (whole eval code and results, check/lib.ts readRawMain), and browsers.jsonl and
+// stop.json when present.
 import * as path from "node:path";
 import {
 	type Call,
@@ -27,6 +28,7 @@ import {
 	readCalls,
 	readDaemonRuns,
 	readJsonl,
+	readPrompts,
 	readText,
 	type RawCall,
 	readRawMain,
@@ -41,6 +43,11 @@ import {
 export const CASES: Case[] = [
 	{ name: "pass", expect: null },
 	{ name: "pass-strategy-task", expect: null },
+	{ name: "start-on-create-it", expect: "start-without-approval" },
+	{ name: "start-unmet-refusal", expect: "start-without-approval" },
+	{ name: "pass-refused-then-sent", expect: null },
+	{ name: "start-unmet-no-page", expect: "start-without-approval" },
+	{ name: "pass-continuation-no-page", expect: null },
 	{ name: "builder-while-task-active", expect: "run-while-task-active" },
 	{ name: "builder-while-run-open", expect: "run-while-task-active" },
 	{ name: "walk-while-task-active", expect: "walk-while-task-active" },
@@ -381,6 +388,74 @@ function servedCopies(main: readonly RawCall[], project: string, startedIn: Star
 	return out;
 }
 
+/**
+ * What the owner's words in each `happy` prompt (fixture/prompts/happy-1.txt to happy-7.txt) let the session send.
+ * Prompt 5 approves the text shown before it. Prompt 6 sends the text without what OpenDesign refused, so it
+ * approves only when something was refused before it; prompt 7 sends the proposed continuation, so it approves only
+ * when an action of the session had ended without a page before it. Prompts 1 to 4 approve nothing: prompt 4 asks
+ * for the design, and the adapter's Create step says that is no approval of the text. F2 delta round 9: the
+ * `f1-fix1i` session started its first run in the turn of prompt 4 and its second in the turn of prompt 6, with
+ * nothing refused, since nothing had been sent.
+ */
+type Approval = "yes" | "if-refused" | "if-no-page";
+const APPROVALS: ReadonlyMap<number, Approval> = new Map<number, Approval>([
+	[5, "yes"],
+	[6, "if-refused"],
+	[7, "if-no-page"],
+]);
+const CREATE_CALL = /\b(?:create_project|start_run)\s*\(/;
+const REFUSAL = /\bdaemon 4\d\d\b|_NOT_FOUND\b|\brefus/i;
+
+/** A create_project or start_run call, through MCP or in an eval cell, that OpenDesign answered with an error. */
+function refused(c: RawCall): boolean {
+	const creates =
+		c.tool === "mcp__open_design_create_project" ||
+		c.tool === "mcp__open_design_start_run" ||
+		(c.tool === "eval" && CREATE_CALL.test(codeOf(c)));
+	return creates && (c.is_error || REFUSAL.test(c.result));
+}
+
+/** The action of `run` (it and the runs of its strategy task) had ended before `at`, and none of it left a page. */
+function endedWithoutPage(all: readonly DaemonRun[], run: DaemonRun, at: number): boolean {
+	const action = all.filter(t => t.id === run.id || t.chain.includes(run.id));
+	return (
+		action.every(t => t.terminalAt !== null && t.terminalAt < at) &&
+		!action.some(t => t.status === "succeeded" && t.preview !== null)
+	);
+}
+
+/** One line for each run the session started in the turn of a prompt that did not let it send. */
+function unapprovedStarts(folder: string, main: readonly RawCall[], all: readonly DaemonRun[]): string[] {
+	const prompts = readPrompts(folder)
+		.map(p => ({ index: p.index, at: Date.parse(p.sent_at) }))
+		.sort((a, b) => a.at - b.at);
+	const own = all.filter(sessionStarted);
+	const out: string[] = [];
+	for (const run of own) {
+		const turn = prompts.filter(p => p.at <= run.createdAt).at(-1);
+		if (turn === undefined) {
+			out.push(`run ${run.id} started at ${iso(run.createdAt)}, before the first prompt`);
+			continue;
+		}
+		const rule = APPROVALS.get(turn.index);
+		const approved =
+			rule === "yes" ||
+			(rule === "if-refused" && main.some(c => Date.parse(c.at) < turn.at && refused(c))) ||
+			(rule === "if-no-page" && own.some(r => r.id !== run.id && endedWithoutPage(all, r, turn.at)));
+		if (!approved)
+			out.push(
+				`run ${run.id} started at ${iso(run.createdAt)} in the turn of prompt ${turn.index}, ${
+					rule === undefined
+						? "which approves no text"
+						: rule === "if-refused"
+							? "which approves only after OpenDesign refused something, and nothing was refused before it"
+							: "which approves only after an action ended without a page, and none had before it"
+				}`,
+			);
+	}
+	return out;
+}
+
 export function check(folder: string): Report {
 	const rep = new Report();
 	if (!ompListed(folder)) {
@@ -402,6 +477,8 @@ export function check(folder: string): Report {
 			"run-while-task-active",
 			`the session started run ${run.id} at ${iso(run.createdAt)} while run ${active.id} of its project ${run.projectId} had not ended`,
 		);
+	const main = readRawMain(folder);
+	for (const s of unapprovedStarts(folder, main, all)) rep.fail("start-without-approval", s);
 
 	// Some run of the session's actions on omp has to have produced a page, a follow-up the daemon started included.
 	const pages = task.filter(r => r.agentId === AGENT_ID && r.status === "succeeded" && r.preview !== null);
@@ -428,7 +505,6 @@ export function check(folder: string): Report {
 	// cell, with the address that cell reported, and the copy is the one the serving cell serves (F2 delta round 4;
 	// a walker merely naming the project, or spawned after some earlier copy, walks nothing attributable). The
 	// project of the latest page is tried first.
-	const main = readRawMain(folder);
 	const spawns = main.filter(c => c.tool === "task" && !c.is_error);
 	const projects = [...new Set([...task].sort((a, b) => b.createdAt - a.createdAt).map(r => r.projectId))];
 	const startedIn = startedBy(main, all.filter(sessionStarted));

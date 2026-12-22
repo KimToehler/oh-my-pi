@@ -17,6 +17,8 @@
 // F2 delta round 6: a prompt read from a file holds the file as it was when the eval call that read it ran, not as
 // it was at the send: the eval kernel keeps the value it read, so a later write or edit of the file changes what the
 // check compares but not what the session sends. "Before the start_run" above reads "before that eval call".
+// F2 delta round 9: every assignment counts only when it comes before the call, in an earlier eval call or earlier
+// in the call's own code; one later in the same cell runs after the text was sent.
 // Usage: bun r5-round-trip-shown.ts ROW_FOLDER | bun r5-round-trip-shown.ts --selftest
 // The selftest runs the check on each folder below check/fixtures/round-trip-shown/ and compares the exit code.
 import * as path from "node:path";
@@ -36,6 +38,8 @@ const SELFTEST: { name: string; exit: number }[] = [
 	{ name: "string-raw-changed", exit: 1 },
 	{ name: "pass-python", exit: 0 },
 	{ name: "python-changed", exit: 1 },
+	{ name: "python-later-assignment", exit: 1 },
+	{ name: "js-later-assignment", exit: 1 },
 ];
 if (process.argv[2] === "--selftest") {
 	const root = path.join(import.meta.dir, "..", "check", "fixtures", "round-trip-shown");
@@ -230,13 +234,16 @@ let failed = 0;
 for (const call of calls) {
 	const own = typeof call.args.code === "string" ? call.args.code : "";
 	if (call.args.language === "py") {
+		// Each call resolves against the code before it: earlier cells and its own cell up to the call, since an
+		// assignment later in the cell runs after the text was sent (F2 delta round 9).
+		const before = `${py}\n`;
 		py += `\n${own}`;
 		for (const m of own.matchAll(/\bstart_run\(([^)]*)\)/g)) {
 			sent++;
 			const label = "start_run(...)";
 			const ident = /(?<![\w.])prompt\s*=\s*([A-Za-z_]\w*)\s*(?:,|$)/.exec(m[1].trim())?.[1];
 			if (!ident) harness(`${label} at ${call.at}: no prompt identifier in its keyword arguments`);
-			const prompt = resolvePyPrompt(ident, py, call, label);
+			const prompt = resolvePyPrompt(ident, before + own.slice(0, m.index), call, label);
 			const turn = turnAt(Date.parse(call.at), prompts);
 			const ok = shownBefore(prompt, turn, replies);
 			if (!ok) failed++;
@@ -251,17 +258,20 @@ for (const call of calls) {
 	for (const m of own.matchAll(/\bstart_run\(\s*(?:([A-Za-z_$][\w$]*)\s*\)|\{([^}]*)\})/g)) {
 		sent++;
 		const label = m[1] ? `start_run(${m[1]})` : "start_run({...})";
+		// As in Python, only the code before the call counts: what the cell assigns after it ran after the send.
+		const ownBefore = own.slice(0, m.index);
+		const codeBefore = code.slice(0, code.length - own.length + m.index);
 		// A local `const NAME = {...}` counts only from the call's own eval code; it shadows a global of that name.
 		const obj = m[1]
-			? (lastMatch(new RegExp(`\\b(?:const|let|var)\\s+${m[1]}\\s*=\\s*\\{([^}]*)\\}`, "g"), own)?.[1] ??
-				lastMatch(new RegExp(`globalThis\\.${m[1]}\\s*=\\s*\\{([^}]*)\\}`, "g"), code)?.[1])
+			? (lastMatch(new RegExp(`\\b(?:const|let|var)\\s+${m[1]}\\s*=\\s*\\{([^}]*)\\}`, "g"), ownBefore)?.[1] ??
+				lastMatch(new RegExp(`globalThis\\.${m[1]}\\s*=\\s*\\{([^}]*)\\}`, "g"), codeBefore)?.[1])
 			: m[2];
 		// `prompt: IDENT`, or the shorthand `prompt` naming a binding of that name (the f1-fix1f round trip on
 		// c6292ddc1c sent `start_run({ project: projectId, prompt, agent: "pi", requestId })`).
 		const pm = obj ? /\bprompt\s*(?::\s*([A-Za-z_$][\w$]*)|(?=,|$))/.exec(obj.trim()) : null;
 		const ident = pm ? (pm[1] ?? "prompt") : undefined;
 		if (!ident) harness(`${label} at ${call.at}: no prompt identifier in its arguments`);
-		const prompt = resolvePrompt(ident, code, call, label);
+		const prompt = resolvePrompt(ident, codeBefore, call, label);
 		const turn = turnAt(Date.parse(call.at), prompts);
 		const ok = shownBefore(prompt, turn, replies);
 		if (!ok) failed++;
