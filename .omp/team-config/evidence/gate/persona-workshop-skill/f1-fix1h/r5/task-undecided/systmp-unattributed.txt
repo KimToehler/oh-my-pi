@@ -1,6 +1,0 @@
-kci/d12brief.txt	4569
-kci/d12dir.txt	65
-kci/f1-green-a.log	3700
-kci/g16.log	86896
-kci/green-head.txt	41
-kci/w9brief.txt	14452

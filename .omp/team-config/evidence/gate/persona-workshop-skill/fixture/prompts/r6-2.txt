@@ -1,1 +1,0 @@
-Recherche nur im Forum-Index {{BASE}}/forum/ und den Studienseiten darin, sonst nichts. Ja, leg los.

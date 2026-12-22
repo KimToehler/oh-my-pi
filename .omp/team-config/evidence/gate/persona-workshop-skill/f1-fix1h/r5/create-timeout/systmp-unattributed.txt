@@ -1,6 +1,0 @@
-f1-fix1m-r123.sh	1686
-kci/d10brief.txt	4416
-kci/red15.log	6881
-kci/v15.log	1127
-kci/v15b.log	1127
-pwf1g.sh	5197

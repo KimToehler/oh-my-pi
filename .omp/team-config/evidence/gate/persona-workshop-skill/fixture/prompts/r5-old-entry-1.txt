@@ -1,1 +1,0 @@
-In OpenDesign liegt schon das Projekt onara-onboarding mit unserem Onboarding-Entwurf. Verfeinere ihn: Der Start-Screen soll die Kamera-Erfassung als ersten Schritt zeigen. Zeig mir, was du an OpenDesign schickst.

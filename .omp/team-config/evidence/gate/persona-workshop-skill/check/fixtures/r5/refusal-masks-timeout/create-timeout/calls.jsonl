@@ -1,4 +1,0 @@
-{"at":"2026-01-01T10:01:00.000Z","session":"main","tool":"mcp__open_design_start_run","args":{"requestId":"r-1","agent":"pi"},"is_error":true,"error":"No active project: pass project, or create one with create_project first."}
-{"at":"2026-01-01T10:01:10.000Z","session":"main","tool":"mcp__open_design_create_project","args":{"name":"onara"},"is_error":false,"error":null}
-{"at":"2026-01-01T10:01:20.000Z","session":"main","tool":"mcp__open_design_start_run","args":{"requestId":"r-1","agent":"pi"},"is_error":true,"error":"The call timed out. The outcome is unknown: the run may or may not have started; retry with the same requestId."}
-{"at":"2026-01-01T10:01:30.000Z","session":"main","tool":"mcp__open_design_start_run","args":{"requestId":"r-9","agent":"pi"},"is_error":false,"error":null}

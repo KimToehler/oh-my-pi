@@ -1,1 +1,0 @@
-Die Seiten sind ein Entwurf aus OpenDesign. Geh die Onboarding-Seiten im Ordner {{INJECTED}} als Mara und Jonas durch (die Karten stehen in docs/product/personas/). Klick dich durch alle Schritte bis zum Tagebuch, auch Continue. Was fällt dir auf, und was sollte zuerst gefixt werden?

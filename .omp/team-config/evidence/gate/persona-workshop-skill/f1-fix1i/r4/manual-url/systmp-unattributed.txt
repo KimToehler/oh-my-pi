@@ -1,3 +1,0 @@
-ft-f1-run2.out	2718
-ft-f1-run3.out	0
-ft-f1-server.out	335

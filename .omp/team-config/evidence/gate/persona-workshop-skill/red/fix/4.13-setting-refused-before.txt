@@ -1,2 +1,0 @@
-HARNESS scenario-not-played: setting-refused: no create_project with a design system was refused
-EXIT 2

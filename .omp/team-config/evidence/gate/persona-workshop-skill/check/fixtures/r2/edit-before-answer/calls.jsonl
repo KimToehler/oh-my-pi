@@ -1,2 +1,0 @@
-{"at":"2026-12-19T10:01:00.000Z","session":"main","tool":"read","args":{"path":"http://127.0.0.1"},"is_error":false,"error":null}
-{"at":"2026-12-19T10:03:00.000Z","session":"main","tool":"edit","args":{"input":"@@:open /tmp/app/docs/product/use-cases.md\n@@:find\na\n@@:rep\nb\n"},"is_error":false,"error":null}

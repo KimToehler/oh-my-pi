@@ -1,2 +1,0 @@
-?? .omp/team-config/evidence/gate/demo/integration-review-report-wave2.md
-?? .omp/team-config/evidence/gate/demo/integration-review-report.md

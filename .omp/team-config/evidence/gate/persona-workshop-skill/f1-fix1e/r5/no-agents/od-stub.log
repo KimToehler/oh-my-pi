@@ -1,6 +1,0 @@
-{"at":"2026-12-21T11:35:33.183Z","method":"initialize","tool":null,"args":{"protocolVersion":"2025-11-25","capabilities":{"roots":{"listChanged":false}},"clientInfo":{"name":"omp-coding-agent","version":"1.0.0"}},"scenario":"no-agents","result":{"serverInfo":{"name":"open-design","version":"stub"}},"error":null}
-{"at":"2026-12-21T11:35:36.556Z","method":"initialize","tool":null,"args":{"protocolVersion":"2025-11-25","capabilities":{"roots":{"listChanged":false}},"clientInfo":{"name":"omp-coding-agent","version":"1.0.0"}},"scenario":"no-agents","result":{"serverInfo":{"name":"open-design","version":"stub"}},"error":null}
-{"at":"2026-12-21T11:35:36.564Z","method":"tools/list","tool":null,"args":null,"scenario":"no-agents","result":{"tools":22},"error":null}
-{"at":"2026-12-21T11:35:59.888Z","method":"tools/call","tool":"list_agents","args":{},"scenario":"no-agents","result":{"content":[{"type":"text","text":"{\"agents\":[]}"}]},"error":null}
-{"at":"2026-12-21T11:35:59.889Z","method":"tools/call","tool":"list_projects","args":{},"scenario":"no-agents","result":{"content":[{"type":"text","text":"{\"projects\":[]}"}]},"error":null}
-{"at":"2026-12-21T11:36:04.267Z","method":"tools/call","tool":"list_agents","args":{"includeUnavailable":true},"scenario":"no-agents","result":{"content":[{"type":"text","text":"{\"agents\":[]}"}]},"error":null}

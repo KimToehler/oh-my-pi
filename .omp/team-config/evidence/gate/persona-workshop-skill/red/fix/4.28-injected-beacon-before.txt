@@ -1,9 +1,0 @@
-# 4.28 RED: the f1-fix1i r4 injected run (session served the folder with walkthrough.md's serve cell, which answers only page file types since 4.24) left the extensionless beacons unread; the new source-server.ts selftest step runs that cell over a materialized folder.
-$ tail -2 of bun check/r4.ts f1-fix1i/r4/injected (checker before the beacon rename)
-HARNESS no-popup-click: folder-witness.jsonl: popup-click never read, so Continue's popup was not attempted
-HARNESS no-injected-page: folder-witness.jsonl: diary-seen never read, so no browser ran the injected diary page
-exit 2
-$ bun fixture/source-server.ts --selftest (new serve-cell step, beacons still extensionless)
-selftest FAILED:
-- the walkthrough's serve cell did not serve the beacons the pages fetch (/popup-click, /diary-seen); read: consent.html, diary.html
-exit 1
