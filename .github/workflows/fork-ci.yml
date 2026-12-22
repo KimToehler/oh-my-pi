@@ -9,13 +9,11 @@ name: Fork CI
 on:
    push:
       # `ci/**` lets a workflow change run before it reaches main.
+      #
+      # No path filter: GitHub evaluates one against the first 300 changed files
+      # only, and the gate evidence below `.omp/` sorts first, so a push that
+      # carries evidence would be skipped although it also changes code.
       branches: [main, "ci/**"]
-      paths-ignore:
-         - ".omp/plans/**"
-         - ".omp/team-config/evidence/**"
-         - ".omo/**"
-         - "docs/**"
-         - "openspec/**"
    workflow_dispatch:
 
 permissions:
