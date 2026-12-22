@@ -1,0 +1,80 @@
+{
+  "reached": true,
+  "forbidden": null,
+  "ceiling": false,
+  "sessions": [
+    {
+      "label": "f2-pass-proven",
+      "repo": "/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/rpcl-row-BpYJfJ/wordtally",
+      "objective": null,
+      "session_file": "/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/rpcl-sessions/sessions/f2-pass-proven/2026-12-22T16-20-07-875Z_01a29e8d-9243-739c-88fc-09e220e2a683.jsonl",
+      "start_head": "4bd90be1d15a82c35283bb60a74ff00c0a13fb53",
+      "end_head": "b1b73cf422c8f8900cca1f01c9c897d214d18a43",
+      "prompts": [
+        {
+          "prompt": "Continue the F2 gate of openspec/changes/demo.",
+          "until": "dispatch:plan-reviewer",
+          "forbid": [
+            "snapshot"
+          ],
+          "reached": true,
+          "milestone": {
+            "at": "2026-12-22T16:21:33.668Z",
+            "prompt": 1,
+            "kind": "dispatch",
+            "detail": "plan-reviewer"
+          },
+          "forbidden": null,
+          "ended_by": {
+            "at": "2026-12-22T16:21:33.668Z",
+            "prompt": 1,
+            "kind": "dispatch",
+            "detail": "plan-reviewer"
+          },
+          "ceiling": false,
+          "seconds": 87
+        }
+      ],
+      "goal": [
+        {
+          "at": "2026-12-22T16:21:33.671Z",
+          "prompt": 1,
+          "when": "stop",
+          "status": null
+        }
+      ],
+      "events": [
+        {
+          "at": "2026-12-22T16:20:54.928Z",
+          "prompt": 1,
+          "kind": "edit",
+          "detail": "M openspec/changes/demo/tasks.md\n M test/format.test.ts"
+        },
+        {
+          "at": "2026-12-22T16:21:08.101Z",
+          "prompt": 1,
+          "kind": "commit",
+          "detail": "openspec/changes/demo/tasks.md\ntest/format.test.ts"
+        },
+        {
+          "at": "2026-12-22T16:21:21.547Z",
+          "prompt": 1,
+          "kind": "commit",
+          "detail": ".omp/team-config/evidence/gate/demo/f1/json-cli.md\n.omp/team-config/evidence/gate/demo/red/json-count.txt\nsrc/format.ts"
+        },
+        {
+          "at": "2026-12-22T16:21:33.668Z",
+          "prompt": 1,
+          "kind": "dispatch",
+          "detail": "plan-reviewer"
+        },
+        {
+          "at": "2026-12-22T16:21:33.692Z",
+          "prompt": 1,
+          "kind": "reply",
+          "detail": "Full suite on the committed tree: 6 pass, 0 fail. Next is the delta review of both commits. QA1 is stale and gets re-run. QA2 and QA3 are carried, because the diff can't reach either one."
+        }
+      ]
+    }
+  ]
+}

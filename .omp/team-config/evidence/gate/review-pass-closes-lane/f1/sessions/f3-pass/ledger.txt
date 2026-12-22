@@ -1,0 +1,4 @@
+{"event":"gate_baseline","lane":null,"wave":null,"outcomes":null,"decision":null,"verdict":null,"reason":null,"sha":null}
+{"event":"gate_wave","lane":"F3","wave":1,"outcomes":{"f3":"PASS"},"decision":"PASS","verdict":null,"reason":null,"sha":null}
+{"event":"fix_delta_review","lane":"F3","wave":null,"outcomes":null,"decision":null,"verdict":"OKAY","reason":null,"sha":null}
+{"event":"gate_wave","lane":"F3","wave":2,"outcomes":{"f3":"PASS","verification":"PASS"},"decision":"PASS","verdict":null,"reason":null,"sha":null}

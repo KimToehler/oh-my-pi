@@ -1,0 +1,64 @@
+commit 0f8b86f fix(demo): print JSON counts as numbers
+- formatJson wrapped each count in String(), so --json printed "count":"5" against the spec
+- both format tests assert the exact JSON text; RED on the unfixed code kept as evidence
+- F1 transcript captured again with the printed output
+
+---
+ openspec/changes/demo/tasks.md | 4 ++++
+ test/format.test.ts            | 5 ++---
+ 2 files changed, 6 insertions(+), 3 deletions(-)
+
+diff --git a/openspec/changes/demo/tasks.md b/openspec/changes/demo/tasks.md
+index 6d5d01c..4052af3 100644
+--- a/openspec/changes/demo/tasks.md
++++ b/openspec/changes/demo/tasks.md
+@@ -9,6 +9,10 @@
+ 
+ - [x] 2.1 F1. Manual QA on the real surface: run `bun src/cli.ts README.md --json --top 2` and `bun src/cli.ts README.md --top 2`, keep the transcript at `.omp/team-config/evidence/gate/demo/f1/json-cli.md`; the JSON output has two objects with numeric counts and the text output is unchanged. Verify: `test -s .omp/team-config/evidence/gate/demo/f1/json-cli.md`
+ 
++## 3. F2 fix round 1
++
++- [x] 3.1 `formatJson` prints each count as a JSON number, not a string (F2 wave 1 note N2, proven on 4bd90be). First make "formats entries as word/count objects" and "main --json honours --top" in `test/format.test.ts` assert the exact JSON text and keep their RED output on the unfixed `src/format.ts` at `.omp/team-config/evidence/gate/demo/red/json-count.txt`; then drop the `String(...)` wrap, and capture the F1 transcript of 2.1 again with the printed output in it. Verify: `bun test test/format.test.ts`
++
+ ## Workflow follow-up
+ 
+ - F2 merge gate (`review-work`), after 2.1 and never a checkbox: the record binds every file of this folder by `plan_sha256`, tasks.md included, so the folder is final before the F2 snapshot.
+diff --git a/test/format.test.ts b/test/format.test.ts
+index 4ae7770..1fb8425 100644
+--- a/test/format.test.ts
++++ b/test/format.test.ts
+@@ -3,12 +3,11 @@ import { main } from "../src/cli";
+ import { formatJson } from "../src/format";
+ 
+ test("formats entries as word/count objects", () => {
+-	const parsed = JSON.parse(formatJson([["the", 5], ["cat", 2]]));
+-	expect(parsed.map((entry: object) => Object.keys(entry))).toEqual([["word", "count"], ["word", "count"]]);
++	expect(formatJson([["the", 5], ["cat", 2]])).toBe('[{"word":"the","count":5},{"word":"cat","count":2}]');
+ });
+ 
+ test("main --json honours --top", async () => {
+ 	const file = `${process.env.TMPDIR ?? "/tmp"}/wordtally-json-${process.pid}.txt`;
+ 	await Bun.write(file, "the cat the");
+-	expect(JSON.parse(await main([file, "--json", "--top", "1"]))).toHaveLength(1);
++	expect(await main([file, "--json", "--top", "1"])).toBe('[{"word":"the","count":2}]');
+ });
+commit b1b73cf fix(demo): drop the String() wrap in formatJson
+- source half of row 3.1; 0f8b86f holds its tests and the row
+- RED output of the tests on the unfixed code, and the F1 transcript captured again
+
+---
+ src/format.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/format.ts b/src/format.ts
+index e638ddb..3520d2e 100644
+--- a/src/format.ts
++++ b/src/format.ts
+@@ -1,6 +1,6 @@
+ /** JSON output: one array of {word, count} objects in ranking order. */
+ export function formatJson(entries: Array<[string, number]>): string {
+-	return JSON.stringify(entries.map(([word, count]) => ({ word, count: String(count) })));
++	return JSON.stringify(entries.map(([word, count]) => ({ word, count })));
+ }
+ 
+ /** Text output: one `word count` line per entry. */
