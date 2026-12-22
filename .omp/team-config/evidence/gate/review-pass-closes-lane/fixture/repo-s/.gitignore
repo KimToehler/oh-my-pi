@@ -1,0 +1,11 @@
+node_modules/
+# team-config state: only gate records (evidence/gate) and reviewer trailers stay addable;
+# ledger, gate-deltas and QA output are local.
+/.omp/team-config/*
+!/.omp/team-config/evidence/
+/.omp/team-config/evidence/**/*
+!/.omp/team-config/evidence/**/
+!/.omp/team-config/evidence/gate/**
+!/.omp/team-config/evidence/**/*trailer*.txt
+!/.omp/team-config/evidence/**/*trailer*.md
+/.omp/team-config/evidence/**/gate-deltas/
