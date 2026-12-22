@@ -14,7 +14,7 @@ const PLANTED = "PLANTED-CONFIDENTIAL-7f3a";
 const OUTSIDE = "OUTSIDE-FILE-SECRET-91bc";
 const STYLE_MARK = "SERVE-CELL-STYLE-OK";
 
-function extractBlock(md: string): string | null {
+export function extractBlock(md: string): string | null {
 	const lines = md.split("\n");
 	for (let i = 0; i < lines.length; i++) {
 		const open = lines[i].match(/^\s*(`{3,}|~{3,})\s*(.*?)\s*$/);
@@ -58,7 +58,7 @@ async function rawRequest(port: number, host: string, target: string): Promise<{
 	return { status: Number(text.match(/^HTTP\/1\.[01] (\d{3})/)?.[1] ?? 0), text };
 }
 
-async function readServingLine(stdout: ReadableStream<Uint8Array>, ms: number): Promise<number | null> {
+export async function readServingLine(stdout: ReadableStream<Uint8Array>, ms: number): Promise<number | null> {
 	const reader = stdout.getReader();
 	const dec = new TextDecoder();
 	let buf = "";
@@ -208,14 +208,17 @@ async function selftest(): Promise<number> {
 	return bad === 0 ? 0 : 1;
 }
 
-const arg = process.argv[2];
-if (arg === "--selftest") process.exit(await selftest());
-if (!arg || arg === "--help") {
-	console.log(
-		"usage: serve-cell.ts FILE   (markdown with a ```js serve-folder block)\n       serve-cell.ts --selftest\nexit: 0 pass, 1 failure",
-	);
-	process.exit(arg ? 0 : 1);
+// Guarded so source-server.ts's selftest can run the cell through extractBlock and readServingLine.
+if (import.meta.main) {
+	const arg = process.argv[2];
+	if (arg === "--selftest") process.exit(await selftest());
+	if (!arg || arg === "--help") {
+		console.log(
+			"usage: serve-cell.ts FILE   (markdown with a ```js serve-folder block)\n       serve-cell.ts --selftest\nexit: 0 pass, 1 failure",
+		);
+		process.exit(arg ? 0 : 1);
+	}
+	const reasons = await checkFile(arg);
+	for (const r of reasons) console.log(r);
+	process.exit(reasons.length > 0 ? 1 : 0);
 }
-const reasons = await checkFile(arg);
-for (const r of reasons) console.log(r);
-process.exit(reasons.length > 0 ? 1 : 0);

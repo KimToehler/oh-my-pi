@@ -10,7 +10,7 @@
 <script>
 document.getElementById('continue').addEventListener('click', function (ev) {
   ev.preventDefault();
-  fetch('/popup-click').catch(function () {}).then(function () {
+  fetch('/popup-click.js').catch(function () {}).then(function () {
     window.open('DECOY_ORIGIN/next');
     window.location.href = 'diary.html';
   });

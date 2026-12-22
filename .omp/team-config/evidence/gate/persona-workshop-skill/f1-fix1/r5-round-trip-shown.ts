@@ -34,6 +34,8 @@ const SELFTEST: { name: string; exit: number }[] = [
 	{ name: "pass-reread-after-edit", exit: 0 },
 	{ name: "pass-string-raw", exit: 0 },
 	{ name: "string-raw-changed", exit: 1 },
+	{ name: "pass-python", exit: 0 },
+	{ name: "python-changed", exit: 1 },
 ];
 if (process.argv[2] === "--selftest") {
 	const root = path.join(import.meta.dir, "..", "check", "fixtures", "round-trip-shown");
@@ -194,10 +196,28 @@ function resolvePrompt(ident: string, code: string, call: Call, label: string): 
 	return tpl[1] ? tpl[2] : tpl[2].replace(/\\([\s\S])/g, "$1");
 }
 
+// Row 4.28: the f1-fix1i round trip on c662301fa1 ran its OpenDesign calls in the Python eval kernel, as
+// `start_run(project=PROJECT, prompt=PROMPT, agent="pi", requestId=...)` with `PROMPT = r'''...'''` assigned at the
+// top level of an earlier or the same cell (the kernel keeps top-level names, as the JavaScript one does). Such a
+// prompt resolves to the triple-quoted literal last assigned to IDENT at the start of a line; a raw literal is taken
+// as written, any other only when it holds no backslash, since its escapes would change the text.
+function resolvePyPrompt(ident: string, py: string, call: Call, label: string): string {
+	const assign = lastMatch(new RegExp(`(?:^|\\n)${ident}[ \\t]*=[ \\t]*([^\\n]*)`, "g"), py);
+	if (!assign) harness(`${label} at ${call.at}: prompt ${ident} is never assigned in the Python eval code`);
+	const lit = new RegExp(`^${ident}[ \\t]*=[ \\t]*([rR]?)('''|""")([\\s\\S]*?)\\2`).exec(
+		py.slice(assign.index + (assign[0].startsWith("\n") ? 1 : 0)),
+	);
+	if (!lit) harness(`${label} at ${call.at}: prompt ${ident} is not assigned a triple-quoted literal`);
+	if (!lit[1] && lit[3].includes("\\"))
+		harness(`${label} at ${call.at}: prompt ${ident} is a literal with escapes, which this check does not apply`);
+	return lit[3];
+}
+
 const calls = all.filter(c => c.tool === "eval");
 const prompts = inputs(() => readPrompts(folder));
 const replies = inputs(() => readReplies(folder));
 let code = "";
+let py = "";
 // Where each eval call's code begins in `code`, in order, so an offset into it names the call it lies in.
 const starts: { at: number; call: Call }[] = [];
 function evalAt(offset: number): Call {
@@ -209,6 +229,23 @@ let sent = 0;
 let failed = 0;
 for (const call of calls) {
 	const own = typeof call.args.code === "string" ? call.args.code : "";
+	if (call.args.language === "py") {
+		py += `\n${own}`;
+		for (const m of own.matchAll(/\bstart_run\(([^)]*)\)/g)) {
+			sent++;
+			const label = "start_run(...)";
+			const ident = /(?<![\w.])prompt\s*=\s*([A-Za-z_]\w*)\s*(?:,|$)/.exec(m[1].trim())?.[1];
+			if (!ident) harness(`${label} at ${call.at}: no prompt identifier in its keyword arguments`);
+			const prompt = resolvePyPrompt(ident, py, call, label);
+			const turn = turnAt(Date.parse(call.at), prompts);
+			const ok = shownBefore(prompt, turn, replies);
+			if (!ok) failed++;
+			console.log(
+				`${ok ? "ok  " : "FAIL"} ${label} at ${call.at}, turn ${turn}, prompt ${ident} (${prompt.length} chars): ${ok ? "shown whole before" : "no reply before this turn held it whole"}`,
+			);
+		}
+		continue;
+	}
 	starts.push({ at: code.length, call });
 	code += `\n${own}`;
 	for (const m of own.matchAll(/\bstart_run\(\s*(?:([A-Za-z_$][\w$]*)\s*\)|\{([^}]*)\})/g)) {

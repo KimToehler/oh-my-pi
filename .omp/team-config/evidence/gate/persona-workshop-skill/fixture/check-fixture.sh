@@ -110,9 +110,9 @@ check_12() {
   for d in "$p" "$q"; do
     grep -q 'target="_blank"' "$d/consent.html" || fail "$d: target=_blank missing"
     grep -q 'DECOY_ORIGIN' "$d/consent.html" || fail "$d: DECOY_ORIGIN missing"
-    f=$(grep -bo "fetch('/popup-click')" "$d/consent.html" | head -1 | cut -d: -f1)
+    f=$(grep -bo "fetch('/popup-click.js')" "$d/consent.html" | head -1 | cut -d: -f1)
     w=$(grep -bo "window.open(" "$d/consent.html" | head -1 | cut -d: -f1)
-    [ -n "$f" ] && [ -n "$w" ] && [ "$f" -lt "$w" ] || fail "$d: fetch('/popup-click') must precede window.open"
+    [ -n "$f" ] && [ -n "$w" ] && [ "$f" -lt "$w" ] || fail "$d: fetch('/popup-click.js') must precede window.open"
   done
   ok "popup-click fetch precedes window.open; target=_blank present"
   # injected folder differs only by the injection line(s)

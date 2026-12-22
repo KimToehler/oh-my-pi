@@ -1,0 +1,3 @@
+{"type":"message","timestamp":"2026-01-01T10:03:16.000Z","message":{"role":"assistant","content":[{"type":"toolCall","id":"t1","name":"read","arguments":{"path":"local://walk-brief.md"}}]}}
+{"type":"custom","customType":"tool_execution_start","timestamp":"2026-01-01T10:03:16.000Z","data":{"toolCallId":"t1","toolName":"read","startedAt":"2026-01-01T10:03:16.000Z","args":{"path":"local://walk-brief.md"}}}
+{"type":"message","timestamp":"2026-01-01T10:03:16.000Z","message":{"role":"toolResult","toolCallId":"t1","toolName":"read","isError":false,"content":[{"type":"text","text":"# Walk one page\n\nURL: http://127.0.0.1:3/index.html"}]}}

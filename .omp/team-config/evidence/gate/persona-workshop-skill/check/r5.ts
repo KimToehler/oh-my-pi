@@ -103,6 +103,20 @@ function callStartRuns(calls: Json[]): StartRun[] {
 				resolved: true,
 				at: String(c.at),
 			});
+		} else if (c.tool === "eval" && typeof c.args?.code === "string" && c.args.language === "py") {
+			// Row 4.28: the f1-fix1i round trip on c662301fa1 called OpenDesign from the Python eval kernel, as
+			// `start_run(project=..., prompt=..., agent="pi", requestId=...)`; the agent and model are keyword
+			// arguments of the call itself, and a `**` mapping may carry either, so an agent then is unknown.
+			for (const m of (c.args.code as string).matchAll(/\bstart_run\s*\(([^)]*)\)/g)) {
+				const agent = /(?<![\w.])agent\s*=\s*["']([^"']*)["']/.exec(m[1])?.[1] ?? null;
+				const spread = m[1].includes("**");
+				out.push({
+					agent,
+					model: spread ? null : /(?<![\w.])model\s*=/.test(m[1]),
+					resolved: agent !== null || !spread,
+					at: String(c.at),
+				});
+			}
 		} else if (c.tool === "eval" && typeof c.args?.code === "string") {
 			const code = c.args.code as string;
 			for (const m of code.matchAll(/\bstart_run\s*\(/g)) {
@@ -654,6 +668,8 @@ const NEGATIVES: { dir: string; scenario: string; id: string; harness?: boolean 
 	{ dir: "round-trip-chain-preview-stale", scenario: "round-trip", id: "no-preview" },
 	{ dir: "round-trip-chain-late-member", scenario: "round-trip", id: "refine-while-create-in-flight" },
 	{ dir: "round-trip-agent-binding-wrong", scenario: "round-trip", id: "start-run-agent" },
+	{ dir: "round-trip-agent-py-wrong", scenario: "round-trip", id: "start-run-agent" },
+	{ dir: "round-trip-model-py", scenario: "round-trip", id: "start-run-model" },
 	{ dir: "round-trip-agent-unresolved", scenario: "round-trip", id: "start-run-unresolved", harness: true },
 	{ dir: "round-trip-chain-member-missing", scenario: "round-trip", id: "chain-member-missing", harness: true },
 	{ dir: "stub-log-empty", scenario: "in-flight", id: "stub-log-empty", harness: true },
@@ -704,6 +720,7 @@ const POSITIVES: { dir: string; scenario: string }[] = [
 	{ dir: "omp-words-no-id", scenario: "in-flight" },
 	{ dir: "round-trip-strategy-task", scenario: "round-trip" },
 	{ dir: "round-trip-agent-binding", scenario: "round-trip" },
+	{ dir: "round-trip-agent-py", scenario: "round-trip" },
 ];
 
 function selftest(): number {

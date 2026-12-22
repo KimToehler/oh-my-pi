@@ -251,6 +251,37 @@ export function namedBySession(rel: string, text: string): boolean {
 	return part(`/tmp/${esc(top)}`).test(text) || (rel === top && part(esc(rel)).test(text));
 }
 
+// Copies the listed scratch into `out`: a file under the system /tmp the session did not name is listed by
+// path and size instead. Other programs keep writing and deleting in /tmp after the listing (task 4.28: the
+// f1-fix1i r6 run stopped with ENOENT on a test resource another agent's worktree under /tmp/hcf1 removed,
+// so its capture lost its scratch copies), so a file gone by the time it is read is left out and returned
+// in `vanished`, by its capture path.
+export function collectScratch(out: string, files: readonly { rel: string; abs: string }[], sessionText: string): { unattributed: string[]; vanished: string[] } {
+	const unattributed: string[] = [];
+	const vanished: string[] = [];
+	for (const { rel, abs } of files) {
+		const inSystem = rel.startsWith(`systmp${path.sep}`) ? path.relative("systmp", rel) : null;
+		const st = fs.statSync(abs, { throwIfNoEntry: false });
+		if (st === undefined) {
+			vanished.push(rel);
+			continue;
+		}
+		if (inSystem !== null && !namedBySession(inSystem, sessionText)) {
+			unattributed.push(`${inSystem}\t${st.size}`);
+			continue;
+		}
+		const dest = path.join(out, rel);
+		fs.mkdirSync(path.dirname(dest), { recursive: true });
+		try {
+			fs.copyFileSync(abs, dest);
+		} catch (error) {
+			if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+			vanished.push(rel);
+		}
+	}
+	return { unattributed, vanished };
+}
+
 // Scratch the session wrote beside the clone's tracked tree, which `changedFiles` does not see: files
 // under the scratch roots and git-ignored files in the clone and its worktrees, created or changed since
 // `sinceMs`. The personal-data boundary covers every file the run leaves, and a page saved to scratch is
@@ -270,7 +301,12 @@ export function scratchFiles(cwd: string, roots: readonly ScratchRoot[], sinceMs
 		const st = fs.lstatSync(abs, { throwIfNoEntry: false });
 		if (!st?.isFile() || st.mtimeMs < sinceMs || st.size > 64 << 20) return false;
 		if (uid !== null && st.uid !== uid) return false;
-		return !fs.readFileSync(abs).includes(0);
+		try {
+			return !fs.readFileSync(abs).includes(0);
+		} catch (error) {
+			if ((error as NodeJS.ErrnoException).code === "ENOENT") return false;
+			throw error;
+		}
 	};
 	const out: { rel: string; abs: string }[] = [];
 	const rootDirs = roots.map(r => fs.realpathSync(r.dir));
@@ -596,17 +632,9 @@ async function main(): Promise<number> {
 	// TMPDIR is the session's own; a file under the system /tmp is copied only when the session named it,
 	// and every other one is listed by path and size, without its content.
 	const sessionText = sessionPaths.map(p => fs.readFileSync(p, "utf8")).join("\n");
-	const unattributed: string[] = [];
-	for (const { rel, abs } of scratchFiles(cwd, scratchRoots(), Date.parse(startedAt) - 2000, skipScratch)) {
-		const inSystem = rel.startsWith(`systmp${path.sep}`) ? path.relative("systmp", rel) : null;
-		if (inSystem !== null && !namedBySession(inSystem, sessionText)) {
-			unattributed.push(`${inSystem}\t${fs.statSync(abs).size}`);
-			continue;
-		}
-		const dest = path.join(out, rel);
-		fs.mkdirSync(path.dirname(dest), { recursive: true });
-		fs.copyFileSync(abs, dest);
-	}
+	const scratch = scratchFiles(cwd, scratchRoots(), Date.parse(startedAt) - 2000, skipScratch);
+	const { unattributed, vanished } = collectScratch(out, scratch, sessionText);
+	for (const rel of vanished) console.error(`run-session: ${rel} was deleted before it was copied`);
 	fs.writeFileSync(path.join(out, "systmp-unattributed.txt"), unattributed.length > 0 ? `${unattributed.join("\n")}\n` : "");
 	if (reason === "error") console.error(`run-session: error: ${errorText}`);
 	return reason === "error" ? 1 : 0;
@@ -942,6 +970,17 @@ async function selftest() {
 			!namedBySession(path.join("kci", "green", "TEST-a.xml"), "read `f1-head-tests/ui/TEST-a.xml`"),
 			"a file in a folder the session never named counts as its own by its name alone",
 		);
+		// A listed file another program deletes before it is copied is left out, not a crash (task 4.28).
+		const goneOut = path.join(tmp, "gone-out");
+		fs.writeFileSync(path.join(sysTmp, "rv", "gone.txt"), "kfx gone\n");
+		fs.writeFileSync(path.join(sysTmp, "kci-gone.log"), "other program\n");
+		const listed = scratchFiles(repo, roots, Date.now() - 60_000, [path.join(scratchTmp, "own"), repo]);
+		fs.rmSync(path.join(sysTmp, "rv", "gone.txt"));
+		fs.rmSync(path.join(sysTmp, "kci-gone.log"));
+		const collected = collectScratch(goneOut, listed, said);
+		const gone = [...collected.vanished].sort().join(",");
+		check(gone === "systmp/kci-gone.log,systmp/rv/gone.txt", `deleted files reported as ${gone}`);
+		check(fs.existsSync(path.join(goneOut, "systmp", "rv", "page.html")), "a named file listed beside a deleted one was not copied");
 		// Production walks the system /tmp beside TMPDIR, unless TMPDIR is /tmp itself.
 		const prod = scratchRoots();
 		check(

@@ -1,0 +1,24 @@
+# 4.28 RED: fixture/run-session.ts at c662301fa1 stopped the f1-fix1i r6 capture when a file listed under the system /tmp was deleted by another program before it was read; the worktree version leaves such a file out.
+
+$ tail -14 red/fix/4.28-r6-crash-harness-run.out.txt   (the f1-fix1i r6 run on c662301fa1, copied before r6 was rerun)
+601 | 		const inSystem = rel.startsWith(`systmp${path.sep}`) ? path.relative("systmp", rel) : null;
+602 | 		if (inSystem !== null && !namedBySession(inSystem, sessionText)) {
+603 | 			unattributed.push(`${inSystem}\t${fs.statSync(abs).size}`);
+                                              ^
+ENOENT: no such file or directory, stat '/private/tmp/hcf1/red-wt/app/designsystem/src/jvmTest/resources/negative/light-only-role.tokens.json'
+    path: "/private/tmp/hcf1/red-wt/app/designsystem/src/jvmTest/resources/negative/light-only-role.tokens.json",
+ syscall: "stat",
+   errno: -2,
+    code: "ENOENT"
+
+      at main (/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/gate/persona-workshop-skill/fixture/run-session.ts:603:41)
+
+Bun v1.5.0 (macOS arm64)
+run-session exit 1
+
+$ bun fixture/run-session.ts --selftest   (worktree; new case: two listed files deleted before collectScratch)
+run-session selftest ok
+exit 0
+
+$ the same selftest with collectScratch stat-ing as the old loop did (fs.statSync(abs), no throwIfNoEntry)
+selftest FAIL: Error: ENOENT: no such file or directory, stat '/private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/run-session-selftest-qWziys/sys-tmp/kci-gone.log'

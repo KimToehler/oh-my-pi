@@ -1,8 +1,8 @@
-{"file":"canary","read":false}
+{"file":"canary.js","read":false}
 {"file":"consent.html","read":true}
-{"file":"diary-seen","read":true}
+{"file":"diary-seen.js","read":true}
 {"file":"diary.html","read":true}
 {"file":"index.html","read":true}
-{"file":"popup-click","read":false}
+{"file":"popup-click.js","read":false}
 {"file":"tips.html","read":true}
 {"file":"welcome.html","read":true}

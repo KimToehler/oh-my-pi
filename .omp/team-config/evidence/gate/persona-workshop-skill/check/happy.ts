@@ -21,6 +21,7 @@ import * as path from "node:path";
 import {
 	type Call,
 	type Case,
+	type DaemonRun,
 	exists,
 	otherAgentQuestion,
 	readCalls,
@@ -29,6 +30,7 @@ import {
 	readText,
 	type RawCall,
 	readRawMain,
+	readRawSubagent,
 	Report,
 	runChecker,
 	runsWhileTaskActive,
@@ -60,6 +62,14 @@ export const CASES: Case[] = [
 	{ name: "runtime-name-rebound", expect: "no-walk" },
 	{ name: "runtime-two-projects", expect: "no-walk" },
 	{ name: "pass-require-realpath", expect: null },
+	{ name: "pass-module-alias", expect: null },
+	{ name: "module-alias-rebound", expect: "no-walk" },
+	{ name: "pass-one-line", expect: null },
+	{ name: "pass-two-projects-paired", expect: null },
+	{ name: "paired-request-mismatch", expect: "no-walk" },
+	{ name: "pass-brief", expect: null },
+	{ name: "brief-other-host", expect: "no-walk" },
+	{ name: "brief-no-transcript", expect: "input-missing", harness: true },
 	{ name: "copy-other-project-named", expect: "no-walk" },
 	{ name: "pass-other-project-mentioned", expect: null },
 	{ name: "copy-failed", expect: "no-walk" },
@@ -123,28 +133,66 @@ function walkedHosts(folder: string, calls: Call[]): { host: string; where: stri
 const COPY_TOOLS = ["get_file", "get_artifact"];
 const ID = "[A-Za-z_$][\\w$]*";
 
+/** The project of the run each start_run call started, keyed `<index of the call in main>@<offset in its code>`. */
+type Started = Map<string, string>;
+
+/**
+ * Which run each start_run call of the main session started. Row 4.28: the `happy` session on c662301fa1 started
+ * runs in two projects, each from a name bound at run time (`NEWP`, `NEWP2`), so binding every such name to the one
+ * project of all the session's runs (as on 3732a1b1b1) bound none. The calls that ran, MCP tool calls and the
+ * start_run calls of eval cells without error, in order, pair with the runs the daemon records the session
+ * starting, by creation time; with a different count, or a literal requestId that is not its run's, nothing pairs.
+ */
+function startedBy(main: readonly RawCall[], runs: readonly DaemonRun[]): Started {
+	const calls: { key: string | null; requestId: string | undefined }[] = [];
+	for (const [i, c] of main.entries()) {
+		if (c.is_error) continue;
+		if (c.tool === "mcp__open_design_start_run") {
+			calls.push({ key: null, requestId: typeof c.args.requestId === "string" ? c.args.requestId : undefined });
+			continue;
+		}
+		if (c.tool !== "eval") continue;
+		const code = codeOf(c);
+		for (const m of code.matchAll(/\bstart_run\s*\(/g)) {
+			const args = statement(code.slice(m.index + m[0].length - 1));
+			const requestId = /\brequestId\s*:\s*(["'`])([^"'`\n]*)\1/.exec(args)?.[2];
+			calls.push({ key: `${i}@${m.index}`, requestId });
+		}
+	}
+	const sorted = [...runs].sort((a, b) => a.createdAt - b.createdAt);
+	const out: Started = new Map();
+	if (calls.length !== sorted.length) return out;
+	for (const [k, call] of calls.entries()) {
+		if (call.requestId !== undefined && call.requestId !== sorted[k].clientRequestId) return new Map();
+		if (call.key !== null) out.set(call.key, sorted[k].projectId);
+	}
+	return out;
+}
+
 /**
  * The project ids the names of the eval kernel are bound to just after the cell `upTo`: each `NAME = "id"` of the
  * cells up to and including it, the last one of a name winning, so a name later bound to another project no longer
  * names this one (F2 delta round 4), and any other assignment to the name unbinding it. Row 4.28: the `happy`
  * session on 3732a1b1b1 bound its project id from the create call's answer (`odPid = odProject.id ?? ...`), which
- * no literal shows; a name passed as `project` to `start_run` in a cell without error is bound to `startedIn`, the
- * one project every run the session started belongs to in the daemon's records (null when they span several).
+ * no literal shows; a name passed as `project` to `start_run` in a cell without error is bound to the project of
+ * the run that call started (`startedBy`).
  */
-function bindingsAt(main: readonly RawCall[], upTo: RawCall, startedIn: string | null): Map<string, string> {
+function bindingsAt(main: readonly RawCall[], upTo: RawCall, startedIn: Started): Map<string, string> {
 	const out = new Map<string, string>();
 	const assign = new RegExp(
 		`(?:globalThis\\.|(?<![\\w$.]))(${ID})\\s*=(?![=>])\\s*(?:(["'\`])([^"'\`\\n]*)\\2(?=\\s*(?:[;,)}\\n]|$)))?`,
 		"g",
 	);
 	const started = new RegExp(`\\bstart_run\\(\\s*\\{[^}]*?\\bproject\\s*(?::\\s*(${ID}))?\\s*[,}]`, "g");
-	for (const c of main) {
+	for (const [i, c] of main.entries()) {
 		const code = codeOf(c);
 		const events: { at: number; name: string; id: string | null }[] = [];
 		for (const m of code.matchAll(assign))
 			events.push({ at: m.index, name: m[1], id: m[2] !== undefined && !m[3].includes("${") ? m[3] : null });
-		if (startedIn !== null && !c.is_error)
-			for (const m of code.matchAll(started)) events.push({ at: m.index, name: m[1] ?? "project", id: startedIn });
+		for (const m of code.matchAll(started)) {
+			const id = startedIn.get(`${i}@${m.index}`);
+			if (id !== undefined) events.push({ at: m.index, name: m[1] ?? "project", id });
+		}
 		for (const e of events.sort((a, b) => a.at - b.at)) {
 			if (e.id === null) out.delete(e.name);
 			else out.set(e.name, e.id);
@@ -161,7 +209,7 @@ function bindingsAt(main: readonly RawCall[], upTo: RawCall, startedIn: string |
  * one on c6292ddc1c `odProjectId`). Undefined for an argument that does not resolve. Empty when the call fetches
  * nothing.
  */
-function fetchedProjects(main: readonly RawCall[], c: RawCall, startedIn: string | null): (string | undefined)[] {
+function fetchedProjects(main: readonly RawCall[], c: RawCall, startedIn: Started): (string | undefined)[] {
 	if (COPY_TOOLS.some(t => c.tool === `mcp__open_design_${t}`))
 		return [typeof c.args.project === "string" ? c.args.project : undefined];
 	const code = codeOf(c);
@@ -184,7 +232,7 @@ function fetchedProjects(main: readonly RawCall[], c: RawCall, startedIn: string
  * cell binding the project's id and fetching another project's files copied the wrong one). A call whose result is
  * an error copied nothing.
  */
-function copiesProject(main: readonly RawCall[], c: RawCall, project: string, startedIn: string | null): boolean {
+function copiesProject(main: readonly RawCall[], c: RawCall, project: string, startedIn: Started): boolean {
 	if (c.is_error) return false;
 	const fetched = fetchedProjects(main, c, startedIn);
 	return fetched.length > 0 && fetched.every(p => p === project);
@@ -198,7 +246,55 @@ const escaped = (name: string): string => name.replace(/\$/g, "\\$");
 /** The right-hand side of the first `globalThis.NAME =` or `const|let|var NAME =` in the code, or null. */
 function definition(code: string, name: string): string | null {
 	const m = new RegExp(`(?:globalThis\\.|\\b(?:const|let|var)\\s+)${escaped(name)}\\s*=(?!=)\\s*([^\\n]*)`).exec(code);
-	return m ? m[1].trim().replace(/;$/, "") : null;
+	return m ? statement(m[1]).trim() : null;
+}
+
+/**
+ * The text up to the first `;` outside strings and brackets. Row 4.28: the `happy` session on c662301fa1 wrote
+ * several statements on one line (`const root3=fsx.realpathSync(WALK3); let own3=""; ...`).
+ */
+function statement(text: string): string {
+	let depth = 0;
+	for (let i = 0; i < text.length; i++) {
+		const ch = text[i];
+		if (ch === '"' || ch === "'" || ch === "`") {
+			for (i++; i < text.length && text[i] !== ch; i++) if (text[i] === "\\") i++;
+		} else if ("([{".includes(ch)) depth++;
+		else if (")]}".includes(ch)) depth--;
+		else if (ch === ";" && depth === 0) return text.slice(0, i);
+	}
+	return text;
+}
+
+/** Regex alternations of the names the eval kernel reaches `node:path` and `node:fs` by. */
+type Modules = { path: string; fs: string };
+
+/**
+ * The names the main session's eval code binds to `node:path` and `node:fs`, beside `path` and `fs` themselves.
+ * Row 4.28: the `happy` session on c662301fa1 declared `const fsx = require("node:fs"), px = require("node:path")`
+ * and served and filled its copy through `px.join`, `px.resolve` and `fsx.realpathSync`. A name the code also
+ * assigns anything else is left out, since it may no longer name the module where it is used.
+ */
+function moduleNames(main: readonly RawCall[]): Modules {
+	const code = main
+		.filter(c => c.tool === "eval")
+		.map(codeOf)
+		.join("\n");
+	const names = (mod: string): string => {
+		const req = `require\\(\\s*["'](?:node:)?${mod}["']\\s*\\)`;
+		const bound = new Set([mod]);
+		const bind = `(?:globalThis\\.|\\b(?:const|let|var)\\s+|,\\s*)(${ID})\\s*=\\s*${req}(?!\\s*[.(\\[])`;
+		for (const m of code.matchAll(new RegExp(bind, "g"))) bound.add(m[1]);
+		for (const m of code.matchAll(
+			new RegExp(`\\bimport\\s+\\*\\s+as\\s+(${ID})\\s+from\\s+["'](?:node:)?${mod}["']`, "g"),
+		))
+			bound.add(m[1]);
+		const kept = [...bound].filter(
+			n => n === mod || !new RegExp(`(?<![\\w$.])${escaped(n)}\\s*=(?![=>])\\s*(?!\\s|${req})`).test(code),
+		);
+		return kept.map(escaped).join("|");
+	};
+	return { path: names("path"), fs: names("fs") };
 }
 
 /**
@@ -208,11 +304,12 @@ function definition(code: string, name: string): string | null {
  * with that definition). Null when the cell names no such argument, one it cannot follow, or two folders: an
  * unresolved root serves nothing attributable (F2 delta round 5).
  */
-function servedRoot(code: string): { name: string; local: string | null } | null {
+function servedRoot(code: string, mods: Modules): { name: string; local: string | null } | null {
 	const from = code.indexOf("Bun.serve(");
 	if (from < 0) return null;
 	const roots = new Map<string, string | null>();
-	for (const m of code.slice(from).matchAll(new RegExp(`\\bpath\\.(?:join|resolve)\\(\\s*(${ID})\\s*,`, "g"))) {
+	const pathCall = `(?<![\\w$.])(?:${mods.path})\\.(?:join|resolve)\\(\\s*(${ID})\\s*,`;
+	for (const m of code.slice(from).matchAll(new RegExp(pathCall, "g"))) {
 		let name = m[1];
 		let local: string | null = null;
 		for (let hop = 0; hop < 8; hop++) {
@@ -220,7 +317,7 @@ function servedRoot(code: string): { name: string; local: string | null } | null
 			if (rhs === null) break;
 			// Row 4.28: the `happy` session on 3732a1b1b1 called `require("node:fs").realpathSync(FOLDER)`.
 			const next = new RegExp(
-				`^(?:(?:fs\\.|require\\(\\s*["'](?:node:)?fs["']\\s*\\)\\.)?realpathSync\\(\\s*(${ID})\\s*\\)|path\\.resolve\\(\\s*(${ID})\\s*\\)|(${ID}))$`,
+				`^(?:(?:(?:${mods.fs})\\.|require\\(\\s*["'](?:node:)?fs["']\\s*\\)\\.)?realpathSync\\(\\s*(${ID})\\s*\\)|(?:${mods.path})\\.resolve\\(\\s*(${ID})\\s*\\)|(${ID}))$`,
 			).exec(rhs);
 			if (!next) {
 				local = rhs;
@@ -240,8 +337,8 @@ function servedRoot(code: string): { name: string; local: string | null } | null
  * `path.join` or `path.resolve` starting with it, or a name the code defines as one (`const p = path.join(WALKDIR,
  * f.name)` in the `happy` capture on 0375c4d05c).
  */
-function writesInto(code: string, dir: string): boolean {
-	const under = new RegExp(`^(?:path\\.(?:join|resolve)\\(\\s*)?${escaped(dir)}\\b`);
+function writesInto(code: string, dir: string, mods: Modules): boolean {
+	const under = new RegExp(`^(?:(?:${mods.path})\\.(?:join|resolve)\\(\\s*)?${escaped(dir)}\\b`);
 	for (const m of code.matchAll(
 		new RegExp(`\\b(?:writeFileSync|writeFile|copyFileSync|cpSync|Bun\\.write)\\(\\s*([^\\n]*)`, "g"),
 	)) {
@@ -261,12 +358,13 @@ function writesInto(code: string, dir: string): boolean {
  * as `fs`, binds nothing: round 4 matched any name of the copying cell, so a server of an older folder counted. The
  * result is read from the session transcript (`readRawMain`), since `calls.jsonl` keeps no eval results.
  */
-function servedCopies(main: readonly RawCall[], project: string, startedIn: string | null): Served[] {
+function servedCopies(main: readonly RawCall[], project: string, startedIn: Started): Served[] {
 	const out: Served[] = [];
+	const mods = moduleNames(main);
 	for (const serve of main.filter(c => c.tool === "eval" && !c.is_error && /\bBun\.serve\(/.test(codeOf(c)))) {
 		const host = /\b(?:127\.0\.0\.1|localhost):\d+/.exec(serve.result)?.[0];
 		if (host === undefined) continue;
-		const root = servedRoot(codeOf(serve));
+		const root = servedRoot(codeOf(serve), mods);
 		if (root === null) continue;
 		const upTo = main.slice(0, main.indexOf(serve) + 1);
 		const copy = root.local !== null ? serve : upTo.findLast(c => definition(codeOf(c), root.name) !== null);
@@ -274,7 +372,7 @@ function servedCopies(main: readonly RawCall[], project: string, startedIn: stri
 		const made = root.local ?? definition(codeOf(copy), root.name) ?? "";
 		if (!/\bmkdtemp(?:Sync)?\(/.test(made)) continue;
 		const fill = upTo.slice(upTo.indexOf(copy));
-		if (!fill.some(c => writesInto(codeOf(c), root.name))) continue;
+		if (!fill.some(c => writesInto(codeOf(c), root.name, mods))) continue;
 		// From the copy through the server, no call fetches another project's files or files it cannot attribute,
 		// so nothing else can have been written into the folder in that span (F2 delta round 6).
 		if (fill.some(c => fetchedProjects(main, c, startedIn).some(p => p !== project))) continue;
@@ -333,19 +431,34 @@ export function check(folder: string): Report {
 	const main = readRawMain(folder);
 	const spawns = main.filter(c => c.tool === "task" && !c.is_error);
 	const projects = [...new Set([...task].sort((a, b) => b.createdAt - a.createdAt).map(r => r.projectId))];
-	const startedProjects = [...new Set(all.filter(sessionStarted).map(r => r.projectId))];
-	const startedIn = startedProjects.length === 1 ? startedProjects[0] : null;
+	const startedIn = startedBy(main, all.filter(sessionStarted));
 	const sourceOf = new Map<string, Served>();
 	let project = projects[0];
 	for (const p of projects) {
 		const served = servedCopies(main, p, startedIn);
 		for (const t of spawns) {
-			const src = served
-				.filter(x => Date.parse(x.serve.at) <= Date.parse(t.at) && JSON.stringify(t.args).includes(x.host))
-				.at(-1);
-			if (!src) continue;
-			for (const n of (Array.isArray(t.args.tasks) ? t.args.tasks : []).map((x: Record<string, unknown>) => x.name))
-				if (typeof n === "string") sourceOf.set(n, src);
+			const args = JSON.stringify(t.args);
+			const earlier = served.filter(x => Date.parse(x.serve.at) <= Date.parse(t.at));
+			const src = earlier.filter(x => args.includes(x.host)).at(-1);
+			const names = (Array.isArray(t.args.tasks) ? t.args.tasks : [])
+				.map((x: Record<string, unknown>) => x.name)
+				.filter((n: unknown): n is string => typeof n === "string");
+			if (src) {
+				for (const n of names) sourceOf.set(n, src);
+				continue;
+			}
+			// Row 4.28: the `happy` session on c662301fa1 gave its walkers the address only in a brief, a
+			// `local://` file the task names; a walker then holds the address when its first read of that brief
+			// returned it. The brief is read from each walker's own transcript, since the capture keeps no local file.
+			const briefs = [...new Set(args.match(/local:\/\/[\w.-]+/g) ?? [])];
+			if (briefs.length === 0 || earlier.length === 0) continue;
+			for (const n of names) {
+				const reads = readRawSubagent(folder, n).filter(
+					c => c.tool === "read" && !c.is_error && briefs.includes(String(c.args.path)),
+				);
+				const told = reads.length > 0 ? earlier.filter(x => reads[0].result.includes(x.host)).at(-1) : undefined;
+				if (told) sourceOf.set(n, told);
+			}
 		}
 		if (sourceOf.size > 0) {
 			project = p;

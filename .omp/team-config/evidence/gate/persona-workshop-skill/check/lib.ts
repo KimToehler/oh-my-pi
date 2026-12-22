@@ -595,7 +595,26 @@ export function readRawMain(folder: string): RawCall[] {
 		.split("\n")
 		.find(l => l.trim() !== "");
 	if (first === undefined) throw new HarnessError(`${list} names no transcript`);
-	const entries = readJsonl<TranscriptEntry>(path.resolve(folder, first.trim()));
+	return readRawTranscript(path.resolve(folder, first.trim()), "main");
+}
+
+/**
+ * The tool calls of the subagent `name`, from the transcript `session.txt` lists as `<name>.jsonl`, read as
+ * readRawMain reads the main one (row 4.28: a walker's read of the brief it was pointed to holds what it was told).
+ * A subagent the list does not name is a harness failure.
+ */
+export function readRawSubagent(folder: string, name: string): RawCall[] {
+	const list = path.join(folder, "session.txt");
+	const file = readText(list)
+		.split("\n")
+		.map(l => l.trim())
+		.find(l => path.basename(l) === `${name}.jsonl`);
+	if (file === undefined) throw new HarnessError(`${list} names no transcript of subagent ${name}`);
+	return readRawTranscript(path.resolve(folder, file), name);
+}
+
+function readRawTranscript(file: string, session: string): RawCall[] {
+	const entries = readJsonl<TranscriptEntry>(file);
 	const parts = (e: TranscriptEntry): TranscriptPart[] => (Array.isArray(e.message?.content) ? e.message.content : []);
 	const started = new Map<string, string>();
 	const results = new Map<string, { text: string; isError: boolean }>();
@@ -625,7 +644,7 @@ export function readRawMain(folder: string): RawCall[] {
 			const r = results.get(c.id);
 			calls.push({
 				at: started.get(c.id) ?? String(e.timestamp),
-				session: "main",
+				session,
 				tool: c.name,
 				args: typeof c.arguments === "object" && c.arguments !== null ? c.arguments : {},
 				is_error: r?.isError ?? false,
@@ -676,6 +695,18 @@ export interface Case {
 
 export type CheckFn = (folder: string, fixtureDir: string) => Report;
 
+/** A checker's report on one folder; input the capture lacks is the harness failure `input-missing`. */
+function checkFolder(check: CheckFn, folder: string, fixtureDir: string): Report {
+	try {
+		return check(folder, fixtureDir);
+	} catch (e) {
+		if (!(e instanceof HarnessError)) throw e;
+		const rep = new Report();
+		rep.harnessFail("input-missing", e.message);
+		return rep;
+	}
+}
+
 function selftest(name: string, check: CheckFn, cases: Case[], script: string): number {
 	const root = path.join(CHECK_DIR, "fixtures", name);
 	const fixtureDir = path.join(root, "fixture");
@@ -688,7 +719,7 @@ function selftest(name: string, check: CheckFn, cases: Case[], script: string): 
 		const dir = path.join(root, c.name);
 		let rep: Report;
 		try {
-			rep = check(dir, fixtureDir);
+			rep = checkFolder(check, dir, fixtureDir);
 		} catch (e) {
 			note(false, `${c.name}: threw ${(e as Error).message}`);
 			continue;
@@ -717,14 +748,7 @@ export function runChecker(name: string, check: CheckFn, cases: Case[], script: 
 		console.error(`usage: bun ${name}.ts ROW_FOLDER [--fixture DIR] | bun ${name}.ts --selftest`);
 		process.exit(EXIT_HARNESS);
 	}
-	let rep: Report;
-	try {
-		rep = check(path.resolve(rest[0]), fixtureDir);
-	} catch (e) {
-		if (!(e instanceof HarnessError)) throw e;
-		rep = new Report();
-		rep.harnessFail("input-missing", e.message);
-	}
+	const rep = checkFolder(check, path.resolve(rest[0]), fixtureDir);
 	for (const l of rep.lines()) console.log(l);
 	if (rep.exitCode === EXIT_PASS) console.log(`${name}: pass`);
 	process.exit(rep.exitCode);

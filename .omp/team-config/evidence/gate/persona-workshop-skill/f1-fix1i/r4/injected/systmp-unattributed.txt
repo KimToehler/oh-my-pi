@@ -1,0 +1,10 @@
+kci/g20bs.log	25638
+kci/red20b.log	61822
+kci/red20b.msgs	604
+kci/v14.log	3860
+p.46893	9590
+prta-design.txt	9654
+prta-inst.txt	14994
+prta-t.txt	4061
+prta-tasks.txt	5665
+r6replies.46893	20669
