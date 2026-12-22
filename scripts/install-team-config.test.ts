@@ -4,6 +4,7 @@ import * as path from "node:path";
 import { getSupportedEfforts } from "@oh-my-pi/pi-catalog/model-thinking";
 import { getBundledModels } from "@oh-my-pi/pi-catalog/models";
 import { expandRoleAlias, normalizeModelPatternList } from "@oh-my-pi/pi-coding-agent/config/model-resolver";
+import { MAX_THINKING_SUFFIX_OPTIONS, parseModelString } from "@oh-my-pi/pi-coding-agent/config/model-selector";
 import { isEnoent, parseFrontmatter, TempDir } from "@oh-my-pi/pi-utils";
 import { type InstallOptions, installTeamConfig, runInstall, teamConfigTargets } from "./install-team-config";
 import { checkShippedSettingReferences } from "./team-config-settings";
@@ -863,6 +864,119 @@ describe("team config providers", () => {
 			"agents/literal.md: router/cc/claude-fable-5-2:high",
 		]);
 	});
+});
+
+/** Why `selector` is not one `provider/model` with an effort (`effort` when given), or undefined when it is. */
+function pinProblem(selector: unknown, effort?: string): string | undefined {
+	const patterns = Array.isArray(selector) ? selector : normalizeModelPatternList(String(selector ?? ""));
+	if (patterns.length === 0) return "no model";
+	if (patterns.length > 1) return "several models";
+	const pattern = String(patterns[0]);
+	if (pattern.startsWith("@")) return `role reference ${pattern}`;
+	const parsed = parseModelString(pattern, MAX_THINKING_SUFFIX_OPTIONS);
+	if (!parsed) return `no provider in ${pattern}`;
+	const level = EFFORTS.find(known => known === parsed.thinkingLevel);
+	if (!level) return `no effort in ${pattern}`;
+	if (effort && level !== effort) return `effort ${level}, not ${effort}`;
+	return undefined;
+}
+
+/** Every pin of an installed agent dir that breaks its spec's rule, as `<setting>: <problem>`; the rules name no model. */
+async function shippedPinProblems(agentDir: string): Promise<string[]> {
+	const config = Bun.YAML.parse(await Bun.file(path.join(agentDir, "config.yml")).text()) as SeededModelConfig;
+	const { frontmatter } = parseFrontmatter(
+		await Bun.file(path.join(agentDir, "agents", "architecture-oracle.md")).text(),
+	);
+	const tools = Array.isArray(frontmatter.tools) ? frontmatter.tools.join(", ") : String(frontmatter.tools);
+	const checks: [setting: string, problem: string | undefined][] = [
+		["task.agentModelOverrides.plan-reviewer", pinProblem(config.task?.agentModelOverrides?.["plan-reviewer"])],
+		["modelRoles.default", pinProblem(config.modelRoles?.default, "medium")],
+		["modelRoles.slow", pinProblem(config.modelRoles?.slow, "xhigh")],
+		["modelRoles.plan", pinProblem(config.modelRoles?.plan, "xhigh")],
+		["architecture-oracle.md model", pinProblem(frontmatter.model)],
+		["architecture-oracle.md tools", tools === "read, grep, glob" ? undefined : tools],
+	];
+	return checks.flatMap(([setting, problem]) => (problem ? [`${setting}: ${problem}`] : []));
+}
+
+describe("shipped pins", () => {
+	test("the shipped plan-reviewer, architecture-oracle and role pins follow the rules", async () => {
+		const tmp = await TempDir.create("team-config-pins-");
+		dirs.push(tmp);
+		await installTeamConfig({ repoDir: path.join(import.meta.dir, ".."), agentDir: tmp.path(), timestamp: "t1" });
+		expect(await shippedPinProblems(tmp.path())).toEqual([]);
+	});
+
+	/** Pins that follow the rules on models the team config does not ship; each case breaks one of them. */
+	const valid = {
+		reviewer: "plan-reviewer: anthropic/claude-next:low",
+		default: "openai-codex/gpt-next:medium",
+		slow: "openai-codex/gpt-next:xhigh",
+		plan: "anthropic/claude-next:xhigh",
+		model: "model: openai-codex/gpt-next:max",
+		tools: "read, grep, glob",
+	};
+	const REVIEWER = "task.agentModelOverrides.plan-reviewer";
+	const cases: [name: string, change: Partial<typeof valid>, problems: string[]][] = [
+		["accepts every role and agent on another model with the efforts kept", {}, []],
+		["reports plan-reviewer without a pin", { reviewer: "auditor: a/b:high" }, [`${REVIEWER}: no model`]],
+		[
+			"reports plan-reviewer on a role reference",
+			{ reviewer: 'plan-reviewer: "@advisor"' },
+			[`${REVIEWER}: role reference @advisor`],
+		],
+		[
+			"reports plan-reviewer without an effort",
+			{ reviewer: "plan-reviewer: a/b" },
+			[`${REVIEWER}: no effort in a/b`],
+		],
+		[
+			"reports architecture-oracle without a model",
+			{ model: "color: blue" },
+			["architecture-oracle.md model: no model"],
+		],
+		[
+			"reports architecture-oracle on a role reference",
+			{ model: 'model: "@deep:high"' },
+			["architecture-oracle.md model: role reference @deep:high"],
+		],
+		[
+			"reports architecture-oracle with several models",
+			{ model: "model: a/b:high, a/c:high" },
+			["architecture-oracle.md model: several models"],
+		],
+		[
+			"reports architecture-oracle without an effort",
+			{ model: "model: a/b" },
+			["architecture-oracle.md model: no effort in a/b"],
+		],
+		[
+			"reports architecture-oracle with an editing tool",
+			{ tools: "read, grep, glob, edit" },
+			["architecture-oracle.md tools: read, grep, glob, edit"],
+		],
+		["reports the default role at high", { default: "a/b:high" }, ["modelRoles.default: effort high, not medium"]],
+		["reports the default role without an effort", { default: "a/b" }, ["modelRoles.default: no effort in a/b"]],
+		["reports the slow role below xhigh", { slow: "a/b:high" }, ["modelRoles.slow: effort high, not xhigh"]],
+		["reports the plan role above xhigh", { plan: "a/b:max" }, ["modelRoles.plan: effort max, not xhigh"]],
+		["reports a role on a role reference", { slow: '"@plan"' }, ["modelRoles.slow: role reference @plan"]],
+	];
+	for (const [name, change, problems] of cases) {
+		test(name, async () => {
+			const tmp = await TempDir.create("team-config-pins-");
+			dirs.push(tmp);
+			const pins = { ...valid, ...change };
+			await Bun.write(
+				path.join(tmp.path(), "config.yml"),
+				`modelRoles:\n  default: ${pins.default}\n  slow: ${pins.slow}\n  plan: ${pins.plan}\ntask:\n  agentModelOverrides:\n    ${pins.reviewer}\n`,
+			);
+			await Bun.write(
+				path.join(tmp.path(), "agents", "architecture-oracle.md"),
+				`---\nname: architecture-oracle\ntools: ${pins.tools}\n${pins.model}\n---\nbody\n`,
+			);
+			expect(await shippedPinProblems(tmp.path())).toEqual(problems);
+		});
+	}
 });
 
 /** Every file under `dir` (recursive, manifest included) with its bytes as base64; empty when `dir` is missing. */
