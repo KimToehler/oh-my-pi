@@ -36,4 +36,4 @@ team-config/README.md
 - `team-config/agent/rules/app-qa-evidence.md`, `team-config/agent/rules/evidence-search-limits.md` (new), `team-config/agent/skills/app-qa-drivers/SKILL.md`, `team-config/tests/rule-listing.test.ts`, `team-config/README.md`; three files deleted.
 - Cost: about 430 characters more in every session's system prompt.
 - Lost guarantee: in onara and weaver nothing stops a search or `mkdir` mechanically any more. See gate.md.
-- Reaches sessions through the team-config install; a running session keeps its rule set until it restarts.
+- Reaches sessions through the team-config install; running sessions are restarted after it.
