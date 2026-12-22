@@ -1,0 +1,10 @@
+deps/be-boot-qa.log	301950
+deps/be-qa.log	48139
+deps/boot-it2.log	235330
+deps/boot-test2.log	4412
+deps/f1-cap/base/measure.json	4717
+deps/f1-cap/run2.txt	1757
+deps/ios-build.sh	895
+deps/ios-sync.log	917
+deps/rc-fix.py	582
+pwed-red-conf.out	164

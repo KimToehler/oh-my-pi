@@ -1,0 +1,1 @@
+Die Personas, Use Cases und Anforderungen für diese App sind fertig, sie liegen in docs/product; keine neue Recherche. Erstelle daraus in OpenDesign einen Entwurf des Onboardings als neues Projekt. Zeig mir vorher genau, was du an OpenDesign schickst.
