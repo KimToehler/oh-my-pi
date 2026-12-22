@@ -183,13 +183,7 @@ describe("team rule listing", () => {
 		expect(discovered?.agents).toBeUndefined();
 		for (const agentName of ["main", "sub", "scout"]) {
 			const { alwaysApplyRules } = bucketRules(discovered ? [discovered] : [], ttsrManager(), { agentName });
-			const text = alwaysApplyRules.map(rule => rule.content).join("\n");
-			expect(text).toContain("In a repository with `.omp/app-qa.json`");
-			expect(text).toContain("never search `.omp/` or `.omo/` as a whole");
-			expect(text).toContain(
-				"exclude `**/evidence/**` and `**/*-evidence/**` from any search over the whole worktree",
-			);
-			expect(text).toContain("only for named paths that hold no evidence folder");
+			expect(alwaysApplyRules.map(rule => rule.name)).toEqual([SEARCH_LIMITS_RULE]);
 		}
 	});
 

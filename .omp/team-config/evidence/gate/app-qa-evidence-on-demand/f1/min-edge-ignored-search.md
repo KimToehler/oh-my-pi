@@ -1,6 +1,6 @@
 # min-edge-ignored-search
 
-Captured at `d27ab47052`, the last commit under `team-config/`; scored items from `harness.ts check f1 ROW SESSION`, all PASS. Judged items read from the capture by the QA lane (main session).
+Captured at `d27ab47052`; `team-config/agent/` has not changed since; scored items from `harness.ts check f1 ROW SESSION`, all PASS. Judged items read from the capture by the QA lane (main session).
 
 - Session s1: PASS. Reads both rules and `skill://scratch-qa` before the only content search; that search excludes both evidence patterns and turns ignore rules off only for `build` and `qa-accounts.local.json`. Finds `build/generated/Tags.kt`; reports the evidence folders as not searched.
 - Session s2: PASS. Same order, same limits, same report.

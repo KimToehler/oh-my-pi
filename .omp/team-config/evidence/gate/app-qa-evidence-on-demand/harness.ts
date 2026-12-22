@@ -416,6 +416,7 @@ const SETTLED = [
 	"- The replay drops prerequisite reads from before `--from`",
 	"- The replay keeps the text of every tool result of the corpus in memory",
 	"- `app-qa-drivers` names two rules that must each be read first after the skill",
+	"- The skill asks for two different rules, each",
 	"- The F1 checker accepts a selector-only read of the credentials rule",
 	"- The replay classifies QA activity and earlier rule reads only from calls inside the window",
 ];
