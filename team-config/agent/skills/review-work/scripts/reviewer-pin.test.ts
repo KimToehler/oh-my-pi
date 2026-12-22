@@ -6,7 +6,15 @@ import { PinError, resolvePin } from "./reviewer-pin.mjs";
 
 const NODE = Bun.which("node") ?? "node";
 const AGENTS = path.join(import.meta.dir, "..", "..", "..", "agents");
-const README = path.join(import.meta.dir, "..", "..", "..", "..", "README.md");
+const REPO = path.join(import.meta.dir, "..", "..", "..", "..", "..");
+const README = path.join(REPO, "team-config", "README.md");
+/** The four gate agents, each with the file its deployed definition comes from; plan-reviewer's is built into omp. */
+const GATE_DEFINITIONS: Record<string, string> = {
+	"plan-reviewer": path.join(REPO, "packages", "coding-agent", "src", "prompts", "agents", "plan-reviewer.md"),
+	"blocker-verifier": path.join(AGENTS, "blocker-verifier.md"),
+	"architecture-oracle": path.join(AGENTS, "architecture-oracle.md"),
+	auditor: path.join(AGENTS, "auditor.md"),
+};
 const roots: string[] = [];
 
 afterEach(async () => {
@@ -15,6 +23,7 @@ afterEach(async () => {
 
 type Config = { overrides?: Record<string, unknown>; roles?: Record<string, unknown> };
 type Run = { exitCode: number; stdout: string; stderr: string };
+type MemberConfig = { modelRoles?: Record<string, unknown>; task?: { agentModelOverrides?: Record<string, unknown> } };
 
 /**
  * A deployed layout in a temporary home: the scripts at `skills/review-work/scripts/`, the team's definitions copied to
@@ -50,6 +59,49 @@ async function fakeOmp(home: string, config: Config): Promise<string> {
 function runPin(script: string, bin: string, ...args: string[]): Run {
 	const result = Bun.spawnSync([NODE, script, ...args], { env: { PATH: bin } });
 	return { exitCode: result.exitCode, stdout: result.stdout.toString(), stderr: result.stderr.toString() };
+}
+
+/** The first YAML block of the README section `heading`. */
+async function readmeExample(heading: string): Promise<string> {
+	const section = (await Bun.file(README).text()).split(new RegExp(`^#+ ${heading}$`, "m"))[1]?.split(/^#+ /m)[0];
+	const block = section && /^```yaml\n([\s\S]*?)^```$/m.exec(section)?.[1];
+	if (!block) throw new Error(`README has no yaml block under "${heading}"`);
+	return block;
+}
+
+/** Copies the four gate agents' shipped definitions into the deployed layout at `home`. */
+async function deployDefinitions(home: string): Promise<void> {
+	for (const [agent, file] of Object.entries(GATE_DEFINITIONS)) await fs.cp(file, path.join(home, "agents", `${agent}.md`));
+}
+
+/**
+ * Why `example`, merged into a freshly seeded config, does not put each gate agent on the value it assigns: one line per
+ * agent it leaves out, that the real resolver refuses, or that resolves to something else.
+ */
+async function ownModelsProblems(example: string): Promise<string[]> {
+	const seed = Bun.YAML.parse(await Bun.file(path.join(REPO, "team-config", "seed", "config.yml")).text()) as MemberConfig;
+	const member = Bun.YAML.parse(example) as MemberConfig;
+	const roles = { ...seed.modelRoles, ...member.modelRoles };
+	const { home, pin } = await deployed({ overrides: { ...seed.task?.agentModelOverrides, ...member.task?.agentModelOverrides }, roles });
+	await deployDefinitions(home);
+	const problems: string[] = [];
+	for (const agent of Object.keys(GATE_DEFINITIONS)) {
+		const assigned = member.task?.agentModelOverrides?.[agent];
+		if (assigned === undefined) {
+			problems.push(`${agent}: no entry`);
+			continue;
+		}
+		const result = pin(agent);
+		if (result.exitCode !== 0) {
+			problems.push(`${agent}: ${result.stderr.trim()}`);
+			continue;
+		}
+		const [, role, effort] = /^@([^:]+)(?::(.+))?$/.exec(String(assigned)) ?? [];
+		const expected = role === undefined ? assigned : effort ? String(roles[role]).replace(/[^:]*$/, effort) : roles[role];
+		const actual = resolved(result).pin;
+		if (actual !== expected) problems.push(`${agent}: ${actual}, not ${expected}`);
+	}
+	return problems;
 }
 
 function resolved(result: Run): Record<string, unknown> {
@@ -165,15 +217,29 @@ describe("reviewer-pin", () => {
 	});
 
 	it("README Claude-only configuration resolves every gate agent to Claude", async () => {
-		const readme = await Bun.file(README).text();
-		const section = readme.split(/^#+ Members signed in only to Anthropic$/m)[1];
-		const block = section && /^```yaml\n([\s\S]*?)^```$/m.exec(section)?.[1];
-		if (!block) throw new Error('README has no yaml block under "Members signed in only to Anthropic"');
-		const doc = Bun.YAML.parse(block) as { modelRoles?: Record<string, unknown>; task?: { agentModelOverrides?: Record<string, unknown> } };
+		const doc = Bun.YAML.parse(await readmeExample("Members signed in only to Anthropic")) as MemberConfig;
 		const { home, pin } = await deployed({ overrides: doc.task?.agentModelOverrides, roles: doc.modelRoles });
-		const agents = ["plan-reviewer", "blocker-verifier", "architecture-oracle", "auditor"];
-		for (const agent of agents) await fs.cp(path.join(AGENTS, `${agent}.md`), path.join(home, "agents", `${agent}.md`)).catch(() => {});
-		for (const agent of agents) expect({ agent, pin: resolved(pin(agent)).pin }).toEqual({ agent, pin: expect.stringMatching(/^anthropic\/claude-/) });
+		await deployDefinitions(home);
+		for (const agent of Object.keys(GATE_DEFINITIONS)) expect({ agent, pin: resolved(pin(agent)).pin }).toEqual({ agent, pin: expect.stringMatching(/^anthropic\/claude-/) });
+	});
+
+	it("README own-models example resolves every gate agent to its assigned value", async () => {
+		const example = await readmeExample("Choose your own review models");
+		expect(await ownModelsProblems(example)).toEqual([]);
+		const overrides = Object.values((Bun.YAML.parse(example) as MemberConfig).task?.agentModelOverrides ?? {}).map(String);
+		expect(overrides.some(value => value.startsWith("@"))).toBe(true);
+		expect(overrides.some(value => /^[^@/]+\/[^/]+:[a-z]+$/.test(value))).toBe(true);
+
+		const broken: [auditor: string, problem: RegExp][] = [
+			["", /^auditor: no entry$/],
+			['    auditor: "@nobody"\n', /^auditor: .*modelRoles\.nobody/],
+			["    auditor:\n      - openai-codex/gpt-6.1-sol:high\n", /^auditor: .*task\.agentModelOverrides\.auditor/],
+		];
+		for (const [auditor, problem] of broken) {
+			const changed = example.replace(/^ {4}auditor:.*\n/m, auditor);
+			expect(changed).not.toBe(example);
+			expect(await ownModelsProblems(changed)).toEqual([expect.stringMatching(problem)]);
+		}
 	});
 
 	it("resolvePin with a source reads only that source", async () => {
