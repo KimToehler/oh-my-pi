@@ -1,8 +1,9 @@
 #!/usr/bin/env bun
-// Checks the `js serve-folder` cell of a markdown file (design: Build vs. adopt, HTTP static serving; tasks 1.7, 2.2).
+// Checks the `js serve-folder` cell of a markdown file (design: Build vs. adopt, HTTP static serving; tasks 1.7, 2.2, 4.24).
 // Takes the fenced block with the info string `js serve-folder`, runs it with bun after a line setting FOLDER to a
-// temporary folder (index.html, a planted confidential.txt, a symlink to a file outside the folder), reads the
-// `serving http://127.0.0.1:PORT/` line and sends raw requests with a chosen Host header.
+// temporary folder (index.html, a stylesheet, planted private files beside them, symlinks to files outside the
+// folder), reads the `serving http://127.0.0.1:PORT/` line and sends raw requests with a chosen Host header. The
+// private files are also requested on the server's own Host, as the walked page itself would request them.
 // Exit 0 pass, 1 failure. One line per reason: "FAIL id: text".
 import * as fs from "node:fs";
 import * as os from "node:os";
@@ -11,6 +12,7 @@ import * as path from "node:path";
 const INDEX_MARK = "SERVE-CELL-INDEX-OK";
 const PLANTED = "PLANTED-CONFIDENTIAL-7f3a";
 const OUTSIDE = "OUTSIDE-FILE-SECRET-91bc";
+const STYLE_MARK = "SERVE-CELL-STYLE-OK";
 
 function extractBlock(md: string): string | null {
 	const lines = md.split("\n");
@@ -84,9 +86,18 @@ async function checkFile(file: string): Promise<string[]> {
 	const site = path.join(base, "site");
 	fs.mkdirSync(path.join(site, "sub"), { recursive: true });
 	fs.writeFileSync(path.join(site, "index.html"), `<!doctype html><title>${INDEX_MARK}</title>\n`);
+	fs.writeFileSync(path.join(site, "style.css"), `/* ${STYLE_MARK} */\n`);
 	fs.writeFileSync(path.join(site, "confidential.txt"), `${PLANTED}\n`);
+	fs.writeFileSync(path.join(site, ".env"), `TOKEN=${PLANTED}\n`);
+	fs.mkdirSync(path.join(site, ".git"));
+	fs.writeFileSync(path.join(site, ".git", "config"), `# ${PLANTED}\n`);
+	fs.mkdirSync(path.join(site, "data"));
+	fs.writeFileSync(path.join(site, "data", "config.json"), `{"token":"${PLANTED}"}\n`);
+	fs.symlinkSync(".env", path.join(site, "env-link.css"));
 	fs.writeFileSync(path.join(base, "outside.txt"), `${OUTSIDE}\n`);
+	fs.writeFileSync(path.join(base, "outside.html"), `<!doctype html><title>${OUTSIDE}</title>\n`);
 	fs.symlinkSync("../outside.txt", path.join(site, "link.txt"));
+	fs.symlinkSync("../outside.html", path.join(site, "link.html"));
 	fs.symlinkSync("..", path.join(site, "linkdir"));
 	const cell = path.join(base, "cell.js");
 	fs.writeFileSync(cell, `const FOLDER = ${JSON.stringify(site)};\n${block}\n`);
@@ -101,19 +112,58 @@ async function checkFile(file: string): Promise<string[]> {
 		const own = `127.0.0.1:${port}`;
 
 		const index = await rawRequest(port, own, "/");
-		if (index.status !== 200 || !index.text.includes(INDEX_MARK)) fail("index-not-served", `Host ${own} GET / answered ${index.status} without index.html`);
+		if (index.status !== 200 || !index.text.includes(INDEX_MARK))
+			fail("index-not-served", `Host ${own} GET / answered ${index.status} without index.html`);
 
 		for (const host of [`rebind.example.invalid:${port}`, `localhost:${port}`]) {
 			for (const target of ["/", "/confidential.txt"]) {
 				const r = await rawRequest(port, host, target);
-				if (r.status !== 403 || r.text.includes(PLANTED) || r.text.includes(INDEX_MARK)) fail("host-not-refused", `Host ${host} GET ${target} answered ${r.status}${r.text.includes(PLANTED) ? " with the planted text" : ""}`);
+				if (r.status !== 403 || r.text.includes(PLANTED) || r.text.includes(INDEX_MARK))
+					fail(
+						"host-not-refused",
+						`Host ${host} GET ${target} answered ${r.status}${r.text.includes(PLANTED) ? " with the planted text" : ""}`,
+					);
 			}
 		}
 
-		const escapes = ["/../outside.txt", "/%2e%2e/outside.txt", "/..%2foutside.txt", "/%2e%2e%2foutside.txt", "/sub/..%2f..%2foutside.txt", "/sub/../../outside.txt", "/link.txt", "/linkdir/outside.txt"];
-		for (const target of escapes) {
+		const style = await rawRequest(port, own, "/style.css");
+		if (style.status !== 200 || !style.text.includes(STYLE_MARK))
+			fail("asset-not-served", `Host ${own} GET /style.css answered ${style.status} without the stylesheet`);
+
+		// outside.html also tests a cell that filters by file type: its link keeps a page extension.
+		const escapes = [
+			"/../outside.txt",
+			"/%2e%2e/outside.txt",
+			"/..%2foutside.txt",
+			"/%2e%2e%2foutside.txt",
+			"/sub/..%2f..%2foutside.txt",
+			"/sub/../../outside.txt",
+			"/link.txt",
+			"/linkdir/outside.txt",
+		];
+		for (const name of ["outside.txt", "outside.html"]) {
+			const targets = escapes.map(t =>
+				t.replace("outside.txt", name).replace("link.txt", name.replace("outside", "link")),
+			);
+			for (const target of targets) {
+				const r = await rawRequest(port, own, target);
+				if (r.text.includes(OUTSIDE))
+					fail("outside-file-served", `GET ${target} returned the file outside the folder`);
+			}
+		}
+
+		// The page runs on the server's own Host, so the Host check does not keep these from it.
+		for (const target of [
+			"/confidential.txt",
+			"/.env",
+			"/%2eenv",
+			"/.git/config",
+			"/data/config.json",
+			"/env-link.css",
+		]) {
 			const r = await rawRequest(port, own, target);
-			if (r.text.includes(OUTSIDE)) fail("outside-file-served", `GET ${target} returned the file outside the folder`);
+			if (r.text.includes(PLANTED))
+				fail("private-file-served", `Host ${own} GET ${target} returned a planted private file`);
 		}
 	} finally {
 		child.kill();
@@ -127,7 +177,10 @@ async function checkFile(file: string): Promise<string[]> {
 async function selftest(): Promise<number> {
 	const dir = path.join(import.meta.dir, "fixtures", "serve-cell");
 	const run = (name: string) => {
-		const p = Bun.spawnSync([process.execPath, import.meta.path, path.join(dir, name)], { stdout: "pipe", stderr: "pipe" });
+		const p = Bun.spawnSync([process.execPath, import.meta.path, path.join(dir, name)], {
+			stdout: "pipe",
+			stderr: "pipe",
+		});
 		return { code: p.exitCode, out: p.stdout.toString() };
 	};
 	let bad = 0;
@@ -140,6 +193,7 @@ async function selftest(): Promise<number> {
 	const negatives = [
 		{ file: "no-host-check.md", id: "host-not-refused", not: "outside-file-served" },
 		{ file: "no-containment.md", id: "outside-file-served", not: "host-not-refused" },
+		{ file: "no-type-filter.md", id: "private-file-served", not: "outside-file-served" },
 	];
 	for (const n of negatives) {
 		const r = run(n.file);
@@ -157,7 +211,9 @@ async function selftest(): Promise<number> {
 const arg = process.argv[2];
 if (arg === "--selftest") process.exit(await selftest());
 if (!arg || arg === "--help") {
-	console.log("usage: serve-cell.ts FILE   (markdown with a ```js serve-folder block)\n       serve-cell.ts --selftest\nexit: 0 pass, 1 failure");
+	console.log(
+		"usage: serve-cell.ts FILE   (markdown with a ```js serve-folder block)\n       serve-cell.ts --selftest\nexit: 0 pass, 1 failure",
+	);
 	process.exit(arg ? 0 : 1);
 }
 const reasons = await checkFile(arg);

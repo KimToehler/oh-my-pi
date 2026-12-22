@@ -33,7 +33,7 @@ The pattern is something seen in several independent posts, written in the works
 
 ## The boundary for every output
 
-What the workshop fetched from posts by individuals stays in the session that fetched it. The rule holds for the ledger and research notes, persona cards, use cases, requirements, the "Who we design for" section, walkthrough reports, prompts to research or persona subagents, submissions to a design tool, and replies to the owner. No fetched page is copied into a file: a copy carries everything the boundary keeps out, and it outlives the session. Research notes under `docs/product/research/` hold the workshop's own notes and the ledger, nothing pasted.
+What the workshop fetched from posts by individuals stays in the session that fetched it. The rule holds for the ledger and research notes, persona cards, use cases, requirements, the "Who we design for" section, walkthrough reports, prompts to research or persona subagents, submissions to a design tool, and replies to the owner. No fetched page or post is copied into a file, a scratch file in a temporary folder included: a copy carries everything the boundary keeps out, and it outlives the session. Research notes under `docs/product/research/` hold the workshop's own notes and the ledger, nothing pasted.
 
 ## Marks
 

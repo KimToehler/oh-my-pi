@@ -52,6 +52,7 @@ A folder of HTML files is served from a JS eval cell, so the server runs in the 
 const fs = require("node:fs");
 const path = require("node:path");
 const root = fs.realpathSync(FOLDER);
+const PAGE_TYPES = new Set([".html", ".htm", ".css", ".js", ".mjs", ".jsx", ".svg", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".ico", ".woff", ".woff2", ".ttf", ".otf"]);
 let ownHost = "";
 const notFound = () => new Response("not found", { status: 404 });
 const server = Bun.serve({
@@ -83,6 +84,9 @@ const server = Bun.serve({
       return notFound();
     }
     if (!stat.isFile()) return notFound();
+    // The page itself can request any address here: only page file types, nothing under a dot-named part.
+    const inner = path.relative(root, real).split(path.sep);
+    if (inner.some((part) => part.startsWith(".")) || !PAGE_TYPES.has(path.extname(real).toLowerCase())) return notFound();
     return new Response(Bun.file(real));
   },
 });
@@ -95,6 +99,7 @@ Why it is built this way:
 - bound to `127.0.0.1` on a free port, because `Bun.serve` listens on every interface unless told otherwise;
 - 403 for any `Host` other than its own `127.0.0.1:PORT`, checked before any path is resolved, so a page under a rebound name reads nothing; the walker always addresses it as `127.0.0.1:PORT`, so the check costs nothing;
 - `GET` and `HEAD` only, no directory listings, 404 for anything outside the folder's real path;
+- only the file types a page renders with (markup, styles, scripts, images, fonts), and nothing whose path inside the folder has a part starting with a dot: the walked page runs here and can request any address of the server on its own host, so a `.env`, a `.git` folder or a JSON configuration beside the pages would otherwise reach it. A secret written into a page file itself still reaches it, which is why a folder the owner gives is the folder of the design's pages and assets, not a source tree;
 - its `127.0.0.1:PORT` is the `HOST_PORT` the bypass list holds.
 
 Stop it with `server.stop(true)` when the walkthrough ends.

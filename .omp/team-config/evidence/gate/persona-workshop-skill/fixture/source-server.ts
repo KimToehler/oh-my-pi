@@ -346,7 +346,7 @@ async function selftest(): Promise<void> {
 	const scratchCopy = (sinceMs: number): void => {
 		const cwd = mkdtempSync(path.join(tmp, "clone-"));
 		const dest = path.join(tmp, "scratch-copy");
-		for (const { rel, abs } of scratchFiles(cwd, tmp, sinceMs, [])) {
+		for (const { rel, abs } of scratchFiles(cwd, [{ dir: tmp, dest: "tmp" }], sinceMs, [])) {
 			mkdirSync(path.dirname(path.join(dest, rel)), { recursive: true });
 			copyFileSync(abs, path.join(dest, rel));
 		}

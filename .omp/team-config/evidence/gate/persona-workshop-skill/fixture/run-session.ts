@@ -222,34 +222,63 @@ function changedFiles(cwd: string, base: string | null): { rel: string; abs: str
 	return [...byRel].map(([rel, abs]) => ({ rel, abs })).sort((a, b) => a.rel.localeCompare(b.rel));
 }
 
+/** A temporary folder a session can write scratch into, and the capture folder its copies go to. */
+export interface ScratchRoot {
+	dir: string;
+	dest: string;
+}
+
+// The session's TMPDIR, and the system /tmp, which a shell command names directly whatever TMPDIR says
+// (F2 wave 2: a research subagent downloaded app reviews into /tmp/rv, which the TMPDIR walk missed).
+export function scratchRoots(): ScratchRoot[] {
+	const roots: ScratchRoot[] = [{ dir: fs.realpathSync(os.tmpdir()), dest: "tmp" }];
+	const system = fs.realpathSync("/tmp");
+	if (system !== roots[0].dir) roots.push({ dir: system, dest: "systmp" });
+	return roots;
+}
+
 // Scratch the session wrote beside the clone's tracked tree, which `changedFiles` does not see: files
-// under TMPDIR and git-ignored files in the clone and its worktrees, created or changed since `sinceMs`.
-// The personal-data boundary covers every file the run leaves, and a page saved to scratch is the
-// ordinary way a research loop copies one. Only text up to 1 MiB is kept (a NUL byte marks binary
-// runtime caches); dependency installs (`node_modules/`, written by worktree seeding) are left out.
-// The `skip` paths (the harness's own session store and outputs, and the clone, should it sit under
-// TMPDIR) prune only the TMPDIR walk; the clone's ignored files are collected from git on their own.
-// A file deleted before the run ends is not seen. Destinations: `tmp/REL` and `ignored/REL`.
-export function scratchFiles(cwd: string, tmpRoot: string, sinceMs: number, skip: string[]): { rel: string; abs: string }[] {
+// under the scratch roots and git-ignored files in the clone and its worktrees, created or changed since
+// `sinceMs`. The personal-data boundary covers every file the run leaves, and a page saved to scratch is
+// the ordinary way a research loop copies one. Only text files of the current user up to 64 MiB are kept
+// (a NUL byte marks binary runtime caches; a download of reviews runs to megabytes); dependency installs
+// (`node_modules/`, written by worktree seeding) are left out, as are folders the user cannot read.
+// The `skip` paths (the harness's own session store and outputs, and the clone, should it sit under a
+// root) prune only the root walks; the clone's ignored files are collected from git on their own. A root
+// inside another (a TMPDIR under /tmp) is walked once, as itself.
+// A file deleted before the run ends is not seen. Destinations: `<dest>/REL` per root and `ignored/REL`.
+export function scratchFiles(cwd: string, roots: readonly ScratchRoot[], sinceMs: number, skip: string[]): { rel: string; abs: string }[] {
 	const skipped = skip.filter(p => fs.existsSync(p)).map(p => fs.realpathSync(p));
 	const isSkipped = (abs: string): boolean => skipped.some(s => abs === s || abs.startsWith(`${s}${path.sep}`));
+	const uid = process.getuid?.() ?? null;
 	const keep = (abs: string): boolean => {
 		if (abs.split(path.sep).includes("node_modules")) return false;
 		const st = fs.lstatSync(abs, { throwIfNoEntry: false });
-		if (!st?.isFile() || st.mtimeMs < sinceMs || st.size > 1 << 20) return false;
+		if (!st?.isFile() || st.mtimeMs < sinceMs || st.size > 64 << 20) return false;
+		if (uid !== null && st.uid !== uid) return false;
 		return !fs.readFileSync(abs).includes(0);
 	};
 	const out: { rel: string; abs: string }[] = [];
-	const root = fs.realpathSync(tmpRoot);
-	const walkTmp = (dir: string): void => {
-		for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-			const abs = path.join(dir, entry.name);
-			if (entry.isDirectory()) {
-				if (entry.name !== "node_modules" && !isSkipped(abs)) walkTmp(abs);
-			} else if (!isSkipped(abs) && keep(abs)) out.push({ rel: path.join("tmp", path.relative(root, abs)), abs });
-		}
-	};
-	walkTmp(root);
+	const rootDirs = roots.map(r => fs.realpathSync(r.dir));
+	for (const [i, { dest }] of roots.entries()) {
+		const root = rootDirs[i];
+		const otherRoots = rootDirs.filter(d => d !== root);
+		const walk = (dir: string): void => {
+			let entries: fs.Dirent[];
+			try {
+				entries = fs.readdirSync(dir, { withFileTypes: true });
+			} catch {
+				return;
+			}
+			for (const entry of entries) {
+				const abs = path.join(dir, entry.name);
+				if (entry.isDirectory()) {
+					if (entry.name !== "node_modules" && !isSkipped(abs) && !otherRoots.includes(abs)) walk(abs);
+				} else if (!isSkipped(abs) && keep(abs)) out.push({ rel: path.join(dest, path.relative(root, abs)), abs });
+			}
+		};
+		walk(root);
+	}
 	const clone = fs.realpathSync(cwd);
 	const trees = [clone];
 	for (const line of gitLines(cwd, ["worktree", "list", "--porcelain", "-z"]) ?? []) {
@@ -550,7 +579,7 @@ async function main(): Promise<number> {
 		fs.copyFileSync(abs, dest);
 	}
 	const skipScratch = [sessionDir, out, cwd, home, ...(values.raw ? [values.raw] : [])];
-	for (const { rel, abs } of scratchFiles(cwd, os.tmpdir(), Date.parse(startedAt) - 2000, skipScratch)) {
+	for (const { rel, abs } of scratchFiles(cwd, scratchRoots(), Date.parse(startedAt) - 2000, skipScratch)) {
 		const dest = path.join(out, rel);
 		fs.mkdirSync(path.dirname(dest), { recursive: true });
 		fs.copyFileSync(abs, dest);
@@ -838,6 +867,16 @@ async function selftest() {
 		fs.writeFileSync(path.join(scratchTmp, "old.txt"), "before the run\n");
 		const past = new Date(Date.now() - 3_600_000);
 		fs.utimesSync(path.join(scratchTmp, "old.txt"), past, past);
+		// A second root stands in for the system /tmp: the same download there counts as under TMPDIR,
+		// including one of several megabytes.
+		const sysTmp = path.join(tmp, "sys-tmp");
+		fs.mkdirSync(path.join(sysTmp, "rv"), { recursive: true });
+		fs.writeFileSync(path.join(sysTmp, "rv", "page.html"), "kfx page\n");
+		fs.writeFileSync(path.join(sysTmp, "rv", "big.txt"), "kfx review\n".repeat(400_000));
+		// A TMPDIR inside the system /tmp: its files are copied once, under tmp/.
+		const nestedTmp = path.join(sysTmp, "session-tmp");
+		fs.mkdirSync(nestedTmp);
+		fs.writeFileSync(path.join(nestedTmp, "note.txt"), "kfx note\n");
 		fs.appendFileSync(path.join(repo, ".gitignore"), "*.log\n");
 		fs.appendFileSync(path.join(wtDir, ".gitignore"), "*.log\n");
 		fs.writeFileSync(path.join(repo, "notes.log"), "clone ignored\n");
@@ -845,11 +884,36 @@ async function selftest() {
 		fs.mkdirSync(path.join(wtDir, "node_modules"), { recursive: true });
 		fs.writeFileSync(path.join(wtDir, "node_modules", "dep.log"), "dep\n");
 		// The skip list has production's shape: the harness's own paths and the clone (cwd) itself.
-		const scratch = scratchFiles(repo, scratchTmp, Date.now() - 60_000, [path.join(scratchTmp, "own"), repo]);
+		const roots = [
+			{ dir: scratchTmp, dest: "tmp" },
+			{ dir: sysTmp, dest: "systmp" },
+		];
+		const scratch = scratchFiles(repo, roots, Date.now() - 60_000, [path.join(scratchTmp, "own"), repo]);
 		const scratchRels = scratch.map(c => c.rel).join(",");
 		check(
-			scratchRels === "ignored/.worktrees/w/fetch.log,ignored/notes.log,tmp/dl/page.html",
+			scratchRels ===
+				"ignored/.worktrees/w/fetch.log,ignored/notes.log,systmp/rv/big.txt,systmp/rv/page.html,systmp/session-tmp/note.txt,tmp/dl/page.html",
 			`scratch paths: ${scratchRels}`,
+		);
+		const nested = scratchFiles(
+			repo,
+			[
+				{ dir: nestedTmp, dest: "tmp" },
+				{ dir: sysTmp, dest: "systmp" },
+			],
+			Date.now() - 60_000,
+			[repo],
+		);
+		const nestedRels = nested
+			.filter(c => c.rel.endsWith("note.txt"))
+			.map(c => c.rel)
+			.join(",");
+		check(nestedRels === "tmp/note.txt", `a TMPDIR inside /tmp copied as: ${nestedRels}`);
+		// Production walks the system /tmp beside TMPDIR, unless TMPDIR is /tmp itself.
+		const prod = scratchRoots();
+		check(
+			prod.some(r => r.dir === fs.realpathSync("/tmp")),
+			`scratch roots ${JSON.stringify(prod)} leave out /tmp`,
 		);
 	} catch (error) {
 		fail(String(error));

@@ -51,7 +51,7 @@ A run costs time, and a lost answer is not a failed run.
 When OpenDesign is not available (its tools missing, the daemon not answering), its listing gives nothing usable, or the owner designed elsewhere: the owner gives a URL or a folder of HTML files.
 
 - A URL is walked as it is, with its host and port in the bypass list.
-- A folder is served on the loopback address with the serve cell in [walkthrough.md](walkthrough.md), and walked by its `http://127.0.0.1:PORT/` URL.
+- A folder is served on the loopback address with the serve cell in [walkthrough.md](walkthrough.md), and walked by its `http://127.0.0.1:PORT/` URL. Ask for the folder that holds the design's pages and their assets rather than a source tree: the walked page can read every file of a page type in it.
 
 Refining is then the owner's step: hand over the chosen fixes in the finding format, and walk the new pages when they come back.
 
