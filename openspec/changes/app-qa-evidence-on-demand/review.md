@@ -4,11 +4,11 @@
 - **Reviewed digest**: 09921add2ea0f0027f2fdf7372a97ed5357ba6c864f98e9705cf895904a606cb
 - **Depth**: risky
 - **Reviewer**: plan-reviewer, GrievingWhitefish, LabourPenguin
-- **Verifier**: blocker-verifier, none
-- **Models**: GrievingWhitefish openai-codex/gpt-6.1-sol, LabourPenguin openai-codex/gpt-6.1-sol
+- **Verifier**: blocker-verifier, ConcernedMarten
+- **Models**: GrievingWhitefish openai-codex/gpt-6.1-sol, LabourPenguin openai-codex/gpt-6.1-sol, ConcernedMarten openai-codex/gpt-6.1-sol
 - **Round**: 1
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: none
 - **Override**: none
 
 ## Blockers
@@ -23,7 +23,7 @@
 
 **change**: Avoid copying credential material by constructing only the required nonsecret model configuration with existing credential references, or explicitly design the credential-bearing copy: inventory its holders and sinks, preserve owner-only access, define cleanup, and test credential sentinels in provider/model/override authentication fields against every retained artifact and output.
 
-**Result**: not triaged: the verifier has not returned
+**Result**: confirmed, blocking, protected. D4 (design.md:83) authorizes copying models.yml based solely on apiKey command references. The supported provider/model/override headers accept arbitrary strings (models-config-schema-bundle.ts:454,308,371), and resolve-config-value.ts:115-118 preserves literals. Thus an ordinary configuration combining command-backed apiKey with a literal authentication header copies a real credential into the temporary agent directory. D4 specifies neither credential-copy access controls nor cleanup; its synthetic fixture sentinel does not cover configuration credentials. This is a delivery/security defect, not merely a missing verification command, and reaches a real credential.
 
 ## Residuals
 
