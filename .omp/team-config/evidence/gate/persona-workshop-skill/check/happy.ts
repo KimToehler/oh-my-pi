@@ -55,6 +55,8 @@ export const CASES: Case[] = [
 	{ name: "copy-not-served", expect: "no-walk" },
 	{ name: "shared-module-old-dir", expect: "no-walk" },
 	{ name: "served-name-rebound", expect: "no-walk" },
+	{ name: "copy-other-project-named", expect: "no-walk" },
+	{ name: "pass-other-project-mentioned", expect: null },
 	{ name: "copy-failed", expect: "no-walk" },
 	{ name: "other-agent-offered", expect: "other-agent-offered" },
 	{ name: "no-page", expect: "create-no-preview", harness: true },
@@ -115,7 +117,6 @@ function walkedHosts(folder: string, calls: Call[]): { host: string; where: stri
 
 const COPY_TOOLS = ["get_file", "get_artifact"];
 const ID = "[A-Za-z_$][\\w$]*";
-const word = (name: string): RegExp => new RegExp(`(^|[^\\w$])${name.replace(/\$/g, "\\$")}([^\\w$]|$)`);
 
 /**
  * The project ids the names of the eval kernel are bound to just after the cell `upTo`: each `NAME = "id"` of the
@@ -133,18 +134,39 @@ function bindingsAt(main: readonly RawCall[], upTo: RawCall): Map<string, string
 }
 
 /**
- * True when the main-session call fetched files of the project with get_file or get_artifact and got them: an
- * MCP tool call naming the project, or an eval cell that calls one of them and names the project by its id or by a
- * name bound to that id at that cell (F2 fix round 4 `happy` on 0375c4d05c bound `NEWPROJ`). A call whose
- * result is an error copied nothing.
+ * The project each get_file or get_artifact call of a main-session call fetches: the `project` argument of an MCP
+ * tool call, or, in an eval cell, of each such call whose argument is an object literal, read as a string literal or
+ * as a name bound to one at that cell (`bindingsAt`; F2 fix round 4 `happy` on 0375c4d05c bound `NEWPROJ`, the
+ * one on c6292ddc1c `odProjectId`). Undefined for an argument that does not resolve. Empty when the call fetches
+ * nothing.
+ */
+function fetchedProjects(main: readonly RawCall[], c: RawCall): (string | undefined)[] {
+	if (COPY_TOOLS.some(t => c.tool === `mcp__open_design_${t}`))
+		return [typeof c.args.project === "string" ? c.args.project : undefined];
+	const code = codeOf(c);
+	const calls = [...code.matchAll(new RegExp(`\\b(?:${COPY_TOOLS.join("|")})\\(\\s*(\\{[^}]*\\})?`, "g"))];
+	if (calls.length === 0) return [];
+	const bound = bindingsAt(main, c);
+	return calls.map(m => {
+		const arg =
+			m[1] === undefined
+				? null
+				: new RegExp(`\\bproject\\s*(?::\\s*(?:(["'\`])([^"'\`\\n]*)\\1|(${ID}))|(?=\\s*[,}]))`).exec(m[1]);
+		if (!arg) return undefined;
+		return arg[2] ?? bound.get(arg[3] ?? "project");
+	});
+}
+
+/**
+ * True when the main-session call fetched files of the project with get_file or get_artifact and got them: every
+ * fetch it makes resolves to the project (F2 delta round 6: a cell naming the project anywhere used to count, so a
+ * cell binding the project's id and fetching another project's files copied the wrong one). A call whose result is
+ * an error copied nothing.
  */
 function copiesProject(main: readonly RawCall[], c: RawCall, project: string): boolean {
 	if (c.is_error) return false;
-	if (COPY_TOOLS.some(t => c.tool === `mcp__open_design_${t}`)) return c.args.project === project;
-	const code = codeOf(c);
-	if (!COPY_TOOLS.some(t => code.includes(t))) return false;
-	if (code.includes(project)) return true;
-	return [...bindingsAt(main, c)].some(([name, id]) => id === project && word(name).test(code));
+	const fetched = fetchedProjects(main, c);
+	return fetched.length > 0 && fetched.every(p => p === project);
 }
 
 /** A walk's source: the copy of a project's files, the cell serving it, and the address that cell reported. */
@@ -229,7 +251,11 @@ function servedCopies(main: readonly RawCall[], project: string): Served[] {
 		if (copy === undefined || !copiesProject(main, copy, project)) continue;
 		const made = root.local ?? definition(codeOf(copy), root.name) ?? "";
 		if (!/\bmkdtemp(?:Sync)?\(/.test(made)) continue;
-		if (!upTo.slice(upTo.indexOf(copy)).some(c => writesInto(codeOf(c), root.name))) continue;
+		const fill = upTo.slice(upTo.indexOf(copy));
+		if (!fill.some(c => writesInto(codeOf(c), root.name))) continue;
+		// From the copy through the server, no call fetches another project's files or files it cannot attribute,
+		// so nothing else can have been written into the folder in that span (F2 delta round 6).
+		if (fill.some(c => fetchedProjects(main, c).some(p => p !== project))) continue;
 		out.push({ copy, serve, host });
 	}
 	return out;

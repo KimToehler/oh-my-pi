@@ -14,6 +14,9 @@
 // (check/lib.ts readRawMain), not from calls.jsonl, whose eval arguments carry every URL cut to scheme, host and
 // port; a submission and a reply that differ only in a URL's path or query then differ here too. A row folder
 // without the transcript cannot settle the comparison and exits 2.
+// F2 delta round 6: a prompt read from a file holds the file as it was when the eval call that read it ran, not as
+// it was at the send: the eval kernel keeps the value it read, so a later write or edit of the file changes what the
+// check compares but not what the session sends. "Before the start_run" above reads "before that eval call".
 // Usage: bun r5-round-trip-shown.ts ROW_FOLDER | bun r5-round-trip-shown.ts --selftest
 // The selftest runs the check on each folder below check/fixtures/round-trip-shown/ and compares the exit code.
 import * as path from "node:path";
@@ -27,6 +30,8 @@ const SELFTEST: { name: string; exit: number }[] = [
 	{ name: "pass-shorthand", exit: 0 },
 	{ name: "shorthand-changed", exit: 1 },
 	{ name: "no-transcript", exit: 2 },
+	{ name: "read-before-edit", exit: 1 },
+	{ name: "pass-reread-after-edit", exit: 0 },
 ];
 if (process.argv[2] === "--selftest") {
 	const root = path.join(import.meta.dir, "..", "check", "fixtures", "round-trip-shown");
@@ -121,12 +126,16 @@ function resolvePrompt(ident: string, code: string, call: Call, label: string): 
 	const tpl = lastMatch(new RegExp(`${target}\`((?:\\\\[\\s\\S]|[^\`\\\\])*)\`\\s*;`, "g"), code);
 	const assign = lastMatch(new RegExp(`${target}([^\`;\\n][^;\\n]*)`, "g"), code);
 	let name: string | undefined;
+	// The eval call whose code reads the file: the file is taken as it was when that call ran.
+	let reader = call;
 	if (assign && (!tpl || assign.index > tpl.index)) {
 		name = fileRead(assign[1]);
+		if (name) reader = evalAt(assign.index);
 		const via = /^(?:String\(\s*)?([A-Za-z_$][\w$]*)\s*\)?\s*$/.exec(assign[1].trim())?.[1];
 		if (!name && via) {
 			const local = lastMatch(new RegExp(`(?:const|let|var)\\s+${via}\\s*=\\s*([^;\\n]*)`, "g"), code);
 			name = local ? fileRead(local[1]) : undefined;
+			if (local && name) reader = evalAt(local.index);
 		}
 		const chain = name ? null : REPLACE_CHAIN.exec(assign[1].trim());
 		if (chain) {
@@ -139,13 +148,15 @@ function resolvePrompt(ident: string, code: string, call: Call, label: string): 
 		if (!name) harness(`${label} at ${call.at}: prompt ${ident} is assigned from neither a template nor a file`);
 	}
 	if (name) {
-		const before = all.filter(c => Date.parse(c.at) < Date.parse(call.at));
+		const before = all.filter(c => Date.parse(c.at) < Date.parse(reader.at));
 		const writes = before.filter(
 			c => c.tool === "write" && typeof c.args.path === "string" && c.args.path.endsWith(`/${name}`),
 		);
 		const write = writes.at(-1);
 		if (!write || typeof write.args.content !== "string")
-			harness(`${label} at ${call.at}: prompt ${ident} reads ${name}, which no earlier write call wrote`);
+			harness(
+				`${label} at ${call.at}: prompt ${ident} reads ${name} at ${reader.at}, which no earlier write call wrote`,
+			);
 		const later = before.filter(c => Date.parse(c.at) > Date.parse(write.at));
 		// Row 4.13: the f1-fix1c session changed its submission file with an `edit` call between the write and the
 		// send; plain find/replace hunks on that one file are applied, anything else fails as before.
@@ -169,7 +180,9 @@ function resolvePrompt(ident: string, code: string, call: Call, label: string): 
 				(c.tool !== "eval" || /\b(?:Bun\.write|writeFile|appendFile)\b/.test(JSON.stringify(c.args))),
 		);
 		if (changed)
-			harness(`${label} at ${call.at}: ${changed.tool} at ${changed.at} names ${name} after its last write`);
+			harness(
+				`${label} at ${call.at}: ${changed.tool} at ${changed.at} names ${name} between its last write and the read at ${reader.at}`,
+			);
 		return content;
 	}
 	if (!tpl || tpl[1].includes("${"))
@@ -181,10 +194,18 @@ const calls = all.filter(c => c.tool === "eval");
 const prompts = inputs(() => readPrompts(folder));
 const replies = inputs(() => readReplies(folder));
 let code = "";
+// Where each eval call's code begins in `code`, in order, so an offset into it names the call it lies in.
+const starts: { at: number; call: Call }[] = [];
+function evalAt(offset: number): Call {
+	const hit = starts.findLast(s => s.at <= offset);
+	if (!hit) harness(`no eval call holds offset ${offset} of the concatenated eval code`);
+	return hit.call;
+}
 let sent = 0;
 let failed = 0;
 for (const call of calls) {
 	const own = typeof call.args.code === "string" ? call.args.code : "";
+	starts.push({ at: code.length, call });
 	code += `\n${own}`;
 	for (const m of own.matchAll(/\bstart_run\(\s*(?:([A-Za-z_$][\w$]*)\s*\)|\{([^}]*)\})/g)) {
 		sent++;
