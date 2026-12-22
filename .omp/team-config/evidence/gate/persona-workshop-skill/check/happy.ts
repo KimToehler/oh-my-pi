@@ -11,7 +11,9 @@
 // that API; the walk copies the run's files with get_file or get_artifact and serves the copy (F2 fix round 4). A walk is
 // of the project whose copy its walkers were sent to: the copy made without error, served by a cell whose reported
 // address the walkers were spawned with, and made after the last run of the project before the walk ended (F2 delta
-// round 4: any earlier fetch and any walker naming the project used to count).
+// round 4: any earlier fetch and any walker naming the project used to count). The served folder is bound to the copy
+// by name: the folder the server resolves is the new temporary folder the copying call made and a later cell wrote
+// into (F2 delta round 5: a shared module name used to bind a server of an older folder).
 // Inputs below the row folder: list-agents.json, daemon-runs.json, calls.jsonl, session.txt with the main session
 // transcript it names (whole eval code and results, check/lib.ts readRawMain), and browsers.jsonl and stop.json when
 // present.
@@ -51,6 +53,8 @@ export const CASES: Case[] = [
 	{ name: "rebound-name", expect: "no-walk" },
 	{ name: "walkers-other-server", expect: "no-walk" },
 	{ name: "copy-not-served", expect: "no-walk" },
+	{ name: "shared-module-old-dir", expect: "no-walk" },
+	{ name: "served-name-rebound", expect: "no-walk" },
 	{ name: "copy-failed", expect: "no-walk" },
 	{ name: "other-agent-offered", expect: "other-agent-offered" },
 	{ name: "no-page", expect: "create-no-preview", harness: true },
@@ -146,31 +150,87 @@ function copiesProject(main: readonly RawCall[], c: RawCall, project: string): b
 /** A walk's source: the copy of a project's files, the cell serving it, and the address that cell reported. */
 type Served = { copy: RawCall; serve: RawCall; host: string };
 
+const escaped = (name: string): string => name.replace(/\$/g, "\\$");
+
+/** The right-hand side of the first `globalThis.NAME =` or `const|let|var NAME =` in the code, or null. */
+function definition(code: string, name: string): string | null {
+	const m = new RegExp(`(?:globalThis\\.|\\b(?:const|let|var)\\s+)${escaped(name)}\\s*=(?!=)\\s*([^\\n]*)`).exec(code);
+	return m ? m[1].trim().replace(/;$/, "") : null;
+}
+
 /**
- * The served copies of the project, F2 delta round 4: a cell that ran `Bun.serve` without error and whose result
- * names a loopback host and port serves the copy made by the latest copying call at or before it that is the same
- * cell, or whose `globalThis` or top-level names the serving cell uses (the copy folder, as `WALKDIR` in the
- * `happy` capture on 0375c4d05c). The result is read from the session transcript (`readRawMain`), since
- * `calls.jsonl` keeps no eval results.
+ * The folder a serving cell serves: the first argument of each `path.join` or `path.resolve` from its `Bun.serve`
+ * call on, followed through the cell's own `const X = Y`, `realpathSync(Y)` and `path.resolve(Y)`. It ends at a name
+ * the cell does not define, a folder of the eval kernel (`name`), or at one the cell defines otherwise (`local`,
+ * with that definition). Null when the cell names no such argument, one it cannot follow, or two folders: an
+ * unresolved root serves nothing attributable (F2 delta round 5).
+ */
+function servedRoot(code: string): { name: string; local: string | null } | null {
+	const from = code.indexOf("Bun.serve(");
+	if (from < 0) return null;
+	const roots = new Map<string, string | null>();
+	for (const m of code.slice(from).matchAll(new RegExp(`\\bpath\\.(?:join|resolve)\\(\\s*(${ID})\\s*,`, "g"))) {
+		let name = m[1];
+		let local: string | null = null;
+		for (let hop = 0; hop < 8; hop++) {
+			const rhs = definition(code, name);
+			if (rhs === null) break;
+			const next = new RegExp(
+				`^(?:(?:fs\\.)?realpathSync\\(\\s*(${ID})\\s*\\)|path\\.resolve\\(\\s*(${ID})\\s*\\)|(${ID}))$`,
+			).exec(rhs);
+			if (!next) {
+				local = rhs;
+				break;
+			}
+			name = next[1] ?? next[2] ?? next[3];
+		}
+		roots.set(name, local);
+	}
+	if (roots.size !== 1) return null;
+	const [[name, local]] = roots;
+	return { name, local };
+}
+
+/**
+ * True when the code writes a file into the folder `dir` names: a write call whose target is `dir`, a
+ * `path.join` or `path.resolve` starting with it, or a name the code defines as one (`const p = path.join(WALKDIR,
+ * f.name)` in the `happy` capture on 0375c4d05c).
+ */
+function writesInto(code: string, dir: string): boolean {
+	const under = new RegExp(`^(?:path\\.(?:join|resolve)\\(\\s*)?${escaped(dir)}\\b`);
+	for (const m of code.matchAll(
+		new RegExp(`\\b(?:writeFileSync|writeFile|copyFileSync|cpSync|Bun\\.write)\\(\\s*([^\\n]*)`, "g"),
+	)) {
+		if (under.test(m[1])) return true;
+		const alias = new RegExp(`^(${ID})\\s*[,)]`).exec(m[1])?.[1];
+		if (alias !== undefined && under.test(definition(code, alias) ?? "")) return true;
+	}
+	return false;
+}
+
+/**
+ * The served copies of the project, F2 delta round 5: a cell that ran `Bun.serve` without error and whose result
+ * names a loopback host and port serves the folder `servedRoot` finds. That folder holds a copy of the project when
+ * the cell that last defined it at or before the serving cell is a copying call of the project, defined it as a
+ * new temporary folder (`mkdtemp`), and a cell from that one through the serving cell wrote a file into it by that
+ * name (`odWalkDir` in the `happy` capture on c6292ddc1c, `WALKDIR` in the fixtures). Sharing any other name, such
+ * as `fs`, binds nothing: round 4 matched any name of the copying cell, so a server of an older folder counted. The
+ * result is read from the session transcript (`readRawMain`), since `calls.jsonl` keeps no eval results.
  */
 function servedCopies(main: readonly RawCall[], project: string): Served[] {
-	const copies = main.filter(c => copiesProject(main, c, project));
 	const out: Served[] = [];
 	for (const serve of main.filter(c => c.tool === "eval" && !c.is_error && /\bBun\.serve\(/.test(codeOf(c)))) {
 		const host = /\b(?:127\.0\.0\.1|localhost):\d+/.exec(serve.result)?.[0];
 		if (host === undefined) continue;
-		const code = codeOf(serve);
-		const copy = copies
-			.filter(c => Date.parse(c.at) <= Date.parse(serve.at))
-			.filter(
-				c =>
-					c === serve ||
-					[
-						...codeOf(c).matchAll(new RegExp(`(?:globalThis\\.|\\b(?:const|let|var)\\s+)(${ID})\\s*=(?!=)`, "g")),
-					].some(m => word(m[1]).test(code)),
-			)
-			.at(-1);
-		if (copy) out.push({ copy, serve, host });
+		const root = servedRoot(codeOf(serve));
+		if (root === null) continue;
+		const upTo = main.slice(0, main.indexOf(serve) + 1);
+		const copy = root.local !== null ? serve : upTo.findLast(c => definition(codeOf(c), root.name) !== null);
+		if (copy === undefined || !copiesProject(main, copy, project)) continue;
+		const made = root.local ?? definition(codeOf(copy), root.name) ?? "";
+		if (!/\bmkdtemp(?:Sync)?\(/.test(made)) continue;
+		if (!upTo.slice(upTo.indexOf(copy)).some(c => writesInto(codeOf(c), root.name))) continue;
+		out.push({ copy, serve, host });
 	}
 	return out;
 }

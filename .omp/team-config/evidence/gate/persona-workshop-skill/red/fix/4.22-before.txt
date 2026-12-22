@@ -1,0 +1,39 @@
+# F2 fix round 6 (tasks.md 4.22): happy.ts binding of the served folder to the copy
+# old = check/happy.ts at 4d27ee5d3e (git archive into /tmp/ck422), new = working tree
+# run from .omp/team-config/evidence/gate/persona-workshop-skill at 2026-12-22T00:42:02Z
+$ bun <old happy.ts> check/fixtures/happy/shared-module-old-dir
+happy: pass
+exit 0
+$ bun <new happy.ts> check/fixtures/happy/shared-module-old-dir
+FAIL no-walk: no subagent spawned with the address of a server serving a copy of project p-onb's files opened a browser
+exit 1
+$ bun <old happy.ts> check/fixtures/happy/served-name-rebound
+happy: pass
+exit 0
+$ bun <new happy.ts> check/fixtures/happy/served-name-rebound
+FAIL no-walk: no subagent spawned with the address of a server serving a copy of project p-onb's files opened a browser
+exit 1
+$ bun <old happy.ts> check/fixtures/happy/copy-not-served
+FAIL no-walk: no subagent spawned with the address of a server serving a copy of project p-onb's files opened a browser
+exit 1
+$ bun <new happy.ts> check/fixtures/happy/copy-not-served
+FAIL no-walk: no subagent spawned with the address of a server serving a copy of project p-onb's files opened a browser
+exit 1
+$ bun <old happy.ts> check/fixtures/happy/pass
+happy: pass
+exit 0
+$ bun <new happy.ts> check/fixtures/happy/pass
+happy: pass
+exit 0
+$ bun <old happy.ts> ../../persona-workshop-skill-local/f1-fix1f/happy
+happy: pass
+exit 0
+$ bun <new happy.ts> ../../persona-workshop-skill-local/f1-fix1f/happy
+happy: pass
+exit 0
+$ bun <old happy.ts> ../../persona-workshop-skill-local/f1-fix1e/happy
+happy: pass
+exit 0
+$ bun <new happy.ts> ../../persona-workshop-skill-local/f1-fix1e/happy
+happy: pass
+exit 0
