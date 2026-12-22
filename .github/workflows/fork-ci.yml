@@ -1,0 +1,79 @@
+name: Fork CI
+
+# The fork's own signal on GitHub-hosted runners: type check plus the areas the
+# fork maintains itself (ACP, team config). Upstream's `CI` (ci.yml) sends push
+# jobs to vmon runners this fork does not have, so its runs queue until GitHub
+# cancels them; that workflow is disabled in the fork's Actions settings instead
+# of being edited here, which keeps ci.yml free of merge conflicts.
+#
+# The tests load the native addon that upstream published for the version in
+# packages/natives/package.json. It lags behind unreleased Rust changes, so a
+# missing-export failure right after an upstream sync means "addon too old", not
+# a broken test. Building it here would take an uncached Bazel release build.
+
+on:
+   push:
+      # `ci/**` lets a workflow change run before it reaches main.
+      #
+      # No path filter: GitHub evaluates one against the first 300 changed files
+      # only, and the gate evidence below `.omp/` sorts first, so a push that
+      # carries evidence would be skipped although it also changes code.
+      branches: [main, "ci/**"]
+   workflow_dispatch:
+
+permissions:
+   contents: read
+
+concurrency:
+   group: fork-ci-${{ github.ref }}
+   cancel-in-progress: true
+
+jobs:
+   check:
+      name: Type check and lint
+      if: github.repository != 'can1357/oh-my-pi'
+      runs-on: ubuntu-22.04
+      timeout-minutes: 20
+      steps:
+         - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+         - uses: ./.github/actions/bun-install
+         - run: bun run check:ts
+
+   acp:
+      name: ACP tests
+      if: github.repository != 'can1357/oh-my-pi'
+      runs-on: ubuntu-22.04
+      timeout-minutes: 20
+      steps:
+         - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+         - uses: ./.github/actions/bun-install
+         - uses: ./.github/actions/release-native-addon
+           with:
+              target: linux-x64
+         - name: Protocol library
+           working-directory: packages/utils
+           run: bun test ./test/acp.test.ts
+         - name: Agent
+           if: ${{ !cancelled() }}
+           working-directory: packages/coding-agent
+           run: bun test --parallel=2 ./test/*acp*.test.ts
+
+   team_config:
+      name: Team config tests
+      if: github.repository != 'can1357/oh-my-pi'
+      # macOS: the app QA driver's VM lane is macOS-only, and so are its tests.
+      runs-on: macos-15
+      timeout-minutes: 60
+      steps:
+         - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+         - uses: ./.github/actions/bun-install
+         - uses: ./.github/actions/release-native-addon
+           with:
+              target: darwin-arm64
+         # The gate validator's tests use node's `--permission` flag.
+         - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+           with:
+              node-version: "24"
+         - name: Install the pinned OpenSpec CLI
+           run: npm install -g "@fission-ai/openspec@$(tr -d '[:space:]' < team-config/openspec-version)"
+         - run: bun run test:team-config

@@ -178,6 +178,9 @@ function startTurn(rig: DeleteRig, text: string, sessionId = rig.sessionId): Tur
 			.filter(state => state.state === "idle")
 			.at(-1)?.stopReason;
 	});
+	// Not every test awaits `ended`, and a plain fake turn never goes idle. Without a handler that timeout would
+	// surface 5 s later as an unhandled rejection in whichever test file runs then; awaiting `ended` still rejects.
+	ended.catch(() => {});
 	return { ack, ended };
 }
 

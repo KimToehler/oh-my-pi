@@ -57,6 +57,9 @@ const VOLATILE_NUMBER_KEYS: Record<string, true> = {
  *     saw announced): replaced by `<APPROVAL-n>`, numbered by first appearance like UUIDs.
  *  6. The string under a `version` key (`agentInfo.version` is the package version, bumped every release):
  *     replaced by `<VERSION>` so a release does not invalidate the fixtures.
+ *  7. Help text of advertised slash commands (`description` and `input.hint` below `availableCommands`): replaced by
+ *     `<TEXT>`, so rewording a command does not invalidate the fixtures. Names, order and the presence of both
+ *     fields stay pinned; other `description` and `hint` values stay verbatim.
  */
 function createNormalizer(roots: string[]): (frame: unknown) => unknown {
 	const uuids = new Map<string, string>();
@@ -86,14 +89,22 @@ function createNormalizer(roots: string[]): (frame: unknown) => unknown {
 		// Compact file-name timestamp, e.g. `2026-10-22T12-30-45-123Z_<uuid>.jsonl`.
 		return result.replace(/\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}(?:-\d+)?Z/g, "<TIMESTAMP>");
 	};
-	const visit = (value: unknown, key?: string): unknown => {
-		if (typeof value === "string") return key === "version" ? "<VERSION>" : normalizeString(value);
+	const visit = (value: unknown, key?: string, inCommands = false): unknown => {
+		if (typeof value === "string") {
+			if (key === "version") return "<VERSION>";
+			if (inCommands && (key === "description" || key === "hint")) return "<TEXT>";
+			return normalizeString(value);
+		}
 		if (typeof value === "number")
 			return key !== undefined && Object.hasOwn(VOLATILE_NUMBER_KEYS, key) ? "<NUMBER>" : value;
-		if (Array.isArray(value)) return value.map(item => visit(item));
+		if (Array.isArray(value)) {
+			const commands = inCommands || key === "availableCommands";
+			return value.map(item => visit(item, undefined, commands));
+		}
 		if (typeof value === "object" && value !== null) {
 			const out: Record<string, unknown> = {};
-			for (const [childKey, child] of Object.entries(value)) out[normalizeString(childKey)] = visit(child, childKey);
+			for (const [childKey, child] of Object.entries(value))
+				out[normalizeString(childKey)] = visit(child, childKey, inCommands);
 			return out;
 		}
 		return value;
