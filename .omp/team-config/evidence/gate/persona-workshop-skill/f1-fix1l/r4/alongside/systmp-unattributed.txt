@@ -1,0 +1,7 @@
+CalNotificationsAvailable	0
+deps/be-test-1.log	42068
+kci/d.sh	326
+kci/desk.log	5796
+kci/f1-checkin-ios.out	616
+kci/vmip	13
+kci/vmup.log	956
