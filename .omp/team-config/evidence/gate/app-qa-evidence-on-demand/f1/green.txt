@@ -1,9 +1,9 @@
-head: cd229cdeef8575300bc96b58e8842c24133f0c3f
+head: 88636fe14f1a7e90c8e52b0e581006e8a631d350
 $ bun run test:team-config
 $ bun test --timeout 120000 team-config/tests team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs scripts/install-team-config.test.ts team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts team-config/agent/skills/review-work/scripts/model-name.test.ts team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts team-config/agent/skills/review-work/scripts/install-openspec-workflow.test.ts scripts/ensure-openspec-cli.test.ts team-config/agent/skills/context-review/scripts/measure-context.test.ts team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs
  1227 pass
  0 fail
-Ran 1227 tests across 16 files. [490.44s]
+Ran 1227 tests across 16 files. [682.05s]
 [exit 0] bun run test:team-config
 $ bun run check:tools
 $ oxlint . && oxfmt --check 'packages/*/src/**/*.{ts,tsx}' 'packages/*/{test,bench,examples,scripts}/**/*.ts' 'packages/*/*.ts' 'scripts/**/*.ts'
@@ -21,14 +21,14 @@ PASS team-config/agent/skills/app-qa-drivers/SKILL.md holds the design's text
 $ bun .omp/team-config/evidence/gate/app-qa-evidence-on-demand/harness.ts texts readme
 PASS team-config/README.md holds the design's text
 [exit 0] bun .omp/team-config/evidence/gate/app-qa-evidence-on-demand/harness.ts texts readme
-$ git diff --quiet 91635b9011226576e7832c3c7236ab107ed9da89 -- team-config/agent/rules/ui-automation-credentials.md
-[exit 0] git diff --quiet 91635b9011226576e7832c3c7236ab107ed9da89 -- team-config/agent/rules/ui-automation-credentials.md
-$ git diff --quiet 91635b9011226576e7832c3c7236ab107ed9da89 -- team-config/agent/rules/destructive-git-consent.md
-[exit 0] git diff --quiet 91635b9011226576e7832c3c7236ab107ed9da89 -- team-config/agent/rules/destructive-git-consent.md
-$ git diff --quiet 91635b9011226576e7832c3c7236ab107ed9da89 -- team-config/agent/rules/evidence-discipline.md
-[exit 0] git diff --quiet 91635b9011226576e7832c3c7236ab107ed9da89 -- team-config/agent/rules/evidence-discipline.md
-$ git diff --quiet 91635b9011226576e7832c3c7236ab107ed9da89 -- team-config/agent/agents/blocker-verifier.md
-[exit 0] git diff --quiet 91635b9011226576e7832c3c7236ab107ed9da89 -- team-config/agent/agents/blocker-verifier.md
-$ git diff --quiet 91635b9011226576e7832c3c7236ab107ed9da89 -- team-config/agent/AGENTS.md
-[exit 0] git diff --quiet 91635b9011226576e7832c3c7236ab107ed9da89 -- team-config/agent/AGENTS.md
+$ git diff --quiet 9d4c392acfb291966e6606bfe9a8f0e25c7dd86a -- team-config/agent/rules/ui-automation-credentials.md
+[exit 0] git diff --quiet 9d4c392acfb291966e6606bfe9a8f0e25c7dd86a -- team-config/agent/rules/ui-automation-credentials.md
+$ git diff --quiet 9d4c392acfb291966e6606bfe9a8f0e25c7dd86a -- team-config/agent/rules/destructive-git-consent.md
+[exit 0] git diff --quiet 9d4c392acfb291966e6606bfe9a8f0e25c7dd86a -- team-config/agent/rules/destructive-git-consent.md
+$ git diff --quiet 9d4c392acfb291966e6606bfe9a8f0e25c7dd86a -- team-config/agent/rules/evidence-discipline.md
+[exit 0] git diff --quiet 9d4c392acfb291966e6606bfe9a8f0e25c7dd86a -- team-config/agent/rules/evidence-discipline.md
+$ git diff --quiet 9d4c392acfb291966e6606bfe9a8f0e25c7dd86a -- team-config/agent/agents/blocker-verifier.md
+[exit 0] git diff --quiet 9d4c392acfb291966e6606bfe9a8f0e25c7dd86a -- team-config/agent/agents/blocker-verifier.md
+$ git diff --quiet 9d4c392acfb291966e6606bfe9a8f0e25c7dd86a -- team-config/agent/AGENTS.md
+[exit 0] git diff --quiet 9d4c392acfb291966e6606bfe9a8f0e25c7dd86a -- team-config/agent/AGENTS.md
 result: PASS
