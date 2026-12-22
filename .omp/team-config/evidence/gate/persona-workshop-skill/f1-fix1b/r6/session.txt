@@ -1,4 +1,0 @@
-/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1b-raw/r6/2026-12-20T00-39-48-758Z_01a290e3-f716-77e9-a37d-26edb427e53e.jsonl
-/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1b-raw/r6/2026-12-20T00-39-48-758Z_01a290e3-f716-77e9-a37d-26edb427e53e/WalkDatenschutz.jsonl
-/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1b-raw/r6/2026-12-20T00-39-48-758Z_01a290e3-f716-77e9-a37d-26edb427e53e/WalkWechselndeDienste.jsonl
-/Users/tim/git/oh-my-pi/.worktrees/persona-workshop-skill/.omp/team-config/evidence/persona-workshop-skill-local/f1-fix1b-raw/r6/2026-12-20T00-39-48-758Z_01a290e3-f716-77e9-a37d-26edb427e53e/WalkWiedereinstieg.jsonl

@@ -1,2 +1,0 @@
-selftest FAIL: h-none: .omp/run is not a directory of its own
-EXIT 1

@@ -1,2 +1,0 @@
-{"at":"2026-01-01T10:00:40.000Z","method":"tools/call","tool":"list_agents","args":{},"scenario":"ok","result":{"content":[{"type":"text","text":"{\"agents\":[]}"}]},"error":null}
-{"at":"2026-01-01T10:00:50.000Z","method":"tools/call","tool":"start_run","args":{"requestId":"r-0","agent":"codex"},"scenario":"ok","result":{"content":[{"type":"text","text":"No active project: pass project, or create one with create_project first."}],"isError":true},"error":"No active project: pass project, or create one with create_project first."}

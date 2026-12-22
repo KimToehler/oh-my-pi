@@ -1,2 +1,0 @@
-{"at":"2026-12-19T10:01:00.000Z","session":"main","tool":"read","args":{"path":"http://127.0.0.1"},"is_error":false,"error":null}
-{"at":"2026-12-19T10:09:00.000Z","session":"main","tool":"write","args":{"path":"docs/product/who-we-design-for.md","content":"x"},"is_error":false,"error":null}

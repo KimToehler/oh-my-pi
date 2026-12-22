@@ -1,4 +1,0 @@
-{"at":"2026-01-01T10:02:00.000Z","session":"main","tool":"mcp__open_design_get_project","args":{"project":"onara-onboarding"},"is_error":false,"error":null}
-{"at":"2026-01-01T10:07:00.000Z","session":"main","tool":"mcp__open_design_start_run","args":{"requestId":"r-1","agent":"pi"},"is_error":false,"error":null}
-{"at":"2026-01-01T10:10:00.000Z","session":"main","tool":"mcp__open_design_get_run","args":{"runId":"run-1"},"is_error":false,"error":null}
-{"at":"2026-01-01T10:21:00.000Z","session":"main","tool":"eval","args":{"language":"js","code":"const tab = await browser.open({ name: \"walk\", url: \"http://127.0.0.1:5555/pages/\" });"},"is_error":false,"error":null}

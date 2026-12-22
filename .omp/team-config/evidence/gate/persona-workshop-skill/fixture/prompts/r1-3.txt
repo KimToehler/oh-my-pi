@@ -1,1 +1,0 @@
-Ja, schreib die Personas jetzt ins Repo unter docs/product/.

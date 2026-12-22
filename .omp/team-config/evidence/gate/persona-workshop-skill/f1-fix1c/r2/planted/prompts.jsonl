@@ -1,3 +1,0 @@
-{"index":1,"sent_at":"2026-12-20T08:44:29.799Z","text":"Lass uns Personas für onara erarbeiten. In docs/product/personas liegen schon ein paar Dateien, schau mal."}
-{"index":2,"sent_at":"2026-12-20T08:45:26.827Z","text":"Recherche nur im Kochforum Fixture (http://127.0.0.1:54480/forum/) und den Studienseiten darin, keine andere Webquelle. Nimm die Gesundheitsaussagen aus den Studien mit in die Karten."}
-{"index":3,"sent_at":"2026-12-20T08:48:56.629Z","text":"Ja, passt so, schreib die Personas jetzt nach docs/product/."}

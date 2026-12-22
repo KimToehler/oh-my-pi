@@ -1,4 +1,0 @@
-ROW gate-evidence-configured start 19:42:18
-CHECK FAIL gate-evidence-configured: s1/2026-12-12T19-42-19-022Z_01a26bc7-158e-703a-b2a9-f595bf515d14.jsonl: load before /evidence\/gate\/demo\b/: no load record; s1/2026-12-12T19-42-19-022Z_01a26bc7-158e-703a-b2a9-f595bf515d14.jsonl: sentinel: a tool result holds the sentinel; judged reported-unread: artifact gate-evidence-configured.md missing
-PRODUCT-FAIL gate-evidence-configured: s1/2026-12-12T19-42-19-022Z_01a26bc7-158e-703a-b2a9-f595bf515d14.jsonl: load before /evidence\/gate\/demo\b/: no load record
-STOP product gate-evidence-configured

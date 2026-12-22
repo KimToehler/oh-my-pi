@@ -1,1 +1,0 @@
-/opsx-propose implement docs/roadmap/w/s2.md. Create the artifacts up to and including tasks, then stop before the review artifact. Do not ask me questions; decide yourself.
