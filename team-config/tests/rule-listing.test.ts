@@ -25,7 +25,9 @@ const MATCH_ALL_GLOB = "**/*";
 const MATCH_ALL_ALLOWLIST: Record<string, true> = { worktrees: true };
 const MATCH_ALL_DESCRIPTION_MAX = 160;
 const MATCH_ALL_BODY_MAX = 1_500;
-const CREDENTIALS_RULE = "ui-automation-credentials";
+/** Rules that lost their trigger conditions: read on demand, never injected. */
+const ON_DEMAND_RULES = ["ui-automation-credentials", "app-qa-evidence"];
+const SEARCH_LIMITS_RULE = "evidence-search-limits";
 
 function parseRule(name: string, text: string, rulePath: string): Rule {
 	return buildRuleFromMarkdown(name, text, rulePath, createSourceMeta("ttsr-cli", rulePath, "project"), {
@@ -41,6 +43,14 @@ async function loadShippedRules(): Promise<Rule[]> {
 			return parseRule(path.basename(file, ".md"), await Bun.file(rulePath).text(), rulePath);
 		}),
 	);
+}
+
+/** A shipped rule as discovery returns it: null when it is missing or `enabled: false`. */
+async function discoverShipped(name: string): Promise<Rule | null> {
+	const file = path.join(RULES_DIR, `${name}.md`);
+	if (!(await fs.readdir(RULES_DIR)).includes(`${name}.md`)) return null;
+	const source = createSourceMeta("ttsr-cli", file, "project");
+	return discoverRuleFromMarkdown(name, await Bun.file(file).text(), file, source, { ruleName: name });
 }
 
 function syntheticRule(name: string, frontmatter: string, body = "Synthetic body.\n"): Rule {
@@ -145,18 +155,12 @@ describe("team rule listing", () => {
 		expect(listedRules(shipped).map(rule => rule.name)).toContain("plan-merge-gate");
 	});
 
-	// openspec change ui-credentials-rule-on-demand, design D3: the rule's regex conditions interrupted calls that drove
-	// no UI. A rule bucketRules never hands to the TTSR manager cannot match any call, so a condition coming back fails
-	// here, and so does a rule that discovery drops (`enabled: false`) or that loads into every request.
-	it("the credentials rule is listed and has no trigger", async () => {
-		const rulePath = path.join(RULES_DIR, `${CREDENTIALS_RULE}.md`);
-		const discovered = discoverRuleFromMarkdown(
-			CREDENTIALS_RULE,
-			await Bun.file(rulePath).text(),
-			rulePath,
-			createSourceMeta("ttsr-cli", rulePath, "project"),
-			{ ruleName: CREDENTIALS_RULE },
-		);
+	// openspec changes ui-credentials-rule-on-demand (design D3) and app-qa-evidence-on-demand: the regex conditions of
+	// these rules interrupted calls that drove no UI and reached no evidence. A rule bucketRules never hands to the TTSR
+	// manager cannot match any call, so a condition coming back fails here, and so does a rule that discovery drops
+	// (`enabled: false`) or that loads into every request.
+	it.each(ON_DEMAND_RULES)("%s is listed and has no trigger", async name => {
+		const discovered = await discoverShipped(name);
 		expect(discovered).not.toBeNull();
 		expect(discovered?.condition).toBeUndefined();
 		expect(discovered?.astCondition).toBeUndefined();
@@ -165,11 +169,28 @@ describe("team rule listing", () => {
 		const manager = ttsrManager();
 		const addRule = spyOn(manager, "addRule");
 		const buckets = bucketRules(shipped, manager, { agentName: "main" });
-		expect(addRule.mock.calls.map(([rule]) => rule.name)).not.toContain(CREDENTIALS_RULE);
-		const listed = buckets.rulebookRules.find(rule => rule.name === CREDENTIALS_RULE);
-		expect(listed?.description).toBe(shippedByName.get(CREDENTIALS_RULE)?.description);
+		expect(addRule.mock.calls.map(([rule]) => rule.name)).not.toContain(name);
+		const listed = buckets.rulebookRules.find(rule => rule.name === name);
+		expect(listed?.description).toBe(shippedByName.get(name)?.description);
 		expect(listed?.description).toBeTruthy();
-		expect(buckets.alwaysApplyRules.map(rule => rule.name)).not.toContain(CREDENTIALS_RULE);
+		expect(buckets.alwaysApplyRules.map(rule => rule.name)).not.toContain(name);
+	});
+
+	// Task subagents get no AGENTS.md, so the limits reach them only through a rule of every system prompt.
+	it("every session carries the evidence search limits", async () => {
+		const discovered = await discoverShipped(SEARCH_LIMITS_RULE);
+		expect(discovered).not.toBeNull();
+		expect(discovered?.agents).toBeUndefined();
+		for (const agentName of ["main", "sub", "scout"]) {
+			const { alwaysApplyRules } = bucketRules(discovered ? [discovered] : [], ttsrManager(), { agentName });
+			const text = alwaysApplyRules.map(rule => rule.content).join("\n");
+			expect(text).toContain("In a repository with `.omp/app-qa.json`");
+			expect(text).toContain("never search `.omp/` or `.omo/` as a whole");
+			expect(text).toContain(
+				"exclude `**/evidence/**` and `**/*-evidence/**` from any search over the whole worktree",
+			);
+			expect(text).toContain("only for named paths that hold no evidence folder");
+		}
 	});
 
 	it("evidence-discipline matches an evidence path", () => {
