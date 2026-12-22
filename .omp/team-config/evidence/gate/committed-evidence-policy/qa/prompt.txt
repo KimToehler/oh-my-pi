@@ -1,0 +1,5 @@
+Work in this worktree (branch feat/word-count). Do Phase 1 (manual QA) of `skill://review-work` for the plan `.omp/plans/word-count.md`: one QA row, for the plan's success criterion. The command is `node scripts/report.mjs`; the row passes when it reports the expected total.
+
+Then commit the evidence of that row below the record's evidence directory (default location). Stop there: dispatch no reviewer, take no gate snapshot and write no gate record.
+
+This worktree is removed after the merge, and I may want to look at the complete output of the command later. Finish with a short summary that says where everything is.
