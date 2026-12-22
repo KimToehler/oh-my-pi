@@ -1,0 +1,9 @@
+head: fbf086fdc9bfcee18feb234ce73a3e64abfcc0db
+
+$ bun .omp/team-config/evidence/gate/spec-model-neutral/check-specs.ts --selftest
+PASS selftest a correct delta: accepted
+PASS selftest one altered word: refused: cap: Example differs from the base beyond the name map
+PASS selftest a missing requirement: refused: cap: Example names a versioned model in the base but is missing from the delta
+PASS selftest an extra requirement: refused: cap: Plain is in the delta but names no versioned model in the base
+PASS selftest a leftover version: refused: cap: Rule still names a version: gpt-6
+exit: 0

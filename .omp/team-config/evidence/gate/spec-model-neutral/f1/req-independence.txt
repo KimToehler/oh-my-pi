@@ -1,0 +1,17 @@
+head: fbf086fdc9bfcee18feb234ce73a3e64abfcc0db
+
+$ bun .omp/team-config/evidence/gate/spec-model-neutral/check-specs.ts
+PASS reviewer-model-pins: Independence from the author is a warning
+exit: 0
+
+$ env -u CLAUDECODE -u AGENT bun test --timeout 120000 team-config/agent/skills/review-work/scripts/model-name.test.ts -t '--independence' 2>&1
+(pass) model-name --independence > independence: same-model across routes [75.97ms]
+(pass) model-name --independence > same-provider by vendor [75.87ms]
+(pass) model-name --independence > cross-provider [73.23ms]
+(pass) model-name --independence > unprovable for an unknown family or no author [213.08ms]
+(pass) model-name --independence > unprovable for an unresolved model, even beside a same-model author [73.89ms]
+(pass) model-name --independence > --independence CLI prints the label, and exits 2 without a review model [141.72ms]
+ 6 pass
+ 0 fail
+Ran 6 tests across 1 file. [691.00ms]
+exit: 0

@@ -1,0 +1,7 @@
+head: fbf086fdc9bfcee18feb234ce73a3e64abfcc0db
+
+$ env -u CLAUDECODE -u AGENT bun run test:team-config 2>&1
+ 1288 pass
+ 0 fail
+Ran 1288 tests across 17 files. [470.75s]
+exit: 0

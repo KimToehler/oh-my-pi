@@ -1,0 +1,27 @@
+head: fbf086fdc9bfcee18feb234ce73a3e64abfcc0db
+
+$ bun .omp/team-config/evidence/gate/spec-model-neutral/check-specs.ts
+PASS reviewer-model-pins: A gate agent's pin comes from the member's configuration
+exit: 0
+
+$ env -u CLAUDECODE -u AGENT bun test --timeout 120000 team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts -t 'reviewer-pin' 2>&1
+(pass) reviewer-pin > override through a role [223.62ms]
+(pass) reviewer-pin > level on the alias [219.29ms]
+(pass) reviewer-pin > level on the outer alias of a nested role [233.99ms]
+(pass) reviewer-pin > definition without an override [277.06ms]
+(pass) reviewer-pin > override wins over the definition [233.90ms]
+(pass) reviewer-pin > no override and no definition names the override [223.72ms]
+(pass) reviewer-pin > unset role names modelRoles [225.71ms]
+(pass) reviewer-pin > unset role in a definition names modelRoles, with no roles configured at all [226.41ms]
+(pass) reviewer-pin > list names the override: an array [254.94ms]
+(pass) reviewer-pin > list names the override: a comma list [213.21ms]
+(pass) reviewer-pin > list in a role names the role [224.66ms]
+(pass) reviewer-pin > role cycle names the setting [221.18ms]
+(pass) reviewer-pin > CLI exits 1 with the setting on stderr [302.35ms]
+(pass) reviewer-pin > CLI exits 1 naming omp when it is not on PATH [73.53ms]
+(pass) reviewer-pin > README Claude-only configuration resolves every gate agent to Claude [460.73ms]
+(pass) reviewer-pin > resolvePin with a source reads only that source [218.57ms]
+ 16 pass
+ 0 fail
+Ran 16 tests across 1 file. [3.87s]
+exit: 0

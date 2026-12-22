@@ -1,0 +1,11 @@
+head: fbf086fdc9bfcee18feb234ce73a3e64abfcc0db
+
+$ env -u CLAUDECODE -u AGENT bun test --timeout 120000 scripts/install-team-config.test.ts -t 'shipped pins .*plan-reviewer' 2>&1
+(pass) shipped pins > the shipped plan-reviewer, architecture-oracle and role pins follow the rules [326.74ms]
+(pass) shipped pins > reports plan-reviewer without a pin [0.94ms]
+(pass) shipped pins > reports plan-reviewer on a role reference [0.60ms]
+(pass) shipped pins > reports plan-reviewer without an effort [0.52ms]
+ 4 pass
+ 0 fail
+Ran 4 tests across 1 file. [601.00ms]
+exit: 0
