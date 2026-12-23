@@ -4,7 +4,7 @@ Notes of the `follow-up-fixes` runs. What a run may do stands in `team-config/ma
 
 ## Triage
 
-Sorted on 2026-12-23 against `797dc243e4`: all 73 items of `docs/follow-ups/`, 49 to close, 16 to fix, 6 questions, 2 left out. Complete, waits for the owner's confirmation. Until then nothing is closed or fixed. The words in quotes are the start of the item; "cost" means that the fix would cost more than the problem could, "tried" that the run reproduced it.
+Sorted on 2026-12-23 against `797dc243e4`: all 73 items of `docs/follow-ups/`, 50 to close, 21 to fix, 2 left out; the owner answered the six questions the same day. Complete, waits for the owner's confirmation. Until then nothing is closed or fixed. The words in quotes are the start of the item; "cost" means that the fix would cost more than the problem could, "tried" that the run reproduced it.
 
 ### Close
 
@@ -26,6 +26,7 @@ Sorted on 2026-12-23 against `797dc243e4`: all 73 items of `docs/follow-ups/`, 4
 - `app-qa-shared-driver`, strategic-risk-review-trailer.md, note 1 ("sweepRoot walks the run root several times; a single pass could replace them, but only if …"): no defect: the item says so itself; the change would touch the code that deletes credentials
 - `app-qa-evidence-on-demand`, trailer-implementation-audit.txt, note 1 ("The search limits stand in two rules, evidence-search-limits and app-qa-evidence, and …"): settled: `app-qa-drivers/SKILL.md:12` calls `app-qa-evidence` the one statement of the search limits, and `evidence-search-limits` points to it
 - `app-qa-evidence-on-demand`, trailer-strategic-risk-review.txt, note 1 ("app-qa-drivers adds stricter search limits for app QA to the ones in the two rules, …"): settled: `app-qa-drivers/SKILL.md:14` limits the stricter rule to "during app QA"
+- `app-qa-shared-driver`, implementation-audit-trailer.md, N2 ("The evidence rule of app-qa-drivers and ui-automation-credentials is guidance, not …"): Owner's decision of 2026-12-23: the instruction is enough, omp does not block such searches
 
 `general.md`
 
@@ -95,6 +96,9 @@ Sorted on 2026-12-23 against `797dc243e4`: all 73 items of `docs/follow-ups/`, 4
 - `app-qa-shared-driver`, implementation-audit-trailer.md, note 1 ("No test imports qa.mjs from outside a Git repository, so moving main() out of the …"): the tests import `qa.mjs`, but only from inside a repository. New test, a run may merge it
 - `app-qa-vm-lane`, implementation-audit-trailer.md, N4 ("The interrupted-return tests wait at most 10 s for their markers (waitFor default), so …"): `waitFor` still gives up after 10 s. Test helper only, a run may merge it, together with the next lock test
 - `app-qa-vm-lane`, F2 wave 9 suite run ("The test lock: a run from another repository holds it and refuses this one naming its pid …"): the fake Maestro still holds the lock for a fixed 1.5 s. Test setup only, a run may merge it, together with `waitFor`
+- `app-qa-vm-lane`, implementation-audit-trailer.md, N1 ("vm up --config OTHER builds with the named configuration, but the guest starts the …"): Owner's decision of 2026-12-23: `vm up` refuses `--config`, as routed commands do. New behaviour in `qa.mjs`, so it needs an OpenSpec change; one change for this and the next two
+- `app-qa-vm-lane`, implementation-audit-trailer.md, N2 ("With another macOS VM already running on the host, Apple's limit of two running macOS …"): Owner's decision of 2026-12-23: `vm up` names the limit of two running macOS VMs instead of reporting a failed ssh connection. Same OpenSpec change
+- `app-qa-vm-lane`, strategic-risk-review-trailer.md, N2 ("Host builds a vm up starts are not owned by its lease: recovery ends a dead driver's …"): Owner's decision of 2026-12-23: a new `vm up` ends the build that a dead one left running before it starts its own. Same OpenSpec change
 
 `general.md`
 
@@ -116,10 +120,11 @@ Sorted on 2026-12-23 against `797dc243e4`: all 73 items of `docs/follow-ups/`, 4
 `omp.md`
 
 - `app-qa-computer-use-exception`, implementation-audit-trailer.md, N1 ("The fixed failure status of a prelude is looked up from the enabled prelude registry when …"): the status text is still looked up after the call, so a prelude switched off meanwhile records the full error. Goes to the owner (`packages/`)
+- `goal-run-playbook`, strategic-risk-review-trailer.txt, Residual verification risk ("No evidence shows what an ACP host does when it auto-resumes a paused goal before …"): Owner's decision of 2026-12-23: the owner runs goals in an ACP client, so the item stays. Needs a session that sends Stop to an ACP host with a paused goal; a code change follows only if the goal does not stay paused
 
-### Ask the owner
+`evidence.md`
 
-The questions are below, under Questions to the owner.
+- `app-qa-takeover-setting`, implementation-audit-trailer.md, N3 ("With Screen Recording denied, the ws-missing capture could not show that an unfiltered …"): Owner's decision of 2026-12-23: the owner grants Screen Recording for one session, which repeats the window-list check. Needs the owner at the machine; the old evidence file stays as it is
 
 ### Left out
 
@@ -131,12 +136,5 @@ Taken by the open change `persona-workshop-existing-design`, whose archive step 
 ## Put off
 
 ## Questions to the owner
-
-- **Q1** (`app-qa.md`, `app-qa-shared-driver`, implementation-audit-trailer.md, N2): Agents are told not to search evidence folders in repositories with app QA, and since then every session gets the limits. Two earlier test sessions searched there anyway. Is the instruction enough, or should omp block such searches? Blocking would be a new feature.
-- **Q2** (`app-qa.md`, `app-qa-vm-lane`, implementation-audit-trailer.md, N1): `vm up --config OTHER` builds with the other configuration, but the VM starts the app with the repository's own. Should `vm up` refuse `--config`, as commands sent to the VM do, or should the VM use the other file?
-- **Q3** (`app-qa.md`, `app-qa-vm-lane`, implementation-audit-trailer.md, N2): macOS allows two running macOS VMs. With a third one, `vm up` waits 180 s and then reports a failed ssh connection. Should it name the VM limit instead?
-- **Q4** (`app-qa.md`, `app-qa-vm-lane`, strategic-risk-review-trailer.md, N2): When `vm up` dies during a build, the build keeps running, and a new `vm up` can start beside it and write the same file. Should the new one end the old build first, or refuse?
-- **Q5** (`omp.md`, `goal-run-playbook`, strategic-risk-review-trailer.txt, Residual verification risk): Nobody has tested whether Stop leaves a goal paused in an ACP client such as IntelliJ. Do you run goals there? If not, the item can be closed.
-- **Q6** (`evidence.md`, `app-qa-takeover-setting`, implementation-audit-trailer.md, N3): The check that a window list shows no titles of other apps ran without the Screen Recording permission, so it could not prove it. Will you grant the permission for one session to repeat it? Otherwise the protection rests on the instruction alone.
 
 ## Waiting for the owner
