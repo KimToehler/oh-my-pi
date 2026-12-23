@@ -161,8 +161,8 @@ mcp:
   # MCP tools appear as eval namespaces instead of adding their schemas to every request.
   evalNamespaces: true
 providers:
-  # 5 min instead of 1 h Anthropic cache writes, which cost less at list price. Whether a
-  # subscription limit weighs them the same way is not measured yet.
+  # 5 min instead of 1 h Anthropic cache writes. They cost less at list price, and a subscription
+  # limit weighs them the same way (measured 2026-12-23 on Max 20x: about 11 % less cost, net).
   cacheRetention: short
   # Refresh the cache during long tool calls, never compact to bridge them.
   cacheWarmingStrategy: keepalive
