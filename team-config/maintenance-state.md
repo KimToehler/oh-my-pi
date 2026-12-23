@@ -4,7 +4,7 @@ Notes of the `follow-up-fixes` runs. What a run may do stands in `team-config/ma
 
 ## Triage
 
-Sorted on 2026-12-23 against `797dc243e4`: all 73 items of `docs/follow-ups/`, 50 to close, 21 to fix, 2 left out; the owner answered the six questions the same day. Complete, waits for the owner's confirmation. Until then nothing is closed or fixed. The words in quotes are the start of the item; "cost" means that the fix would cost more than the problem could, "tried" that the run reproduced it.
+Sorted on 2026-12-23 against `797dc243e4`: all 73 items of `docs/follow-ups/`, 50 to close, 21 to fix, 2 left out; the owner answered the six questions the same day. Confirmed by the owner the same day. The words in quotes are the start of the item; "cost" means that the fix would cost more than the problem could, "tried" that the run reproduced it.
 
 ### Close
 

@@ -25,7 +25,7 @@ Every bullet is open work. The text after `Source:` (change, artifact, finding i
 
 ## Triage
 
-Not confirmed.
+Confirmed by the owner on 2026-12-23: the list in `team-config/maintenance-state.md` as of `835626b070`.
 
 ## Merge permission
 
