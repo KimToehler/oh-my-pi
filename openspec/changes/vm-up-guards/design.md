@@ -66,7 +66,7 @@ Alternative, a watchdog process that ends the build when the driver dies: it can
 
 ### D6: test support
 
-The `ps` and `sysctl` fakes of the lane layout pass the queries of D3 and D4 to the real tools, unless a test sets a process list or a boot session. `fake-build.mjs` gains a child process that keeps writing, can ignore SIGTERM, can outlive its parent and can redirect its output to a file. The harness also returns the signal a command ended by. `lume.cjs` gains a start that exits 0, leaves no run process and appends given lines to the clone's log below the private `HOME`. A preload blocks the driver between creating the build process and writing the record, like the existing `qa-test-preload-slotblock.mjs`.
+The `ps` and `sysctl` fakes of the lane layout pass the queries of D3 and D4 to the real tools, unless a test sets a process list or a boot session. `fake-build.mjs` gains a child process that keeps writing, can ignore SIGTERM, can outlive its parent, and either redirects its output to a file or keeps the build's stdout and stderr open. The harness also returns the signal a command ended by. `lume.cjs` gains a start that exits 0, leaves no run process and appends given lines to the clone's log below the private `HOME`. A preload blocks the driver between creating the build process and writing the record, like the existing `qa-test-preload-slotblock.mjs`.
 
 ### D7: skill text
 

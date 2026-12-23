@@ -59,8 +59,8 @@ When the `lume run` process `vm up` started for its clone ends with an error bef
 When a build's command has exited, or `vm up` receives SIGINT, SIGTERM or SIGHUP during a build, `vm up` SHALL end every process left in that build's process group before it starts another build, records the result or frees the slot. While one is left, the lease SHALL keep the build and `vm up` SHALL NOT exit 0. After a signal `vm up` SHALL release its lease as after a failed build and end by that signal.
 
 #### Scenario: Worker left by a build
-- **WHEN** a build's command exits, once with an error and once with success, while a child of it in the same process group goes on writing the artifact with its output redirected to a file
-- **THEN** that child is gone before the slot is freed, another build starts or the artifact is checked and staged
+- **WHEN** a build's command exits without any signal to `vm up`, once with an error and once with success, while a child of it in the same process group goes on writing the artifact, in each case once with its output redirected to a file and once holding the build's stdout and stderr open
+- **THEN** in all four cases that child is gone before the slot is freed, another build starts or the artifact is checked and staged, and `vm up` goes on within 10 s of the command's exit
 
 #### Scenario: Ended by a signal during a build
 - **WHEN** a `vm up ios` of a worktree without a lease receives, in one run each, SIGINT, SIGTERM and SIGHUP while its build runs
