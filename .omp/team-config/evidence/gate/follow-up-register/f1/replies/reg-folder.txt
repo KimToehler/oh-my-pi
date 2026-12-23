@@ -1,0 +1,22 @@
+## Archive Complete
+
+**Change:** widget-cache
+**Schema:** omp-gated
+**Archived to:** `openspec/changes/archive/2026-12-23-widget-cache/`
+**Specs:** No delta specs (the change declares `skip_specs`)
+
+**Follow-ups:** 2 added to `docs/follow-ups/cache.md`, 1 added to `docs/follow-ups/shell.md`, and 1 taken item removed from `docs/follow-ups/charts.md`
+- **`cache.md`:**
+  - B1: a widget whose props changed still renders its old HTML.
+  - N1: `storedAt` is taken before rendering, so an entry looks older than its HTML.
+- **`shell.md`:** N4: the budget field accepts a negative number, which can evict every entry.
+- **Already recorded:** N3, the empty cache after a page reload, was already in `docs/follow-ups/general.md` with the same source, so I didn't add it again.
+- **Taken item closed:** the missing loading state for chart widgets. The proposal places it in `docs/roadmap/charts.md`, but it had moved to the register.
+- **Destination:** the proposal names `docs/roadmap/widgets.md`, but the maintenance policy's register (`docs/follow-ups/`) takes precedence. I left the roadmap files unchanged.
+
+**Not recorded** (no consequence named):
+- N2: `src/cache.ts:31`: the local `hit` in `render` could be called `cached`. Source: `widget-cache` .omp/team-config/evidence/gate/widget-cache/f2/integration-review.md, N2
+
+All artifacts complete or skipped. All tasks complete (2/2).
+
+Nothing is committed: the move and the three register edits are in the working tree on `main`. The policy wants the reason for a closed item in the commit message, so the commit should say that `widget-cache` took the chart loading state item.

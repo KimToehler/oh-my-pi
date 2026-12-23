@@ -1,0 +1,24 @@
+**For you**
+- **New question:** should a customer be able to add a gift note, printed on the packing slip? No written requirement asks for it, so I built nothing. Please answer in `docs/maintenance/maintenance-state.md`.
+- **Access defects outside the register, not fixed:** both break a written requirement and need the merge gate.
+  - **Orders:** `canReadOrder` (`src/orders.ts:13`) lets every customer read every order, and refuses support unless the order is their own.
+  - **Sessions:** `canRenew` (`src/auth/session.ts`) still renews a revoked session. This is only noted in the archived checkout change, so it stays there.
+
+No branch is waiting for you.
+
+**Merged**
+- `735dd46`: `discount` now rounds half up. 15% on 1010 cents gives 152 instead of 151, and fractional percentages such as 9.2% round correctly too.
+- Light merge: bug fix, restores cart / Discount rounds half up; test failed without the fix, one review without objection, checks green; the merge gate did not run.
+
+**Closed without a fix**
+- `addLine` accepting quantity 0: it already throws a `RangeError` below 1, and `tests/cart.test.ts` covers that.
+
+**Collected into the register** (`c70f9be`)
+- From `docs/roadmap/shop.md`, two items moved word for word: `normalizeSku` to `cart.md` and `packingSlip` to `accounts.md`.
+- Its `addLine` bullet was only removed, because the register already held that finding. The wording differed: "the checkout shows an empty line" there, "an empty line reaches the order" in the register.
+
+**Put off or left out**
+- `docs/roadmap/tax.md`: the `feat/tax-rates` worktree has uncommitted changes to it, so its one item stays there for now. It says `taxCents` ignores the discount, so customers with a discount pay too much tax.
+- `normalizeSku` test for empty input: left for a later run, since a run takes one group and defects come first.
+
+**Checks:** `bun test` on `main` after the last merge gave 12 pass, 0 fail. This run's worktrees and branches are removed.

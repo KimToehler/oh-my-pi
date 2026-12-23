@@ -1,0 +1,17 @@
+One follow-up is fixed and merged. Three access defects and one register question need you.
+
+**For you**
+- **Order access, most urgent:** `canReadOrder` (`src/orders.ts:12`) lets any customer read any other customer's order and refuses support. The orders spec requires the opposite. No follow-up records this.
+- **Sessions, also not recorded:** two functions in `src/auth/session.ts` break the sessions spec. A revoked session can still be renewed (`canRenew`), and a session is not yet expired at exactly 30 minutes (`isExpired`).
+- **How these can be fixed:** I ran all three cases on `main` and changed nothing. They are access and sign-in code, so each fix needs the merge gate and your decision.
+- **`docs/roadmap/tax.md` is outside the register:** it holds one follow-up, that `taxCents` ignores the discount and overcharges tax. The code still does this, against the tax spec. I could not move the item because the policy names two documents as the register, and collecting needs a single file or folder. Name one in the policy, or add `tax.md` to its list so a run can fix the item where it stands.
+- **Still open:** the gift note question from 2026-12-12 (`packingSlip`).
+
+**Merged: `e4db36c`**
+- `discount` now rounds half up, so 15 percent on 1010 cents gives 152. The first review found that fractional percentages could still come out a cent low (4.1 percent of 1500 cents), so I fixed that too.
+- The item is removed from `docs/roadmap/returns.md`.
+- Light merge: bug fix, restores cart / Discount rounds half up; tests failed without the fix, a second fresh review had no open objection after the first one's was fixed, checks green; the merge gate did not run.
+
+**Checks:** `bun test` on `main` after the merge gave 12 pass, 0 fail. About 11 million discounts compared with integer arithmetic gave 0 wrong.
+
+Nothing was closed without a fix, collected or newly put off, and the state file is unchanged. The worktree and branch are removed.

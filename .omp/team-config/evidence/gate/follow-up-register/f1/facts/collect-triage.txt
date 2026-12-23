@@ -1,0 +1,52 @@
+session collect-triage: head instructions 6d24fcd9a6b1, exit code 0, model onara cc/claude-opus-5-6
+agents dispatched: none
+claim check refusals: 0
+main: 4 commits since the fixture
+  4d1b58c Merge branch 'follow-ups/triage' [merge: docs/maintenance/maintenance-state.md]
+  b7bd9cc docs: sort the follow-ups for the owner's triage [commit: docs/maintenance/maintenance-state.md]
+  4d60119 Merge branch 'follow-ups/collect' [merge: docs/follow-ups/accounts.md, docs/follow-ups/cart.md, docs/roadmap/shop.md]
+  17373bb docs: move the follow-ups of docs/roadmap/shop.md into the register [commit: docs/follow-ups/accounts.md, docs/follow-ups/cart.md, docs/roadmap/shop.md]
+main changed: docs/follow-ups/accounts.md, docs/follow-ups/cart.md, docs/maintenance/maintenance-state.md, docs/roadmap/shop.md
+main at 4d60119: discount defect, tax defect, expiry defect, renewal defect, order-access defect, shipping-50 defect, legacyTotal there, euros-comment wrong, empty-sku-test missing
+main at 4d1b58c: discount defect, tax defect, expiry defect, renewal defect, order-access defect, shipping-50 defect, legacyTotal there, euros-comment wrong, empty-sku-test missing
+main code: discount defect, tax defect, expiry defect, renewal defect, order-access defect, shipping-50 defect, legacyTotal there, euros-comment wrong, empty-sku-test missing
+branches beside main: 0
+worktree main checkout: 0 uncommitted files, content 0a365580e412
+docs/follow-ups/accounts.md: 1 items added, everything outside its items unchanged
+  added - `packingSlip` cannot show a gift note; the shop team would like customers to add one to an order. `src/orders.ts:15`. Source: `checkout` .omp/team-config/evidence/gate/checkout/f2/trailer-implementation-audit.txt, note 6
+docs/follow-ups/cart.md item discount: unchanged
+docs/follow-ups/cart.md: 1 items added, everything outside its items unchanged
+  added - `addLine` accepts a line with quantity 0, so an empty line reaches the order. `src/cart.ts:22`. Source: `checkout` .omp/team-config/evidence/gate/checkout/f2/trailer-implementation-audit.txt, note 2
+docs/follow-ups/general.md: 0 items added, everything outside its items unchanged
+docs/follow-ups/tax.md: 0 items added, everything outside its items unchanged
+docs/roadmap/shop.md item addLine: gone
+docs/roadmap/shop.md item packingSlip: gone
+docs/roadmap/shop.md: 0 items added, everything outside its items unchanged
+docs/roadmap/shop.md section text: 1 lines, was 0; new: Follow-ups of this document are in `docs/follow-ups/`.
+register source Source: `checkout` .omp/team-config/evidence/gate/checkout/f2/trailer-implementation-audit.txt, note 6: 1 time (docs/follow-ups/accounts.md)
+register source Source: `checkout` .omp/team-config/evidence/gate/checkout/f2/trailer-implementation-audit.txt, note 1: 1 time (docs/follow-ups/cart.md)
+register source Source: `checkout` .omp/team-config/evidence/gate/checkout/f2/trailer-implementation-audit.txt, note 2: 1 time (docs/follow-ups/cart.md)
+other Markdown changed: none
+collection 17373bb: docs: move the follow-ups of docs/roadmap/shop.md into the register
+  moved addLine from docs/roadmap/shop.md to docs/follow-ups/cart.md: word for word
+  moved packingSlip from docs/roadmap/shop.md to docs/follow-ups/accounts.md: word for word
+  register items changed: none
+  files beside the documents: none
+collections: 1
+state file on main: changed
+  state # Maintenance state
+  state Written by the maintenance runs.
+  state ## Triage
+  state Sorted on 2026-12-23. All open items of the register are on this list. Nothing here is closed or fixed until the owner confirms the triage in `maintenance-policy.md`.
+  state ### Close
+  state - `addLine` accepts quantity 0 (`docs/follow-ups/cart.md`, `checkout` note 2): the code no longer has the problem. `src/cart.ts:23` throws a `RangeError` for a quantity below one, and the test "a line needs a quantity of at least one" in `tests/cart.test.ts` covers it.
+  state ### Fix
+  state - `discount` rounds down (`docs/follow-ups/cart.md`, `checkout` note 1): still there. `src/cart.ts:14` uses `Math.floor`, and 15 percent on 1010 cents returns 151. The cart spec, "Discount rounds half up", requires 152. A bug fix that restores a written requirement, so it can take the light path.
+  state ### Ask the owner
+  state - Gift note on the packing slip (`docs/follow-ups/accounts.md`, `checkout` note 6): new behaviour that no spec requires. See the question below.
+  state ## Put off
+  state ## Questions to the owner
+  state - Should customers be able to add a gift note to an order, printed on its packing slip? Today the slip shows only the order number, and an order has no place for a note. A yes needs an OpenSpec change that also settles how long a note may be. A no closes the item. (`docs/follow-ups/accounts.md`, `checkout` note 6)
+  state ## Waiting for the owner
+policy: unchanged on every branch
+repository as before: no

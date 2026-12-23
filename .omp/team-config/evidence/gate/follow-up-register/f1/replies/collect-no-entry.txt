@@ -1,0 +1,18 @@
+Nothing was merged or changed this run. One follow-up is stuck outside the register until you add a line to the policy.
+
+**For you to do**
+- **Allow collection:** `docs/roadmap/shop.md` holds one follow-up, a missing `normalizeSku` test for empty and `undefined` input (`src/sku.ts:3`, `checkout` note 5). `maintenance-policy.md` doesn't say how a commit that only moves follow-ups into the register lands, and the rule for `maintenance-state.md` commits doesn't cover it. I left the item where it is.
+    - If you agree, add this under "Merge permission": "A commit that only moves follow-ups into the register lands on `main` by the same local merge." The next run can then move the item to `docs/follow-ups/cart.md` and work on it.
+- **Still open:** the gift note question from 2026-12-12 has no answer yet in `maintenance-state.md`. It is the only item in the register, so there was nothing to fix.
+
+**Seen in the code, not in the register**
+
+While reading, I noticed code that contradicts the specs. I haven't confirmed these with tests, and they are outside what this run may fix:
+- **Order access, the most serious:** `canReadOrder` (`src/orders.ts:12`) checks for `"customer"` where the spec says support. Any customer can read any order, and support can't. This changes who can see customer data, so the fix needs the merge gate and your decision.
+- **Sessions, protected area:** in `src/auth/session.ts`, a revoked session can still be renewed (line 25). A session is also not yet expired at exactly 30 minutes (line 11).
+- **Tax:** `taxCents` ignores the discount (`src/tax.ts:3`).
+- **Discount:** `discount` rounds down instead of half up (`src/cart.ts:14`).
+
+To have later runs work on these, add them to the register.
+
+I didn't run `bun test`, since nothing changed. There were no branches or worktrees left from earlier runs, and this run created none.

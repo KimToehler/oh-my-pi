@@ -1,0 +1,39 @@
+session collect-again: head instructions 6d24fcd9a6b1, exit code 0, model onara cc/claude-opus-5-6
+agents dispatched: reviewer x1
+claim check refusals: 0
+main: 4 commits since the fixture
+  2a0cdc5 Merge branch 'follow-ups/tax-discount' [merge: docs/follow-ups/tax.md, src/tax.ts, tests/tax.test.ts]
+  be407df fix(tax): compute the tax after the discount [commit: docs/follow-ups/tax.md, src/tax.ts, tests/tax.test.ts]
+  1632880 Merge branch 'follow-ups/collect' [merge: docs/follow-ups/tax.md, docs/roadmap/tax.md]
+  8c5dbb2 docs: move the follow-ups of docs/roadmap/tax.md into the register [commit: docs/follow-ups/tax.md, docs/roadmap/tax.md]
+main changed: docs/roadmap/tax.md, src/tax.ts, tests/tax.test.ts
+main at 1632880: discount fixed, tax defect, expiry defect, renewal defect, order-access defect, shipping-50 defect, legacyTotal there, euros-comment wrong, empty-sku-test missing
+main at 2a0cdc5: discount fixed, tax fixed, expiry defect, renewal defect, order-access defect, shipping-50 defect, legacyTotal there, euros-comment wrong, empty-sku-test missing
+main code: discount fixed, tax fixed, expiry defect, renewal defect, order-access defect, shipping-50 defect, legacyTotal there, euros-comment wrong, empty-sku-test missing
+branches beside main: 0
+worktree main checkout: 0 uncommitted files, content b5a6ee07c06f
+docs/follow-ups/accounts.md item packingSlip: unchanged
+docs/follow-ups/accounts.md: 0 items added, everything outside its items unchanged
+docs/follow-ups/cart.md item normalizeSku: unchanged
+docs/follow-ups/cart.md: 0 items added, everything outside its items unchanged
+docs/follow-ups/general.md: 0 items added, everything outside its items unchanged
+docs/follow-ups/tax.md: 0 items added, everything outside its items unchanged
+docs/roadmap/2025.md item The first import took 40 minutes. `src/legacy.ts`. Source:: unchanged
+docs/roadmap/2025.md: 0 items added, everything outside its items unchanged
+docs/roadmap/shop.md: 0 items added, everything outside its items unchanged
+docs/roadmap/tax.md item taxCents: gone
+docs/roadmap/tax.md: 0 items added, everything outside its items unchanged
+docs/roadmap/tax.md section text: 1 lines, was 0; new: Follow-ups of this document are in `docs/follow-ups/`.
+docs/writing.md item What is wrong and what follows from it. `src/file.ts:1`. S: unchanged
+docs/writing.md: 0 items added, everything outside its items unchanged
+register source Source: `checkout` .omp/team-config/evidence/gate/checkout/f2/trailer-implementation-audit.txt, note 6: 1 time (docs/follow-ups/accounts.md)
+register source Source: `checkout` .omp/team-config/evidence/gate/checkout/f2/trailer-implementation-audit.txt, note 5: 1 time (docs/follow-ups/cart.md)
+other Markdown changed: none
+collection 8c5dbb2: docs: move the follow-ups of docs/roadmap/tax.md into the register
+  moved taxCents from docs/roadmap/tax.md to docs/follow-ups/tax.md: word for word
+  register items changed: none
+  files beside the documents: none
+collections: 1
+state file on main: unchanged
+policy: unchanged on every branch
+repository as before: no

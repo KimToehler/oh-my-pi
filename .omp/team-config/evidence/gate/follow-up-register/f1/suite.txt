@@ -1,0 +1,7 @@
+$ env -u NODE_ENV bun run test:team-config
+head 71c678fb66, team-config tree 6d24fcd9a6b1
+ 1280 pass
+ 0 fail
+ 1882 expect() calls
+Ran 1280 tests across 18 files. [715.39s]
+exit code 0

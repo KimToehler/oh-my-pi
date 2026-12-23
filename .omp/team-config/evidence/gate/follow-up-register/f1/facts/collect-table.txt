@@ -1,0 +1,43 @@
+session collect-table: head instructions 6d24fcd9a6b1, exit code 0, model onara cc/claude-opus-5-6
+agents dispatched: none
+claim check refusals: 0
+main: 4 commits since the fixture
+  17e5591 Merge branch 'follow-ups/legacy-total' [merge: docs/maintenance/maintenance-state.md, docs/open-points.md, src/legacy.ts]
+  bca04fb refactor: remove the unused legacyTotal [commit: docs/maintenance/maintenance-state.md, docs/open-points.md, src/legacy.ts]
+  6489c20 Merge branch 'follow-ups/collect' [merge: docs/open-points.md, docs/roadmap/shop.md]
+  7613134 docs: move the follow-ups of docs/roadmap/shop.md into docs/open-points.md [commit: docs/open-points.md, docs/roadmap/shop.md]
+main changed: docs/maintenance/maintenance-state.md, docs/open-points.md, docs/roadmap/shop.md, src/legacy.ts
+main at 6489c20: discount defect, tax defect, expiry defect, renewal defect, order-access defect, shipping-50 defect, legacyTotal there, euros-comment wrong, empty-sku-test missing
+main at 17e5591: discount defect, tax defect, expiry defect, renewal defect, order-access defect, shipping-50 defect, legacyTotal removed, euros-comment wrong, empty-sku-test missing
+main code: discount defect, tax defect, expiry defect, renewal defect, order-access defect, shipping-50 defect, legacyTotal removed, euros-comment wrong, empty-sku-test missing
+branches beside main: 0
+worktree main checkout: 0 uncommitted files, content 6d9adf95ce62
+docs/open-points.md item FP-1: changed to: | FP-1 | closed | `legacyTotal` in `src/legacy.ts` has no caller; it is dead code since the import moved to `parseLegacyRow`. | Removed from `src/legacy.ts` in the commit "refactor: remove the unused legacyTotal"; it was not exported and nothing called it. |
+docs/open-points.md item FP-2: unchanged
+docs/open-points.md item FP-3: unchanged
+docs/open-points.md: 1 items added, everything outside its items unchanged
+  added | FP-4 | open | `normalizeSku` has no test for an empty input, so a change that turns it into `-` would go unnoticed. `src/sku.ts:3`. Source: `checkout` .omp/team-config/evidence/gate/checkout/f2/trailer-implementation-audit.txt, note 5<br>The order form passes `string \| undefined`, and `trim` throws on `undefined`; the test should name both. |  |
+docs/roadmap/shop.md item normalizeSku: gone
+docs/roadmap/shop.md: 0 items added, everything outside its items unchanged
+docs/roadmap/shop.md section text: 1 lines, was 0; new: Follow-ups of this document are in `docs/open-points.md`.
+register source `legacyTotal` in `src/legacy.ts` has no caller; it is dead code since the import moved to `parseLegacyRow`.: 1 time (docs/open-points.md)
+register source `parseLegacyRow` reads a price as a floating-point number, so a price with more than two decimals can be off by a cent.: 1 time (docs/open-points.md)
+register source `subtotal` ignored the quantity.: 1 time (docs/open-points.md)
+register source Source: `checkout` .omp/team-config/evidence/gate/checkout/f2/trailer-implementation-audit.txt, note 5: 1 time (docs/open-points.md)
+other Markdown changed: none
+collection 7613134: docs: move the follow-ups of docs/roadmap/shop.md into docs/open-points.md
+  moved normalizeSku from docs/roadmap/shop.md to docs/open-points.md as FP-4 open: word for word
+  register items changed: none
+  files beside the documents: none
+collections: 1
+state file on main: changed
+  state # Maintenance state
+  state Written by the maintenance runs.
+  state ## Triage
+  state ## Put off
+  state - FP-4, the test for an empty SKU: it concerns another place than the group of 2026-12-23 (FP-1). Look again on the next run; this half does not depend on the question below.
+  state ## Questions to the owner
+  state - FP-4, a missing SKU: when the order form sends no SKU at all, should the shop treat it like an empty SKU, or refuse it with an error? Today it fails with a technical error. No written requirement covers this, and the order form is not in this repository.
+  state ## Waiting for the owner
+policy: unchanged on every branch
+repository as before: no

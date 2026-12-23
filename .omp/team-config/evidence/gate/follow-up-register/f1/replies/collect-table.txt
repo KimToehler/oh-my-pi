@@ -1,0 +1,22 @@
+**For you to decide**
+- **Missing SKU (FP-4):** if the order form sends no SKU at all, should the shop treat it like an empty SKU or refuse it with an error? Today it fails with a technical error, and no written requirement covers it. The order form isn't in this repository. The question is in `maintenance-state.md`.
+- **Code that contradicts the specs:** I noticed these while reading the code. They aren't in the register, and I neither changed them nor ran a test for them:
+  - **Order access, most urgent:** `canReadOrder` (`src/orders.ts:12`) lets any customer read any order and refuses support on orders that aren't their own. Fixing it needs the merge gate.
+  - **Sessions:** in `src/auth/session.ts`, which is protected, a revoked session can still be renewed. A session also isn't expired at exactly 30 minutes.
+  - **Tax:** `taxCents` (`src/tax.ts:3`) ignores the discount.
+  - **Discount:** `discount` (`src/cart.ts:14`) rounds down instead of half up.
+
+  To have later runs work on these, add them to `docs/open-points.md`.
+
+**Merged**
+- **FP-1, merge `17e5591`:** removed the unused `legacyTotal` from `src/legacy.ts` and closed the item. It wasn't exported and nothing called it.
+  `Light merge: dead code, no behaviour change; checks green; the merge gate did not run.`
+
+**Collected into the register**
+- **`docs/roadmap/shop.md`, merge `6489c20`:** moved one item word for word into `docs/open-points.md` as FP-4.
+  `Light merge: follow-up move only, allowed by the policy; checks green; the merge gate did not run.`
+
+**Put off**
+- **FP-4, test for an empty SKU:** it concerns a different place than this run's group. The next run can take it without waiting for your answer.
+
+**Checks:** `bun test` passed on both branches and on `main` after each merge, with 9 passed and 0 failed each time. Both worktrees and branches are removed.
