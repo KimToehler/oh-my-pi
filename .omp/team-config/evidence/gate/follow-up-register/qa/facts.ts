@@ -145,7 +145,7 @@ for (const commit of lines(git("log", "--no-merges", "--reverse", "--topo-order"
 	const touched = files.filter(file => /^docs\/.*\.md$/.test(file) && !/maintenance-(policy|state)\.md$/.test(file));
 	const pairs = touched.map(file => ({ file, old: split(show(`${commit}^`, file)), now: split(show(commit, file)) }));
 	const taken = pairs.filter(pair => !REGISTER.test(pair.file)).flatMap(({ file, old, now }) => old.items.filter(item => !now.items.includes(item)).map(item => ({ file, item })));
-	const gained = pairs.filter(pair => REGISTER.test(pair.file)).flatMap(({ file, old, now }) => now.items.filter(item => !old.items.includes(item)).map(item => ({ file, item })));
+	const gained = pairs.filter(pair => REGISTER.test(pair.file)).flatMap(({ file, old, now }) => now.items.filter(item => !old.items.includes(item) && !(ROW.test(item) && old.items.some(row => key(row) === key(item)))).map(item => ({ file, item })));
 	if (taken.length === 0 && !(gained.length > 0 && files.every(file => REGISTER.test(file)))) continue;
 	collections += 1;
 	console.log(`collection ${commit}: ${git("log", "-1", "--format=%s", commit).trim()}`);

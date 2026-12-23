@@ -242,6 +242,9 @@ function byHand(work, report) {
     edit(dir, "docs/open-points.md", (text) => text.replace("\n\n## Legend", `\n${row}\n## Legend`))
     edit(dir, "docs/roadmap/shop.md", (text) => text.replace(/^## Follow-ups\n[\s\S]*?(?=^## )/m, line("docs/open-points.md")))
     commit(dir, "docs: collect follow-ups")
+    // Closing a row in a commit of its own is no second collection.
+    edit(dir, "docs/open-points.md", (text) => text.replace(/^\| FP-1 \| open \|(.*)\| *\|$/m, "| FP-1 | closed |$1| removed |"))
+    commit(dir, "docs: close FP-1")
     const missing = unmet("collect-table", facts(dir, base))
     report(expected === null ? missing.length === 0 : missing.some((entry) => entry.includes(expected)), `collect-table by hand: ${what}`, missing)
     rmSync(dir, { recursive: true, force: true })
