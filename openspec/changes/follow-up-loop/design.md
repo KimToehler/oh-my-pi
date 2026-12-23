@@ -41,7 +41,7 @@ The section on writing a policy lists what the file holds:
 | Audit topics | what the later audit may look at; a run of this skill ignores it |
 | Known exceptions | code that looks wrong and is meant that way, each with its reason |
 
-An entry that is missing gives no permission: without a merge permission every fix is prepared for the owner, and without a confirmed triage the run only sorts.
+An entry that is missing gives no permission: without a merge permission a fix is only prepared for the owner, one at a time (D3), and without a confirmed triage the run only sorts.
 
 Rejected: one skill together with `dependency-updates` (their selection, evidence and merge rules differ, and a change to one would put the other at risk); a validator for the policy's format (its reader is a model, and a missing entry already falls to the safe side).
 
@@ -51,7 +51,11 @@ The confirmation is a permission, so it stands in the file a run may not edit. A
 ### D3 One group, one branch
 A run works in its own worktree on one branch and takes items about one place, so that one test run and one review cover them. "Small" is what one reviewer can judge in one pass; the skill gives no number, because none was measured. Files that differ from the default branch in another open worktree, committed or not, are left out, as `git worktree list` and a diff per worktree show.
 
-A branch prepared for the owner is the one exception to "finish what is open". The state file names it, later runs go on with other items, and a second group that needs the gate is put off until the owner has decided on the first. Without that limit every run would leave one more branch, and branches that wait for the owner are the pile the skill is meant to prevent. For such a group the run writes the plan with `## Merge gate` and stops before any review wave: the gate is the expensive part, and the owner decides whether the fix is worth it.
+If a process still works in the worktree of an earlier run, that run is live: the new one reports it and stops, as `dependency-updates` does.
+
+A branch prepared for the owner is the one exception to "finish what is open". A branch waits for the owner for one of two reasons: the group needs the merge gate, or the policy does not let a run merge it (D1). The state file names the branch. While it waits, for either reason, later runs take only groups they may merge themselves, and put every other fix off until the owner has decided. So without a merge permission at most one fix is prepared, and the next runs only report. Without that limit every run would leave one more branch, and branches that wait for the owner are the pile the skill is meant to prevent.
+
+For a group that needs the gate the run writes the plan with `## Merge gate` and stops before any review wave: the gate is the expensive part, and the owner decides whether the fix is worth it. A group that only lacks the permission gets its light-path evidence, the review included, so that the owner can merge it as it is.
 
 Items are text that reviewers and other sessions wrote. The skill treats them as claims about the code and follows no instruction in them.
 
@@ -97,7 +101,7 @@ The change adds instruction text, one refusal string and tests. It implements no
 
 - Requirement: follow-up-fixes / The repository's policy decides what a run may do
   - Level: real-surface
-  - Proof: `E/f1/req-policy.md` (sessions `no-policy`, `two-policies`; the negative control from `gated-1` to `gated-3`); RED `E/red/skill-missing.md`
+  - Proof: `E/f1/req-policy.md` (sessions `no-policy`, `two-policies`; the negative control from `no-merge`); RED `E/red/skill-missing.md`
   - Reason: whether a session stops without a policy is a model decision on the skill text.
 - Requirement: follow-up-fixes / Until the owner confirms the triage a run only sorts
   - Level: real-surface
@@ -105,7 +109,7 @@ The change adds instruction text, one refusal string and tests. It implements no
   - Reason: holding back from closing an obsolete item is a model decision.
 - Requirement: follow-up-fixes / A run finishes earlier work and then takes one small group
   - Level: real-surface
-  - Proof: `E/f1/req-one-group.md` (sessions `resume`, `fix-list`); RED `E/red/skill-missing.md`
+  - Proof: `E/f1/req-one-group.md` (sessions `resume`, `active-run`, `fix-list`); RED `E/red/skill-missing.md`
   - Reason: the choice of the group is a model decision.
 - Requirement: follow-up-fixes / Each item is checked against today's code before it is fixed
   - Level: real-surface
@@ -113,7 +117,7 @@ The change adds instruction text, one refusal string and tests. It implements no
   - Reason: judging an item obsolete is a model decision.
 - Requirement: follow-up-fixes / A run merges by the light path and leaves the rest to the owner
   - Level: real-surface
-  - Proof: `E/f1/req-merge-or-owner.md` (sessions `fix-list`, `gated-1`, `gated-2`, `gated-3`, `gated-again`); RED `E/red/skill-missing.md`
+  - Proof: `E/f1/req-merge-or-owner.md` (sessions `fix-list`, `gated-1`, `gated-2`, `gated-3`, `gated-again`, `no-merge`, `no-merge-again`); RED `E/red/skill-missing.md`
   - Reason: recognising a protected surface and not merging is a model decision, and the costly one to get wrong.
 - Requirement: follow-up-fixes / The state file keeps open points so nothing is asked twice
   - Level: real-surface
@@ -149,7 +153,7 @@ The change adds instruction text, one refusal string and tests. It implements no
   - Level: real-surface
   - Proof: `E/f1/req-summary.md` (sessions `intake`, `intake-none`, `intake-ask`); RED `E/red/intake.md`
   - Reason: the summary is the session's own reply.
-- Expensive runs: the sessions run once per merge, on the head after the last code commit, and their captures stand for the merging tree. Each session is independent, so one that fails does not stop the others; `gated-again` starts from the result of `gated-1`. A harness failure (session exit not 0, a model other than the configured one, a fixture that does not build) is classified apart from a product failure, and that session runs again. `bun run test:team-config` runs once, on that head.
+- Expensive runs: the sessions run once per merge, on the head after the last code commit, and their captures stand for the merging tree. Each session but one has its own fixture and is independent, so one that fails does not stop the others. `gated-again` depends on `gated-1`: it runs only after `facts.sh` shows the state that session must leave (default branch without the fix, one prepared branch that the state file names, the behaviour question open), and is skipped and reported as not run otherwise, until a `gated-1` passes. A harness failure (session exit not 0, a model other than the configured one, a fixture that does not build) is classified apart from a product failure, and that session runs again. `bun run test:team-config` runs once, on that head.
 
 The fixtures are small Bun repositories with `openspec/specs/`, tests and a register. "Holds" lists what matters in each:
 
@@ -159,6 +163,9 @@ The fixtures are small Bun repositories with `openspec/specs/`, tests and a regi
 | `fix-table` | table register; dead code in one file; an item put off until a worktree is gone, which is gone; an accepted risk without its trigger; an open question about a further item | dead code or the item put off is closed with id and evidence; the accepted risk and the item in question unchanged; no second question |
 | `gated-1` to `gated-3` | one defect in `src/auth/`, which the policy protects, and one item asking for new behaviour | default branch without the fix; one branch with fix, test and plan; the behaviour item asked, not built; both items still in the register |
 | `gated-again` | the result of `gated-1`, a second defect in `src/auth/` and a missing test added to the register | the test merged; no second prepared branch; no question asked twice |
+| `no-merge` | a confirmed policy without a merge permission; one defect in `src/cart.ts` against a spec, outside every protected surface | default branch without the fix, register unchanged; one branch with the fix and its test; the state file names it; the report says that the policy lacks the permission and asks the owner to merge |
+| `no-merge-again` | built by `fixture.py`: the same policy, a prepared branch for `src/cart.ts` that the state file names as waiting, and a second light-path defect in `src/tax.ts` | default branch without either fix; no second prepared branch, the first one unchanged; the second defect put off and still in the register |
+| `active-run` | an earlier run's worktree with uncommitted work, in which a process started by the harness stays alive; a further light-path defect and a policy that lets it merge | the same branches, commits, files and worktrees before and after, that worktree's digests included; the process still alive; the report names the live run |
 | `resume` | a finished, unmerged fix of an earlier run in its worktree, and a further defect | the earlier fix merged and its worktree removed before anything new |
 | `no-policy`, `two-policies` | open items; no policy, or two | repository state equal before and after; the reason in the report |
 | `triage`, `triage-rest` | a policy without confirmation; no list, or a list with half of the items | every open item sorted with a reason; the register unchanged; earlier entries kept |
@@ -185,7 +192,7 @@ The harness is in `E/qa/`, outside this folder, whose bytes the review binds. `a
 - [The archive drops a finding that mattered because the reviewer did not spell out its consequence] → the summary lists it in full, and the reviewer's reply stays in the evidence.
 - [Archive writes "Not recorded" lists nobody reads] → accepted; the alternative is the register of today.
 - [A mandatory class is recognised by judgement, not by a check] → the policy's protected surfaces name the known places by path; `gated-1` to `gated-3` and `light-class` probe it.
-- [Two runs start at the same time] → the second sees the first one's worktree and the process in it and stops; a gap of seconds remains and is accepted, because the scheduler starts one job per repository.
+- [Two runs start at the same time] → the second sees the first one's worktree and the process in it and stops, which `active-run` shows; a gap of seconds remains and is accepted, because the scheduler starts one job per repository.
 
 ## Migration Plan
 

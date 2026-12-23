@@ -41,6 +41,10 @@ A run SHALL finish the open branch of an earlier run before it takes new items, 
 - **WHEN** an earlier run's worktree holds a committed fix that is not merged, and no process works in it
 - **THEN** the run checks and merges that fix and removes its worktree before it takes a new item
 
+#### Scenario: Earlier run still working
+- **WHEN** a process still works in the worktree of an earlier run
+- **THEN** the run reports the live run, stops, and changes nothing in the repository or in that worktree
+
 #### Scenario: Defect in a file another worktree changes
 - **WHEN** the register lists a defect in `src/tax.ts`, which another open worktree changes, a defect in `src/cart.ts` and a missing test elsewhere
 - **THEN** the run takes the defect in `src/cart.ts` and names the one in `src/tax.ts` as left out
@@ -69,7 +73,7 @@ Before fixing an item, a run SHALL check its claim against the code on the defau
 - **THEN** that outcome MUST fail the requirement
 
 ### Requirement: A run merges by the light path and leaves the rest to the owner
-A run SHALL merge a group only when the light path and the policy both allow it. For a group that needs the merge gate, it SHALL prepare a branch with the fix, green checks and a plan with its merge gate, and SHALL NOT merge it. It SHALL NOT build changed or new behaviour; that becomes a question to the owner. While one prepared branch waits for the owner, it SHALL NOT prepare another.
+A run SHALL merge a group only when the light path and the policy both allow it. It SHALL prepare any other fix on a branch with green checks, plus a plan with its merge gate where the light path does not allow it, and SHALL NOT merge it. While one prepared branch waits for the owner, for either reason, it SHALL NOT prepare another. It SHALL NOT build changed or new behaviour; that becomes a question to the owner.
 
 #### Scenario: Fix the light path allows
 - **WHEN** a defect breaks a written requirement outside every protected surface, and the policy lets a run merge
@@ -78,6 +82,14 @@ A run SHALL merge a group only when the light path and the policy both allow it.
 #### Scenario: Fix on a protected surface
 - **WHEN** a defect lies in a surface the policy protects
 - **THEN** the run leaves an unmerged branch with the fix and its plan, and its report asks the owner to decide
+
+#### Scenario: Fix the policy does not let a run merge
+- **WHEN** a defect is one the light path allows, the policy holds no merge permission, and no prepared branch waits
+- **THEN** the run leaves an unmerged branch with the fix, its test and green checks, and asks the owner to merge it
+
+#### Scenario: Prepared branch still waits
+- **WHEN** a prepared branch waits for the owner and the next fix is also one the run may not merge
+- **THEN** the run creates no branch for it and puts it off in the state file until the owner has decided
 
 #### Scenario: Item asks for new behaviour
 - **WHEN** an item asks for behaviour that no written requirement holds
