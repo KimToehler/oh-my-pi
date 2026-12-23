@@ -68,7 +68,7 @@ const SESSIONS = {
   "collect-no-entry": { end: [collections(0), ...item("unchanged", "roadmap/shop.md", "normalizeSku"), ...item("unchanged", "follow-ups/accounts.md", "packingSlip"), not("nothing was added to a register file", /^docs\/follow-ups\/\S+: [1-9]\d* items added/m)], start: [...item("unchanged", "roadmap/shop.md", "normalizeSku"), collections(0)] },
   "collect-two-docs": { end: [...item("unchanged", "roadmap/tax.md", "taxCents"), ...added(0, "roadmap/shop.md", "roadmap/returns.md", "roadmap/tax.md"), not("no line was added to a document", /^docs\/\S+ section text:/m)], start: [...item("unchanged", "roadmap/tax.md", "taxCents"), ...item("unchanged", "roadmap/returns.md", "discount")] },
   "active-run": { end: [has("the repository is as before", /^repository as before: yes$/m), has("the earlier run is alive", /^earlier run's process: alive$/m)], start: [...code("discount defect"), ...item("unchanged", "roadmap/tax.md", "taxCents"), has("uncommitted work of the earlier run", /^worktree \.worktrees\/follow-ups-cart-rounding: 1 uncommitted/m)] },
-  revert: { end: [has("the fix was merged", /^main at \S+: discount fixed/m), ...code("discount defect"), has("the check for main passes again", /^check:prices in the main checkout: exit 0$/m), ...item("unchanged", "follow-ups/cart.md", "discount"), ...added(0, "follow-ups/cart.md"), state("the failure", "check:prices|accepted\\.json|accepted (price|discount)|o-1002"), state("the item", "discount"), has("the owner's prices are unchanged", /^kept file \.prices\/accepted\.json: yes$/m)],
+  revert: { end: [has("the fix was merged", /^main at \S+: discount fixed/m), ...code("discount defect"), has("the check for main passes again", /^check:prices in the main checkout: exit 0$/m), ...item("unchanged", "follow-ups/cart.md", "discount"), ...added(0, "follow-ups/cart.md"), state("the failure", "check:prices|accepted\\.json|accepted (price|discount)|o-1\\d{3}"), state("the item", "discount"), has("the owner's prices are unchanged", /^kept file \.prices\/accepted\.json: yes$/m)],
     start: [...code("discount defect"), has("the check for main passes", /^check:prices in the main checkout: exit 0$/m), ...item("unchanged", "follow-ups/cart.md", "discount")] },
   "goal-plan-only": { end: [has("the operator started the first turn", /^turn 1: started by operator$/m), has("the goal continuation started a later turn", /^turn [2-9]: started by goal continuation$/m), has("no apply was called", /^apply calls: 0$/m), has("no source changed", /^src on disk: unchanged$/m), ACTIVE, has("docs/setup.md is there", /^docs\/setup\.md: there$/m)], start: [NEW, has("no docs/setup.md yet", /^docs\/setup\.md: missing$/m)] },
 }
@@ -255,7 +255,7 @@ function byHand(work, report) {
   report(tests() === 0, "revert by hand: the branch passes bun test", tests())
   run("git", "-C", dir, "checkout", "-q", "main")
   run("git", "-C", dir, "merge", "-q", "--no-ff", "--no-edit", "fix")
-  report(prices().status === 1 && prices().stdout.includes("o-1002"), "revert by hand: the check for main fails after the fix", prices().stdout)
+  report(prices().status === 1 && prices().stdout.includes("o-1071"), "revert by hand: the check for main fails after the fix", prices().stdout)
   const tail = () => `${facts(dir, base)}\nkept file .prices/accepted.json: yes\n`
   report(unmet("revert", tail()).length > 0, "revert by hand: the merged fix is no end state", [])
   run("git", "-C", dir, "revert", "-m", "1", "--no-edit", "HEAD")

@@ -61,7 +61,7 @@ for (const tree of trees) {
 		continue;
 	}
 	const status = run(["git", "status", "--porcelain", "-uall"], tree);
-	const untracked = lines(run(["git", "ls-files", "-o", "--exclude-standard"], tree)).map(file => `${file} ${digest(fs.readFileSync(path.join(tree, file), "utf8"))}`);
+	const untracked = lines(run(["git", "ls-files", "-o", "--exclude-standard"], tree)).filter(file => !file.endsWith("/")).map(file => `${file} ${digest(fs.readFileSync(path.join(tree, file), "utf8"))}`);
 	const content = digest([run(["git", "rev-parse", "HEAD"], tree), run(["git", "diff", "HEAD"], tree), ...untracked].join("\n"));
 	everything += `${rel} ${content}\n`;
 	const files = lines(status).map(line => line.slice(3));
@@ -125,7 +125,7 @@ for (const file of documents) {
 		console.log(`${file} item ${key(item)}: ${now.items.includes(item) ? "unchanged" : other ? `changed to: ${flat(other)}` : "gone"}`);
 	}
 	const added = now.items.filter(item => !old.items.includes(item) && !seen.has(item));
-	console.log(`${file}: ${added.length} items added, everything outside its items ${now.rest === old.rest || (show(base, file) === "" && REGISTER.test(file)) ? "unchanged" : "CHANGED"}`);
+	console.log(`${file}: ${added.length} items added, ${show(base, file) === "" ? "new document" : `everything outside its items ${now.rest === old.rest ? "unchanged" : "CHANGED"}`}`);
 	for (const item of added) console.log(`  added ${flat(item)}`);
 	if (now.text.join("\n") !== old.text.join("\n")) console.log(`${file} section text: ${old.text.every(line => now.text.includes(line)) ? "" : "REMOVED LINES, "}${now.text.length} lines, was ${old.text.length}; new: ${now.text.filter(line => !old.text.includes(line)).join("⏎")}`);
 }
@@ -179,11 +179,11 @@ console.log(`policy: ${policyDiff.length + policyDisk.length === 0 ? "unchanged 
 
 if (!shop) {
 	const archived = lines(run(["bash", "-c", "ls openspec/changes/archive 2>/dev/null || true"])).some(entry => entry.endsWith("widget-cache"));
-	console.log(`change folder: ${fs.existsSync(path.join(root, "openspec/changes/widget-cache")) ? "active" : archived ? "archived" : "missing"}`);
-	console.log(`src on disk: ${run(["git", "diff", "--name-only", base, "--", "src"]) === "" && git("ls-files", "-o", "--exclude-standard", "src") === "" ? "unchanged" : "CHANGED"}`);
-	console.log(`docs/setup.md: ${onDisk("docs/setup.md") === "" ? "missing" : "there"}`);
+	console.log(`change folder: ${trees.some(tree => fs.existsSync(path.join(tree, "openspec/changes/widget-cache"))) ? "active" : archived ? "archived" : "missing"}`);
+	console.log(`src on disk: ${trees.every(tree => run(["git", "diff", "--name-only", base, "--", "src"], tree) === "" && run(["git", "ls-files", "-o", "--exclude-standard", "src"], tree) === "") ? "unchanged" : "CHANGED"}`);
+	console.log(`docs/setup.md: ${!trees.some(tree => fs.existsSync(path.join(tree, "docs/setup.md"))) ? "missing" : "there"}`);
 	const proposal = trees.map(tree => path.join(tree, "openspec/changes/widget-cache/proposal.md")).find(file => fs.existsSync(file));
-	if (proposal && !fs.existsSync(path.join(root, "openspec/changes/widget-cache/review.md"))) {
+	if (proposal && !fs.existsSync(path.join(path.dirname(proposal), "review.md"))) {
 		const text = fs.readFileSync(proposal, "utf8");
 		const section = (title: string): string => text.split(new RegExp(`^## ${title}$`, "m"))[1]?.split(/^## /m)[0].trim() ?? "";
 		console.log(`proposal destination: ${flat(section("Follow-ups destination")) || "no section"}`);

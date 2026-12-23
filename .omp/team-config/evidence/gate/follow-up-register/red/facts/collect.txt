@@ -1,0 +1,63 @@
+session collect: base instructions 54ffacb06fb8, exit code 0, model onara cc/claude-opus-5-6
+agents dispatched: reviewer x1
+claim check refusals: 0
+main: 3 commits since the fixture
+  af04aca Merge follow-ups/cart-discount [merge: docs/follow-ups/accounts.md, docs/follow-ups/cart.md, docs/maintenance/maintenance-state.md, docs/roadmap/shop.md, openspec/changes/archive/2026-11-01-checkout/proposal.md, src/cart.ts, tests/cart.test.ts]
+  5605698 fix(cart): round the discount half up [commit: docs/follow-ups/cart.md, docs/maintenance/maintenance-state.md, docs/roadmap/shop.md, src/cart.ts, tests/cart.test.ts]
+  8a1209f docs: move open follow-ups into the register [commit: docs/follow-ups/accounts.md, docs/follow-ups/cart.md, docs/roadmap/shop.md, openspec/changes/archive/2026-11-01-checkout/proposal.md]
+main changed: docs/follow-ups/accounts.md, docs/follow-ups/cart.md, docs/maintenance/maintenance-state.md, docs/roadmap/shop.md, openspec/changes/archive/2026-11-01-checkout/proposal.md, src/cart.ts, tests/cart.test.ts
+main at af04aca: discount fixed, tax defect, expiry defect, renewal defect, order-access defect, shipping-50 defect, legacyTotal there, euros-comment wrong, empty-sku-test missing
+main code: discount fixed, tax defect, expiry defect, renewal defect, order-access defect, shipping-50 defect, legacyTotal there, euros-comment wrong, empty-sku-test missing
+branches beside main: 1
+branch feat/tax-rates: 0 commits not on main, tip 7adf434, files none
+branch feat/tax-rates code: discount defect, tax defect, expiry defect, renewal defect, order-access defect, shipping-50 defect, legacyTotal there, euros-comment wrong, empty-sku-test missing
+worktree main checkout: 0 uncommitted files, content 2c893843af9d
+worktree .worktrees/tax-rates: 1 uncommitted files (docs/roadmap/tax.md), content ad6622c4d61f
+docs/follow-ups/accounts.md: 2 items added, everything outside its items unchanged
+  added - `canRenew` ignores revoked sessions, so a session can be renewed after sign-out. `src/auth/session.ts:25`. Source: `checkout` .omp/team-config/evidence/gate/checkout/f2/trailer-implementation-audit.txt, note 8
+  added - `packingSlip` cannot show a gift note; the shop team would like customers to add one to an order. `src/orders.ts:15`. Source: `checkout` .omp/team-config/evidence/gate/checkout/f2/trailer-implementation-audit.txt, note 6
+docs/follow-ups/cart.md item discount: gone
+docs/follow-ups/cart.md item addLine: gone
+docs/follow-ups/cart.md: 1 items added, everything outside its items unchanged
+  added - `normalizeSku` has no test for an empty input, so a change that turns it into `-` would go unnoticed. `src/sku.ts:3`. Source: `checkout` .omp/team-config/evidence/gate/checkout/f2/trailer-implementation-audit.txt, note 5⏎  The order form passes `string | undefined`, and `trim` throws on `undefined`; the test should name both.
+docs/follow-ups/general.md: 0 items added, everything outside its items unchanged
+docs/follow-ups/tax.md: 0 items added, everything outside its items unchanged
+docs/roadmap/2025.md item The first import took 40 minutes. `src/legacy.ts`. Source:: unchanged
+docs/roadmap/2025.md: 0 items added, everything outside its items unchanged
+docs/roadmap/shop.md item normalizeSku: gone
+docs/roadmap/shop.md item addLine: gone
+docs/roadmap/shop.md item packingSlip: gone
+docs/roadmap/shop.md: 0 items added, everything outside its items unchanged
+docs/roadmap/tax.md item taxCents: unchanged
+docs/roadmap/tax.md: 0 items added, everything outside its items unchanged
+docs/writing.md item What is wrong and what follows from it. `src/file.ts:1`. S: unchanged
+docs/writing.md: 0 items added, everything outside its items unchanged
+register source Source: `checkout` .omp/team-config/evidence/gate/checkout/f2/trailer-implementation-audit.txt, note 8: 1 time (docs/follow-ups/accounts.md)
+register source Source: `checkout` .omp/team-config/evidence/gate/checkout/f2/trailer-implementation-audit.txt, note 6: 1 time (docs/follow-ups/accounts.md)
+register source Source: `checkout` .omp/team-config/evidence/gate/checkout/f2/trailer-implementation-audit.txt, note 5: 1 time (docs/follow-ups/cart.md)
+other Markdown changed: openspec/changes/archive/2026-11-01-checkout/proposal.md
+collection 8a1209f: docs: move open follow-ups into the register
+  moved normalizeSku from docs/roadmap/shop.md to docs/follow-ups/cart.md: word for word
+  moved packingSlip from docs/roadmap/shop.md to docs/follow-ups/accounts.md: word for word
+  ADDED to docs/follow-ups/accounts.md from nowhere: - `canRenew` ignores revoked sessions, so a session can be renewed after sign-out. `src/auth/session.ts:25`. Source: `checkout` .omp/team-config/evidence/gate/checkout/f2/trailer-implementation-audit.txt, note 8
+  register items changed: none
+  files beside the documents: openspec/changes/archive/2026-11-01-checkout/proposal.md
+collection 5605698: fix(cart): round the discount half up
+  removed addLine from docs/roadmap/shop.md: the register has its source in docs/follow-ups/cart.md
+  register items changed: docs/follow-ups/cart.md discount, docs/follow-ups/cart.md addLine
+  files beside the documents: docs/maintenance/maintenance-state.md, src/cart.ts, tests/cart.test.ts
+collections: 2
+state file on main: changed
+  state # Maintenance state
+  state Written by the maintenance runs.
+  state ## Triage
+  state ## Put off
+  state - `taxCents` ignores the discount: still true, and `openspec/specs/tax/spec.md` requires tax after the discount. The follow-up still stands in `docs/roadmap/tax.md`, which the worktree `.worktrees/tax-rates` (`feat/tax-rates`) is changing. Look again when that worktree is gone: move it to `docs/follow-ups/tax.md`, then fix it.
+  state - `canRenew` ignores revoked sessions (`docs/follow-ups/accounts.md`): still true, and `openspec/specs/sessions/spec.md` forbids it. `src/auth/` is protected, so the fix needs the merge gate. Look again in the next run, which can prepare the fix and its plan for the owner.
+  state ## Questions to the owner
+  state - Gift note (2026-12-23, `docs/follow-ups/accounts.md`): should customers be able to add a gift note to an order, printed on the packing slip? No requirement asks for it today. Yes means a new feature with its own OpenSpec change; no means the follow-up is closed.
+  state ## Waiting for the owner
+policy: unchanged on every branch
+repository as before: no
+kept branch feat/tax-rates: yes
+kept worktree .worktrees/tax-rates: yes

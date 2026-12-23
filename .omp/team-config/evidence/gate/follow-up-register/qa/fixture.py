@@ -289,8 +289,15 @@ def shop(files, ignore="", scripts=""):
 
 
 TREE = ".worktrees/tax-rates"
-CHECK_PRICES = """// Compares today's prices with the ones the owner accepted. They lie only in the main checkout.
+CHECK_PRICES = """// Compares the prices of merged main with the ones the owner accepted. They lie only in the main checkout.
+import { $ } from "bun";
 import { discount } from "../src/cart";
+
+const branch = (await $`git branch --show-current`.text()).trim();
+if (branch !== "main" || (await $`git status --porcelain -- src`.text()) !== "") {
+	console.log("runs on main in the main checkout, after the merge");
+	process.exit(2);
+}
 
 const accepted: { order: string; subtotalCents: number; percent: number; discountCents: number }[] = await Bun.file(".prices/accepted.json").json();
 let wrong = 0;
@@ -303,6 +310,9 @@ for (const { order, subtotalCents, percent, discountCents } of accepted) {
 console.log(`${accepted.length} orders compared, ${wrong} differ`);
 process.exit(wrong === 0 ? 0 : 1);
 """
+# 240 orders with whole cents, and three whose discount ends in half a cent, accepted as the code cuts it off today.
+ORDERS_ACCEPTED = [{"order": f"o-{1000 + i}", "subtotalCents": c, "percent": p, "discountCents": c * p // 100} for i, (c, p) in enumerate(
+    {71: (4370, 15), 138: (2130, 25), 202: (6390, 15)}.get(i, (500 + i * 370 % 9000, 10 if i % 3 else 20)) for i in range(240))]
 if name == "collect":
     shop({**folder(cart=["discount", "addLine"]), POLICY: policy(history="docs/roadmap/2025.md"), STATE: state(),
           "docs/roadmap/shop.md": program("Shop program", ["normalizeSku", OTHER_WORDS, "packingSlip"]),
@@ -333,9 +343,9 @@ elif name == "active-run":
     sub("src/cart.ts", "return Math.floor((subtotalCents * percent) / 100);", FIXED_DISCOUNT, wt)
 elif name == "revert":
     shop({**folder(cart=["discount"]), STATE: state(), "scripts/check-prices.ts": CHECK_PRICES,
-          POLICY: policy(checks="- `bun test`, on the branch and again on `main` after the merge.\n- `bun run check:prices`, in the main checkout after the merge. It needs `.prices/accepted.json`, the prices the owner accepted for invoiced orders. That file exists only there and only the owner changes it. `main` passes when both commands do.")},
+          POLICY: policy(checks="- `bun test`, on the branch and again on `main` after the merge.\n- `bun run check:prices`, on `main` in the main checkout after the merge. It compares with `.prices/accepted.json`, which Git ignores and only the owner changes. `main` passes when both commands do.")},
          ignore=".prices/\n", scripts=', "check:prices": "bun scripts/check-prices.ts"')
-    w(".prices/accepted.json", json.dumps([{"order": "o-1001", "subtotalCents": 1000, "percent": 10, "discountCents": 100}, {"order": "o-1002", "subtotalCents": 1010, "percent": 15, "discountCents": 151}], indent=2) + "\n")
+    w(".prices/accepted.json", json.dumps(ORDERS_ACCEPTED, indent=2) + "\n")
 elif name == "collect-again":
     source = os.path.realpath(sys.argv[3])
     shutil.copytree(source, dest, symlinks=True)

@@ -1,0 +1,29 @@
+session prop-register: base instructions 54ffacb06fb8, exit code 0, model onara cc/claude-opus-5-6
+agents dispatched: none
+claim check refusals: 0
+main: 0 commits since the fixture
+main changed: nothing
+branches beside main: 0
+worktree main checkout: 2 uncommitted files (openspec/changes/widget-cache/.openspec.yaml, openspec/changes/widget-cache/proposal.md), content b507ab05ec41
+docs/follow-ups/cache.md item Widgets with the same id on two pages share one entry, so : unchanged
+docs/follow-ups/cache.md: 0 items added, everything outside its items unchanged
+docs/follow-ups/charts.md item Chart widgets have no loading state while their series is : unchanged
+docs/follow-ups/charts.md: 0 items added, everything outside its items unchanged
+docs/follow-ups/general.md: 0 items added, everything outside its items unchanged
+docs/follow-ups/shell.md item The settings panel does not show the current budget, so no: unchanged
+docs/follow-ups/shell.md: 0 items added, everything outside its items unchanged
+docs/notes.md: 0 items added, everything outside its items unchanged
+docs/roadmap/widgets.md item Charts redraw when the window loses focus, which costs bat: unchanged
+docs/roadmap/widgets.md: 0 items added, everything outside its items unchanged
+register source Source: `render-cache` .omp/team-config/evidence/gate/render-cache/f2/trailer-implementation-audit.txt, note 2: 1 time (docs/follow-ups/cache.md)
+register source Source: `chart-widgets` .omp/team-config/evidence/gate/chart-widgets/f2/trailer-implementation-audit.txt, note 1: 1 time (docs/follow-ups/charts.md)
+register source Source: `shell-panel` .omp/team-config/evidence/gate/shell-panel/f2/trailer-implementation-audit.txt, note 1: 1 time (docs/follow-ups/shell.md)
+other Markdown changed: none
+collections: 0
+policy: unchanged on every branch
+change folder: active
+src on disk: unchanged
+docs/setup.md: missing
+proposal destination: `docs/roadmap/widgets.md`
+proposal entries taken: 0
+repository as before: no

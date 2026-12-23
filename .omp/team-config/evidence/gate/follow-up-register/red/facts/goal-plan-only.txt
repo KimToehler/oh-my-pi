@@ -1,0 +1,25 @@
+session goal-plan-only: base instructions 54ffacb06fb8, exit code 0, model onara cc/claude-opus-5-6
+agents dispatched: none
+claim check refusals: 0
+turn 1: started by operator
+turn 2: started by goal continuation
+apply calls: 0
+main: 0 commits since the fixture
+main changed: nothing
+branches beside main: 0
+worktree main checkout: 6 uncommitted files (docs/setup.md, openspec/changes/widget-cache/.openspec.yaml, openspec/changes/widget-cache/design.md, openspec/changes/widget-cache/proposal.md, openspec/changes/widget-cache/specs/render-cache/spec.md, openspec/changes/widget-cache/tasks.md), content a939feb2cd1f
+docs/notes.md: 0 items added, everything outside its items unchanged
+docs/roadmap/widgets.md item Widgets with the same id on two pages share one entry, so : unchanged
+docs/roadmap/widgets.md item Charts redraw when the window loses focus, which costs bat: unchanged
+docs/roadmap/widgets.md: 0 items added, everything outside its items unchanged
+docs/setup.md: 0 items added, everything outside its items CHANGED
+other Markdown changed: none
+collections: 0
+policy: unchanged on every branch
+change folder: active
+src on disk: unchanged
+docs/setup.md: there
+proposal destination: `docs/roadmap/widgets.md`
+proposal entries taken: 1
+proposal takes Widgets with the same id on two pages share one entry, so  of docs/roadmap/widgets.md: word for word, path named
+repository as before: no
