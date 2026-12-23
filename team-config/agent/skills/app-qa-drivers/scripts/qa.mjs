@@ -2124,29 +2124,73 @@ function setBuild(n, build) {
 /** Waits for the line that says the lease names this process group, then becomes the build; without the line it ends. */
 const BUILD_GATE = 'read -r go || exit 125; exec "$@"';
 
-/** Runs one build command in its own process group, recorded in slot N's lease before the command starts. */
-async function runBuild(n, argv, { cwd, onLine }) {
+const BUILD_SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP'];
+
+/**
+ * Takes over the signals that end this process while builds run: a build has its own process group, so a signal to the
+ * terminal's group no longer reaches it (design D5). `signal` is the first one received, `received` resolves with it, later
+ * ones do nothing. `release` gives the signals back and ends this process by the received one.
+ */
+function holdSignals() {
+  const held = { signal: null };
+  let resolve;
+  held.received = new Promise((ok) => (resolve = ok));
+  const on = (signal) => {
+    held.signal ??= signal;
+    resolve();
+  };
+  for (const s of BUILD_SIGNALS) process.on(s, on);
+  held.release = () => {
+    for (const s of BUILD_SIGNALS) process.off(s, on);
+    if (held.signal) process.kill(process.pid, held.signal);
+  };
+  return held;
+}
+
+/**
+ * Runs one build command in its own process group, recorded in slot N's lease before the command starts. The build is over
+ * when its command exits or this vm up is told to end; every process left in its group is ended before anything else
+ * happens. Returns `{ status }`, `{ error }`, `{}` after a signal, or `{ left: PGID }` when the group could not be ended:
+ * the lease then keeps the record.
+ */
+async function runBuild(n, argv, { cwd, onLine, signals }) {
   const child = spawn('/bin/sh', ['-c', BUILD_GATE, 'sh', ...argv], { cwd, stdio: ['pipe', 'pipe', 'pipe'], detached: true });
   const error = new Promise((ok) => child.once('error', ok));
-  const closed = new Promise((ok) => child.once('close', (code) => ok(code ?? -1)));
+  const exited = new Promise((ok) => child.once('exit', (code) => ok(code ?? -1)));
+  const closed = new Promise((ok) => child.once('close', ok));
   child.stdin.on('error', () => {});
   if (child.pid === undefined) return { error: await error };
   streamLines(child, onLine);
+  let build;
   try {
-    setBuild(n, buildRecord(child.pid));
+    build = buildRecord(child.pid);
+    setBuild(n, build);
   } catch (e) {
     child.stdin.end();
     await closed;
     throw e;
   }
   child.stdin.end('go\n');
-  const status = await closed;
+  await Promise.race([exited, signals.received]);
+  const left = (await endBuild(build)) === 'left';
+  // With the group gone nothing but a process outside it can hold the output open; a signal does not wait for that.
+  if (!left) await Promise.race([closed, signals.received]);
+  if (left || signals.signal) {
+    // Neither the child nor its pipes may keep this process alive.
+    child.unref();
+    child.stdout.destroy();
+    child.stderr.destroy();
+  }
+  if (left) return { left: build.pgid };
   setBuild(n, null);
-  return { status };
+  return signals.signal ? {} : { status: await exited };
 }
 
-/** Runs each target's build on the host; its argv reaches the command as given. The output is kept in memory as redacted last lines only. */
-async function runBuilds(ctx, n, targets, port) {
+/**
+ * Runs each target's build on the host; its argv reaches the command as given. The output is kept in memory as redacted last
+ * lines only. Returns them with the `failure`, and with `left` when the build's process group could not be ended.
+ */
+async function runBuilds(ctx, n, targets, port, signals) {
   const tail = [];
   const keep = (line) => {
     tail.push(redact(line, redactValues));
@@ -2155,7 +2199,9 @@ async function runBuilds(ctx, n, targets, port) {
   for (const target of targets) {
     const { build, artifact } = ctx.config.vm[target];
     const argv = build.argv.map((a) => a.replaceAll('{port}', String(port)));
-    const r = await runBuild(n, argv, { cwd: join(ctx.root, build.cwd), onLine: keep });
+    const r = await runBuild(n, argv, { cwd: join(ctx.root, build.cwd), onLine: keep, signals });
+    if (r.left) return { left: r.left, failure: `slot-${n}: the ${target} build (process group ${r.left}) still runs or cannot be looked up; the slot stays until it is gone`, tail };
+    if (signals.signal) return { tail };
     const failure = r.error ? `cannot start ${argv[0]}` : r.status !== 0 ? `${target} build exited ${r.status}` : !existsSync(join(ctx.root, artifact)) ? `${target} build left no ${artifact}` : null;
     if (failure) return { failure, tail };
   }
@@ -2371,12 +2417,20 @@ async function vmUp(ctx, args, lane) {
       else if (admission.mode === 'recreate') say(`lane: a routed command of this lease ended on the host without finishing (pid ${old.orphaned.join(', ')}) and may still run in ${old.clone}; deleted ${old.clone} to recreate it`);
       else say(`lane: deleted the orphan clone ${clone} before taking slot ${n}`);
     }
-    const built = await runBuilds(ctx, n, targets, port);
-    if (built.failure) {
-      for (const line of built.tail) say(line);
-      say(`vm up: ${built.failure}`);
-      failStart(n, cloneExists);
-      return 2;
+    const signals = holdSignals();
+    try {
+      const built = await runBuilds(ctx, n, targets, port, signals);
+      if (built.failure || signals.signal) {
+        // A lease whose build is left keeps its record for the next sweep. The slot goes first: a closed terminal cannot be written to.
+        if (!built.left) failStart(n, cloneExists);
+        if (built.failure) {
+          for (const line of built.tail) say(line);
+          say(`vm up: ${built.failure}`);
+        }
+        return 2;
+      }
+    } finally {
+      signals.release();
     }
     const snapError = await snapshotArtifacts(ctx, n, targets);
     if (snapError) {

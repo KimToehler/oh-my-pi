@@ -4631,3 +4631,101 @@ test('build-orphan: Negative control', async () => {
   assert.match(old.stdout, /starting lease of dead pid/);
   assert.deepEqual(N.slots(), []);
 });
+
+/** Runs `vm up` and returns its result, which must come within 10 s after the exit of its last build command so far. */
+async function upAfterExit(L, targets, what) {
+  const up = startQa(L, ['vm', 'up', ...targets]);
+  await waitFor(`${L.control}.exited`);
+  return within(up, 10000, what);
+}
+
+test('build-end: Worker left by a build', async () => {
+  // Every case runs, so a failure names each one that is wrong.
+  const failed = [];
+  const attempt = async (label, fn) => {
+    try {
+      await fn();
+    } catch (e) {
+      failed.push(`${label}: ${e.message}`);
+    }
+  };
+  for (const output of ['file', 'pipes']) {
+    const child = { ios: { ignoreTerm: true, output, artifact: true } };
+    await attempt(`failed command, output ${output}`, async () => {
+      const L = laneLayout();
+      L.setControl({ exit: { ios: 3 }, child });
+      const r = await upAfterExit(L, ['ios'], 'vm up');
+      assert.equal(r.status, 2, outputOf(r));
+      assert.match(outputOf(r), /ios build exited 3/);
+      assert.equal(L.buildPids().length, 2);
+      assert.ok(!L.buildPids().some(isAlive), 'the child is gone');
+      assert.deepEqual(L.slots(), []);
+    });
+    await attempt(`successful command, output ${output}`, async () => {
+      const L = laneLayout();
+      L.setControl({ child });
+      const r = await upAfterExit(L, ['ios', 'desktop'], 'vm up');
+      assert.equal(r.status, 0, outputOf(r));
+      assert.deepEqual(L.builds()[1].alive, [], 'the child is gone before the next build starts');
+      const written = (root) => readFileSync(join(root, 'build', 'App.app', 'child.txt'), 'utf8');
+      assert.equal(written(L.guestCopy), written(L.repo), 'nothing wrote the artifact after it was staged');
+      assert.equal(L.lease(1).build, undefined);
+    });
+  }
+  assert.deepEqual(failed, []);
+});
+
+test('build-end: Ended by a signal during a build', async () => {
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
+    const L = laneLayout();
+    L.setControl({ hold: true, child: { ios: { output: 'file' } } });
+    const up = startQa(L, ['vm', 'up', 'ios']);
+    await waitFor(`${L.control}.held`);
+    up.child.kill(signal);
+    const r = await within(up, 10000, `vm up after ${signal}`);
+    assert.equal(r.signal, signal, outputOf(r));
+    assert.equal(L.buildPids().length, 2);
+    assert.ok(!L.buildPids().some(isAlive), `${signal}: the build and its child are gone`);
+    assert.deepEqual(L.slots(), [], signal);
+  }
+});
+
+test('build-end: Negative control', async () => {
+  const L = laneLayout();
+  L.setControl({ hold: true, child: { ios: { ignoreTerm: true, output: 'pipes' } } });
+  const up = startQa(L, ['vm', 'up', 'ios']);
+  await waitFor(`${L.control}.held`);
+  up.child.kill('SIGINT');
+  await sleep(300);
+  up.child.kill('SIGINT');
+  const r = await within(up, 10000, 'vm up after SIGINT');
+  assert.equal(r.signal, 'SIGINT', outputOf(r));
+  assert.equal(L.buildPids().length, 2);
+  assert.ok(!L.buildPids().some(isAlive), 'the build and its child are gone');
+  assert.deepEqual(L.slots(), []);
+
+  // A process of the group that nothing ends: after a failed and a successful command, and after a signal.
+  for (const how of ['fails', 'succeeds', 'is interrupted']) {
+    const M = laneLayout();
+    M.set({ immortal: `${M.control}.pids` });
+    M.setControl(how === 'fails' ? { exit: { ios: 3 } } : how === 'succeeds' ? {} : { hold: true });
+    const run = startQa(M, ['vm', 'up', 'ios']);
+    if (how === 'is interrupted') {
+      await waitFor(`${M.control}.held`);
+      run.child.kill('SIGTERM');
+    }
+    const s = await within(run, 15000, `vm up whose build ${how}`);
+    if (how === 'is interrupted') assert.equal(s.signal, 'SIGTERM', outputOf(s));
+    else assert.equal(s.status, 2, outputOf(s));
+    const [pgid] = M.buildPids();
+    assert.match(outputOf(s), new RegExp(`slot-1.*${pgid}`), how);
+    assert.equal(M.lease(1).state, 'starting', how);
+    assert.equal(M.lease(1).build.pgid, pgid, how);
+    const held = await runQa(M, ['vm', 'status']);
+    assert.equal(held.status, 2, outputOf(held));
+    assert.deepEqual(M.slots(), ['slot-1']);
+    M.set({ immortal: null });
+    assert.equal((await runQa(M, ['vm', 'status'])).status, 0);
+    assert.deepEqual(M.slots(), []);
+  }
+});
