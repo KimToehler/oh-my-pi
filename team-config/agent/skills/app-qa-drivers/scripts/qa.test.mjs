@@ -532,7 +532,7 @@ function startQa(L, args, { cwd = L.repo, env = {}, argv0, qaPath = L.qa } = {})
   child.stdout.on('data', (c) => (stdout += c));
   child.stderr.on('data', (c) => (stderr += c));
   const done = new Promise((ok) =>
-    child.on('close', (status) => ok({ status, stdout, stderr, lines: stdout.split(/\r?\n/).filter(Boolean), pid: child.pid })),
+    child.on('close', (status, signal) => ok({ status, signal, stdout, stderr, lines: stdout.split(/\r?\n/).filter(Boolean), pid: child.pid })),
   );
   return { child, done };
 }
@@ -982,6 +982,16 @@ async function deadPid() {
   const child = spawn(NODE, ['-e', '0']);
   await new Promise((ok) => child.on('close', ok));
   return child.pid;
+}
+/** The result of a started command that must end within `ms`; a slower one is killed and fails the test. */
+async function within({ child, done }, ms, what) {
+  const late = Symbol('late');
+  let timer;
+  const r = await Promise.race([done, new Promise((ok) => (timer = setTimeout(() => ok(late), ms)))]);
+  clearTimeout(timer);
+  if (r !== late) return r;
+  child.kill('SIGKILL');
+  assert.fail(`${what} still ran after ${ms} ms`);
 }
 const releaseBuilds = (L) => writeFileSync(`${L.control}.release`, '');
 const wtOf = (L, name) => L.worktree(L.repo, join(L.root, `wt-${name}`));
@@ -4350,4 +4360,91 @@ test('config: usage lines name the deployed driver', async () => {
   const r = await runQa(L, ['nonsense']);
   assert.equal(r.status, 2);
   assert.match(r.stderr, /^usage: node ~\/\.omp\/agent\/skills\/app-qa-drivers\/scripts\/qa\.mjs /);
+});
+
+// ---------- vm up guards (openspec change vm-up-guards) ----------
+
+test('up-config: Other configuration named', async () => {
+  const L = laneLayout();
+  const other = join(L.root, 'other.json');
+  writeFileSync(other, JSON.stringify({ ...L.config, name: 'other' }));
+  const r = await L.up(['desktop', '--config', other]);
+  assert.equal(r.status, 2, outputOf(r));
+  assert.match(outputOf(r), /--config.*\.omp\/app-qa\.json/);
+  assert.equal(L.builds().length, 0);
+  assert.deepEqual(L.slots(), []);
+  assert.equal(L.calls('lume').length, 0);
+});
+
+test('up-config: Negative control', async () => {
+  const L = laneLayout();
+  L.stage({ targets: ['ios'] });
+  const leaseFile = join(L.slotDir(1), 'lease.json');
+  const before = readFileSync(leaseFile, 'utf8');
+  const plain = join(L.root, 'no-vm.json');
+  writeFileSync(plain, JSON.stringify(CONFIGS.onara));
+  for (const file of [join(L.repo, '.omp', 'app-qa.json'), plain]) {
+    const r = await L.up(['ios', '--config', file]);
+    assert.equal(r.status, 2, outputOf(r));
+    assert.match(outputOf(r), /--config.*\.omp\/app-qa\.json/);
+    assert.doesNotMatch(outputOf(r), /no vm section/);
+    assert.equal(L.builds().length, 0);
+    assert.equal(L.calls('lume').length, 0);
+    assert.equal(readFileSync(leaseFile, 'utf8'), before);
+  }
+});
+
+/** The line lume 0.7.2 logs when macOS refuses a third running macOS VM (recorded on 2026-11-17). */
+const VM_LIMIT = 'Error: The number of virtual machines exceeds the limit. The maximum supported number of active virtual machines has been reached.';
+const lumeLog = (L, clone) => join(L.home, 'Library', 'Logs', 'lume', `${clone}.log`);
+
+test('up-start: VM limit reached', async () => {
+  const L = laneLayout();
+  L.addVm('vm-one', 'running');
+  // Started with its name first and reported stopped by a loaded lume: only the process shows that it runs.
+  L.addVm('vm-two', 'stopped');
+  L.set({ ps: ['900 /usr/local/bin/lume run vm-two --detach --display none --vnc disabled'] });
+  L.setLume({ runError: [VM_LIMIT] });
+  const r = await within(startQa(L, ['vm', 'up', 'ios']), 15000, 'vm up');
+  assert.equal(r.status, 2, outputOf(r));
+  assert.ok(outputOf(r).includes(VM_LIMIT), outputOf(r));
+  const limit = r.lines.find((l) => l.includes('at most two macOS VMs'));
+  assert.match(limit ?? '', /vm-one, vm-two$/, outputOf(r));
+  assert.equal(L.lumeCalls('stop').length + L.lumeCalls('delete').length, 0);
+  assert.equal(L.lume().vms.find((v) => v.name === 'vm-one').status, 'running');
+  assert.equal(L.lease(1).state, 'ready');
+  assert.deepEqual(L.lease(1).targets, []);
+});
+
+test('up-start: Another start error', async () => {
+  const L = laneLayout();
+  L.setLume({ runError: ['Error: an earlier line', `Error: the disk image is damaged ${PW1}`] });
+  const r = await within(startQa(L, ['vm', 'up', 'ios']), 15000, 'vm up');
+  assert.equal(r.status, 2, outputOf(r));
+  assert.match(outputOf(r), /Error: the disk image is damaged/);
+  assert.doesNotMatch(outputOf(r), /at most two|did not accept an ssh/);
+  assert.deepEqual(leaks(outputOf(r)), []);
+});
+
+test('up-start: Negative control', async () => {
+  // The limit error of an earlier start, and a guest that accepts ssh only after some seconds.
+  const L = laneLayout();
+  mkdirSync(dirname(lumeLog(L, 'app-qa-slot-1')), { recursive: true });
+  writeFileSync(lumeLog(L, 'app-qa-slot-1'), `[2026-11-17T13:29:20Z] INFO: Running VM\n${VM_LIMIT}\n`);
+  L.setSsh({ connectFails: true });
+  const up = startQa(L, ['vm', 'up', 'ios']);
+  await waitUntil(() => L.calls('ssh').length >= 2);
+  L.setSsh({ connectFails: false });
+  const r = await up.done;
+  assert.equal(r.status, 0, outputOf(r));
+  assert.doesNotMatch(outputOf(r), /exceeds the limit/);
+
+  // The limit without another listed VM that runs.
+  const alone = laneLayout();
+  alone.setLume({ runError: [VM_LIMIT] });
+  const none = await within(startQa(alone, ['vm', 'up', 'ios']), 15000, 'vm up');
+  assert.equal(none.status, 2, outputOf(none));
+  const limit = none.lines.find((l) => l.includes('at most two macOS VMs'));
+  assert.match(limit ?? '', /lists no other/, outputOf(none));
+  assert.doesNotMatch(limit, /app-qa-/);
 });

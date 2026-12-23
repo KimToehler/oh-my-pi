@@ -4,8 +4,8 @@ Paths: `E` = `.omp/team-config/evidence/gate/vm-up-guards`, `Q` = `team-config/a
 
 ## 1. Refusals and start errors
 
-- [ ] 1.1 Write the two `up-config` tests first, run them on the unchanged `Q` and keep their RED output at `E/red/config.txt`; then refuse `--config` (design D1) and add the exception to the exit-code paragraph of `SKILL.md` (D7). Verify: `bash -c 'set -o pipefail; node --test --test-reporter tap --test-name-pattern "^up-config: " team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs | grep -x "# pass 2"'`
-- [ ] 1.2 Add the failing start to the fake `lume.cjs` (D6) and write the three `up-start` tests, run them on the unchanged `Q` and keep their RED output at `E/red/start.txt`; then implement D2 and extend the "A refused `vm up`" bullet of `SKILL.md` (D7). Verify: `bash -c 'set -o pipefail; node --test --test-reporter tap --test-name-pattern "^up-start: " team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs | grep -x "# pass 3"'`
+- [x] 1.1 Write the two `up-config` tests first, run them on the unchanged `Q` and keep their RED output at `E/red/config.txt`; then refuse `--config` (design D1) and add the exception to the exit-code paragraph of `SKILL.md` (D7). Verify: `bash -c 'set -o pipefail; node --test --test-reporter tap --test-name-pattern "^up-config: " team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs | grep -x "# pass 2"'`
+- [x] 1.2 Add the failing start to the fake `lume.cjs` (D6) and write the three `up-start` tests, run them on the unchanged `Q` and keep their RED output at `E/red/start.txt`; then implement D2 and extend the "A refused `vm up`" bullet of `SKILL.md` (D7). Verify: `bash -c 'set -o pipefail; node --test --test-reporter tap --test-name-pattern "^up-start: " team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs | grep -x "# pass 3"'`
 
 ## 2. Build ownership
 

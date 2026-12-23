@@ -34,7 +34,7 @@ node ~/.omp/agent/skills/app-qa-drivers/scripts/qa.mjs scan PATH
 node ~/.omp/agent/skills/app-qa-drivers/scripts/qa.mjs vm up TARGET... [--port N] | vm down | vm status
 ```
 
-Exit 0 pass, 1 a check, action or flow failed (or the scan found a file), 2 usage, configuration, a refused start, or a scan that met an entry it did not scan. Every command also takes `--config FILE`, and with the VM lane ("VM lane" below) `--host`, which runs that one command on the host.
+Exit 0 pass, 1 a check, action or flow failed (or the scan found a file), 2 usage, configuration, a refused start, or a scan that met an entry it did not scan. Every command except `vm up` also takes `--config FILE`, and with the VM lane ("VM lane" below) `--host`, which runs that one command on the host.
 
 - **Preflight**: one line per check with its fix: the driver version, screen-capture permission and screen lock (desktop); the driver version, platform tools and one usable device (ios, android), where a `--device` ID counts only when it is booted; backend health when the configuration has a backend.
 - **Desktop**: `attach` picks the one JVM of the configured main class started in this worktree; with none it prints the launch hint, with several their pids (`--pid N` picks one of them). The session belongs to this worktree and the configuration it was attached with; after a configuration change, attach again. `find` prints one line (count, enabled, focused, text length, `equals=` with `--equals`) and never the text. `type` replaces the field's text and fails, with both lengths, unless the field then holds exactly that text. `capture` writes `NAME.png` and `NAME.json` and refuses existing files.
@@ -81,7 +81,7 @@ node ~/.omp/agent/skills/app-qa-drivers/scripts/qa.mjs vm status
 - **No login surface through the lane.** Take no capture, screenshot or hierarchy dump while a login, identity-provider or password-manager surface is visible, and no `takeScreenshot` before the sign-in subflow has returned: the returned files are swept for configured values by their bytes only, and a PNG still shows what was on screen. The team rule `ui-automation-credentials` holds in the lane as on the host.
 - **Android and `scan` stay on the host**: a macOS guest cannot run the emulator. `--host` runs one command on the host instead of the lane; use it only when the user asks for the host.
 - **Run `vm down` before your final report.** It stops the port forward, deletes the clone with everything copied into it (the credentials included) and frees the slot; with no lease it exits 0. `vm status` lists the slots and deletes lane clones no slot holds.
-- **A refused `vm up`** (both slots held, a start or teardown in progress, a busy routed command) prints the holders: report them and stop. Never answer with `--host` unless the user asked for it. A lease idle beyond the lane file's `idleMinutes` is reclaimed by the next `vm up`; a busy or starting one never is.
+- **A refused `vm up`** (both slots held, a start or teardown in progress, a busy routed command, macOS's limit of two running macOS VMs) prints the holders: report them and stop. Never answer with `--host` unless the user asked for it. A lease idle beyond the lane file's `idleMinutes` is reclaimed by the next `vm up`; a busy or starting one never is.
 - **Prerequisite**: omp's `power.sleepPrevention` at `idle` or higher (`omp config get power.sleepPrevention`); a sleeping host pauses the guest. The golden image, its provisioning and the lane file's fields are in `vm-image.md`, next to this file.
 
 ## Repository driver

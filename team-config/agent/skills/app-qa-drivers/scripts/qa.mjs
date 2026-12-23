@@ -13,7 +13,7 @@
 // VM lane (openspec change app-qa-vm-lane): where ~/.omp/agent/app-qa-vm.json exists and the configuration (schema
 // app-qa/2) has a `vm` section, preflight, desktop and flow for ios and desktop run in the leased lume VM of the worktree
 // after `vm up`; --host runs one command on the host, android and scan always do. `vm pack DIR` is internal (guest).
-// Every command also takes --config FILE. Without it the configuration is .omp/app-qa.json at the root of the
+// Every command except `vm up` also takes --config FILE. Without it the configuration is .omp/app-qa.json at the root of the
 // repository holding the working directory; it is validated strictly (schema app-qa/1) before anything else runs.
 // Exit: 0 pass, 1 a check, action or flow failed or the scan found a file, 2 usage, configuration or refused start.
 // No npm dependencies. Drivers: Spectre 0.9.0 (desktop) and Maestro 2.12.1 (ios, android), both external.
@@ -1497,20 +1497,25 @@ function lumeList() {
   }
 }
 
+/** The running `lume` processes as `{ pid, argv }`, argv from the verb on; empty when the process list cannot be read. */
+function lumeProcesses() {
+  const r = run('ps', ['-Ao', 'pid=,args=']);
+  if (r.error || r.status !== 0) return [];
+  return r.stdout.split('\n').flatMap((line) => {
+    const [pid, ...t] = line.trim().split(/\s+/);
+    const at = t.findIndex((a) => basename(a) === 'lume');
+    return at >= 0 ? [{ pid: Number(pid), argv: t.slice(at + 1) }] : [];
+  });
+}
+
 /**
  * The pids of `lume clone`, `stop` and `delete` processes naming `clone` (design D4 teardown). A teardown runs only when
  * no live process owns the slot, so such a process was left by a killed driver.
  */
 function lumeMutationPids(clone) {
-  const r = run('ps', ['-Ao', 'pid=,args=']);
-  if (r.error || r.status !== 0) return [];
-  const pids = [];
-  for (const line of r.stdout.split('\n')) {
-    const [pid, ...t] = line.trim().split(/\s+/);
-    const at = t.findIndex((a) => basename(a) === 'lume');
-    if (at >= 0 && ['clone', 'stop', 'delete'].includes(t[at + 1]) && t.slice(at + 2).includes(clone)) pids.push(Number(pid));
-  }
-  return pids.filter((pid) => pid > 0 && pid !== process.pid);
+  return lumeProcesses()
+    .filter(({ pid, argv: [verb, ...rest] }) => pid > 0 && pid !== process.pid && ['clone', 'stop', 'delete'].includes(verb) && rest.includes(clone))
+    .map(({ pid }) => pid);
 }
 
 /**
@@ -1915,14 +1920,47 @@ const sshBase = (lane, ip) => [
  * loaded host the `lume ls` status is not proof that a clone is down (design D5).
  */
 function cloneRunAlive(clone) {
-  const r = run('ps', ['-Ao', 'pid=,args=']);
-  if (r.error || r.status !== 0) return false;
-  return r.stdout.split('\n').some((line) => {
-    const t = line.trim().split(/\s+/).slice(1);
-    const at = t.findIndex((a) => basename(a) === 'lume');
-    const vnc = t.indexOf('--vnc');
-    return at >= 0 && t[at + 1] === 'run' && vnc > at && t[vnc + 1] === 'disabled' && t.at(-1) === clone;
+  return lumeProcesses().some(({ argv }) => {
+    const vnc = argv.indexOf('--vnc');
+    return argv[0] === 'run' && vnc > 0 && argv[vnc + 1] === 'disabled' && argv.at(-1) === clone;
   });
+}
+
+// ---------- vm lane: a start lume gave up (openspec change vm-up-guards, design D2) ----------
+
+/** The log of a clone's detached run process. `lume run --detach` exits 0 before the VM starts, so a start error is only here. */
+const lumeLogFile = (clone) => join(homedir(), 'Library', 'Logs', 'lume', `${clone}.log`);
+
+function lumeLogSize(clone) {
+  try {
+    return statSync(lumeLogFile(clone)).size;
+  } catch {
+    return 0;
+  }
+}
+
+/** The last `Error: ` line lume logged for the clone after byte `from` when its run process is gone, else null. */
+function startError(clone, from) {
+  if (cloneRunAlive(clone)) return null;
+  let log;
+  try {
+    log = readFileSync(lumeLogFile(clone));
+  } catch {
+    return null;
+  }
+  const added = log.subarray(log.length < from ? 0 : from).toString('utf8');
+  return added.split(/\r?\n/).findLast((line) => line.startsWith('Error: ')) ?? null;
+}
+
+/** Prints lume's own start error and, for macOS's limit, the other macOS VMs that run. */
+function sayStartError(clone, error) {
+  say(`vm up: ${clone} did not start: ${error}`);
+  if (!error.includes('virtual machines exceeds the limit')) return;
+  // A loaded lume lists a running VM as stopped, so a `lume run` process naming it counts too, wherever the name stands.
+  const started = new Set(lumeProcesses().filter(({ argv }) => argv[0] === 'run').flatMap(({ argv }) => argv.slice(1)));
+  const others = (lumeList() ?? []).filter((v) => v.os === 'macOS' && v.name !== clone && (v.status === 'running' || started.has(v.name))).map((v) => v.name);
+  const who = others.length ? `also running: ${others.join(', ')}` : 'lume lists no other running one, so another program may run them';
+  say(`vm up: macOS runs at most two macOS VMs at a time; ${who}`);
 }
 
 /** Whether a listed slot clone is running: `lume ls` says so, or its own run process is alive. A clone not listed is not running. */
@@ -1972,11 +2010,15 @@ function cloneIp(clone, known = null) {
 
 /**
  * Waits until the clone has an address and accepts an ssh connection: `{ ip }`, `{ hostKey: ip }` as soon as the guest
- * at `ip` presents a host key other than the pinned one (ssh then sent it nothing), or `{}` after `seconds`.
+ * at `ip` presents a host key other than the pinned one (ssh then sent it nothing), `{ error }` as soon as the start this
+ * vm up made failed (`logFrom`: the size of the clone's lume log before it; null when it started nothing), or `{}` after
+ * `seconds`.
  */
-async function waitForSsh(lane, clone, known = null, seconds = 180) {
+async function waitForSsh(lane, clone, known = null, logFrom = null, seconds = 180) {
   const end = Date.now() + seconds * 1000;
   while (Date.now() < end) {
+    const error = logFrom === null ? null : startError(clone, logFrom);
+    if (error) return { error };
     const ip = cloneIp(clone, known);
     if (ip) {
       const r = run(sshBin(), [...sshBase(lane, ip), 'true']);
@@ -2238,7 +2280,9 @@ async function vmUp(ctx, args, lane) {
       }
     }
     cloneExists = true;
+    let logFrom = null;
     if (!cloneRunning(clone, listed)) {
+      logFrom = lumeLogSize(clone);
       const r = lume(['run', '--detach', '--display', 'none', '--vnc', 'disabled', clone]);
       if (r.error || r.status !== 0) {
         say(`vm up: lume run ${clone} failed`);
@@ -2246,7 +2290,12 @@ async function vmUp(ctx, args, lane) {
         return 2;
       }
     }
-    const reach = await waitForSsh(lane, clone, admission.ip ?? null);
+    const reach = await waitForSsh(lane, clone, admission.ip ?? null, logFrom);
+    if (reach.error) {
+      sayStartError(clone, reach.error);
+      failStart(n, true);
+      return 2;
+    }
     if (reach.hostKey) {
       say(`vm up: ${clone} at ${reach.hostKey} does not present the host key pinned for ${lane.image} in ${lane.knownHosts}; nothing was copied (vm-image.md, step "Pin the host key")`);
       failStart(n, true);
@@ -2362,6 +2411,11 @@ async function cmdVm(ctx, args) {
   const [verb] = args.positional;
   if (verb === 'pack') return vmPack(ctx, args);
   if (!['up', 'down', 'status'].includes(verb)) return usage('vm up TARGET... [--port N] | vm down | vm status');
+  // The guest starts its targets from the copied worktree's own configuration, so another file would only be half applied.
+  if (verb === 'up' && args.flags.config !== undefined) {
+    complain("vm up: --config is not supported; the guest starts its targets from the repository's .omp/app-qa.json");
+    return 2;
+  }
   const loaded = loadLane();
   if (loaded.error) {
     complain(loaded.error);

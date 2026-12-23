@@ -4,6 +4,8 @@
 // state.lsStoppedNoIp: `ls` reports every clone stopped without an address, with the log line (lume's 2 s lsof probe timing out).
 // state.deleteFails: `delete` exits 1 and keeps the clone.
 // state.runPs: `run` adds its own process line to the `ps` list of FAKE_STATE, as a detached `lume run` process would.
+// state.runError: `run` exits 0 as a detached run does, the clone stays stopped and a process of its own appends these lines to
+// HOME/Library/Logs/lume/NAME.log a moment later.
 // Every clone gets a MAC address (lume's form, leading zeros kept), reported by `ls` with every status.
 // state.hold.{stop,delete,clone,run,ls,lsAfterDelete}: the call writes FAKE_HOLD_DIR/<name>.held and waits for <name>.release.
 const fs = require('fs');
@@ -76,6 +78,14 @@ if (argv[0] === '--version') {
 } else if (cmd === 'run') {
   log({});
   hold('run', name);
+  const lines = load().runError;
+  if (lines) {
+    const file = path.join(process.env.HOME, 'Library', 'Logs', 'lume', `${name}.log`);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    const script = `setTimeout(() => require('fs').appendFileSync(${JSON.stringify(file)}, ${JSON.stringify(`${lines.join('\n')}\n`)}), 300)`;
+    require('child_process').spawn(process.execPath, ['-e', script], { detached: true, stdio: 'ignore' }).unref();
+    process.exit(0);
+  }
   const failed = mutate((st) => {
     const vm = st.vms.find((v) => v.name === name);
     if (!vm || st.runFails) return true;
