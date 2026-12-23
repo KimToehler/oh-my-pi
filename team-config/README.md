@@ -136,6 +136,8 @@ Among the skills, `goal-roadmap` writes the roadmap and the goal prompt for an a
 
 `dependency-updates` keeps a repository's dependencies current from a scheduled run. It merges only where the repository has a `dependency-policy.md` that allows it, and reports otherwise; the skill says what belongs in that file and gives the prompt for the job.
 
+`follow-up-fixes` works off the follow-ups a repository has collected, one small group per scheduled run. It merges only what the repository's `maintenance-policy.md` and the light path in `rules/plan-merge-gate.md` both allow, hands the rest to the owner, and only reports where there is no policy. Until the owner has confirmed the triage in the policy it sorts the items and closes none. The skill says what belongs in that file and gives the prompt for the job.
+
 The installer records what it shipped in `~/.omp/agent/.team-config-manifest.json`. Files it did
 not ship are never touched. If a shipped file was edited locally, or a same-named file existed
 before the first deploy (even an identical one: the installer only owns files it wrote itself), its previous content is moved to a fresh `~/.omp/agent/backups/team-config-<time>-<random>/`
@@ -487,7 +489,9 @@ with five team additions: step 4 of `opsx-apply.md` ("Run in the change's worktr
 bullet before it, plus its Output line, and the `**Goal-mode continuation**` paragraph after the planning boundary
 of `opsx-propose.md` with its four one-sentence additions (to the boundary paragraph, the line "start the apply
 workflow explicitly", the Output and the first Guardrail); the later steps of the first two are renumbered, and
-`opsx-archive.md` also carries the `Follow-ups` summary bullet and output lines. They stay standalone so each deploys
+`opsx-archive.md` also carries the `Follow-ups` and `Not recorded` summary bullets and output lines. Its step 5 holds
+the intake test: only a finding that names a concrete consequence, or concerns a risk the gate accepts, is recorded, and
+`Not recorded` lists the rest. The additions stay standalone so each deploys
 on its own. `diff -r "$old/.omp/commands" team-config/agent/commands` after the commands below shows each of them,
 with the ports named at the end of this section. OpenSpec 2.0 stopped generating command files and writes the same
 workflows only as skills (`openspec-propose`, `openspec-apply-change`, …), so a bump no longer regenerates the
