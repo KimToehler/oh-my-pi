@@ -171,13 +171,16 @@ In both branches, never create the root as a side effect: do not run `openspec i
 
    Collect by running `node ~/.omp/agent/skills/review-work/scripts/validate-gate-record.mjs --follow-ups --repo <repository root> --record <record>`, where `<record>` is the change's gate record (`.omp/team-config/evidence/gate/<change-name>.json`, or the record path the repository's `review-work` convention names). Its output is the only source; never open, search, list or copy the record or a file it binds:
    - every printed downgrade; its source artifact is the trailer the line names;
-   - every non-blocking finding in each printed reply. A non-blocking finding is a note, or a finding in an area the change's `gate.md` names under `Out of scope for blocking`; a blocker the output lists as `not for follow-up` is never one, whatever its area.
+   - every non-blocking finding in each printed reply that names a concrete consequence: wrong behaviour, a risk, or a defect that a missing test would let through. A non-blocking finding is a note, or a finding in an area the change's `gate.md` names under `Out of scope for blocking`; a blocker the output lists as `not for follow-up` is never one, whatever its area;
+   - every non-blocking finding about a risk `gate.md` lists under `Accepted residual risks`, whatever it says.
+
+   Judge a finding by the reviewer's own words. When it does not say what goes wrong, do not work a consequence out for it: with some effort every note gets one, and the follow-ups would again grow faster than anyone works them off. A finding left out this way is not collected and is not a reason to ask anything; it goes into the summary under `Not recorded`, in full and with its source, so the user can still pick it up.
 
    When the tool shows the output cut short, read the full output it saved for that call (your own tool output, not the record or a bound file) and collect from all of it. A file or downgrade the output names as withheld stays unread and is not collected: name it in the summary. Replies the record does not bind are never printed and never collected.
 
    No gate record (the output says none exists at that path): collect nothing, and say so in the summary.
 
-   Write each item as one bullet: the finding and its consequence, its location as `PATH:LINE` (or the area when no line applies), then `Source:` followed by the change name in backticks, the repository path of the artifact the item came from (for a downgrade, the trailer of its `invocation`), a comma, and the finding id: the downgrade's `blocker`, else the reviewer's own label for the finding, else `note <n>` for the n-th unlabelled finding in that artifact. The source text is the item's identity: skip an item whose source text already appears in the destination, and never merge two items that share a location.
+   Write each collected item as one bullet: the finding and its consequence, its location as `PATH:LINE` (or the area when no line applies), then `Source:` followed by the change name in backticks, the repository path of the artifact the item came from (for a downgrade, the trailer of its `invocation`), a comma, and the finding id: the downgrade's `blocker`, else the reviewer's own label for the finding, else `note <n>` for the n-th unlabelled finding in that artifact. The source text is the item's identity: skip an item whose source text already appears in the destination, and never merge two items that share a location.
 
    Destination: when `proposal.md` has a `## Follow-ups destination` section that holds a path, append the items to that document's `## Follow-ups` section without asking; add the section at the document's end, or create the document, when it is missing. The proposal chose it at planning time and plan review saw it, so the other documents the proposal names are not candidates. Otherwise (the section holds `none`, or the proposal has no such section) the candidates are the Markdown documents outside `openspec/` that `proposal.md` names by repository path. When exactly one of them has a `## Follow-ups` section, append the items there without asking. Otherwise, and only when items were collected, ask the user once, offering each named document, a path the user enters, and skip; a chosen document without the section gains `## Follow-ups` at its end. Never write to a document the proposal does not declare or name and the user did not choose.
 
@@ -211,6 +214,7 @@ In both branches, never create the root as a side effect: do not run `openspec i
    - Spec sync status (synced / sync skipped / no delta specs)
    - Note about any warnings (incomplete artifacts/tasks)
    - Follow-ups: the destination and the number of items added, the taken bullets removed and any not found; every collected item in full when the user skipped or nothing was written; or that no gate record was found
+   - Not recorded: every finding step 5 left out because it names no consequence, in full with its source, also when other items were added; leave the line out when there is none
 
 **Output On Success**
 
@@ -222,6 +226,8 @@ In both branches, never create the root as a side effect: do not run `openspec i
 **Archived to:** the archive path derived from `planningHome.changesDir`/<target-name>/
 **Specs:** ✓ Synced to main specs
 **Follow-ups:** 2 added to docs/roadmap/x.md; 1 taken removed
+**Not recorded** (no consequence named):
+- <each finding left out, in full, with its source>
 
 All artifacts complete. All tasks complete.
 ```
@@ -236,6 +242,8 @@ All artifacts complete. All tasks complete.
 **Archived to:** the archive path derived from `planningHome.changesDir`/<target-name>/
 **Specs:** No delta specs
 **Follow-ups:** none collected
+**Not recorded** (no consequence named):
+- <each finding left out, in full, with its source>
 
 All artifacts complete. All tasks complete.
 ```
@@ -251,6 +259,9 @@ All artifacts complete. All tasks complete.
 **Specs:** Sync skipped (user chose to skip)
 **Follow-ups:** skipped
 - <each collected item in full>
+
+**Not recorded** (no consequence named):
+- <each finding left out, in full, with its source>
 
 **Warnings:**
 - Archived with 2 incomplete artifacts
