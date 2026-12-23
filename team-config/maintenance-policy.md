@@ -21,7 +21,15 @@ Not confirmed.
 
 ## Merge permission
 
-None yet: a run only prepares fixes.
+Given by the owner on 2026-12-23. Once the triage is confirmed, a run may merge into local `main` on its own:
+
+- missing tests, dead code, comments and renames without a behaviour change
+- bug fixes that restore a written requirement, with the evidence the light path asks for
+- the closing of items that need no fix
+
+Everything else is prepared for the owner. The protected surfaces below limit all three.
+
+A commit that changes only `team-config/maintenance-state.md` lands directly on `main`, also before the triage is confirmed. Make it in the main checkout, under the conditions for a merge below: `git commit -m "chore(team-config): update the maintenance state" -- team-config/maintenance-state.md`.
 
 ## Protected surfaces
 
