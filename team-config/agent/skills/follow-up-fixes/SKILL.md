@@ -58,7 +58,9 @@ An item whose source the register already holds, in any file and also in a close
 
 Subheadings and running text stay in the document. Where the bullets stood, leave one line that is no bullet, such as "Follow-ups of this document are in `docs/follow-ups/`.", unless it is already there.
 
-One commit holds the whole collection and nothing else, and its message names the documents. Land it before you choose a group, so that a fix that ends up waiting for the owner cannot hold it back. The bullets that were only removed belong in it too.
+One commit holds the whole collection and nothing else, and its message names the documents. The bullets that were only removed belong in it too. Read that commit before you merge it: every item it takes out of a document has to stand in the register as of the same commit. A commit helper can leave out a file it did not see you write, and then the merge deletes a follow-up from `main`. If something is missing, amend the commit while it is still on its branch.
+
+Land the collection before you choose a group, so that a fix that ends up waiting for the owner cannot hold it back.
 
 ## Choose a small group
 
