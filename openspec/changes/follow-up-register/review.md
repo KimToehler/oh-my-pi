@@ -4,11 +4,11 @@
 - **Reviewed digest**: 2a12bed4ca70f7429a304200ba3e4559b08030b5121ce7fbeff3e984a2aea082
 - **Depth**: standard
 - **Reviewer**: plan-reviewer, PlanReviewFUR2
-- **Verifier**: blocker-verifier, none
-- **Models**: PlanReviewFUR2 openai-codex/gpt-6.1-sol
+- **Verifier**: blocker-verifier, VerifyFUR2
+- **Models**: PlanReviewFUR2 openai-codex/gpt-6.1-sol, VerifyFUR2 openai-codex/gpt-6.1-sol
 - **Round**: 2
-- **Warnings**: PlanReviewFUR2 unprovable (openai-codex/gpt-6.1-sol vs none)
-- **Awaiting**: triage
+- **Warnings**: PlanReviewFUR2 unprovable (openai-codex/gpt-6.1-sol vs none), VerifyFUR2 unprovable (openai-codex/gpt-6.1-sol vs none)
+- **Awaiting**: none
 - **Override**: none
 
 ## Blockers
@@ -19,18 +19,19 @@
   - Defect: Proposal intake requires every matching item to be taken, without restricting intake to entries the policy identifies as open work. In a supported table register, an ordinary change touching a previously fixed location therefore takes the retained closed finding into its scope again. This defeats the stated open-work goal; the resulting scope and closure-evidence changes are reversible.
   - Evidence: openspec/changes/follow-up-register/specs/review-follow-ups/spec.md:113 requires each matching item to be listed and covered. design.md:8 explicitly supports registers retaining closed rows, and design.md:43 includes those rows in the register. proposal.md:5 identifies open items as the goal. The proposal fixtures at design.md:151-154 contain no retained closed matching row; the table fixture at design.md:149 exercises archive only.
   - Change: Restrict proposal intake to entries classified as open work by the policy, while retaining closed entries for source deduplication. Add a proposal session with matching open and closed rows; only the open row must be taken, and the closed row and its evidence must remain unchanged.
-  - Verifier: not triaged: the verifier has not returned
+  - Verifier: confirmed, blocking true. The intake requirement at specs/review-follow-ups/spec.md:113 requires every matching item, without excluding closed entries. Design D3 explicitly includes retained closed rows in the register, while proposal.md:5 seeks open work. A routine proposal touching a previously fixed location therefore takes closed work again; archive can replace its closure evidence. The proposal fixtures contain no matching closed row. This is a delivered rule defect affecting ordinary users, not merely a verification-format gap.
+
+
+## Residuals
+
+### PlanReviewFUR2, round 2
 
 - **Gate classification — delivered cross-run state machine**
   - Defect: The interrupted-merge recovery changes the delivered workflow's state machine across processes: a later run must distinguish merged-but-unverified work, verify it, and either finish cleanup or revert and reconstruct persistent state. Calling the implementation instruction text does not exempt that behaviour. Classifying it as none selects the wrong review depth and omits the required scenario-level verification. The realistic trigger is the interrupted run explicitly supported by this change; misclassification can be corrected before implementation.
   - Evidence: openspec/changes/follow-up-register/gate.md:3-6 selects none/standard because the change delivers instruction text. design.md:68-70 changes recovery and persistent-state handling; specs/follow-up-fixes/spec.md:56-65 adds the interrupted-run transition. The existing lifecycle is team-config/agent/skills/follow-up-fixes/SKILL.md:35-43,77. openspec/config.yaml:12 requires full review for state-machine changes, and team-config/agent/skills/review-work/references/change-verification.md:7 explicitly preserves the class for changed existing state machines.
   - Change: Classify the change as concurrency-state with risky depth. Update the Verification plan and F1 sizing to provide the required scenario entries, distinguishing changed scenarios from preserved baseline-pass scenarios, then dispatch the required review depth.
-  - Verifier: not triaged: the verifier has not returned
+  - Verifier: confirmed, blocking false. Gate.md:3-6 selects none/standard because delivery is instruction text, contrary to openspec/config.yaml:11-12 and change-verification.md:7. Design D6 and the interrupted-run requirement explicitly change recovery across runs and persistent-state restoration, so the state-machine classification applies. However, the finding identifies a classification/depth and proof-structure defect, not independently unchecked material behaviour: task 4.1 executes the revert session, which checks interrupted-merge recovery, restored open work and preserved state. Under condition 4, repairing the gate classification and scenario-level proof structure is not by itself blocking.
 
-
-## Residuals
-
-none
 
 ## Notes
 
