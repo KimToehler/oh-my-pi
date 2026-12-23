@@ -21,7 +21,7 @@ const scenario = (prefix, name, red = /^RED: not ok \d+ - /) => [
 const NEGATIVE = 'Negative control';
 const GUARD = /^RED \(guard removed\): not ok \d+ - /;
 const ROWS = {
-  'min-happy': [up, /^PASS driver: spectre/, /^preflight desktop exit 0$/, /^vm down: deleted app-qa-slot-1$/, /^lane clones left: 0$/],
+  'min-happy': [up, /^PASS driver: spectre/, /^preflight desktop exit 0$/, /^vm down: deleted app-qa-slot-1, slot 1 is free$/, /^lane clones left: 0$/],
   'min-edge': [/^vm up ended by: SIGKILL$/, /^lane: ended the build a dead vm up left for slot-1 \(process group \d+\)$/, dead, up, /^staged artifact in the guest: present$/],
   'min-regression': [/^second vm up: same clone, same boot$/, /^vm status from another worktree exit 0$/, /^build alive after that vm status: yes$/, /^that vm up exit 0$/],
   limit: [
