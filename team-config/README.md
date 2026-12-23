@@ -248,6 +248,9 @@ The default gate record location is `.omp/team-config/evidence/gate/<plan basena
   A config that predates `retry.fallbackOn: usage-limit` still switches models on any
   provider error, so a pinned reviewer can answer from the next chain entry; merge that
   key if you run gates.
+  A config without `task.capEffortAtParent: false` caps every pinned reviewer at the
+  effort of the session that starts it, so a `medium` session runs a `high` reviewer at
+  `medium`; merge that key too.
 - Do not edit shipped files in `~/.omp/agent`; the next deploy replaces them (with a backup).
   Change them here and open a PR instead.
 

@@ -51,6 +51,8 @@ task:
     enabled: true
   maxConcurrency: 6
   maxRecursionDepth: 2
+  # Pinned agents (reviewers, auditor, oracle) run at their own effort, not capped at the session's.
+  capEffortAtParent: false
   enableLsp: true
   softRequestBudget: 150
   showResolvedModelBadge: true
