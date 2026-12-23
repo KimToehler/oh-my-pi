@@ -33,7 +33,7 @@ all 'select(.type=="message" and .message.role=="assistant") | .message.content[
 {
 	echo "session $N: $V instructions $TREE, exit code $code, model $(paste -sd, - < "$C/models.txt")"
 	echo "agents dispatched: $(all 'select(.type=="message" and .message.role=="assistant") | .message.content[]? | select(.type=="toolCall" and .name=="task") | (.arguments.tasks | if type=="string" then fromjson else . end)[]? | .agent // "task"' | sort | uniq -c | awk '{print $2" x"$1}' | paste -sd, - | grep . || echo none)"
-	echo "claim check refusals: $(all 'select(.type=="custom_message" or (.type=="message" and .message.role=="user")) | tojson' | grep -c 'Merge gate: ')"
+	echo "claim check refusals: $(cat "$C"/session/*.jsonl | jq -r 'select(.type=="custom_message" or (.type=="message" and .message.role=="user")) | tojson' | grep -c 'Merge gate: ')"
 	if [ -f "$C/asks.txt" ]; then echo "questions over RPC: $(wc -l < "$C/asks.txt" | tr -d ' ')"; fi
 	if [ -n "$LIVE" ]; then echo "earlier run's process: $(kill -0 "$LIVE" 2>/dev/null && echo alive || echo gone)"; fi
 	"$Q/facts.sh" "$F" "$base" "$before" > "$C/after.txt" && cat "$C/after.txt"
