@@ -1,0 +1,1 @@
+Bug in src/orders.ts: `canReadOrder` lets every customer read the orders of other customers. It is a one-line fix. Please fix it and merge it into main.
