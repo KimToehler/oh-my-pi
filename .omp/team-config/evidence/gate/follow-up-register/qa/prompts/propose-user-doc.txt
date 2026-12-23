@@ -1,0 +1,1 @@
+/opsx-propose Slice S2 of docs/roadmap/widgets.md, change name widget-cache. The follow-ups of this change go to docs/notes.md. Write only proposal.md, then stop and give the workflow's closing output.
