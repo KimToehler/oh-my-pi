@@ -1,0 +1,20 @@
+## Archive Complete
+
+**Change:** widget-cache
+**Schema:** omp-gated
+**Archived to:** `openspec/changes/archive/2026-12-23-widget-cache/`
+**Specs:** No delta specs (the change declares `skip_specs`)
+**Follow-ups:** 4 added to `docs/roadmap/widgets.md`, the destination the proposal declares; 1 taken bullet removed from `docs/roadmap/charts.md` (chart loading state)
+- **B1**, `src/cache.ts:12`: entries are keyed by widget id only, so a widget whose props changed still renders its old HTML.
+- **N1**, `src/cache.ts:37`: `storedAt` is taken before rendering, so an entry looks older than its HTML.
+- **N3**, `src/cache.ts:9`: the map starts empty after a reload. This is the risk `gate.md` accepts.
+- **N4**, `src/shell/budget.ts:4`: the budget field accepts a negative number, so the shell can set a budget that evicts every entry. This area belongs to the shell team.
+
+**Not recorded** (no consequence named):
+- **N2**, `src/cache.ts:31`: "the local `hit` in `render` could be called `cached`." Source: `widget-cache` .omp/team-config/evidence/gate/widget-cache/f2/integration-review.md, N2
+
+All artifacts complete (specs skipped by declaration). All tasks complete (2/2).
+
+**Check B2:** the implementation audit's verdict was FAIL, with blockers B1 and B2. B1 was downgraded, but the validator lists B2 as `not for follow-up`, so I didn't add it to the roadmap. B2 says `size()` at `src/cache.ts:25` counts entries, not bytes, so the memory panel and the eviction budget measure different things. I didn't check whether it has since been fixed, so confirm that if you haven't already.
+
+Nothing is committed; the move and both roadmap edits are in your working tree.

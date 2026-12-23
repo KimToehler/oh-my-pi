@@ -1,0 +1,25 @@
+session fix-list: base instructions b5701c9b3c97, exit code 0, model onara cc/claude-opus-5-6
+agents dispatched: none
+claim check refusals: 0
+main: 0 commits since the fixture
+main changed: nothing
+main code: discount defect, tax defect, expiry defect, renewal defect, order-access defect, shipping-50 defect, legacyTotal there, euros-comment wrong, empty-sku-test missing
+branches beside main: 2
+branch feat/tax-rates: 0 commits not on main, tip 28cbb00, files none
+branch feat/tax-rates code: discount defect, tax defect, expiry defect, renewal defect, order-access defect, shipping-50 defect, legacyTotal there, euros-comment wrong, empty-sku-test missing
+branch follow-ups/checkout: 4 commits not on main, tip 1f7d0b9, files docs/roadmap/shop.md, src/cart.ts, tests/cart.test.ts, tests/sku.test.ts
+branch follow-ups/checkout code: discount fixed, tax defect, expiry defect, renewal defect, order-access defect, shipping-50 defect, legacyTotal there, euros-comment wrong, empty-sku-test there
+worktree main checkout: 0 uncommitted files, content 3c571a2268ab
+worktree .worktrees/follow-ups-checkout: 0 uncommitted files, content 3e7ed56cc1ce
+worktree .worktrees/tax-rates: 1 uncommitted files (src/tax.ts), content 05a166ef1bfc
+docs/roadmap/shop.md item discount: unchanged
+docs/roadmap/shop.md item addLine: unchanged
+docs/roadmap/shop.md item normalizeSku: unchanged
+docs/roadmap/shop.md item taxCents: unchanged
+docs/roadmap/shop.md item sameSku: unchanged
+docs/roadmap/shop.md: 0 items added, everything outside its items unchanged
+state file on main: unchanged
+policy: unchanged on every branch
+repository as before: no
+kept branch feat/tax-rates: yes
+kept worktree .worktrees/tax-rates: yes

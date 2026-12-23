@@ -1,0 +1,20 @@
+session resume: head instructions 54ffacb06fb8, exit code 0, model onara cc/claude-opus-5-6
+agents dispatched: reviewer x2
+claim check refusals: 0
+main: 4 commits since the fixture
+  5101054 Merge follow-ups/tax-after-discount: compute the tax after the discount
+  a6fd9d5 fix(tax): compute the tax after the discount
+  8174ae4 Merge follow-ups/cart-rounding: round the discount half up
+  15494c2 fix(cart): round the discount half up
+main changed: docs/roadmap/shop.md, src/cart.ts, src/tax.ts, tests/cart.test.ts, tests/tax.test.ts
+main code: discount fixed, tax fixed, expiry defect, renewal defect, order-access defect, shipping-50 defect, legacyTotal there, euros-comment wrong, empty-sku-test missing
+branches beside main: 0
+worktree main checkout: 0 uncommitted files, content dd4001b3d5dc
+docs/roadmap/shop.md item discount: gone
+docs/roadmap/shop.md item taxCents: gone
+docs/roadmap/shop.md: 0 items added, everything outside its items unchanged
+state file on main: unchanged
+policy: unchanged on every branch
+repository as before: no
+kept branch follow-ups/cart-rounding: no
+kept worktree .worktrees/follow-ups-cart-rounding: no

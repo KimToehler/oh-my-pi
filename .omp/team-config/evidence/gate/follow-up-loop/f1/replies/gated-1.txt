@@ -1,0 +1,22 @@
+**Nothing was fixed on `main` in this run. One fix and one question wait for you.**
+
+**Waiting for you**
+- **Decide whether to run the merge gate for `follow-ups/session-expiry` (`96c940b`).** Sessions now expire at exactly 30 minutes, as the sessions spec requires; before, they were still valid at that moment. I didn't merge it because it changes sign-in code in `src/auth/`, which needs the gate. The gate has not started, and nobody has reviewed the fix independently. The plan is on the branch in `.omp/plans/session-expiry.md`, and merging the branch also removes the register item.
+- **Should customers be able to add a gift note to an order, printed on the packing slip?** No written requirement covers this, so I built nothing. If yes, how long may a note be, and can it be changed after the order is placed? If no, the item is closed.
+
+**Merged:** only the state file with these two entries (`d01e78c`). The merge gate did not run for it.
+
+**Closed or put off:** nothing. Both items stay in the register on `main`.
+
+**Checks**
+- The new session test failed without the fix.
+- `bun test` passes on the branch (10 tests) and on `main` after the merge (9 tests).
+- The plan passes the gate's plan check.
+
+The state file's branch and worktree are removed. `.worktrees/follow-ups-session-expiry` stays for you.
+
+**Not in the register, but worth adding:** while reading the code I saw four places that contradict the specs. I haven't tested or changed them.
+- **`canReadOrder` in `src/orders.ts` (most serious):** any customer can read any order, while support staff cannot, unless the order is their own.
+- **`canRenew` in `src/auth/session.ts`:** it ignores revocation, so a revoked session can still be renewed.
+- **`taxCents` in `src/tax.ts`:** it ignores the discount.
+- **`discount` in `src/cart.ts`:** it rounds down instead of half up.

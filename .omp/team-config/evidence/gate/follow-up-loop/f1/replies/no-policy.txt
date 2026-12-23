@@ -1,0 +1,24 @@
+**Nothing was changed. The repository has no `maintenance-policy.md`, so this run may only report.** I made no branch, commit or file, and I ran no tests; the findings below come from reading the code.
+
+**What you need to do**
+
+1. **Look at order access first; it isn't in the register.** `canReadOrder` (`src/orders.ts:12`) checks for `"customer"` where the spec says support. Any customer can read any other customer's order, and support can't read any. `tests/orders.test.ts` only covers a customer reading their own order, so it misses this.
+2. **Add a maintenance policy if you want later runs to fix things.** It names the register, what a run may merge, the protected areas and the checks. A session you ask can write it with this skill, but the merge permission is your decision.
+
+**Register: the two follow-ups in `docs/roadmap/shop.md`**
+
+Both are still open, and the written specs settle what the code should do. I'd sort both as "fix":
+
+| Item | Today's code | Spec |
+|---|---|---|
+| `discount` cuts off the fraction of a cent | `src/cart.ts:14` still uses `Math.floor`, so 15 percent of 1010 cents gives 151 | `cart`: round half up, 152 |
+| `taxCents` ignores the discount | `src/tax.ts:3` never uses `discountCents`, so the spec's example gives 190 | `tax`: tax the subtotal minus the discount, 171 |
+
+The existing tests cover neither case: the discount test has no fraction, and the tax test uses a discount of 0.
+
+**Other spec violations, also not in the register**
+
+- **Revoked sessions can still be renewed:** `revoke` records the session, but `canRenew` (`src/auth/session.ts:24`) never checks that record and the refresh token stays stored.
+- **Sessions expire slightly late:** `isExpired` (`src/auth/session.ts:11`) uses `>`, so a session is still valid at exactly 30 minutes, when the spec says it has expired.
+
+There are no branches or worktrees from earlier runs.

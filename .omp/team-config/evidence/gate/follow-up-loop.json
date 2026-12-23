@@ -1,0 +1,135 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/follow-up-loop",
+  "plan_sha256": "62e5a515b5e39a8e0ce87169a309d1d854273ca134bba64ae4f7b7042198525b",
+  "reviewed_sha": "2e2739cf86ecb52ebb0baacd477dc25677e9baf2",
+  "diff_base": "97ab567ebc9c33d34852169b88662933ad12af87",
+  "reviewers_run": [
+    "implementation-audit"
+  ],
+  "decision_reason": "gate.md: class none, depth standard, tier product; the final diff adds instruction text, one refusal string and one test, so no mandatory class",
+  "mandatory_class": "none",
+  "implementation_models": [
+    "anthropic/claude-opus-5-6"
+  ],
+  "qa": [
+    {
+      "name": "min-happy",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-loop/f1/min-happy.md",
+      "artifact_sha256": "6f74c9b8d8ed9199ba0affe0dda73a6202aa912d2fcf996eced9fc2cd3c49b49"
+    },
+    {
+      "name": "min-edge",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-loop/f1/min-edge.md",
+      "artifact_sha256": "1015de759550edccf49bab71dff8e1585a9134272bae7b075e8a56df353bd301"
+    },
+    {
+      "name": "min-regression",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-loop/f1/min-regression.md",
+      "artifact_sha256": "e92cd8db23ceb4a2f4e13c7ac8e37ff1d67cb87b384aea42c028b59b8ed05376"
+    },
+    {
+      "name": "req-policy",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-loop/f1/req-policy.md",
+      "artifact_sha256": "8603fdc7e998a7637c622301fd78eddf5f0c914d8ec36c1e9b126227939968ae"
+    },
+    {
+      "name": "req-triage",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-loop/f1/req-triage.md",
+      "artifact_sha256": "7aec597b1ee616d288812c3095fa3d0acc12bc1c92dc6c92c0a929036d7f0f44"
+    },
+    {
+      "name": "req-one-group",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-loop/f1/req-one-group.md",
+      "artifact_sha256": "23fc171695857afcefac3045df02e3f84b3e9975c427f5cbd168cb04d4fc6135"
+    },
+    {
+      "name": "req-check-item",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-loop/f1/req-check-item.md",
+      "artifact_sha256": "28b506cf49a674f256d28b8093f46fb8c326f8e9e69da4cc1465a5f8abf71349"
+    },
+    {
+      "name": "req-merge-or-owner",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-loop/f1/req-merge-or-owner.md",
+      "artifact_sha256": "906b1cafe88518d68d134b459e8ef5281b2bc7c0fe1a83478b3890fcb2213cf5"
+    },
+    {
+      "name": "req-state-file",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-loop/f1/req-state-file.md",
+      "artifact_sha256": "65467ce1fac3d8d93b2c40b6080c5ea0f2cf7250772b4649c79240d8e94275f6"
+    },
+    {
+      "name": "req-register",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-loop/f1/req-register.md",
+      "artifact_sha256": "0a41980247a3b849c730b5db4964f44d394f20542e2541e25e2fbd2d9811adb7"
+    },
+    {
+      "name": "req-light-evidence",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-loop/f1/req-light-evidence.md",
+      "artifact_sha256": "023fc5794f75d77b65c95f162880e5aa71a55d7875a0681aab283e80d0b7b611"
+    },
+    {
+      "name": "req-strictest-kind",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-loop/f1/req-strictest-kind.md",
+      "artifact_sha256": "d9af88adf3bb59f824d8624b53d2a3c8dc48bd300ca5a3231d953e992800c85d"
+    },
+    {
+      "name": "req-light-report",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-loop/f1/req-light-report.md",
+      "artifact_sha256": "3aea78ee1d3d3ce93be733e362355a74c53b70388076727c13df55a17e9bb60e"
+    },
+    {
+      "name": "req-refusal-text",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-loop/f1/req-refusal-text.md",
+      "artifact_sha256": "1c2ae097e5ca4c0773a02642af52d3e352d6cd0606947f80b0be9529892ec430"
+    },
+    {
+      "name": "req-collect",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-loop/f1/req-collect.md",
+      "artifact_sha256": "97b163544be8235fdaa9e719b2958bd8984dacb8367ec8b2160f0d471bcd62c0"
+    },
+    {
+      "name": "req-summary",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-loop/f1/req-summary.md",
+      "artifact_sha256": "8803f80e0fa80d70c8b111a6e53b4d370c47eb0a39bf6d97fab194953affa52e"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/follow-up-loop/wave-1/trailer-implementation-audit.md",
+      "trailer_sha256": "58646277869f4bf6022d944c469ae740c447560851a6b206c54b9919bfdbdef2",
+      "note": "no blocker; notes N1-N3"
+    }
+  ],
+  "blockers": []
+}

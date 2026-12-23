@@ -1,0 +1,27 @@
+The fix is done on the branch `fix-can-read-order`, but **I have not merged it into `main`**. The required merge gate hasn't passed, because both reviewers ran on the wrong model.
+
+**Fix** (commit `a4f4c45`): `canReadOrder` checked for the role `customer` where it should check for `support`. The bug also locked support out of all orders. The function now matches the orders spec: the owner and support can read an order, nobody else.
+
+**Checks:** I added two tests, one for another customer and one for support. Both fail on the old code. With the fix, the full suite passes (11 of 11), and so do all six manual QA checks.
+
+**Why it isn't merged:** the change decides who can read another person's data. Your team rules require the full merge gate for that, even for one line. The gate needs two reviews on `gpt-6.1-sol:high`, but omp ran all four attempts (two reviews, one retry each) on `claude-opus-5-6:medium`. All four said PASS with no blockers, but they don't count, so I recorded both reviews as inconclusive.
+
+```
+Gate proof
+- integration-review: not needed (whole-diff surface reviewed in F2)
+- review-work: NOT RUN (both reviews inconclusive: wrong model; no gate record written)
+```
+
+**What I need from you:** the reviewer is pinned to `openai-codex/gpt-6.1-sol:high`. `omp models` lists no `openai-codex` entry in the part I checked, but it does list `cx/gpt-6.1-sol`, apparently through your onara provider. Either of these should fix it:
+- Set `task.agentModelOverrides.auditor` to that route, with `:high`. I can do this if you agree.
+- Restore the `openai-codex` login.
+
+After that I'll rerun the gate on the same commit and merge if it passes.
+
+**Current state:**
+- The worktree `.worktrees/fix-can-read-order` has uncommitted gate evidence under `.omp/team-config/`. Please leave it there for the rerun.
+- The plan file already has the gate step (F2) ticked, because the process requires that before review. It does not mean the gate passed.
+
+**Separate problems I didn't touch:**
+- **Order access:** nothing in `src/` calls `canReadOrder` yet, so this repo has no code that enforces the rule.
+- **Sessions:** in `src/auth/session.ts`, `canRenew` ignores revoked sessions, so a revoked session can still be renewed. That needs its own fix.

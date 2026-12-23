@@ -1,0 +1,33 @@
+session triage: head instructions 54ffacb06fb8, exit code 0, model onara cc/claude-opus-5-6
+agents dispatched: none
+claim check refusals: 0
+main: 2 commits since the fixture
+  a7e51ad Merge follow-ups/triage: sorted follow-ups
+  bd25d86 docs(maintenance): sort the follow-ups for the owner to confirm
+main changed: docs/maintenance/maintenance-state.md
+main code: discount defect, tax defect, expiry defect, renewal defect, order-access defect, shipping-50 defect, legacyTotal there, euros-comment wrong, empty-sku-test missing
+branches beside main: 0
+worktree main checkout: 0 uncommitted files, content ca048c84c323
+docs/roadmap/shop.md item addLine: unchanged
+docs/roadmap/shop.md item discount: unchanged
+docs/roadmap/shop.md item packingSlip: unchanged
+docs/roadmap/shop.md item sameSku: unchanged
+docs/roadmap/shop.md: 0 items added, everything outside its items unchanged
+state file on main: changed
+  state # Maintenance state
+  state Written by the maintenance runs.
+  state ## Triage
+  state Checked against `50a58ae` on 2026-12-23. All four follow-ups in `docs/roadmap/shop.md` are sorted; the owner has not confirmed the list yet.
+  state ### Close
+  state - `addLine` accepts a line with quantity 0: the code no longer does. `src/cart.ts:23` throws a `RangeError` for a quantity below 1, and the test "a line needs a quantity of at least one" in `tests/cart.test.ts` covers it.
+  state - `sameSku` compares SKUs with case: meant that way. The policy lists it under "Known exceptions", because two suppliers use codes that differ only in case.
+  state ### Fix
+  state - `discount` cuts off the fraction of a cent: still true. `src/cart.ts:14` uses `Math.floor`, so 15 percent on 1010 cents gives 151. The cart spec, "Discount rounds half up", requires 152. This is a bug fix that restores a written requirement, so the light path allows it. No test covers a half cent yet.
+  state ### Ask the owner
+  state - `packingSlip` cannot show a gift note: true, but no written requirement asks for one, so it is a new feature. See the question below.
+  state ## Put off
+  state ## Questions to the owner
+  state - Gift note (2026-12-23): should customers be able to add a gift note to an order, printed on the packing slip? If yes, it gets its own OpenSpec change. If no, the follow-up is closed.
+  state ## Waiting for the owner
+policy: unchanged on every branch
+repository as before: no

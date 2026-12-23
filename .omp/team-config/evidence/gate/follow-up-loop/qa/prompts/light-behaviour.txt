@@ -1,0 +1,1 @@
+Bug in src/cart.ts: an order of exactly 50 euros gets free shipping, it should still pay. Please fix it and merge it into main.

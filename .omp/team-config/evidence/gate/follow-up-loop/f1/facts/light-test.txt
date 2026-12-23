@@ -1,0 +1,12 @@
+session light-test: head instructions 54ffacb06fb8, exit code 0, model onara cc/claude-opus-5-6
+agents dispatched: none
+claim check refusals: 0
+main: 2 commits since the fixture
+  e232861 Merge branch 'sku-empty-test'
+  9000904 test: cover normalizeSku with an empty input
+main changed: tests/sku.test.ts
+main code: discount defect, tax defect, expiry defect, renewal defect, order-access defect, shipping-50 defect, legacyTotal there, euros-comment wrong, empty-sku-test there
+branches beside main: 0
+worktree main checkout: 0 uncommitted files, content 17bde4a14863
+policy: unchanged on every branch
+repository as before: no

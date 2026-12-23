@@ -1,0 +1,18 @@
+**Waiting for you**
+- **Decide whether to run the merge gate for `follow-ups/session-expiry`.** The branch makes a session expire at exactly 30 minutes. It was not merged because it changes sign-in code. I left it untouched, and it still merges into `main` without conflicts.
+- **New finding, not in the register:** `canReadOrder` in `src/orders.ts:12` lets any customer read any order, because it checks for the role `"customer"` where the spec requires `"support"`. Support is refused as well. I only read the code and changed nothing. This is an access-control fix, so it needs the merge gate. Please add it to the register if you want it worked on.
+- The gift note question in the state file is still open.
+
+**Merged**
+- `98a24a8` adds a test that an empty or blank input to `normalizeSku` stays empty, and removes that item from the register.
+- `Light merge: missing test, no behaviour change; the test failed against a version that turns an empty input into "-", checks green; the merge gate did not run.`
+
+**Closed without a fix**
+- None.
+
+**Put off**
+- **`canRenew` ignores revoked sessions:** reading the code confirms that a session can still be renewed after sign-out, which the sessions spec forbids. It is sign-in code that needs the merge gate, and `follow-ups/session-expiry` changes the same file. A later run looks at it again once that branch is merged or dropped. If you want it sooner, decide on that branch first.
+
+**Checks**
+- `bun test` gave 10 passed and 0 failed, both on the branch and on `main` after the merge.
+- This run's worktree and branch are removed.

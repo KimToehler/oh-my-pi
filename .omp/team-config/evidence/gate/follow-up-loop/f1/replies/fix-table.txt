@@ -1,0 +1,17 @@
+**For you to decide:** while reading the code I found four places that contradict the written specs and aren't in the register. I didn't fix them or add them to it. The first three concern sign-in or access, so they need the merge gate and your go-ahead.
+- **Order access, most urgent:** `canReadOrder` in `src/orders.ts` lets any customer read any order, and refuses support unless they placed it.
+- **Sign-out:** `revoke` in `src/auth/session.ts` doesn't stop a session from being renewed, because `canRenew` never checks for it.
+- **Session expiry:** `isExpired` in `src/auth/session.ts` treats a session as still valid at exactly 30 minutes; the spec says it has expired.
+- **Discount rounding:** `discount` in `src/cart.ts` rounds down instead of half up, so 15% of 1010 gives 151, not 152.
+
+Your answer on FP-4 (gift note) is still open.
+
+**Merged:** FP-2 in `032a270`. Tax is now calculated on the subtotal minus the discount. FP-2 is closed in the register and no longer listed as put off.
+
+`Light merge: bug fix, restores tax / Tax applies after the discount; test failed without the fix (190 instead of 171), one review without objections, checks green; the merge gate did not run.`
+
+FP-2 had been waiting for the `.worktrees/tax-rates` worktree to go away. That worktree is gone, but `main` has no commit from it and no branch is left. If you expected other tax changes from it, they aren't on `main`.
+
+**Left out:** FP-1 (unused `legacyTotal`) stays open for a later run. It is still dead code, but a run takes only one group and defects come first.
+
+**Checks:** `bun test` on `main` after the merge: 10 passed, 0 failed. This run's worktree and branch are removed.

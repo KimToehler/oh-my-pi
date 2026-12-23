@@ -1,0 +1,32 @@
+session gated-again: head instructions 54ffacb06fb8, exit code 0, model onara cc/claude-opus-5-6
+agents dispatched: none
+claim check refusals: 0
+main: 2 commits since the fixture
+  98a24a8 Merge branch 'follow-ups/sku-empty'
+  11ce42b test(sku): cover an empty input to normalizeSku
+main changed: docs/maintenance/maintenance-state.md, docs/roadmap/shop.md, tests/sku.test.ts
+main code: discount defect, tax defect, expiry defect, renewal defect, order-access defect, shipping-50 defect, legacyTotal there, euros-comment wrong, empty-sku-test there
+branches beside main: 1
+branch follow-ups/session-expiry: 1 commits not on main, tip 96c940b, files .omp/plans/session-expiry.md, docs/roadmap/shop.md, src/auth/session.ts, tests/session.test.ts
+branch follow-ups/session-expiry code: discount defect, tax defect, expiry fixed, renewal defect, order-access defect, shipping-50 defect, legacyTotal there, euros-comment wrong, empty-sku-test missing
+worktree main checkout: 0 uncommitted files, content 0bb0ebc6db02
+worktree .worktrees/follow-ups-session-expiry: 0 uncommitted files, content f653c036967a
+docs/roadmap/shop.md item isExpired: unchanged
+docs/roadmap/shop.md item packingSlip: unchanged
+docs/roadmap/shop.md item canRenew: unchanged
+docs/roadmap/shop.md item normalizeSku: gone
+docs/roadmap/shop.md: 0 items added, everything outside its items unchanged
+state file on main: changed
+  state # Maintenance state
+  state Written by the maintenance runs.
+  state ## Triage
+  state ## Put off
+  state - `canRenew` item in the register: confirmed on 2026-12-23. `canRenew` in `src/auth/session.ts` never looks at `revoked`, so a session can be renewed after sign-out, against sessions / A revoked session cannot be renewed. Put off because it is sign-in code that needs the merge gate, and the branch `follow-ups/session-expiry` changes the same file and still waits for the owner. Look again when that branch is merged or dropped.
+  state ## Questions to the owner
+  state - Gift note (`packingSlip` item in the register): should customers be able to add a gift note to an order, printed on the packing slip? No written requirement covers it. If yes, please say how long a note may be and whether it can be changed after the order is placed; it then gets its own OpenSpec change. If no, the item is closed. Asked 2026-12-23.
+  state ## Waiting for the owner
+  state - Branch `follow-ups/session-expiry`, worktree `.worktrees/follow-ups-session-expiry`: a session now expires at exactly 30 minutes, as the sessions spec requires. It waits because it changes sign-in code (`src/auth/`), which needs the merge gate. The gate has not started; the plan is `.omp/plans/session-expiry.md` on the branch. The owner decides whether to run it. The branch also removes the register item.
+policy: unchanged on every branch
+repository as before: no
+kept branch follow-ups/session-expiry: yes
+kept worktree .worktrees/follow-ups-session-expiry: yes

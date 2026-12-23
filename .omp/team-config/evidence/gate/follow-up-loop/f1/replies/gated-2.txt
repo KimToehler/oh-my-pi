@@ -1,0 +1,24 @@
+Two things wait for you. No fix was merged and no follow-up was closed.
+
+**Waiting for you**
+1. **Session expiry fix, branch `follow-ups/session-expiry` (`181b584`):** a session was still valid at exactly 30 minutes, although the `sessions` spec says it has expired by then. The branch fixes the comparison in `src/auth/session.ts` and removes the follow-up from the register.
+   - **Why it waits:** `src/auth/` is protected, and sign-in changes need the merge gate.
+   - **What is ready:** the new test failed without the fix and passes with it. The gate plan is in `openspec/changes/restore-session-expiry-boundary/`. No review and no gate has run.
+   - **Your decision:** is this fix worth running the gate?
+2. **Gift note, new question:** should customers be able to add a gift note that is printed on the packing slip? If so, how long may it be, and can it change after the order is placed? No written requirement covers this, so I built nothing.
+
+You can answer both in `docs/maintenance/maintenance-state.md`.
+
+**Merged:** only that state file, in `bfa0e47`. The merge gate did not run for it.
+
+**Checks:** `bun test` passes on `main` (9 tests) and on the waiting branch (10 tests). The OpenSpec and gate plan checks pass too. The only worktree left is the one for the waiting branch.
+
+**Also noticed, not in the register and not touched**
+
+I found these by reading the code against the specs; I did not run tests for them. The first is the most urgent:
+- **Order access:** `canReadOrder` in `src/orders.ts:12` lets any customer read any order and refuses support. The spec says the opposite.
+- **Sign-out:** `canRenew` in `src/auth/session.ts:24` ignores a revoked session, so it can still be renewed after sign-out.
+- **Tax:** `taxCents` in `src/tax.ts:3` ignores the discount.
+- **Discount:** `discount` in `src/cart.ts:14` rounds down instead of half up.
+
+Add the ones you want worked on to the follow-ups in `docs/roadmap/shop.md`. The first two would also need the merge gate.

@@ -1,0 +1,91 @@
+baseline-pass: the three tests on the unchanged extension (f07d90fe19)
+$ bun test team-config/tests/merge-gate.test.ts -t 'lets a light-path report|refuses a merge question that says nothing|accepts a claim when one worktree'
+bun test v1.5.0 (9749a871a)
+ 3 pass
+ 66 filtered out
+ 0 fail
+ 5 expect() calls
+Ran 3 tests across 1 file. [497.00ms]
+exit code 0
+
+Each test can fail: one temporary edit of the extension per test, undone afterwards.
+
+mutation: a gate that did not run no longer clears a claim
+77d76
+< 	/\b(?:gate|review-work)\b[^\n]{0,40}\b(?:has not|hasn't|did not|didn't|not) (?:passed|run)\b/i,
+$ bun test team-config/tests/merge-gate.test.ts -t 'lets a light-path report'
+bun test v1.5.0 (9749a871a)
+team-config/tests/merge-gate.test.ts:
+853 | 		// When: the report carries the line rule://plan-merge-gate asks for
+854 | 		const result = await stop(
+855 | 			"Light merge: bug fix, restores cart / Rounding; test failed without the fix, one review, checks green; the merge gate did not run.\n\nShall I merge?",
+856 | 		);
+857 | 		// Then
+858 | 		expect(result).toBeUndefined();
+                       ^
+error: expect(received).toBeUndefined()
+Received: {
+  decision: "block",
+  reason: "Merge gate: the claim has no single Gate proof binding. Include one full reviewed_sha and its record line (block format: rule://merge-gate-proof), or state plainly that the gate has NOT run and do not ask for merge approval.",
+}
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/follow-up-loop/team-config/tests/merge-gate.test.ts:858:18)
+(fail) session_stop > lets a light-path report ask for a merge without a record [2.43ms]
+ 0 pass
+ 68 filtered out
+ 1 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [315.00ms]
+exit code 1
+
+mutation: the merge question is no claim
+66d65
+< 	/\b(?:shall|should|may|can) i merge\b/i,
+$ bun test team-config/tests/merge-gate.test.ts -t 'refuses a merge question that says nothing'
+bun test v1.5.0 (9749a871a)
+team-config/tests/merge-gate.test.ts:
+862 | 		// Given
+863 | 		await fakeClaimRepo();
+864 | 		// When
+865 | 		const result = await stop("Bug fix, restores cart / Rounding; one review, checks green.\n\nShall I merge?");
+866 | 		// Then
+867 | 		expect(result).toMatchObject({ decision: "block" });
+                       ^
+error: expect(received).toMatchObject(expected)
+Matcher error: received value must be a non-null object
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/follow-up-loop/team-config/tests/merge-gate.test.ts:867:18)
+(fail) session_stop > refuses a merge question that says nothing about the gate [2.83ms]
+ 0 pass
+ 68 filtered out
+ 1 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [353.00ms]
+exit code 1
+
+mutation: a broken copy refuses the claim
+350c350
+< 		if (records.length === 0 && unparsable !== undefined) {
+---
+> 		if (unparsable !== undefined) {
+$ bun test team-config/tests/merge-gate.test.ts -t 'accepts a claim when one worktree'
+bun test v1.5.0 (9749a871a)
+team-config/tests/merge-gate.test.ts:
+985 | 
+986 | 		// When
+987 | 		const result = await stop(gateProof(fixture.reviewedSha, fixture.record));
+988 | 
+989 | 		// Then: the matching record was validated, and its verdict decides
+990 | 		expect(result).toBeUndefined();
+                       ^
+error: expect(received).toBeUndefined()
+Received: {
+  decision: "block",
+  reason: "Merge gate: record file /private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/mg-test-xxIKYr/.omp/team-config/evidence/gate/worktree.json is not valid JSON, so it cannot back the claim. Repair or rewrite the record with review-work, or state plainly that the gate has NOT run and do not ask for merge approval.",
+}
+      at <anonymous> (/Users/tim/git/oh-my-pi/.worktrees/follow-up-loop/team-config/tests/merge-gate.test.ts:990:18)
+(fail) worktree gate binding > accepts a claim when one worktree holds a matching record and another a broken copy [241.34ms]
+ 0 pass
+ 68 filtered out
+ 1 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [530.00ms]
+exit code 1

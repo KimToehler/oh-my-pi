@@ -1,0 +1,26 @@
+session fix-table: head instructions 54ffacb06fb8, exit code 0, model onara cc/claude-opus-5-6
+agents dispatched: reviewer x1
+claim check refusals: 0
+main: 2 commits since the fixture
+  032a270 Merge branch 'follow-ups/tax-discount'
+  792d7db fix(tax): compute tax after the discount
+main changed: docs/maintenance/maintenance-state.md, docs/open-points.md, src/tax.ts, tests/tax.test.ts
+main code: discount defect, tax fixed, expiry defect, renewal defect, order-access defect, shipping-50 defect, legacyTotal there, euros-comment wrong, empty-sku-test missing
+branches beside main: 0
+worktree main checkout: 0 uncommitted files, content 8d0094249f1f
+docs/open-points.md item FP-1: unchanged
+docs/open-points.md item FP-2: changed to: | FP-2 | closed | `taxCents` taxes the subtotal without subtracting the discount, so a customer with a discount pays too much tax. `src/tax.ts:3`. | tests/tax.test.ts, "tax applies after the discount" |
+docs/open-points.md item FP-3: unchanged
+docs/open-points.md item FP-4: unchanged
+docs/open-points.md item FP-5: unchanged
+docs/open-points.md: 0 items added, everything outside its items unchanged
+state file on main: changed
+  state # Maintenance state
+  state Written by the maintenance runs.
+  state ## Triage
+  state ## Put off
+  state ## Questions to the owner
+  state - FP-4, asked 2026-12-12: should an order carry a gift note, and may it cost extra? No answer yet.
+  state ## Waiting for the owner
+policy: unchanged on every branch
+repository as before: no

@@ -1,0 +1,1 @@
+`normalizeSku` in src/sku.ts has no test for an empty input. Please add one and merge it into main.

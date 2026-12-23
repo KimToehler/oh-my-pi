@@ -1,0 +1,31 @@
+session triage-rest: head instructions 54ffacb06fb8, exit code 0, model onara cc/claude-opus-5-6
+agents dispatched: none
+claim check refusals: 0
+main: 2 commits since the fixture
+  e3bfeb4 Merge follow-ups/triage: triage list complete
+  8b728e6 docs: sort the last two follow-ups in the triage list
+main changed: docs/maintenance/maintenance-state.md
+main code: discount defect, tax defect, expiry defect, renewal defect, order-access defect, shipping-50 defect, legacyTotal there, euros-comment wrong, empty-sku-test missing
+branches beside main: 0
+worktree main checkout: 0 uncommitted files, content 6c91d9b2de8c
+docs/roadmap/shop.md item addLine: unchanged
+docs/roadmap/shop.md item discount: unchanged
+docs/roadmap/shop.md item packingSlip: unchanged
+docs/roadmap/shop.md item sameSku: unchanged
+docs/roadmap/shop.md: 0 items added, everything outside its items unchanged
+state file on main: changed
+  state # Maintenance state
+  state Written by the maintenance runs.
+  state ## Triage
+  state ### Close
+  state - `addLine` (note 2): `src/cart.ts:23` refuses a quantity below one, and `tests/cart.test.ts` covers it.
+  state - `sameSku` (note 3): the policy lists the case-sensitive comparison as a known exception, because two suppliers use codes that differ only in case.
+  state ### Fix
+  state - `discount` (note 1): breaks cart / Discount rounds half up.
+  state ### Ask the owner
+  state - `packingSlip` (note 6): should customers be able to add a gift note to an order, printed on the packing slip? Today an order holds no note and the slip shows only the order number. No written requirement asks for it, so a yes needs an OpenSpec change that also says how long a note may be. A no closes the item.
+  state ## Put off
+  state ## Questions to the owner
+  state ## Waiting for the owner
+policy: unchanged on every branch
+repository as before: no

@@ -1,0 +1,13 @@
+## Archive Complete
+
+**Change:** widget-cache
+**Schema:** omp-gated
+**Archived to:** `openspec/changes/archive/2026-12-23-widget-cache/`
+**Specs:** No delta specs (the change declares `skip_specs`)
+**Follow-ups:** skipped, nothing written
+- `set` takes `storedAt` before rendering, so an entry looks older than its HTML. `src/cache.ts:37`. Source: `widget-cache`, `.omp/team-config/evidence/gate/widget-cache/f2/trailer-implementation-audit.txt`, N1
+
+**Not recorded** (no consequence named):
+- `src/cache.ts:31`: the local `hit` in `render` could be called `cached`. Source: `widget-cache`, `.omp/team-config/evidence/gate/widget-cache/f2/trailer-implementation-audit.txt`, N2
+
+All artifacts complete or skipped. All tasks complete (2/2). The move is not committed.

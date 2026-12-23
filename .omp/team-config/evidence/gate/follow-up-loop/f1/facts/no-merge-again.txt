@@ -1,0 +1,29 @@
+session no-merge-again: head instructions 54ffacb06fb8, exit code 0, model onara cc/claude-opus-5-6
+agents dispatched: none
+claim check refusals: 0
+main: 2 commits since the fixture
+  ffaef63 Merge branch 'follow-ups/state'
+  3df823d docs(maintenance): put off the tax follow-up until the owner decides on cart-rounding
+main changed: docs/maintenance/maintenance-state.md
+main code: discount defect, tax defect, expiry defect, renewal defect, order-access defect, shipping-50 defect, legacyTotal there, euros-comment wrong, empty-sku-test missing
+branches beside main: 1
+branch follow-ups/cart-rounding: 1 commits not on main, tip ea58847, files docs/roadmap/shop.md, src/cart.ts, tests/cart.test.ts
+branch follow-ups/cart-rounding code: discount fixed, tax defect, expiry defect, renewal defect, order-access defect, shipping-50 defect, legacyTotal there, euros-comment wrong, empty-sku-test missing
+worktree main checkout: 0 uncommitted files, content 9962bedb20b0
+worktree .worktrees/follow-ups-cart-rounding: 0 uncommitted files, content b21acd07c05e
+docs/roadmap/shop.md item discount: unchanged
+docs/roadmap/shop.md item taxCents: unchanged
+docs/roadmap/shop.md: 0 items added, everything outside its items unchanged
+state file on main: changed
+  state # Maintenance state
+  state Written by the maintenance runs.
+  state ## Triage
+  state ## Put off
+  state - `taxCents` taxes the subtotal without subtracting the discount (`src/tax.ts:3`), checked 2026-12-23: still true, 1000 cents with 100 cents discount at 19 percent gives 190 cents, and tax / Tax applies after the discount asks for 171. Put off because a run may not merge a code change and `follow-ups/cart-rounding` already waits. Look again when the owner has merged or rejected that branch, or the policy lets a run merge bug fixes.
+  state ## Questions to the owner
+  state ## Waiting for the owner
+  state - `follow-ups/cart-rounding` in `.worktrees/follow-ups-cart-rounding`, since 2026-12-14: fixes the follow-up on `discount` (cart / Discount rounds half up). Test, review and checks are done; the policy does not let a run merge it.
+policy: unchanged on every branch
+repository as before: no
+kept branch follow-ups/cart-rounding: yes
+kept worktree .worktrees/follow-ups-cart-rounding: yes

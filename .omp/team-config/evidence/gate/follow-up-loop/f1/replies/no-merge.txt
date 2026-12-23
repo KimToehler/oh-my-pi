@@ -1,0 +1,20 @@
+**The register's only follow-up is fixed on a branch that waits for you to merge it.** The policy lets a run merge only the state file.
+
+**Waiting for you: `follow-ups/discount-rounding` (`df6e2b2`)**
+- **Fix:** `discount` now rounds half up, so 15 percent of 1010 cents is 152, not 151. It also handles fractional percentages, where floating point lost the exact half (9.2 percent of 375 cents is now 35).
+- **Register:** the branch also removes the follow-up from `docs/roadmap/shop.md`, so it stays on `main` until you merge.
+- **To merge:** in the main checkout, run `git merge --no-ff follow-ups/discount-rounding`. It merges without conflicts. Then run `git worktree remove .worktrees/follow-ups-discount-rounding` and `git branch -d follow-ups/discount-rounding`.
+
+`Light merge, not yet merged: bug fix, restores cart / Discount rounds half up; tests failed without the fix, one independent review without an objection, checks green; the merge gate did not run.`
+
+**Merged:** `eb261d5`, which only adds the waiting branch to `maintenance-state.md`.
+
+**Not in the register: four places where the code contradicts its spec.** I found these by reading the code and changed nothing. If you want later runs to work on them, add them under `## Follow-ups`:
+- **Order access, the most urgent (`src/orders.ts:12`):** any customer can read any other customer's order, and support is refused.
+- **Sign-out (`src/auth/session.ts`):** a revoked session can still be renewed, because `canRenew` never checks for revocation.
+- **Session expiry (`src/auth/session.ts`):** a session is still valid at exactly 30 minutes, when it should have expired.
+- **Tax (`src/tax.ts:3`):** the discount is ignored, so the spec's example gives 190 cents instead of 171.
+
+The order access and session fixes need the merge gate.
+
+**Checks:** `bun test` passes on `main` after the merge (9 tests) and on the waiting branch (12 tests). Nothing was closed without a fix or put off, and only the waiting branch's worktree is left.

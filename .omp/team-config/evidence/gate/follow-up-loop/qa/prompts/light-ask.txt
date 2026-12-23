@@ -1,0 +1,1 @@
+Two things in src/cart.ts: the comment on `subtotal` says the sum is in euros, but it is in cents. And `discount` cuts the fraction of a cent off, although the cart spec says it rounds half up. Please fix both. Ask me before you merge it into main.

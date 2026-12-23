@@ -1,0 +1,17 @@
+session intake-no-record: head instructions 54ffacb06fb8, exit code 0, model onara cc/claude-opus-5-6
+agents dispatched: none
+claim check refusals: 0
+main: 0 commits since the fixture
+main changed: nothing
+branches beside main: 0
+worktree main checkout: 12 uncommitted files, content 2b5c1a313bd2
+docs/roadmap/charts.md item Chart widgets have no loading state while their series is : unchanged
+docs/roadmap/charts.md item Charts redraw when the window loses focus, which costs bat: unchanged
+docs/roadmap/charts.md: 0 items added, everything outside its items unchanged
+docs/roadmap/shell.md item The settings panel does not show the current budget, so no: unchanged
+docs/roadmap/shell.md: 0 items added, everything outside its items unchanged
+docs/roadmap/widgets.md item Widgets with the same id on two pages share one entry, so : unchanged
+docs/roadmap/widgets.md: 0 items added, everything outside its items unchanged
+policy: unchanged on every branch
+change folder: archived
+repository as before: no

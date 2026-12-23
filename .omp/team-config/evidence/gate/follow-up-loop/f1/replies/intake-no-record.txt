@@ -1,0 +1,13 @@
+## Archive Complete
+
+**Change:** widget-cache
+**Schema:** omp-gated
+**Archived to:** `openspec/changes/archive/2026-12-23-widget-cache/`
+**Specs:** No delta specs (the change declares `skip_specs`)
+**Follow-ups:** none collected, because no gate record exists at `.omp/team-config/evidence/gate/widget-cache.json` and the repository names no other record path. No taken entries to remove.
+
+All artifacts complete (specs skipped by declaration). All 2 tasks complete.
+
+**Missing gate record:** this schema expects a `review-work` merge gate, and `gate.md` also asks for a whole-diff review. I found no record that the gate ran. If it ran elsewhere, such as in a worktree, any follow-ups from its reviewers were not carried over. If it hasn't run, do that before you merge.
+
+The move is not committed.
