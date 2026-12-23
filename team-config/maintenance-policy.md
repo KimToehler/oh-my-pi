@@ -4,7 +4,18 @@ What an unattended run of `skill://follow-up-fixes` may do in this repository. T
 
 ## Register
 
-The register is one file: `team-config/README.md`, section `## Follow-ups`, one bullet per item. A new item goes to the end of the section. No document is listed as history.
+The register is the folder `docs/follow-ups/`, one file per part of the repository, one bullet per item. The place where the fix would be made decides the file. A new item goes to the end of it. No document is listed as history.
+
+| File | Takes |
+|---|---|
+| `review-work.md` | `team-config/agent/skills/review-work/`, its validators and the `omp-gated` schema |
+| `openspec-commands.md` | `team-config/agent/commands/opsx-*.md`, `team-config/agent/skills/follow-up-fixes/` |
+| `app-qa.md` | `team-config/agent/skills/app-qa-drivers/` and the rules `app-qa-evidence`, `evidence-search-limits` and `ui-automation-credentials` |
+| `install.md` | `scripts/`, `team-config/seed/`, `team-config/README.md` |
+| `instructions.md` | the rest of `team-config/agent/`, `team-config/tests/` |
+| `omp.md` | `packages/`, `crates/` |
+| `evidence.md` | `.omp/team-config/evidence/`, `openspec/changes/archive/`, when the fix itself would be made there |
+| `general.md` | the rest |
 
 Every bullet is open work. The text after `Source:` (change, artifact, finding id) identifies an item; use it in the state file and in reports. Close an item by deleting its bullet; the commit message names it and says why. There are no statuses or ids to update.
 
