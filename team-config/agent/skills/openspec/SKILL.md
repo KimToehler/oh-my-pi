@@ -10,7 +10,7 @@ Two planning paths exist. Pick one before writing any plan; the user should not 
 ## Decide
 
 1. **Is there an OpenSpec root?** Run `openspec context --json` in the working directory (prefix `DO_NOT_TRACK=1 OPENSPEC_TELEMETRY=0`). `"root": null` or a missing `openspec` CLI means no. Never create `openspec/` or run `openspec init` to get one.
-2. **Does the request change observable behaviour?** A new feature, a changed contract, output, API, UI flow or error is a behaviour change. A rename, typo, comment, config value, dependency bump, or a one-file fix that restores specified behaviour is a small change.
+2. **Does the request change observable behaviour?** A new feature, a changed contract, output, API, UI flow or error is a behaviour change. A rename, typo, comment, config value, dependency bump, or a fix that restores a written requirement is a small change; `rule://plan-merge-gate`, section "The light path for small changes", says what it needs before it merges.
 
 | Situation | Path |
 |---|---|

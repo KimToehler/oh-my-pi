@@ -1,10 +1,10 @@
 ---
-description: Read before writing or proposing any plan. Every feature plan that will be merged carries the final verification wave (F1, F2) and a `## Merge gate` section, including the abort-rule fields, that validate-gate-record.mjs --plan-only accepts
+description: Read before writing or proposing any plan, and before merging a small change without one (the light path). Every feature plan that will be merged carries the final verification wave (F1, F2) and a `## Merge gate` section, including the abort-rule fields, that validate-gate-record.mjs --plan-only accepts
 ---
 
 # Plans carry their merge gate
 
-A plan for work that will be merged (not a throwaway spike) ends with these two sections, in
+A plan for work that will be merged (not a throwaway spike or a change on the light path below) ends with these two sections, in
 this shape. The `merge-gate` extension runs `validate-gate-record.mjs --plan-only` on every
 proposed plan and refuses the proposal until it passes; the criteria check runs again at merge
 time, after reviewers were paid for, so get it right at plan time.
@@ -82,12 +82,41 @@ Every class is derived from the behaviour and reach of the delivered change, nev
   separately, because plan review rejects such a plan without the cut or that reason
   (`plan-review-process.md`, PROCESS 3).
 
-## Opting out
+## The light path for small changes
 
-Small changes that will not go through a merge gate (spikes, one-file fixes merged under the
-direct-commit exception) skip both sections and carry this one line instead:
-`- Merge gate: not applicable (<reason>)`. It counts only as a top-level bullet outside code fences
-and HTML comments; quoting it inside a fence or nesting it under another bullet does not opt out.
+The gate costs a plan, QA rows and a bound record, which is more than most small fixes are worth.
+These changes may merge without it, on the evidence their kind needs:
+
+| Change | Needs before the merge |
+|---|---|
+| missing test, dead code, comment, rename, all without a behaviour change | green checks |
+| bug fix that restores a written requirement | green checks, a test seen failing without the fix, one independent review without an open objection |
+| anything in a mandatory class, or on a surface the repository protects | the merge gate; an unattended run prepares it and the owner decides |
+| changed or new behaviour | an OpenSpec change, or a plan with its merge gate where the repository has no OpenSpec |
+
+- **The strictest row decides for the whole group.** Size does not count: one line that changes who
+  may read another user's data is in a mandatory class.
+- **A written requirement** stands in a spec or, where no spec covers the behaviour, in the
+  repository's documented contract. What the code seems to intend, or what the request expects, is
+  not one: without a requirement nobody can check the fix against anything but its author's opinion,
+  so it counts as changed behaviour. Say which path it needs instead of merging it.
+- **The independent review** is one fresh `reviewer` subagent that did not write the fix. Give it the
+  requirement, the diff and the failing and the passing test output, and ask whether the fix is right
+  and complete and whether the change belongs on this path. After an objection, fix it and have a
+  reviewer check again, or take the group off the light path.
+- A repository rule that asks for more wins.
+
+A light change needs no plan and no gate record. Say in the reply that merges it, or that asks to,
+what it was: the kind, the requirement a fix restores, the evidence, and that the gate did not run.
+The owner should not take it for a gated change, and the claim check refuses a merge question that
+says nothing about the gate. For example:
+
+`Light merge: bug fix, restores cart / Rounding; test failed without the fix, one review, checks green; the merge gate did not run.`
+
+When there is a plan all the same, for such a change or for a spike, it skips both sections and
+carries this one line instead: `- Merge gate: not applicable (<reason>)`. It counts only as a
+top-level bullet outside code fences and HTML comments; quoting it inside a fence or nesting it under
+another bullet does not opt out.
 A plan MUST NOT carry both the opt-out and feature-specific criteria, because the validator rejects
 the combination.
 
