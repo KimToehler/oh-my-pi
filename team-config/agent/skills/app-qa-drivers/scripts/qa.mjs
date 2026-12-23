@@ -1427,6 +1427,16 @@ function laneRoutes(command, args, repoConfig) {
 /** POSIX single quoting of one argv element: the remote shell receives exactly these bytes. */
 const shq = (s) => `'${String(s).replaceAll("'", "'\\''")}'`;
 
+/** Hands each line of the child's stdout and stderr to `onLine(line, 'out' | 'err')`. */
+function streamLines(child, onLine) {
+  for (const [name, stream] of [['out', child.stdout], ['err', child.stderr]]) {
+    const sink = lineSink((line) => onLine?.(line, name));
+    stream.setEncoding('utf8');
+    stream.on('data', (c) => sink.push(c));
+    stream.on('end', () => sink.end());
+  }
+}
+
 /** Runs a command without a shell; each stdout and stderr line goes to `onLine(line, 'out' | 'err')`. */
 function runStreaming(cmd, args, { cwd, env, input, onLine } = {}) {
   return new Promise((done) => {
@@ -1440,12 +1450,7 @@ function runStreaming(cmd, args, { cwd, env, input, onLine } = {}) {
     child.on('error', (error) => done({ status: -1, error }));
     child.stdin.on('error', () => {});
     child.stdin.end(input);
-    for (const [name, stream] of [['out', child.stdout], ['err', child.stderr]]) {
-      const sink = lineSink((line) => onLine?.(line, name));
-      stream.setEncoding('utf8');
-      stream.on('data', (c) => sink.push(c));
-      stream.on('end', () => sink.end());
-    }
+    streamLines(child, onLine);
     child.on('close', (code) => done({ status: code ?? -1 }));
   });
 }
@@ -1465,6 +1470,69 @@ async function killPid(pid) {
       if (!alive(pid)) return;
     }
   }
+}
+
+// ---------- vm lane: a build's process group (openspec change vm-up-guards, designs D3 and D4) ----------
+
+/** The id of this boot, or null when it cannot be read. */
+function bootSession() {
+  const r = run(which('sysctl') ?? '/usr/sbin/sysctl', ['-n', 'kern.bootsessionuuid']);
+  return (!r.error && r.status === 0 && r.stdout.trim()) || null;
+}
+
+/**
+ * Every process but the zombies as `{ pid, pgid, started }`, or null when the list cannot be read. A start time is recorded
+ * by one command and compared by another, so its language and time zone are fixed here.
+ */
+function processList() {
+  const r = run('ps', ['-Ao', 'pid=,pgid=,stat=,lstart='], { env: { ...process.env, LC_ALL: 'C', TZ: 'UTC' } });
+  if (r.error || r.status !== 0) return null;
+  const rows = r.stdout.split('\n').filter((line) => line.trim()).map((line) => /^\s*(\d+)\s+(\d+)\s+(\S+)\s+(\S.*?)\s*$/.exec(line));
+  if (rows.length === 0 || rows.includes(null)) return null;
+  return rows.filter(([, , , stat]) => !stat.startsWith('Z')).map(([, pid, pgid, , started]) => ({ pid: Number(pid), pgid: Number(pgid), started }));
+}
+
+/** What a lease records of a build whose process `pgid` leads its own group. Throws when it cannot be looked up. */
+function buildRecord(pgid) {
+  const started = processList()?.find((p) => p.pid === pgid)?.started;
+  const boot = bootSession();
+  if (!started || !boot) throw new Error('the start time of the build process or the boot session cannot be read');
+  return { pgid, started, boot };
+}
+
+/** The number of processes in a recorded build's group, 0 when its id was reused, null when the list cannot be read. */
+function buildMembers(build) {
+  const list = processList();
+  if (list === null) return null;
+  const leader = list.find((p) => p.pid === build.pgid);
+  if (leader && leader.started !== build.started) return 0;
+  return list.filter((p) => p.pgid === build.pgid).length;
+}
+
+/**
+ * Ends the process group of a recorded build: 'none' when no process of it was left, 'ended', or 'left' when one stays
+ * alive or the group cannot be looked up. A group id that belongs to another process since is never signalled.
+ */
+async function endBuild(build) {
+  const boot = bootSession();
+  if (boot === null) return 'left';
+  if (boot !== build.boot) return 'none';
+  let members = buildMembers(build);
+  if (members === 0) return 'none';
+  for (const signal of ['SIGTERM', 'SIGKILL']) {
+    // Without a list there is no proof that the group is still the build's.
+    if (members === null) return 'left';
+    try {
+      process.kill(-build.pgid, signal);
+    } catch {}
+    const end = Date.now() + 2000;
+    do {
+      await pause(50);
+      members = buildMembers(build);
+      if (members === 0) return 'ended';
+    } while (Date.now() < end);
+  }
+  return 'left';
 }
 
 // ---------- vm lane: lume and ssh ----------
@@ -1646,6 +1714,10 @@ function withTable(fn) {
   }
 }
 
+/** `build` is the running build of a `starting` lease; leases without one do not have the key. */
+const validBuild = (b) =>
+  isObject(b) && Number.isInteger(b.pgid) && b.pgid > 1 && [b.started, b.boot].every((s) => typeof s === 'string' && s !== '');
+
 function validLease(l) {
   return (
     isObject(l) &&
@@ -1657,7 +1729,8 @@ function validLease(l) {
     (l.worktree === null || typeof l.worktree === 'string') &&
     (l.holder === null || Number.isInteger(l.holder)) &&
     isObject(l.inputs) &&
-    (l.forward === null || (isObject(l.forward) && Number.isInteger(l.forward.pid) && Number.isInteger(l.forward.port)))
+    (l.forward === null || (isObject(l.forward) && Number.isInteger(l.forward.pid) && Number.isInteger(l.forward.port))) &&
+    (l.build === undefined || l.build === null || validBuild(l.build))
   );
 }
 
@@ -1724,8 +1797,16 @@ const ago = (ms) => {
 
 const holderOf = (n, l) => `slot ${n}: ${l.worktree ?? 'no worktree'} (${l.state}${l.holder ? `, pid ${l.holder}` : ''}, last used ${ago(l.lastUsed)})`;
 
-/** Ends one slot's teardown: only the closer, with its clone gone from `lume ls`, removes the slot. */
-async function finishTeardown(n, { clone, forward }) {
+/** Ends one slot's teardown: only the closer, with a dead vm up's build ended and the clone gone from `lume ls`, removes the slot. */
+async function finishTeardown(n, { clone, forward, build }) {
+  if (build) {
+    const end = await endBuild(build);
+    if (end === 'left') {
+      say(`lane: slot-${n}: the build of a dead vm up (process group ${build.pgid}) still runs or cannot be looked up; the slot stays until it is gone`);
+      return false;
+    }
+    if (end === 'ended') say(`lane: ended the build a dead vm up left for slot-${n} (process group ${build.pgid})`);
+  }
   if (forward) await killPid(forward.pid);
   const r = await destroyClone(clone);
   if (!r.ok) {
@@ -1791,7 +1872,7 @@ async function sweep() {
       if (l.holder !== null && alive(l.holder)) continue;
       const why = `${l.state} lease of dead pid ${l.holder ?? 'unknown'}`;
       writeLease(n, { ...l, state: 'closing', holder: process.pid });
-      torn.push({ n, clone: l.clone, forward: l.forward, why });
+      torn.push({ n, clone: l.clone, forward: l.forward, build: l.build, why });
     }
   });
   let ok = true;
@@ -2030,8 +2111,42 @@ async function waitForSsh(lane, clone, known = null, logFrom = null, seconds = 1
   return {};
 }
 
-/** Runs each target's build on the host without a shell; the output is kept in memory as redacted last lines only. */
-async function runBuilds(ctx, targets, port) {
+/** Writes (or, without `build`, removes) the running build of this vm up's lease. */
+function setBuild(n, build) {
+  withTable(() => {
+    const { lease } = readSlot(n);
+    if (lease?.state !== 'starting' || lease.holder !== process.pid) throw new Error(`slot-${n} is no longer held by this vm up`);
+    const { build: _old, ...rest } = lease;
+    writeLease(n, build ? { ...rest, build } : rest);
+  });
+}
+
+/** Waits for the line that says the lease names this process group, then becomes the build; without the line it ends. */
+const BUILD_GATE = 'read -r go || exit 125; exec "$@"';
+
+/** Runs one build command in its own process group, recorded in slot N's lease before the command starts. */
+async function runBuild(n, argv, { cwd, onLine }) {
+  const child = spawn('/bin/sh', ['-c', BUILD_GATE, 'sh', ...argv], { cwd, stdio: ['pipe', 'pipe', 'pipe'], detached: true });
+  const error = new Promise((ok) => child.once('error', ok));
+  const closed = new Promise((ok) => child.once('close', (code) => ok(code ?? -1)));
+  child.stdin.on('error', () => {});
+  if (child.pid === undefined) return { error: await error };
+  streamLines(child, onLine);
+  try {
+    setBuild(n, buildRecord(child.pid));
+  } catch (e) {
+    child.stdin.end();
+    await closed;
+    throw e;
+  }
+  child.stdin.end('go\n');
+  const status = await closed;
+  setBuild(n, null);
+  return { status };
+}
+
+/** Runs each target's build on the host; its argv reaches the command as given. The output is kept in memory as redacted last lines only. */
+async function runBuilds(ctx, n, targets, port) {
   const tail = [];
   const keep = (line) => {
     tail.push(redact(line, redactValues));
@@ -2040,7 +2155,7 @@ async function runBuilds(ctx, targets, port) {
   for (const target of targets) {
     const { build, artifact } = ctx.config.vm[target];
     const argv = build.argv.map((a) => a.replaceAll('{port}', String(port)));
-    const r = await runStreaming(argv[0], argv.slice(1), { cwd: join(ctx.root, build.cwd), onLine: keep });
+    const r = await runBuild(n, argv, { cwd: join(ctx.root, build.cwd), onLine: keep });
     const failure = r.error ? `cannot start ${argv[0]}` : r.status !== 0 ? `${target} build exited ${r.status}` : !existsSync(join(ctx.root, artifact)) ? `${target} build left no ${artifact}` : null;
     if (failure) return { failure, tail };
   }
@@ -2256,7 +2371,7 @@ async function vmUp(ctx, args, lane) {
       else if (admission.mode === 'recreate') say(`lane: a routed command of this lease ended on the host without finishing (pid ${old.orphaned.join(', ')}) and may still run in ${old.clone}; deleted ${old.clone} to recreate it`);
       else say(`lane: deleted the orphan clone ${clone} before taking slot ${n}`);
     }
-    const built = await runBuilds(ctx, targets, port);
+    const built = await runBuilds(ctx, n, targets, port);
     if (built.failure) {
       for (const line of built.tail) say(line);
       say(`vm up: ${built.failure}`);

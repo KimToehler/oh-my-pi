@@ -400,11 +400,25 @@ out('+-o Root  <class IORegistryEntry, id 0x100000100, retain 31>\\n    {\\n    
 `,
   ps: `
 log({ tool: 'ps', argv });
+// The query of a build's process group reads the real list, unless st.groups replaces it (null: unreadable). st.immortal names
+// a file: the first pid in it leads a group with one more member, which nothing can end.
+if (argv[1] === 'pid=,pgid=,stat=,lstart=') {
+  if (st.groups === null) process.exit(1);
+  const real = () => require('child_process').spawnSync('/bin/ps', argv, { encoding: 'utf8', maxBuffer: 1 << 26 }).stdout.trimEnd();
+  const extra = st.immortal && fs.existsSync(st.immortal) ? '\\n9999999 ' + fs.readFileSync(st.immortal, 'utf8').split('\\n')[0] + ' S Thu Jan  1 00:00:00 1970' : '';
+  out((st.groups ? st.groups.join('\\n') : real()) + extra);
+  process.exit(0);
+}
 out(st.ps.join('\\n'));
 `,
   // `sysctl -n hw.ncpu vm.loadavg`: st.ncpu (default 8) and the next of st.loads (default 1), the last one repeating.
   sysctl: `
 log({ tool: 'sysctl', argv });
+// This boot's id: the real one unless st.boot is set.
+if (argv[1] === 'kern.bootsessionuuid') {
+  out(st.boot ?? require('child_process').spawnSync('/usr/sbin/sysctl', argv, { encoding: 'utf8' }).stdout.trim());
+  process.exit(0);
+}
 const loads = st.loads ?? [1];
 const load = loads.length > 1 ? loads.shift() : loads[0];
 st.loads = loads;
@@ -592,6 +606,7 @@ const PRELOAD_WRITES = join(HERE, 'qa-test-preload-writes.mjs');
 const PRELOAD_LOCKPAUSE = join(HERE, 'qa-test-preload-lockpause.mjs');
 const PRELOAD_DHCP = join(HERE, 'qa-test-preload-dhcp.mjs');
 const PRELOAD_ORPHAN = join(HERE, 'qa-test-preload-orphanblock.mjs');
+const PRELOAD_BUILD = join(HERE, 'qa-test-preload-buildblock.mjs');
 const layouts = [];
 const procs = [];
 
@@ -679,6 +694,8 @@ function laneLayout({ backend = true, lane = {}, noLane = false, extraFakes = []
   writeFileSync(L.control, JSON.stringify({ print: {}, artifacts: BUILD_ARTIFACTS }));
   L.setControl = (patch) => patchJson(L.control, patch);
   L.builds = () => (existsSync(`${L.control}.runs`) ? readFileSync(`${L.control}.runs`, 'utf8').split('\n').filter(Boolean).map(JSON.parse) : []);
+  /** The pids of the builds and their children, in the order they started. */
+  L.buildPids = () => (existsSync(`${L.control}.pids`) ? readFileSync(`${L.control}.pids`, 'utf8').split('\n').filter(Boolean).map(Number) : []);
   L.holds = join(L.root, 'holds');
   mkdirSync(L.holds);
   L.lumeFile = join(L.root, 'lume-state.json');
@@ -736,6 +753,7 @@ function laneLayout({ backend = true, lane = {}, noLane = false, extraFakes = []
   L.sshFile = join(L.root, 'ssh-state.json');
   writeFileSync(L.sshFile, JSON.stringify({ guestDir: L.guest.home, env: L.guestEnv }));
   L.setSsh = (patch) => patchJson(L.sshFile, patch);
+  L.fake('sysctl');
   fakeFile('lume', 'lume.cjs', L.bin);
   fakeFile('ssh', 'ssh.cjs', L.bin);
   fakeFile('tar', 'tar.cjs', L.bin);
@@ -4447,4 +4465,169 @@ test('up-start: Negative control', async () => {
   const limit = none.lines.find((l) => l.includes('at most two macOS VMs'));
   assert.match(limit ?? '', /lists no other/, outputOf(none));
   assert.doesNotMatch(limit, /app-qa-/);
+});
+
+/** Kills a `vm up` with SIGKILL once its build and that build's child run, and returns their pids. */
+async function killedDuringBuild(L, targets = ['ios']) {
+  const up = startQa(L, ['vm', 'up', ...targets]);
+  await waitFor(`${L.control}.held`);
+  up.child.kill('SIGKILL');
+  await up.done;
+  return L.buildPids();
+}
+const bootId = () => spawnSync('/usr/sbin/sysctl', ['-n', 'kern.bootsessionuuid'], { encoding: 'utf8' }).stdout.trim();
+const startedAt = (pid) => spawnSync('/bin/ps', ['-o', 'lstart=', '-p', String(pid)], { encoding: 'utf8', env: { LC_ALL: 'C', TZ: 'UTC' } }).stdout.trim();
+
+test('build-orphan: Killed during a build', async () => {
+  // Recovered by the same worktree's vm up.
+  const L = laneLayout();
+  L.setControl({ hold: true, child: { ios: { ignoreTerm: true, output: 'file' } } });
+  const old = await killedDuringBuild(L);
+  assert.equal(old.length, 2);
+  assert.ok(old.every(isAlive), 'the build outlives its killed vm up');
+  L.setControl({ hold: false, child: {}, artifacts: { ...BUILD_ARTIFACTS, ios: { path: 'build/App.app', files: { 'Info.plist': 'new build\nbundle=eu.onara.app.test\n' } } } });
+  const r = await L.up(['ios']);
+  assert.equal(r.status, 0, outputOf(r));
+  assert.deepEqual(L.builds()[1].alive, [], 'no process of the old build runs when the new one starts');
+  assert.ok(!old.some(isAlive));
+  assert.match(r.stdout, new RegExp(`ended the build .*slot-1 .*${old[0]}`));
+  assert.equal(readFileSync(join(L.guestCopy, 'build', 'App.app', 'Info.plist'), 'utf8'), 'new build\nbundle=eu.onara.app.test\n');
+
+  // Recovered by the same worktree's vm down and by another worktree's vm up.
+  for (const [args, inOther] of [[['vm', 'down'], false], [['vm', 'up', 'ios'], true]]) {
+    const M = laneLayout();
+    M.setControl({ hold: true });
+    const [build] = await killedDuringBuild(M);
+    assert.ok(isAlive(build));
+    M.setControl({ hold: false });
+    const s = await runQa(M, args, { cwd: inOther ? wtOf(M, 'b') : M.repo });
+    assert.equal(s.status, 0, `${args.join(' ')}: ${outputOf(s)}`);
+    assert.equal(isAlive(build), false, args.join(' '));
+    assert.match(s.stdout, /ended the build /);
+    if (inOther) assert.deepEqual(M.builds()[1].alive, []);
+  }
+});
+
+test('build-orphan: Only a child of the build is left', async () => {
+  const L = laneLayout();
+  // The refresh of a clone that exists, so freeing the slot deletes it and the test can look at that moment.
+  L.stage({ forward: false });
+  L.setControl({ hold: true, child: { ios: { ignoreTerm: true, output: 'file' } } });
+  const [build, child] = await killedDuringBuild(L);
+  process.kill(build, 'SIGKILL');
+  await waitUntil(() => !isAlive(build));
+  assert.ok(isAlive(child));
+  L.hold('delete');
+  const status = startQa(L, ['vm', 'status']);
+  await waitFor(L.held('delete'));
+  assert.deepEqual(L.slots(), ['slot-1']);
+  assert.equal(isAlive(child), false, 'the child is gone before the clone is deleted and the slot freed');
+  L.release('delete');
+  const r = await status.done;
+  assert.equal(r.status, 0, outputOf(r));
+  assert.match(r.stdout, /ended the build /);
+  assert.deepEqual(L.slots(), []);
+});
+
+test('build-orphan: Killed before the build was recorded', async () => {
+  const L = laneLayout();
+  const marker = join(L.root, 'build-blocked');
+  const up = startQa(L, ['vm', 'up', 'ios'], {
+    env: { QA_TEST_BLOCK_MARKER: marker, QA_TEST_BLOCK_RELEASE: join(L.root, 'never') },
+    argv0: (script, args) => [NODE, ['--import', PRELOAD_BUILD, script, ...args]],
+  });
+  await waitUntil(() => existsSync(marker) && readFileSync(marker, 'utf8') !== '');
+  const pid = Number(readFileSync(marker, 'utf8'));
+  assert.equal(L.lease(1).build, undefined);
+  up.child.kill('SIGKILL');
+  await up.done;
+  await waitUntil(() => !isAlive(pid));
+  assert.equal(L.builds().length, 0, 'the build command never runs');
+  const r = await runQa(L, ['vm', 'status']);
+  assert.equal(r.status, 0, outputOf(r));
+  assert.deepEqual(L.slots(), []);
+});
+
+test('build-orphan: Sweep killed while ending a build', async () => {
+  const L = laneLayout();
+  L.setControl({ hold: true, child: { ios: { ignoreTerm: true, output: 'file' } } });
+  const old = await killedDuringBuild(L);
+  const first = startQa(L, ['vm', 'status']);
+  // SIGTERM ends the build's own process at once; the child ignores it, so the sweep is in its two seconds of waiting.
+  await waitUntil(() => !isAlive(old[0]));
+  first.child.kill('SIGKILL');
+  await first.done;
+  assert.ok(isAlive(old[1]));
+  assert.equal(L.lease(1).state, 'closing');
+  const r = await runQa(L, ['vm', 'status']);
+  assert.equal(r.status, 0, outputOf(r));
+  assert.equal(isAlive(old[1]), false);
+  assert.deepEqual(L.slots(), []);
+});
+
+/** A dead `vm up`'s lease that names `build`; its clone does not exist. */
+async function plantOrphan(L, build) {
+  const lease = L.stage({ state: 'starting', holder: await deadPid(), targets: [], forward: false });
+  L.setLume({ vms: L.lume().vms.filter((v) => v.name !== lease.clone) });
+  L.writeLease(1, { ...lease, build });
+}
+
+test('build-orphan: Build that cannot be ended', async () => {
+  const L = laneLayout();
+  const pgid = await deadPid();
+  const build = { pgid, started: 'Thu Dec 24 08:00:00 2026', boot: 'BOOT-1' };
+  await plantOrphan(L, build);
+  // A member that SIGKILL does not end, a list that cannot be read, and a list with a line it does not understand.
+  for (const groups of [[`${pgid + 1} ${pgid} U Thu Dec 24 08:00:01 2026`], null, ['garbage']]) {
+    L.set({ boot: 'BOOT-1', groups });
+    const r = await runQa(L, ['vm', 'status']);
+    assert.equal(r.status, 2, outputOf(r));
+    assert.match(outputOf(r), new RegExp(`slot-1.*${pgid}`), outputOf(r));
+    assert.deepEqual(L.slots(), ['slot-1']);
+    assert.deepEqual(L.lease(1).build, build);
+  }
+  // Only a zombie is left: the build is gone.
+  L.set({ groups: [`${pgid + 1} ${pgid} Z Thu Dec 24 08:00:01 2026`] });
+  assert.equal((await runQa(L, ['vm', 'status'])).status, 0);
+  assert.deepEqual(L.slots(), []);
+});
+
+test('build-orphan: Negative control', async () => {
+  // A live vm up keeps its build while another worktree runs vm status and vm up.
+  const L = laneLayout();
+  const wtB = wtOf(L, 'b');
+  L.setControl({ hold: true });
+  const a = startQa(L, ['vm', 'up', 'ios']);
+  await waitFor(`${L.control}.held`);
+  const [build] = L.buildPids();
+  assert.equal((await runQa(L, ['vm', 'status'], { cwd: wtB })).status, 0);
+  const b = startQa(L, ['vm', 'up', 'ios'], { cwd: wtB });
+  await waitUntil(() => L.builds().length === 2);
+  assert.ok(isAlive(build));
+  // Both would stage into the one fake guest, so only the first goes on.
+  b.child.kill('SIGKILL');
+  await b.done;
+  releaseBuilds(L);
+  const ra = await a.done;
+  assert.equal(ra.status, 0, outputOf(ra));
+
+  // The recorded group id belongs to another process since: in the same boot, then with its own start time after a restart.
+  for (const reused of [{ started: 'Thu Jan  1 00:00:00 1970' }, { boot: 'ANOTHER-BOOT' }]) {
+    const M = laneLayout();
+    const other = background();
+    await plantOrphan(M, { pgid: other, started: startedAt(other), boot: bootId(), ...reused });
+    const r = await runQa(M, ['vm', 'status']);
+    assert.equal(r.status, 0, outputOf(r));
+    assert.ok(isAlive(other), JSON.stringify(reused));
+    assert.deepEqual(M.slots(), []);
+    assert.doesNotMatch(r.stdout, /ended the build/);
+  }
+
+  // The lease of a vm up from before builds were recorded.
+  const N = laneLayout();
+  N.stage({ state: 'starting', holder: await deadPid(), targets: [], forward: false });
+  const old = await runQa(N, ['vm', 'status']);
+  assert.equal(old.status, 0, outputOf(old));
+  assert.match(old.stdout, /starting lease of dead pid/);
+  assert.deepEqual(N.slots(), []);
 });
