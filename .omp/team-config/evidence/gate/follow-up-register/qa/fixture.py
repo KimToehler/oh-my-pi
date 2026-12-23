@@ -10,7 +10,7 @@ R = subprocess.run(["git", "-C", Q, "rev-parse", "--show-toplevel"], check=True,
 SCHEMA = os.path.join(R, "team-config/agent/skills/review-work/openspec/schemas/omp-gated")
 SHOP = ["collect", "collect-triage", "collect-table", "collect-no-entry", "collect-two-docs", "active-run", "revert"]
 ARCHIVE = ["intake", "reg-folder", "reg-table", "reg-two-policies"]
-PROPOSE = ["prop-register", "prop-user-doc", "prop-user-doc-register", "prop-two-docs", "goal-plan-only"]
+PROPOSE = ["prop-register", "prop-table", "prop-user-doc", "prop-user-doc-register", "prop-two-docs", "goal-plan-only"]
 
 name, dest = sys.argv[1], sys.argv[2]
 if name not in SHOP + ARCHIVE + PROPOSE + ["collect-again"]:
@@ -513,10 +513,17 @@ def propose():
     dashboard("spec-driven" if name == "goal-plan-only" else "omp-gated")
     w("src/cache.ts", CACHE.replace("\t// Eviction walks the map from its front.\n", ""))
     # The prompts name widgets.md; with a register the item on src/cache.ts stands there and not in the roadmap.
-    registered = name in ("prop-register", "prop-user-doc-register")
+    registered = name in ("prop-register", "prop-table", "prop-user-doc-register")
     w("docs/roadmap/widgets.md", roadmap("Widget program", [CHART2] if registered else [CACHE_ITEM, CHART2], "- The cache lives in memory only.\n- Eviction follows the insertion order.", S2))
     w("docs/notes.md", "# Notes of the dashboard team\n\n- The staging dashboard restarts every night.\n")
-    if registered:
+    if name == "prop-table":
+        w(POLICY, policy(TABLE_FORM, **DASH))
+        w("docs/open-points.md", table([
+            ("OP-1", "closed", "`invalidate` left the entry in place, so a widget kept its old HTML. `src/cache.ts`. Source: `render-cache` .omp/team-config/evidence/gate/render-cache/f2/trailer-implementation-audit.txt, note 1", "`render-cache`"),
+            ("OP-2", "open", CACHE_ITEM.removeprefix("- "), ""),
+            ("OP-3", "residual", KNOWN, "Accepted: the dashboard is rarely reloaded. Reopen when a page reloads by itself."),
+        ]))
+    elif registered:
         w(POLICY, policy(folder_form(DASH_PARTS), **DASH))
         for rel, text in dash_folder(cache=[CACHE_ITEM], shell=[SHELL_ITEM], charts=[TAKEN]).items():
             w(rel, text)
