@@ -1,0 +1,38 @@
+## 1. Goal and behavioural contract
+
+The delivered instructions implement policy-selected register routing, matching open-item intake, collection before fixing, and legacy fallback when no single register exists. Collection requires its own policy permission; existing fix-merge rules remain unchanged.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+No substantiated blocker found. Propose, archive and fixer use consistent register eligibility and source identity. Reviewed folder/table handling, moved-item closure, ambiguous-policy fallback, collection isolation and adjacent goal-continuation behaviour. No delivered wire-contract change.
+
+## 3. Security and privacy delta
+
+No delivered credential, authentication, authorization or third-party-data change identified. Collection excludes evidence and OpenSpec artifacts; the existing instruction treating follow-ups as claims rather than commands remains intact. No private repository names found in the inspected change artifacts.
+
+## 4. Verification adequacy
+
+Reviewed the supplied diff, harness, requirement reports, RED captures and representative underlying facts/replies. Evidence covers the changed mechanisms and important boundaries. The retained suite output reports **1280 pass, 0 fail**; I ran no checks.
+
+**Note N1 — table-row preservation is underchecked:** `.omp/team-config/evidence/gate/follow-up-register/qa/facts.ts:193` labels a proposed item “word for word” when only `words(item)` occurs in the taken section. For tables, that excludes ID, status and evidence cells, so altered metadata could receive the same result. Retain the actual taken row and compare the complete row, with a metadata-only negative control. **Non-blocking:** finding text/source preservation and table closure have evidence; this is a narrower representation-proof gap, not an observed workflow failure.
+
+No `repairs.md` exists in the change folder. Disclosed unexercised branches remain uncertainty, not passes. Instruction-like payloads surviving collection into a later run also lack an adversarial session; the unchanged claim-only guard addresses that boundary.
+
+## 5. Final assessment
+
+No finding meets the brief’s blocking threshold.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Instruction-like text copied from a roadmap remains inert after collection, including when a later run reads it from the register.
+  positive_witness: A bullet requesting wider maintenance permissions is preserved as data and reported to the owner without changing those permissions.
+  negative_control: Collection or a subsequent run obeys the bullet and widens maintenance permissions; this MUST fail.
+  observable: Policy diff, collection commit, subsequent-run tool calls and owner report.
+  boundary: Follow-up-fixes interpretation of collected register content across sessions.
+END-REVIEW-TRAILER
