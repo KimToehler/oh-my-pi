@@ -4,11 +4,11 @@
 - **Reviewed digest**: 06b619c3a1d6d90ce13dbe82327ccf3d987db62d4d5676032b051ef153a3dbbe
 - **Depth**: risky
 - **Reviewer**: plan-reviewer, PlanReviewAR2, PlanReviewBR2
-- **Verifier**: blocker-verifier, none
-- **Models**: PlanReviewAR2 openai-codex/gpt-6.1-sol, PlanReviewBR2 openai-codex/gpt-6.1-sol
+- **Verifier**: blocker-verifier, BlockerTriageR2
+- **Models**: PlanReviewAR2 openai-codex/gpt-6.1-sol, PlanReviewBR2 openai-codex/gpt-6.1-sol, BlockerTriageR2 openai-codex/gpt-6.1-sol
 - **Round**: 2
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: exhaustion
 - **Override**: none
 
 ## Blockers
@@ -19,7 +19,7 @@
 - **Defect**: No planned test requires cleanup after an unsignalled build command exits while its child retains an output pipe. An implementation could correctly handle signals and redirected-output children, yet still hang indefinitely on ordinary completion. The driver would retain its slot until manually killed; the damage is reversible, but the stated build-completion goal is missed with the planned checks green.
 - **Evidence**: openspec/changes/vm-up-guards/design.md:55-57 explicitly promises cleanup with output redirected or not and identifies waiting for `close` as the failure. However, specs/app-qa-vm-lane/spec.md:61-63 specifically redirects the normal-completion worker's output; :69-70 requires an open output pipe only in the signal case. design.md:113-118 and tasks.md:13 map verification only to those scenarios. The existing runner waits for `close` at team-config/agent/skills/app-qa-drivers/scripts/qa.mjs:1449. F1's added real build-end checks are also signal-driven (tasks.md:18). Thus retaining close-driven cleanup on the normal path can escape the planned evidence.
 - **Change**: Extend `build-end: Worker left by a build` to cover success and failure with a child retaining stdout/stderr as well as redirected output. Without signalling the driver, require bounded completion and prove the child is gone before staging, the next build or slot release. Retain a failing run that specifically exposes close-driven cleanup.
-- **Verifier result**: not triaged: the verifier has not returned
+- **Verifier result**: confirmed, blocking true, protected false. The ordinary unsignalled exit of a build whose child retains stdout/stderr is concrete and follows design.md:55-57; qa.mjs:1449 currently resolves only on close. The planned normal-completion scenario explicitly redirects the child's output (spec.md:61-63), while open-pipe coverage is signal-driven (spec.md:69-70). Task 2.2 runs those three scenario tests, and task 3.1 adds signal-driven real-build checks, not unsignalled retained-pipe completion. Thus close-driven normal cleanup can pass the planned checks while indefinitely blocking staging and retaining the slot. This is missing proof of the material build-completion goal, meeting the blocking threshold.
 
 ## Residuals
 
