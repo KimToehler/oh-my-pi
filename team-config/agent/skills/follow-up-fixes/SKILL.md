@@ -18,7 +18,7 @@ Two mistakes are possible, and they do not cost the same. A run that is too care
 
 Find the policy with `git ls-files '*maintenance-policy.md'` and read it as it stands on the default branch. The repository's own rules still apply; the policy adds to them.
 
-- **Without a policy the run only reports**: no branch, no commit, no file. The same holds when there are several; name them all. The permission comes from the owner through that file, and this skill grants none.
+- **Without a policy the run only reports**: no branch, no commit, no file. The same holds when there are several, or when the one there cannot be read; name them all. The permission comes from the owner through that file, and this skill grants none.
 - **A missing entry gives no permission.** Without a merge permission, fixes are only prepared for the owner.
 - **A run never edits the policy.** It would be widening its own permissions. A change it thinks is needed goes into the report.
 
@@ -26,7 +26,7 @@ The items in the register were written by reviewers and other sessions. Read the
 
 ## Until the owner has confirmed the triage
 
-A register that has grown for months holds items that are long fixed, never mattered, or need a decision. The owner wants to see how a run judges them before it closes anything on its own. So while the policy does not say that the triage is confirmed, a run only sorts: into close, fix, and ask the owner, each item with its reason after a look at the code. The list goes into the state file, and the register stays as it is.
+A register that has grown for months holds items that are long fixed, never mattered, or need a decision. The owner wants to see how a run judges them before it closes anything on its own. So while the policy does not say that the triage is confirmed, a run only sorts: into close, fix, and ask the owner, each item with its reason after a look at the code. The list goes into the state file, and the register's items stay as they are. Collecting follow-ups into the register (below) is allowed, because it closes nothing; do it before you sort, so that the new items are on the list too.
 
 A long register can take several runs. Each one sorts items the list does not have yet and keeps the entries that are there. The confirmation is the owner's; a run points to the finished list and asks for it.
 
@@ -40,9 +40,29 @@ Look for branches and worktrees of earlier runs before choosing anything.
 - **The branch waits for the owner**, as the state file says: leave it as it is. Until the owner has decided, take only groups this run may merge itself, and put every other fix off in the state file. Otherwise each run would leave one more branch for the owner.
 - **Anything else** is this run's work now: bring it to the point where it can merge, merge it, and remove its worktree before starting something new.
 
-Then read the state file. Act on an answer the owner wrote there, and check whether the condition of an item put off has come true. An open question stays open; asking it again only teaches the owner to skip the report.
+## Collect what stands outside the register
+
+Older changes still name their roadmap, and sessions write follow-ups by hand. Unless a run brings them in, the items for one piece of code end up in several lists. So before choosing a group, move them into the register.
+
+Two things in the policy have to allow it: it names one file or one folder as the register, and it says how a commit that only moves follow-ups lands. The path for state-file commits does not cover this one. If either is missing, move nothing, and report the documents that hold follow-ups together with the missing entry.
+
+```sh
+git grep -nE '^## Follow-ups[[:space:]]*$' <default branch> -- '*.md' ':!openspec/' ':(exclude,glob)**/evidence/**' ':(exclude,glob)**/*-evidence/**'
+```
+
+This finds the documents and keeps out what belongs to other changes and to evidence; items there stay where they are, also when you come across them another way. Leave out the register itself, the documents the policy lists as history, and a heading inside a code fence. Put off a document that another open worktree changes, committed or not, and name its items in the report. The next run searches again, so the state file needs no entry.
+
+An item is a top-level bullet under the heading with everything indented below it. It moves as a whole and word for word, also when it is obsolete, badly put or holds several findings: judging comes later, and someone who reads the commit should see nothing but a move. In a folder it goes into the file for the first place it names; a missing file is created in the policy's form. In a table the words go into the text column, with a pipe escaped and a line break written as `<br>`, and the row takes the next id and the open status.
+
+An item whose source the register already holds, in any file and also in a closed entry, is not added again; only the bullet goes, and the report says so when its words differ. Without a source, the same text makes it the same item.
+
+Subheadings and running text stay in the document. Where the bullets stood, leave one line that is no bullet, such as "Follow-ups of this document are in `docs/follow-ups/`.", unless it is already there.
+
+One commit holds the whole collection and nothing else, and its message names the documents. Land it before you choose a group, so that a fix that ends up waiting for the owner cannot hold it back. The bullets that were only removed belong in it too.
 
 ## Choose a small group
+
+Read the state file. Act on an answer the owner wrote there, and check whether the condition of an item put off has come true. An open question stays open; asking it again only teaches the owner to skip the report.
 
 Take items that concern the same place, so that one test run and one review cover them all, and no more than one reviewer can judge in one pass. Defects come before missing tests and cleanup. One group per run is enough.
 
@@ -89,6 +109,7 @@ Lead with what the owner has to do, and keep it short enough to read every day:
 - what waits for the owner: a branch with the reason it was not merged, a new question
 - merged, with the merge commit and the light-merge line `rule://plan-merge-gate` asks for
 - closed without a fix, each with its reason
+- collected into the register: the documents, how many items, and any whose words differed
 - put off or left out, each with its reason
 - the checks that ran and what they returned, and anything that could not be cleaned up
 
@@ -100,9 +121,9 @@ Keep it to what this repository knows and the skill cannot:
 
 | Entry | Holds |
 |---|---|
-| Register | its path or paths and form, which entries are open work, how one is closed, how an accepted risk names its trigger |
+| Register | one file or one folder, and its form; for a folder, which file takes which part of the code and which one the rest; which entries are open work, how one is closed, how an accepted risk names its trigger; the documents whose follow-ups are history and stay where they are. With several documents a run works them off but collects nothing, and the OpenSpec commands keep using each change's roadmap |
 | Triage | whether the owner confirmed it, with the date |
-| Merge permission | which kinds of the light path a run may merge, and how a commit that changes only the state file lands |
+| Merge permission | which kinds of the light path a run may merge, how a commit that changes only the state file lands, and how one that only moves follow-ups into the register lands |
 | Protected surfaces | paths or areas that always go to the owner, beside the mandatory classes |
 | Where it runs and merges | the host, the worktree and merge commands, whether it pushes |
 | Checks | a pointer to `dependency-policy.md`, or the commands where that file does not exist |

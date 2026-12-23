@@ -136,7 +136,7 @@ Among the skills, `goal-roadmap` writes the roadmap and the goal prompt for an a
 
 `dependency-updates` keeps a repository's dependencies current from a scheduled run. It merges only where the repository has a `dependency-policy.md` that allows it, and reports otherwise; the skill says what belongs in that file and gives the prompt for the job.
 
-`follow-up-fixes` works off the follow-ups a repository has collected, one small group per scheduled run. It merges only what the repository's `maintenance-policy.md` and the light path in `rules/plan-merge-gate.md` both allow, hands the rest to the owner, and only reports where there is no policy. Until the owner has confirmed the triage in the policy it sorts the items and closes none. The skill says what belongs in that file and gives the prompt for the job.
+`follow-up-fixes` works off the follow-ups a repository has collected, one small group per scheduled run. It merges only what the repository's `maintenance-policy.md` and the light path in `rules/plan-merge-gate.md` both allow, hands the rest to the owner, and only reports where there is no policy. Before it chooses a group, a run collects follow-ups that stand outside the register, such as in a roadmap, when the policy allows it. Until the owner has confirmed the triage in the policy it sorts the items and closes none. The skill says what belongs in that file and gives the prompt for the job.
 
 The installer records what it shipped in `~/.omp/agent/.team-config-manifest.json`. Files it did
 not ship are never touched. If a shipped file was edited locally, or a same-named file existed
@@ -488,7 +488,8 @@ with five team additions: step 4 of `opsx-apply.md` ("Run in the change's worktr
 `opsx-propose.md`, plus its Guardrails and Output lines, the `Declare the follow-up destination (proposal only)`
 bullet before it, plus its Output line, and the `**Goal-mode continuation**` paragraph after the planning boundary
 of `opsx-propose.md` with its four one-sentence additions (to the boundary paragraph, the line "start the apply
-workflow explicitly", the Output and the first Guardrail); the later steps of the first two are renumbered, and
+workflow explicitly", the Output and the first Guardrail). The follow-up additions of both commands read the
+repository's register from its `maintenance-policy.md` first and fall back to the plan or roadmap. The later steps of the first two are renumbered, and
 `opsx-archive.md` also carries the `Follow-ups` and `Not recorded` summary bullets and output lines. Its step 5 holds
 the intake test: only a finding that names a concrete consequence, or concerns a risk the gate accepts, is recorded, and
 `Not recorded` lists the rest. The additions stay standalone so each deploys
