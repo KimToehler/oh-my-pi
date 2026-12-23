@@ -20,6 +20,7 @@ Pointing the commands at one place is not enough. Older changes still name their
   - it also collects before the owner has confirmed the triage, because nothing is lost by moving, and it says in the report what it moved;
   - it needs the owner's word for it: the policy says how a commit that only moves follow-ups lands. Without that entry the run reports the strays and moves nothing.
 - **A moved item can still be closed by the change that took it.** An open change names the document it took an item from. When the archive no longer finds the bullet there, it looks in the register before it reports the bullet as missing.
+- **A merge that was never checked is finished.** When a run was cut off between its merge and the check of the default branch, the next run does that check, and reverts the merge when it fails.
 - **Without a policy nothing changes.** The commands keep using the plan or roadmap, and the fixer only reports. With several policies, or one that names several documents as its register, the commands do the same and say so.
 
 The three taken follow-ups concern the same texts. The sessions that prove this change cover a destination the user names, now with and without a register, and a run whose checks fail after the merge, which has to bring its item back into the register. The propose text also says that a goal reply names the condition that stopped it.
@@ -43,13 +44,13 @@ None.
 ### Modified Capabilities
 
 - `review-follow-ups`: the archive routes items to the repository's register when a policy names one, propose reads and declares it, and a taken item is also found there after it was moved.
-- `follow-up-fixes`: a run moves follow-ups from outside the register into it before it chooses a group, and an item whose fix is reverted returns to the register.
+- `follow-up-fixes`: a run moves follow-ups from outside the register into it before it chooses a group, an item whose fix is reverted returns to the register, and a merge whose check was cut off is checked by the next run.
 - `openspec-planning-boundary`: a goal reply names the condition that kept the continuation from applying.
 
 ## Impact
 
 - **Team text**: `team-config/agent/commands/opsx-propose.md` (follow-up steps and the goal-mode paragraph), `team-config/agent/commands/opsx-archive.md` step 5, `team-config/agent/skills/follow-up-fixes/SKILL.md` (a run, and "Writing a policy"), and `team-config/README.md` with the OpenSpec bump procedure, because both commands carry team additions.
-- **Repositories**: only those with a `maintenance-policy.md` notice a difference. None of the known ones has one on its default branch yet, so nothing has to be migrated at installation. A policy that is being drafted has to name one file or folder and the way a collection lands.
+- **Repositories**: only those with a `maintenance-policy.md` notice a difference. This repository has one since this change was planned. It names two documents as its register and says nothing about a collection, so nothing is collected here until the owner names one file or folder and the way a collection lands. That edit is the owner's and not part of this change.
 - **Risk**: a run edits documents it did not write. It only moves bullets, word for word, and one commit holds the move, so it can be read and reverted. A document that several branches change all the time may wait long for its turn; its items stay visible in the report until then.
 
 ## Follow-ups taken

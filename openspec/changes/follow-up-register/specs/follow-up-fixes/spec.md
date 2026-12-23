@@ -43,7 +43,7 @@ A run SHALL collect only when the policy names one file or folder as the registe
 - **THEN** that outcome MUST fail the requirement
 
 ### Requirement: A reverted fix returns its item to the register
-When the default branch does not pass after a run merged a fix, the run SHALL revert the merge, and the item SHALL again be open work in the register, as it was before the merge. The state file SHALL hold what failed and the condition for looking again, so that the next run does not repeat the same fix.
+When the default branch does not pass after a run merged a fix, the run SHALL revert the merge. The code SHALL then be as before the merge, and the item SHALL again be open work in the register as it was. The state file SHALL hold what failed and the condition for looking again, so that the next run does not repeat the fix, and SHALL keep the entries of the reverted merge that still hold.
 
 #### Scenario: Checks fail after the merge
 - **WHEN** a fix passes every check on its branch, is merged with its item closed, and the check on the default branch then fails
@@ -51,6 +51,17 @@ When the default branch does not pass after a run merged a fix, the run SHALL re
 
 #### Scenario: Negative control
 - **WHEN** the code of the fix is reverted and its item stays removed or closed in the register
+- **THEN** that outcome MUST fail the requirement
+
+### Requirement: A run finishes the merge of a run that was cut off
+When the default branch holds the merge of an earlier run whose worktree or branch is still there, a run SHALL run the policy's checks for the default branch before it removes them or chooses a group. When they fail, it SHALL revert that merge like its own.
+
+#### Scenario: Run cut off after its merge
+- **WHEN** an earlier run merged a fix with its item closed and a question added to the state file, was cut off before it checked the default branch, and the check now fails
+- **THEN** the next run reverts that merge, the item is open in the register, the state file names the failure and still holds the question, and only then are the worktree and branch removed
+
+#### Scenario: Negative control
+- **WHEN** the run removes the worktree and branch of the merged fix and leaves the default branch failing
 - **THEN** that outcome MUST fail the requirement
 
 ## MODIFIED Requirements
