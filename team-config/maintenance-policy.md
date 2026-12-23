@@ -4,16 +4,13 @@ What an unattended run of `skill://follow-up-fixes` may do in this repository. T
 
 ## Register
 
-Two documents hold follow-ups, each in its `## Follow-ups` section, one bullet per item:
-
-- `team-config/README.md`
-- `docs/roadmap-unhobbling.md`
+The register is one file: `team-config/README.md`, section `## Follow-ups`, one bullet per item. A new item goes to the end of the section. No document is listed as history.
 
 Every bullet is open work. The text after `Source:` (change, artifact, finding id) identifies an item; use it in the state file and in reports. Close an item by deleting its bullet; the commit message names it and says why. There are no statuses or ids to update.
 
 - An item that also stands under `## Follow-ups taken` in the `proposal.md` of a change below `openspec/changes/` (the archive excepted) belongs to that change, whose archive step removes it. Leave it out.
 - An accepted risk stands in the `gate.md` of its change, not in the register. A bullet that restates one is closed as a decision, unless it names something that has happened since.
-- Another worktree that changes one of the two documents does not put an item off. Only the files the fix itself needs count.
+- Another worktree that changes the register does not put an item off. Only the files the fix itself needs count.
 
 ## Triage
 
@@ -28,6 +25,8 @@ Given by the owner on 2026-12-23. Once the triage is confirmed, a run may merge 
 - the closing of items that need no fix
 
 Everything else is prepared for the owner. The protected surfaces below limit all three.
+
+A commit that only moves follow-ups into the register lands on `main` through a branch of its own, also before the triage is confirmed: worktree and merge as below, with `followup/collect` as the branch. It needs no review. Its only check is `bun test --timeout 120000 team-config/tests`, which takes seconds.
 
 A commit that changes only `team-config/maintenance-state.md` lands directly on `main`, also before the triage is confirmed. Make it in the main checkout, under the conditions for a merge below: `git commit -m "chore(team-config): update the maintenance state" -- team-config/maintenance-state.md`.
 
@@ -56,7 +55,7 @@ A fix here goes to the owner, beside the mandatory classes. A new test for uncha
 
 Run with `NODE_ENV` unset, in the worktree:
 
-- `bun run test:team-config`: always. It takes about 12 minutes, so start it with a limit of 30.
+- `bun run test:team-config`: always, except for a commit that only moves follow-ups into the register (Merge permission). It takes about 12 minutes, so start it with a limit of 30.
 - `bun run check:ts`: when a file outside `team-config/` and `docs/` changed.
 - `openspec validate --specs`: when a spec changed.
 
