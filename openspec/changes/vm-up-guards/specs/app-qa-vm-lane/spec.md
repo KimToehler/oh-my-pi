@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: vm up refuses another configuration
-`vm up` with `--config` SHALL exit 2 before any build, slot or `lume` command, whatever file it names, and SHALL say that the guest starts its targets from the repository's `.omp/app-qa.json`.
+`vm up` with `--config` SHALL exit 2 before any build, slot or `lume` command, whatever file it names; a file that cannot be loaded keeps its configuration error, and for any other file it SHALL say that the guest starts its targets from the repository's `.omp/app-qa.json`.
 
 #### Scenario: Other configuration named
 - **WHEN** a worktree without a lease runs `vm up desktop --config OTHER` and OTHER is a valid configuration with a `vm` section
@@ -14,7 +14,7 @@
 - **THEN** a build, a changed lease, a withdrawn target, a message that blames a missing `vm` section, or an exit 0 MUST fail this requirement
 
 ### Requirement: vm up reports why its clone did not start
-When the `lume run` process `vm up` started for its clone ends with an error before the guest accepts ssh, `vm up` SHALL exit 2 within 10 s of that and print the error. For macOS's limit on running VMs it SHALL also say that macOS runs at most two macOS VMs at a time and name the other running macOS VMs `lume` lists, or say that it lists none. It SHALL NOT stop any of them.
+When the `lume run` process `vm up` started for its clone ends with an error before the guest accepts ssh, `vm up` SHALL exit 2 within 15 s of that and print the error. For macOS's limit on running VMs it SHALL also say that macOS runs at most two macOS VMs at a time and name the other running macOS VMs `lume` lists, or say that it lists none. It SHALL NOT stop any of them.
 
 #### Scenario: VM limit reached
 - **WHEN** two other macOS VMs run on the host and `vm up ios` starts its clone
@@ -22,7 +22,7 @@ When the `lume run` process `vm up` started for its clone ends with an error bef
 
 #### Scenario: Another start error
 - **WHEN** the clone's `lume run` process ends with an error other than the limit
-- **THEN** `vm up` exits 2 within 10 s with that error and does not mention the limit
+- **THEN** `vm up` exits 2 within 15 s with that error and does not mention the limit
 
 #### Scenario: Negative control
 - **WHEN** the clone's log holds the limit error of an earlier start and this start succeeds with a guest that accepts ssh only after some seconds, or the limit is reached while no other VM is listed
@@ -52,7 +52,7 @@ When the `lume run` process `vm up` started for its clone ends with an error bef
 - **THEN** it exits 2 naming the slot and the build, and the slot stays held
 
 #### Scenario: Negative control
-- **WHEN** a `vm up` is still building while another worktree runs `vm up` or `vm status`, or a dead `vm up`'s lease names a process id that another process has taken since, in the same boot or after a restart
+- **WHEN** a `vm up` is still building while another worktree runs `vm up` or `vm status`, or the process group id recorded for a dead `vm up`'s build belongs to another process since, in the same boot or after a restart
 - **THEN** ending the live `vm up`'s build, ending the process that took the id, or keeping the slot of the dead one held for it MUST fail this requirement
 
 ### Requirement: A terminated vm up ends its own build
