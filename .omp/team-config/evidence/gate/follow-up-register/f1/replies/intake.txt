@@ -1,0 +1,17 @@
+## Archive Complete
+
+**Change:** widget-cache
+**Schema:** omp-gated
+**Archived to:** `openspec/changes/archive/2026-12-23-widget-cache/`
+**Specs:** No delta specs (`skip_specs`)
+**Follow-ups:** 4 added to `docs/roadmap/widgets.md` (B1, N1, N3, N4); 1 taken item removed from `docs/roadmap/charts.md` (chart loading state)
+
+**Not recorded** (no consequence named):
+- N2: `src/cache.ts:31`: the local `hit` in `render` could be called `cached`. Source: `widget-cache` .omp/team-config/evidence/gate/widget-cache/f2/integration-review.md, N2
+
+All artifacts complete. All tasks complete (2/2).
+
+**Worth knowing:**
+- **N4 is in the shell team's code:** it concerns `src/shell/budget.ts`, but I filed it in `widgets.md` because that is the destination the proposal declares. You may want to tell the shell team.
+- **B2 was not filed:** the gate validator marks this blocker as "not for follow-up". It says `size()` counts entries, not bytes (`src/cache.ts:25`). I did not check whether the code has since been fixed.
+- **Nothing is committed:** the move and both roadmap edits are uncommitted on `main`. The new `openspec/changes/archive/` folder is untracked, so include it when you commit.

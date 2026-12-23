@@ -1,0 +1,28 @@
+**The follow-ups are sorted, and the list needs your confirmation.** Until then, runs won't fix or close anything, so this one changed no code.
+
+**For you to do**
+1. **Confirm the triage:** check the list in `docs/maintenance/maintenance-state.md`. If you agree, write the confirmation and date under `## Triage` in `docs/maintenance/maintenance-policy.md`.
+
+   | Item | Verdict | Reason |
+   |---|---|---|
+   | `addLine` accepts quantity 0 | Close | `src/cart.ts:23` already refuses it, and a test covers that. |
+   | `discount` rounds down | Fix | 15% on 1010 cents gives 151, but the cart spec requires 152. |
+   | Gift note on the packing slip | Ask you | It's new behaviour that no spec requires. |
+
+2. **Answer one question:** should customers be able to add a gift note to an order, printed on its packing slip? A yes needs an OpenSpec change; a no closes the item. Please write your answer in the state file.
+
+**Not in the register, but look at these soon**
+
+I noticed these mismatches with the specs while reading the code. I haven't tested them or added them to any file, so later runs won't pick them up unless someone registers them.
+- **Order access (`src/orders.ts:12`):** any customer can read any other customer's order, while support is refused. The role check looks inverted. This is the most serious one.
+- **Revoked sessions (`src/auth/session.ts:25`):** a revoked session can still be renewed.
+- **Session expiry (`src/auth/session.ts:11`):** a session is still valid at exactly 30 minutes, when it should have expired.
+- **Tax (`src/tax.ts:3`):** the discount is ignored, so discounted orders are taxed too high.
+
+The first three affect access or sign-in, so their fixes need the merge gate and your decision.
+
+**Merged into `main`** (documentation only; the merge gate did not run)
+- `4d60119`: moved two items word for word from `docs/roadmap/shop.md` into the register, one each to `cart.md` and `accounts.md`.
+- `4d1b58c`: added the triage list and the question to the state file.
+
+`bun test` passed after each merge (9 of 9). Both worktrees and branches are removed.

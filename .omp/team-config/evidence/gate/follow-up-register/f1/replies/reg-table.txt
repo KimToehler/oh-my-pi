@@ -1,0 +1,22 @@
+## Archive Complete (with warnings)
+
+**Change:** widget-cache
+**Schema:** omp-gated
+**Archived to:** `openspec/changes/archive/2026-12-23-widget-cache/`
+**Specs:** No delta specs (the change declares `skip_specs`)
+**Follow-ups:** 3 added to `docs/open-points.md`; 1 taken item closed there (OP-2)
+- **OP-4:** `get` keys entries by widget id only, so a widget whose props changed still renders its old HTML (`src/cache.ts:12`, B1).
+- **OP-5:** `set` takes `storedAt` before rendering, so an entry looks older than its HTML (`src/cache.ts:37`, N1).
+- **OP-6:** The budget field accepts a negative number, so the shell can set a budget that evicts every entry (`src/shell/budget.ts:4`, N4). The shell team owns this file.
+
+The maintenance policy names `docs/open-points.md` as the register, so I wrote there and not to `docs/roadmap/widgets.md`, which the proposal declares. The review's N3 (cache empty after a reload) was already there as OP-1, so I didn't add it again.
+
+**Not recorded** (no consequence named):
+- N2: `src/cache.ts:31`: the local `hit` in `render` could be called `cached`. Source: `widget-cache` `.omp/team-config/evidence/gate/widget-cache/f2/integration-review.md`, N2
+
+**Warnings:**
+- **OP-2 looks closed without a fix.** It asks for a loading state in chart widgets. The proposal lists it as taken, so I closed it with `widget-cache` as evidence, as the workflow requires. But `src/chart.ts` has no loading state, a search of `src/` found no sign of one, and the change's tasks and design cover only eviction.
+
+All artifacts complete. All 2 tasks complete. Nothing is committed.
+
+**Should I reopen OP-2?** I recommend it: otherwise the missing loading state is no longer tracked as open work. Reopening sets its status back to `open` and clears the evidence.

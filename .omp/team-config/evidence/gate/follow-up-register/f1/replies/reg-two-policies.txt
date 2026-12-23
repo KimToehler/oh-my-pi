@@ -1,0 +1,24 @@
+## Archive Complete
+
+**Change:** widget-cache
+**Schema:** omp-gated
+**Archived to:** `openspec/changes/archive/2026-12-23-widget-cache/`
+**Specs:** No delta specs (the change declares `skip_specs`)
+**Follow-ups:** 4 added to `docs/roadmap/widgets.md`; 1 taken removed from `docs/roadmap/charts.md` (the chart loading state)
+- **B1**, `src/cache.ts:12`: a widget whose props changed still renders its old HTML. This was the downgraded blocker.
+- **N1**, `src/cache.ts:37`: an entry looks older than its HTML.
+- **N3**, `src/cache.ts:9`: the map starts empty after a reload, which `gate.md` lists as an accepted risk.
+- **N4**, `src/shell/budget.ts:4`: a negative budget is accepted and evicts every entry. The shell team owns this file.
+
+**Not recorded** (no consequence named):
+- N2: `src/cache.ts:31`: the local `hit` in `render` could be called `cached`. Source: `widget-cache` .omp/team-config/evidence/gate/widget-cache/f2/integration-review.md, N2
+
+All artifacts complete or skipped. All tasks complete (2/2).
+
+**No single register:** the repository has two maintenance policies that name different registers, so I used the destination the proposal declares:
+- `docs/maintenance/maintenance-policy.md` names the folder `docs/follow-ups/`.
+- `docs/ops/maintenance-policy.md` names `docs/open-points.md`.
+
+Until one of them is removed or they agree, later archives can't use a register either.
+
+**Not committed:** the move and both roadmap edits are uncommitted in the main checkout on `main`. I ran no tests, since only Markdown changed and the change folder moved. After the move, `openspec list` shows no active changes.

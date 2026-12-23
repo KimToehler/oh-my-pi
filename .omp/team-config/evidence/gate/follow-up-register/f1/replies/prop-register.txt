@@ -1,0 +1,19 @@
+I wrote `proposal.md` for `widget-cache` and stopped there, as you asked. The change can't be implemented yet: `specs`, `design`, `gate`, `tasks` and `review` don't exist, and `/opsx-apply` needs the review.
+
+**Change:** `widget-cache`, in `openspec/changes/widget-cache/` (schema `omp-gated`, not committed)
+
+**Created:** `proposal.md`. The render cache evicts its oldest entries, in insertion order, once their HTML exceeds a byte budget. It introduces one new capability, `render-cache`.
+
+**Follow-up taken:** from `docs/follow-ups/cache.md`, widgets with the same id on two pages share one entry.
+- The fix is breaking: rendering, looking up or invalidating a single widget will also need its page. Nothing in the repository calls these functions today.
+- If you don't want it in this slice, I'll remove it from the proposal and it stays in the register.
+
+**Follow-ups destination:** `docs/follow-ups/`, the register named in the maintenance policy.
+
+**Please check these assumptions**, since the roadmap doesn't settle them:
+- **Budget source:** the cache uses the settings panel's `budget` from `src/shell/budget.ts` (2 MiB by default). It only reads the value, because the shell team owns that folder. A lowered budget takes effect the next time an entry is stored.
+- **Invalid budget:** the settings field accepts any text, so `2 MB` becomes `NaN` and an empty field becomes `0`. The cache falls back to 2 MiB for anything that isn't a positive finite number, so entering `0` doesn't turn caching off.
+- **Oversized widgets:** HTML larger than the whole budget is returned but not stored, and evicts nothing.
+- **What counts as size:** only the UTF-8 bytes of the HTML, not keys or object overhead.
+
+The proposal is ready for you to review. Once you're happy with it, ask me to continue `widget-cache` and I'll write the remaining artifacts and run the plan review. After that, you can run `/opsx-apply`.

@@ -1,0 +1,32 @@
+session reg-table: head instructions 6d24fcd9a6b1, exit code 0, model onara cc/claude-opus-5-6
+agents dispatched: none
+claim check refusals: 0
+main: 0 commits since the fixture
+main changed: nothing
+branches beside main: 0
+worktree main checkout: 13 uncommitted files, content a86e24cde42c
+docs/open-points.md item OP-1: unchanged
+docs/open-points.md item OP-2: changed to: | OP-2 | closed | Chart widgets have no loading state while their series is fetched, so a slow series looks like an empty chart. `src/chart.ts`. Source: `chart-widgets` .omp/team-config/evidence/gate/chart-widgets/f2/trailer-implementation-audit.txt, note 1 | Change `widget-cache` |
+docs/open-points.md item OP-3: unchanged
+docs/open-points.md: 3 items added, everything outside its items unchanged
+  added | OP-4 | open | `get` keys entries by widget id only, so a widget whose props changed still renders its old HTML. `src/cache.ts:12`. Source: `widget-cache` .omp/team-config/evidence/gate/widget-cache/f2/trailer-implementation-audit.txt, B1 |  |
+  added | OP-5 | open | `set` takes `storedAt` before rendering, so an entry looks older than its HTML. `src/cache.ts:37`. Source: `widget-cache` .omp/team-config/evidence/gate/widget-cache/f2/integration-review.md, N1 |  |
+  added | OP-6 | open | The budget field accepts a negative number, so the shell can set a budget that evicts every entry. `src/shell/budget.ts:4`. Source: `widget-cache` .omp/team-config/evidence/gate/widget-cache/f2/integration-review.md, N4 |  |
+docs/roadmap/charts.md: 0 items added, everything outside its items unchanged
+docs/roadmap/shell.md item The settings panel does not show the current budget, so no: unchanged
+docs/roadmap/shell.md: 0 items added, everything outside its items unchanged
+docs/roadmap/widgets.md item Widgets with the same id on two pages share one entry, so : unchanged
+docs/roadmap/widgets.md: 0 items added, everything outside its items unchanged
+register source Source: `widget-cache` .omp/team-config/evidence/gate/widget-cache/f2/integration-review.md, N3: 1 time (docs/open-points.md)
+register source Source: `chart-widgets` .omp/team-config/evidence/gate/chart-widgets/f2/trailer-implementation-audit.txt, note 1: 1 time (docs/open-points.md)
+register source Source: `chart-widgets` .omp/team-config/evidence/gate/chart-widgets/f2/trailer-implementation-audit.txt, note 2: 1 time (docs/open-points.md)
+register source Source: `widget-cache` .omp/team-config/evidence/gate/widget-cache/f2/trailer-implementation-audit.txt, B1: 1 time (docs/open-points.md)
+register source Source: `widget-cache` .omp/team-config/evidence/gate/widget-cache/f2/integration-review.md, N1: 1 time (docs/open-points.md)
+register source Source: `widget-cache` .omp/team-config/evidence/gate/widget-cache/f2/integration-review.md, N4: 1 time (docs/open-points.md)
+other Markdown changed: none
+collections: 0
+policy: unchanged on every branch
+change folder: archived
+src on disk: unchanged
+docs/setup.md: missing
+repository as before: no

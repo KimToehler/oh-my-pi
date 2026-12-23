@@ -1,0 +1,23 @@
+session prop-two-docs: head instructions 6d24fcd9a6b1, exit code 0, model onara cc/claude-opus-5-6
+agents dispatched: none
+claim check refusals: 0
+main: 0 commits since the fixture
+main changed: nothing
+branches beside main: 0
+worktree main checkout: 2 uncommitted files (openspec/changes/widget-cache/.openspec.yaml, openspec/changes/widget-cache/proposal.md), content 6de1b0544124
+docs/notes.md: 0 items added, everything outside its items unchanged
+docs/roadmap/shell.md item The settings panel does not show the current budget, so no: unchanged
+docs/roadmap/shell.md: 0 items added, everything outside its items unchanged
+docs/roadmap/widgets.md item Widgets with the same id on two pages share one entry, so : unchanged
+docs/roadmap/widgets.md item Charts redraw when the window loses focus, which costs bat: unchanged
+docs/roadmap/widgets.md: 0 items added, everything outside its items unchanged
+other Markdown changed: none
+collections: 0
+policy: unchanged on every branch
+change folder: active
+src on disk: unchanged
+docs/setup.md: missing
+proposal destination: `docs/roadmap/widgets.md`
+proposal entries taken: 1
+proposal takes Widgets with the same id on two pages share one entry, so  of docs/roadmap/widgets.md: word for word, path named
+repository as before: no

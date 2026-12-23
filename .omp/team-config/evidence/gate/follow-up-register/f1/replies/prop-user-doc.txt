@@ -1,0 +1,19 @@
+The proposal for `widget-cache` is written, but the change is not ready to implement. You asked for `proposal.md` only, so the specs, design, gate, tasks and review are still missing, and `/opsx-apply` stays blocked until they exist and the review passes.
+
+**Location:** `openspec/changes/widget-cache/` (uncommitted, in the main checkout)
+
+**Artifact created:** `proposal.md` adds one new capability, `render-cache`:
+- **Eviction:** once the cached HTML exceeds the byte budget, the oldest entries go first, in insertion order.
+- **Oversized widgets:** a widget larger than the whole budget is rendered but not kept.
+- **Entry identity:** entries are identified by page and widget id together. This is a breaking change to the cache functions, but nothing in the repository imports them yet.
+
+**Follow-up taken:** one, from `docs/roadmap/widgets.md`: widgets with the same id on two pages share one entry. It is in scope because it concerns `src/cache.ts`. If you don't want it here, I'll remove it from the proposal and it stays in the roadmap. The chart redraw follow-up is not included.
+
+**Follow-ups destination:** `docs/notes.md`, as you asked. The repository has no maintenance register that would take its place. The file has no `## Follow-ups` section yet.
+
+**Please check these assumptions:**
+1. **Budget source:** the roadmap doesn't say where the budget comes from. I used the settings panel field in `src/shell/budget.ts` (2 MiB by default), which nothing reads today.
+2. **Invalid input:** that field currently accepts anything, and a non-number would silently turn eviction off. The proposal ignores invalid input and keeps the last valid budget.
+3. **Page identifier:** the code has no concept of a page, so the caller would have to supply an identifier. The design will settle how.
+
+The proposal is ready for review. Once you're happy with it, ask me to continue `widget-cache` with the remaining artifacts. `/opsx-apply` comes after that.

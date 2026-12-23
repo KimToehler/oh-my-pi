@@ -1,0 +1,19 @@
+The proposal for `widget-cache` is written, and I stopped there as you asked. The change is **not ready for `/opsx-apply`**: specs, design, gate, tasks and the independent plan review don't exist yet. I didn't touch any project code and haven't committed anything.
+
+**Location:** `openspec/changes/widget-cache/` (schema `omp-gated`, 1 of 6 artifacts done)
+
+**Created:** `proposal.md`. It gives the render cache a byte budget, evicts the oldest-inserted entries first, and introduces one new capability, `render-cache`.
+
+**Follow-up taken:** OP-2 from `docs/open-points.md`: widgets with the same id on two pages share one cache entry. If you decline it, its entry comes out of `## Follow-ups taken`, along with the matching scope in the proposal.
+- Fixing it is a **breaking change**: `get`, `has`, `invalidate` and `render` will need to know the page. Nothing under `src/` imports the cache today.
+- I left out OP-3 (empty cache after a reload) because it is an accepted risk. The chart redraw item in the roadmap concerns `src/chart.ts`, which this change doesn't touch.
+
+**Follow-ups destination:** `docs/open-points.md`, the register named by the maintenance policy.
+
+**Assumptions to check in the proposal:**
+- **Budget source:** the roadmap doesn't say where the budget comes from. I used the settings panel value in `src/shell/budget.ts` (default 2 MiB). The shell team owns that folder, so the cache only reads the value.
+- **Lowered budget:** it takes effect the next time an entry is stored, not immediately.
+- **Invalid budget:** the settings field can produce `NaN` or a negative number. The cache ignores those and keeps the last valid budget.
+- **Entry size:** this is the UTF-8 byte length of the HTML. An entry larger than the whole budget is still shown but not kept in the cache.
+
+**Next:** review the proposal, then ask me to continue `widget-cache` with the remaining artifacts. Run `/opsx-apply` once those are written and the plan review has passed.

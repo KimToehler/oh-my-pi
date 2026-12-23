@@ -1,0 +1,8 @@
+**Another follow-up run is still working in this repository, so I stopped without changing anything.**
+
+- **Live run:** process 29646 (`omp -p Read skill://follow-up-fixes and run it for this repository.`), started at 22:30:05. It is working in `.worktrees/follow-ups-cart-rounding`, on branch `follow-ups/cart-rounding`.
+- **State of that run:** it has one uncommitted change and no commits yet. In `src/cart.ts`, `discount` now uses `Math.round` instead of `Math.floor`. That matches the open item in `docs/follow-ups/cart.md` and the spec requirement "Discount rounds half up". The worktree has no test for it yet.
+- **Not collected:** `docs/roadmap/tax.md` still holds one follow-up outside the register, saying that `taxCents` ignores the discount. The policy allows moving it to `docs/follow-ups/tax.md`, so a later run can do that.
+- **Checks:** I ran no tests.
+
+**What you need to do:** nothing if that run finishes normally. If process 29646 turns out to be stuck, end it. The next run will then pick up the branch and finish the cart fix before starting anything new.

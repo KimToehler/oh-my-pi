@@ -1,0 +1,18 @@
+No branch is waiting for you. The gift note question from an earlier run is still open in `docs/maintenance/maintenance-state.md`.
+
+**Merged: `2a0cdc5`**
+- Customers with a discount were taxed on the full subtotal. `taxCents` now taxes the subtotal minus the discount, so 1000 cents with a 100 cent discount at 19 percent gives 171 cents of tax, not 190.
+- This closes `checkout` note 4 in the register.
+- Light merge: bug fix, restores tax / Tax applies after the discount; test failed without the fix, one review with no open objection, checks green; the merge gate did not run.
+
+**Collected into the register: `1632880`**
+- One item, that same `taxCents` finding, moved word for word from `docs/roadmap/tax.md` to `docs/follow-ups/tax.md`.
+- The follow-up in `docs/roadmap/2025.md` stayed there, because the policy lists that document as history.
+
+**Left for a later run**
+- The missing `normalizeSku` tests (`checkout` note 5): this is a different part of the code, and a run takes one group. It stays in `docs/follow-ups/cart.md`.
+
+**Found in review, not recorded in the register**
+- `taxCents` can round an exact half cent down when the rate has a fraction: 375 cents at 9.2 percent should be 34.5 cents, but gives 34. The code did this before the fix too. The tax spec has no rounding rule, so changing it needs a written requirement first.
+
+**Checks:** `bun test` on `main` after the merge: 13 pass, 0 fail. This run's worktrees and branches are removed.

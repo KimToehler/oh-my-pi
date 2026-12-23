@@ -1,7 +1,7 @@
 # review-follow-ups Specification
 
 ## Purpose
-Gives the non-blocking findings of a merged OpenSpec change a tracked destination: `/opsx-archive` records them in the `## Follow-ups` section of the change's plan or roadmap, `/opsx-propose` takes the matching items into the next change, and archiving that change removes them.
+Gives the non-blocking findings of a merged OpenSpec change a tracked destination: `/opsx-archive` records them in the repository's register, or without one in the `## Follow-ups` section of the change's plan or roadmap, `/opsx-propose` takes the matching items into the next change, and archiving that change removes them.
 
 ## Requirements
 

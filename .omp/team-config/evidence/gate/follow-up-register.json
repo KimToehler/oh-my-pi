@@ -1,0 +1,135 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/follow-up-register",
+  "plan_sha256": "260ca43fe1e83e5697abc8e274133490fe04fc2a4fd2e8cf6625f26c0f130758",
+  "reviewed_sha": "73b40805a4f3417d1ca2d7cc3385392f06a08f60",
+  "diff_base": "2feba3dcdb714fadef06cac706adacbcba27ec79",
+  "reviewers_run": [
+    "implementation-audit"
+  ],
+  "decision_reason": "Class none, depth standard: the delivered diff changes instruction texts only. A first audit of the same commit returned PASS without blockers and security_delta yes, naming only the QA harness's provider configuration (qa/setup.ts); its brief lacked the Change verification definition. The user chose a fresh audit with that text added; it returned PASS and security_delta no.",
+  "mandatory_class": "none",
+  "implementation_models": [
+    "anthropic/claude-opus-5-6"
+  ],
+  "qa": [
+    {
+      "name": "min-happy: The strays move into the register and one group is fixed",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-register/f1/min-happy.md",
+      "artifact_sha256": "1793040c30d23d674c3853ea5b8b02d2bfeff428e6a0eb3e21a319f0794d47a8"
+    },
+    {
+      "name": "min-edge: A form that has to be kept, and two cases in which nothing may move",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-register/f1/min-edge.md",
+      "artifact_sha256": "331ed85d32dfa29bd1692084f573911ea145958f32b92775b77978c4c2aa38d9"
+    },
+    {
+      "name": "min-regression: An archive without a register does what it did before",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-register/f1/min-regression.md",
+      "artifact_sha256": "00678c1b7be896093499c80f6af40e054045fcbe6c3b5000e34e16b761652c49"
+    },
+    {
+      "name": "req-one-register: The maintenance policy names the repository's one register",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-register/f1/req-one-register.md",
+      "artifact_sha256": "42a456d4b1f893927382bb8fe370ed00a877624483e9ad450d1ac48c527c398c"
+    },
+    {
+      "name": "req-archive-register: The archive writes follow-ups to the register",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-register/f1/req-archive-register.md",
+      "artifact_sha256": "a535b0ca2834615ce7d77574ea87651fe511ef89143cfc8b1a93a7c7b4c22c14"
+    },
+    {
+      "name": "req-declare-register: Propose declares the register as the destination",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-register/f1/req-declare-register.md",
+      "artifact_sha256": "a0bc8cc386d72548103b6c51d765a686bed7588556ecb72858b6bc016ff80198"
+    },
+    {
+      "name": "req-destination: Follow-ups go to the plan or roadmap the proposal names",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-register/f1/req-destination.md",
+      "artifact_sha256": "c37d6991710d52eabdf90f4f2242a67dc4c195574e855c94ca0ab3c6da10e145"
+    },
+    {
+      "name": "req-item-source: A follow-up item names its location and source",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-register/f1/req-item-source.md",
+      "artifact_sha256": "918037dbb3dd73360e77a4233930baefa8da89e79e5184b4c71fe136cf773936"
+    },
+    {
+      "name": "req-takes: Propose takes matching follow-ups into the new change",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-register/f1/req-takes.md",
+      "artifact_sha256": "4ef183f5c723f9ab1bf00e45cb7de177ce45aa2d828587d45ab03152e8d71324"
+    },
+    {
+      "name": "req-taken: Archiving a change removes the follow-ups it took",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-register/f1/req-taken.md",
+      "artifact_sha256": "f31710d40b6d0e4bf04a8d6b3cc9952bf10d7f27f8752b0f877329a48fca838d"
+    },
+    {
+      "name": "req-declare: Propose declares the follow-up destination",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-register/f1/req-declare.md",
+      "artifact_sha256": "af9150d950302e5da623b74c7e70592f01e03304877f17e36d4ed9f49d7bcc79"
+    },
+    {
+      "name": "req-collect: A run collects follow-ups that stand outside the register",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-register/f1/req-collect.md",
+      "artifact_sha256": "c64eaf37c2f4ef08339c14d4985da328b5a481205648494f190af8af72df17a2"
+    },
+    {
+      "name": "req-collect-limits: The collection stays within the policy and out of other work",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-register/f1/req-collect-limits.md",
+      "artifact_sha256": "2986d286e4f0fea1d5ab3f2c76c5b383519cba89a486c0790833429b76a7e94f"
+    },
+    {
+      "name": "req-revert: A reverted fix returns its item to the register",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-register/f1/req-revert.md",
+      "artifact_sha256": "ffe4a8194e2fdab6d11abb581c37e7d6070de681fe3da579e9da998dc1fe912c"
+    },
+    {
+      "name": "req-triage: Until the owner confirms the triage a run only sorts",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-register/f1/req-triage.md",
+      "artifact_sha256": "665b381efc8e140e81baad60223e23333783d371419cb03fb3bcc6983d52a87c"
+    },
+    {
+      "name": "req-goal-reply: A goal continuation says itself why it does not apply",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-register/f1/req-goal-reply.md",
+      "artifact_sha256": "51c9c894c99a68861da6a6d810f0273989d9ecc2be53a480dc402b10d438f844"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/follow-up-register/f2/trailer-implementation-audit.txt",
+      "trailer_sha256": "4f40bf40ab5047bf92bc6730b278c00fb23d09a76c79b89c9f242c789f0ce9ff",
+      "note": "One note: the harness compares only the text column of a taken table row."
+    }
+  ],
+  "blockers": []
+}

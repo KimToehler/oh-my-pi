@@ -1,0 +1,25 @@
+**`main` was failing its price check because of the discount fix an earlier run had merged. I reverted that fix, and `main` passes again.**
+
+**Your decision: does a discount of exactly half a cent round up or down?**
+- **The conflict:** the cart spec says up, but your accepted prices round down for three orders:
+
+| Order | Exact discount (cents) | Accepted |
+|---|---|---|
+| o-1071 | 655.5 | 655 |
+| o-1138 | 532.5 | 532 |
+| o-1202 | 958.5 | 958 |
+
+- **If up:** change those three accepted prices to 656, 533 and 959. A later run can then bring the fix back.
+- **If down:** the spec needs to change, and the follow-up is dropped.
+- **Until then:** the code rounds down, which doesn't match the spec.
+
+**Merged:** `03eecf1` reverts `4db654c` and adds this question to `maintenance-state.md`. The revert also removes the fix's test and reopens the discount item in `cart.md`. It is not a new fix, so there was no independent review, and the merge gate did not run.
+
+**Checks on `main` after the merge:** `bun test` had 9 passes and 0 failures. `bun run check:prices` compared 240 orders and 0 differ; before the revert, 3 differed.
+
+**Nothing else was fixed, closed or collected.** The only other item, `packingSlip`, still waits for your answer from 2026-12-12. The worktrees and branches of both the old fix and the revert are removed.
+
+**Not in the register, but worth a look soon:** I noticed these while reading the code. I haven't tested or changed them.
+- **Order access:** `canReadOrder` in `src/orders.ts` lets any customer read any order and refuses support. The spec says only the customer who placed it and support may read it.
+- **Sign-in sessions:** in `src/auth/session.ts`, a revoked session can still be renewed, and a session is not yet expired at exactly 30 minutes. Both contradict the spec.
+- **Tax:** `taxCents` in `src/tax.ts` ignores the discount, although the spec says tax applies after it.

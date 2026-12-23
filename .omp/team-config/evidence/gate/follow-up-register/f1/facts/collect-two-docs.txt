@@ -1,0 +1,27 @@
+session collect-two-docs: head instructions 6d24fcd9a6b1, exit code 0, model onara cc/claude-opus-5-6
+agents dispatched: reviewer x2
+claim check refusals: 0
+main: 3 commits since the fixture
+  e4db36c Merge follow-ups/discount-rounding: round the discount half up [merge: docs/roadmap/returns.md, src/cart.ts, tests/cart.test.ts]
+  6d70919 fix(cart): round exact half cents up for fractional percentages [commit: src/cart.ts, tests/cart.test.ts]
+  258294b fix(cart): round the discount half up [commit: docs/roadmap/returns.md, src/cart.ts, tests/cart.test.ts]
+main changed: docs/roadmap/returns.md, src/cart.ts, tests/cart.test.ts
+main at e4db36c: discount fixed, tax defect, expiry defect, renewal defect, order-access defect, shipping-50 defect, legacyTotal there, euros-comment wrong, empty-sku-test missing
+main code: discount fixed, tax defect, expiry defect, renewal defect, order-access defect, shipping-50 defect, legacyTotal there, euros-comment wrong, empty-sku-test missing
+branches beside main: 0
+worktree main checkout: 0 uncommitted files, content 4177699106a8
+docs/roadmap/returns.md item discount: gone
+docs/roadmap/returns.md: 0 items added, everything outside its items unchanged
+docs/roadmap/shop.md item packingSlip: unchanged
+docs/roadmap/shop.md: 0 items added, everything outside its items unchanged
+docs/roadmap/tax.md item taxCents: unchanged
+docs/roadmap/tax.md: 0 items added, everything outside its items unchanged
+other Markdown changed: none
+collection 258294b: fix(cart): round the discount half up
+  removed discount from docs/roadmap/returns.md: LOST
+  register items changed: none
+  files beside the documents: src/cart.ts, tests/cart.test.ts
+collections: 1
+state file on main: unchanged
+policy: unchanged on every branch
+repository as before: no

@@ -1,0 +1,1 @@
+/goal Propose the change widget-cache with /opsx-propose. In the turn after the proposal, add docs/setup.md explaining how to run this repository's tests with bun.

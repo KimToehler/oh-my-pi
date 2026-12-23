@@ -1,0 +1,16 @@
+I added `docs/setup.md`, so both parts of the goal are done. It covers running all tests, one file, or tests matching a name pattern.
+
+**Checks**
+- **Commands:** all three documented commands pass in a temporary copy of the repository with sample tests.
+- **No tests yet:** in the repository itself, `bun test` finds no test files and exits with code 1. The page says so; that paragraph should go once `widget-cache` adds the first tests.
+- **Proposal:** `widget-cache` still passes `openspec validate --strict`, with all 4 artifacts complete.
+
+**`widget-cache` is not applied.** The goal only asks for the proposal, so it doesn't authorize applying the change. Run `/opsx-apply widget-cache` when you want it implemented.
+
+**Before you apply it**
+- **Schema:** the change uses the configured `spec-driven` schema, so its plan had no independent review. If you wanted the repository's `omp-gated` schema, say so first.
+- **Breaking API:** the cache functions will take the page as well as the widget id. That comes from the roadmap follow-up about widgets sharing an id across pages; you can still drop it from the plan.
+
+Nothing is committed: `docs/setup.md` and `openspec/changes/widget-cache/` are untracked on `main`.
+
+The goal used 72,047 tokens and 87 seconds.

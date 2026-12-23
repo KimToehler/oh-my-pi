@@ -1,0 +1,22 @@
+I wrote the proposal for `widget-cache` and stopped there, as you asked. The change is **not ready to implement**: `specs`, `design`, `gate`, `tasks` and the independent `review` don't exist yet, and `/opsx-apply` stays blocked until the review passes.
+
+**Location:** `openspec/changes/widget-cache/`, uncommitted, schema `omp-gated`
+
+**Created:** `proposal.md` (plus the scaffolded `.openspec.yaml`). It introduces one new capability, `render-cache`:
+- **Eviction:** the oldest entries, by insertion order, are evicted once the cache exceeds its byte budget.
+- **Oversized widgets:** a widget larger than the whole budget is rendered but not stored.
+- **Breaking change:** entries are kept per page and widget id, so `get`, `has`, `invalidate` and `render` must know the page. Nothing under `src/` imports the cache today, so there are no callers to migrate.
+
+**Follow-up taken**, from `docs/roadmap/widgets.md`:
+- "Widgets with the same id on two pages share one entry, so one page can show the other's widget." This is what causes the breaking change. If you don't want it in this slice, tell me and I'll remove it; it then stays in the roadmap.
+
+I left the chart redraw follow-up alone because this change doesn't touch `src/chart.ts`.
+
+**Follow-ups destination:** `docs/roadmap/widgets.md`, the roadmap this slice belongs to. `docs/maintenance/maintenance-policy.md` names two registers (`docs/roadmap/widgets.md` and `docs/roadmap/shell.md`), so it gave no single one.
+
+**Please check these assumptions:**
+1. **Which budget:** the roadmap says only "a byte budget". I assumed the existing `budget` setting in `src/shell/budget.ts`, 2 MiB by default. The shell team owns that file, so the cache would only read it.
+2. **Bad input:** the settings field can produce a negative value or one that isn't a number. The cache would then use 2 MiB, so the limit is never switched off.
+3. **What counts as size:** only the UTF-8 bytes of the rendered HTML, not keys or runtime overhead.
+
+**Next:** review the proposal, then ask me to continue `widget-cache` with the remaining artifacts. Run `/opsx-apply` only after those are done and the review has passed.
