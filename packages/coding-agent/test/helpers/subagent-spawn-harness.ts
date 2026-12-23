@@ -18,11 +18,7 @@ import { AgentLifecycleManager } from "@oh-my-pi/pi-coding-agent/registry/agent-
 import { AgentRegistry } from "@oh-my-pi/pi-coding-agent/registry/agent-registry";
 import type { AuthStorage } from "@oh-my-pi/pi-coding-agent/session/auth-storage";
 import { AgentStorage } from "@oh-my-pi/pi-coding-agent/session/agent-storage";
-import type {
-	ClientBridge,
-	ClientBridgeCreateTerminalParams,
-	ClientBridgePermissionToolCall,
-} from "@oh-my-pi/pi-coding-agent/session/client-bridge";
+import type { ClientBridge, ClientBridgePermissionToolCall } from "@oh-my-pi/pi-coding-agent/session/client-bridge";
 import { recordSessionActivation } from "@oh-my-pi/pi-coding-agent/session/exit-diagnostics";
 import { SessionManager } from "@oh-my-pi/pi-coding-agent/session/session-manager";
 import type { ToolSession } from "@oh-my-pi/pi-coding-agent/tools";
@@ -273,7 +269,8 @@ export class SubagentSpawnHarness {
 export interface BridgeCalls {
 	reads: string[];
 	writes: Array<{ path: string; content: string }>;
-	terminals: ClientBridgeCreateTerminalParams[];
+	/** Tool calls whose live output was opened on the client. */
+	toolOutputs: string[];
 	permissions: ClientBridgePermissionToolCall[];
 }
 
@@ -285,14 +282,17 @@ export function recordingClientBridge(
 	options: {
 		buffers?: Record<string, string>;
 		capabilities?: { readTextFile?: boolean; writeTextFile?: boolean };
+		/** `false`: the editor runs on another machine and serves its own disk. */
+		sharesFilesystem?: boolean;
 	} = {},
 ): { bridge: ClientBridge; calls: BridgeCalls } {
-	const calls: BridgeCalls = { reads: [], writes: [], terminals: [], permissions: [] };
+	const calls: BridgeCalls = { reads: [], writes: [], toolOutputs: [], permissions: [] };
 	const canRead = options.capabilities?.readTextFile ?? true;
 	const canWrite = options.capabilities?.writeTextFile ?? true;
 	const bridge: ClientBridge = {
-		capabilities: { readTextFile: canRead, writeTextFile: canWrite, terminal: true, requestPermission: true },
+		capabilities: { readTextFile: canRead, writeTextFile: canWrite, requestPermission: true },
 		allowAgentInitiatedTurns: () => true,
+		sharesFilesystem: async () => options.sharesFilesystem ?? true,
 		readTextFile: async params => {
 			calls.reads.push(params.path);
 			return options.buffers?.[params.path] ?? (await Bun.file(params.path).text());
@@ -301,9 +301,9 @@ export function recordingClientBridge(
 			calls.writes.push(params);
 			await Bun.write(params.path, params.content);
 		},
-		createTerminal: async params => {
-			calls.terminals.push(params);
-			throw new Error("the client terminal must not be used by a subagent");
+		openToolOutput: toolCallId => {
+			calls.toolOutputs.push(toolCallId);
+			return () => {};
 		},
 		requestPermission: async toolCall => {
 			calls.permissions.push(toolCall);

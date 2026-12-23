@@ -39,6 +39,7 @@ import type {
 	ClientBridgePermissionToolCall,
 } from "../../session/client-bridge";
 import type { ConfiguredThinkingLevel } from "../../utils/render-utils";
+import type { AcpDisplayTerminals } from "./acp-display-terminals";
 import type { AcpEventMapperOptions } from "./acp-event-mapper";
 import type { AcpGoalActor } from "./acp-goal";
 import type { ForegroundOrigin, ForegroundWork, PromptTurnState } from "./acp-foreground";
@@ -126,6 +127,8 @@ export type ManagedSessionRecord = {
 	lastToolUpdateHashById: Map<string, number | bigint>;
 	/** Tool calls announced to the client whose terminal `tool_call_update` has not been sent; a cancel fails them. */
 	openToolCallIds: Set<string>;
+	/** Live terminal cards of bash calls; absent when the client cannot draw them (always under v2). */
+	displayTerminals: AcpDisplayTerminals | undefined;
 	extensionsConfigured: boolean;
 	// Captured at registration, independently of prompt turns; released in `#disposeSessionRecord`.
 	// Delivery opens after the bootstrap guard or a client prompt proves the session is known.

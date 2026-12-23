@@ -5,7 +5,7 @@
  *
  * When `undefined`, tools fall back to local IO. When populated (currently
  * only by `AcpAgent`), tools route requests through the client so it can
- * surface unsaved buffer state, render terminals in the IDE, or gate
+ * surface unsaved buffer state, show live command output in the IDE, or gate
  * destructive operations behind user permission prompts.
  */
 
@@ -14,8 +14,6 @@ export interface ClientBridgeCapabilities {
 	readTextFile?: boolean;
 	/** Client implements `fs/write_text_file`. */
 	writeTextFile?: boolean;
-	/** Client implements the `terminal/*` family. */
-	terminal?: boolean;
 	/** Client implements `session/request_permission`. */
 	requestPermission?: boolean;
 }
@@ -43,40 +41,23 @@ export type ClientBridgePermissionOutcome =
 	| { outcome: "cancelled" }
 	| { outcome: "selected"; optionId: string; kind?: ClientBridgePermissionOptionKind };
 
-export interface ClientBridgeTerminalExitStatus {
-	exitCode?: number | null;
-	signal?: string | null;
-}
-
-export interface ClientBridgeTerminalOutput {
-	output: string;
-	truncated: boolean;
-	exitStatus?: ClientBridgeTerminalExitStatus | null;
-}
-
-export interface ClientBridgeTerminalHandle {
-	terminalId: string;
-	waitForExit(): Promise<ClientBridgeTerminalExitStatus>;
-	currentOutput(): Promise<ClientBridgeTerminalOutput>;
-	kill(): Promise<void>;
-	release(): Promise<void>;
-}
-
-export interface ClientBridgeCreateTerminalParams {
-	command: string;
-	args?: string[];
-	env?: Array<{ name: string; value: string }>;
-	cwd?: string;
-	outputByteLimit?: number;
-}
-
 export interface ClientBridge {
 	readonly capabilities: ClientBridgeCapabilities;
 	/** Absent or `true`: agent-initiated turns may start. `false` parks them (ACP v1 has no open prompt to stream into). */
 	readonly allowAgentInitiatedTurns?: () => boolean;
+	/**
+	 * Whether the client's file calls reach the files omp sees. An editor that started omp on another
+	 * machine (`ssh host omp acp`) serves its own disk, where the same path names a different file.
+	 * Absent: they do.
+	 */
+	sharesFilesystem?(): Promise<boolean>;
 	readTextFile?(params: { path: string; line?: number; limit?: number }): Promise<string>;
 	writeTextFile?(params: { path: string; content: string }): Promise<void>;
-	createTerminal?(params: ClientBridgeCreateTerminalParams): Promise<ClientBridgeTerminalHandle>;
+	/**
+	 * Writer for a tool call's raw output, shown live by the client. `undefined` when it cannot.
+	 * The command itself always runs in omp: a client's own terminal lacks the embedded shell.
+	 */
+	openToolOutput?(toolCallId: string): ((chunk: string) => void) | undefined;
 	requestPermission?(
 		toolCall: ClientBridgePermissionToolCall,
 		options: ClientBridgePermissionOption[],
@@ -94,7 +75,7 @@ export interface ClientBridge {
 
 /**
  * The bridge a subagent of a client-hosted session gets: the parent's file-system capabilities only.
- * No terminal, no permission requests, no agent-initiated turns. `undefined` when the parent offers no
+ * No live tool output, no permission requests, no agent-initiated turns. `undefined` when the parent offers no
  * file-system capability, since the child would then behave exactly as it does without a bridge.
  */
 export function createSubagentClientBridge(parent: ClientBridge): ClientBridge | undefined {
@@ -105,10 +86,10 @@ export function createSubagentClientBridge(parent: ClientBridge): ClientBridge |
 		capabilities: {
 			readTextFile: readTextFile !== undefined,
 			writeTextFile: writeTextFile !== undefined,
-			terminal: false,
 			requestPermission: false,
 		},
 		allowAgentInitiatedTurns: () => false,
+		sharesFilesystem: parent.sharesFilesystem?.bind(parent),
 		readTextFile,
 		writeTextFile,
 	};

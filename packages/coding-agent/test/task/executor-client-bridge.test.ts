@@ -1,6 +1,6 @@
 /**
  * A non-isolated subagent of an ACP session reads and writes files through the client (so it sees unsaved
- * buffers) but gets no terminal, no permission dialog and no agent-initiated turns (D8). Every case spawns
+ * buffers) but gets no live tool output, no permission dialog and no agent-initiated turns (D8). Every case spawns
  * through the real path (`TaskTool`, `runStructuredSubagent`, `VibeSessionRegistry`, warm and persisted
  * revive) against a recording client bridge; only the model is scripted.
  */
@@ -94,8 +94,8 @@ function sole(agent: string, toolName: string) {
 	return outcomes[0]!;
 }
 
-const noClientTerminalOrDialog = (calls: BridgeCalls): void => {
-	expect(calls.terminals).toEqual([]);
+const noClientOutputOrDialog = (calls: BridgeCalls): void => {
+	expect(calls.toolOutputs).toEqual([]);
 	expect(calls.permissions).toEqual([]);
 };
 
@@ -119,6 +119,21 @@ describe("subagent bridge", () => {
 		expect(calls.reads).toEqual([]);
 	});
 
+	it("subagent bridge: a child of an editor on another machine stays on omp's disk", async () => {
+		await harness.defineAgent(
+			"worker",
+			["read", "write"],
+			[readNote, { name: "write", arguments: { path: "out.txt", content: "hi\n" } }],
+		);
+		const { bridge, calls } = recordingClientBridge({ buffers: { [note]: UNSAVED }, sharesFilesystem: false });
+		await runTask(harness.parentSession({ getClientBridge: () => bridge }), "worker");
+
+		expect(sole("worker", "read").text).toContain(ON_DISK);
+		expect(await Bun.file(path.join(harness.cwd, "out.txt")).text()).toBe("hi\n");
+		expect(calls.reads).toEqual([]);
+		expect(calls.writes).toEqual([]);
+	});
+
 	it("subagent bridge: a child write of a workspace file issues fs/write_text_file", async () => {
 		await harness.defineAgent(
 			"worker",
@@ -133,7 +148,7 @@ describe("subagent bridge", () => {
 		expect(await Bun.file(path.join(harness.cwd, "out.txt")).text()).toBe("hi\n");
 	});
 
-	it("subagent bridge: a child bash runs locally and never calls createTerminal", async () => {
+	it("subagent bridge: a child bash runs locally and opens no live output on the client", async () => {
 		const ranHere = path.join(harness.cwd, "local.marker");
 		await harness.defineAgent("worker", ["bash"], [{ name: "bash", arguments: { command: `touch ${ranHere}` } }]);
 		const { bridge, calls } = client();
@@ -141,7 +156,7 @@ describe("subagent bridge", () => {
 
 		expect(sole("worker", "bash").isError, sole("worker", "bash").text).toBe(false);
 		expect(await Bun.file(ranHere).exists()).toBe(true);
-		expect(calls.terminals).toEqual([]);
+		expect(calls.toolOutputs).toEqual([]);
 	});
 
 	it("subagent bridge: a child call resolving to a prompt is rejected and requestPermission is never called", async () => {
@@ -156,7 +171,7 @@ describe("subagent bridge", () => {
 		const bash = sole("worker", "bash");
 		expect(bash.isError).toBe(true);
 		expect(bash.text).not.toContain("needs-a-prompt\n");
-		noClientTerminalOrDialog(calls);
+		noClientOutputOrDialog(calls);
 	});
 
 	it("subagent bridge: an isolated child sends no fs request", async () => {
@@ -233,7 +248,7 @@ describe("subagent bridge", () => {
 		expect(calls.reads).toEqual([note]);
 		expect(calls.writes.map(write => write.path)).toEqual([path.join(harness.cwd, "eval-out.txt")]);
 		expect(await Bun.file(ranHere).exists()).toBe(true);
-		noClientTerminalOrDialog(calls);
+		noClientOutputOrDialog(calls);
 	});
 
 	it("subagent bridge: a warm-revived child reads the unsaved content", async () => {
@@ -340,7 +355,7 @@ describe("subagent bridge", () => {
 			const revived = AgentRegistry.global().get(agentId)?.session;
 			const results = (revived?.agent.state.messages ?? []).filter(message => message.role === "toolResult");
 			expect(JSON.stringify(results)).toContain(UNSAVED);
-			noClientTerminalOrDialog(calls);
+			noClientOutputOrDialog(calls);
 		} finally {
 			AsyncJobManager.setInstance(undefined);
 			await manager.dispose({ timeoutMs: 1_000 });

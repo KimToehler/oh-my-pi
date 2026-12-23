@@ -282,6 +282,8 @@ export class AcpSurfaceV1 implements AcpSurface<AcpWireV1> {
 		}
 		promptTurn.settled = true;
 		work.unsubscribe?.();
+		// Updates stop with the prompt, so nothing later could end these.
+		record.displayTerminals?.closeAll();
 		// Keep the slot occupied until cancel cleanup finishes — the cancel cleanup
 		// evicts the slot in its finally block once both flags say it's safe.
 		if (!work.cleanup && record.promptTurn === promptTurn) {

@@ -1,3 +1,4 @@
+import * as os from "node:os";
 import * as path from "node:path";
 import type { AgentToolResult } from "@oh-my-pi/pi-agent-core";
 import type { AssistantMessage, Model } from "@oh-my-pi/pi-ai";
@@ -145,6 +146,7 @@ import {
 } from "../../tts/models";
 import { type AcpApprovePermissions, createAcpApprove } from "./acp-approval";
 import { createAcpClientBridge } from "./acp-client-bridge";
+import { AcpDisplayTerminals } from "./acp-display-terminals";
 import {
 	buildTurnUsage,
 	cloneUsageStatistics,
@@ -1826,6 +1828,7 @@ export class AcpAgent implements Agent {
 				}
 			}
 		});
+		record.displayTerminals?.closeAll();
 		const cleanup = this.#runCancelCleanup(record, work, goalStop, reason, notifyOpenTools);
 		work.cleanup = cleanup;
 		// Frames the client accepted before the cancel still reach it ahead of the response.
@@ -2404,11 +2407,17 @@ export class AcpAgent implements Agent {
 		const record = this.#createManagedSessionRecord(session, setToolUIContext, protocolSessionId);
 		// Registered before extensions start: a `session_start` handler can already replace the durable session.
 		session.registerSessionChangeCallback(() => this.#rememberHandleSession(record));
-		session.setClientBridge(
-			createAcpClientBridge(
+		record.displayTerminals = AcpDisplayTerminals.create(this.#clientCapabilities, update => {
+			this.#connection.sessionUpdate({ sessionId: record.protocolSessionId, update }).catch((error: unknown) => {
+				logger.warn("ACP terminal output update failed", { toolCallId: update.toolCallId, error });
+			});
+		});
+		session.setClientBridge({
+			...createAcpClientBridge(
 				this.#connection,
 				record.protocolSessionId,
 				this.#clientCapabilities,
+				() => record.session.sessionManager.getCwd(),
 				() => this.#surface.allowsAgentInitiatedWork(record),
 				(toolCall, options, signal, steeringSignal) =>
 					trackInteraction(
@@ -2425,7 +2434,8 @@ export class AcpAgent implements Agent {
 							),
 					),
 			),
-		);
+			openToolOutput: toolCallId => record.displayTerminals?.openOutput(toolCallId),
+		});
 		// Client-declared servers live in `record.mcpManager`, not the session's
 		// own (ACP sessions run with `enableMCP: false`); read it live so every
 		// reconfiguration's `refreshMCPTools` rebuild renders its instructions.
@@ -2478,6 +2488,7 @@ export class AcpAgent implements Agent {
 			toolArgsById: new Map(),
 			lastToolUpdateHashById: new Map(),
 			openToolCallIds: new Set(),
+			displayTerminals: undefined,
 			extensionsConfigured: false,
 			closedError: undefined,
 			promptEventHandlers: new Map(),
@@ -2752,7 +2763,14 @@ export class AcpAgent implements Agent {
 			} else if (event.type === "tool_execution_end") {
 				record.openToolCallIds.delete(event.toolCallId);
 			}
+			// Set only for v1 clients, whose mapped notifications are plain v1 `SessionNotification`s.
+			record.displayTerminals?.apply(
+				event,
+				(notification as SessionNotification).update,
+				record.session.sessionManager.getCwd(),
+			);
 			const delivery = this.#surface.sendMapped(notification);
+			if (event.type === "tool_execution_start") record.displayTerminals?.announced(event.toolCallId);
 			if (streamedAssistantError) {
 				// Resolves true only once the error chunk actually reached the
 				// client — a failed delivery keeps the agent_end fallback armed.
@@ -3023,7 +3041,13 @@ export class AcpAgent implements Agent {
 
 	#assertAbsoluteCwd(cwd: string): void {
 		if (!path.isAbsolute(cwd)) {
-			throw new Error(`ACP cwd must be absolute: ${cwd}`);
+			// The other platform's absolute path: the editor runs on another machine than omp.
+			const foreign = path.win32.isAbsolute(cwd) || path.posix.isAbsolute(cwd);
+			throw new Error(
+				foreign
+					? `${cwd} is a folder on your editor's machine, but omp runs on another one (${os.hostname()}). Open the folder there as a remote project in your editor and start omp from that project.`
+					: `ACP cwd must be absolute: ${cwd}`,
+			);
 		}
 	}
 

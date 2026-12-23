@@ -27,7 +27,13 @@ it.each(["abort", "steer"] as const)(
 				};
 			},
 		} as unknown as AgentSideConnection;
-		const bridge = createAcpClientBridge(connection, "session-1", {}, () => true);
+		const bridge = createAcpClientBridge(
+			connection,
+			"session-1",
+			{},
+			() => process.cwd(),
+			() => true,
+		);
 		const { requestPermission } = bridge;
 		if (!requestPermission) throw new Error("Missing ACP permission bridge");
 		const toolCall = {

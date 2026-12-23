@@ -576,11 +576,12 @@ On SIGTERM or SIGHUP, `omp acp` records its active turn as interrupted. `omp --r
 
 Set `acp.protocolV2` to opt in to ACP protocol v2: clients that speak it get explicit `state_update` frames (`running`, `requires_action`, `idle`), prompt message ids that match your saved transcript and survive resume (agent replies and locally handled commands get fresh ids), and `session/resume` replays history only when the client asks with `replayFrom: {"type": "start"}`. Clients that do not negotiate v2 keep the v1 behaviour. Under v2, tool I/O stays local (no client `fs/*` or `terminal/*` calls), approval still asks through `session/request_permission`, and `session/prompt` must be sent as a single request: a prompt inside a JSON-RPC batch gets `-32600`.
 
-| omp tool     | ACP route (v1)                      |
-| ------------ | ----------------------------------- |
-| `bash`       | `terminal/create + terminal/output` |
-| `read`       | `fs/read_text_file`                 |
-| `write`      | `fs/write_text_file`                |
+| omp tool     | ACP route (v1)       |
+| ------------ | -------------------- |
+| `read`       | `fs/read_text_file`  |
+| `write`      | `fs/write_text_file` |
+
+`read` and `write` use the editor only when it sees the same files as omp. `bash` always runs in omp; editors that advertise `_meta.terminal_output` show its output live.
 
 Full reference: [omp.sh/docs/sdk](https://omp.sh/docs/sdk).
 

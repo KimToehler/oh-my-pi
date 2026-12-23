@@ -29,8 +29,14 @@ export async function shouldRouteWriteThroughBridge(
 		return false;
 	}
 	const state = session.getPlanModeState?.();
-	if (!state?.enabled || !router.canHandle(state.planFilePath)) return true;
-	return absolutePath !== (await resolvePlanPath(session, state.planFilePath));
+	if (
+		state?.enabled &&
+		router.canHandle(state.planFilePath) &&
+		absolutePath === (await resolvePlanPath(session, state.planFilePath))
+	) {
+		return false;
+	}
+	return (await session.getClientBridge?.()?.sharesFilesystem?.()) ?? true;
 }
 
 /** A bridge write's content read back from disk: clients may reformat it, so derive tags from `text`. */
