@@ -55,13 +55,17 @@ When the `lume run` process `vm up` started for its clone ends with an error bef
 - **WHEN** a `vm up` is still building while another worktree runs `vm up` or `vm status`, or the process group id recorded for a dead `vm up`'s build belongs to another process since, in the same boot or after a restart
 - **THEN** ending the live `vm up`'s build, ending the process that took the id, or keeping the slot of the dead one held for it MUST fail this requirement
 
-### Requirement: A terminated vm up ends its own build
-A `vm up` that receives SIGINT, SIGTERM or SIGHUP during a build SHALL end the build's process group, release its lease as after a failed build, and then end by that signal.
+### Requirement: vm up ends its own build before it goes on
+When a build's command has exited, or `vm up` receives SIGINT, SIGTERM or SIGHUP during a build, `vm up` SHALL end every process left in that build's process group before it starts another build, records the result or frees the slot. While one is left, the lease SHALL keep the build and `vm up` SHALL NOT exit 0. After a signal `vm up` SHALL release its lease as after a failed build and end by that signal.
 
-#### Scenario: Terminated during a build
-- **WHEN** a `vm up ios` of a worktree without a lease receives SIGTERM while its build runs
-- **THEN** the build and its children are gone when `vm up` ends, `vm up` ends by SIGTERM, and its slot is free without another lane command
+#### Scenario: Worker left by a build
+- **WHEN** a build's command exits, once with an error and once with success, while a child of it in the same process group goes on writing the artifact with its output redirected to a file
+- **THEN** that child is gone before the slot is freed, another build starts or the artifact is checked and staged
+
+#### Scenario: Ended by a signal during a build
+- **WHEN** a `vm up ios` of a worktree without a lease receives, in one run each, SIGINT, SIGTERM and SIGHUP while its build runs
+- **THEN** each time the build and its children are gone when `vm up` ends, `vm up` ends by the signal it received, and its slot is free without another lane command
 
 #### Scenario: Negative control
-- **WHEN** a `vm up` receives SIGINT twice while a child of its build ignores SIGTERM and keeps the build's output open
-- **THEN** that child being alive after `vm up` ended, `vm up` still running 10 s after the first signal, or an exit 0 MUST fail this requirement
+- **WHEN** a `vm up` receives SIGINT twice while a child of its build ignores SIGTERM and keeps the build's output open, or a build's command exits with an error and a process of its group cannot be ended
+- **THEN** a child that SIGKILL can end being alive after `vm up` ended, `vm up` still running 10 s after the first signal, a freed slot or a cleared record while a process of the group is left, or an exit 0 MUST fail this requirement

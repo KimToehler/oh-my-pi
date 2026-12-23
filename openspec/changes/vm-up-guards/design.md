@@ -15,13 +15,15 @@
 
 ## Decisions
 
+The three parts stay in one change: they edit the same function, `vmUp`, and the same tests and fakes, and share one real-VM run in F1. Each has its own task and tests.
+
 ### D1: `vm up --config` is refused in `cmdVm`, before the lane file and the `vm` section are checked
 
 The message reads `vm up: --config is not supported; the guest starts its targets from the repository's .omp/app-qa.json`. Checking it first keeps a file without a `vm` section from producing a message about the section. A file that is missing or invalid is still refused earlier by `loadConfig` with its own error, also with exit 2. Alternative, sending the other file into the guest: the owner chose the refusal, as routed commands do.
 
 ### D2: the clone's own log explains a start that failed
 
-`vmUp` takes the size of `~/Library/Logs/lume/CLONE.log` before `lume run` (0 when it is absent) and passes it to `waitForSsh`. On each turn of that loop, before the ssh attempt, the start has failed when the clone's run process is not alive (`cloneRunAlive`) and the bytes after that size hold a line starting with `Error: `. A file shorter than the recorded size is read from its start. Both conditions are needed: the process may not be visible yet right after the start, and a line alone does not prove the end. The last such line is printed through `say`, so redaction applies. An ssh attempt to an address the lease recorded blocks for up to its 10 s connect timeout, so the bound is 15 s, not one turn of the loop. Without a `lume run` of this `vm up` (the clone already ran) nothing is read.
+`vmUp` takes the size of `~/Library/Logs/lume/CLONE.log` before `lume run` (0 when it is absent) and passes it to `waitForSsh`. On each turn of that loop, before the ssh attempt, the start has failed when the clone's run process is not alive (`cloneRunAlive`) and the bytes after that size hold a line starting with `Error: `. A file shorter than the recorded size is read from its start. Both conditions are needed: the process may not be visible yet right after the start, and a line alone does not prove the end. The last such line is printed through `say`, so redaction applies; the test puts a credential value into the logged error. An ssh attempt to an address the lease recorded blocks for up to its 10 s connect timeout, so the bound is 15 s, not one turn of the loop. Without a `lume run` of this `vm up` (the clone already ran) nothing is read.
 
 When the line contains `virtual machines exceeds the limit`, a second line says that macOS runs at most two macOS VMs at a time and lists the other VMs of `lume ls` with `os` `macOS` that `lume ls` reports running or that a `lume run` process names anywhere after `run`. `cloneRunAlive` stays strict for the lane's own clone; it misses a VM started with its name first, as `vm-image.md` starts the build VM, and `lume ls` alone can report a VNC-off VM stopped. With none listed it says that another program may run them. An error macOS words differently still ends the wait and is printed, only without that second line.
 
@@ -29,7 +31,7 @@ The failure then takes the existing path `failStart(n, true)`: the lease stays r
 
 ### D3: a build is its own process group, recorded before its command runs
 
-`runBuilds` starts each build as `/bin/sh -c 'read -r go || exit 125; exec "$@"' sh ARGV...` with `detached: true`, so the shell leads a new process group and `exec` keeps its pid for the build command. The driver then writes `build: { pgid, started, boot }` into the lease under the table lock, only while the lease is `starting` and its own, and only after that sends the one line and closes stdin. If the driver dies earlier, `read` meets the end of input and the command never runs. `started` is the leader's `ps -o lstart=` with `LC_ALL=C TZ=UTC`, so two callers read the same text; `boot` is `sysctl -n kern.bootsessionuuid`. If the record cannot be written, stdin is closed without the line and `vm up` exits 2. After each build the field is cleared.
+`runBuilds` starts each build as `/bin/sh -c 'read -r go || exit 125; exec "$@"' sh ARGV...` with `detached: true`, so the shell leads a new process group and `exec` keeps its pid for the build command. The driver then writes `build: { pgid, started, boot }` into the lease under the table lock, only while the lease is `starting` and its own, and only after that sends the one line and closes stdin. If the driver dies earlier, `read` meets the end of input and the command never runs. `started` is the leader's `ps -o lstart=` with `LC_ALL=C TZ=UTC`, so two callers read the same text; `boot` is `sysctl -n kern.bootsessionuuid`. If the record cannot be written, stdin is closed without the line and `vm up` exits 2. The field is cleared only when the build's group is known to be empty (D5).
 
 A build command that does not exist now ends with the shell's exit 126 or 127 and its message in the printed tail, in place of `cannot start NAME`.
 
@@ -48,9 +50,13 @@ A build command that does not exist now ends with the shell's exit 126 or 127 an
 
 Alternative, a watchdog process that ends the build when the driver dies: it can be killed along with the driver, so the record would still be needed. Alternative, walking child processes: once the build command has exited, its children belong to launchd and can no longer be found.
 
-### D5: signals during a build
+### D5: a build has ended when its group is empty
 
-While a build runs, `runBuilds` handles SIGINT, SIGTERM and SIGHUP. The build now has its own group, so a signal to the driver's group no longer reaches it. The first signal starts `endBuild`; later ones are ignored. `runBuilds` waits for the build's result or the end of `endBuild`, whichever comes first, and after a signal always for `endBuild`; so output held open by a process outside the group cannot block it. `vmUp` then calls `failStart` as after a failed build, removes the handlers and sends itself the signal again. If `endBuild` reports the build as not gone, `failStart` is skipped, so the dead holder's lease keeps the record for the next sweep. Outside a build, signals act as before.
+`runBuilds` treats a build as over in two cases: its command exits, or `vm up` receives SIGINT, SIGTERM or SIGHUP while it runs. In both it calls `endBuild` before anything else happens: before the record is cleared, the next target starts, the artifact is checked and staged, or `failStart` runs. A child that outlived its command, with its output redirected or not, is therefore gone by then, after a successful build as well. Daemons are unaffected, because they run outside the group (measured for Gradle).
+
+- The command's `exit` event starts this, not `close`, which a child holding the pipe can delay. Once the group is empty, `runBuilds` waits for `close` to read the rest of the output, as today; after a signal it does not wait.
+- Signals: the build has its own group, so a signal to the driver's group no longer reaches it. The first signal starts `endBuild`; later ones are ignored. `vmUp` then calls `failStart` as after a failed build, removes the handlers and sends itself the signal again. Outside a build, signals act as before.
+- When `endBuild` reports the build as not gone, `vm up` prints the slot and the group, skips `failStart` and leaves the lease `starting` with its record; it exits 2, or ends by the signal it received. Its pid is then dead, so the next sweep tries again and frees the slot only when the group is empty.
 
 ### Build vs. adopt: ending a process tree
 - Repository: `killPid` and `lumeMutationPids` in `team-config/agent/skills/app-qa-drivers/scripts/qa.mjs:1456` and `:1504` end single processes; nothing handles a group
@@ -60,7 +66,7 @@ While a build runs, `runBuilds` handles SIGINT, SIGTERM and SIGHUP. The build no
 
 ### D6: test support
 
-The `ps` and `sysctl` fakes of the lane layout pass the queries of D3 and D4 to the real tools, unless a test sets a process list or a boot session. `fake-build.mjs` gains a child process that keeps writing, can ignore SIGTERM and can outlive its parent. `lume.cjs` gains a start that exits 0, leaves no run process and appends given lines to the clone's log below the private `HOME`. A preload blocks the driver between creating the build process and writing the record, like the existing `qa-test-preload-slotblock.mjs`.
+The `ps` and `sysctl` fakes of the lane layout pass the queries of D3 and D4 to the real tools, unless a test sets a process list or a boot session. `fake-build.mjs` gains a child process that keeps writing, can ignore SIGTERM, can outlive its parent and can redirect its output to a file. The harness also returns the signal a command ended by. `lume.cjs` gains a start that exits 0, leaves no run process and appends given lines to the clone's log below the private `HOME`. A preload blocks the driver between creating the build process and writing the record, like the existing `qa-test-preload-slotblock.mjs`.
 
 ### D7: skill text
 
@@ -101,13 +107,15 @@ In `SKILL.md`, "Every command also takes `--config FILE`" gains "except `vm up`"
   - Proof: `team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs`, test `build-orphan: Build that cannot be ended`; RED at `.omp/team-config/evidence/gate/vm-up-guards/red/build-orphan.txt`
 - Scenario: app-qa-vm-lane / A dead vm up's build ends before its slot is freed / Negative control
   - Proof: `team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs`, test `build-orphan: Negative control`; RED at `.omp/team-config/evidence/gate/vm-up-guards/red/build-orphan.txt`
-- Requirement: app-qa-vm-lane / A terminated vm up ends its own build
+- Requirement: app-qa-vm-lane / vm up ends its own build before it goes on
   - Level: integration
-  - Proof: `team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs`, the `build-signal` tests, one per scenario; RED at `.omp/team-config/evidence/gate/vm-up-guards/red/build-signal.txt`
-- Scenario: app-qa-vm-lane / A terminated vm up ends its own build / Terminated during a build
-  - Proof: `team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs`, test `build-signal: Terminated during a build`; RED at `.omp/team-config/evidence/gate/vm-up-guards/red/build-signal.txt`
-- Scenario: app-qa-vm-lane / A terminated vm up ends its own build / Negative control
-  - Proof: `team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs`, test `build-signal: Negative control`; RED at `.omp/team-config/evidence/gate/vm-up-guards/red/build-signal.txt`
+  - Proof: `team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs`, the `build-end` tests, one per scenario; RED at `.omp/team-config/evidence/gate/vm-up-guards/red/build-end.txt`
+- Scenario: app-qa-vm-lane / vm up ends its own build before it goes on / Worker left by a build
+  - Proof: `team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs`, test `build-end: Worker left by a build`; RED at `.omp/team-config/evidence/gate/vm-up-guards/red/build-end.txt`
+- Scenario: app-qa-vm-lane / vm up ends its own build before it goes on / Ended by a signal during a build
+  - Proof: `team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs`, test `build-end: Ended by a signal during a build`; RED at `.omp/team-config/evidence/gate/vm-up-guards/red/build-end.txt`
+- Scenario: app-qa-vm-lane / vm up ends its own build before it goes on / Negative control
+  - Proof: `team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs`, test `build-end: Negative control`; RED at `.omp/team-config/evidence/gate/vm-up-guards/red/build-end.txt`
 - Expensive runs: the real `vm up` runs of F1 happen once per merge, on the head, and stand for the merging tree; F1 stops at the first failing row, except that `limit.md` and the build rows are independent of each other; a failure of the QA setup (scratch VMs, network, disk space) is reported apart from a failure of `vm up`
 
 ## Risks / Trade-offs

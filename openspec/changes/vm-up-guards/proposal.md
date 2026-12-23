@@ -9,7 +9,7 @@ Three gaps in `vm up` mislead the session that runs it: it accepts a configurati
 - **BREAKING**: `vm up --config FILE` exits 2 before anything else happens, also when FILE is the repository's own configuration. No skill or script on this machine calls it that way.
 - When the clone's `lume run` process ends with an error before the guest accepts ssh, `vm up` stops waiting and prints that error. For macOS's limit of two running macOS VMs it says so and names the other running VMs `lume` lists.
 - `vm up` records each build in its lease before the build command runs. When a `vm up` died during a build, the next `vm up`, `vm down` or `vm status` ends that build before it frees the slot.
-- A `vm up` ended by SIGINT, SIGTERM or SIGHUP during a build ends the build itself and frees its slot.
+- `vm up` ends whatever a build's command left running in its process group before it goes on, and a `vm up` ended by SIGINT, SIGTERM or SIGHUP during a build ends the build itself and frees its slot.
 
 ## Capabilities
 
@@ -19,7 +19,7 @@ none
 
 ### Modified Capabilities
 
-- `app-qa-vm-lane`: four new requirements: the refusal of `--config`, the report of a clone that did not start, the end of a dead `vm up`'s build, and the end of the build on a termination signal.
+- `app-qa-vm-lane`: four new requirements: the refusal of `--config`, the report of a clone that did not start, the end of a dead `vm up`'s build, and the end of `vm up`'s own build, after its command exits or on a termination signal.
 
 ## Impact
 
