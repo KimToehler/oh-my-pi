@@ -1,33 +1,25 @@
 # Review
 
 - **Verdict**: REJECT
-- **Reviewed digest**: c1c6d42987357b40bf8073a7b2dc95ea6c3a63b2cf024dd21a7201a743154070
+- **Reviewed digest**: 06b619c3a1d6d90ce13dbe82327ccf3d987db62d4d5676032b051ef153a3dbbe
 - **Depth**: risky
-- **Reviewer**: plan-reviewer, PlanReviewAR1, PlanReviewBR1
-- **Verifier**: blocker-verifier, BlockerTriageR1
-- **Models**: PlanReviewAR1 openai-codex/gpt-6.1-sol, PlanReviewBR1 openai-codex/gpt-6.1-sol, BlockerTriageR1 openai-codex/gpt-6.1-sol
-- **Round**: 1
+- **Reviewer**: plan-reviewer, PlanReviewAR2, PlanReviewBR2
+- **Verifier**: blocker-verifier, none
+- **Models**: PlanReviewAR2 openai-codex/gpt-6.1-sol, PlanReviewBR2 openai-codex/gpt-6.1-sol
+- **Round**: 2
 - **Warnings**: none
-- **Awaiting**: none
+- **Awaiting**: triage
 - **Override**: none
 
 ## Blockers
 
-### Scope A (PlanReviewAR1)
+### Scope B (PlanReviewBR2)
 
-- **Area**: CHECK 4 / CHECK 6 — design D3–D5: build completion
-- **Defect**: D3 clears the build record after each build, but D4/D5 end the group only during recovery or a driver signal. A build leader can fail while a worker in its original process group continues writing with redirected output. Command completion then clears the only ownership record, and failStart can free the slot. The next vm up cannot discover or end that worker before rebuilding. This affects failed builds in ordinary operation, requires no detached daemon or manually corrupted state, and can make QA stage an artifact overwritten by the old worker. The local damage is reversible, but it defeats the change's goal.
-- **Evidence**: openspec/changes/vm-up-guards/design.md:32 says "After each build the field is cleared"; :47 invokes endBuild through sweep/finishTeardown, and :53 invokes it on signals. The existing command-result boundary is the child's close event at team-config/agent/skills/app-qa-drivers/scripts/qa.mjs:1450, consumed by runBuilds at :1999-2001. vmUp calls failStart after that failure at :2221; failStart removes a fresh slot at :1884. None of those terminal paths establishes that all members of the recorded group are gone.
-- **Change**: Require group termination or verified group emptiness before clearing build ownership on every successful and failing build completion, before starting another target, and before failStart can release or ready the lease. Retain the record and refuse reuse when disappearance cannot be established. Cover a leader that exits while a same-group worker continues writing with its stdout/stderr redirected.
-- **Verifier result**: confirmed, blocking true, protected false. D3 explicitly clears ownership after each build (design.md:32), while D4–D5 invoke endBuild only for recovery or signals. qa.mjs:1450 resolves on child close; a same-group worker with redirected output need not prevent that event. A failed leader therefore reaches runBuilds failure and failStart (qa.mjs:1999–2001,2221), which can remove the slot (:1884), without ending the worker. Ordinary failed builds can consequently leave an undiscoverable writer racing the next build and artifact staging. This is a delivery defect, not merely missing verification.
-
-### Scope B (PlanReviewBR1)
-
-- **Area**: Verification coverage — task 2.2 / termination requirement
-- **Defect**: No planned test exercises SIGHUP. With a build running, a terminal hangup could leave the detached build alive even if every planned check passes. Recovery by a subsequent lane command is possible, but immediate cleanup and signal termination would violate the requirement.
-- **Evidence**: openspec/changes/vm-up-guards/specs/app-qa-vm-lane/spec.md:59 requires SIGINT, SIGTERM and SIGHUP. Its scenarios exercise only SIGTERM (:62) and repeated SIGINT (:66). design.md:104-110 maps the requirement exclusively to those two tests; tasks.md:13 requests those two tests, and tasks.md:18 adds only real Ctrl-C coverage.
-- **Change**: Add an explicit SIGHUP case, or parameterize the termination test over all three signals. Assert group termination, lease cleanup without another lane command, and termination by the original signal; retain its pre-fix failure and head success.
-- **Verifier result**: confirmed, blocking true, protected false. The spec requires cleanup and original-signal termination for SIGHUP (spec.md:59), but its executable scenarios cover SIGTERM and repeated SIGINT only (:62–68). Tasks 2.2 and 3.1 run those two scenarios and real Ctrl-C; neither exercises SIGHUP. Thus an omitted or ineffective SIGHUP handler could leave the detached build running after an ordinary terminal hangup while every planned check passes. This is missing proof of a material required cleanup behavior.
+- **Area**: Quality and verification — task 2.2, normal build completion
+- **Defect**: No planned test requires cleanup after an unsignalled build command exits while its child retains an output pipe. An implementation could correctly handle signals and redirected-output children, yet still hang indefinitely on ordinary completion. The driver would retain its slot until manually killed; the damage is reversible, but the stated build-completion goal is missed with the planned checks green.
+- **Evidence**: openspec/changes/vm-up-guards/design.md:55-57 explicitly promises cleanup with output redirected or not and identifies waiting for `close` as the failure. However, specs/app-qa-vm-lane/spec.md:61-63 specifically redirects the normal-completion worker's output; :69-70 requires an open output pipe only in the signal case. design.md:113-118 and tasks.md:13 map verification only to those scenarios. The existing runner waits for `close` at team-config/agent/skills/app-qa-drivers/scripts/qa.mjs:1449. F1's added real build-end checks are also signal-driven (tasks.md:18). Thus retaining close-driven cleanup on the normal path can escape the planned evidence.
+- **Change**: Extend `build-end: Worker left by a build` to cover success and failure with a child retaining stdout/stderr as well as redirected output. Without signalling the driver, require bounded completion and prove the child is gone before staging, the next build or slot release. Retain a failing run that specifically exposes close-driven cleanup.
+- **Verifier result**: not triaged: the verifier has not returned
 
 ## Residuals
 
@@ -58,3 +50,22 @@ none
 - Evidence wording repair: tasks.md:12 permits baseline-pass evidence for preserved behaviour, but design.md:91-103 and tasks.md:18 demand RED evidence uniformly. Preserve honest baseline-pass/GREEN citations for unchanged controls, particularly live-holder and reused-identity cases; keep guard-removal failures separately labelled. This changes evidence bookkeeping, not the planned behavioural checks.
 - Tasks 1.1 and 1.2 also edit SKILL.md, but their Verify commands exercise only qa.mjs. Add deterministic checks of the delivered exception and refusal text. This is a repairable proof omission; the CLI scenarios themselves have planned behavioural checks.
 - The Expensive runs policy at design.md:111 satisfies the requested constraints: one head capture per merge representing the merging tree, no default-branch rerun, first-failure stopping with declared independence, and infrastructure failures classified separately. No redundant expensive-run blocker found.
+
+### PlanReviewAR2 (round 2)
+
+- CHECK 2 / CHECK 7 — design.md:34 fixes LC_ALL=C and TZ=UTC when recording lstart, but :45–46 does not explicitly require those settings when comparing it. Use one normalized process-snapshot helper for both paths; otherwise ordinary locale/timezone differences could be mistaken for PID reuse. This is an ambiguous implementation detail, not an evidenced decision to compare incompatible values.
+- CHECK 6 — tasks.md:14 names vm up and vm status recovery controls, but no vm down control. Include vm down and cross-worktree recovery in the existing tests. Nonblocking: all three entry paths already call the shared sweep (qa.mjs:2193,2308,2336).
+- PROCESS 3 — design.md:18 justifies grouping by shared edits, tests and QA, rather than inability to ship separately. Clarify the combined-change decision with the owner's explicit instruction at team-config/maintenance-state.md:99–101. Nonblocking: no concrete consumer or security harm from the grouping was established.
+- design.md:57–59 should explicitly dispose of the build child and its pipe handles when cleanup cannot establish termination. qa.mjs:2735 only sets process.exitCode, so returning without awaiting close is not itself an explicit shutdown strategy. Nonblocking implementation clarification; the planned unended-build scenario exercises this branch.
+
+### PlanReviewBR2 (round 2)
+
+- Traceability — all named integration tests are in team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs. Task 1.1 proves `vm up refuses another configuration`: `up-config: Other configuration named` must check exit 2, both diagnostic strings and zero build/slot/lume activity; `up-config: Negative control` must exercise both the repository configuration and a configuration without vm, preserving the existing staged lease. F1 req-config.md retains the scenario evidence.
+- Traceability — task 1.2 proves `vm up reports why its clone did not start`: `up-start: VM limit reached` checks the limit, both names and no stopped VM, supplemented by F1 limit.md against real lume; `up-start: Another start error` checks the 15-second bound and absence of the limit explanation, including D2's synthetic credential-redaction assertion; `up-start: Negative control` must exercise both stale-log/delayed-success and limit-with-no-listed-peer branches. F1 req-start.md retains their integration evidence.
+- Traceability — task 2.1 proves `A dead vm up's build ends before its slot is freed`: `build-orphan: Killed during a build` checks old-process death before replacement starts and new artifact staging; `build-orphan: Only a child of the build is left` checks leaderless-group cleanup and SIGKILL escalation before release; `build-orphan: Killed before the build was recorded` checks zero command execution; `build-orphan: Sweep killed while ending a build` checks recovery by the next sweep; `build-orphan: Build that cannot be ended` must exercise both surviving-process and unreadable-process-list branches, retaining the slot with exit 2; `build-orphan: Negative control` must exercise live-holder protection and separately varied start-time/boot identities. F1 req-build-orphan.md retains these outputs, min-edge.md adds real Gradle recovery, and min-regression.md adds live-build protection.
+- Traceability — task 2.2 proves `vm up ends its own build before it goes on`: `build-end: Worker left by a build` checks successful and failing commands, worker death and ordering, subject to the blocker; `build-end: Ended by a signal during a build` covers SIGINT, SIGTERM and SIGHUP separately, including returned termination signal, child death and immediate slot release; `build-end: Negative control` must exercise both repeated SIGINT with an open pipe and failed-build cleanup that cannot finish, preserving the record/slot. F1 req-build-end.md adds actual Ctrl-C and terminal-close observations.
+- Task-command audit — tasks 1.1, 1.2, 2.1 and 2.2 run the matching tests with pipefail and expected pass counts, so assertion failures propagate. Task 2.3 directly runs the regression file, including existing lease, staging and redaction assertions; it can expose regressions from the shared runner/fake changes. The planned new tests do not exist yet, so their assertions and RED outputs remain implementation obligations, not observed results.
+- Repairable evidence-command gap — tasks.md:18 accepts eight files containing only `Verdict: PASS`. This does not establish their observations or the referenced RED/baseline/GREEN outputs. During apply, replace it with the evidence-directory checker plus negative-fixture selftest required by openspec-planning.md. Retain command outputs, exit/signal results, elapsed-time observations, process/order observations and artifact comparisons; F2 judges the actual behaviour. This is a note under the assignment's explicit proof-command repair allowance.
+- F1 sizing and cost — task 3.1 names the three minimum rows, the real-surface limit scenario, and four cheaper-level requirement rows, matching the risky classification. design.md:119 supplies the Expensive runs policy: one merging-head capture, stop on failure except declared independent limit/build rows, and separate infrastructure failures. It does not require duplicate per-slice or post-merge runs. Ensure scratch-VM teardown also runs after a failed limit observation, and clear earlier QA leases before starting its two scratch VMs; these are repairable execution-order details.
+- Tasks 1.1/1.2 also edit SKILL.md, but their Verify commands only select CLI tests. Add deterministic assertions for the two delivered-text edits. If those edits are intended to change agent behaviour rather than clarify existing instructions, retain a fresh ordinary-session refusal run showing report-and-stop without --host; CLI-only F1 observations do not establish that behaviour. No new model-behaviour mechanism is currently claimed, so this is not a blocker.
+- Gate classification matches openspec/config.yaml: the delivered build-ownership lifecycle warrants concurrency-state, risky depth and product tier. No builds, tests or QA sessions were executed during this planning review.
