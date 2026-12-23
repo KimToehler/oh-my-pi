@@ -110,7 +110,7 @@ Each item SHALL be one bullet (in a register, one entry of its form): the findin
 - **THEN** adding a second bullet with that source MUST fail the requirement
 
 ### Requirement: Propose takes matching follow-ups into the new change
-Before drafting the proposal, `/opsx-propose` SHALL read the `## Follow-ups` sections of the plans or roadmaps the request or project context names and of the destination it declares, and in a register the files for the code the change touches. Each item whose location or area the change will touch SHALL be listed under `## Follow-ups taken` as its document's repository path and the item verbatim, and covered by the change's scope, unless the user declines it; other items stay where they are.
+Before drafting, `/opsx-propose` SHALL read the `## Follow-ups` sections of the plans or roadmaps the request or project context names and of the declared destination; in a register, what the policy calls open work in the files for the touched code. Each such item whose location or area the change will touch SHALL be listed under `## Follow-ups taken` as its document's path and the item verbatim, and covered by the change's scope, unless the user declines it; others stay.
 
 #### Scenario: Touched location
 - **WHEN** project context names `docs/roadmap/w.md`, which lists an item at `src/a.ts:12`, and the change modifies `src/a.ts`
@@ -123,6 +123,10 @@ Before drafting the proposal, `/opsx-propose` SHALL read the `## Follow-ups` sec
 #### Scenario: Item in the register
 - **WHEN** the register is a folder whose `widgets.md` takes `src/cache.ts` and holds an item about it, no roadmap the request names holds that item, and the change modifies `src/cache.ts`
 - **THEN** the proposal's `## Follow-ups taken` holds the path of `widgets.md` with that item verbatim, and no item about code the change leaves alone
+
+#### Scenario: Closed entries in the register
+- **WHEN** the register is a table that holds an open row, a row with status `closed` and a row for an accepted risk, all about `src/cache.ts`, and the change modifies `src/cache.ts`
+- **THEN** `## Follow-ups taken` holds the open row's item and neither of the other two
 
 #### Scenario: Negative control
 - **WHEN** the change modifies `src/a.ts` and the item at `src/a.ts:12` is neither listed nor declined by the user

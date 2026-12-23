@@ -11,7 +11,7 @@ Pointing the commands at one place is not enough. Older changes still name their
 - **One register per repository.** `maintenance-policy.md` already names the register for the fixer. Its entry now also counts for `/opsx-propose` and `/opsx-archive`. A register is one file or one folder; for a folder the policy says which file takes which part of the code.
 - **What belongs in it.** Found defects, risks and missing tests. Planned work stays in its roadmap.
 - **`/opsx-archive` writes to the register.** Each item goes into the file for the place where the fix would be made, in the form the policy describes, and still names its source. The register wins over a destination an older proposal declared, so changes that are already open need no edit.
-- **`/opsx-propose` reads the register.** It takes matching items from the files for the code the change touches, and declares the register as the destination, also when the user names another document; the output then says so.
+- **`/opsx-propose` reads the register.** It takes matching open items, never closed entries or accepted risks, from the files for the code the change touches, and declares the register as the destination, also when the user names another document; the output then says so.
 - **`follow-up-fixes` collects strays at the start of every run.** It looks for bullets under a `## Follow-ups` heading in tracked Markdown on the default branch, outside the register:
   - it moves each one into the register word for word and leaves one line in the old section that points there;
   - it adds no second copy of an item the register already has, going by the source the item names;
@@ -20,10 +20,9 @@ Pointing the commands at one place is not enough. Older changes still name their
   - it also collects before the owner has confirmed the triage, because nothing is lost by moving, and it says in the report what it moved;
   - it needs the owner's word for it: the policy says how a commit that only moves follow-ups lands. Without that entry the run reports the strays and moves nothing.
 - **A moved item can still be closed by the change that took it.** An open change names the document it took an item from. When the archive no longer finds the bullet there, it looks in the register before it reports the bullet as missing.
-- **A merge that was never checked is finished.** When a run was cut off between its merge and the check of the default branch, the next run does that check, and reverts the merge when it fails.
 - **Without a policy nothing changes.** The commands keep using the plan or roadmap, and the fixer only reports. With several policies, or one that names several documents as its register, the commands do the same and say so.
 
-The three taken follow-ups concern the same texts. The sessions that prove this change cover a destination the user names, now with and without a register, and a run whose checks fail after the merge, which has to bring its item back into the register. The propose text also says that a goal reply names the condition that stopped it.
+The three taken follow-ups concern the same texts. The sessions that prove this change cover a destination the user names, now with and without a register, and a run whose checks fail after the merge, which has to bring its item back into the register. For that last one the old text proved to be enough, so only the spec and the session are new. The propose text also says that a goal reply names the condition that stopped it.
 
 ## What the collection does not find
 
@@ -44,7 +43,7 @@ None.
 ### Modified Capabilities
 
 - `review-follow-ups`: the archive routes items to the repository's register when a policy names one, propose reads and declares it, and a taken item is also found there after it was moved.
-- `follow-up-fixes`: a run moves follow-ups from outside the register into it before it chooses a group, an item whose fix is reverted returns to the register, and a merge whose check was cut off is checked by the next run.
+- `follow-up-fixes`: a run moves follow-ups from outside the register into it before it chooses a group, and the spec now says that an item whose fix is reverted returns to the register.
 - `openspec-planning-boundary`: a goal reply names the condition that kept the continuation from applying.
 
 ## Impact

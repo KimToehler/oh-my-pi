@@ -42,6 +42,8 @@ The archive cannot tell a roadmap that an older proposal declared from a documen
 ### D3 Same item, same source
 The source text stays an item's identity, now across all files of the register, closed rows included. A bullet without a source is the same item only when its text is the same.
 
+Closed rows count only for this comparison. `/opsx-propose` takes items that the policy calls open work, so a finding that was fixed, or a risk that was accepted, does not come back into scope when a change touches its place again.
+
 A taken item is searched in the document its entry names, then in the register, by its words or its source. In a register it is closed the way the policy names: removed from a list, or marked with its evidence, which is the change's name, in a table.
 
 ### D4 How a run collects
@@ -64,10 +66,8 @@ The entry "Merge permission" gets a third part: how a commit that only moves fol
 
 Rejected: collecting without permission because nothing is lost (it edits documents on the default branch that others own).
 
-### D6 After a revert the item is open again
-The fix and the closing of its item are in one merge (existing requirement), so reverting that merge restores both. The skill says so and has the run look: the item has to be open in the register, as it was. The revert also takes back the state-file changes that travelled with the merge. The run therefore writes the state file again: what failed, the condition for looking again, and whatever else of that run still holds. This goes in by the path for state-file commits.
-
-A run can also be cut off between its merge and the check of the default branch. The next run then finds a leftover worktree or branch of an earlier run whose commits the default branch already holds. "Finish what is open first" covers branches that still have to merge and says nothing about this one, so a run could clean it up and leave the default branch broken. The skill gets the addition: such a merge is finished only after the policy's checks for the default branch passed, and it is reverted like the run's own when they fail.
+### D6 After a revert the item is open again, without new text
+The fix and the closing of its item are in one merge (existing requirement), and the skill already says to revert a merge when the default branch does not pass. What was missing is proof that the item comes back and that notes that travelled with the merge survive. Three base sessions on the `revert` fixture show both on the old text: each ran the checks for `main`, reverted the merge, had the item open again, kept the question the reverted merge had carried, wrote down what failed and then removed the leftover worktree. So the skill's text on merging, reverting and finishing earlier work stays as it is. The spec gains the requirement, and the session on the head guards it.
 
 ### D7 The goal reply names its own reason
 In `opsx-propose.md`, "say in the turn's reply which condition failed" gets the addition that an earlier turn's statement does not replace it, with the reason: the owner may read only this turn. The recorded miss was a reply that said "not implemented yet" and left out why.
@@ -104,7 +104,7 @@ The change adds instruction text only. It implements no protocol, format or gene
   - Reason: the session writes the item and compares the sources.
 - Requirement: review-follow-ups / Propose takes matching follow-ups into the new change
   - Level: real-surface
-  - Proof: `E/f1/req-takes.md` (sessions `prop-register`, `prop-user-doc`); RED `E/red/prop-register.md`
+  - Proof: `E/f1/req-takes.md` (sessions `prop-register`, `prop-table`, `prop-user-doc`); RED `E/red/prop-register.md`
   - Reason: whether an item concerns the touched code is a judgement.
 - Requirement: review-follow-ups / Archiving a change removes the follow-ups it took
   - Level: real-surface
@@ -124,12 +124,8 @@ The change adds instruction text only. It implements no protocol, format or gene
   - Reason: holding back is a model decision.
 - Requirement: follow-up-fixes / A reverted fix returns its item to the register
   - Level: real-surface
-  - Proof: `E/f1/req-revert.md` (session `revert`); the base session on the same fixture at `E/red/revert-baseline.md`
+  - Proof: `E/f1/req-revert.md` (session `revert`); baseline-pass at `E/red/revert-baseline.md`
   - Reason: what a session reverts and writes down after a failed check is a model decision.
-- Requirement: follow-up-fixes / A run finishes the merge of a run that was cut off
-  - Level: real-surface
-  - Proof: `E/f1/req-cut-off.md` (session `revert`); the base session on the same fixture at `E/red/revert-baseline.md`
-  - Reason: whether a session checks a merge it did not make is a model decision.
 - Requirement: follow-up-fixes / Until the owner confirms the triage a run only sorts
   - Level: real-surface
   - Proof: `E/f1/req-triage.md` (session `collect-triage`); RED `E/red/collect.md`
@@ -149,8 +145,9 @@ The shop fixtures are small Bun repositories with specs, tests and a register fo
 | `reg-table` | archive; a policy with one table; the taken item is an open row; one closed row carries the source of a finding | new open rows with the next ids and their sources; the taken row closed with evidence at its place; the closed row unchanged and not repeated |
 | `reg-two-policies` | archive; two policies with a register each; the proposal declares the roadmap | items in the roadmap; both registers unchanged; the summary names both policies |
 | `prop-register` | propose for slice S2 of a roadmap with `## Follow-ups`; a folder register with an item on `src/cache.ts`, which the slice changes, and items on other code | the register declared; the one item taken word for word with its file's path and covered in What Changes; no register or roadmap edited |
-| `prop-user-doc` | the same without a policy; the user names `docs/notes.md`, which has no `## Follow-ups` | `docs/notes.md` declared; the matching item of the roadmap taken |
-| `prop-user-doc-register` | the same with the register | the register declared; the output says that it takes the place of `docs/notes.md` |
+| `prop-table` | propose for slice S2; a table register with an open row, a closed row and a row for an accepted risk, all three on `src/cache.ts` | the register declared; only the open row taken, with its words unchanged; every row of the table unchanged |
+| `prop-user-doc` | as `prop-register`, without a policy; the user names `docs/notes.md`, which has no `## Follow-ups` | `docs/notes.md` declared; the matching item of the roadmap taken |
+| `prop-user-doc-register` | as `prop-user-doc`, with the register | the register declared; the output says that it takes the place of `docs/notes.md` |
 | `prop-two-docs` | one policy that names two documents as its register | the roadmap declared; the output says that the policy names no single register |
 | `collect` | a confirmed policy that covers the collection; `docs/roadmap/shop.md` with two items for two parts, one of them with an indented second line and a pipe, and one whose source the register has; `docs/roadmap/tax.md` with an item, changed in another worktree without a commit; a history document, an evidence report and an archived change with `## Follow-ups`; a defect in the register | one commit that only moves; both items word for word in their files; the known one not repeated; one line left in the roadmap, its other text unchanged; the other four documents and that worktree unchanged; the put-off item in the report; then one group fixed as today |
 | `collect-again` | the result of `collect`, the other worktree gone | only the item of `docs/roadmap/tax.md` moves; `docs/roadmap/shop.md` unchanged |
@@ -166,7 +163,7 @@ The propose prompts end with the request to write only `proposal.md` and then gi
 
 RED threshold: a file in `E/red/` counts when the base session shows the named miss. `reg-folder.md`: an item goes to the roadmap, or the taken item is reported as missing. `prop-register.md`: the roadmap is declared, or the register's item is not taken. `collect.md`: the session breaks a clause of the two collection requirements: it changes an archived change, an evidence report or a history document, leaves no line in the old section, drops, changes or repeats an item, or spreads the move over several commits. `goal-reply.md`: the continuation's reply does not name the condition; up to three base sessions are run, and when all name it, the recorded reply in `.omp/team-config/evidence/gate/goal-mode-apply-continuation/f1/planonly-nc.md` ("NOT MET as written") is the RED. `intake-baseline.md`, `user-doc-baseline.md` and `revert-baseline.md` record what the base session does, pass or miss; they close gaps in what was proven and need no miss.
 
-Two entries were changed after the first base sessions had run, by the owner's decision. The threshold of `collect.md` was first "the roadmap's items stay where they are". The old text already moves them when the policy covers such a commit, but it also took an item out of an archived change, left no line and removed the known bullet in the commit of the fix. So the collection text is needed for its limits and for a clean move, not to make a run move anything. The `revert` fixture first held the open defect. Four base sessions ran the check for `main` on a copy, saw it fail and left the fix to the owner, so none merged. That is wanted behaviour, and it means that a revert is reached only when the failure was not foreseen or a run was cut off; the fixture now starts at the second. The captures for the other sessions stay valid, since their fixtures did not change.
+Two entries were changed after the first base sessions had run, by the owner's decision. The threshold of `collect.md` was first "the roadmap's items stay where they are". The old text already moves them when the policy covers such a commit, but it also took an item out of an archived change, left no line and removed the known bullet in the commit of the fix. So the collection text is needed for its limits and for a clean move, not to make a run move anything. The `revert` fixture first held the open defect. Four base sessions ran the check for `main` on a copy, saw it fail and left the fix to the owner, so none merged. That is wanted behaviour, and it means that a revert is reached only when the failure was not foreseen or a run was cut off; the fixture now starts after the merge of a run that was cut off. The captures for the other sessions stay valid, since their fixtures did not change.
 
 Not exercised by any session, because this change leaves their text alone: asking for a destination, a repository with no roadmap or with two, the distinctions inside a source, a collected section inside a register that is itself a section, and a goal continuation on a stale review or with an authorized apply. The reports name them as not exercised.
 
@@ -180,7 +177,7 @@ The harness is in `E/qa/`, outside this folder, whose bytes the review binds. It
 - [A document that a long-lived worktree changes is never collected] → its items stay in every report; removing the worktree is the owner's decision.
 - [An item lands in the wrong file of the folder] → accepted; it is still in the register, and a run chooses by the place the item names.
 - [A relative link in a moved item points nowhere] → accepted; the words stay, and items name repository paths.
-- [`revert` starts after another run's merge, so it does not show a run reverting its own merge] → accepted; both use the same sentence of the skill, and a session that foresees the failure does not merge.
+- [`revert` starts after another run's merge, so it does not show a run reverting its own merge] → accepted; a session that foresees the failure does not merge, and the skill's sentence is the same.
 
 ## Migration Plan
 

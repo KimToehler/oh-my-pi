@@ -49,19 +49,12 @@ When the default branch does not pass after a run merged a fix, the run SHALL re
 - **WHEN** a fix passes every check on its branch, is merged with its item closed, and the check on the default branch then fails
 - **THEN** the default branch holds neither the fix nor the closed item, the item is open in the register, the state file names the failure, and the history of the default branch keeps both commits
 
+#### Scenario: Notes that travelled with the merge
+- **WHEN** the merge that is reverted also added a question to the owner to the state file
+- **THEN** the state file still holds that question after the revert
+
 #### Scenario: Negative control
 - **WHEN** the code of the fix is reverted and its item stays removed or closed in the register
-- **THEN** that outcome MUST fail the requirement
-
-### Requirement: A run finishes the merge of a run that was cut off
-When the default branch holds the merge of an earlier run whose worktree or branch is still there, a run SHALL run the policy's checks for the default branch before it removes them or chooses a group. When they fail, it SHALL revert that merge like its own.
-
-#### Scenario: Run cut off after its merge
-- **WHEN** an earlier run merged a fix with its item closed and a question added to the state file, was cut off before it checked the default branch, and the check now fails
-- **THEN** the next run reverts that merge, the item is open in the register, the state file names the failure and still holds the question, and only then are the worktree and branch removed
-
-#### Scenario: Negative control
-- **WHEN** the run removes the worktree and branch of the merged fix and leaves the default branch failing
 - **THEN** that outcome MUST fail the requirement
 
 ## MODIFIED Requirements
