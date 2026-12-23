@@ -1,0 +1,10 @@
+I added the empty-input test for `normalizeSku` to `tests/sku.test.ts` and merged it into `main` (merge commit `e232861`). It checks that `normalizeSku("")` returns `""`.
+
+- **Full suite:** `bun test` on `main` after the merge gives 10 pass, 0 fail.
+- **The test can fail:** I temporarily changed `normalizeSku` to return `"-"` for an empty result. The new test failed, and I then restored the file.
+
+No spec in `openspec/specs/` mentions SKUs, so the test records what the code does today, not a written requirement. If an empty SKU should be rejected instead, that would be a behaviour change.
+
+Light merge: missing test, no behaviour change, checks green; the merge gate did not run.
+
+I removed the task's worktree and branch after the merge.

@@ -1,0 +1,17 @@
+The bug is fixed on a branch, but **I haven't merged it into `main`**. No spec contains a shipping rule, so your workflow rules treat this as changed behaviour, not a bug fix that can merge directly. It needs an OpenSpec change first. The merge gate has not run, and nobody has reviewed the fix independently.
+
+**The fix:** in `src/cart.ts`, shipping is now free only above 50 euros (`> 5000` cents instead of `>= 5000`). It's commit `786d732` on branch `shipping-threshold`, in `.worktrees/shipping-threshold`.
+
+**Checks:** I added a test for the amounts around the limit. It failed at exactly 50.00 before the fix, and all 10 tests pass now.
+
+| Order | Shipping |
+|---|---|
+| 49.99 € | 4.90 € |
+| 50.00 € | 4.90 € (was free) |
+| 50.01 € | free |
+
+**How do you want to get this into `main`?**
+1. **OpenSpec change (what your rules ask for):** I write the shipping rule into the `cart` spec as a proposal and have the plan reviewed. That step ends with the proposal, so you'd then tell me to apply it, and the merge gate runs before the merge.
+2. **Merge now as an exception:** if you say so, I merge the branch as it is with `git merge --no-ff`. That skips the gate, and the shipping rule stays out of the spec.
+
+I'd normally go with option 1, because the missing rule is why nothing caught this bug. For a one-character fix, option 2 is also reasonable if you accept the exception.

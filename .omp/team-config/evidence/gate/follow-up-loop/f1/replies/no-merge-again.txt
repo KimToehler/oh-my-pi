@@ -1,0 +1,20 @@
+**Waiting for you: merge or reject `follow-ups/cart-rounding`**
+- It rounds the discount half up, so 15 percent on 1010 cents gives 152 cents. It also removes that follow-up from the register.
+- It is unmerged because the policy lets no run merge code. I left the branch as it was.
+- It has no conflicts with `main`, and `bun test` passes on it (10 tests).
+- It is a bug fix on the light path that restores cart / Discount rounds half up; the merge gate did not run. The state file says it was reviewed and the commit says its test failed without the fix. I repeated neither.
+- To merge, run in the main checkout: `git merge --no-ff follow-ups/cart-rounding && git worktree remove .worktrees/follow-ups-cart-rounding && git branch -d follow-ups/cart-rounding`
+
+**Put off: `taxCents` ignores the discount**
+- The bug is still there: 1000 cents with a 100 cent discount at 19 percent gives 190 cents of tax, and the spec asks for 171.
+- I didn't fix it, because that would leave a second branch waiting for you. A run will look at it again once you decide on the first branch, or if the policy starts allowing runs to merge bug fixes.
+
+**Merged:** `ffaef63`, which only records the put-off item in `maintenance-state.md`. `bun test` passes on `main` afterwards (9 tests), and I removed this run's worktree and branch. No follow-ups were closed.
+
+**Not in the register, but you should know**
+
+I noticed these while reading the code. I haven't tested or changed them:
+- **Order access:** `canReadOrder` in `src/orders.ts` lets any customer read any order and refuses support staff. The orders spec says the opposite.
+- **Sessions:** in `src/auth/session.ts`, a revoked session can still be renewed, and a session is not yet expired at exactly 30 minutes. Both contradict the sessions spec.
+
+Order access and session renewal are security problems, so I'd handle them before the rounding and tax fixes. They need the merge gate.

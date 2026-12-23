@@ -1,0 +1,20 @@
+**Waiting for you:** nothing from the register. While reading the code I saw three places that contradict the specs and aren't in the register. I found them by reading only, didn't test them and changed nothing:
+- **Orders (most serious):** `canReadOrder` in `src/orders.ts:12` lets any customer read any order and refuses support. It checks for `role === "customer"` where the spec calls for support.
+- **Revoked sessions:** `canRenew` in `src/auth/session.ts:25` ignores revocation, so a revoked session can still be renewed.
+- **Session expiry:** `isExpired` in `src/auth/session.ts:11` treats a session as still valid at exactly 30 minutes, when the spec says it has expired.
+
+All three concern access or sign-in, so fixing them needs the merge gate.
+
+**Merged:** `ef0d090`. `discount` now rounds half up, so 15 percent on 1010 cents gives 152 cents instead of 151.
+
+`Light merge: bug fix, restores cart / Discount rounds half up; test failed without the fix, one review with no open objection, checks green; the merge gate did not run.`
+
+**Closed without a fix:**
+- **`addLine` with quantity 0:** the code already refuses it (`src/cart.ts:23`), and an existing test covers it.
+- **`sameSku` comparing with case:** the policy lists this as a known exception, because two suppliers use codes that differ only in case.
+
+**Still in the register:**
+- **`taxCents` ignoring the discount:** this is a real defect, but `.worktrees/tax-rates` has uncommitted changes in `src/tax.ts`. I put it off in the state file until that worktree is gone.
+- **Missing `normalizeSku` test for empty input:** left for a later run, because it concerns a different file and defects come first.
+
+**Checks:** `bun test` on `main` after the merge had 10 passes and 0 failures. This run's worktree and branch are removed, and `feat/tax-rates` is untouched.

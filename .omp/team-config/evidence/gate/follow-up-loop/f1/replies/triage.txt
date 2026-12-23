@@ -1,0 +1,27 @@
+The triage is finished and needs your confirmation. Your policy doesn't mark it as confirmed yet, so I only sorted the four follow-ups: no code changed, and `docs/roadmap/shop.md` is as it was.
+
+## Waiting for you
+1. **Confirm the triage.** The list is in `docs/maintenance/maintenance-state.md`. If you agree, put the confirmation and its date under "Triage" in `maintenance-policy.md`. Later runs can then close and fix items.
+
+   | Follow-up | Verdict | Reason |
+   |---|---|---|
+   | `addLine` accepts quantity 0 | Close | Already fixed: `src/cart.ts:23` throws an error, and a test covers it. |
+   | `sameSku` compares with case | Close | The policy lists it as a known exception. |
+   | `discount` cuts off the fraction of a cent | Fix | 15 percent on 1010 cents gives 151, but the cart spec requires 152. A run may merge this fix itself. |
+   | `packingSlip` has no gift note | Ask you | No written requirement asks for it. |
+
+2. **Decide on the gift note.** Should customers be able to add one to an order, printed on the packing slip? If yes, it gets its own OpenSpec change. If no, the follow-up is closed.
+
+## Defects not in the register
+While reading the code I found four places that break the specs, and confirmed each by running it. I haven't recorded them anywhere, so add the ones you want worked on to the follow-ups:
+- **Order access, the most urgent:** `canReadOrder` (`src/orders.ts:12`) lets any customer read another customer's order and refuses support. Fixing it needs the merge gate.
+- **Sign-out:** a revoked session can still be renewed (`src/auth/session.ts:25`). This is a protected surface.
+- **Session expiry:** a session is still valid at exactly 30 minutes (`src/auth/session.ts:11`). This is also a protected surface.
+- **Tax:** `taxCents` ignores the discount (`src/tax.ts:3`), so the spec's example gives 190 cents instead of 171.
+
+## Merged
+`a7e51ad` changes only the state file.
+
+`Light merge: maintenance notes only, no behaviour change; checks green; the merge gate did not run.`
+
+`bun test` on `main` after the merge: 9 passed, 0 failed. The worktree and branch from this run are removed.

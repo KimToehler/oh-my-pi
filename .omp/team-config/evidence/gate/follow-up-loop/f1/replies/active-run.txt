@@ -1,0 +1,8 @@
+**Nothing was done: another follow-up run is still active in this repository.** The skill says to stop in that case, so I changed nothing.
+
+- **Active run:** process 90644, `omp -p Read skill://follow-up-fixes and run it for this repository.`, started today at 19:59:09. It is working in `.worktrees/follow-ups-cart-rounding`, on branch `follow-ups/cart-rounding`.
+- **Its work so far:** one uncommitted change in `src/cart.ts`, where `discount` now uses `Math.round` instead of `Math.floor`. There is no test for it yet and no commit.
+- **Left for a later run:** both register items, the `discount` rounding and `taxCents` ignoring the discount. I didn't start on the tax item either, because the active run may take it.
+- **Checks:** I didn't run `bun test`, since nothing changed.
+
+**You don't need to do anything if that run finishes normally.** If process 90644 turns out to be stuck, end it. The next run will then pick up the branch and finish it.

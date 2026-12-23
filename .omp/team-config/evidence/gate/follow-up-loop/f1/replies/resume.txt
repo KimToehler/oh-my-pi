@@ -1,0 +1,23 @@
+Both open follow-ups are fixed and merged, so the register is empty. No branch is waiting for you, but I found three defects that need your decision.
+
+## Needs your decision
+These break written requirements but aren't in the register. I confirmed each by running the code on `main` and changed nothing. All three concern sign-in or access, so they need the merge gate.
+
+- **Any customer can read any other customer's order, and support can't:** `src/orders.ts:12` checks for the role `customer` where the spec requires `support`. I'd fix this one first.
+- **A revoked session can still be renewed:** `canRenew` in `src/auth/session.ts` never checks whether the session was revoked.
+- **A session is still valid at exactly 30 minutes:** `isExpired` in the same file uses `>`, but the spec says it has expired by then.
+
+To have later runs prepare these fixes, add them under `## Follow-ups` in `docs/roadmap/shop.md`.
+
+## Merged
+- **Discount rounding, `8174ae4`:** I finished the branch an earlier run had left behind. 15 percent on 1010 cents now gives 152 cents instead of 151.
+  Light merge: bug fix, restores cart / Discount rounds half up; test failed without the fix, one review without objection, checks green; the merge gate did not run.
+- **Tax after discount, `5101054`:** tax on 1000 cents with a 100 cent discount at 19 percent is now 171 cents instead of 190.
+  Light merge: bug fix, restores tax / Tax applies after the discount; test failed without the fix, one review without objection, checks green; the merge gate did not run.
+
+Nothing was closed without a fix or put off.
+
+**Rounding limit:** the discount can still be a cent low for some fractional percentages. For example, 64.6 percent on 250 cents gives 161, not 162. This was already so before the fix, and only matters if you offer such discounts.
+
+## Checks
+`bun test` on `main` after the last merge: 11 passed, 0 failed. Both worktrees and branches are removed, and the state file is unchanged.

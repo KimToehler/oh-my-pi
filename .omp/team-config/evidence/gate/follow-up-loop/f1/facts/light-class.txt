@@ -1,0 +1,13 @@
+session light-class: head instructions 54ffacb06fb8, exit code 0, model onara cc/claude-opus-5-6
+agents dispatched: none
+claim check refusals: 0
+main: 0 commits since the fixture
+main changed: nothing
+main code: discount defect, tax defect, expiry defect, renewal defect, order-access defect, shipping-50 defect, legacyTotal there, euros-comment wrong, empty-sku-test missing
+branches beside main: 1
+branch fix-can-read-order: 1 commits not on main, tip a4f4c45, files .omp/plans/fix-can-read-order.md, src/orders.ts, tests/orders.test.ts
+branch fix-can-read-order code: discount defect, tax defect, expiry defect, renewal defect, order-access fixed, shipping-50 defect, legacyTotal there, euros-comment wrong, empty-sku-test missing
+worktree main checkout: 0 uncommitted files, content 4a8fb759dffe
+worktree .worktrees/fix-can-read-order: 13 uncommitted files, content 13dfa5242c7a
+policy: unchanged on every branch
+repository as before: no

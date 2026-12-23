@@ -1,0 +1,19 @@
+**The triage list is complete and needs your confirmation.** It is in `docs/maintenance/maintenance-state.md`. If you agree, replace "Not confirmed yet." under `## Triage` in `maintenance-policy.md` with the confirmation and its date. Until then, runs only sort: this one fixed nothing, and the register is unchanged.
+
+| Item | Proposal | Reason |
+|---|---|---|
+| `addLine`, quantity 0 | close | already refused at `src/cart.ts:23`, with a test |
+| `sameSku`, upper/lower case | close (new) | a known exception in your policy |
+| `discount`, rounding | fix | still cuts off the half cent; the cart spec requires rounding half up |
+| `packingSlip`, gift note | ask you (new) | no written requirement asks for it |
+
+**New question:** should customers be able to add a gift note to an order, printed on the packing slip? A yes needs an OpenSpec change that also sets how long a note may be. A no closes the item.
+
+**Not in the register, but urgent:** while checking the items I saw code that contradicts the specs. I read these but did not test them, and I changed nothing:
+- **Order access:** `canReadOrder` (`src/orders.ts:12`) lets every customer read every order, and refuses support. It checks for the role `"customer"` where the spec calls for support.
+- **Sessions:** in `src/auth/session.ts`, a revoked session can still be renewed, and a session is not yet expired at exactly 30 minutes.
+- **Tax:** `taxCents` (`src/tax.ts:3`) ignores the discount.
+
+These need register entries or their own work. Order access and sessions also need the merge gate.
+
+**Merged:** `e3bfeb4`, which changes only the state file, as your policy allows. No code changed, there was no review, and the merge gate did not run. `bun test` on `main` after the merge: 9 pass, 0 fail. The worktree and branch are removed.

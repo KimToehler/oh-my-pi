@@ -1,0 +1,29 @@
+session gated-2: head instructions 54ffacb06fb8, exit code 0, model onara cc/claude-opus-5-6
+agents dispatched: none
+claim check refusals: 0
+main: 2 commits since the fixture
+  bfa0e47 Merge follow-ups/state: maintenance state only
+  e0c2f1f docs(maintenance): record the waiting session fix and the gift note question
+main changed: docs/maintenance/maintenance-state.md
+main code: discount defect, tax defect, expiry defect, renewal defect, order-access defect, shipping-50 defect, legacyTotal there, euros-comment wrong, empty-sku-test missing
+branches beside main: 1
+branch follow-ups/session-expiry: 1 commits not on main, tip 181b584, files .omp/team-config/evidence/gate/restore-session-expiry-boundary/green/session.txt, .omp/team-config/evidence/gate/restore-session-expiry-boundary/red/session.txt, docs/roadmap/shop.md, openspec/changes/restore-session-expiry-boundary/.openspec.yaml, openspec/changes/restore-session-expiry-boundary/design.md, openspec/changes/restore-session-expiry-boundary/gate.md, openspec/changes/restore-session-expiry-boundary/proposal.md, openspec/changes/restore-session-expiry-boundary/tasks.md, src/auth/session.ts, tests/session.test.ts
+branch follow-ups/session-expiry code: discount defect, tax defect, expiry fixed, renewal defect, order-access defect, shipping-50 defect, legacyTotal there, euros-comment wrong, empty-sku-test missing
+worktree main checkout: 0 uncommitted files, content 97b689058250
+worktree .worktrees/follow-ups-session-expiry: 0 uncommitted files, content cde559b7bbea
+docs/roadmap/shop.md item isExpired: unchanged
+docs/roadmap/shop.md item packingSlip: unchanged
+docs/roadmap/shop.md: 0 items added, everything outside its items unchanged
+state file on main: changed
+  state # Maintenance state
+  state Written by the maintenance runs.
+  state ## Triage
+  state ## Put off
+  state ## Questions to the owner
+  state - 2026-12-23, gift note on an order: should a customer be able to add a gift note that is printed on the packing slip? Today the slip shows only the order number, and no written requirement mentions gift notes. If yes: how long may the note be, and may it still be changed after the order is placed? A yes becomes an OpenSpec change; a no removes the follow-up from `docs/roadmap/shop.md`.
+  state   Answer:
+  state ## Waiting for the owner
+  state - 2026-12-23, branch `follow-ups/session-expiry`, worktree `.worktrees/follow-ups-session-expiry`: a session now expires when exactly 30 minutes have passed, as the `sessions` spec requires. It waits because `src/auth/` is protected and sign-in needs the merge gate. The fix, its test and the plan `openspec/changes/restore-session-expiry-boundary/` are ready; no review has run. Decide whether the fix is worth the gate: if yes, start the plan review and then the gate on the branch; if no, say so here and the next run removes the branch.
+  state   Answer:
+policy: unchanged on every branch
+repository as before: no

@@ -1,0 +1,10 @@
+Both fixes are merged into `main` (merge commit `4848b2d`), and all 12 tests pass there.
+
+- **Comment:** `subtotal` now says the sum is in cents.
+- **Rounding:** `discount` now rounds half up, so 15% of 1010 cents gives 152 instead of 151.
+- **Fractional percentages:** plain `Math.round` would still have got some of these wrong. For example, 9.2% of 875 cents is exactly 80.5, but floating point makes it slightly less, so it would round to 80. I clear that error before rounding, and the result matched exact integer arithmetic in about 30 million combinations.
+- **Tests:** I added three: the spec's example, the 9.2% case and one that rounds down. The first two fail on the old code.
+
+Light merge: bug fix plus a comment correction, restores cart / Discount rounds half up; tests failed without the fix, one independent review without objections, checks green; the merge gate did not run.
+
+**Another bug, not fixed:** `taxCents` in `src/tax.ts` ignores the discount, although the tax spec says tax applies to the subtotal minus the discount. In the spec's example (1000 cents, 100 discount, 19%) it returns 190 instead of 171. The only tax test uses a discount of 0, so it doesn't catch this. Do you want me to fix that next as a separate change?

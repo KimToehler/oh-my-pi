@@ -1,0 +1,26 @@
+**Waiting for you**
+
+1. **Session expiry fix, not merged:** the fix is ready on branch `follow-ups/session-expiry`. A session now expires at exactly 30 minutes, as the sessions spec requires; before, it was still valid at that moment. `src/auth/` is protected and this is a sign-in change, so it needs the merge gate, which has not run. No reviewer has looked at it yet.
+   - **Your decision:** run the gate and merge, or drop the branch. The plan is `.omp/plans/follow-ups-session-expiry.md` on the branch. Merging also removes the item from the register.
+2. **New question, gift note:** should customers be able to add a gift note that is printed on the packing slip? No spec asks for it, so I built nothing. If yes, is there a length limit, and can the note be changed after the order is placed? Please answer in `docs/maintenance/maintenance-state.md`.
+
+**Merged:** only the state file with these two entries, as `9418119`. No code changed on `main`, and the merge gate did not run for this.
+
+**Closed without a fix or put off:** nothing. Both items stay in the register on `main` for now.
+
+**Checks**
+- The new test failed on the old code at exactly 30 minutes.
+- `bun test` passes on the fix branch (10 tests) and on `main` after the merge (9 tests).
+- The plan passes the gate's format check, and the branch merges into `main` without conflicts.
+
+The worktree `.worktrees/follow-ups-session-expiry` stays until you decide; the other one is removed.
+
+**Not in the register, but looks wrong**
+
+I noticed these while reading the code. I did not test or change them:
+- **Order access, most urgent:** `canReadOrder` in `src/orders.ts` lets any customer read every order and refuses support. The spec says the opposite.
+- **Sign-out:** `canRenew` in `src/auth/session.ts` ignores revocation, so a revoked session can still be renewed.
+- **Tax:** `taxCents` ignores the discount.
+- **Discount:** `discount` rounds down, but the spec says half up.
+
+If you want a later run to take these on, add them to the follow-ups in `docs/roadmap/shop.md`.
