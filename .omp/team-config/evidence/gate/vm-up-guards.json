@@ -1,0 +1,101 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/vm-up-guards",
+  "plan_sha256": "65550b1ebb7a9d03e0d853e919f8f1c7d618dcef6179c84184f0e0c06362ace7",
+  "reviewed_sha": "82f24725151ac0dce6ab5dc4f487fbc91c6e080d",
+  "diff_base": "c390dc0d17a256460e2ae3b0d54481cd80fbef7b",
+  "reviewers_run": [
+    "implementation-audit",
+    "strategic-risk-review"
+  ],
+  "decision_reason": "Mandatory class concurrency-state (the change extends the lease's state machine and who may end a build), so depth risky and both invocations run; the final diff shows no other class.",
+  "mandatory_class": "concurrency-state",
+  "implementation_models": [
+    "anthropic/claude-opus-5-6"
+  ],
+  "qa": [
+    {
+      "name": "F1 min-happy (minimum row: happy path)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/vm-up-guards/f1/min-happy.md",
+      "artifact_sha256": "b178916d924a998bbc4d32abd9d975529447223aa742a717a26ecc401cfa2d6b"
+    },
+    {
+      "name": "F1 min-edge (minimum row: riskiest edge)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/vm-up-guards/f1/min-edge.md",
+      "artifact_sha256": "4e002a0fd1d44225df297f80ab0f6c02a74d5bed7d25cf62badd46e59ea88abe"
+    },
+    {
+      "name": "F1 min-regression (minimum row: adjacent regression)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/vm-up-guards/f1/min-regression.md",
+      "artifact_sha256": "0cc6682d13f9ad44dd3c95eb2f5f972c36b6540b9bb4abbb93742951128c481d"
+    },
+    {
+      "name": "F1 limit (real-surface scenario: VM limit reached)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/vm-up-guards/f1/limit.md",
+      "artifact_sha256": "d0ef58ecfcdc3ff92832974353774a8a7a58462e01d34b37e5c5c831a8dcd90b"
+    },
+    {
+      "name": "F1 req-config (requirement: vm up refuses another configuration)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/vm-up-guards/f1/req-config.md",
+      "artifact_sha256": "dff805411c259e41a527d1722171ccae76cffe2c0e9367fa3335ca286dfdf64a"
+    },
+    {
+      "name": "F1 req-start (requirement: vm up reports why its clone did not start)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/vm-up-guards/f1/req-start.md",
+      "artifact_sha256": "9453986608fc25743dd42b9b16688e9d99c63185d3cc74c8fb4f1bb4fa9185d3"
+    },
+    {
+      "name": "F1 req-build-orphan (requirement: A dead vm up's build ends before its slot is freed)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/vm-up-guards/f1/req-build-orphan.md",
+      "artifact_sha256": "d400667350ea15fdf87e1c2dca9ba437a8f8b2810c169b0b7c95d9a40b5cf926"
+    },
+    {
+      "name": "F1 req-build-end (requirement: vm up ends its own build before it goes on)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/vm-up-guards/f1/req-build-end.md",
+      "artifact_sha256": "cc1055967211bc63b77c451b1bad02816aa65364c3722eff0e70196781e923d0"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    },
+    {
+      "invocation": "strategic-risk-review",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/vm-up-guards/wave-1/trailer-implementation-audit.md",
+      "trailer_sha256": "9b06cabad02f9ae6be20d6e7eb45f83dd81e118793791c9a2fbbeba60786741b",
+      "note": "no blockers; N1 reads the whole lume log"
+    },
+    {
+      "invocation": "strategic-risk-review",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/vm-up-guards/wave-1/trailer-strategic-risk-review.md",
+      "trailer_sha256": "cec81e636fa3b95b99038e80b7452b9dbe6056f22d877dcf78601a36edacfa0d",
+      "note": "no blockers; N1 reads the whole lume log"
+    }
+  ],
+  "blockers": []
+}
