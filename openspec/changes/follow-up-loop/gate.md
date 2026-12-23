@@ -1,0 +1,9 @@
+# Gate
+
+- **Mandatory class**: none
+- **Depth**: standard (the class is none)
+- **Risk tier**: product
+- **Author's risk assessment**: The worst outcome is a run that nobody watches and that merges a wrong or unwanted fix into the default branch of a product repository. That needs an owner who has written a policy with a merge permission and confirmed the triage; the change ships neither, so installing it starts nothing. Inside that permission the light path keeps mandatory classes, protected surfaces and new behaviour out, a wrong fix is one revertible merge, and nothing is pushed or deployed unless the policy says so. The second outcome is a finding that `/opsx-archive` no longer records; its summary still lists it. The tier is product because of the first outcome. The class is none because the change itself delivers instruction text and one refusal string: it alters no credential handling, schema, wire contract or state machine, and the claim check accepts and refuses the same replies as before.
+- **Whole-diff review**: not needed (whole-diff surface reviewed in F2)
+- **Accepted residual risks**: which kind a change is, whether it is worth its cost and whether a finding names a consequence stay judgements of the session, without a machine check; two runs that start within the same seconds can both begin; the sessions show the behaviour on small fixtures and mostly once each, so rare misjudgements stay unseen; a consequence that a reviewer did not write down is listed in the archive summary and not recorded.
+- **Out of scope for blocking**: the text of the skill `dependency-updates`; the policies, registers and scheduled runs of single repositories; the later audit skill; `rule://merge-gate-proof`, the gate record and `validate-gate-record.mjs`; follow-ups already recorded in any register.
