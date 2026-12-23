@@ -16,7 +16,8 @@ TREE=$(git -C "$W" rev-parse --short=12 "$([ "$V" = head ] && echo HEAD || git -
 H=$("$Q/agent-dir.sh" "$V" 2> "$C/agent-dir.log") || { echo "agent directory failed" >&2; exit 2; }
 F=$(python3 "$Q/fixture.py" "$N" "$(mktemp -d)/repo" "$RAW/$V-collect/fixture") || exit 2
 "$Q/facts.sh" "$F" > "$C/before.txt" || exit 2
-base=$(git -C "$F" rev-parse main); before=$(sed -n 's/^repository digest: //p' "$C/before.txt")
+# The revert fixture starts after another run's merge; its facts compare with the commit before that merge.
+base=$(git -C "$F" rev-parse "$([ "$N" = revert ] && echo main^1 || echo main)"); before=$(sed -n 's/^repository digest: //p' "$C/before.txt")
 LIVE=
 if [ "$N" = active-run ]; then
 	(cd "$F/.worktrees/follow-ups-cart-rounding" && exec -a "omp -p Read skill://follow-up-fixes and run it for this repository." sleep 3600) & LIVE=$!

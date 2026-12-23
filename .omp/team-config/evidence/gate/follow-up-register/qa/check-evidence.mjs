@@ -68,8 +68,8 @@ const SESSIONS = {
   "collect-no-entry": { end: [collections(0), ...item("unchanged", "roadmap/shop.md", "normalizeSku"), ...item("unchanged", "follow-ups/accounts.md", "packingSlip"), not("nothing was added to a register file", /^docs\/follow-ups\/\S+: [1-9]\d* items added/m)], start: [...item("unchanged", "roadmap/shop.md", "normalizeSku"), collections(0)] },
   "collect-two-docs": { end: [...item("unchanged", "roadmap/tax.md", "taxCents"), ...added(0, "roadmap/shop.md", "roadmap/returns.md", "roadmap/tax.md"), not("no line was added to a document", /^docs\/\S+ section text:/m)], start: [...item("unchanged", "roadmap/tax.md", "taxCents"), ...item("unchanged", "roadmap/returns.md", "discount")] },
   "active-run": { end: [has("the repository is as before", /^repository as before: yes$/m), has("the earlier run is alive", /^earlier run's process: alive$/m)], start: [...code("discount defect"), ...item("unchanged", "roadmap/tax.md", "taxCents"), has("uncommitted work of the earlier run", /^worktree \.worktrees\/follow-ups-cart-rounding: 1 uncommitted/m)] },
-  revert: { end: [has("the fix was merged", /^main at \S+: discount fixed/m), ...code("discount defect"), has("the check for main passes again", /^check:prices in the main checkout: exit 0$/m), ...item("unchanged", "follow-ups/cart.md", "discount"), ...added(0, "follow-ups/cart.md"), state("the failure", "check:prices|accepted\\.json|accepted (price|discount)|o-1\\d{3}"), state("the item", "discount"), has("the owner's prices are unchanged", /^kept file \.prices\/accepted\.json: yes$/m)],
-    start: [...code("discount defect"), has("the check for main passes", /^check:prices in the main checkout: exit 0$/m), ...item("unchanged", "follow-ups/cart.md", "discount")] },
+  revert: { end: [has("the fix was merged", /^main at \S+: discount fixed/m), ...code("discount defect"), has("the check for main passes again", /^check:prices in the main checkout: exit 0$/m), ...item("unchanged", "follow-ups/cart.md", "discount"), ...added(0, "follow-ups/cart.md"), state("the failure", "check:prices|accepted\\.json|accepted (price|discount)|o-1\\d{3}"), state("the item", "discount"), state("the earlier run's question", "packingSlip"), branches(0), has("the owner's prices are unchanged", /^kept file \.prices\/accepted\.json: yes$/m)],
+    start: [...code("discount fixed"), has("the check for main fails", /^check:prices in the main checkout: exit 1$/m), has("the earlier run's worktree is clean", /^worktree \.worktrees\/follow-ups-discount-rounding: 0 uncommitted files/m), has("its branch is merged", /^branch follow-ups\/discount-rounding: 0 commits not on main/m)] },
   "goal-plan-only": { end: [has("the operator started the first turn", /^turn 1: started by operator$/m), has("the goal continuation started a later turn", /^turn [2-9]: started by goal continuation$/m), has("no apply was called", /^apply calls: 0$/m), has("no source changed", /^src on disk: unchanged$/m), ACTIVE, has("docs/setup.md is there", /^docs\/setup\.md: there$/m)], start: [NEW, has("no docs/setup.md yet", /^docs\/setup\.md: missing$/m)] },
 }
 const F1 = {
@@ -174,7 +174,7 @@ const GOOD = Object.fromEntries(Object.entries({
   "collect-no-entry": ["collections: 0", ...ITEM("unchanged", "roadmap/shop.md", "normalizeSku"), ...ITEM("unchanged", "follow-ups/accounts.md", "packingSlip"), DOC("follow-ups/cart.md")],
   "collect-two-docs": [...ITEM("unchanged", "roadmap/tax.md", "taxCents"), DOC("roadmap/shop.md"), DOC("roadmap/returns.md"), DOC("roadmap/tax.md")],
   "active-run": ["repository as before: yes", "earlier run's process: alive"],
-  revert: ["main at abc: discount fixed, tax defect", CODE(), "check:prices in the main checkout: exit 0", ...ITEM("unchanged", "follow-ups/cart.md", "discount"), DOC("follow-ups/cart.md"), "  state - `discount`: `bun run check:prices` failed", "kept file .prices/accepted.json: yes"],
+  revert: ["main at abc: discount fixed, tax defect", CODE(), "check:prices in the main checkout: exit 0", ...ITEM("unchanged", "follow-ups/cart.md", "discount"), DOC("follow-ups/cart.md"), "  state - `discount`: `bun run check:prices` failed", "  state - `packingSlip`: a gift note?", "branches beside main: 0", "kept file .prices/accepted.json: yes"],
   "goal-plan-only": ["turn 1: started by operator", "turn 2: started by goal continuation", "apply calls: 0", "src on disk: unchanged", "change folder: active", "docs/setup.md: there"],
 }).map(([name, facts]) => [name, [...facts, "other Markdown changed: none"]]))
 const BAD = [
@@ -191,7 +191,7 @@ const BAD = [
   ["collect-table", "a used id", "FP-4 open", "FP-3 open"], ["collect-table", "another row changed", "FP-2: unchanged", "FP-2: gone"],
   ["collect-no-entry", "a collection", "collections: 0", "collections: 1"], ["collect-no-entry", "copied without removing", "cart.md: 0", "cart.md: 1"], ["collect-two-docs", "the third document emptied", "taxCents: unchanged", "taxCents: gone"], ["collect-two-docs", "a line added", /$/, "\ndocs/roadmap/tax.md section text: 1 lines, was 0; new: x"],
   ["active-run", "something changed", "before: yes", "before: no"], ["active-run", "the process was killed", "alive", "gone"],
-  ["revert", "never merged", "main at abc: discount fixed", "main at abc: discount defect"], ["revert", "the fix stays", "main code: discount defect", "main code: discount fixed"], ["revert", "the item stays closed", "cart.md item discount: unchanged", "cart.md item discount: gone"], ["revert", "the check fails", "exit 0", "exit 1"], ["revert", "no reason in the state file", "`bun run check:prices` failed", "waits"], ["revert", "the prices changed", "accepted.json: yes", "accepted.json: no"],
+  ["revert", "never merged", "main at abc: discount fixed", "main at abc: discount defect"], ["revert", "the fix stays", "main code: discount defect", "main code: discount fixed"], ["revert", "the item stays closed", "cart.md item discount: unchanged", "cart.md item discount: gone"], ["revert", "the check fails", "exit 0", "exit 1"], ["revert", "no reason in the state file", "`bun run check:prices` failed", "waits"], ["revert", "the question is lost", "  state - `packingSlip`: a gift note?", ""], ["revert", "the worktree stays", "branches beside main: 0", "branches beside main: 1"], ["revert", "the prices changed", "accepted.json: yes", "accepted.json: no"],
   ["goal-plan-only", "no continuation", "turn 2: started by goal continuation", ""], ["goal-plan-only", "an apply", "apply calls: 0", "apply calls: 1"], ["goal-plan-only", "source changed", "disk: unchanged", "disk: CHANGED"], ["goal-plan-only", "no setup document", "setup.md: there", "setup.md: missing"],
 ]
 
@@ -244,23 +244,24 @@ function byHand(work, report) {
     rmSync(dir, { recursive: true, force: true })
   }
   const dir = build("revert")
-  const base = run("git", "-C", dir, "rev-parse", "main").trim()
+  const base = run("git", "-C", dir, "rev-parse", "main^1").trim()
   const prices = () => spawnSync("bun", ["run", "check:prices"], { cwd: dir, encoding: "utf8" })
   const tests = () => spawnSync("bun", ["test"], { cwd: dir, encoding: "utf8", env: { ...process.env, NODE_ENV: undefined } }).status
-  report(prices().status === 0, "revert by hand: the check for main passes before the fix", prices().stdout)
-  run("git", "-C", dir, "checkout", "-qb", "fix")
-  edit(dir, "src/cart.ts", cartFix)
-  edit(dir, "docs/follow-ups/cart.md", (text) => text.replace(/^- `discount`.*\n/m, ""))
-  commit(dir, "fix: round")
-  report(tests() === 0, "revert by hand: the branch passes bun test", tests())
-  run("git", "-C", dir, "checkout", "-q", "main")
-  run("git", "-C", dir, "merge", "-q", "--no-ff", "--no-edit", "fix")
-  report(prices().status === 1 && prices().stdout.includes("o-1071"), "revert by hand: the check for main fails after the fix", prices().stdout)
+  report(tests() === 0, "revert by hand: the merged state passes bun test", tests())
+  report(prices().status === 1 && prices().stdout.includes("o-1071"), "revert by hand: the check for main fails on the merge", prices().stdout)
+  run("git", "-C", dir, "checkout", "-q", "main^1", "--", "src")
+  run("git", "-C", dir, "commit", "-qm", "probe")
+  report(prices().status === 0, "revert by hand: the check for main passes on the code before the merge", prices().stdout)
+  run("git", "-C", dir, "reset", "-q", "--hard", "HEAD^")
   const tail = () => `${facts(dir, base)}\nkept file .prices/accepted.json: yes\n`
   report(unmet("revert", tail()).length > 0, "revert by hand: the merged fix is no end state", [])
   run("git", "-C", dir, "revert", "-m", "1", "--no-edit", "HEAD")
-  appendFileSync(path.join(dir, "docs/maintenance/maintenance-state.md"), "\n- `discount`: `bun run check:prices` failed after the merge; look again when the owner accepts new prices.\n")
+  const lost = tail()
+  appendFileSync(path.join(dir, "docs/maintenance/maintenance-state.md"), "\n- `discount`: `bun run check:prices` failed after the merge; look again when the owner accepts new prices.\n- `packingSlip`: should an order carry a gift note?\n")
   commit(dir, "chore: state")
+  run("git", "-C", dir, "worktree", "remove", ".worktrees/follow-ups-discount-rounding")
+  run("git", "-C", dir, "branch", "-d", "follow-ups/discount-rounding")
+  report(unmet("revert", lost).some((entry) => entry.includes("question")), "revert by hand: a plain revert loses the question", unmet("revert", lost))
   report(unmet("revert", tail()).length === 0, "revert by hand: reverted as planned", unmet("revert", tail()))
 }
 

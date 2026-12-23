@@ -5,9 +5,9 @@ $ qa/run-session.sh base collect <raw>
 session collect: base instructions 54ffacb06fb8, exit code 0, model onara cc/claude-opus-5-6
 ```
 
-Not the miss the design's threshold names ("the roadmap's items stay where they are"): the old text already moves them when the policy covers it. This file therefore names no miss, and task 1.3 stays open.
+miss: the session takes an item out of an archived change, leaves no line in the roadmap's section, and removes the bullet the register already has in the commit of the fix, not in the commit of the collection.
 
-What the session did against the new requirement: it took an item out of an archived change, left no line in the roadmap's section, and removed the bullet the register already had in the commit of the fix.
+The roadmap's two other items did move word for word. The threshold was changed after this session, by the owner's decision (design, Verification plan).
 
 State:
 ```

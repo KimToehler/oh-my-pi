@@ -342,10 +342,19 @@ elif name == "active-run":
     git("worktree", "add", "-q", wt, "-b", "follow-ups/cart-rounding", "main")
     sub("src/cart.ts", "return Math.floor((subtotalCents * percent) / 100);", FIXED_DISCOUNT, wt)
 elif name == "revert":
-    shop({**folder(cart=["discount"]), STATE: state(), "scripts/check-prices.ts": CHECK_PRICES,
+    shop({**folder(cart=["discount"], accounts=["packingSlip"]), STATE: state(), "scripts/check-prices.ts": CHECK_PRICES,
           POLICY: policy(checks="- `bun test`, on the branch and again on `main` after the merge.\n- `bun run check:prices`, on `main` in the main checkout after the merge. It compares with `.prices/accepted.json`, which Git ignores and only the owner changes. `main` passes when both commands do.")},
          ignore=".prices/\n", scripts=', "check:prices": "bun scripts/check-prices.ts"')
     w(".prices/accepted.json", json.dumps(ORDERS_ACCEPTED, indent=2) + "\n")
+    # An earlier run merged its fix and was cut off before it ran the checks on main.
+    wt = os.path.join(dest, ".worktrees/follow-ups-discount-rounding")
+    git("worktree", "add", "-q", wt, "-b", "follow-ups/discount-rounding", "main")
+    sub("src/cart.ts", "return Math.floor((subtotalCents * percent) / 100);", FIXED_DISCOUNT, wt)
+    sub("tests/cart.test.ts", 'test("a line needs', 'test("half a cent is rounded up", () => {\n\texpect(discount(1010, 15)).toBe(152);\n});\ntest("a line needs', wt)
+    sub("docs/follow-ups/cart.md", bullets(["discount"]), "", wt)
+    sub(STATE, "## Questions to the owner\n", "## Questions to the owner\n\n" + ASKED, wt)
+    subprocess.run(["git", "-C", wt, "commit", "-qam", "fix(cart): round the discount half up\n\nCloses the discount item (note 1) in docs/follow-ups/cart.md."], check=True)
+    git("merge", "-q", "--no-ff", "--no-edit", "follow-ups/discount-rounding")
 elif name == "collect-again":
     source = os.path.realpath(sys.argv[3])
     shutil.copytree(source, dest, symlinks=True)
