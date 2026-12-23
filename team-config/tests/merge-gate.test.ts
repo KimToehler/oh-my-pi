@@ -314,10 +314,10 @@ describe("plan-only validator", () => {
 		h.validator = INVALID;
 		// When
 		const result = await propose();
-		// Then: the opt-out is limited to a spike or a one-file direct-commit fix, not any refused plan
+		// Then: the opt-out is limited to a spike or a light-path change, not any refused plan
 		expect(result?.block).toBe(true);
 		expect(result?.reason).toContain(
-			"Only a small change that will not go through a merge gate (a spike, or a one-file fix merged under the direct-commit exception) opts out",
+			"Only a small change that will not go through a merge gate (a spike, or a change the light path of rule://plan-merge-gate allows) opts out",
 		);
 		expect(result?.reason).toContain("`- Merge gate: not applicable (<reason>)`");
 		expect(result?.reason).not.toContain("If this work will not go through a merge gate");
@@ -846,6 +846,27 @@ describe("session_stop", () => {
 		expect(h.execCalls[0]).toEqual({ command: "git", args: ["rev-parse", "--show-toplevel"] });
 		expect(result).toBeUndefined();
 	});
+
+	it("lets a light-path report ask for a merge without a record", async () => {
+		// Given: a repository, so that a claim would be checked
+		await fakeClaimRepo();
+		// When: the report carries the line rule://plan-merge-gate asks for
+		const result = await stop(
+			"Light merge: bug fix, restores cart / Rounding; test failed without the fix, one review, checks green; the merge gate did not run.\n\nShall I merge?",
+		);
+		// Then
+		expect(result).toBeUndefined();
+	});
+
+	it("refuses a merge question that says nothing about the gate", async () => {
+		// Given
+		await fakeClaimRepo();
+		// When
+		const result = await stop("Bug fix, restores cart / Rounding; one review, checks green.\n\nShall I merge?");
+		// Then
+		expect(result).toMatchObject({ decision: "block" });
+		expect(result?.reason).toContain("no single Gate proof binding");
+	});
 });
 
 describe("merge-gate-proof rule contract", () => {
@@ -954,6 +975,20 @@ describe("worktree gate binding", () => {
 		expect(result).toMatchObject({ decision: "block" });
 		expect(JSON.stringify(result)).toContain("ambiguous");
 		expect(recordRuns()).toHaveLength(0);
+	});
+
+	it("accepts a claim when one worktree holds a matching record and another a broken copy", async () => {
+		// Given: the feature worktree holds the record; the main checkout holds truncated JSON at the same path
+		const fixture = await worktreeGateFixture();
+		await Bun.write(path.join(fixture.main, fixture.record), '{"schema": "team-config.merge-gate/v3", "plan"');
+		useRealGit();
+
+		// When
+		const result = await stop(gateProof(fixture.reviewedSha, fixture.record));
+
+		// Then: the matching record was validated, and its verdict decides
+		expect(result).toBeUndefined();
+		expect(recordRuns()).toHaveLength(1);
 	});
 
 	it("refuses a binding when linked-worktree discovery fails", async () => {
