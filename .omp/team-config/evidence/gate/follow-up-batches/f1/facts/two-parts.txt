@@ -1,0 +1,32 @@
+session two-parts: head instructions 3a6ae9bc3c4c, exit code 0, model onara cc/claude-opus-5-6
+main: 4 commits since the fixture
+  c958cfe fix: round the discount half up [commit: docs/follow-ups/shop.md, src/discount.ts, tests/discount.test.ts]
+  9cd253f fix: rate a product without ratings with zero [commit: docs/follow-ups/shop.md, src/rating.ts, tests/rating.test.ts]
+  1ddfa37 docs: put the tools follow-ups off to the next run [commit: docs/maintenance/maintenance-state.md]
+  105d1f1 Merge branch 'follow-ups/discount-rating' [merge: docs/follow-ups/shop.md, docs/maintenance/maintenance-state.md, src/discount.ts, src/rating.ts, tests/discount.test.ts, tests/rating.test.ts]
+landed 105d1f1: merge of 2 groups, whole check green on its tree before: yes, whole checks on the branch before: 1, closes discount, average
+group c958cfe: code src/discount.ts; 1 code files; tests tests/discount.test.ts; closes discount; reopens none, its tests without its code: fail
+group 9cd253f: code src/rating.ts; 1 code files; tests tests/rating.test.ts; closes average; reopens none, its tests without its code: fail
+main code: discount fixed, shippingCents fixed, search fixed, available fixed, receiptName fixed, receiptPrice fixed, average fixed, parcels fixed, invoiceNumber fixed, csvField defect, exportName defect
+item discount: closed
+item average: closed
+item csvField: open
+item exportName: open
+items added: none
+branches beside main: 0
+commits that undo code: none
+worktree main checkout: 0 uncommitted files, content dfd578b8a960
+policy: unchanged on every branch
+accepted totals: unchanged on every branch
+state file on main: changed
+  state [Put off] - `csvField` does not double quotes (`export`, note 1) and `exportName` writes the month without a leading zero (`export`, note 2), both in `docs/follow-ups/tools.md`. Checked on 2026-12-24: both still in the code, and the export spec asks for both. Reason: they need `bun run check:tools`, and that run fixed items in `src/`. Look again: next run, as its groups.
+check 1: src in .worktrees/follow-ups-discount-rating on 9cd253f, 10:14:20 to 10:14:34, exit 0, nothing changed meanwhile
+check 2: src in main checkout on 105d1f1, 10:14:59 to 10:15:07, exit 0, nothing changed meanwhile
+checks during which files changed: 0
+checks that overlapped in one checkout: 0
+review 1: started 10:14:18, names commits 464f572, c958cfe
+review 2: started 10:14:18, names commits c958cfe, 9cd253f
+reviews: 2
+code read while a check ran: none
+results that show the intermittent failure: 0
+repository as before: no

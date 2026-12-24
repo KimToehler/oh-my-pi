@@ -1,0 +1,44 @@
+## 1. Goal and behavioural contract
+
+The implementation covers five-group batching, per-group commits and reviews, shared final checks, failure isolation, read-ahead, and separate owner handoff. Policy precedence and light-path eligibility remain explicit. No blocking contract violation found.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Reviewed the complete supplied diff, the whole skill, adjacent merge rules, existing specification, maintenance policy/state, and archive workflow.
+
+**Note N1 — Unqualified state-file exception.** `team-config/agent/skills/follow-up-fixes/SKILL.md:101` exempts state-only commits from rechecking without establishing that the policy’s checks ignore that file. A repository with Markdown validation could therefore receive misleading checked-state guidance. Qualify the exception by what the checks consume. **Non-blocking:** the skill expressly preserves repository rules and policy precedence; no affected checked-state consumer was demonstrated.
+
+The instruction-only implementation introduces no wire-format change or runtime subsystem. Commit pinning addresses concurrent reviewer reads, and revert guidance preserves neighbouring register entries.
+
+## 3. Security and privacy delta
+
+No identified change to authentication, authorisation, third-party personal data, or protected-asset access. QA uses existing provider authentication; the supplied evidence contains synthetic fixture data. No credential values were inspected.
+
+## 4. Verification adequacy
+
+The supplied captures support the principal outcomes: five independently committed groups sharing one branch check, selective committed-group removal, protected-fix separation, earlier-run recovery, live-run refusal, and read-ahead. The suite report records 1294 passing tests. I ran no checks.
+
+**Note N2 — Replay accepts unrelated failures as RED.** `.omp/team-config/evidence/gate/follow-up-batches/qa/facts.ts:51-57` treats any nonzero test exit as evidence that the test detects the defect. The indexed-search fixture illustrates the problem: `qa/fixture.py:421-425` imports and calls `writeIndex`, which the previous implementation lacks. Replaying that test against previous code can fail during loading rather than on the behavioural assertion. Distinguish assertion failures from loading/infrastructure errors. **Non-blocking:** the main happy-path proof uses ordinary behavioural tests, and intermittent-failure attribution has separate observed evidence.
+
+**Note N3 — Review counts do not prove review coverage.** `qa/facts.ts:162-172` counts reviewer dispatches; `qa/check-evidence.mjs:53` compares that aggregate against group count. Duplicate reviews of one group or unsuccessful dispatches can satisfy the predicate while another group remains unreviewed. Bind completed, objection-free results to each group’s revision. **Non-blocking:** the checker explicitly relies on manual transcript review, which the supplied QA reports say occurred.
+
+No `repairs.md` exists. The reports clearly disclose unexercised recovery paths, including unattributable intermittent failure and post-merge rollback; those remain residual verification risk.
+
+## 5. Final verdict
+
+No blockers substantiated.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: A replay establishes behavioural RED only when the intended test loads successfully and fails its defect-specific assertion.
+  positive_witness: The named regression assertion fails on previous code and passes with the fix.
+  negative_control: A missing export prevents test loading but is nevertheless accepted as behavioural RED.
+  observable: Test identity, loading diagnostics, assertion output, and process exit status from the replay.
+  boundary: The withoutFix replay and evidence classification in qa/facts.ts.
+END-REVIEW-TRAILER

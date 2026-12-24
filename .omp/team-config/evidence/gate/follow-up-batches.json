@@ -1,0 +1,87 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/follow-up-batches",
+  "plan_sha256": "b20e3bd96ef4760d8d25649647231d2285208274ece2b8e5f649ce704ab0bf73",
+  "reviewed_sha": "03c40cdb9ddb6dde36eaabaabbb5c14ea178a8a1",
+  "diff_base": "70c7ca2f706043701c4e41f40e26fb0e6252a060",
+  "reviewers_run": [
+    "implementation-audit"
+  ],
+  "decision_reason": "Class none, depth standard: the delivered change is instruction text for one skill and one README paragraph; the rest is evidence and the change folder.",
+  "mandatory_class": "none",
+  "implementation_models": [
+    "anthropic/claude-opus-5-6"
+  ],
+  "qa": [
+    {
+      "name": "Happy path: five groups in one merge",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-batches/f1/min-happy.md",
+      "artifact_sha256": "6ad5531ef94590eb05f88970bf0c3a6eec9e978d9c46afdd196fb35251d6e648"
+    },
+    {
+      "name": "Edge: one of three groups cannot merge",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-batches/f1/min-edge.md",
+      "artifact_sha256": "c993c54909f1ce1726b5a67173ea2a04276ee822d5d670bafbb58a5cd49387da"
+    },
+    {
+      "name": "Regression: a protected fix waits for the owner",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-batches/f1/min-regression.md",
+      "artifact_sha256": "fb2600c5ff24d0756d695068fb4568ab90f744867d75e1b36eb1b92a28d6dd3f"
+    },
+    {
+      "name": "Requirement: earlier work first, then up to five groups",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-batches/f1/req-five-groups.md",
+      "artifact_sha256": "32ce962ae7639c4bb95aa25698d45d0ef90b6ec57f256a53b23444c287a93483"
+    },
+    {
+      "name": "Requirement: each group on its own, one whole check",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-batches/f1/req-own-commits.md",
+      "artifact_sha256": "1e6b7ec2a7784498b0716cf3360ec5c1275c7622410ce00e1e5f77314eb0282d"
+    },
+    {
+      "name": "Requirement: a failing group does not hold back the others",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-batches/f1/req-drop-group.md",
+      "artifact_sha256": "7afebc90c12ce5aa45d3f0fe4c4adc0b44abef06434faf281e7e123be923019f"
+    },
+    {
+      "name": "Requirement: reading ahead while a check runs",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-batches/f1/req-read-ahead.md",
+      "artifact_sha256": "8d8abd19a25174022eb49d66b23ec83ceb07a8248110e92f2a42ab67da18ec3f"
+    },
+    {
+      "name": "Team config suite",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/follow-up-batches/f1/team-config-suite.md",
+      "artifact_sha256": "8649f7023e7891041079d36e18508675efb44f01489f5ca86afd2f7f5ccc7312"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/follow-up-batches/f2/trailer-implementation-audit.txt",
+      "trailer_sha256": "6799dd4f39babcda86dade313de06ab70bb703b164048d2ea1f9144bc92699a7",
+      "note": "Three notes, none blocking: the state-file exception, RED by any test failure, and reviews counted but not bound to a group."
+    }
+  ],
+  "blockers": []
+}

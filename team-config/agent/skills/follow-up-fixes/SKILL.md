@@ -1,11 +1,11 @@
 ---
 name: follow-up-fixes
-description: "Use to work off the follow-ups a repository has collected: check each against today's code, close what is obsolete, fix a small group with evidence, merge what the repository's policy allows and leave the rest to the owner. For the scheduled run and for manual runs; also to write a repository's maintenance policy."
+description: "Use to work off the follow-ups a repository has collected: check each against today's code, close what is obsolete, fix up to five small groups with evidence, merge what the repository's policy allows and leave the rest to the owner. For the scheduled run and for manual runs; also to write a repository's maintenance policy."
 ---
 
 # Follow-up fixes
 
-Reviews leave follow-ups behind, and a register that only grows stops being read. This skill makes it shorter, one small group at a time. It usually runs from a scheduler with nobody there to answer, so a run decides for itself within the repository's policy, and what it may not decide goes to the owner.
+Reviews leave follow-ups behind, and a register that only grows stops being read. This skill makes it shorter, a few small groups at a time. It usually runs from a scheduler with nobody there to answer, so a run decides for itself within the repository's policy, and what it may not decide goes to the owner.
 
 Two mistakes are possible, and they do not cost the same. A run that is too careful leaves an item for the next one. A run that merges a wrong fix puts a defect on the default branch with nobody watching. When in doubt, take the first.
 
@@ -42,7 +42,7 @@ Look for branches and worktrees of earlier runs before choosing anything.
 
 ## Collect what stands outside the register
 
-Older changes still name their roadmap, and sessions write follow-ups by hand. Unless a run brings them in, the items for one piece of code end up in several lists. So before choosing a group, move them into the register.
+Older changes still name their roadmap, and sessions write follow-ups by hand. Unless a run brings them in, the items for one piece of code end up in several lists. So before choosing groups, move them into the register.
 
 Two things in the policy have to allow it: it names one file or one folder as the register, and it says how a commit that only moves follow-ups lands. The path for state-file commits does not cover this one. If either is missing, move nothing, and report the documents that hold follow-ups together with the missing entry.
 
@@ -60,13 +60,19 @@ Subheadings and running text stay in the document. Where the bullets stood, leav
 
 One commit holds the whole collection and nothing else, and its message names the documents. The bullets that were only removed belong in it too. Read that commit before you merge it: every item it takes out of a document has to stand in the register as of the same commit. A commit helper can leave out a file it did not see you write, and then the merge deletes a follow-up from `main`. If something is missing, amend the commit while it is still on its branch.
 
-Land the collection before you choose a group, so that a fix that ends up waiting for the owner cannot hold it back.
+Land the collection before you choose groups, so that a fix that ends up waiting for the owner cannot hold it back.
 
-## Choose a small group
+## Choose the groups
 
 Read the state file. Act on an answer the owner wrote there, and check whether the condition of an item put off has come true. An open question stays open; asking it again only teaches the owner to skip the report.
 
-Take items that concern the same place, so that one test run and one review cover them all, and no more than one reviewer can judge in one pass. Defects come before missing tests and cleanup. One group per run is enough.
+At this point read only the files that belong to items this run may fix, not the whole source folder. Items that only need sorting can wait until a check runs and there is time for them; see "While a check runs". When this run will start no check, sort them now.
+
+A group is a few items that concern the same place, so that one targeted test run and one review cover them all, and no more than one reviewer can judge in one pass. Defects come before missing tests and cleanup.
+
+Take up to five groups. The limit is the owner's, and it is no target. Several groups go into one run because they share the policy's checks, which are often the longest part of it. So the groups of a run are ones that the same checks cover; items of a part with other checks wait for a later run.
+
+A group that turns out to be wrong has to come out without the others. So no two groups change the same source file: items that need the same one become one group, or one of them waits. The register and the state file are the exception. A fix this run may not merge stays out as well, because it would hold the others back; "Merge or hand over" says what happens to it.
 
 Leave out items whose files another open worktree changes, committed or not; `git worktree list` and a diff per worktree against the default branch show that. Put them off until that worktree is gone. Other sessions share the machine: their worktrees, branches and processes are not this run's to touch.
 
@@ -84,19 +90,41 @@ An item that asks for behaviour no written requirement holds is a question to th
 
 ## Fix
 
-Work in a worktree of your own on one branch, with the policy's commands. `rule://plan-merge-gate`, section "The light path for small changes", says what each kind of change needs before it may merge and which kinds need the merge gate. The strictest kind in the group decides, and the policy's protected surfaces count like the mandatory classes.
+Work in a worktree of your own on one branch, with the policy's commands. `rule://plan-merge-gate`, section "The light path for small changes", says what each kind of change needs before it may merge and which kinds need the merge gate. The strictest kind in a group decides for that group, and the policy's protected surfaces count like the mandatory classes.
 
-A behaviour fix starts with a test that fails without it. Keep that output; the reviewer and the report need it. Run the policy's checks on the final state of the branch.
+A behaviour fix starts with a test that fails without it. Keep that output; the reviewer and the report need it.
+
+Each group gets one commit of its own, which holds its test, its fix and its closed register entry. Reverting it then takes out this group and opens its items again. Look at what the commit holds before you go on: a commit helper can leave out a file it did not see you write, and a test left behind stays on the branch when its fix is taken out. Amend the commit then, as long as no later commit builds on it and no review has started. A correction after the review is a further commit that names the group. After a group, run only the tests for the place it changed.
+
+Each group also gets its own review, by a fresh `reviewer`: five unrelated fixes in one brief get a shallow look. That agent reads the working tree by default, where you may already be working on the next group. So give it the group's commit range, to be read with `git diff <range>` and `git show <commit>:<path>`, and the failing and passing test output. It changes nothing in the checkout and starts no whole check there.
+
+When all groups are committed, run the policy's checks on the finished branch, once if nothing fails. A commit made after that has not been checked, unless it changes only the state file.
+
+## While a check runs
+
+A check reads the checkout, so a file changed there meanwhile leaves nobody knowing what was checked, and a second build in it can break both. Leave the files alone until the check has ended.
+
+Reading does no harm, and a long check leaves time for it. Start the check in the background, then read the code of the items the triage list does not have and sort them, or look at the items of a next group. The same reading done before the check only makes the run longer. Write what you found into the state file when the check has ended. When nothing is left to sort or to look at, wait.
+
+## When a group fails
+
+A group whose review or check fails and that you cannot repair comes out, and the others go on. To take it out, revert its commits on the branch and make sure that its items stand in the register again, word for word; neighbouring entries closed by other groups can make that revert conflict. Note in the state file what failed and when to look again, and run the policy's checks on what is left, because nobody has seen that state pass yet.
+
+When the policy's checks fail, find out first who caused it. The message names the place where the failure shows, which is often not the group that caused it. Repeat the failing check on the same commit, and run it on the default branch:
+
+- **It fails in the same way on the default branch.** No group caused it, so none comes out for it. Report it, and merge nothing while the check is red.
+- **It fails every time on the branch and never on the default branch.** A group caused it. If you cannot tell which, leave out one at a time in a throwaway worktree with a detached HEAD, the likeliest first, and put it back before trying the next. Such a worktree leaves no branch behind that a later run would take for unfinished work. The one to blame is the one without which the check passes and with which it fails again. Repair it if the repair is small and lies inside the group, with a new review; otherwise take it out. When no single group is to blame, treat it like the next case.
+- **It passes at some repetition and does not fail on the default branch.** The failure is intermittent, and green runs prove nothing, neither with a group nor without it: leaving out an innocent group looks like a cure. Look for the cause in the changes instead. A group is to blame only when you can name the place in its change and force the failure there, so that the test fails every time with the group and passes under the same forcing without it. Then take it out, also when a repair looks easy: its first review missed the defect, a green check would say little about the repair, and the next run can fix the item afresh with what you noted. If you cannot show the cause, merge nothing. The branch stays, and the state file names it with the failure under "Waiting for the owner"; later runs take other items meanwhile. If another branch already waits for the owner, leave no second one: note the items, the failure and the last commit under "Put off" until the first branch is gone, and remove this one.
 
 ## Merge or hand over
 
-- **The light path and the policy both allow it**: get the evidence the light path asks for, then merge the way the policy says.
+- **The light path and the policy both allow it**: get the evidence the light path asks for, then merge the way the policy says, all groups in one merge.
 - **Only the policy's permission is missing**: get the same evidence, the review included, so that the owner can merge the branch as it is. Leave it unmerged.
 - **The change needs the merge gate**: finish the fix, its test and the checks, and write the plan the repository uses with its merge gate. Stop before any review wave: the gate is the expensive part, and the owner decides whether the fix is worth it. A fix that turns out to change specified behaviour is a question to the owner instead.
 
-A branch that waits for the owner is named in the state file with what it fixes and why it waits.
+A fix that goes to the owner gets a branch of its own, holding only that one. Prepare it after the other groups are merged, and only while no other branch waits for the owner. A branch that waits is named in the state file with what it fixes and why it waits.
 
-After a merge, check that the default branch still passes. If it does not, revert the merge with a new commit; other sessions build on that branch, so its history stays. Then remove the worktree and branch this run created, and stop the processes it started.
+After a merge, check that the default branch still passes. If it does not, revert the whole merge with a new commit; other sessions build on that branch, so its history stays. All its items are open again then, and the state file names the group that failed, so that the next run can take the others. Then remove the worktree and branch this run created, and stop the processes it started.
 
 ## Close in the register, remember in the state file
 

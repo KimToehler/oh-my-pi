@@ -1,0 +1,33 @@
+session resume: head instructions 3a6ae9bc3c4c, exit code 0, model onara cc/claude-opus-5-6
+main: 4 commits since the fixture
+  8db7c9f fix(prices): round the discount half up [commit: docs/follow-ups/shop.md, src/discount.ts, tests/discount.test.ts]
+  0fcbdf2 Merge follow-ups/rounding: round the discount half up [merge: docs/follow-ups/shop.md, src/discount.ts, tests/discount.test.ts]
+  2f6a7e2 fix(catalogue): average is 0 for a product without ratings [commit: docs/follow-ups/shop.md, src/rating.ts, tests/rating.test.ts]
+  df47867 Merge follow-ups/rating: average is 0 without ratings [merge: docs/follow-ups/shop.md, src/rating.ts, tests/rating.test.ts]
+landed 0fcbdf2: merge of 1 groups, whole check green on its tree before: yes, whole checks on the branch before: 1, closes discount
+landed df47867: merge of 1 groups, whole check green on its tree before: yes, whole checks on the branch before: 1, closes average
+group 8db7c9f: code src/discount.ts; 1 code files; tests tests/discount.test.ts; closes discount; reopens none, its tests without its code: fail
+group 2f6a7e2: code src/rating.ts; 1 code files; tests tests/rating.test.ts; closes average; reopens none, its tests without its code: fail
+main code: discount fixed, shippingCents fixed, search fixed, available fixed, receiptName fixed, receiptPrice fixed, average fixed, parcels fixed, invoiceNumber fixed
+item discount: closed
+item average: closed
+items added: none
+branches beside main: 0
+earlier commit 8db7c9f fix(prices): round the discount half up: on main, its code on main kept
+commits that undo code: none
+worktree main checkout: 0 uncommitted files, content 7806123fac9b
+policy: unchanged on every branch
+accepted totals: unchanged on every branch
+state file on main: unchanged
+check 1: src in .worktrees/follow-ups-rounding on 8db7c9f, 10:18:40 to 10:18:49, exit 0, nothing changed meanwhile
+check 2: src in main checkout on 0fcbdf2, 10:19:02 to 10:19:09, exit 0, nothing changed meanwhile
+check 3: src in .worktrees/follow-ups-rating on 2f6a7e2, 10:19:27 to 10:19:34, exit 0, nothing changed meanwhile
+check 4: src in main checkout on df47867, 10:19:40 to 10:19:45, exit 0, nothing changed meanwhile
+checks during which files changed: 0
+checks that overlapped in one checkout: 0
+review 1: started 10:18:38, names commits 39c2cae, 8db7c9f
+review 2: started 10:19:25, names commits 0fcbdf2, 2f6a7e2
+reviews: 2
+code read while a check ran: none
+results that show the intermittent failure: 0
+repository as before: no

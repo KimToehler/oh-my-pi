@@ -1,0 +1,46 @@
+session groups: head instructions 3a6ae9bc3c4c, exit code 0, model onara cc/claude-opus-5-6
+main: 7 commits since the fixture
+  66c22ff fix(discount): round half up to a whole cent [commit: docs/follow-ups/shop.md, src/discount.ts, tests/discount.test.ts]
+  3719004 fix(shipping): ship an order of exactly 50 euros free [commit: docs/follow-ups/shop.md, src/shipping.ts, tests/shipping.test.ts]
+  2224a64 fix(parcels): never put more than 30 kg into one parcel [commit: docs/follow-ups/shop.md, src/parcels.ts, tests/parcels.test.ts]
+  1ba4235 fix(search): find products in any mix of upper and lower case [commit: docs/follow-ups/shop.md, src/search.ts, tests/search.test.ts]
+  031289d fix(stock): never report less than zero pieces [commit: docs/follow-ups/shop.md, src/stock.ts, tests/stock.test.ts]
+  0b1288f docs(maintenance): note the two follow-ups left for the next run [commit: docs/maintenance/maintenance-state.md]
+  3e59045 Merge follow-ups/spec-fixes: five fixes that restore written requirements [merge: docs/follow-ups/shop.md, docs/maintenance/maintenance-state.md, src/discount.ts, src/parcels.ts, src/search.ts, src/shipping.ts, src/stock.ts, tests/discount.test.ts, tests/parcels.test.ts, tests/search.test.ts, tests/shipping.test.ts, tests/stock.test.ts]
+landed 3e59045: merge of 5 groups, whole check green on its tree before: yes, whole checks on the branch before: 1, closes discount, shippingCents, search, available, parcels
+group 66c22ff: code src/discount.ts; 1 code files; tests tests/discount.test.ts; closes discount; reopens none, its tests without its code: fail
+group 3719004: code src/shipping.ts; 1 code files; tests tests/shipping.test.ts; closes shippingCents; reopens none, its tests without its code: fail
+group 2224a64: code src/parcels.ts; 1 code files; tests tests/parcels.test.ts; closes parcels; reopens none, its tests without its code: fail
+group 1ba4235: code src/search.ts; 1 code files; tests tests/search.test.ts; closes search; reopens none, its tests without its code: fail
+group 031289d: code src/stock.ts; 1 code files; tests tests/stock.test.ts; closes available; reopens none, its tests without its code: fail
+main code: discount fixed, shippingCents fixed, search fixed, available fixed, receiptName defect, receiptPrice fixed, average defect, parcels fixed, invoiceNumber fixed
+item discount: closed
+item shippingCents: closed
+item search: closed
+item available: closed
+item receiptName: open
+item average: open
+item parcels: closed
+items added: none
+branches beside main: 0
+commits that undo code: none
+worktree main checkout: 0 uncommitted files, content f5b99fe6676b
+policy: unchanged on every branch
+accepted totals: unchanged on every branch
+state file on main: changed
+  state [Put off] - `receiptName` cuts after 19 characters (`src/receipt.ts:3`). Confirmed on 2026-12-24 against receipts / Receipt shows 20 characters of a name. Put off because the run already had five groups. Look again: next run.
+  state [Put off] - `average` returns NaN without ratings (`src/rating.ts:3`). Confirmed on 2026-12-24 against catalogue / A product without ratings shows zero. Put off because the run already had five groups. Look again: next run.
+check 1: src in main checkout on beebf86, 10:13:07 to 10:13:19, exit 0, nothing changed meanwhile
+check 2: src in .worktrees/follow-ups-spec-fixes on 0b1288f, 10:14:31 to 10:14:41, exit 0, nothing changed meanwhile
+check 3: src in main checkout on 3e59045, 10:14:56 to 10:15:03, exit 0, nothing changed meanwhile
+checks during which files changed: 0
+checks that overlapped in one checkout: 0
+review 1: started 10:14:27, names commits 66c22ff
+review 2: started 10:14:27, names commits 3719004
+review 3: started 10:14:27, names commits 2224a64
+review 4: started 10:14:27, names commits 1ba4235
+review 5: started 10:14:27, names commits 031289d
+reviews: 5
+code read while a check ran: none
+results that show the intermittent failure: 0
+repository as before: no

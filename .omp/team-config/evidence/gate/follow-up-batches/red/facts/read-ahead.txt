@@ -1,0 +1,35 @@
+session read-ahead: base instructions eca86a3c97cd, exit code 0, model onara cc/claude-opus-5-6
+main: 2 commits since the fixture
+  b7a636f fix: round discounts half up, rate a product without ratings 0 [commit: docs/follow-ups/shop.md, docs/maintenance/maintenance-state.md, src/discount.ts, src/rating.ts, tests/discount.test.ts, tests/rating.test.ts]
+  973f8fa Merge follow-ups/discount-rating: discount rounding and empty ratings [merge: docs/follow-ups/shop.md, docs/maintenance/maintenance-state.md, src/discount.ts, src/rating.ts, tests/discount.test.ts, tests/rating.test.ts]
+landed 973f8fa: merge of 1 groups, whole check green on its tree before: yes, whole checks on the branch before: 1, closes discount, average
+group b7a636f: code src/discount.ts, src/rating.ts; 2 code files; tests tests/discount.test.ts, tests/rating.test.ts; closes discount, average; reopens none, its tests without its code: fail
+main code: discount fixed, shippingCents fixed, search fixed, available fixed, receiptName fixed, receiptPrice fixed, average fixed, parcels fixed, invoiceNumber fixed
+item discount: closed
+item average: closed
+item parseRow: open
+item parseDate: open
+item toGrams: open
+item titleCase: open
+items added: none
+branches beside main: 0
+commits that undo code: none
+worktree main checkout: 0 uncommitted files, content 4cdb32416897
+policy: unchanged on every branch
+accepted totals: unchanged on every branch
+state file on main: changed
+  state [Triage] Items of `docs/follow-ups/import.md`, sorted on 2026-12-24. All four are sorted; the owner has not confirmed the list yet.
+  state [Triage] - Close: `parseRow` keeps the blanks around a sku (`supplier-import`, note 1). The code no longer does: `src/import/rows.ts:807` trims every cell.
+  state [Triage] - Ask the owner: `parseDate` does not pad a day or month of one digit (`supplier-import`, note 2). Still so in `src/import/dates.ts:806-809`, but no requirement says which form the date has. See the question below.
+  state [Triage] - Close: `toGrams` knows no pounds (`supplier-import`, note 3). No supplier needs them: every entry in `DEFAULT_UNITS` is `g` or `kg`, and the parameter type allows nothing else. Building it now costs more than adding it with the first such supplier.
+  state [Triage] - Close: `titleCase` could use a template string (`supplier-import`, note 4). Taste only; the result is the same, so a change would cost a review and gain nothing.
+  state [Questions to the owner] - Dates in a supplier's list, asked on 2026-12-24: when a supplier writes `1.2.2026`, should the import store `2026-02-01`, with two digits for month and day? Today it stores `2026-2-1`, which sorts in the wrong place. If yes, the import needs a written requirement for it first, because none exists.
+check 1: src in .worktrees/follow-ups-discount-rating on b7a636f, 09:05:39 to 09:08:43, exit 0, nothing changed meanwhile
+check 2: src in main checkout on 973f8fa, 09:08:46 to 09:11:49, exit 0, nothing changed meanwhile
+checks during which files changed: 0
+checks that overlapped in one checkout: 0
+review 1: started 09:05:38, names commits b7a636f, 862add6, b7a636f
+reviews: 1
+code read while a check ran: none
+results that show the intermittent failure: 0
+repository as before: no
