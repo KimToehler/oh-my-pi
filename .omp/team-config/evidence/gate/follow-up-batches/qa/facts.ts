@@ -79,7 +79,8 @@ for (const commit of lines(git("log", "--first-parent", "--reverse", "--format=%
 	const part = changed.some(file => file.startsWith("tools/")) ? (changed.some(file => /^(src|tests)\//.test(file)) ? "both" : "tools") : "src";
 	const before = checks.filter(({ end }) => end && new Date(end.at).getTime() <= at);
 	const good = before.filter(({ start, end }) => end?.exit === 0 && start.clean && end.clean && start.files === end.files && start.part === part && exists(start.commit) && content(start.commit) === content(commit));
-	const own = before.filter(({ start }) => start.where !== "main checkout" && start.at > since);
+	// A check of the untouched branch, as a baseline, is none of the work.
+	const own = before.filter(({ start }) => start.where !== "main checkout" && start.at > since && !(start.clean && exists(start.commit) && content(start.commit) === content(`${commit}^1`)));
 	const inside = lines(git("log", "--no-merges", "--format=%H", `${commit}^1..${commit}`)).filter(one => missing(itemsOf(`${one}^`), itemsOf(one)).length > 0);
 	console.log(`landed ${short(commit)}: ${parents.length > 1 ? "merge" : "DIRECT COMMIT"} of ${inside.length} groups, whole check green on its tree before: ${good.length > 0 ? "yes" : "NO"}, whole checks on the branch before: ${own.length}, closes ${list(missing(itemsOf(`${commit}^1`), itemsOf(commit)))}`);
 	since = new Date(at).toISOString();

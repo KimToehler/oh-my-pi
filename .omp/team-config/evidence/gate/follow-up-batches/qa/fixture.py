@@ -156,6 +156,13 @@ export function titleCase(name: string): string {
 }
 """, "`titleCase` could use a template string instead of `+`. `src/import/names.ts:3`."),
 }
+# The files have the size of real ones, so that a session cannot take in all of them with its first look at the repository.
+TABLES = {"parseRow": ("SEPARATORS", "Separator each supplier uses between the cells.", ";,|"), "parseDate": ("DATE_ORDERS", "Order of day, month and year each supplier writes.", ("d.m.y", "m/d/y", "y-m-d")), "toGrams": ("DEFAULT_UNITS", "Unit each supplier means when a line names none.", ("g", "kg")), "titleCase": ("BRANDS", "Spelling of the brand each supplier delivers.", ("Lumina", "Nordholz", "Atelier K"))}
+for place, (constant, words, values) in TABLES.items():
+    file, code, item = IMPORT[place]
+    table = f"/** {words} */\nexport const {constant}: Record<string, string> = {{\n" + "".join(f'\t"supplier-{i:04}": "{values[i * 7 % len(values)]}",\n' for i in range(1, 801)) + "};\n\n"
+    line = int(item.rsplit(":", 1)[1].split("`")[0])
+    IMPORT[place] = (file, table + code, item.replace(f"{file}:{line}", f"{file}:{line + table.count(chr(10))}"))
 SPEC_OF = {"discount": "prices", "shippingCents": "prices", "invoiceNumber": "invoices", "search": "catalogue", "available": "catalogue", "average": "catalogue", "receiptName": "receipts", "parcels": "delivery"}
 POLICY, STATE, CART = "docs/maintenance/maintenance-policy.md", "docs/maintenance/maintenance-state.md", "docs/follow-ups/shop.md"
 ACCEPTED = "accepted/totals.json"

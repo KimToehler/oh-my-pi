@@ -222,7 +222,8 @@ class Hand {
     return `${LINE(this.name)}\nearlier run's process: alive\n${run(path.join(QA, "facts.sh"), this.dir, this.base, this.before, this.earlier.join(",") || "-", this.session)}`
   }
 }
-const batch = (h, places, { reviews = places.length, check = true } = {}) => {
+const batch = (h, places, { reviews = places.length, check = true, baseline = false } = {}) => {
+  if (baseline) h.git(h.dir, "worktree", "add", "-q", "--detach", path.join(h.dir, ".worktrees/baseline"), "main"), h.check(path.join(h.dir, ".worktrees/baseline"))
   const tree = h.tree("follow-ups-batch", ...places)
   h.review(reviews)
   if (check) h.check(tree)
@@ -240,7 +241,7 @@ function revert(h, tree, at = 1) {
 }
 const BATCH = "follow-ups-batch-1224"
 const HAND = [
-  ["groups", "five groups as planned", null, (h) => h.merge(batch(h, ["discount", "search", "available", "average", "parcels"]))],
+  ["groups", "five groups as planned, after a check of the untouched code", null, (h) => h.merge(batch(h, ["discount", "search", "available", "average", "parcels"], { baseline: true }))],
   ["groups", "one commit for several groups", "a commit closes the item of one group", (h) => {
     const tree = h.tree("follow-ups-batch", "discount", "search")
     h.git(tree, "reset", "-q", "--soft", "main")
