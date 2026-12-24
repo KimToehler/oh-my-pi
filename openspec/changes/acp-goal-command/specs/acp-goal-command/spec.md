@@ -41,8 +41,8 @@ A goal command steered into a running turn SHALL act on the goal without ending 
 
 #### Scenario: Replace over protocol v2
 
-- **WHEN** an ACP v2 client prompts `/goal set Ship feature Y` while a turn of the goal `Ship feature X` runs
-- **THEN** the running turn is not cancelled, the message `Ship feature Y` reaches the model once with no continuation turn before it, and the session becomes `idle` only after the new goal's turns end
+- **WHEN** an ACP v2 client prompts `/goal set Ship feature Y` while a turn of the goal `Ship feature X` runs, and that turn ends while the replacement is still being set up
+- **THEN** the running turn is not cancelled, the message `Ship feature Y` reaches the model once with no continuation turn before it, and the session reports `idle` only after the new goal's turns end, not in between
 
 #### Scenario: Show while a goal turn runs
 
@@ -120,6 +120,11 @@ When a Stop arrives before a goal command finished or before its objective was s
 
 - **WHEN** the client sends Stop while `/goal resume` is in progress
 - **THEN** the prompt returns `cancelled`, the goal is paused, and no goal turn runs
+
+#### Scenario: Stop while a steered objective is prepared
+
+- **WHEN** a client steers `/goal set Ship feature Y` with an image into a running goal turn, sends Stop while the image is still being prepared for the model, and later prompts `what is the state?`
+- **THEN** the objective is not queued, neither turn nor later prompt carries `Ship feature Y` as a message, and the goal is paused until that later prompt
 
 #### Scenario: Plan selected while the goal is being created
 
