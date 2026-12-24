@@ -1,27 +1,19 @@
 # Review
 
-- **Verdict**: REJECT
-- **Reviewed digest**: 2a8f4f1c5ca375563cbba8261bfade0c58730d0f6e8e421711f8ac67d4cd1e9a
+- **Verdict**: OKAY
+- **Reviewed digest**: 382728a7c4c37c5447012b4c8ef5d55b611f696914968db434f62dd48676fcac
 - **Depth**: risky
-- **Reviewer**: plan-reviewer, PlanReviewA2, PlanReviewB2
-- **Verifier**: blocker-verifier, BlockerTriage2
-- **Models**: PlanReviewA2 openai-codex/gpt-6.1-sol; PlanReviewB2 openai-codex/gpt-6.1-sol; BlockerTriage2 openai-codex/gpt-6.1-sol
-- **Round**: 2
+- **Reviewer**: plan-reviewer, PlanReviewDelta3
+- **Verifier**: blocker-verifier, none
+- **Models**: PlanReviewDelta3 openai-codex/gpt-6.1-sol
+- **Round**: 3
 - **Warnings**: none
-- **Awaiting**: exhaustion
+- **Awaiting**: none
 - **Override**: none
 
 ## Blockers
 
-### Scope A (PlanReviewA2)
-
-1. {"area": "CHECK 5 — D1/D2/D4 command ownership", "defect": "Two ordinary overlap windows escape the proposed admission: (1) a steered `/goal X` waits behind a slow builtin, the user selects Default, and the command subsequently reserves a fresh admission and starts the goal; (2) an objective passes confirm(), image preparation suspends, and the user selects Default before model admission—the objective still runs. Both violate the mode-change requirement. Session state is recoverable, but unintended model work and spend have already occurred.", "evidence": "specs/acp-goal-command/spec.md:107 requires another mode selected before objective submission to prevent submission. design.md:22 reserves ownership only when the runtime invokes the actor; acp-agent.ts:2082-2084 queues steered handlers before that invocation, and :2207-2216 waits for earlier handlers without reserving goal ownership. Mode changes do not cancel that work (acp-goal.ts:420-435), so the later command captures the already-updated generation. At the other end, design.md:24 confirms immediately before session.prompt, and :40 claims this needs no additional mode-change handling. However, acp-goal.ts:146-149 releases the admission at confirm(), while agent-session.ts:12286-12314 still awaits image preparation before dispatch and checks only promptGeneration. Selecting Default pauses the goal through acp-goal.ts:439-485 and goals/runtime.ts:688-712; it does not invalidate that prompt generation. The planned overlap scenario at spec.md:129-132 exercises goal setup, not either uncovered window.", "change": "Preserve command ownership from dispatch through actual model/queue admission, including waits behind other builtins and asynchronous attachment preparation. Prevent stale commands from changing goal state after a later mode transition has already completed. Specify negative interleavings for both windows on the affected prompt/steering paths; revise the two-file/no-core-change constraint if the required admission guard cannot be implemented within it."}
-   - confirmed, blocking true, protected true: Both concrete interleavings are supported. D1 reserves admission only at actor invocation, after the builtin waits in acp-agent.ts:2082-2084 and 2207-2216; a completed Default transition therefore precedes the command's fresh ownership stamp. D2 confirms before session.prompt, but acp-goal.ts:146-149 releases admission then, while agent-session.ts:12286-12314 awaits attachment preparation and checks promptGeneration, not mode ownership. Default changes the mode generation and pauses/restores tools (acp-goal.ts:420-485; host-controller.ts:644-671), without aborting that submission. D4's claim that existing mode handling suffices therefore contradicts spec.md:107. Normal mode changes can leave stale goal work running and incur unintended model spend; this is a delivery defect, regardless of planned checks.
-
-### Scope B (PlanReviewB2)
-
-2. {"area": "Verification — task 2.2, steered-command lane lifetime", "defect": "No planned test proves that an admitted replacement releases the builtin lane before its model turn ends. Normal trigger: steer `/goal set Y`, let the old turn end during setup, hold Y's newly started turn, then steer `/goal pause`. Awaiting the replacement's whole `session.prompt` promise would block the pause behind that turn. The listed replacement and show tests never send this second command while the replacement remains running, so they can all pass despite an unresponsive pause and delayed restoration of ordinary mode. Stop can recover the session, but cannot undo work already performed.", "evidence": "design.md:24 explicitly promises that a steered goal command ends its lane step 'when the prompt is admitted or dropped, not when the turn ends', so a later steered pause is not held up. design.md:72-79 and tasks.md:13 plan only replacement, v2 replacement, show and an early-continuation mutation. specs/acp-goal-command/spec.md:35 requires steered goal commands to act during a running turn; :88 requires pause to leave Goal mode. The existing lane chains the entire handler promise in packages/coding-agent/src/modes/acp/acp-agent.ts:2082-2084; packages/coding-agent/src/session/agent-session.ts:11935-11949 documents that idle prompt dispatch remains awaited through the run.", "change": "Add a real-session integration test to task 2.2: make the old turn end during replacement setup, hold the new objective's model call, steer `/goal pause`, and assert its confirmation, paused state, restored tools and default mode before releasing that call. Then assert no automatic continuation starts. Prove sensitivity by retaining the failure when lane release is delayed until `session.prompt` resolves; update the scenario/proof entry and test count."}
-   - confirmed, blocking true, protected false: D2 explicitly requires releasing the steered builtin lane at admission rather than turn completion. The existing lane chains the handler promise (acp-agent.ts:2082-2084), and session.prompt can remain awaited through the run (agent-session.ts:11935-11949). Task 2.2 executes only replacement, v2 replacement and show scenarios; none sends pause while the newly admitted replacement turn remains held. The pause scenarios instead test an ordinary following message or v1 prompt cancellation. The negative control tests early continuation release, not delayed builtin-lane release, and F1 names no run exercising this interleaving. Thus all named checks can pass while a subsequent steered pause cannot act until the replacement finishes, missing a material responsiveness and mode-restoration guarantee.
+none
 
 ## Residuals
 
@@ -64,3 +56,7 @@ none
 - Repairable negative-control mismatch — design.md:116 assigns both overlap mutations to `Stop while the goal is being created`. Removing only confirm() need not fail that Stop test because packages/coding-agent/src/modes/acp/acp-agent.ts:1588 independently drops a cancelled command. Assign the confirm-bypass mutation to `Plan selected while the goal is being created`, and make check-controls accept the correct test separately for each mutation. Nonblocking under the assignment's apply-repair allowance; the material mode-change behaviour already has a planned test.
 - F1/task 3.1: all three minimum rows and eight cheaper-level requirement rows are named. The minimum happy, Stop/resume edge and ordinary-mode regression runs can expose the stated real-surface failures; retained exchanged messages support direct QA judgment rather than automated model scoring. Requirement rows cite scenario-level RED/baseline-pass and head GREEN evidence. Repair the evidence checker during apply so dangling references to nonexistent RED/baseline-pass or GREEN artifacts fail its selftest/check; tasks.md:21 currently requires only that reports name those files. This is evidence-checker repair, not a missing behavioural proof.
 - Expensive-run audit: design.md:143 requires one head capture per merge, makes it stand for the merging tree, stops at the first failing row and separates driver/login/network failures from product failures. No per-slice duplicate capture or second default-branch run is required. gate.md's concurrency-state/product/risky classification is consistent with openspec/config.yaml's state-machine rule.
+
+### PlanReviewDelta3 (round 3)
+
+- design.md:61: extend the fake-session adaptation to honor canSubmit before recording or admitting the objective. FakeAgentSession.prompt currently ignores admission options (packages/coding-agent/test/acp-test-harness.ts:370-375), so adding only onPromptAdmitted would make the fake-backed Plan-overlap proof reject correct production behavior. This is a proof-adapter repair, not a delivery blocker.
