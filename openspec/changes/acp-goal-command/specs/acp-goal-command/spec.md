@@ -1,0 +1,164 @@
+# Spec Delta
+
+## Purpose
+
+Lets the user of an ACP client start, inspect, budget, pause, resume and drop the session's goal by typing `/goal`, or have the agent work the goal out with them through `/guided-goal`, with the same goal the client's Goal mode shows.
+
+## ADDED Requirements
+
+### Requirement: An objective command starts the goal in its own prompt
+
+In an ACP session with no goal, `/goal <objective>` and `/goal set <objective>` SHALL create a goal with that objective and submit the objective, with the prompt's attachments, exactly once as the goal's first turn. The reported session mode SHALL become `goal`. A v1 prompt SHALL stay open until the goal's automatic turns end. An objective armed by selecting Goal SHALL be consumed by the command.
+
+#### Scenario: Objective creates the goal and runs once
+
+- **WHEN** an ACP v1 client prompts `/goal Ship feature X` with an image in a session without a goal, and the first turn's work leads to one continuation turn
+- **THEN** the goal's objective is `Ship feature X`, the model receives that text with the image as one user turn, the mode is reported as `goal`, and the prompt returns `end_turn` only after the continuation turn ended
+
+#### Scenario: Armed Goal mode
+
+- **WHEN** the client selected Goal without a goal and then prompts `/goal Ship feature X`, followed by the ordinary message `also update the docs`
+- **THEN** the ordinary message runs as guidance and the objective stays `Ship feature X`
+
+#### Scenario: Protocol v2
+
+- **WHEN** an ACP v2 client prompts `/goal Ship feature X`
+- **THEN** the prompt response carries a message id, the objective turn and its continuations stream after it, and the session reports one `running` and one `idle` state for them
+
+#### Scenario: Negative control
+
+- **WHEN** the objective reaches the model twice, or a goal exists while the prompt returned without the objective reaching the model
+- **THEN** the objective-turn check MUST fail
+
+### Requirement: A command sent into a running goal turn does not start a second line of work
+
+A goal command steered into a running turn SHALL act on the goal without ending that turn. A replacing `/goal set <objective>` SHALL queue the new objective behind the running turn, and no continuation turn SHALL start ahead of it.
+
+#### Scenario: Replace while a goal turn runs
+
+- **WHEN** a client steers `/goal set Ship feature Y` into a running turn of the goal `Ship feature X`, and that turn ends while the replacement is being set up
+- **THEN** the goal's objective is `Ship feature Y` and the next turn carries `Ship feature Y`, with no continuation turn before it
+
+#### Scenario: Show while a goal turn runs
+
+- **WHEN** a client steers `/goal show` into a running goal turn
+- **THEN** the client receives the goal details, the turn continues, and the goal stays active
+
+#### Scenario: Negative control
+
+- **WHEN** a continuation turn is submitted between the replacement and the turn carrying the new objective
+- **THEN** the replace-order check MUST fail
+
+### Requirement: Resume continues the goal inside the resuming prompt
+
+`/goal resume` on a paused goal SHALL make it active, report the mode `goal`, and run the goal's next turn. On ACP v1 the prompt that carried the command SHALL stay open until the goal's automatic turns end.
+
+#### Scenario: Resume a goal reopened with its session
+
+- **WHEN** a client loads a session whose goal is paused and prompts `/goal resume`
+- **THEN** the reply says that the goal resumed, a goal turn runs and streams inside that prompt, and the prompt returns after the turn ended
+
+#### Scenario: Negative control
+
+- **WHEN** `/goal resume` returns with the goal active and no goal turn was run
+- **THEN** the resume check MUST fail
+
+### Requirement: The pause command leaves Goal mode
+
+`/goal pause` SHALL pause the goal, restore the tools from before the goal and report the mode `default`. A following ordinary message SHALL NOT resume the goal. The command SHALL have the same result when a Stop already paused the goal and Goal is still selected.
+
+#### Scenario: Pause, then an ordinary message
+
+- **WHEN** a client pauses an active goal with `/goal pause` and then prompts `what changed so far?`
+- **THEN** the mode is reported as `default`, the message runs as an ordinary turn, and the goal stays paused
+
+#### Scenario: Pause typed while a v1 goal turn runs
+
+- **WHEN** an ACP v1 client prompts `/goal pause` while a goal turn streams, which cancels that turn as any new v1 prompt does
+- **THEN** the command confirms the pause instead of reporting that no goal is active, and the mode is reported as `default`
+
+#### Scenario: Negative control
+
+- **WHEN** the ordinary message after `/goal pause` runs with the goal active again
+- **THEN** the pause check MUST fail
+
+### Requirement: Stop and mode changes win over a goal command in flight
+
+When a Stop arrives before a goal command finished or before its objective was submitted, the prompt SHALL end as `cancelled`, the objective SHALL NOT be submitted and the goal SHALL NOT stay active. When the client selects another mode in that window, the objective SHALL NOT be submitted and the selected mode SHALL be in effect, with the goal not active. No later goal turn SHALL start on its own in either case.
+
+#### Scenario: Stop while the goal is being created
+
+- **WHEN** the client sends Stop while `/goal Ship feature X` is setting up the goal
+- **THEN** the prompt returns `cancelled`, the model never receives the objective, and the goal is paused with Goal still selected
+
+#### Scenario: Stop before the command took effect
+
+- **WHEN** the client sends Stop while `/goal Ship feature X` still waits behind an earlier goal operation
+- **THEN** the prompt returns `cancelled` and no goal is created
+
+#### Scenario: Stop while the goal is being resumed
+
+- **WHEN** the client sends Stop while `/goal resume` is in progress
+- **THEN** the prompt returns `cancelled`, the goal is paused, and no goal turn runs
+
+#### Scenario: Plan selected while the goal is being created
+
+- **WHEN** the client selects Plan while `/goal Ship feature X` is setting up the goal
+- **THEN** the objective is not submitted, the prompt returns `cancelled`, Plan is in effect and the goal is not active
+
+#### Scenario: Negative control
+
+- **WHEN** after such a Stop or mode change the goal is active or the objective reached the model
+- **THEN** the overlap check MUST fail
+
+### Requirement: Goal details, budget and drop answer without a turn
+
+`/goal show`, bare `/goal`, `/goal drop` and `/goal budget <N|off>` SHALL answer with text in the same words as over RPC. `drop` SHALL end the goal and report the mode `default`. A refused form SHALL answer with its reason and leave goal, mode and armed objective unchanged.
+
+#### Scenario: Budget, show and drop
+
+- **WHEN** a client whose goal is paused prompts `/goal show`, then `/goal drop`, and in another session prompts `/goal budget 5000` while its goal is active and automatic continuation is turned off
+- **THEN** the replies carry the objective and status, the drop confirmation and the new budget, no model turn runs, and the dropped goal's session reports the mode `default`
+
+#### Scenario: Refused forms
+
+- **WHEN** a client prompts `/goal Ship feature X` in Plan mode, `/goal budget 12k` with an active goal, or `/goal resume` without a goal while Goal is armed
+- **THEN** each reply names the reason, no goal is created or changed, the mode stays as it was, and an armed Goal mode still takes the next ordinary message as its objective
+
+#### Scenario: Negative control
+
+- **WHEN** a refused `/goal Ship feature X` in Plan mode leaves a goal behind or submits the objective
+- **THEN** the refusal check MUST fail
+
+### Requirement: The guided interview ends in a goal the agent creates
+
+`/guided-goal [idea]` SHALL make the goal tool available and submit the interview prompt as a turn of the same ACP prompt. If Goal was armed, the command SHALL disarm it, so that the user's answers are not taken as the objective. When the agent creates the goal, the reported mode SHALL become `goal`.
+
+#### Scenario: Interview from an armed Goal mode
+
+- **WHEN** the client selected Goal without a goal, prompts `/guided-goal faster startup`, answers the agent's question with an ordinary message, and the agent then creates a goal with its goal tool
+- **THEN** no goal exists until the agent creates it, its objective is the agent's, and the mode is reported as `goal`
+
+#### Scenario: Negative control
+
+- **WHEN** the user's answer to the interview becomes the goal's objective
+- **THEN** the interview check MUST fail
+
+### Requirement: Goal commands are offered where Goal mode is offered
+
+The command list an ACP session sends SHALL contain `goal` and `guided-goal` exactly when the session offers the mode `goal`. In a session that does not offer it, a typed `/goal <objective>` SHALL answer with the reason and SHALL NOT create a goal.
+
+#### Scenario: Offered session
+
+- **WHEN** a client opens an ACP session with goal mode enabled
+- **THEN** the command list contains `goal` and `guided-goal`
+
+#### Scenario: Goal mode turned off or session without tools
+
+- **WHEN** goal mode is disabled in the settings, or the session runs without tools
+- **THEN** the command list contains neither command, and `/goal Ship feature X` answers with the reason and creates no goal
+
+#### Scenario: Negative control
+
+- **WHEN** a session whose mode list has no `goal` lists the command `goal`
+- **THEN** the availability check MUST fail
