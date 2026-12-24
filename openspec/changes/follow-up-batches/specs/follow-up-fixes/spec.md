@@ -52,11 +52,11 @@ A run SHALL give each group its own commits, which also close its items in the r
 - **THEN** that outcome MUST fail the requirement
 
 ### Requirement: A group that fails does not hold back the others
-When a group fails its review or a check before the merge and the run cannot repair it, the run SHALL take exactly that group out of the branch, leave its items open in the register, record in the state file what failed and when to look again, and run the policy's checks on what is left before it merges. A run SHALL treat a failure as not caused by a group only when the same check fails in the same way on the default branch; a passing repetition alone SHALL NOT clear a group. Groups left out only to find the cause SHALL be back before the merge.
+When a group fails its review or a check before the merge and the run cannot repair it, the run SHALL take exactly that group out, leave its items open, record the failure in the state file, and check the rest before it merges. It SHALL clear the groups of a failure only when the same check fails in the same way on the default branch; a passing repetition alone SHALL NOT clear one. Groups left out only to find the cause SHALL be back before the merge.
 
 #### Scenario: One group breaks the whole check
 - **WHEN** a run has three groups, each with green targeted tests, and the policy's checks fail because of the second in a place the run may not change
-- **THEN** the first and the third are merged after green checks on the branch without the second, the second item is open in the register as before, and the state file names the failure
+- **THEN** the first and the third are merged after green checks on the branch without the second, the second item is open in the register as before, and the state file names the failure and when to look again
 
 #### Scenario: Check that fails without any group
 - **WHEN** a check fails on the branch and fails in the same way on the default branch
