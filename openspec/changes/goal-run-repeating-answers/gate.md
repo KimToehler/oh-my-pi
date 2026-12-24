@@ -1,0 +1,9 @@
+# Gate
+
+- **Mandatory class**: concurrency-state
+- **Depth**: risky (the class is concurrency-state)
+- **Risk tier**: product
+- **Author's risk assessment**: The change extends the state machine of the merge gate: a new STOP reason, a mark on STOP events, and a second kind of decider for `continue`. It also lets a plan review and an F2 gate go on several times without a live answer. What can break: (1) a run answers a STOP or an exhaustion the owner had to see, and spends hours of review on a plan or a mechanism that does not settle; (2) `GC wave` or `GC decide` refuses valid calls or old ledgers and blocks every gate in every repository; (3) the new STOP fires too often or not at all. It cannot let a defect through by itself: every fix round still ends in a delta review and a full closing wave, and freeze, accept, Override and re-plan stay with the owner. It reaches every repository that uses the team config, so it is product, and a changed state machine keeps its class.
+- **Whole-diff review**: not needed (whole-diff surface reviewed in F2)
+- **Accepted residual risks**: (1) The run names the mechanism, so it can call one cause by two names; the mark for a new name makes that a deliberate step, not an impossible one (user decision). (2) An F2 gate whose blockers belong to ever new mechanisms has no limit on its number of rounds under the repeating line (user decision). (3) A run that writes the owner's name as decider is not detected. (4) One session per scenario does not prove that every session follows the text. (5) The goal record keeps no origin, so a line in an objective the agent itself created would count, as for the once-only lines.
+- **Out of scope for blocking**: deferred or pending QA rows in F2; a standing answer for a second REJECT on a fix delta; lane F3; rollout timing in other repositories and the text conflicts of other branches; the wording of existing goals and roadmaps in other repositories.
