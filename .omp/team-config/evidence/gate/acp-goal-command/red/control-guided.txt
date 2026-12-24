@@ -1,0 +1,25 @@
+Negative control: the armed objective stays in place
+Test: goal-command guided: Interview from an armed Goal mode
+HEAD: 93b513fd1f
+Source change:
+--- a/packages/coding-agent/src/modes/acp/acp-goal.ts
++++ b/packages/coding-agent/src/modes/acp/acp-goal.ts
+@@ -441,8 +441,6 @@
+ 	async startGuided(admission: AcpGoalCommandAdmission, initial: string): Promise<string> {
+ 		return await this.#runOnLane(admission, async () => {
+ 			const kickoff = await this.#host.startGuided(initial, { queued: true });
+-			this.#selected = false;
+-			this.#objectivePending = false;
+ 			return kickoff;
+ 		});
+ 	}
+
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-agent.test.ts packages/coding-agent/test/acp-v2.test.ts -t "goal-command guided: Interview from an armed Goal mode"
+exit code: 1
+error: expect(received).toBe(expected)
+Expected: "default"
+Received: "goal"
+      at <anonymous> (packages/coding-agent/test/acp-agent.test.ts:8186:54)
+(fail) ACP agent > ACP Goal mode > goal commands > goal-command guided: Interview from an armed Goal mode [14.66ms]
+ 0 pass
+ 1 fail

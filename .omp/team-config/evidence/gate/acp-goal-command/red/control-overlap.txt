@@ -1,0 +1,54 @@
+Negative control: the compensating pause is skipped
+Test: goal-command overlap: Stop while the goal is being created
+HEAD: 93b513fd1f
+Source change:
+--- a/packages/coding-agent/src/modes/acp/acp-goal.ts
++++ b/packages/coding-agent/src/modes/acp/acp-goal.ts
+@@ -518,7 +518,7 @@
+ 	/** Pause for a Stop. A stale `stamp` means the session moved to another transcript: the pause is not ours. */
+ 	async #pauseForCancel(stamp: GoalOwnerStamp): Promise<void> {
+ 		try {
+-			await this.#host.pause({ stamp });
++			void stamp;
+ 		} catch (error) {
+ 			if (!(error instanceof GoalOwnerStale)) throw error;
+ 			return;
+
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-agent.test.ts packages/coding-agent/test/acp-v2.test.ts -t "goal-command overlap: Stop while the goal is being created"
+exit code: 1
+error: expect(received).toEqual(expected)
++   "goal",
+- Expected  - 0
++ Received  + 1
+      at expectStoppedGoal (packages/coding-agent/test/acp-agent.test.ts:8036:34)
+      at <anonymous> (packages/coding-agent/test/acp-agent.test.ts:8063:11)
+(fail) ACP agent > ACP Goal mode > goal commands > goal-command overlap: Stop while the goal is being created [13.56ms]
+ 0 pass
+ 1 fail
+
+----
+
+Negative control: the objective is submitted without canSubmit
+Test: goal-command overlap: Plan selected while the goal is being created
+HEAD: 93b513fd1f
+Source change:
+--- a/packages/coding-agent/src/modes/acp/acp-agent.ts
++++ b/packages/coding-agent/src/modes/acp/acp-agent.ts
+@@ -1771,7 +1771,6 @@
+ 		const run = record.session.prompt(prompt, {
+ 			images,
+ 			streamingBehavior: "steer",
+-			canSubmit: () => !this.#isClosed(record) && goalCommand.owned(),
+ 			onPromptAdmitted: () => {
+ 				admission.resolve(true);
+ 				record.cancelLatched = false;
+
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-agent.test.ts packages/coding-agent/test/acp-v2.test.ts -t "goal-command overlap: Plan selected while the goal is being created"
+exit code: 1
+error: expect(received).toBe(expected)
+Expected: "cancelled"
+Received: "end_turn"
+      at <anonymous> (packages/coding-agent/test/acp-agent.test.ts:8121:39)
+(fail) ACP agent > ACP Goal mode > goal commands > goal-command overlap: Plan selected while the goal is being created [14.26ms]
+ 0 pass
+ 1 fail

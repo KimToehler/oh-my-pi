@@ -1,0 +1,25 @@
+Negative control: the goal host feature is advertised unconditionally
+Test: goal-command offer: Goal mode turned off or session without tools
+HEAD: 93b513fd1f
+Source change:
+--- a/packages/coding-agent/src/modes/acp/acp-agent.ts
++++ b/packages/coding-agent/src/modes/acp/acp-agent.ts
+@@ -209,7 +209,7 @@
+ 
+ /** `/plan` drives the session mode. ACP runs no loop controller. */
+ function acpHostFeatures(session: AgentSession): Record<SlashCommandHostFeature, boolean> {
+-	return { plan: true, loop: false, goal: goalModeOffered(session) };
++	return { plan: true, loop: false, goal: true };
+ }
+ 
+ const DEFAULT_PLAN_FILE_URL = "local://PLAN.md";
+
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-agent.test.ts packages/coding-agent/test/acp-v2.test.ts -t "goal-command offer: Goal mode turned off or session without tools"
+exit code: 1
+error: expect(received).not.toContain(expected)
+Expected to not contain: "goal"
+Received: [
+      at <anonymous> (packages/coding-agent/test/acp-agent.test.ts:8337:24)
+(fail) ACP agent > ACP Goal mode > goal commands > goal-command offer: Goal mode turned off or session without tools [261.81ms]
+ 0 pass
+ 1 fail
