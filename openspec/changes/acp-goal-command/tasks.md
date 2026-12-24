@@ -5,7 +5,7 @@ Paths: `E` = `.omp/team-config/evidence/gate/acp-goal-command`, `T` = `packages/
 ## 1. Commands on the goal actor
 
 - [x] 1.1 Write the two `answers`, the two `pause` and the two `offer` tests in `T`, run them on the unchanged code and keep the RED output at `E/red/answers.txt`, `E/red/pause.txt` and `E/red/offer.txt`. A part that already passes there is labelled baseline-pass in the file. Then implement D1, D3 and D6 for the forms that return no prompt: the actor's `reserveCommand` and `runCommand`, the mode generation read in both surfaces' `admitPrompt`, the runtime callback in `#buildSlashCommandRuntime`, and the per-session availability, whose comment on the replaced constant goes too. Verify: `bash -c 'set -o pipefail; env -u NODE_ENV bun test packages/coding-agent/test/acp-agent.test.ts -t "goal-command (answers|pause|offer):" 2>&1 | grep -E "^ *6 pass"'`
-- [ ] 1.2 Regenerate the v1 golden fixtures with `ACP_GOLDEN_UPDATE=1`, check by reading the diff that it only adds the entries `goal` and `guided-goal`, and add the `[Unreleased]` line to `packages/coding-agent/CHANGELOG.md`. Verify: `env -u NODE_ENV bun test packages/coding-agent/test/acp-v1-golden.test.ts packages/coding-agent/test/acp-builtins.test.ts`
+- [x] 1.2 Regenerate the v1 golden fixtures with `ACP_GOLDEN_UPDATE=1`, check by reading the diff that it only adds the entries `goal` and `guided-goal`, and add the `[Unreleased]` line to `packages/coding-agent/CHANGELOG.md`. Verify: `env -u NODE_ENV bun test packages/coding-agent/test/acp-v1-golden.test.ts packages/coding-agent/test/acp-builtins.test.ts`
 
 ## 2. First turn, resume and overlap
 
