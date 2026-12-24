@@ -16,12 +16,12 @@ The late waves found real defects, such as device keys that were not bound to th
 - The two existing lines keep their meaning: one extension per review or gate, and no answer to a STOP.
 - The owner still decides everything that is more than another fix round: a fix that changes the change's scope, requirements or approach; accept, freeze, Override and re-plan; every exception, scope and consultation ask; the internal-tooling fix-round cap; and the two limits below.
 - F2 waves record which mechanism each blocker belongs to. `gate-convergence.mjs wave` requires a mechanism per F2 blocker, stores it in the ledger and prints the names used so far with their counts. A name the lane has not used must be marked as new, so the same cause does not get a second name by accident.
-- When one mechanism blocks for the third time in F2, `gate-convergence` prints STOP and marks it as the owner's decision. This holds for every gate, with or without a goal.
+- When one mechanism blocks an F2 wave on a third commit, `gate-convergence` prints STOP and marks it as the owner's decision. This holds for every gate, with or without a goal.
 - `gate-convergence.mjs decide` accepts a standing answer as the decider only for `continue` on a STOP that is not the owner's, and only with the exact F2 line as the reason.
 - The `goal-roadmap` skill writes the once-only lines by default and the repeating ones when the owner asks for a run that keeps fixing, and says what each accepts.
 - The plan-review once check reads only the commits since the review's first round (taken from the follow-up register).
 
-Running goals change nothing until their owner puts a new line into the objective. The repeating lines are never a default, because some projects want the owner after two rounds.
+The repeating lines work only where an owner puts them into a goal's objective. The mechanism names and the third-time STOP apply to every F2 gate from the deploy on, running goals included. The repeating lines are never a default, because some projects want the owner after two rounds.
 
 ## Capabilities
 

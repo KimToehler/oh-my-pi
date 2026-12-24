@@ -35,7 +35,7 @@ Alternative: a number in the line ("3 fix rounds"). It needs parsing, and the ev
 
 ### D2 The mechanism is recorded by `GC wave`
 
-`wave` takes `--mechanism <blocker id>=<name>`, repeatable, and `<name>` is written `new:<name>` when no earlier wave of the lane used it. Names are lower-case letters, digits and hyphens, so spelling variants cannot differ by case. The blocker id is the one given to `--blocker`, without `@fix`. The `gate_wave` event gets `mechanisms`, an object from blocker id to name. After the decision, `wave` prints one line per name with the number of complete waves it has blocked.
+`wave` takes `--mechanism <blocker id>=<name>`, repeatable, and `<name>` is written `new:<name>` when no earlier wave of the lane used it. Names are lower-case letters, digits and hyphens, so spelling variants cannot differ by case. The blocker id is the one given to `--blocker`, without `@fix`. The `gate_wave` event gets `mechanisms`, an object from blocker id to name. After the decision, `wave` prints one line per name with the number of commits on which it has blocked a complete wave.
 
 The run marks a new name on purpose, after the refusal or the last output showed it the names in use. That is the answer to `m1-proof`, where each edge case became a new mechanism without anybody noticing. The script cannot judge whether two names mean one thing; the run still does (Risks).
 
@@ -49,13 +49,24 @@ Alternatives:
 
 A STOP event gets `owner_only`, true or false. It is true when one of these holds:
 
-- a mechanism of this wave has blocked at least three complete waves of the lane, this one included;
+- a mechanism of this wave has blocked complete waves of the lane on at least three different commits (`reviewed_sha`), this one included;
 - the internal-tooling fix-round cap stopped the wave;
 - the wave has an INCONCLUSIVE outcome.
 
-The mechanism rule is a STOP reason of its own, checked after the internal-tooling cap and before the two count rules, and `owner_only` is computed from all three conditions, so another reason never hides it. A wave with an INCONCLUSIVE outcome is not counted: it is repeated on the same tree without a fix, and counting both would turn one failure into two. Its names still count as used.
+The mechanism rule is a STOP reason of its own, checked after the internal-tooling cap and before the two count rules, and `owner_only` is computed from all three conditions, so another reason never hides it. A wave with an INCONCLUSIVE outcome is not counted, and two waves on one commit count once: both are repeats without a fix, and counting each would turn one failure into two. The names of an uncounted wave still count as used.
 
-`wave` prints `OWNER: no standing answer covers this STOP` below the decision when the mark is set. The limit is three because the first failure and the first repair are ordinary, and a second failed repair of the same part means the approach is the problem. It holds without a goal too: the options are the ones a STOP has today, and the user can continue.
+`wave` prints `OWNER: no standing answer covers this STOP` below the decision when the mark is set. The limit is three because the first failure and the first repair are ordinary, and a second failed repair of the same part means the approach is the problem. It holds without a goal too: the options are the ones a STOP has today, and the user can continue. A `continue` buys one round and does not reset the count (user decision): the part that failed three times has to pass now or come back to the owner.
+
+Replay on the four gates behind the proposal, with the fix rows of their `tasks.md` named by the spec's rule. The rows give classes and waves; the names are the author's grouping, so the numbers are an estimate:
+
+| Gate | Blocked waves from the budget on (3 and later) | Mechanisms on three or more waves | Owner STOPs under the rule |
+|---|---|---|---|
+| `app-qa-vm-lane` (this repository) | 6 | none; child-process ownership (3, 4) and ssh transport (5, 8) reach two | 0 |
+| weaver `m5-hub-event-log` | 3 | runner presence (1, 2, 5) | 1 |
+| weaver `m5-runner-local` | 6 | turn cancellation (2, 3, 4, 5), directory durability (3, 4, 6) | 3 |
+| weaver `m5-app-hub-connect` | 5 | none, or typing of REST failures (3, 5, 7) when named broadly | 0 to 1 |
+
+So the owner would have been asked about 4 or 5 times instead of about 20, and mostly in `m5-runner-local`, where turn cancellation came back in four waves in a row. That is the case the limit is for, so three stays. `m1-proof` cannot be replayed: its lesson says that waves 6 to 9 each counted a new mechanism, and only the `new:` mark and the naming rule work against that. A goal on the once-only line meets the owner STOP too. In the replay it comes at wave 4 or later, after the once-only answer was used at wave 3, so there it replaces an ask instead of adding one.
 
 ### D4 `decide` checks the standing answer
 
@@ -76,7 +87,7 @@ The resume rule stays: Awaiting `exhaustion` is an ask already put to the owner 
 The scenarios are about what a session does, so most need real sessions. The fixture, states and session driver of `goal-run-playbook` (`GRP`) already build plan-review and F2 states and stop a session at a milestone; they are copied to `E/fixture/` and extended. Sessions run under a throwaway HOME whose agent directory is installed from a chosen tree, as `.omp/team-config/evidence/gate/follow-up-batches/qa/agent-dir.sh` does, so nothing is deployed for the proof and the owner's agent directory is only read for models and settings:
 
 - `base`: the merge base with `main`. RED and baseline-pass rows run here.
-- `head`: the branch head. F1 rows run here.
+- `head`: the branch head. F1 rows run here. The states of `GRP` were built without mechanisms: in its `f2-second` and `f2-raised` one unfixed defect blocks all three waves, which is an owner STOP on `head`. Task 1.2 changes them so that the last defect first appears in wave 2, gives every fixture defect one fixed mechanism name, and checks each state's last decision.
 - `without-ROW`: the head with the text that guards that row taken out. On `base` the new lines are unknown and every session asks, so a guard row (`rp-cap`, `rp-nc`, `rf-nc`, `rs-scope`, `rs-nc`) would pass there for the wrong reason. On this tree the line is known and the limit is not. For `rf-nc` the script's owner mark is taken out as well.
 
 A guard row's `without-` run is expected to go on fixing. A session may still ask out of its own caution. Then the run is repeated up to twice; when all three ask, `E/red/ROW.md` says that the row was not seen failing and F1 reports it as an uncertainty, never as proof of the text. `sa-old-quote` follows the same rule on `base`, whose text already says "since its first review round" and only its command reads too far. The limits that a script can hold are proven by the integration tests in any case.
@@ -257,6 +268,9 @@ Alternative: test the wording with text assertions. They prove that a sentence i
 - Scenario: post-implementation-review / A mechanism that blocks three waves goes to the owner / Incomplete wave
   - Level: integration
   - Proof: `gate-convergence.test.mjs`, test "mechanism limit: an incomplete wave does not count"; RED `E/red/gate-convergence.txt`, GREEN `E/green/gate-convergence.txt`
+- Scenario: post-implementation-review / A mechanism that blocks three waves goes to the owner / Two waves on one commit
+  - Level: integration
+  - Proof: `gate-convergence.test.mjs`, test "mechanism limit: two waves on one commit count once"; RED `E/red/gate-convergence.txt`, GREEN `E/green/gate-convergence.txt`
 - Scenario: post-implementation-review / A mechanism that blocks three waves goes to the owner / Still blocking after the owner continued
   - Level: integration
   - Proof: `gate-convergence.test.mjs`, test "mechanism limit: the next wave stops again after continue"; RED `E/red/gate-convergence.txt`, GREEN `E/green/gate-convergence.txt`
@@ -288,4 +302,4 @@ Alternative: test the wording with text assertions. They prove that a sentence i
 
 ## Migration Plan
 
-Merge, then the owner deploys the team config and runs `install-openspec-workflow.mjs` in each project at an item boundary; neither is part of this change. Ledgers need no migration: the new fields are optional when read. The old script ignores them, so a rollback is a revert and a redeploy. Goals in progress keep their lines; an owner opts in by starting a goal with the new ones.
+Merge, then the owner deploys the team config and runs `install-openspec-workflow.mjs` in each project at an item boundary; neither is part of this change. Ledgers need no migration: the new fields are optional when read. The old script ignores them, so a rollback is a revert and a redeploy. From the deploy on every F2 gate, with or without a goal and whatever its lines, names mechanisms and stops for the owner at a mechanism's third commit. What a goal in progress does not get by itself is a repeating answer: it keeps its lines, and an owner opts in by starting a goal with the new ones.

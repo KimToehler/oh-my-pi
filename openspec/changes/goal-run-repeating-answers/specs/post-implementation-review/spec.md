@@ -28,7 +28,7 @@ After a failing wave the gate SHALL allow one fix round at `standard` depth and 
 
 #### Scenario: Mechanisms are recorded and counted
 - **WHEN** an F2 wave is recorded with two blockers, one of a mechanism an earlier wave used and one of a mechanism marked as new
-- **THEN** the ledger event holds both blocker ids with their mechanism, and the output lists each name with the number of waves it has blocked
+- **THEN** the ledger event holds both blocker ids with their mechanism, and the output lists each name with the number of commits on which it has blocked a complete wave
 
 #### Scenario: Unknown name without the mark
 - **WHEN** a blocker names a mechanism no earlier wave of the lane used, without marking it as new
@@ -47,10 +47,10 @@ After a failing wave the gate SHALL allow one fix round at `standard` depth and 
 - **THEN** the command MUST fail and append nothing
 
 ### Requirement: A mechanism that blocks three waves goes to the owner
-When a mechanism blocks its third complete wave of lane F2, and at every later wave it blocks, `gate-convergence.mjs wave` SHALL print STOP, name the mechanism and its waves, and mark the STOP as the owner's. A STOP from the internal-tooling fix-round cap, and one of a wave with an INCONCLUSIVE outcome, SHALL carry the same mark. A wave with an INCONCLUSIVE outcome SHALL NOT count as one a mechanism blocked, because it is repeated without a fix.
+When a mechanism has blocked complete F2 waves on three different commits, and at every later wave it blocks, `gate-convergence.mjs wave` SHALL print STOP, name the mechanism and its waves, and mark the STOP as the owner's. A STOP from the internal-tooling fix-round cap, and one of a wave with an INCONCLUSIVE outcome, SHALL carry the same mark. A wave with an INCONCLUSIVE outcome SHALL NOT count.
 
 #### Scenario: Third wave of one mechanism
-- **WHEN** one mechanism blocks waves 1, 2 and 3 while the number of blockers falls and none is fix-induced
+- **WHEN** one mechanism blocks waves 1, 2 and 3, each on another commit, while the number of blockers falls and none is fix-induced
 - **THEN** wave 3 prints STOP marked as the owner's, and `ready` refuses the next wave until `decide` records an answer
 
 #### Scenario: Different mechanisms
@@ -60,6 +60,10 @@ When a mechanism blocks its third complete wave of lane F2, and at every later w
 #### Scenario: Incomplete wave
 - **WHEN** a mechanism blocks waves 1 and 3, and wave 2 reports it beside an INCONCLUSIVE reviewer
 - **THEN** wave 3 prints no STOP for that mechanism
+
+#### Scenario: Two waves on one commit
+- **WHEN** a mechanism blocks waves 1, 2 and 3, and waves 2 and 3 reviewed the same commit
+- **THEN** wave 3 prints no STOP for that mechanism, and the output counts it with two
 
 #### Scenario: Still blocking after the owner continued
 - **WHEN** the owner answered the mechanism's STOP with `continue`, and the next wave is blocked by the same mechanism
