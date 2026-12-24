@@ -130,6 +130,7 @@ export class AcpSurfaceV1 implements AcpSurface<AcpWireV1> {
 	}
 
 	async admitPrompt(record: ManagedSessionRecord, params: PromptRequest): Promise<PromptResponse> {
+		const modeGeneration = record.goal.modeGeneration;
 		const activeTurn = record.promptTurn;
 		if (activeTurn && !activeTurn.settled && record.session.isStreaming) {
 			// New prompt arrived while the previous turn is still in-flight (e.g. the
@@ -213,7 +214,8 @@ export class AcpSurfaceV1 implements AcpSurface<AcpWireV1> {
 				// A prompt landing on a busy session is queued as steer below; AgentBusyError
 				// can still escape builtin commands. Type it for the wire instead of letting
 				// transport.ts wrap it as a generic -32603 internal error.
-				this.#host.runPromptOrCommand(record, converted.text, converted.images).catch(async (error: unknown) => {
+				const run = this.#host.runPromptOrCommand(record, converted.text, converted.images, { modeGeneration });
+				run.catch(async (error: unknown) => {
 					// A Stop already answered this prompt; the abort making its run reject must not
 					// settle it again, nor a prompt that has since taken the slot.
 					if (work.cancelRequested || this.activeWork(record) !== work) {

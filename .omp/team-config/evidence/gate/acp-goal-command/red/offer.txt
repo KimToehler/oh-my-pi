@@ -1,0 +1,78 @@
+RED: goal-command offer, on code without the change
+Source under packages/coding-agent/src: 224553ad15
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-agent.test.ts -t "goal-command offer:"
+exit code: 1
+
+error: expect(received).toEqual(expected)
+- ExpectArrayContaining {}
++ [
++   "security",
++   "plan",
++   "model",
++   "switch",
++   "fast",
++   "ultrafast",
++   "slow",
++   "skillful",
++   "text-tools",
++   "extended-context",
++   "computer",
++   "ratchet",
++   "prewalk",
++   "modelpreset",
++   "sampling",
++   "effort",
++   "advisor",
++   "export",
++   "trace",
++   "dump",
++   "share",
++   "browser",
++   "todo",
++   "session",
++   "jobs",
++   "usage",
++   "stats",
++   "perf",
++   "changelog",
++   "tools",
++   "context",
++   "mcp",
++   "commit",
++   "ssh",
++   "fresh",
++   "compact",
++   "reload",
++   "shake",
++   "handoff",
++   "pin",
++   "unpin",
++   "retry",
++   "memory",
++   "rename",
++   "move",
++   "wt",
++   "add-dir",
++   "remove-dir",
++   "dirs",
++   "marketplace",
++   "plugins",
++   "force",
++   "forget-approvals",
++   "init",
++ ]
+- Expected  - 1
++ Received  + 56
+      at <anonymous> (packages/coding-agent/test/acp-agent.test.ts:7942:58)
+(fail) ACP agent > ACP Goal mode > goal commands > goal-command offer: Offered session [313.33ms]
+error: expect(received).toBe(expected)
+Expected: "Goal mode is disabled (goal.enabled)."
+Received: "Goal mode is not available in this mode."
+      at <anonymous> (packages/coding-agent/test/acp-agent.test.ts:7966:84)
+(fail) ACP agent > ACP Goal mode > goal commands > goal-command offer: Goal mode turned off or session without tools [7.41ms]
+ 0 pass
+ 2 fail
+
+baseline-pass: in "Goal mode turned off or session without tools" the assertions before the failing one
+(mode list and command list without goal and guided-goal) already hold on this code, because no session
+advertised the commands. The negative control in control-offer.txt shows that they can fail.

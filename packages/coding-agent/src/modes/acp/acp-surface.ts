@@ -226,6 +226,14 @@ export interface AcpWireV2 extends AcpWire {
 	sessionSetup: { configOptions: v2.SessionConfigOption[]; availableCommands: v2.AvailableCommand[] };
 }
 
+/** How a surface hands a prompt to the core; see {@link AcpSurfaceHost.runPromptOrCommand}. */
+export interface PromptOrCommandOptions {
+	ownsForeground?: boolean;
+	onSubmissionOutcome?: (outcome: SubmissionOutcome) => void;
+	/** `record.goal.modeGeneration` when the prompt arrived, before it waited behind an earlier one. */
+	modeGeneration: number;
+}
+
 /** Core operations a surface may call; implemented by `AcpAgent` over its private state. */
 export interface AcpSurfaceHost {
 	readonly connection: AgentSideConnection;
@@ -244,7 +252,7 @@ export interface AcpSurfaceHost {
 		record: ManagedSessionRecord,
 		text: string,
 		images: AgentImageContent[],
-		options?: { ownsForeground?: boolean; onSubmissionOutcome?: (outcome: SubmissionOutcome) => void },
+		options: PromptOrCommandOptions,
 	): Promise<void>;
 	/** Wait until every builtin steered into `work` ran; see `AcpAgent##awaitSteeredBuiltins`. */
 	awaitSteeredBuiltins(

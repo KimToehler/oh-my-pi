@@ -32,6 +32,8 @@ export function isAcpBuiltinShadowedName(name: string): boolean {
 export interface ResolvedAcpBuiltinSlashCommand {
 	parsed: ParsedSlashCommand;
 	handle: NonNullable<SlashCommandSpec["handle"]>;
+	/** Host feature the command works on, see {@link SlashCommandSpec.hostFeature}. */
+	hostFeature?: SlashCommandSpec["hostFeature"];
 }
 
 /**
@@ -42,8 +44,8 @@ export interface ResolvedAcpBuiltinSlashCommand {
 export function resolveAcpBuiltinSlashCommand(text: string): ResolvedAcpBuiltinSlashCommand | undefined {
 	const parsed = parseSlashCommand(text);
 	if (!parsed) return undefined;
-	const handle = lookupBuiltinSlashCommand(parsed.name)?.handle;
-	return handle ? { parsed, handle } : undefined;
+	const spec = lookupBuiltinSlashCommand(parsed.name);
+	return spec?.handle ? { parsed, handle: spec.handle, hostFeature: spec.hostFeature } : undefined;
 }
 
 /** Run a resolved ACP builtin; a handler returning nothing consumed the input. */

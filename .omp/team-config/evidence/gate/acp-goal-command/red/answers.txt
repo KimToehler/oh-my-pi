@@ -1,0 +1,17 @@
+RED: goal-command answers, on code without the change
+Source under packages/coding-agent/src: 224553ad15
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-agent.test.ts -t "goal-command answers:"
+exit code: 1
+
+error: expect(received).toContain(expected)
+Expected to contain: "Objective: Ship feature X"
+Received: "Goal mode is not available in this mode."
+      at <anonymous> (packages/coding-agent/test/acp-agent.test.ts:7845:20)
+(fail) ACP agent > ACP Goal mode > goal commands > goal-command answers: Budget, show and drop [19.29ms]
+error: expect(received).toBe(expected)
+Expected: "Exit plan mode before starting a goal."
+Received: "Goal mode is not available in this mode."
+      at <anonymous> (packages/coding-agent/test/acp-agent.test.ts:7870:93)
+(fail) ACP agent > ACP Goal mode > goal commands > goal-command answers: Refused forms [2.91ms]
+ 0 pass
+ 2 fail

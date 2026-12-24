@@ -211,6 +211,8 @@ export class FakeAgentSession {
 	/** Goal state the real `GoalRuntime` below reads and writes, as on `AgentSession`. */
 	goalModeState: GoalModeState | undefined;
 	enabledTools: string[] = ["read"];
+	/** A `--no-tools` session, which offers no goal mode. */
+	restrictToolNames = false;
 	/** Names `isRegisteredPromptCommand` treats as extension/custom/file commands. */
 	registeredPromptCommands: string[] = [];
 	goalContextSends: string[] = [];

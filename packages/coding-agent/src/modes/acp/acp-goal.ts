@@ -31,11 +31,15 @@
  * - A mode change bumps `#modes` at arrival. A prompt admitted before it is not submitted
  *   (`confirm()` is the last synchronous step before `session.prompt`); the mode change's own
  *   effect, queued behind the entry on the lane, pauses whatever the entry created.
+ * - `/goal` and `/guided-goal` reserve an admission on arrival and run the controller's command on the lane.
+ *   A command whose admission was overtaken changes nothing.
  */
 import { isRecord, logger } from "@oh-my-pi/pi-utils";
 import { GoalHostController, type GoalHostSession } from "../../goals/host-controller";
 import { type GoalOwnerScope, type GoalOwnerStamp, GoalOwnerStale } from "../../goals/runtime";
 import type { AgentSessionEvent } from "../../session/agent-session";
+import { type GoalSubcommand, parseGoalSubcommand } from "../../slash-commands/helpers/goal";
+import type { GoalCommandResult } from "../../slash-commands/types";
 
 export const ACP_DEFAULT_MODE_ID = "default";
 export const ACP_PLAN_MODE_ID = "plan";
@@ -52,6 +56,9 @@ export const ACP_MODE_CONFIG_ID = "mode";
  * Persisted so the guard survives an agent restart followed by `session/resume`.
  */
 const ACP_STALE_CLIENT_CONFIG_ENTRY = "acp-stale-client-config";
+
+/** Refusal of a goal command whose session moved on before it could run. */
+const SESSION_CHANGED = "The session changed. Run the command again.";
 
 export interface AcpGoalActorOptions {
 	/** Whether a client prompt is open: continuations stream into it and never run after it closed. */
@@ -132,6 +139,11 @@ class PromptAdmission implements AcpPromptAdmission {
 		return this.#owns(this.stamp, false);
 	}
 
+	/** Whether a mode change arrived since the admission was reserved. */
+	modeChanged(): boolean {
+		return this.entryOwned() && !this.#owns(this.stamp, true);
+	}
+
 	confirm(): boolean {
 		const ok = !this.refused && !this.stopped && this.#owns(this.stamp, true);
 		this.release();
@@ -144,6 +156,9 @@ class PromptAdmission implements AcpPromptAdmission {
 		this.#release(this);
 	}
 }
+
+/** One `/goal` or `/guided-goal`, from its arrival until its first turn is submitted or it is done. */
+export type AcpGoalCommandAdmission = PromptAdmission;
 
 export class AcpGoalActor {
 	readonly #session: GoalHostSession;
@@ -236,6 +251,11 @@ export class AcpGoalActor {
 			: ACP_DEFAULT_MODE_ID;
 	}
 
+	/** Counts mode changes; a surface reads it when a prompt arrives, see {@link reserveCommand}. */
+	get modeGeneration(): number {
+		return this.#modes;
+	}
+
 	/** A continuation has been decided and not yet admitted; the open prompt must not settle. */
 	get continuationPending(): boolean {
 		return this.#host.continuationPending;
@@ -311,13 +331,7 @@ export class AcpGoalActor {
 	 * owns the goal state, so there is nothing to compensate.
 	 */
 	async admitPrompt(text: string): Promise<AcpPromptAdmission> {
-		const admission = new PromptAdmission(
-			this.#stamp("entry"),
-			done => void this.#admissions.delete(done),
-			(stamp, withModes) => this.#owns(stamp, withModes),
-		);
-		this.#admissions.add(admission);
-		if (this.#sessionChanges > 0) admission.refused = true;
+		const admission = this.#reserve(this.#stamp("entry"));
 		try {
 			await this.#lane(async () => {
 				await this.#host.settled();
@@ -343,6 +357,17 @@ export class AcpGoalActor {
 		return admission;
 	}
 
+	#reserve(stamp: Stamp): PromptAdmission {
+		const admission = new PromptAdmission(
+			stamp,
+			done => void this.#admissions.delete(done),
+			(candidate, withModes) => this.#owns(candidate, withModes),
+		);
+		this.#admissions.add(admission);
+		if (this.#sessionChanges > 0) admission.refused = true;
+		return admission;
+	}
+
 	async #enter(admission: PromptAdmission, text: string): Promise<void> {
 		const stamp = admission.stamp;
 		if (this.#objectivePending) {
@@ -356,6 +381,55 @@ export class AcpGoalActor {
 			await this.#host.resumeForHostPrompt({ stamp });
 			admission.transition = "resumed";
 		}
+	}
+
+	// ---- goal commands ---------------------------------------------------------------------
+
+	/**
+	 * Reserve ownership for a `/goal` or `/guided-goal` before it waits for anything.
+	 * @param modeGeneration {@link modeGeneration} when the command's prompt arrived. A prompt can wait behind an
+	 *   earlier one, whose turn may move the session but whose client may also have picked another mode meanwhile.
+	 */
+	reserveCommand(modeGeneration = this.#modes): AcpGoalCommandAdmission {
+		return this.#reserve({ ...this.#stamp("entry"), modes: modeGeneration });
+	}
+
+	/** Run `/goal` with its raw arguments. Refusals throw and leave goal, mode and armed objective as they were. */
+	async runCommand(admission: AcpGoalCommandAdmission, args: string): Promise<GoalCommandResult> {
+		const { sub } = parseGoalSubcommand(args);
+		return await this.#runOnLane(admission, async () => {
+			if (sub === "pause" && this.#selected && this.#session.getGoalModeState()?.goal.status === "paused") {
+				// A Stop paused the goal and kept Goal selected: the command still has to leave Goal mode.
+				await this.#leave({ ...admission.stamp, scope: "transcript" });
+				return { message: "Goal paused." };
+			}
+			const result = await this.#host.runCommand(args, { queued: true });
+			this.#selectAfterCommand(sub, result);
+			return result;
+		});
+	}
+
+	/** The client's selection follows a goal command that succeeded, as it follows the mode selector. */
+	#selectAfterCommand(sub: GoalSubcommand | undefined, result: GoalCommandResult): void {
+		if (result.prompt !== undefined || sub === "resume") this.#selected = true;
+		else if (sub === "pause" || sub === "drop") this.#selected = false;
+		else return;
+		this.#objectivePending = false;
+	}
+
+	/** Run a goal command's effect in lane order, unless its admission was overtaken while it waited. */
+	async #runOnLane<T>(admission: PromptAdmission, effect: () => Promise<T>): Promise<T> {
+		return await this.#lane(async () => {
+			await this.#host.settled();
+			if (admission.modeChanged()) throw new Error("The mode changed. Run the command again.");
+			if (admission.refused || !admission.entryOwned()) throw new Error(SESSION_CHANGED);
+			try {
+				return await effect();
+			} catch (error) {
+				if (error instanceof GoalOwnerStale) throw new Error(SESSION_CHANGED);
+				throw error;
+			}
+		});
 	}
 
 	// ---- Stop ------------------------------------------------------------------------------

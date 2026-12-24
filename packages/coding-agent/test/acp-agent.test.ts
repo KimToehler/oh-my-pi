@@ -50,7 +50,7 @@ import { createTestSession, disposeTestSessions, harnessDir } from "./helpers/t-
 
 import { cfgMcpAcpServers, cfgMcpStartupTimeoutMs } from "@oh-my-pi/pi-coding-agent/mcp/settings";
 import { cfgPlanAutosave, cfgPlanAutosaveDir, cfgPlanEnabled } from "@oh-my-pi/pi-coding-agent/plan-mode/settings";
-import { cfgGoalEnabled } from "@oh-my-pi/pi-coding-agent/goals/settings";
+import { cfgGoalContinuationModes, cfgGoalEnabled } from "@oh-my-pi/pi-coding-agent/goals/settings";
 import type { GoalHostSession } from "@oh-my-pi/pi-coding-agent/goals/host-controller";
 import { AcpGoalActor } from "@oh-my-pi/pi-coding-agent/modes/acp/acp-goal";
 import type { Goal } from "@oh-my-pi/pi-coding-agent/tools/details/goal";
@@ -7801,6 +7801,176 @@ describe("ACP agent", () => {
 			expect(session.sessionManager.getEntries().length).toBe(journalBefore);
 			actor.dispose();
 			harness.abortController.abort();
+		});
+
+		describe("goal commands", () => {
+			/** Prompt `text` and return the response with the text the client received for it. */
+			async function say(harness: AgentHarness, sessionId: string, text: string) {
+				const before = textChunks(harness, sessionId).length;
+				const response = await harness.agent.prompt({ sessionId, prompt: [{ type: "text", text }] });
+				return { stopReason: response.stopReason, reply: textChunks(harness, sessionId).slice(before).join("\n") };
+			}
+
+			/** Command names the client receives; `/reload keep` re-sends the list without the bootstrap timer. */
+			async function advertisedCommands(harness: AgentHarness, sessionId: string): Promise<string[]> {
+				await harness.agent.prompt({ sessionId, prompt: [{ type: "text", text: "/reload keep" }] });
+				const last = harness.updates.findLast(
+					notification =>
+						notification.sessionId === sessionId &&
+						notification.update.sessionUpdate === "available_commands_update",
+				);
+				if (last?.update.sessionUpdate !== "available_commands_update") throw new Error("no command list received");
+				return last.update.availableCommands.map(command => command.name);
+			}
+
+			/** Goal selected through the session mode, its objective turn done, and the goal left active. */
+			async function activeGoal(objective = "Ship feature X") {
+				const rig = await goalHarness();
+				await rig.harness.agent.setSessionMode({ sessionId: rig.sessionId, modeId: "goal" });
+				endTurnsWithoutProgress(rig.session);
+				await rig.harness.agent.prompt({ sessionId: rig.sessionId, prompt: [{ type: "text", text: objective }] });
+				expect(rig.session.goalModeState?.goal.status).toBe("active");
+				return rig;
+			}
+
+			it("goal-command answers: Budget, show and drop", async () => {
+				const { harness, sessionId, session } = await activeGoal();
+				await session.goalRuntime.pauseGoal();
+				const turns = session.promptCalls.length;
+				expect(lastModeNotification(harness, sessionId)).toBe("goal");
+
+				for (const command of ["/goal show", "/goal"]) {
+					const { stopReason, reply } = await say(harness, sessionId, command);
+					expect(stopReason).toBe("end_turn");
+					expect(reply).toContain("Objective: Ship feature X");
+					expect(reply).toContain("Status: paused");
+				}
+				expect((await say(harness, sessionId, "/goal drop")).reply).toBe("Goal dropped.");
+				expect(session.goalModeState).toBeUndefined();
+				expect(lastModeNotification(harness, sessionId)).toBe("default");
+				expect(session.promptCalls.length).toBe(turns);
+				expect(session.customMessages).toEqual([]);
+
+				const budgeted = await activeGoal();
+				cfgGoalContinuationModes.set(Settings.instance, []);
+				const budgetedTurns = budgeted.session.promptCalls.length;
+				const answer = await say(budgeted.harness, budgeted.sessionId, "/goal budget 5000");
+				expect(answer).toEqual({ stopReason: "end_turn", reply: "Goal budget set to 5000." });
+				expect(budgeted.session.goalModeState?.goal).toMatchObject({ tokenBudget: 5000, status: "active" });
+				await eventLoopTurns(10);
+				expect(budgeted.session.promptCalls.length).toBe(budgetedTurns);
+				expect(budgeted.session.customMessages).toEqual([]);
+				harness.abortController.abort();
+				budgeted.harness.abortController.abort();
+			});
+
+			it("goal-command answers: Refused forms", async () => {
+				const planning = await goalHarness();
+				await planning.harness.agent.setSessionMode({ sessionId: planning.sessionId, modeId: "plan" });
+				expect((await say(planning.harness, planning.sessionId, "/goal Ship feature X")).reply).toBe(
+					"Exit plan mode before starting a goal.",
+				);
+				expect(planning.session.goalModeState).toBeUndefined();
+				expect(planning.session.promptCalls).toEqual([]);
+				expect(planning.session.planModeState?.enabled).toBe(true);
+				expect(lastModeNotification(planning.harness, planning.sessionId)).toBe("plan");
+				planning.harness.abortController.abort();
+
+				const active = await activeGoal();
+				const goalBefore = structuredClone(active.session.goalModeState);
+				const turnsBefore = active.session.promptCalls.length;
+				expect((await say(active.harness, active.sessionId, "/goal budget 12k")).reply).toBe(
+					"Goal budget must be a positive integer or `off`.",
+				);
+				expect(active.session.goalModeState).toEqual(goalBefore);
+				expect(active.session.promptCalls.length).toBe(turnsBefore);
+				expect(lastModeNotification(active.harness, active.sessionId)).toBe("goal");
+				active.harness.abortController.abort();
+
+				const armed = await goalHarness();
+				await armed.harness.agent.setSessionMode({ sessionId: armed.sessionId, modeId: "goal" });
+				expect((await say(armed.harness, armed.sessionId, "/goal resume")).reply).toBe("No paused goal to resume.");
+				expect(armed.session.goalModeState).toBeUndefined();
+				expect(lastModeNotification(armed.harness, armed.sessionId)).toBe("goal");
+				endTurnsWithoutProgress(armed.session);
+				await say(armed.harness, armed.sessionId, "Real objective");
+				expect(armed.session.goalModeState?.goal.objective).toBe("Real objective");
+				armed.harness.abortController.abort();
+			});
+
+			it("goal-command pause: Pause, then an ordinary message", async () => {
+				const { harness, sessionId, session } = await activeGoal();
+				expect(session.enabledTools).toEqual(["read", "goal"]);
+
+				expect((await say(harness, sessionId, "/goal pause")).reply).toBe("Goal paused.");
+				expect(session.goalModeState?.goal.status).toBe("paused");
+				expect(session.enabledTools).toEqual(["read"]);
+				expect(lastModeNotification(harness, sessionId)).toBe("default");
+
+				const { stopReason } = await say(harness, sessionId, "what changed so far?");
+				expect(stopReason).toBe("end_turn");
+				expect(session.promptCalls.at(-1)).toBe("what changed so far?");
+				expect(session.goalModeState?.enabled).toBe(false);
+				expect(session.goalModeState?.goal.status).toBe("paused");
+				expect(lastModeNotification(harness, sessionId)).toBe("default");
+				harness.abortController.abort();
+			});
+
+			it("goal-command pause: Pause typed while a v1 goal turn runs", async () => {
+				const { harness, sessionId, session } = await activeGoal();
+				// The next goal turn streams until the new prompt cancels it.
+				session.promptEntered = Promise.withResolvers<void>();
+				session.promptGate = Promise.withResolvers<void>().promise;
+				const running = harness.agent.prompt({ sessionId, prompt: [{ type: "text", text: "go on" }] });
+				await session.promptEntered.promise;
+
+				const { reply } = await say(harness, sessionId, "/goal pause");
+				expect((await running).stopReason).toBe("cancelled");
+				expect(reply).toBe("Goal paused.");
+				expect(session.goalModeState?.goal.status).toBe("paused");
+				expect(session.enabledTools).toEqual(["read"]);
+				expect(lastModeNotification(harness, sessionId)).toBe("default");
+
+				session.promptGate = undefined;
+				await say(harness, sessionId, "what changed so far?");
+				expect(session.goalModeState?.goal.status).toBe("paused");
+				harness.abortController.abort();
+			});
+
+			it("goal-command offer: Offered session", async () => {
+				const { harness, sessionId } = await goalHarness();
+				expect(await advertisedCommands(harness, sessionId)).toEqual(
+					expect.arrayContaining(["goal", "guided-goal"]),
+				);
+				harness.abortController.abort();
+			});
+
+			it("goal-command offer: Goal mode turned off or session without tools", async () => {
+				for (const [prepareSession, reason] of [
+					[() => cfgGoalEnabled.set(Settings.instance, false), "Goal mode is disabled (goal.enabled)."],
+					[
+						(session: FakeAgentSession) => {
+							cfgGoalEnabled.set(Settings.instance, true);
+							session.restrictToolNames = true;
+						},
+						"Goal mode is unavailable in a --no-tools session.",
+					],
+				] as const) {
+					const harness = await createHarness({ prepareSession });
+					const created = await harness.agent.newSession({ cwd: harness.cwdA, mcpServers: [] });
+					const session = harness.findSession(created.sessionId)!;
+					expect(created.modes?.availableModes.map(mode => mode.id)).not.toContain("goal");
+					const names = await advertisedCommands(harness, created.sessionId);
+					expect(names).toContain("compact");
+					expect(names).not.toContain("goal");
+					expect(names).not.toContain("guided-goal");
+
+					expect((await say(harness, created.sessionId, "/goal Ship feature X")).reply).toBe(reason);
+					expect(session.goalModeState).toBeUndefined();
+					expect(session.promptCalls).toEqual([]);
+					harness.abortController.abort();
+				}
+			});
 		});
 	});
 });

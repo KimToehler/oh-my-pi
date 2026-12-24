@@ -167,6 +167,7 @@ import {
 	type AcpLifetimeNotification,
 	type AcpSurface,
 	type AcpSurfaceHost,
+	type PromptOrCommandOptions,
 	type AcpWireV1,
 	type AcpWireV2,
 	type AgentImageContent,
@@ -182,6 +183,7 @@ import {
 	ACP_MODE_CONFIG_ID,
 	ACP_PLAN_MODE_ID,
 	AcpGoalActor,
+	type AcpGoalCommandAdmission,
 	type AcpModeTransition,
 	type AcpGoalStop,
 	type AcpPromptAdmission,
@@ -200,11 +202,16 @@ import { cfgPlanEnabled } from "../../plan-mode/settings";
 import { currentTheme } from "@oh-my-pi/pi-tui/theme/runtime";
 import { extensionTheme } from "../../ui/extensions/render-output";
 
-/**
- * `/plan` drives the session mode. ACP runs no loop controller, and its goal mode is the `goal` session mode,
- * not `/goal` or `/guided-goal`.
- */
-const ACP_HOST_FEATURES: Record<SlashCommandHostFeature, boolean> = { plan: true, loop: false, goal: false };
+/** Goal mode needs the `goal` tool, which a --no-tools session does not register. */
+function goalModeOffered(session: AgentSession): boolean {
+	return cfgGoalEnabled.get(session.settings) && !session.restrictToolNames;
+}
+
+/** `/plan` drives the session mode. ACP runs no loop controller. */
+function acpHostFeatures(session: AgentSession): Record<SlashCommandHostFeature, boolean> {
+	return { plan: true, loop: false, goal: goalModeOffered(session) };
+}
+
 const DEFAULT_PLAN_FILE_URL = "local://PLAN.md";
 /** Plan-approval select values: `approve:<role>` per execution tier, or bare `approve` without tiers. */
 const PLAN_APPROVE_VALUE = "approve";
@@ -1483,9 +1490,21 @@ export class AcpAgent implements Agent {
 	 * Text-mode slash-command runtime for a command running inside `turn` (the
 	 * prompt's own command or a steered one). Output after `turn` was cancelled
 	 * or finished is dropped: it would land as a stray chunk outside any reply.
+	 * `goalCommand` is the admission of a `/goal` or `/guided-goal`; other commands have none.
 	 */
-	#buildSlashCommandRuntime(record: ManagedSessionRecord, turn: PromptTurnState | undefined): SlashCommandRuntime {
+	#buildSlashCommandRuntime(
+		record: ManagedSessionRecord,
+		turn: PromptTurnState | undefined,
+		goalCommand?: AcpGoalCommandAdmission,
+	): SlashCommandRuntime {
 		return {
+			...(goalCommand && {
+				runGoalCommand: async args => {
+					const result = await record.goal.runCommand(goalCommand, args);
+					await record.goal.syncAgentModeChange();
+					return result;
+				},
+			}),
 			session: record.session,
 			sessionManager: record.session.sessionManager,
 			settings: record.session.settings,
@@ -1567,12 +1586,14 @@ export class AcpAgent implements Agent {
 		record: ManagedSessionRecord,
 		text: string,
 		images: AgentImageContent[],
-		options?: { ownsForeground?: boolean; onSubmissionOutcome?: (outcome: SubmissionOutcome) => void },
+		options: PromptOrCommandOptions,
 	): Promise<void> {
+		const builtin = resolveAcpBuiltinSlashCommand(text);
+		if (builtin?.hostFeature === "goal") return await this.#runGoalCommandPrompt(record, builtin, images, options);
 		const promptTurn = this.#turnOf(record);
 		// A locally handled command must not end foreground work that is not its own.
-		const ownsForeground = options?.ownsForeground !== false;
-		const onSubmissionOutcome = singleShotOutcome(options?.onSubmissionOutcome);
+		const ownsForeground = options.ownsForeground !== false;
+		const onSubmissionOutcome = singleShotOutcome(options.onSubmissionOutcome);
 		const skillResult = await this.#tryRunSkillCommand(record, text, images, onSubmissionOutcome);
 		if (skillResult || promptTurn?.work.cancelRequested) {
 			// A Stop before `session.prompt` registered an outcome: settle the admission as dropped.
@@ -1580,7 +1601,6 @@ export class AcpAgent implements Agent {
 			return;
 		}
 
-		const builtin = resolveAcpBuiltinSlashCommand(text);
 		// A builtin answers as a command up front; a Stop while it runs ends the turn but never re-reports the submission.
 		if (builtin) onSubmissionOutcome?.({ kind: "command" });
 		const builtinResult = builtin ? await this.#runBuiltin(record, promptTurn, builtin, false) : false;
@@ -1665,6 +1685,37 @@ export class AcpAgent implements Agent {
 			if (!ownsForeground) return;
 			if (!(await this.#awaitSteeredBuiltins(record, promptTurn?.work, true))) return;
 			this.#finishPrompt(record, { stopReason: "end_turn" });
+		}
+	}
+
+	/**
+	 * Run a `/goal` or `/guided-goal` sent as a prompt. Its admission is reserved here, before the command waits for
+	 * anything, so a Stop or mode change that overtakes it wins.
+	 */
+	async #runGoalCommandPrompt(
+		record: ManagedSessionRecord,
+		builtin: ResolvedAcpBuiltinSlashCommand,
+		images: AgentImageContent[],
+		options: PromptOrCommandOptions,
+	): Promise<void> {
+		const promptTurn = this.#turnOf(record);
+		const ownsForeground = options.ownsForeground !== false;
+		const goalCommand = record.goal.reserveCommand(options.modeGeneration);
+		try {
+			options.onSubmissionOutcome?.({ kind: "command" });
+			const result = await this.#runBuiltin(record, promptTurn, builtin, false, goalCommand);
+			if (!result || promptTurn?.work.cancelRequested) return;
+			if ("prompt" in result) {
+				await record.session.prompt(result.prompt, { images, streamingBehavior: "steer" });
+				return;
+			}
+			// No turn follows a command without a prompt, so report the context it may have changed here.
+			await this.#emitUsageUpdate(record);
+			if (!ownsForeground) return;
+			if (!(await this.#awaitSteeredBuiltins(record, promptTurn?.work, true))) return;
+			this.#finishPrompt(record, { stopReason: "end_turn" });
+		} finally {
+			goalCommand.release();
 		}
 	}
 
@@ -2080,7 +2131,10 @@ export class AcpAgent implements Agent {
 				// lane keeps commands in arrival order and non-overlapping (a second
 				// `/compact` would fail "already in progress").
 				turn.work.pendingBuiltinSteers++;
-				const run = turn.work.builtinSteerLane.then(() => this.#runSteeredBuiltin(record, turn, builtin, images));
+				const goalCommand = builtin.hostFeature === "goal" ? record.goal.reserveCommand() : undefined;
+				const run = turn.work.builtinSteerLane.then(() =>
+					this.#runSteeredBuiltin(record, turn, builtin, images, goalCommand),
+				);
 				turn.work.builtinSteerLane = run.catch(() => undefined);
 				void run.catch((error: unknown) => {
 					logger.warn("ACP steered command failed", { sessionId, error });
@@ -2140,10 +2194,11 @@ export class AcpAgent implements Agent {
 		turn: PromptTurnState,
 		builtin: ResolvedAcpBuiltinSlashCommand,
 		images: AgentImageContent[],
+		goalCommand: AcpGoalCommandAdmission | undefined,
 	): Promise<void> {
 		const sessionId = record.protocolSessionId;
 		try {
-			const result = await this.#runBuiltin(record, turn, builtin, true);
+			const result = await this.#runBuiltin(record, turn, builtin, true, goalCommand);
 			if (!result) {
 				logger.debug("ACP steered command dropped: its prompt ended", { sessionId, command: builtin.parsed.name });
 				return;
@@ -2172,6 +2227,7 @@ export class AcpAgent implements Agent {
 				).catch(() => undefined);
 			}
 		} finally {
+			goalCommand?.release();
 			turn.work.pendingBuiltinSteers--;
 			// Armed from `finally` so a failing command or output delivery can never
 			// leave the prompt open.
@@ -2201,6 +2257,7 @@ export class AcpAgent implements Agent {
 		turn: PromptTurnState | undefined,
 		builtin: ResolvedAcpBuiltinSlashCommand,
 		steered: boolean,
+		goalCommand?: AcpGoalCommandAdmission,
 	): Promise<Exclude<AcpBuiltinSlashCommandResult, false> | undefined> {
 		// Same-prompt handlers finish first (the prompt's steered lane already
 		// orders its own commands).
@@ -2213,7 +2270,7 @@ export class AcpAgent implements Agent {
 			return undefined;
 		// Built only now: the command waited out may have changed what the runtime
 		// snapshots (e.g. `/move` changes the session's cwd).
-		const runtime = this.#buildSlashCommandRuntime(record, turn);
+		const runtime = this.#buildSlashCommandRuntime(record, turn, goalCommand);
 		for (const running of record.runningBuiltins) {
 			if (running.work !== turn?.work && (steered || running.steered)) {
 				await runtime.output(
@@ -3246,8 +3303,7 @@ export class AcpAgent implements Agent {
 				description: "Read-only planning mode that drafts a plan to a markdown file before any code changes",
 			});
 		}
-		// Goal mode needs the `goal` tool, which a --no-tools session does not register.
-		if (cfgGoalEnabled.get(session.settings) && !session.restrictToolNames) {
+		if (goalModeOffered(session)) {
 			modes.push({
 				id: ACP_GOAL_MODE_ID,
 				name: "Goal",
@@ -3654,7 +3710,7 @@ export class AcpAgent implements Agent {
 	}
 
 	async #buildAvailableCommands(session: AgentSession): Promise<AvailableCommand[]> {
-		return toAcpAvailableCommands(await buildAvailableSlashCommands(session, ACP_HOST_FEATURES));
+		return toAcpAvailableCommands(await buildAvailableSlashCommands(session, acpHostFeatures(session)));
 	}
 
 	#toSessionInfo(session: StoredSessionInfo): SessionInfo {
