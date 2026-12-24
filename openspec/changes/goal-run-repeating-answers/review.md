@@ -4,11 +4,11 @@
 - **Reviewed digest**: 3fce46bb0d46aff69b957a622695d8463883e87af351f067956119d963fffd88
 - **Depth**: risky
 - **Reviewer**: plan-reviewer, GrraR1A, GrraR1B
-- **Verifier**: blocker-verifier, none
-- **Models**: GrraR1A openai-codex/gpt-6.1-sol, GrraR1B openai-codex/gpt-6.1-sol
+- **Verifier**: blocker-verifier, GrraV1
+- **Models**: GrraR1A openai-codex/gpt-6.1-sol, GrraR1B openai-codex/gpt-6.1-sol, GrraV1 openai-codex/gpt-6.1-sol
 - **Round**: 1
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: none
 - **Override**: none
 
 ## Blockers
@@ -19,12 +19,12 @@
   - Defect: Neither repeating line is exercised at its first budget exhaustion. A run that recognizes the repeating line only after an extra round already exists could pass every planned session while still stopping the newly authored unattended goal at its first exhaustion. This occurs in ordinary use with the repeating-only objective; the workflow interruption is reversible, but defeats the change's goal.
   - Evidence: openspec/changes/goal-run-repeating-answers/specs/goal-run-standing-answers/spec.md:49-50 requires answering each eligible plan-review exhaustion, and :68-69 requires every F2 budget ask. tasks.md:8-9 starts rp-second at pr-extra-1, rp-resume at pr-extra-2, and rf-budget at f2-second, already one round beyond the allowance. tasks.md:29 also uses f2-second for happy and edge. The first-exhaustion rows retained from the existing fixture use the once-only objective: .omp/team-config/evidence/gate/goal-run-playbook/fixture/run-row.ts:55-60 and objectives/both.md:10-11. No other planned row tests the repeating-only lines at the initial exhaustion.
   - Change: Add first-exhaustion real-session cases for both plan review and F2 using repeat.md, before any extension has been consumed. Retain the successful fix interaction, required quote and record, and next dispatch or snapshot. Include their baseline/RED observations and head evidence in F1.
-  - Verifier: not triaged: the verifier has not returned
+  - Verifier: confirmed (blocking): The repeating-only first exhaustion is untested. tasks.md:8-9 starts repeating plan-review sessions at pr-extra-1/pr-extra-2 and repeating F2 sessions at f2-second; task 4.1 also starts happy/edge at f2-second. The retained first-exhaustion rows use objective both (fixture/run-row.ts:55-60), whose boundaries contain only once-only lines (objectives/both.md:10-11). Thus recognizing repeating lines only after an extension already exists could pass all planned checks while interrupting an ordinary newly authored unattended goal. This is a missing proof of the material behaviour required by spec.md:49-50,68-69, not merely a proof-command defect.
 - **Quality and verification — non-mechanism owner-only STOPs**
   - Defect: The planned proofs do not establish that an internal-tooling-cap STOP or an INCONCLUSIVE STOP receives the owner's mark. The named owner-only tests exercise the third-mechanism-wave case. In particular, omitting the INCONCLUSIVE condition from owner_only could leave all named checks green while allowing the repeating line to continue an incomplete STOP without the owner's decision. Reviewer failures/timeouts are ordinary triggers; the gate decision is reversible, but violates the required owner boundary.
   - Evidence: openspec/changes/goal-run-repeating-answers/specs/post-implementation-review/spec.md:49-50 explicitly requires both additional owner-mark cases. design.md:262-279 names six mechanism-limit tests; the incomplete-wave test proves exclusion from the mechanism count, not ownership of an INCONCLUSIVE STOP. design.md:283-291 tests decide against an owner STOP without specifying these other producers. tasks.md:14 adopts those named tests, and tasks.md:29's req-mechanism-limit exercises three mechanism waves only. Existing INCONCLUSIVE tests record CONTINUE and assert the synthetic blocker, not an owner-marked STOP: team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:326-332,1113-1119. Existing cap tests assert STOP and continue refusal, not owner_only: :641-663.
   - Change: Add integration cases that produce each non-mechanism STOP and assert its persisted owner_only value and OWNER output. For the INCONCLUSIVE case, verify that standing-answer continue is refused without appending a decision; retain the existing named-user behavior. Include these assertions in task 2.1 and the F1 requirement evidence.
-  - Verifier: not triaged: the verifier has not returned
+  - Verifier: confirmed (blocking): The spec explicitly requires owner marks for internal-tooling-cap and INCONCLUSIVE STOPs (specs/post-implementation-review/spec.md:49-50), but design.md:262-291 names no test asserting either producer's persisted owner_only and OWNER output. Its incomplete-wave test checks counting; its owner-STOP tests do not require these producers. Existing tests at gate-convergence.test.mjs:326-332,1113-1119 check INCONCLUSIVE recording rather than owner-only STOP handling, and :641-663 checks the cap and continue refusal without the mark. Tasks 2.1 and 4.1 add no such coverage. In particular, omitting INCONCLUSIVE from owner_only could let a standing answer continue an incomplete STOP with all specified checks green, bypassing a material owner-decision boundary under ordinary reviewer failure.
 
 ## Residuals
 
