@@ -585,6 +585,7 @@ export class FakeAgentSession {
 	}
 
 	setMcpServerInstructionsSource(_source: unknown): void {}
+	setHostMcpManager(_manager: unknown): void {}
 
 	getPlanModeState(): PlanModeState | undefined {
 		return this.planModeState;

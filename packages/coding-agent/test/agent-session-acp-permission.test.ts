@@ -849,7 +849,7 @@ it("eval applies a custom-wire patch exactly once through the canonical tool", a
 	expect(new EvalTool(evalToolSession).description).toContain("edit, apply_patch");
 	// Resolving the wire alias keeps raw patch validation.
 	expect(await callSessionTool("apply_patch", { input: "not a patch" }, { session: evalToolSession })).toMatchObject({
-		hasError: true,
+		isError: true,
 	});
 });
 
