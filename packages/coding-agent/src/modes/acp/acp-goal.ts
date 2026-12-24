@@ -441,17 +441,26 @@ export class AcpGoalActor {
 		this.#objectivePending = false;
 	}
 
-	/** Run a goal command's effect in lane order, unless its admission was overtaken while it waited. */
+	/**
+	 * Run a goal command's effect in lane order, unless its admission was overtaken while it waited. A Stop that lands
+	 * during the effect is compensated here, as in {@link admitPrompt}, whether or not the effect then fails.
+	 */
 	async #runOnLane<T>(admission: PromptAdmission, effect: () => Promise<T>): Promise<T> {
 		return await this.#lane(async () => {
 			await this.#host.settled();
 			if (admission.modeChanged()) throw new Error("The mode changed. Run the command again.");
 			if (admission.refused || !admission.entryOwned()) throw new Error(SESSION_CHANGED);
+			if (admission.stopped) throw new Error("The goal command was aborted.");
 			try {
 				return await effect();
 			} catch (error) {
 				if (error instanceof GoalOwnerStale) throw new Error(SESSION_CHANGED);
 				throw error;
+			} finally {
+				if (admission.stopped && admission.entryOwned() && this.#session.getGoalModeState()?.enabled) {
+					admission.compensated = true;
+					await this.#pauseForCancel({ ...admission.stamp, scope: "transcript" });
+				}
 			}
 		});
 	}

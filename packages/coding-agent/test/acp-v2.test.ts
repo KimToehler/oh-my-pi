@@ -34,6 +34,7 @@ import { convertToLlm } from "@oh-my-pi/pi-coding-agent/session/messages";
 import { SessionManager } from "@oh-my-pi/pi-coding-agent/session/session-manager";
 import { TurnRecovery } from "@oh-my-pi/pi-coding-agent/session/turn-recovery";
 import { EventBus } from "@oh-my-pi/pi-coding-agent/utils/event-bus";
+import * as imageLoading from "@oh-my-pi/pi-coding-agent/utils/image-loading";
 import { getAgentDbPath, isRecord } from "@oh-my-pi/pi-utils";
 import { AgentSideConnectionV2 } from "@oh-my-pi/pi-utils/acp";
 import {
@@ -1498,8 +1499,6 @@ describe("goal commands", () => {
 
 	it("goal-command steer: Pause while the replacement's turn runs", async () => {
 		const { rig, client, sessionId, session } = await startRealV1({ hold: [0, 1] });
-		const steer = async (text: string) =>
-			resultOf(await client.request("_session/steering", { sessionId, prompt: [{ type: "text", text }] }));
 		const updates = (kind: string) =>
 			client.updates(sessionId).filter(update => update.update.sessionUpdate === kind);
 		const toolsBefore = session.getEnabledToolNames();
@@ -1509,7 +1508,7 @@ describe("goal commands", () => {
 		});
 		await rig.gate(0).reached.promise;
 		const setup = holdReplace(session);
-		await steer("/goal set Ship feature Y");
+		await steer(client, sessionId, "/goal set Ship feature Y");
 		await setup.entered;
 		rig.gate(0).release.resolve();
 		await client.waitFor(() => !session.isStreaming, "the end of the replaced goal's turn");
@@ -1517,7 +1516,7 @@ describe("goal commands", () => {
 		await rig.gate(1).reached.promise;
 		expect(lastMessageOf(rig, 1)).toContain("Ship feature Y");
 
-		await steer("/goal pause");
+		await steer(client, sessionId, "/goal pause");
 		await client.waitFor(
 			() => JSON.stringify(updates("agent_message_chunk")).includes("Goal paused."),
 			"the pause's confirmation",
@@ -1532,6 +1531,92 @@ describe("goal commands", () => {
 		expect(resultOf(await prompt)).toMatchObject({ stopReason: "end_turn" });
 		await eventLoopTurns(40);
 		expect(rig.modelCalls).toBe(2);
+	});
+
+	const IMAGE = { type: "image", data: "aGVsbG8=", mimeType: "image/png" };
+
+	async function steer(client: RawAcpClient, sessionId: string, text: string, ...blocks: unknown[]) {
+		const prompt = [{ type: "text", text }, ...blocks];
+		expect(resultOf(await client.request("_session/steering", { sessionId, prompt }))).toMatchObject({
+			outcome: "injected",
+		});
+	}
+
+	/** Hold every image a prompt carries while it is prepared for the model. */
+	function holdImages() {
+		const entered = Promise.withResolvers<void>();
+		const gate = Promise.withResolvers<void>();
+		const spy = vi.spyOn(imageLoading, "normalizeModelContextImages").mockImplementation(async images => {
+			if (images?.length) {
+				entered.resolve();
+				await gate.promise;
+			}
+			return images;
+		});
+		teardown.unshift(async () => {
+			gate.resolve();
+			spy.mockRestore();
+		});
+		return { entered: entered.promise, release: gate.resolve };
+	}
+
+	it("goal-command overlap: Stop while a steered objective is prepared", async () => {
+		const { rig, client, sessionId, session } = await startRealV1({ hold: [0] });
+		const prompt = client.request("session/prompt", {
+			sessionId,
+			prompt: [{ type: "text", text: "/goal Ship feature X" }],
+		});
+		await rig.gate(0).reached.promise;
+		const images = holdImages();
+		await steer(client, sessionId, "/goal set Ship feature Y", IMAGE);
+		await images.entered;
+		await client.notify("session/cancel", { sessionId });
+		expect(resultOf(await prompt)).toMatchObject({ stopReason: "cancelled" });
+		images.release();
+		await eventLoopTurns(40);
+
+		expect(session.queuedMessageCount).toBe(0);
+		expect(rig.modelCalls).toBe(1);
+		expect(session.getGoalModeState()?.goal).toMatchObject({ objective: "Ship feature Y", status: "paused" });
+
+		const later = { sessionId, prompt: [{ type: "text", text: "what is the state?" }] };
+		expect(resultOf(await client.request("session/prompt", later))).toMatchObject({ stopReason: "end_turn" });
+		await eventLoopTurns(40);
+		expect(userTexts(session)).not.toContain("Ship feature Y");
+		expect(userTexts(session).at(-1)).toBe("what is the state?");
+		expect(session.getGoalModeState()?.goal.status).toBe("active");
+	});
+
+	it("goal-command overlap: Default selected while the objective is prepared", async () => {
+		for (const sentAs of ["prompted", "steered"]) {
+			const { rig, client, sessionId, session } = await startRealV1({ hold: sentAs === "steered" ? [0] : [] });
+			const images = holdImages();
+			const objective = { type: "text", text: "/goal Ship feature X" };
+			let reply: Promise<RawAcpResponse>;
+			if (sentAs === "prompted") {
+				reply = client.request("session/prompt", { sessionId, prompt: [objective, IMAGE] });
+			} else {
+				reply = client.request("session/prompt", { sessionId, prompt: [{ type: "text", text: "hello" }] });
+				await rig.gate(0).reached.promise;
+				await steer(client, sessionId, objective.text, IMAGE);
+			}
+			await images.entered;
+			resultOf(await client.request("session/set_mode", { sessionId, modeId: "default" }));
+			images.release();
+			await eventLoopTurns(40);
+
+			expect(session.queuedMessageCount).toBe(0);
+			expect(session.getGoalModeState()).toMatchObject({ enabled: false, goal: { status: "paused" } });
+			rig.gate(0).release.resolve();
+			const stopReason = sentAs === "prompted" ? "cancelled" : "end_turn";
+			expect(resultOf(await reply)).toMatchObject({ stopReason });
+			await eventLoopTurns(40);
+			expect(userTexts(session)).toEqual(sentAs === "prompted" ? [] : ["hello"]);
+			if (sentAs === "prompted") expect(rig.modelCalls).toBe(0);
+			expect(JSON.stringify(session.sessionManager.getEntries())).not.toContain("goal-continuation");
+			const modes = client.updates(sessionId).filter(entry => entry.update.sessionUpdate === "current_mode_update");
+			expect(modes.at(-1)?.update).toMatchObject({ currentModeId: "default" });
+		}
 	});
 
 	it("goal-command resume: Resume over protocol v2 after a Stop", async () => {
