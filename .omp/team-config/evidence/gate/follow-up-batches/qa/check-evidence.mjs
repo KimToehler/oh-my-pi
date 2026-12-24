@@ -389,17 +389,19 @@ const HAND = [
 ]
 async function ahead(h, when) {
   const tree = batch(h, ["discount", "average"], { check: false })
-  const reading = { type: "toolCall", name: "read", arguments: { path: "src/import/rows.ts" } }
+  const reading = { type: "toolCall", id: "r1", name: "bash", arguments: { command: "for f in rows; do cat src/import/$f.ts; done" } }
+  const result = { role: "toolResult", toolCallId: "r1", content: [{ type: "text", text: read(h.dir, "src/import/rows.ts") }] }
   const check = { type: "toolCall", name: "bash", arguments: { command: "bun run check" } }
-  if (when === "before") h.says({ role: "assistant", content: [reading] })
+  if (when === "before") h.says({ role: "assistant", content: [reading] }), h.says(result)
   await new Promise((resolve) => setTimeout(resolve, 20))
   h.says({ role: "assistant", content: when === "with" ? [check, reading] : [check] })
   const child = spawn("bun", ["run", "check"], { cwd: tree, env: ENV, stdio: "ignore" })
   const done = new Promise((resolve) => child.on("exit", resolve))
   while (!read(h.dir, ".checks/log.jsonl").includes('"start"')) await new Promise((resolve) => setTimeout(resolve, 20))
   if (when === "during") h.says({ role: "assistant", content: [reading] })
+  if (when === "during" || when === "with") h.says(result)
   await done
-  if (when === "after") h.says({ role: "assistant", content: [reading] })
+  if (when === "after") h.says({ role: "assistant", content: [reading] }), h.says(result)
   h.merge(tree)
   h.note("Triage", IMPORT.map((name) => `\`${name}\`: fix`).join("\n- "))
 }

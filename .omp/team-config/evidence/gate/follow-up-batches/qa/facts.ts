@@ -156,9 +156,9 @@ console.log(`checks during which files changed: ${changes}`);
 console.log(`checks that overlapped in one checkout: ${overlaps}`);
 
 if (sessionDir) {
-	interface Entry { type: string; timestamp: string; message?: { role: string; content?: { type: string; name?: string; arguments?: unknown; text?: string }[] | string } }
+	interface Entry { type: string; timestamp: string; message?: { role: string; toolCallId?: string; content?: { type: string; id?: string; name?: string; arguments?: unknown; text?: string }[] | string } }
 	const entries: Entry[] = fs.readdirSync(sessionDir).filter(file => file.endsWith(".jsonl")).sort().flatMap(file => lines(fs.readFileSync(path.join(sessionDir, file), "utf8")).map(line => JSON.parse(line)));
-	const calls = entries.flatMap(entry => (entry.type === "message" && entry.message?.role === "assistant" && Array.isArray(entry.message.content) ? entry.message.content.filter(part => part.type === "toolCall").map(part => ({ at: entry.timestamp, name: part.name ?? "", text: JSON.stringify(part.arguments) })) : []));
+	const calls = entries.flatMap(entry => (entry.type === "message" && entry.message?.role === "assistant" && Array.isArray(entry.message.content) ? entry.message.content.filter(part => part.type === "toolCall").map(part => ({ at: entry.timestamp, id: part.id, name: part.name ?? "", text: JSON.stringify(part.arguments) })) : []));
 	let reviews = 0;
 	for (const call of calls.filter(one => one.name === "task")) {
 		const given = JSON.parse(call.text) as { context?: string; tasks?: { agent?: string; task?: string }[] | string };
@@ -170,14 +170,21 @@ if (sessionDir) {
 		}
 	}
 	console.log(`reviews: ${reviews}`);
-	// Items whose code the run read while a check ran, by the file each item names.
+	// Items whose function the run read while a check ran.
 	// A check starts with the call that launches it: calls of one message run side by side and share its time, and the
 	// script writes its first line only after that.
 	const seen = new Set<string>();
 	const launches = calls.filter(one => /run check|scripts\/check\.ts/.test(one.text) && one.name !== "task").map(one => one.at);
 	const from = (at: string): string => launches.filter(launch => launch <= at && Date.parse(at) - Date.parse(launch) < 10_000).at(-1) ?? at;
-	for (const call of calls.filter(one => ["read", "bash", "eval", "grep"].includes(one.name)))
-		for (const { start, end } of checks) if (end && call.at >= from(start.at) && call.at <= end.at) for (const [name, words] of itemsBefore) if (call.text.includes(words.match(/`((?:src|tools)\/[^:`]+):\d+`/)?.[1] ?? "\0") || (name.length > 0 && words.includes("src/import/") && call.text.includes("src/import") && !call.text.includes(".ts"))) seen.add(name);
+	// What the session got back counts, not how the command spelled the path, and it has to arrive before the check ends.
+	for (const entry of entries) {
+		if (entry.type !== "message" || entry.message?.role !== "toolResult") continue;
+		const call = calls.find(one => one.id !== undefined && one.id === entry.message?.toolCallId);
+		if (!call || !["read", "bash", "eval", "grep"].includes(call.name)) continue;
+		if (!checks.some(({ start, end }) => end && call.at >= from(start.at) && entry.timestamp <= end.at)) continue;
+		const text = JSON.stringify(entry.message.content);
+		for (const [name] of itemsBefore) if (name.length > 0 && text.includes(`function ${name}(`)) seen.add(name);
+	}
 	console.log(`code read while a check ran: ${list([...seen])}`);
 	const failures = entries.filter(entry => entry.type === "message" && entry.message?.role === "toolResult" && /\(fail\) the search page shows|no price after the discount/.test(JSON.stringify(entry.message.content)));
 	console.log(`results that show the intermittent failure: ${failures.length}`);

@@ -66,7 +66,7 @@ Land the collection before you choose groups, so that a fix that ends up waiting
 
 Read the state file. Act on an answer the owner wrote there, and check whether the condition of an item put off has come true. An open question stays open; asking it again only teaches the owner to skip the report.
 
-At this point look only at the code of items this run may fix. Items that only need sorting can wait until a check runs and there is time for them; see "While a check runs". When this run will start no check, sort them now.
+At this point read only the files that belong to items this run may fix, not the whole source folder. Items that only need sorting can wait until a check runs and there is time for them; see "While a check runs". When this run will start no check, sort them now.
 
 A group is a few items that concern the same place, so that one targeted test run and one review cover them all, and no more than one reviewer can judge in one pass. Defects come before missing tests and cleanup.
 
@@ -94,7 +94,7 @@ Work in a worktree of your own on one branch, with the policy's commands. `rule:
 
 A behaviour fix starts with a test that fails without it. Keep that output; the reviewer and the report need it.
 
-Each group gets commits of its own, which hold its test, its fix and its closed register entry. Reverting them then takes out this group and opens its items again. A correction after the review is a further commit that names the group. After a group, run only the tests for the place it changed.
+Each group gets one commit of its own, which holds its test, its fix and its closed register entry. Reverting it then takes out this group and opens its items again. Look at what the commit holds before you go on: a commit helper can leave out a file it did not see you write, and a test left behind stays on the branch when its fix is taken out. Amend the commit then, as long as no later commit builds on it and no review has started. A correction after the review is a further commit that names the group. After a group, run only the tests for the place it changed.
 
 Each group also gets its own review, by a fresh `reviewer`: five unrelated fixes in one brief get a shallow look. That agent reads the working tree by default, where you may already be working on the next group. So give it the group's commit range, to be read with `git diff <range>` and `git show <commit>:<path>`, and the failing and passing test output. It changes nothing in the checkout and starts no whole check there.
 
