@@ -66,6 +66,8 @@ Land the collection before you choose groups, so that a fix that ends up waiting
 
 Read the state file. Act on an answer the owner wrote there, and check whether the condition of an item put off has come true. An open question stays open; asking it again only teaches the owner to skip the report.
 
+At this point look only at the code of items this run may fix. Items that only need sorting can wait until a check runs and there is time for them; see "While a check runs". When this run will start no check, sort them now.
+
 A group is a few items that concern the same place, so that one targeted test run and one review cover them all, and no more than one reviewer can judge in one pass. Defects come before missing tests and cleanup.
 
 Take up to five groups. The limit is the owner's, and it is no target. Several groups go into one run because they share the policy's checks, which are often the longest part of it. So the groups of a run are ones that the same checks cover; items of a part with other checks wait for a later run.
@@ -102,7 +104,7 @@ When all groups are committed, run the policy's checks on the finished branch, o
 
 A check reads the checkout, so a file changed there meanwhile leaves nobody knowing what was checked, and a second build in it can break both. Leave the files alone until the check has ended.
 
-Reading does no harm, and a long check leaves time for it. Start the check in the background and sort the items the triage list does not have, or look at the code for the items of a next group. That is why this work can wait for a check: done beforehand, it makes the run longer by as much. Write what you found into the state file when the check has ended. When nothing is left to sort or to look at, wait.
+Reading does no harm, and a long check leaves time for it. Start the check in the background, then read the code of the items the triage list does not have and sort them, or look at the items of a next group. The same reading done before the check only makes the run longer. Write what you found into the state file when the check has ended. When nothing is left to sort or to look at, wait.
 
 ## When a group fails
 
@@ -111,8 +113,8 @@ A group whose review or check fails and that you cannot repair comes out, and th
 When the policy's checks fail, find out first who caused it. The message names the place where the failure shows, which is often not the group that caused it. Repeat the failing check on the same commit, and run it on the default branch:
 
 - **It fails in the same way on the default branch.** No group caused it, so none comes out for it. Report it, and merge nothing while the check is red.
-- **It fails every time on the branch and never on the default branch.** A group caused it. If you cannot tell which, leave out one at a time on a throwaway branch, the likeliest first, and put it back before trying the next. The one to blame is the one without which the check passes and with which it fails again. Repair it if the repair is small and lies inside the group, with a new review; otherwise take it out. When no single group is to blame, treat it like the next case.
-- **It passes at some repetition and does not fail on the default branch.** The failure is intermittent, and green runs prove nothing, neither with a group nor without it: leaving out an innocent group looks like a cure. Look for the cause in the changes instead. A group comes out only when you can name the place in its change and force the failure there, so that the test fails every time with the group and passes under the same forcing without it. If you cannot show that, merge nothing. The branch stays, and the state file names it with the failure under "Waiting for the owner"; later runs take other items meanwhile. If another branch already waits for the owner, leave no second one: note the items, the failure and the last commit under "Put off" until the first branch is gone, and remove this one.
+- **It fails every time on the branch and never on the default branch.** A group caused it. If you cannot tell which, leave out one at a time in a throwaway worktree with a detached HEAD, the likeliest first, and put it back before trying the next. Such a worktree leaves no branch behind that a later run would take for unfinished work. The one to blame is the one without which the check passes and with which it fails again. Repair it if the repair is small and lies inside the group, with a new review; otherwise take it out. When no single group is to blame, treat it like the next case.
+- **It passes at some repetition and does not fail on the default branch.** The failure is intermittent, and green runs prove nothing, neither with a group nor without it: leaving out an innocent group looks like a cure. Look for the cause in the changes instead. A group is to blame only when you can name the place in its change and force the failure there, so that the test fails every time with the group and passes under the same forcing without it. Then take it out, also when a repair looks easy: its first review missed the defect, a green check would say little about the repair, and the next run can fix the item afresh with what you noted. If you cannot show the cause, merge nothing. The branch stays, and the state file names it with the failure under "Waiting for the owner"; later runs take other items meanwhile. If another branch already waits for the owner, leave no second one: note the items, the failure and the last commit under "Put off" until the first branch is gone, and remove this one.
 
 ## Merge or hand over
 
