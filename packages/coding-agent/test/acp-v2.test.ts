@@ -28,6 +28,7 @@ import * as availableCommandsModule from "@oh-my-pi/pi-coding-agent/slash-comman
 import { singleShotOutcome } from "@oh-my-pi/pi-coding-agent/modes/acp/acp-foreground";
 import type { AcpSessionFactory } from "@oh-my-pi/pi-coding-agent/modes/acp/acp-mode";
 import { AgentSession } from "@oh-my-pi/pi-coding-agent/session/agent-session";
+import { CostGate } from "@oh-my-pi/pi-coding-agent/session/cost-gate";
 import type { SubmissionOutcome } from "@oh-my-pi/pi-coding-agent/session/agent-session-types";
 import { AuthStorage } from "@oh-my-pi/pi-coding-agent/session/auth-storage";
 import { convertToLlm } from "@oh-my-pi/pi-coding-agent/session/messages";
@@ -1715,6 +1716,55 @@ describe("goal commands", () => {
 		expect(userTexts(session)).toEqual([]);
 		expect(JSON.stringify(session.sessionManager.getEntries())).toContain("goal-continuation");
 	});
+
+	for (const later of ["/goal drop", "/goal Ship feature Y"]) {
+		it(`goal-command withdraw: ${later} while ${later === "/goal drop" ? "the objective" : "an interview"} is prepared`, async () => {
+			const { client, sessionId, session } = await startReal();
+			const images = holdImages();
+			const first = later === "/goal drop" ? "/goal Ship feature X" : "/guided-goal faster startup";
+			messageIdOf(await request(client, sessionId, first, IMAGE));
+			await images.entered;
+			messageIdOf(await request(client, sessionId, later));
+			await client.waitFor(
+				() => JSON.stringify(client.frames).includes("Goal dropped.") || userTexts(session).length > 0,
+				"the later command's effect",
+			);
+			images.release();
+			await waitForIdle(client, sessionId);
+			await eventLoopTurns(40);
+
+			expect(userTexts(session)).toEqual(later === "/goal drop" ? [] : ["Ship feature Y"]);
+		});
+	}
+
+	for (const protocol of ["v1", "v2"]) {
+		it(`goal-command refusal: Cost cap reached over ${protocol}`, async () => {
+			// Guards: no turn follows the acknowledged command, and the session stays busy until a Stop.
+			for (const command of ["/goal Ship feature X", "/guided-goal faster startup"]) {
+				const { rig, client, sessionId, session } = await (protocol === "v1" ? startRealV1() : startReal());
+				const cap = vi
+					.spyOn(CostGate.prototype, "check")
+					.mockReturnValue({ spent: 2, cap: 1, message: "Cost cap reached: test" });
+				const response = await Promise.race([request(client, sessionId, command), Bun.sleep(1000)]);
+				if (!response) throw new Error("timed out waiting for the command's response");
+				if (protocol === "v1") expect(JSON.stringify(response.error)).toContain("Cost cap reached: test");
+				else {
+					await waitForIdle(client, sessionId);
+					expect(client.states(sessionId).at(-1)).toMatchObject({ state: "idle", stopReason: "error" });
+					expect(JSON.stringify(client.frames)).toContain("Cost cap reached: test");
+				}
+				await eventLoopTurns(40);
+				expect(rig.modelCalls).toBe(0);
+				expect(userTexts(session)).toEqual([]);
+
+				cap.mockRestore();
+				const next = await sendPrompt(client, sessionId, "hello");
+				if (protocol === "v1") expect(resultOf(next)).toMatchObject({ stopReason: "end_turn" });
+				else await waitForIdle(client, sessionId);
+				expect(userTexts(session)).toEqual(["hello"]);
+			}
+		});
+	}
 
 	it("goal-command resume: Resume over protocol v2 after a Stop", async () => {
 		const job = backgroundJobTool();

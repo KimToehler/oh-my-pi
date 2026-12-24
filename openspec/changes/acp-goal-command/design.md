@@ -62,6 +62,8 @@ With `acp` removed from `goal.continuationModes` nothing is pending, so the prom
 
 **D8: A later command withdraws an earlier first turn.** A builtin's lane step ends before its objective is submitted, so a second goal command can take effect while the first one's attachments are being prepared. A command that pauses, drops or replaces the goal, and `/guided-goal`, therefore marks every other admission whose first turn is pending as superseded, in its own lane step after its effect succeeded. `owned()` is then false, so `canSubmit` drops the text, and the superseded admission's continuation hold ends at once. A prompt whose objective was superseded ends through the quiescence waiter (D5) and not as `cancelled`, because the later command may run its turn inside it. An objective submitted before the later command's effect finished keeps its turn, as in the scenario `Pause while the replacement's turn runs`. A Stop reaches a v2 prompt that has no foreground yet through `pendingPromptDispatches`, the list v1 already keeps for this: `admitPrompt` registers the prompt on arrival, and the command's admission starts as stopped when the entry is marked. Other v2 prompts keep today's behaviour.
 
+**D9: Admission is not a started turn.** `onPromptAdmitted` runs before the session's last checks, so a cost cap can still refuse the prompt, and `session.prompt` then resolves `true` without an `agent_end`. The goal commands submit with `throwOnDrop`, as RPC does: a drop before admission still counts as not admitted, one after it rejects the run, and the surface ends the prompt with that error as with any other failed run. The goal stays active, as after a first turn that failed at the provider; the next prompt or a lifted cap goes on with it. Other builtins with a prompt and ordinary v1 prompts keep today's behaviour at the cap.
+
 **Scope:** one subsystem, the ACP host's goal handling.
 
 ## Verification plan
@@ -144,6 +146,15 @@ With `acp` removed from `goal.continuationModes` nothing is pending, so the prom
   - Proof: `packages/coding-agent/test/acp-v2.test.ts`, test `goal-command order: Resume after pausing an objective still in preparation`; RED at `.omp/team-config/evidence/gate/acp-goal-command/red/order.txt`
 - Scenario: acp-goal-command / Goal commands and a Stop apply in the order they were sent / Negative control
   - Proof: `packages/coding-agent/test/acp-v2.test.ts`, test `goal-command order: Pause while the objective is prepared`, run once against the finished code with this mutation: leave the superseded mark out of `owned()`; the failing output is kept at `.omp/team-config/evidence/gate/acp-goal-command/red/control-order.txt`
+- Requirement: acp-goal-command / A first turn the session refuses ends the command's prompt
+  - Level: integration
+  - Proof: `packages/coding-agent/test/acp-v2.test.ts`, the `goal-command refusal` tests, one per scenario; RED at `.omp/team-config/evidence/gate/acp-goal-command/red/refusal.txt`
+- Scenario: acp-goal-command / A first turn the session refuses ends the command's prompt / Cost cap reached over v1
+  - Proof: `packages/coding-agent/test/acp-v2.test.ts`, test `goal-command refusal: Cost cap reached over v1`; RED at `.omp/team-config/evidence/gate/acp-goal-command/red/refusal.txt`
+- Scenario: acp-goal-command / A first turn the session refuses ends the command's prompt / Cost cap reached over v2
+  - Proof: `packages/coding-agent/test/acp-v2.test.ts`, test `goal-command refusal: Cost cap reached over v2`; RED at `.omp/team-config/evidence/gate/acp-goal-command/red/refusal.txt`
+- Scenario: acp-goal-command / A first turn the session refuses ends the command's prompt / Negative control
+  - Proof: `packages/coding-agent/test/acp-v2.test.ts`, test `goal-command refusal: Cost cap reached over v1`, run once against the finished code with this mutation: submit without `throwOnDrop`; the failing output is kept at `.omp/team-config/evidence/gate/acp-goal-command/red/control-refusal.txt`
 - Requirement: acp-goal-command / Goal details, budget and drop answer without a turn
   - Level: integration
   - Proof: `packages/coding-agent/test/acp-agent.test.ts`, the `goal-command answers` tests, one per scenario; RED at `.omp/team-config/evidence/gate/acp-goal-command/red/answers.txt`

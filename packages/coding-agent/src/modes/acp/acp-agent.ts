@@ -90,6 +90,7 @@ import {
 	type AgentSession,
 	type AgentSessionEvent,
 	cutsTurnOff,
+	PromptDroppedError,
 	type ResolvedRoleModel,
 } from "../../session/agent-session";
 import type { SubmissionOutcome } from "../../session/agent-session-types";
@@ -1759,7 +1760,8 @@ export class AcpAgent implements Agent {
 	 * Submit the first turn of a goal command. The session asks the command's admission right before the turn starts
 	 * or is queued, so a Stop or mode change that lands while the prompt is prepared drops it.
 	 * Resolves once the prompt was admitted or dropped, not when its turn ends: that turn can take long, and a steered
-	 * command waits for the one before it. A failure before admission rejects here, a later one rejects `run`.
+	 * command waits for the one before it. A failure before admission rejects here, a later one rejects `run`: so does
+	 * a session that refuses the admitted prompt (cost cap), because no turn would end the prompt then.
 	 * @returns `run`: the submission itself, resolving to whether an agent turn answers the prompt
 	 */
 	async #submitGoalPrompt(
@@ -1772,6 +1774,7 @@ export class AcpAgent implements Agent {
 		const run = record.session.prompt(prompt, {
 			images,
 			streamingBehavior: "steer",
+			throwOnDrop: true,
 			canSubmit: () => !this.#isClosed(record) && goalCommand.owned(),
 			onPromptAdmitted: () => {
 				admission.resolve(true);
@@ -1779,7 +1782,13 @@ export class AcpAgent implements Agent {
 				goalCommand.release();
 			},
 		});
-		run.then(() => admission.resolve(false), admission.reject);
+		run.then(
+			() => admission.resolve(false),
+			(error: unknown) => {
+				if (error instanceof PromptDroppedError) admission.resolve(false);
+				else admission.reject(error);
+			},
+		);
 		return { admitted: await admission.promise, run };
 	}
 
@@ -2318,10 +2327,12 @@ export class AcpAgent implements Agent {
 	): Promise<void> {
 		const sessionId = record.protocolSessionId;
 		const { admitted, run } = await this.#submitGoalPrompt(record, goalCommand, prompt, images);
-		if (!admitted)
+		if (!admitted) {
 			logger.debug("ACP steered goal prompt dropped: a Stop, mode change or later command overtook it", {
 				sessionId,
 			});
+			return;
+		}
 		// The turn reports its own failure to the client; this is only what the submission itself threw.
 		run.catch((error: unknown) => {
 			logger.warn("ACP steered goal prompt failed", { sessionId, error });

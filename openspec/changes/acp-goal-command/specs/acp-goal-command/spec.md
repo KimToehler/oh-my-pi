@@ -180,6 +180,25 @@ A goal command that pauses, drops or replaces the goal SHALL withdraw the object
 - **WHEN** the model receives the objective of the first command after a pause was confirmed
 - **THEN** the order check MUST fail
 
+### Requirement: A first turn the session refuses ends the command's prompt
+
+When the session refuses the first turn of `/goal <objective>` or `/guided-goal` after the command was acknowledged, for example because the session reached its cost cap, the prompt that carried the command SHALL end with an error that names the reason, no model request SHALL be sent, and the session SHALL take the next prompt.
+
+#### Scenario: Cost cap reached over v1
+
+- **WHEN** a v1 client whose session reached `session.maxCost` prompts `/goal Ship feature X` or `/guided-goal faster startup`
+- **THEN** the prompt returns an error naming the cost cap, the model is not called, and after the cap is lifted an ordinary message runs
+
+#### Scenario: Cost cap reached over v2
+
+- **WHEN** a v2 client does the same
+- **THEN** the session leaves `running` for `idle` with the stop reason `error`, the model is not called, and after the cap is lifted an ordinary message runs
+
+#### Scenario: Negative control
+
+- **WHEN** the session stays `running`, or the prompt open, after such a refusal
+- **THEN** the refusal check MUST fail
+
 ### Requirement: Goal details, budget and drop answer without a turn
 
 `/goal show`, bare `/goal`, `/goal drop` and `/goal budget <N|off>` SHALL answer with text in the same words as over RPC. `drop` SHALL end the goal and report the mode `default`. A refused form SHALL answer with its reason and leave goal, mode and armed objective unchanged.
