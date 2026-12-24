@@ -8173,6 +8173,38 @@ describe("ACP agent", () => {
 				}
 			});
 
+			it("goal-command guided: Interview from an armed Goal mode", async () => {
+				const { harness, sessionId, session } = await goalHarness();
+				endTurnsWithoutProgress(session);
+				await harness.agent.setSessionMode({ sessionId, modeId: "goal" });
+
+				expect((await say(harness, sessionId, "/guided-goal faster startup")).stopReason).toBe("end_turn");
+				expect(session.promptCalls).toHaveLength(1);
+				expect(session.promptCalls[0]).toContain("faster startup");
+				expect(session.enabledTools).toContain("goal");
+				expect(session.goalModeState).toBeUndefined();
+				expect(lastModeNotification(harness, sessionId)).toBe("default");
+
+				const gate = Promise.withResolvers<void>();
+				session.promptGate = gate.promise;
+				session.promptEntered = Promise.withResolvers<void>();
+				const answer = harness.agent.prompt({ sessionId, prompt: [{ type: "text", text: "under 200 ms" }] });
+				await session.promptEntered.promise;
+				expect(session.goalModeState).toBeUndefined();
+				// The agent's own `goal` tool ends the interview.
+				await session.goalRuntime.createGoal({ objective: "Cut startup below 200 ms" });
+				gate.resolve();
+
+				expect((await answer).stopReason).toBe("end_turn");
+				expect(session.promptCalls.slice(1)).toEqual(["under 200 ms"]);
+				expect(session.goalModeState?.goal).toMatchObject({
+					objective: "Cut startup below 200 ms",
+					status: "active",
+				});
+				expect(lastModeNotification(harness, sessionId)).toBe("goal");
+				harness.abortController.abort();
+			});
+
 			it("goal-command answers: Budget, show and drop", async () => {
 				const { harness, sessionId, session } = await activeGoal();
 				await session.goalRuntime.pauseGoal();

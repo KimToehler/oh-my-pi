@@ -1504,6 +1504,11 @@ export class AcpAgent implements Agent {
 					await record.goal.syncAgentModeChange();
 					return result;
 				},
+				startGuidedGoal: async initial => {
+					const kickoff = await record.goal.startGuided(goalCommand, initial);
+					await record.goal.syncAgentModeChange();
+					return kickoff;
+				},
 			}),
 			session: record.session,
 			sessionManager: record.session.sessionManager,

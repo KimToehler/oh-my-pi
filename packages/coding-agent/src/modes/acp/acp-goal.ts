@@ -433,6 +433,20 @@ export class AcpGoalActor {
 		});
 	}
 
+	/**
+	 * Run `/guided-goal`: the agent interviews the user and creates the goal itself, so an armed objective is
+	 * disarmed; it would take the user's first answer.
+	 * @returns the interview's kickoff prompt
+	 */
+	async startGuided(admission: AcpGoalCommandAdmission, initial: string): Promise<string> {
+		return await this.#runOnLane(admission, async () => {
+			const kickoff = await this.#host.startGuided(initial, { queued: true });
+			this.#selected = false;
+			this.#objectivePending = false;
+			return kickoff;
+		});
+	}
+
 	/** The client's selection follows a goal command that succeeded, as it follows the mode selector. */
 	#selectAfterCommand(sub: GoalSubcommand | undefined, result: GoalCommandResult): void {
 		if (result.prompt !== undefined || sub === "resume") this.#selected = true;
