@@ -154,7 +154,7 @@ With `acp` removed from `goal.continuationModes` nothing is pending, so the prom
 - Scenario: acp-goal-command / A first turn the session refuses ends the command's prompt / Cost cap reached over v2
   - Proof: `packages/coding-agent/test/acp-v2.test.ts`, test `goal-command refusal: Cost cap reached over v2`; RED at `.omp/team-config/evidence/gate/acp-goal-command/red/refusal.txt`
 - Scenario: acp-goal-command / A first turn the session refuses ends the command's prompt / Cost cap reached behind a running turn
-  - Proof: `packages/coding-agent/test/acp-v2.test.ts`, test `goal-command refusal: Cost cap reached behind a running turn`; RED at `.omp/team-config/evidence/gate/acp-goal-command/red/refusal-behind.txt`
+  - Proof: `packages/coding-agent/test/acp-v2.test.ts`, test `goal-command refusal: Cost cap reached behind a running turn`; RED at `.omp/team-config/evidence/gate/acp-goal-command/red/refusal.txt`
 - Scenario: acp-goal-command / A first turn the session refuses ends the command's prompt / Negative control
   - Proof: `packages/coding-agent/test/acp-v2.test.ts`, test `goal-command refusal: Cost cap reached over v1`, run once against the finished code with this mutation: submit without `throwOnDrop`; the failing output is kept at `.omp/team-config/evidence/gate/acp-goal-command/red/control-refusal.txt`
 - Requirement: acp-goal-command / Goal details, budget and drop answer without a turn

@@ -1,6 +1,6 @@
 # Minimum row: Goal session mode with an ordinary message, and a prompt without a goal
 
-Source: `omp acp` started from this worktree's `packages/coding-agent/src/cli.ts` at 9c8bcce9908cf46197d3416763d85677b5b21830, protocol v1 over stdio, model openai-codex/gpt-6-luna, a scratch directory as project.
+Source: `omp acp` started from this worktree's `packages/coding-agent/src/cli.ts` at 26c55d6ba976ec6b4ede3806ba3520226985d1ec, protocol v1 over stdio, model openai-codex/gpt-6-luna, a scratch directory as project.
 
 `node .omp/team-config/evidence/gate/acp-goal-command/f1/acp-qa.mjs regression` (exit code 0):
 

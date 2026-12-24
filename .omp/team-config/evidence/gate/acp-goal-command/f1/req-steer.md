@@ -27,7 +27,7 @@ Real run, `node .omp/team-config/evidence/gate/acp-goal-command/f1/acp-qa.mjs st
 
 The steered objective replaced the first one within the running turn: only the command already running finished (`n1.txt`), and one prompt response ended the whole run.
 
-Tests `goal-command steer: <scenario>`, passing run at 9c8bcce9908cf46197d3416763d85677b5b21830:
+Tests `goal-command steer: <scenario>`, passing run at 26c55d6ba976ec6b4ede3806ba3520226985d1ec:
 
 | Scenario | Run without the code | What it shows | Passing run |
 |---|---|---|---|

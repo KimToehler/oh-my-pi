@@ -28,7 +28,7 @@ Real run, `node .omp/team-config/evidence/gate/acp-goal-command/f1/acp-qa.mjs gu
 
 The mode left `goal` with the command, the two answers did not become an objective, and the mode returned to `goal` when the agent called its goal tool. The objective in that call is the agent's own text; it starts with "## Objective / Create `e.txt` containing exactly `hello team.`" and lists success criteria, verification, boundaries and stop conditions.
 
-Tests `goal-command guided: <scenario>`, passing run at 9c8bcce9908cf46197d3416763d85677b5b21830:
+Tests `goal-command guided: <scenario>`, passing run at 26c55d6ba976ec6b4ede3806ba3520226985d1ec:
 
 | Scenario | Run without the code | What it shows | Passing run |
 |---|---|---|---|
