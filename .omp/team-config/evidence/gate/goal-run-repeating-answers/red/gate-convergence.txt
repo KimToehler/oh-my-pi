@@ -1,0 +1,786 @@
+$ node --test --test-reporter=spec team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs
+script blob: e3d4da5246d9e363c7369773243ce5bcc38784a8
+test blob: c510438f1cfd16b18d43000d74ae88c51c5a7857
+✔ #given no baseline #when a wave is recorded #then it is undecidable, and after baseline it passes as wave 1 (619.93625ms)
+✖ #given a blocker whose second site a reviewed fix wrote #when the next wave records it #then fix-induced rose and it stops (378.990708ms)
+✖ #given totals 3, 2, 3 #when the third wave records #then it stops for not falling over three waves (725.806792ms)
+✖ #given totals 3, 2, 1 #when recorded #then every wave continues (351.520209ms)
+✖ #given an F3 stop between F2 waves #when F2 records #then F2 numbering and decision ignore F3 (343.876375ms)
+✖ #given a fix commit after a wave #when ready runs #then it names the commit until a delta covers it (377.464ms)
+✖ #given a commit after a wave #when the orchestrator exempts it with a reason #then ready passes in both lanes, while a rejected commit cannot be exempted in either (340.276167ms)
+✔ #given a rejected commit #when only its amendment is approved #then it stays open until a covering range is accepted (1474.650167ms)
+✔ #given no recorded REJECT for a range #when accept runs #then it is refused and nothing is written (424.791583ms)
+✖ #given a STOP #when decide runs #then continue re-opens, freeze closes, and freeze is refused without passing QA or with an inconclusive invocation (857.681541ms)
+✖ #given state that moved since dispatch #when snapshot or wave runs #then it refuses and the ledger is unchanged (340.458ms)
+✔ #given malformed ledger lines #when a command reads the ledger #then lines before the baseline are ignored and after it are undecidable (303.484708ms)
+✖ #given blockers past EOF, in a missing file, without a site, and marked @fix #when recorded #then attribution follows the rule (334.742959ms)
+✖ #given outcome sets #when a wave is recorded #then inconclusive counts and inconsistent sets are refused (817.862125ms)
+✔ #given commits to review #when patch writes artifacts #then each commit gets a numeric read-only patch and tampering is caught (1255.52875ms)
+✔ delta patch: #given a commit that mixes a fix with a capture #when patch runs #then the patch keeps the fix, its evidence file keeps the capture, and the listing names both (243.005333ms)
+✔ delta patch: #given an evidence-only commit with a binary capture #when patch runs #then its patch is the header and the listing, and its evidence file holds every hunk (248.648666ms)
+✔ delta patch: #given a range without evidence, a merge included #when patch runs #then every patch is today's git show bytes and no evidence file is written (337.526167ms)
+✔ delta patch: #given a directory written by the new patch #when delta records a REJECT and accept runs #then both are recorded (740.550583ms)
+✔ delta patch: #given a delta directory written before the change #when delta records a REJECT and accept runs #then its full patches verify and both are recorded (482.548083ms)
+✔ delta patch: #given a new-form directory changed after patch wrote it #when delta runs #then it refuses and the ledger is unchanged (2066.14025ms)
+✔ delta patch: #given a manifest naming another left-out value #when delta or accept runs #then each refuses the manifest and the ledger is unchanged (1657.811583ms)
+✔ #given a ledger without a trailing newline #when an event is appended #then both lines stay intact (139.192167ms)
+✖ #given an internal-tooling plan with totals 3, 2, 1 #when the third wave records #then the fix-round cap stops it (351.17775ms)
+✖ #given an internal-tooling cap STOP #when decide runs #then continue is refused and freeze is recorded (735.953042ms)
+✖ #given an internal-tooling gate whose plan moves to product #when commands run #then they refuse until retier, and after retier the lane runs as product (372.344458ms)
+✖ #given an internal-tooling cap STOP in either lane #when the plan is re-tiered to product #then the stopped wave is stale: freeze is refused, continue is recorded (777.850666ms)
+✖ #given an internal-tooling lane decided freeze or replan, in either lane #when the plan is re-tiered to product #then retier is refused and nothing is written (741.002ms)
+✔ #given a product gate whose plan moves to internal-tooling #when snapshot or retier runs #then both refuse (305.78325ms)
+✔ #given a snapshot #when it is written #then the plan copy is exact, read-only and named on stdout (273.488125ms)
+✔ #given a source plan changed and restored after snapshot #when the pinned copy is read and the wave records #then the copy stays original and the wave passes (396.427375ms)
+✔ #given a pinned plan copy is tampered with #when the wave records #then it is refused and nothing is written (406.34925ms)
+✔ #given a snapshot taken before a retier #when the wave records on it #then it is refused and nothing is written (451.06525ms)
+✔ #given a same-tier plan edit between snapshot and wave #when the wave records #then it is refused and nothing is written (372.879708ms)
+✔ #given an unrecorded wave snapshot #when snapshot reruns unchanged #then neither file is rewritten, and other plan bytes are refused until both files are deleted (708.203375ms)
+✔ #given an unrecorded wave snapshot #when a new commit with the same tree lands and snapshot reruns #then it is refused and the dispatched SHA stays (701.944667ms)
+✔ #given a plan copy without its snapshot JSON #when snapshot runs #then it is refused and the copy is not replaced (380.4165ms)
+✔ #given one plan's retained wave-1 snapshot #when a second plan in the same checkout snapshots its wave 1 #then it gets its own files and the first plan's stay untouched (506.486916ms)
+✔ #given a legacy snapshot without the plan fields #when wave runs #then it is refused and nothing is written (385.753417ms)
+✔ #given a personal tier #when baseline runs #then it is refused (133.21925ms)
+✔ #given a change folder as the plan #when baseline, ready, snapshot, wave run #then they work, the plan copy is the bundle and the ledger carries the folder key (491.345208ms)
+✔ #given an absolute change folder path #when baseline runs #then the ledger key is still repo-relative (140.606833ms)
+✖ #given an internal-tooling gate.md #when three waves record #then the fix-round cap applies to the folder (704.129875ms)
+✔ #given a product gate.md and another file quoting an internal-tooling Merge gate #when baseline runs #then the tier comes from gate.md alone (192.595167ms)
+✔ #given a gate.md whose Risk tier lines sit in an HTML comment #when baseline runs #then only the visible line counts (175.993041ms)
+✔ #given a gate.md with an invalid Risk tier #when a command runs #then it fails naming the Risk tier (137.815666ms)
+✔ #given a spec line edited after the snapshot #when wave runs #then it refuses on the plan bytes (399.885042ms)
+✔ #given a file added after the snapshot #when wave runs #then it refuses on the plan bytes (398.642958ms)
+✔ #given a file deleted after the snapshot #when wave runs #then it refuses on the plan bytes (360.640625ms)
+✔ #given a folder with a symlink #when baseline runs #then it fails naming the entry (122.909334ms)
+✔ #given a directory without gate.md #when it is the plan #then the command fails as an unreadable plan (122.486792ms)
+✔ #given a file plan #when baseline runs #then its ledger key is unchanged (141.051916ms)
+✔ ledger location: the first baseline creates .omp/team-config/ledger.jsonl (152.640709ms)
+✔ ledger location: an old .omo/ulw-execute ledger is neither read nor modified (180.221334ms)
+✔ delta location: snapshot output and plan copy land in .omp/team-config/gate-deltas, leaving .omo/gate-deltas alone (266.182042ms)
+✔ wave trailer: a reviewer outcome with a passing trailer is recorded (393.421208ms)
+✔ wave trailer: a reviewer PASS without a trailer is refused (398.72825ms)
+✖ wave trailer: a reviewer FAIL without a trailer is refused (343.203542ms)
+✔ wave trailer: an inconclusive reviewer without a trailer is recorded with its blocker (395.025375ms)
+✔ wave trailer: any --trailer in lane F3 is refused (368.519541ms)
+✔ wave trailer: a PASS outcome whose trailer says FAIL is refused with a verdict finding (negative control) (420.48ms)
+✔ wave trailer: a trailer naming an invocation without an outcome is refused (370.32275ms)
+✔ wave trailer: a duplicate --trailer is refused (387.822292ms)
+✔ wave trailer: a valid trailer on an INCONCLUSIVE outcome is recorded (445.889625ms)
+✔ wave trailer: a malformed trailer on an INCONCLUSIVE outcome is refused (373.071458ms)
+✔ wave trailer: a mismatched-verdict trailer on an INCONCLUSIVE outcome is refused (358.909833ms)
+✔ wave trailer: a criterion invariant copied from the gated plan is refused (375.111917ms)
+✔ wave trailer: a trailer above the 1 MiB artifact bound is refused (371.949791ms)
+✔ evidence policy: evidence within the policy, or none, leaves snapshot as before (581.820959ms)
+✔ evidence policy: a change folder's evidence directory carries the folder's name (305.527125ms)
+✔ evidence policy: another plan's evidence does not stop this plan's wave (322.0195ms)
+✔ evidence policy: negative control, a committed session transcript stops the wave in either lane and writes nothing (547.627042ms)
+✔ evidence policy: a snapshot taken before the policy existed is not printed again for refused evidence (502.296375ms)
+✖ mechanism: a used and a new name are recorded and counted (334.565541ms)
+✖ mechanism: an unmarked unknown name is refused with the names used so far (337.35725ms)
+✖ mechanism: waves without mechanisms count for none (350.344292ms)
+✖ mechanism: missing, foreign, wrongly new and F3 mechanisms are refused (393.203292ms)
+✖ mechanism limit: the third wave stops for the owner (351.079167ms)
+✖ mechanism limit: three mechanisms continue (341.485959ms)
+✖ mechanism limit: an incomplete wave does not count (376.855ms)
+✖ mechanism limit: two waves on one commit count once (382.714ms)
+✖ mechanism limit: the next wave stops again after continue (349.071625ms)
+✖ mechanism limit: the mark survives a second STOP reason (351.330917ms)
+✖ owner mark: a STOP of a wave with an INCONCLUSIVE outcome (373.72475ms)
+✖ owner mark: a STOP of the internal-tooling cap (341.447625ms)
+✖ standing answer: continue on an ordinary STOP is recorded (338.511959ms)
+✖ standing answer: an unmarked STOP is refused (335.030417ms)
+✖ standing answer: owner STOP, freeze, replan, F3 and another reason are refused (334.019084ms)
+ℹ tests 88
+ℹ suites 0
+ℹ pass 56
+ℹ fail 32
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 39488.101542
+
+✖ failing tests:
+
+test at team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:128:1
+✖ #given a blocker whose second site a reviewed fix wrote #when the next wave records it #then fix-induced rose and it stops (378.990708ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:131:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:142:1
+✖ #given totals 3, 2, 3 #when the third wave records #then it stops for not falling over three waves (725.806792ms)
+  AssertionError [ERR_ASSERTION]: gate-convergence: Unknown option '--mechanism'. To specify a positional argument starting with a '-', place it at the end of the command after '--', as in '-- "--mechanism"
+  
+  
+  1 !== 3
+  
+      at TestContext.<anonymous> (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:147:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 3,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:151:1
+✖ #given totals 3, 2, 1 #when recorded #then every wave continues (351.520209ms)
+  AssertionError [ERR_ASSERTION]: gate-convergence: Unknown option '--mechanism'. To specify a positional argument starting with a '-', place it at the end of the command after '--', as in '-- "--mechanism"
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:156:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:161:1
+✖ #given an F3 stop between F2 waves #when F2 records #then F2 numbering and decision ignore F3 (343.876375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:164:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:179:1
+✖ #given a fix commit after a wave #when ready runs #then it names the commit until a delta covers it (377.464ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:182:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:195:1
+✖ #given a commit after a wave #when the orchestrator exempts it with a reason #then ready passes in both lanes, while a rejected commit cannot be exempted in either (340.276167ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:198:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:255:1
+✖ #given a STOP #when decide runs #then continue re-opens, freeze closes, and freeze is refused without passing QA or with an inconclusive invocation (857.681541ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:261:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:280:1
+✖ #given state that moved since dispatch #when snapshot or wave runs #then it refuses and the ledger is unchanged (340.458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:283:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:327:1
+✖ #given blockers past EOF, in a missing file, without a site, and marked @fix #when recorded #then attribution follows the rule (334.742959ms)
+  AssertionError [ERR_ASSERTION]: gate-convergence: Unknown option '--mechanism'. To specify a positional argument starting with a '-', place it at the end of the command after '--', as in '-- "--mechanism"
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:331:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:336:1
+✖ #given outcome sets #when a wave is recorded #then inconclusive counts and inconsistent sets are refused (817.862125ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /blockers given but every outcome is PASS/. Input:
+  
+  `gate-convergence: Unknown option '--mechanism'. To specify a positional argument starting with a '-', place it at the end of the command after '--', as in '-- "--mechanism"\n`
+  
+      at TestContext.<anonymous> (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:350:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `gate-convergence: Unknown option '--mechanism'. To specify a positional argument starting with a '-', place it at the end of the command after '--', as in '-- "--mechanism"\n`,
+    expected: /blockers given but every outcome is PASS/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:649:1
+✖ #given an internal-tooling plan with totals 3, 2, 1 #when the third wave records #then the fix-round cap stops it (351.17775ms)
+  AssertionError [ERR_ASSERTION]: gate-convergence: Unknown option '--mechanism'. To specify a positional argument starting with a '-', place it at the end of the command after '--', as in '-- "--mechanism"
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:658:14)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:666:1
+✖ #given an internal-tooling cap STOP #when decide runs #then continue is refused and freeze is recorded (735.953042ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 3
+  
+      at TestContext.<anonymous> (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:668:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 3,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:675:1
+✖ #given an internal-tooling gate whose plan moves to product #when commands run #then they refuse until retier, and after retier the lane runs as product (372.344458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:680:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:698:1
+✖ #given an internal-tooling cap STOP in either lane #when the plan is re-tiered to product #then the stopped wave is stale: freeze is refused, continue is recorded (777.850666ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 3
+  
+      at TestContext.<anonymous> (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:701:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 3,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:714:1
+✖ #given an internal-tooling lane decided freeze or replan, in either lane #when the plan is re-tiered to product #then retier is refused and nothing is written (741.002ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 3
+  
+      at TestContext.<anonymous> (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:718:14)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 3,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:978:1
+✖ #given an internal-tooling gate.md #when three waves record #then the fix-round cap applies to the folder (704.129875ms)
+  AssertionError [ERR_ASSERTION]: gate-convergence: Unknown option '--mechanism'. To specify a positional argument starting with a '-', place it at the end of the command after '--', as in '-- "--mechanism"
+  
+  
+  1 !== 3
+  
+      at TestContext.<anonymous> (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:989:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 3,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1112:3
+✖ wave trailer: a reviewer FAIL without a trailer is refused (343.203542ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /implementation-audit/. Input:
+  
+  `gate-convergence: Unknown option '--mechanism'. To specify a positional argument starting with a '-', place it at the end of the command after '--', as in '-- "--mechanism"\n`
+  
+      at TestContext.<anonymous> (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1117:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `gate-convergence: Unknown option '--mechanism'. To specify a positional argument starting with a '-', place it at the end of the command after '--', as in '-- "--mechanism"\n`,
+    expected: /implementation-audit/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1343:1
+✖ mechanism: a used and a new name are recorded and counted (334.565541ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1345:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1353:1
+✖ mechanism: an unmarked unknown name is refused with the names used so far (337.35725ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /names used so far: none.*=new:/. Input:
+  
+  `gate-convergence: Unknown option '--mechanism'. To specify a positional argument starting with a '-', place it at the end of the command after '--', as in '-- "--mechanism"\n`
+  
+      at Object.refused (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1318:12)
+      at TestContext.<anonymous> (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1355:5)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `gate-convergence: Unknown option '--mechanism'. To specify a positional argument starting with a '-', place it at the end of the command after '--', as in '-- "--mechanism"\n`,
+    expected: /names used so far: none.*=new:/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1361:1
+✖ mechanism: waves without mechanisms count for none (350.344292ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1363:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1376:1
+✖ mechanism: missing, foreign, wrongly new and F3 mechanisms are refused (393.203292ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1378:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1390:1
+✖ mechanism limit: the third wave stops for the owner (351.079167ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at thirdLimitWave (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1330:10)
+      at TestContext.<anonymous> (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1392:17)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1403:1
+✖ mechanism limit: three mechanisms continue (341.485959ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1405:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1414:1
+✖ mechanism limit: an incomplete wave does not count (376.855ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1416:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1425:1
+✖ mechanism limit: two waves on one commit count once (382.714ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1427:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1435:1
+✖ mechanism limit: the next wave stops again after continue (349.071625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1438:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1451:1
+✖ mechanism limit: the mark survives a second STOP reason (351.330917ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1453:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1464:1
+✖ owner mark: a STOP of a wave with an INCONCLUSIVE outcome (373.72475ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at fixInducedStop (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1338:10)
+      at TestContext.<anonymous> (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1466:16)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1474:1
+✖ owner mark: a STOP of the internal-tooling cap (341.447625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1476:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1488:1
+✖ standing answer: continue on an ordinary STOP is recorded (338.511959ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at fixInducedStop (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1338:10)
+      at TestContext.<anonymous> (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1490:16)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1501:1
+✖ standing answer: an unmarked STOP is refused (335.030417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at fixInducedStop (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1338:10)
+      at TestContext.<anonymous> (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1503:16)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1510:1
+✖ standing answer: owner STOP, freeze, replan, F3 and another reason are refused (334.019084ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at thirdLimitWave (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1330:10)
+      at TestContext.<anonymous> (file://team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1512:16)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+exit 1

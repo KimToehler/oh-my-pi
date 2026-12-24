@@ -29,6 +29,13 @@ const OUTCOME_NAMES = { F2: ["qa", "implementation-audit", "strategic-risk-revie
 const REVIEWERS = ["implementation-audit", "strategic-risk-review"]
 const OUTCOME_VALUES = new Set(["PASS", "FAIL", "INCONCLUSIVE"])
 const CHOICES = new Set(["freeze", "replan", "continue"])
+const MECHANISM = /^[a-z0-9][a-z0-9-]*$/
+// The first failure and the first repair of one part of the design are ordinary; from the third
+// commit it blocks on, another fix round of the same kind is the owner's decision.
+const MECHANISM_LIMIT = 3
+const STANDING_ANSWER = "standing-answer"
+// The repeating F2 line of references/standing-answers.md, the only one that answers a STOP.
+const REPEATING_F2_LINE = "Standing answer: F2 budget: every fix round"
 
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex")
 
@@ -76,6 +83,7 @@ const isString = (v) => typeof v === "string" && v.length > 0
 const isSha = (v) => typeof v === "string" && SHA.test(v)
 const isShaList = (v) => Array.isArray(v) && v.every(isSha)
 const isStringList = (v) => Array.isArray(v) && v.every(isString)
+const isMechanisms = (v) => v !== null && typeof v === "object" && !Array.isArray(v) && Object.values(v).every((name) => typeof name === "string" && MECHANISM.test(name))
 
 // Field checks per own event; a wrong shape is undecidable, never silently skipped.
 const SHAPES = {
@@ -102,6 +110,9 @@ const SHAPES = {
     fix_induced: isStringList,
     unlocated: isStringList,
     decision: (v) => v === "PASS" || v === "CONTINUE" || v === "STOP",
+    // Both are absent from waves recorded before mechanisms existed.
+    mechanisms: (v) => v === undefined || isMechanisms(v),
+    owner_only: (v) => v === undefined || typeof v === "boolean",
   },
   convergence_decision: {
     lane: (v) => LANES.has(v),
@@ -324,11 +335,46 @@ function blameCommit(repo, sha, { file, line }) {
   return out ? out.split(/\s/)[0] : null
 }
 
-function decide(waves, total, fixInduced, tier) {
+const isComplete = (wave) => !Object.values(wave.outcomes).includes("INCONCLUSIVE")
+
+// The blocker id -> mechanism map of an F2 wave. A name is new only on purpose: the refusal lists the
+// names in use, so a part that fails under another symptom is recognised instead of counted afresh.
+function waveMechanisms(specs, blockerIds, waves) {
+  const used = [...new Set(waves.flatMap((wave) => Object.values(wave.mechanisms ?? {})))].sort()
+  const refuse = (message) =>
+    fail(`${message}; names used so far: ${used.join(", ") || "none"}. Pass --mechanism <blocker id>=<name> for one of them, or <blocker id>=new:<name> for a part of the design no earlier wave named`)
+  const mechanisms = {}
+  for (const spec of specs) {
+    const match = /^([^=@]+)=(new:)?(.+)$/.exec(spec)
+    if (!match || !MECHANISM.test(match[3])) refuse(`malformed mechanism ${spec} (a name is lower-case letters, digits and hyphens)`)
+    const [, id, marked, name] = match
+    if (Object.hasOwn(mechanisms, id)) refuse(`duplicate mechanism for ${id}`)
+    if (!blockerIds.includes(id)) refuse(`mechanism ${spec} belongs to no --blocker ${id}`)
+    if (marked && used.includes(name)) refuse(`mechanism ${name} is already used, so it is not new`)
+    if (!marked && !used.includes(name)) refuse(`mechanism ${name} is not used by an earlier wave of the lane`)
+    mechanisms[id] = name
+  }
+  for (const id of blockerIds) if (!Object.hasOwn(mechanisms, id)) refuse(`blocker ${id} names no mechanism`)
+  return mechanisms
+}
+
+// Per mechanism of the last given wave: the complete waves it blocked and on how many commits. An
+// incomplete wave and a second wave on one commit repeat a state without a fix in between.
+function mechanismCounts(waves) {
+  return [...new Set(Object.values(waves.at(-1).mechanisms ?? {}))].map((name) => {
+    const blocked = waves.filter((wave) => isComplete(wave) && Object.values(wave.mechanisms ?? {}).includes(name))
+    return { name, waves: blocked.map((wave) => wave.wave), commits: new Set(blocked.map((wave) => wave.reviewed_sha)).size }
+  })
+}
+
+function decide(waves, total, fixInduced, tier, atLimit) {
   const n = waves.length + 1
   if (total === 0) return { decision: "PASS" }
   if (tier === "internal-tooling" && n > TOOLING_FIX_ROUNDS) {
     return { decision: "STOP", reason: `internal-tooling allows ${TOOLING_FIX_ROUNDS} fix rounds; wave ${n} still has ${total} blockers` }
+  }
+  if (atLimit.length > 0) {
+    return { decision: "STOP", reason: atLimit.map((m) => `mechanism ${m.name} blocked F2 on ${m.commits} commits (waves ${m.waves.join(", ")})`).join("; ") }
   }
   if (n >= 2 && fixInduced > waves[n - 2].blockers_fix_induced) {
     return { decision: "STOP", reason: `fix-induced blockers rose from ${waves[n - 2].blockers_fix_induced} to ${fixInduced}` }
@@ -529,6 +575,7 @@ const commands = {
     const lane = requireLane(ctx.values)
     // Trailers are reviewer evidence of lane F2; F3 records the integration review, which has none.
     if (lane !== "F2" && (ctx.values.trailer ?? []).length > 0) fail(`--trailer belongs to lane F2 reviewer outcomes; lane ${lane} takes none`)
+    if (lane !== "F2" && (ctx.values.mechanism ?? []).length > 0) fail(`--mechanism belongs to lane F2 blockers; lane ${lane} takes none`)
     const state = gateState(ctx)
     const waves = laneWaves(state.events, lane)
     const n = waves.length + 1
@@ -618,6 +665,7 @@ const commands = {
     }
 
     const blockers = (ctx.values.blocker ?? []).map(parseBlocker)
+    const givenIds = blockers.map((b) => b.id)
     for (const [name, value] of Object.entries(outcomes)) {
       if (value === "INCONCLUSIVE") blockers.push({ id: `${name}-inconclusive`, fix: false, sites: [] })
     }
@@ -628,6 +676,7 @@ const commands = {
       if (value === "FAIL" && blockers.length === 0) fail(`${name} is FAIL but no blocker was given`)
     }
     if (values.every((v) => v === "PASS") && blockers.length > 0) fail("blockers given but every outcome is PASS")
+    const mechanisms = lane === "F2" ? waveMechanisms(ctx.values.mechanism ?? [], givenIds, waves) : undefined
 
     const reasons = readyReasons(ctx.repo, state, lane, head)
     if (reasons.length > 0) fail(`wave dispatched on unreviewed state: ${reasons.join("; ")}`)
@@ -644,7 +693,11 @@ const commands = {
       if (blamed.some((sha) => fixCommits.has(sha))) fixInduced.push(blocker.id)
       else if (blamed.length === 0) unlocated.push(blocker.id)
     }
-    const outcome = decide(waves, blockers.length, fixInduced.length, state.tier)
+    const counts = mechanismCounts([...waves, { wave: n, reviewed_sha: head, outcomes, mechanisms }])
+    const atLimit = counts.filter((m) => m.commits >= MECHANISM_LIMIT)
+    const outcome = decide(waves, blockers.length, fixInduced.length, state.tier, atLimit)
+    // From the conditions themselves, not from the printed reason: a second reason must not hide one.
+    const ownerOnly = atLimit.length > 0 || (state.tier === "internal-tooling" && n > TOOLING_FIX_ROUNDS) || !isComplete({ outcomes })
     append(ctx.repo, {
       event: "gate_wave",
       plan: ctx.key,
@@ -656,11 +709,15 @@ const commands = {
       blockers_fix_induced: fixInduced.length,
       fix_induced: fixInduced,
       unlocated,
+      ...(mechanisms ? { mechanisms } : {}),
       decision: outcome.decision,
       ...(outcome.reason ? { reason: outcome.reason } : {}),
+      ...(outcome.decision === "STOP" ? { owner_only: ownerOnly } : {}),
     })
     console.log(`DECISION: ${outcome.decision}${outcome.reason ? ` ${outcome.reason}` : ""}`)
+    if (outcome.decision === "STOP" && ownerOnly) console.log("OWNER: no standing answer covers this STOP")
     console.log(`WAVE ${lane} ${n} total=${blockers.length} fix_induced=${fixInduced.length} unlocated=${unlocated.length}`)
+    for (const m of counts) console.log(`MECHANISM ${m.name} commits=${m.commits} waves=${m.waves.join(",") || "none"}`)
     if (outcome.decision === "STOP") process.exitCode = 3
   },
 
@@ -673,6 +730,14 @@ const commands = {
     if (last?.decision !== "STOP") fail(`${lane} has no stopped wave to decide`)
     if (state.events.some((e) => e.event === "convergence_decision" && e.lane === lane && e.wave === last.wave)) {
       fail(`${lane} wave ${last.wave} is already decided`)
+    }
+    if (ctx.values.by === STANDING_ANSWER) {
+      if (lane !== "F2") fail(`a standing answer decides only lane F2; the owner decides ${lane}`)
+      if (ctx.values.choice !== "continue") fail(`a standing answer decides only continue; ask the owner for ${ctx.values.choice}`)
+      if (ctx.values.reason !== REPEATING_F2_LINE) fail(`a standing answer needs the exact line as --reason: ${REPEATING_F2_LINE}`)
+      if (last.owner_only !== false) {
+        fail(`no standing answer covers the STOP of ${lane} wave ${last.wave} (${last.owner_only ? "marked as the owner's" : "recorded before the owner's mark existed"}): the owner decides`)
+      }
     }
     if (state.tier === "internal-tooling" && last.wave > TOOLING_FIX_ROUNDS && ctx.values.choice === "continue") {
       fail(`internal-tooling allows ${TOOLING_FIX_ROUNDS} fix rounds per lane: choose freeze or replan, or re-tier the plan to product (retier) to continue`)
@@ -731,6 +796,7 @@ function main() {
       reason: { type: "string" },
       outcome: { type: "string", multiple: true },
       blocker: { type: "string", multiple: true },
+      mechanism: { type: "string", multiple: true },
       choice: { type: "string" },
       trailer: { type: "string", multiple: true },
     },

@@ -48,7 +48,7 @@ function sandbox(t) {
   const wave = (lane, ...args) => {
     const snap = gc("snapshot", "--lane", lane)
     assert.equal(snap.status, 0, `snapshot failed: ${snap.stdout}${snap.stderr}`)
-    return gc("wave", "--lane", lane, "--snapshot", snap.stdout.split("\n")[0], ...args)
+    return gc("wave", "--lane", lane, "--snapshot", snap.stdout.split("\n")[0], ...args, ...(lane === "F2" ? freshMechanisms(args) : []))
   }
   // One reviewed delta: patch, a verdict file, delta.
   let deltaCount = 0
@@ -99,6 +99,16 @@ function trailerBody({ invocation = "implementation-audit", verdict = "PASS", in
 }
 
 const first = (stdout) => stdout.split("\n")[0]
+// Every F2 blocker names its mechanism. A test that is not about mechanisms gets a new one per
+// blocker, named after its id; a test that passes `--mechanism` itself gets none.
+const freshMechanisms = (args) =>
+  args.includes("--mechanism")
+    ? []
+    : args.flatMap((arg, index) => {
+        if (args[index - 1] !== "--blocker") return []
+        const id = arg.split(/[@=]/)[0]
+        return ["--mechanism", `${id}=new:${id.toLowerCase()}`]
+      })
 const blockers = (prefix, count) => Array.from({ length: count }, (_, i) => ["--blocker", `${prefix}${i}`]).flat()
 
 test("#given no baseline #when a wave is recorded #then it is undecidable, and after baseline it passes as wave 1", (t) => {
@@ -974,7 +984,7 @@ test("#given an internal-tooling gate.md #when three waves record #then the fix-
   for (const [index, count] of [3, 2, 1].entries()) {
     const snap = folderGc(s, "snapshot", "--lane", "F2")
     assert.equal(snap.status, 0, snap.stderr)
-    last = folderGc(s, "wave", "--lane", "F2", "--snapshot", first(snap.stdout), "--outcome", "qa=FAIL", ...blockers(`W${index}B`, count))
+    last = folderGc(s, "wave", "--lane", "F2", "--snapshot", first(snap.stdout), "--outcome", "qa=FAIL", ...blockers(`W${index}B`, count), ...freshMechanisms(blockers(`W${index}B`, count)))
   }
   assert.equal(last.status, 3, last.stderr)
   assert.equal(first(last.stdout), "DECISION: STOP internal-tooling allows 2 fix rounds; wave 3 still has 1 blockers")
@@ -1280,4 +1290,235 @@ test("evidence policy: a snapshot taken before the policy existed is not printed
   assert.equal(again.stdout, "")
   assert.match(again.stderr, /session transcript/)
   assert.deepEqual(deltaFiles(s), before)
+})
+
+// Mechanisms: every F2 blocker names the part of the design that failed. The third commit one of
+// them blocks is a STOP only the owner answers, and a standing answer decides no such STOP.
+const OWNER_LINE = "OWNER: no standing answer covers this STOP"
+const REPEATING_LINE = "Standing answer: F2 budget: every fix round"
+
+// `advance` puts the next wave on another commit: an exempted commit moves HEAD without a delta review.
+function mechanismGate(t, tier) {
+  const s = sandbox(t)
+  if (tier) tierPlan(s, tier)
+  assert.equal(s.gc("baseline", "--sha", "HEAD").status, 0)
+  let commits = 0
+  const advance = () => {
+    commits += 1
+    const sha = s.commit("src/b.ts", `round ${commits}\n`, `round ${commits}`)
+    assert.equal(s.gc("exempt", "--sha", sha, "--reason", "test round").status, 0)
+  }
+  // `named` maps a blocker spec (`id`, `id@fix`) to its --mechanism value.
+  const named = (blocked) => Object.entries(blocked).flatMap(([spec, name]) => ["--blocker", spec, "--mechanism", `${spec.replace("@fix", "")}=${name}`])
+  const failing = (blocked, outcomes = ["qa=FAIL"]) => s.wave("F2", ...outcomes.flatMap((o) => ["--outcome", o]), ...named(blocked))
+  const refused = (pattern, act) => {
+    const bytes = readFileSync(s.ledgerPath, "utf8")
+    const result = act()
+    assert.equal(result.status, 1, result.stdout + result.stderr)
+    assert.match(result.stderr, pattern)
+    assert.equal(readFileSync(s.ledgerPath, "utf8"), bytes, "a refusal appends nothing")
+  }
+  const standing = (options = {}) => {
+    const { lane = "F2", choice = "continue", reason = REPEATING_LINE } = options
+    return s.gc("decide", "--lane", lane, "--choice", choice, "--by", "standing-answer", "--reason", reason)
+  }
+  return { ...s, advance, failing, refused, standing, lastWave: () => waveEvents(s).at(-1) }
+}
+
+// Blockers 3, 2, 1, none fix-induced, and `limit` in each: no count rule stops the third wave.
+function thirdLimitWave(s) {
+  assert.equal(s.failing({ A1: "new:limit", A2: "new:notice", A3: "new:quoting" }).status, 0)
+  s.advance()
+  assert.equal(s.failing({ B1: "limit", B2: "notice" }).status, 0)
+  s.advance()
+  return s.failing({ C1: "limit" })
+}
+// A second wave whose fix-induced count rose from 0.
+function fixInducedStop(s, outcomes) {
+  assert.equal(s.failing({ A1: "new:limit" }).status, 0)
+  s.advance()
+  return s.failing({ "B1@fix": "new:notice" }, outcomes)
+}
+
+test("mechanism: a used and a new name are recorded and counted", (t) => {
+  const s = mechanismGate(t)
+  assert.equal(s.failing({ A1: "new:limit" }).status, 0)
+  s.advance()
+  const result = s.failing({ B1: "limit", "B2@fix": "new:cut-notice" })
+  assert.deepEqual(s.lastWave().mechanisms, { B1: "limit", B2: "cut-notice" })
+  assert.match(result.stdout, /^MECHANISM limit commits=2 waves=1,2$/m)
+  assert.match(result.stdout, /^MECHANISM cut-notice commits=1 waves=2$/m)
+})
+
+test("mechanism: an unmarked unknown name is refused with the names used so far", (t) => {
+  const s = mechanismGate(t)
+  s.refused(/names used so far: none.*=new:/, () => s.failing({ A1: "limit" }))
+  assert.equal(s.failing({ A1: "new:limit", A2: "new:notice" }).status, 0)
+  s.advance()
+  s.refused(/slicing.*names used so far: limit, notice.*=new:/, () => s.failing({ B1: "slicing" }))
+})
+
+test("mechanism: waves without mechanisms count for none", (t) => {
+  const s = mechanismGate(t)
+  assert.equal(s.failing({ A1: "new:limit", A2: "new:notice", A3: "new:quoting" }).status, 0)
+  s.advance()
+  assert.equal(s.failing({ B1: "limit", B2: "notice" }).status, 0)
+  // The same two waves as a ledger from before the change holds them.
+  const old = s.ledger().map(({ mechanisms, ...event }) => event)
+  writeFileSync(s.ledgerPath, old.map((event) => `${JSON.stringify(event)}\n`).join(""))
+  s.advance()
+  s.refused(/names used so far: none/, () => s.failing({ C1: "limit" }))
+  const result = s.failing({ C1: "new:limit" })
+  assert.equal(first(result.stdout), "DECISION: CONTINUE", result.stderr)
+  assert.match(result.stdout, /^MECHANISM limit commits=1 waves=3$/m)
+})
+
+test("mechanism: missing, foreign, wrongly new and F3 mechanisms are refused", (t) => {
+  const s = mechanismGate(t)
+  assert.equal(s.failing({ A1: "new:limit" }).status, 0)
+  s.advance()
+  const f2 = (...args) => () => s.wave("F2", "--outcome", "qa=FAIL", "--blocker", "B1", ...args)
+  s.refused(/B2 names no mechanism/, f2("--blocker", "B2", "--mechanism", "B1=limit"))
+  s.refused(/B9.*no --blocker B9/, f2("--mechanism", "B1=limit", "--mechanism", "B9=limit"))
+  s.refused(/limit.*already used/, f2("--mechanism", "B1=new:limit"))
+  s.refused(/duplicate mechanism for B1/, f2("--mechanism", "B1=limit", "--mechanism", "B1=limit"))
+  s.refused(/malformed mechanism B1=Limit/, f2("--mechanism", "B1=Limit"))
+  s.refused(/qa-inconclusive/, () => s.wave("F2", "--outcome", "qa=INCONCLUSIVE", "--mechanism", "qa-inconclusive=limit"))
+  s.refused(/lane F3 takes none/, () => s.wave("F3", "--outcome", "f3=FAIL", "--blocker", "C1", "--mechanism", "C1=new:limit"))
+})
+
+test("mechanism limit: the third wave stops for the owner", (t) => {
+  const s = mechanismGate(t)
+  const third = thirdLimitWave(s)
+  assert.equal(third.status, 3, third.stderr)
+  assert.match(first(third.stdout), /^DECISION: STOP mechanism limit .*waves 1, 2, 3/)
+  assert.equal(third.stdout.split("\n")[1], OWNER_LINE)
+  assert.equal(s.lastWave().owner_only, true)
+  s.advance()
+  const ready = s.gc("ready", "--lane", "F2")
+  assert.equal(ready.status, 1)
+  assert.match(ready.stdout, /F2 wave 3 stopped: run decide first/)
+})
+
+test("mechanism limit: three mechanisms continue", (t) => {
+  const s = mechanismGate(t)
+  assert.equal(s.failing({ A1: "new:limit", A2: "new:notice", A3: "new:quoting" }).status, 0)
+  s.advance()
+  assert.equal(s.failing({ B1: "new:signals", B2: "notice" }).status, 0)
+  s.advance()
+  const third = s.failing({ C1: "new:colours" })
+  assert.equal(third.status, 0, third.stderr)
+  assert.equal(first(third.stdout), "DECISION: CONTINUE")
+})
+
+test("mechanism limit: an incomplete wave does not count", (t) => {
+  const s = mechanismGate(t)
+  assert.equal(s.failing({ A1: "new:limit", A2: "new:notice", A3: "new:quoting" }).status, 0)
+  s.advance()
+  assert.equal(s.failing({ B1: "limit" }, ["qa=FAIL", "implementation-audit=INCONCLUSIVE"]).status, 0)
+  s.advance()
+  const third = s.failing({ C1: "limit" })
+  assert.equal(first(third.stdout), "DECISION: CONTINUE", third.stderr)
+  assert.match(third.stdout, /^MECHANISM limit commits=2 waves=1,3$/m)
+})
+
+test("mechanism limit: two waves on one commit count once", (t) => {
+  const s = mechanismGate(t)
+  assert.equal(s.failing({ A1: "new:limit", A2: "new:notice", A3: "new:quoting" }).status, 0)
+  s.advance()
+  assert.equal(s.failing({ B1: "limit", B2: "notice" }).status, 0)
+  const third = s.failing({ C1: "limit" })
+  assert.equal(first(third.stdout), "DECISION: CONTINUE", third.stderr)
+  assert.match(third.stdout, /^MECHANISM limit commits=2 waves=1,2,3$/m)
+})
+
+test("mechanism limit: the next wave stops again after continue", (t) => {
+  const s = mechanismGate(t)
+  // Totals 4, 3, 2, 1, so that only the mechanism can stop wave 4.
+  assert.equal(s.failing({ A1: "new:limit", A2: "new:notice", A3: "new:quoting", A4: "new:signals" }).status, 0)
+  s.advance()
+  assert.equal(s.failing({ B1: "limit", B2: "notice", B3: "quoting" }).status, 0)
+  s.advance()
+  assert.equal(s.failing({ C1: "limit", C2: "signals" }).status, 3)
+  assert.equal(s.gc("decide", "--lane", "F2", "--choice", "continue", "--by", "tim", "--reason", "one more").status, 0)
+  s.advance()
+  const fourth = s.failing({ D1: "limit" })
+  assert.equal(fourth.status, 3, fourth.stderr)
+  assert.match(first(fourth.stdout), /^DECISION: STOP mechanism limit .*waves 1, 2, 3, 4/)
+  assert.equal(fourth.stdout.split("\n")[1], OWNER_LINE)
+})
+
+test("mechanism limit: the mark survives a second STOP reason", (t) => {
+  const s = mechanismGate(t)
+  assert.equal(s.failing({ A1: "new:limit" }).status, 0)
+  s.advance()
+  assert.equal(s.failing({ B1: "limit" }).status, 0)
+  s.advance()
+  // Fix-induced rose from 0 to 1 and the total did not fall, in the wave of the third commit.
+  const third = s.failing({ "C1@fix": "limit" })
+  assert.equal(third.status, 3, third.stderr)
+  assert.equal(third.stdout.split("\n")[1], OWNER_LINE)
+  assert.equal(s.lastWave().owner_only, true)
+})
+
+test("owner mark: a STOP of a wave with an INCONCLUSIVE outcome", (t) => {
+  const s = mechanismGate(t)
+  const stop = fixInducedStop(s, ["qa=FAIL", "implementation-audit=INCONCLUSIVE"])
+  assert.equal(stop.status, 3, stop.stderr)
+  assert.match(first(stop.stdout), /^DECISION: STOP fix-induced blockers rose/)
+  assert.equal(stop.stdout.split("\n")[1], OWNER_LINE)
+  assert.equal(s.lastWave().owner_only, true)
+  s.refused(/the owner decides/, () => s.standing())
+})
+
+test("owner mark: a STOP of the internal-tooling cap", (t) => {
+  const s = mechanismGate(t, "internal-tooling")
+  assert.equal(s.failing({ A1: "new:limit", A2: "new:notice", A3: "new:quoting" }).status, 0)
+  s.advance()
+  assert.equal(s.failing({ B1: "new:signals", B2: "new:colours" }).status, 0)
+  s.advance()
+  const third = s.failing({ C1: "new:paths" })
+  assert.equal(third.status, 3, third.stderr)
+  assert.match(first(third.stdout), /^DECISION: STOP internal-tooling allows 2 fix rounds/)
+  assert.equal(third.stdout.split("\n")[1], OWNER_LINE)
+  assert.equal(s.lastWave().owner_only, true)
+  s.refused(/the owner decides/, () => s.standing())
+})
+
+test("standing answer: continue on an ordinary STOP is recorded", (t) => {
+  const s = mechanismGate(t)
+  const stop = fixInducedStop(s)
+  assert.equal(stop.status, 3, stop.stderr)
+  assert.doesNotMatch(stop.stdout, /OWNER:/)
+  assert.equal(s.lastWave().owner_only, false)
+  const decided = s.standing()
+  assert.equal(decided.status, 0, decided.stderr)
+  const { choice, by, reason } = s.ledger().at(-1)
+  assert.deepEqual([choice, by, reason], ["continue", "standing-answer", REPEATING_LINE])
+  assert.equal(s.gc("ready", "--lane", "F2").stdout.trim(), "READY")
+})
+
+test("standing answer: an unmarked STOP is refused", (t) => {
+  const s = mechanismGate(t)
+  assert.equal(fixInducedStop(s).status, 3)
+  const old = s.ledger().map(({ owner_only, ...event }) => event)
+  writeFileSync(s.ledgerPath, old.map((event) => `${JSON.stringify(event)}\n`).join(""))
+  s.refused(/the owner decides/, () => s.standing())
+  assert.equal(s.gc("decide", "--lane", "F2", "--choice", "continue", "--by", "tim", "--reason", "t").status, 0)
+})
+
+test("standing answer: owner STOP, freeze, replan, F3 and another reason are refused", (t) => {
+  const owner = mechanismGate(t)
+  assert.equal(thirdLimitWave(owner).status, 3)
+  owner.refused(/the owner decides/, () => owner.standing())
+
+  const s = mechanismGate(t)
+  assert.equal(fixInducedStop(s).status, 3)
+  s.refused(/only continue/, () => s.standing({ choice: "freeze" }))
+  s.refused(/only continue/, () => s.standing({ choice: "replan" }))
+  s.refused(/exact line/, () => s.standing({ reason: "Standing answer: F2 budget: one more fix round" }))
+  s.refused(/exact line/, () => s.standing({ reason: `${REPEATING_LINE}.` }))
+  assert.equal(s.wave("F3", "--outcome", "f3=FAIL", "--blocker", "C1").status, 0)
+  assert.equal(s.wave("F3", "--outcome", "f3=FAIL", "--blocker", "C2@fix").status, 3)
+  s.refused(/lane F2/, () => s.standing({ lane: "F3" }))
 })
