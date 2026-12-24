@@ -96,6 +96,7 @@ function expand(
 	if (value === undefined || value === null || value === "") return { problem: `${setting} is not set in the seed` };
 	const patterns = patternsOf(value);
 	if (!patterns) return { problem: `${setting} is not a model selector` };
+	if (patterns.length === 0) return { problem: `${setting} names no model` };
 	const selectors: string[] = [];
 	for (const inner of patterns) {
 		const result = expand(inner, roles, new Set([...visited, role]));
@@ -110,6 +111,7 @@ function expand(
 function checkValue(file: string, setting: string, value: unknown, roles: Record<string, unknown>): string[] {
 	const patterns = patternsOf(value);
 	if (!patterns) return [`${file} ${setting}: ${JSON.stringify(value)}: not a model selector`];
+	if (patterns.length === 0) return [`${file} ${setting}: ${JSON.stringify(value)}: names no model`];
 	const problems: string[] = [];
 	for (const pattern of patterns) {
 		const result = expand(pattern, roles, new Set());
@@ -194,7 +196,9 @@ export async function checkShippedSelectors(repoDir: string): Promise<string[]> 
 		problems.push(`${SEED_FILE} retry.fallbackChains: not a mapping`);
 	for (const [from, chain] of Object.entries(isPlainObject(chains) ? chains : {})) {
 		problems.push(...checkValue(SEED_FILE, "retry.fallbackChains", from, roles));
-		problems.push(...checkValue(SEED_FILE, `retry.fallbackChains.${from}`, chain, roles));
+		// A chain without entries ships no selector: the model has no fallback.
+		if (!Array.isArray(chain) || chain.length > 0)
+			problems.push(...checkValue(SEED_FILE, `retry.fallbackChains.${from}`, chain, roles));
 	}
 
 	const checkDefinition = (file: string, text: string) => {

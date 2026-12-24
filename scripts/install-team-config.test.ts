@@ -1178,6 +1178,32 @@ describe("shipped model selectors", () => {
 		expect(await fs.exists(t.agentDir)).toBe(false);
 	});
 
+	test("refuses a value that names no model, and every alias to it", async () => {
+		const t = await setup({
+			"seed/config.yml":
+				'modelRoles:\n  none: []\n  blank: "  "\n  comma: ","\ntask:\n  agentModelOverrides:\n    reviewer: "@none"\n    auditor: "@blank:high"\n    scout: []\n',
+			"agent/agents/a.md": '---\nname: a\nmodel: " "\n---\nbody\n',
+		});
+		const message = await refusal(() => t.install());
+		for (const line of [
+			"seed/config.yml modelRoles.none: []: names no model",
+			'seed/config.yml modelRoles.blank: "  ": names no model',
+			'seed/config.yml modelRoles.comma: ",": names no model',
+			"seed/config.yml task.agentModelOverrides.reviewer: @none: modelRoles.none names no model",
+			"seed/config.yml task.agentModelOverrides.auditor: @blank:high: modelRoles.blank names no model",
+			"seed/config.yml task.agentModelOverrides.scout: []: names no model",
+			'agent/agents/a.md model: " ": names no model',
+		])
+			expect(message).toContain(line);
+		expect(await fs.exists(t.agentDir)).toBe(false);
+	});
+
+	test("passes an empty fallback chain", async () => {
+		const t = await setup({ "seed/config.yml": `retry:\n  fallbackChains:\n    ${KNOWN}: []\n` });
+		await t.install();
+		expect(await fs.exists(t.agent("config.yml"))).toBe(true);
+	});
+
 	test("refuses a selector without a provider", async () => {
 		const t = await setup({ "agent/agents/a.md": "---\nname: a\nmodel: gpt-6.1-sol:high\n---\nbody\n" });
 		expect(await refusal(() => t.install())).toContain("agent/agents/a.md model: gpt-6.1-sol:high: no provider");
@@ -1247,6 +1273,80 @@ describe("shipped setting references", () => {
 			'agent/rules/r.md:3 omp config set wait.idleTimeout banana: wait.idleTimeout takes ladder, none, or a duration such as 90s, 30m or 1h30m, got "banana"',
 		);
 		expect(await fs.exists(t.agentDir)).toBe(false);
+	});
+
+	test("judges a quoted omp config set value without its shell quotes", async () => {
+		const t = await setup({
+			"agent/rules/r.md": [
+				"Run `omp config set computer.enabled 'true'`.",
+				'Run `omp config set computer.enabled "false"`.',
+				"Run `omp config set computer.enabled 'maybe'`.",
+				"Run `omp config set computer.enabled 'true false'`.",
+				"Run `omp config set computer.enabled 'true`.",
+				"",
+			].join("\n"),
+		});
+		const message = await refusal(() => t.install());
+		expect(message).not.toContain("agent/rules/r.md:1 ");
+		expect(message).not.toContain("agent/rules/r.md:2 ");
+		expect(message).toContain(
+			"agent/rules/r.md:3 omp config set computer.enabled 'maybe': Invalid boolean value: maybe",
+		);
+		expect(message).toContain(
+			"agent/rules/r.md:4 omp config set computer.enabled 'true false': Invalid boolean value: true false",
+		);
+		expect(message).toContain(
+			"agent/rules/r.md:5 omp config set computer.enabled 'true: Invalid boolean value: 'true",
+		);
+	});
+
+	test("judges the whole cfg:// path, not its longest valid start", async () => {
+		const t = await setup({
+			"agent/rules/r.md": [
+				"Read `cfg://computer.enabled-typo`.",
+				"Read cfg://computer/enabled, then (cfg://computer.takeover). Or cfg://computer.enabled: it is short.",
+				"Write `cfg://computer.enabled/save`, read `cfg://<key>` and `cfg://computer.enabled?x#y`.",
+				"Read `cfg://computer.enabled-`.",
+				"Read cfg://computer.enabled- in running text.",
+				"Read `cfg://computer.enabled,typo` and `cfg://computer.enabled!`.",
+				'Call `read("cfg://computer.enabled")` or **cfg://computer.enabled**, never both!',
+				'Call `read("cfg://computer.enabled!")`.',
+				"",
+			].join("\n"),
+		});
+		const message = await refusal(() => t.install());
+		expect(message).toContain(
+			"agent/rules/r.md:1 cfg://computer.enabled-typo: Unknown setting: computer.enabled-typo",
+		);
+		expect(message).not.toContain("agent/rules/r.md:2 ");
+		expect(message).not.toContain("agent/rules/r.md:3 ");
+		expect(message).toContain("agent/rules/r.md:4 cfg://computer.enabled-: Unknown setting: computer.enabled-");
+		expect(message).toContain("agent/rules/r.md:5 cfg://computer.enabled-: Unknown setting: computer.enabled-");
+		expect(message).toContain("agent/rules/r.md:6 cfg://computer.enabled,typo: Unknown setting");
+		expect(message).toContain("agent/rules/r.md:6 cfg://computer.enabled!: Unknown setting");
+		expect(message).not.toContain("agent/rules/r.md:7 ");
+		expect(message).toContain("agent/rules/r.md:8 cfg://computer.enabled!: Unknown setting");
+	});
+
+	test("judges the whole key of an omp config command", async () => {
+		const t = await setup({
+			"agent/rules/r.md": [
+				"Run `omp config get computer.enabled-typo`.",
+				"Run `omp config set computer.enabled- true`.",
+				"Run omp config get computer.enabled, or omp config get computer.takeover.",
+				"Run `omp config get <key>` or `omp config set KEY VALUE`.",
+				'Run `sh -c "omp config get computer.enabled!"`.',
+				"Run omp config set computer.enabled, then restart.",
+				"",
+			].join("\n"),
+		});
+		const message = await refusal(() => t.install());
+		expect(message).toContain("agent/rules/r.md:1 omp config get computer.enabled-typo: unknown setting");
+		expect(message).toContain("agent/rules/r.md:2 omp config set computer.enabled- true: unknown setting");
+		expect(message).not.toContain("agent/rules/r.md:3 ");
+		expect(message).not.toContain("agent/rules/r.md:4 ");
+		expect(message).toContain("agent/rules/r.md:5 omp config get computer.enabled!: unknown setting");
+		expect(message).not.toContain("agent/rules/r.md:6 ");
 	});
 
 	test("refuses an unknown setting named in prose and passes a known one", async () => {

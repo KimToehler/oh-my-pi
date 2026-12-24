@@ -1,0 +1,26 @@
+head e5d66d34c256ecdc8b4e159424f8973c688c2805, scripts before the fix from 67b3112040e4aa49cef0f5047bb1904f7804c2f4
+
+$ bun scripts/install-team-config.ts   # first install
+exit 0; agent directory exists: yes
+  added (518): AGENTS.md, agents/architecture-oracle.md, agents/auditor.md, agents/blocker-verifier.md, agents/oracle.md, agents/plan-reviewer.md, commands/opsx-apply.md, commands/opsx-archive.md, commands/opsx-explore.md, commands/opsx-propose.md, commands/op
+
+ok: installs
+$ bun scripts/install-team-config.ts   # blank role, comma role, alias to it, unclosed quote and wrong path over an installed directory
+exit 1; agent directory exists: yes
+error: The team config ships model selectors that do not resolve, so nothing was installed:
+  seed/config.yml modelRoles.chained: @comma: modelRoles.comma names no model
+  seed/config.yml modelRoles.comma: ",": names no model
+  seed/config.yml modelRoles.blank: "  ": names no model
+The team config names omp settings or setting values omp does not accept, so nothing was installed:
+  agent/rules/qa-probe.md:1 omp config set computer.enabled 'true: Invalid boolean value: 'true. Use true/false, yes/no, on/off, or 1/0
+  agent/rules/qa-probe.md:2 cfg://computer.enabled-typo: Unknown setting: computer.enabled-typo
+
+ok: exit status is not 0
+ok: installed directory is byte-identical
+ok: named: modelRoles.blank: "  ": names no model
+ok: named: modelRoles.comma: ",": names no model
+ok: named: modelRoles.chained: @comma: modelRoles.comma names no model
+ok: named: Invalid boolean value: 'true
+ok: named: cfg://computer.enabled-typo
+
+verdict: PASS

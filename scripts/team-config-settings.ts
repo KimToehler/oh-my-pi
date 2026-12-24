@@ -18,8 +18,18 @@ import { parseCfgUrl } from "@oh-my-pi/pi-coding-agent/internal-urls/cfg-url";
 import { BUILT_IN_PLAN_REVIEWER, readBuiltInPlanReviewer } from "./team-config-models";
 
 const KEY = "[A-Za-z][A-Za-z0-9_]*(?:\\.[A-Za-z0-9_]+)*";
-const CONFIG_COMMAND = new RegExp(`omp config (get|set) (${KEY})(?: ([^\\s\`]+))?`, "g");
-const CFG_PATH = /cfg:\/\/([A-Za-z0-9_./]*)/g;
+/** One shell word: bare characters and quoted parts, whose quotes the shell removes before omp sees the value. */
+const SHELL_WORD = "(?:'[^'`]*'|\"[^\"`]*\"|[^\\s`])+";
+/** A key or path up to a character that delimits it (`:` starts a line selector of `read`), never only its valid start. */
+const NAME = "[^\\s`\"'<>()[\\]{}|:]*";
+const CONFIG_COMMAND = new RegExp(
+	`omp config (?:get ([A-Za-z]${NAME})|set ([A-Za-z]${NAME})(?: (${SHELL_WORD}))?)`,
+	"g",
+);
+const SHELL_QUOTED = /'([^']*)'|"([^"]*)"/g;
+const CFG_PATH = new RegExp(`cfg://(${NAME})`, "g");
+/** Punctuation and emphasis of the running text after a name. */
+const PROSE_END = /[.,;!?…*]+$/;
 const CODE_SPAN = /`([^`\n]+)`/g;
 const KEY_VALUE = new RegExp(`^(${KEY}): (.+)$`);
 const NAMED_SETTING = new RegExp(`\\bsettings? \`(${KEY})\``, "g");
@@ -54,22 +64,32 @@ function lineProblems(line: string, prefixes: ReadonlySet<string>): [string, str
 		if (reason !== undefined) problems.push([reference, reason]);
 	};
 	const settingLike = (key: string) => key.includes(".") && prefixes.has(key.split(".")[0]) && !PLACEHOLDER.test(key);
+	const spans = [...line.matchAll(CODE_SPAN)];
+	/** The name a reference at `index` holds: all of it in a code span, in running text without the punctuation after it. */
+	const nameAt = (index: number, name: string) =>
+		spans.some(span => span.index < index && index < span.index + span[0].length)
+			? name
+			: name.replace(PROSE_END, "");
 
 	for (const match of line.matchAll(CONFIG_COMMAND)) {
-		const [reference, verb, key, value] = match;
+		const [reference, read, written, word] = match;
+		const key = nameAt(match.index, read ?? written);
 		if (PLACEHOLDER.test(key)) continue;
-		add(reference, keyProblem(key, verb === "set" ? value : undefined));
+		// After punctuation in running text the next word belongs to the sentence, not to the command.
+		const value = key === written ? word : undefined;
+		add(reference, keyProblem(key, value?.replace(SHELL_QUOTED, "$1$2")));
 	}
 	for (const match of line.matchAll(CFG_PATH)) {
-		const target = parseCfgUrl(match[0]);
-		if (!target || PLACEHOLDER.test(match[1])) continue;
+		const name = nameAt(match.index, match[1]);
+		const target = parseCfgUrl(`cfg://${name}`);
+		if (!target || PLACEHOLDER.test(name)) continue;
 		try {
 			resolveSegments(target.segments);
 		} catch (err) {
-			add(match[0], errorReason(err));
+			add(`cfg://${name}`, errorReason(err));
 		}
 	}
-	for (const match of line.matchAll(CODE_SPAN)) {
+	for (const match of spans) {
 		const pair = KEY_VALUE.exec(match[1]);
 		if (pair && settingLike(pair[1])) add(match[1], keyProblem(pair[1], pair[2]));
 	}
