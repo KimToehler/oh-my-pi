@@ -61,7 +61,9 @@ state is `planned`, `applied`, `merged`, `paused` or `stopped`. Lines are never 
 ## Decisions without the owner
 
 - Budget asks: `skill://review-work/references/standing-answers.md`, section `Standing answers in a goal run`.
-- Every other ask: append `paused`, pause the goal, ask the owner; resume after any answer but Stop.
+  <once-only lines: The goal prompt's lines answer an exhausted plan-review budget and an exhausted F2 budget, each once per review or gate.>
+  <repeating lines: The goal prompt's lines answer every exhausted budget and every ordinary convergence STOP, until a plan review has run three checks beyond its budget or a STOP is marked as the owner's.>
+- Every other ask (<once-only: a second exhaustion, a convergence STOP | repeating: the third further plan-review check, a STOP marked as the owner's, a fix that changes scope, requirements or approach>, an exception, scope or consultation ask, an Override or freeze): append `paused`, pause the goal, ask the owner; resume after any answer but Stop.
 - Stop rules (append `stopped`, pause, report):
   - <a credential or paid service is needed>
   - <the default branch fails its own checks>
@@ -92,4 +94,11 @@ Standing answer: F2 budget: one more fix round
 The roadmap's stop rules, section `Decisions without the owner`.
 ```
 
-Under `## Boundaries`, keep the apply-authorization line and the plan-review line only when the slices are OpenSpec changes the run applies, and the F2 line only when slices go through `review-work` gates. The two standing-answer lines count only when they appear exactly as above, each on its own line.
+Under `## Boundaries`, keep the apply-authorization line and the plan-review line only when the slices are OpenSpec changes the run applies, and the F2 line only when slices go through `review-work` gates. When the owner wants the run to keep fixing, replace the line of that ask by its repeating form:
+
+```
+Standing answer: plan-review budget: Fix every round
+Standing answer: F2 budget: every fix round
+```
+
+A standing-answer line counts only when it appears exactly as above, on its own line.

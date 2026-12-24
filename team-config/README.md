@@ -131,7 +131,7 @@ warnings. The `review` role also drives the generic `reviewer` agent, so this ch
 | `packages/coding-agent/src/prompts/agents/plan-reviewer.md` (outside `team-config/`, omp's built-in definition) | `~/.omp/agent/agents/plan-reviewer.md` | Overwritten, like `agent/**` |
 | `seed/config.yml` | `~/.omp/agent/` | Copied only if missing; your edits are kept |
 
-Among the skills, `goal-roadmap` writes the roadmap and the goal prompt for an autonomous goal run, with the standing answers `review-work` accepts, and points to the workflow rules it relies on instead of restating them.
+Among the skills, `goal-roadmap` writes the roadmap and the goal prompt for an autonomous goal run, with the standing answers `review-work` accepts (once per review or gate by default, repeating when the owner wants the run to keep fixing), and points to the workflow rules it relies on instead of restating them.
 `persona-workshop` grounds personas for an app in quoted web research, writes them with use cases and requirements into the app's `docs/product/`, and walks rendered designs as those personas.
 
 `dependency-updates` keeps a repository's dependencies current from a scheduled run. It merges only where the repository has a `dependency-policy.md` that allows it, and reports otherwise; the skill says what belongs in that file and gives the prompt for the job.

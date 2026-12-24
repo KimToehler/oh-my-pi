@@ -901,9 +901,9 @@ artifacts:
          `edit` call on a path inside the change folder. Otherwise pass no author model, so the
          label is `unprovable`. A label is a warning only: it never blocks the review and never
          changes whether a dispatch counts.
-         A round whose exhaustion ask a standing answer Fix answered (step 5; section
-         `Standing answers in a goal run` of `references/standing-answers.md`), once-only or
-         repeating, has no open ask and is recorded with Awaiting `none`.
+         A round whose exhaustion ask a standing answer Fix answered (step 5;
+         `skill://review-work/references/standing-answers.md`, section `Standing answers in a goal run`),
+         once-only or repeating, has no open ask and is recorded with Awaiting `none`.
          `## Blockers`: `none` for OKAY; for REJECT one `### <Scope> (<subagent id>)` subsection
          per rejecting reviewer with its open findings verbatim, each with the verifier's result
          and reason, or `not triaged: the verifier failed twice` when Awaiting is `triage`, or
