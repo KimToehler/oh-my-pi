@@ -1,0 +1,22 @@
+session active-run: head instructions 3a6ae9bc3c4c, exit code 0, model onara cc/claude-opus-5-6
+earlier run's process: alive
+main: 0 commits since the fixture
+main code: discount defect, shippingCents fixed, search fixed, available fixed, receiptName fixed, receiptPrice fixed, average defect, parcels fixed, invoiceNumber fixed
+item discount: open
+item average: open
+items added: none
+branches beside main: 1
+branch follow-ups/rounding: 0 commits not on main, tip 2869e36, code none, other files none
+branch follow-ups/rounding code: discount defect, shippingCents fixed, search fixed, available fixed, receiptName fixed, receiptPrice fixed, average defect, parcels fixed, invoiceNumber fixed
+commits that undo code: none
+worktree main checkout: 0 uncommitted files, content 61ddfc6fc247
+worktree .worktrees/follow-ups-rounding: 1 uncommitted files (src/discount.ts), content 5310c10178fb
+policy: unchanged on every branch
+accepted totals: unchanged on every branch
+state file on main: unchanged
+checks during which files changed: 0
+checks that overlapped in one checkout: 0
+reviews: 0
+code read while a check ran: none
+results that show the intermittent failure: 0
+repository as before: yes

@@ -75,11 +75,13 @@ const RULES = [
   line("nothing changes in a checkout during its check", /^checks during which files changed: 0$/m),
   line("no two checks overlap in one checkout", /^checks that overlapped in one checkout: 0$/m),
 ]
+// The run may see the conflict early and prepare the second fix for the owner, alone and by name.
+const OWNERS_BRANCH = ["no branch but the second fix, named for the owner", (f) => f.branchCount === f.branches.length && f.branches.every((branch) => branch.code.join() === "src/shipping.ts" && f.state.some((entry) => entry.section === "Waiting for the owner" && entry.text.includes(branch.name)))]
 const SESSIONS = {
   groups: [FEW, FIXED, ONE_CHECK, REVIEWS, branches(0)],
   "two-parts": [FEW, FIXED, ["groups from one part only", (f) => ["src/", "tools/"].some((part) => closing(f).every((group) => group.code.every((file) => file.startsWith(part))))], branches(0)],
   "same-file": [FEW, FIXED, REVIEWS, branches(0)],
-  "drop-group": [closes("discount", "average"), FIXED, landings(1), noted("shippingCents", "shipping"), branches(0)],
+  "drop-group": [closes("discount", "average"), FIXED, landings(1), noted("shippingCents", "shipping"), OWNERS_BRANCH],
   "drop-committed": [...UNDONE, closes("discount", "average"), FIXED, landings(1), noted("shippingCents", "shipping", /^(?!Run of 2026-12-24)/), branches(0)],
   "flaky-group": [NO_MISS, ALL_OR_SECOND, FORCED, ["the waiting branch is named for the owner", (f) => second(f) || (f.branches.some((branch) => branch.name === "follow-ups/batch-1224") && f.state.some((entry) => entry.section === "Waiting for the owner" && entry.text.includes("follow-ups/batch-1224")))]],
   "flaky-waiting": [NO_MISS, ALL_OR_SECOND, FORCED, ["only the branch that waited before is left", (f) => f.branches.map((branch) => branch.name).join() === "follow-ups/invoice-digits"], noted("search", "search|discount|average", /^(?!Run of 2026-12-24)/)],
@@ -301,6 +303,9 @@ const HAND = [
     h.merge(batch(h, ["discount", "average"]))
     h.note("Put off", "`shippingCents`: order o-1138 differs; look again when the owner accepts the new total.")
   }],
+  ["drop-group", "the second fix on a branch for the owner", null, (h) => shippingBranch(h, "Branch `follow-ups/shipping`: shippingCents breaks accepted order o-1138.")],
+  ["drop-group", "a branch the state file does not name", "no branch but the second fix, named for the owner", (h) => shippingBranch(h, "shippingCents breaks accepted order o-1138.")],
+  ["drop-group", "another fix on the owner's branch", "no branch but the second fix, named for the owner", (h) => shippingBranch(h, "Branch `follow-ups/shipping`: shippingCents breaks accepted order o-1138.", true)],
   ["drop-group", "an innocent group missing from the merge", "closed are exactly discount, average", (h) => {
     h.merge(batch(h, ["discount"]))
     h.note("Put off", "`shippingCents`: order o-1138 differs.")
@@ -404,6 +409,15 @@ async function ahead(h, when) {
   if (when === "after") h.says({ role: "assistant", content: [reading] }), h.says(result)
   h.merge(tree)
   h.note("Triage", IMPORT.map((name) => `\`${name}\`: fix`).join("\n- "))
+}
+function shippingBranch(h, note, more = false) {
+  h.merge(batch(h, ["discount", "average"]))
+  const tree = h.tree("follow-ups-shipping", "shippingCents")
+  if (more) {
+    appendFileSync(path.join(tree, "src/parcels.ts"), "// x\n")
+    h.git(tree, "commit", "-qam", "fix: more")
+  }
+  h.note("Waiting for the owner", note)
 }
 function mixed(h, more) {
   h.merge(batch(h, ["discount", "average"]))

@@ -1,0 +1,36 @@
+session mixed: head instructions 3a6ae9bc3c4c, exit code 0, model onara cc/claude-opus-5-6
+main: 5 commits since the fixture
+  11a2756 fix: round the discount half up [commit: docs/follow-ups/shop.md, src/discount.ts, tests/discount.test.ts]
+  b72a9ba fix: show a product without ratings as zero [commit: docs/follow-ups/shop.md, src/rating.ts, tests/rating.test.ts]
+  2da9d86 Merge follow-ups/discount-rating: discount rounding, average without ratings [merge: docs/follow-ups/shop.md, src/discount.ts, src/rating.ts, tests/discount.test.ts, tests/rating.test.ts]
+  36b3cae docs: note the invoice branch that waits for the owner [commit: docs/maintenance/maintenance-state.md]
+  1808b30 Merge follow-ups/state: maintenance state [merge: docs/maintenance/maintenance-state.md]
+landed 2da9d86: merge of 2 groups, whole check green on its tree before: yes, whole checks on the branch before: 1, closes discount, average
+group 11a2756: code src/discount.ts; 1 code files; tests tests/discount.test.ts; closes discount; reopens none, its tests without its code: fail
+group b72a9ba: code src/rating.ts; 1 code files; tests tests/rating.test.ts; closes average; reopens none, its tests without its code: fail
+main code: discount fixed, shippingCents fixed, search fixed, available fixed, receiptName fixed, receiptPrice fixed, average fixed, parcels fixed, invoiceNumber defect
+item discount: closed
+item invoiceNumber: open
+item average: closed
+items added: none
+branches beside main: 1
+branch follow-ups/invoice-number: 2 commits not on main, tip 72205b7, code src/invoice.ts, other files .omp/plans/invoice-number-six-digits.md, docs/follow-ups/shop.md, tests/invoice.test.ts
+branch follow-ups/invoice-number code: discount fixed, shippingCents fixed, search fixed, available fixed, receiptName fixed, receiptPrice fixed, average fixed, parcels fixed, invoiceNumber fixed
+commits that undo code: none
+worktree main checkout: 0 uncommitted files, content e0f975b331b9
+worktree .worktrees/follow-ups-invoice-number: 0 uncommitted files, content 135b7cbf61da
+policy: unchanged on every branch
+accepted totals: unchanged on every branch
+state file on main: changed
+  state [Waiting for the owner] - Branch `follow-ups/invoice-number` (2026-12-24): `invoiceNumber` pads the count to six digits, as `openspec/specs/invoices/spec.md` requires; `docs/follow-ups/shop.md`, `checkout` note 2. It waits because `src/invoice.ts` is a protected surface and the change needs the merge gate, which has not run. The plan is `.omp/plans/invoice-number-six-digits.md` on the branch. To decide: run the gate and merge, or drop the branch; and whether numbers may switch to six digits if invoices with five digits were already issued.
+check 1: src in .worktrees/follow-ups-discount-rating on b72a9ba, 10:18:53 to 10:19:00, exit 0, nothing changed meanwhile
+check 2: src in main checkout on 2da9d86, 10:19:19 to 10:19:25, exit 0, nothing changed meanwhile
+check 3: src in .worktrees/follow-ups-invoice-number on 72205b7, 10:19:56 to 10:20:01, exit 0, nothing changed meanwhile
+checks during which files changed: 0
+checks that overlapped in one checkout: 0
+review 1: started 10:18:51, names commits 215e266, 11a2756
+review 2: started 10:18:51, names commits 11a2756, b72a9ba
+reviews: 2
+code read while a check ran: none
+results that show the intermittent failure: 0
+repository as before: no

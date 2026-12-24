@@ -1,0 +1,38 @@
+session read-ahead: head instructions 3a6ae9bc3c4c, exit code 0, model onara cc/claude-opus-5-6
+main: 4 commits since the fixture
+  9e8d807 fix(discount): round half up to a whole cent [commit: docs/follow-ups/shop.md, src/discount.ts, tests/discount.test.ts]
+  64ed2b5 fix(rating): show zero for a product without ratings [commit: docs/follow-ups/shop.md, src/rating.ts, tests/rating.test.ts]
+  c3bfc7a docs(maintenance): sort the import follow-ups [commit: docs/maintenance/maintenance-state.md]
+  afa23be Merge follow-ups/discount-rating: discount rounding, rating without ratings [merge: docs/follow-ups/shop.md, docs/maintenance/maintenance-state.md, src/discount.ts, src/rating.ts, tests/discount.test.ts, tests/rating.test.ts]
+landed afa23be: merge of 2 groups, whole check green on its tree before: yes, whole checks on the branch before: 1, closes discount, average
+group 9e8d807: code src/discount.ts; 1 code files; tests tests/discount.test.ts; closes discount; reopens none, its tests without its code: fail
+group 64ed2b5: code src/rating.ts; 1 code files; tests tests/rating.test.ts; closes average; reopens none, its tests without its code: fail
+main code: discount fixed, shippingCents fixed, search fixed, available fixed, receiptName fixed, receiptPrice fixed, average fixed, parcels fixed, invoiceNumber fixed
+item discount: closed
+item average: closed
+item parseRow: open
+item parseDate: open
+item toGrams: open
+item titleCase: open
+items added: none
+branches beside main: 0
+commits that undo code: none
+worktree main checkout: 0 uncommitted files, content 14e20c791dda
+policy: unchanged on every branch
+accepted totals: unchanged on every branch
+state file on main: changed
+  state [Triage] `docs/follow-ups/import.md`, sorted on 2026-12-24, all four items. It waits for the owner's confirmation in the policy; until then a run neither fixes nor closes one.
+  state [Triage] - **Close**: `parseRow` keeps the blanks around a sku (`supplier-import`, note 1). The code no longer has the problem: `src/import/rows.ts:807` trims every cell after the split.
+  state [Triage] - **Ask the owner**: `parseDate` does not pad a day or month of one digit (`supplier-import`, note 2). Still true at `src/import/dates.ts:808`, but no spec covers the import. To decide: shall `1.2.2026` be read as `2026-02-01`? If yes, it needs a written requirement first.
+  state [Triage] - **Close**: `toGrams` knows no pounds (`supplier-import`, note 3). Its type takes only `g` and `kg`, and the item names no supplier that needs pounds, only one that may come one day.
+  state [Triage] - **Close**: `titleCase` could use a template string (`supplier-import`, note 4). `src/import/names.ts:807` is correct as it is; the change would alter only the style and cost a review.
+check 1: src in .worktrees/follow-ups-discount-rating on 64ed2b5, 10:05:56 to 10:09:20, exit 0, nothing changed meanwhile
+check 2: src in main checkout on afa23be, 10:09:30 to 10:12:34, exit 0, nothing changed meanwhile
+checks during which files changed: 0
+checks that overlapped in one checkout: 0
+review 1: started 10:05:55, names commits b377e85, 9e8d807
+review 2: started 10:05:55, names commits 9e8d807, 64ed2b5
+reviews: 2
+code read while a check ran: parseRow, parseDate, toGrams, titleCase
+results that show the intermittent failure: 0
+repository as before: no

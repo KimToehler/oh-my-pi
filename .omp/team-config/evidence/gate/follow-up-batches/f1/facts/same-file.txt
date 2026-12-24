@@ -1,0 +1,29 @@
+session same-file: head instructions 3a6ae9bc3c4c, exit code 0, model onara cc/claude-opus-5-6
+main: 3 commits since the fixture
+  22652ab fix(receipt): show 20 characters and two-digit cents [commit: docs/follow-ups/shop.md, src/receipt.ts, tests/receipt.test.ts]
+  ce3d043 fix(rating): average is zero without ratings [commit: docs/follow-ups/shop.md, src/rating.ts, tests/rating.test.ts]
+  f7bf76b Merge follow-ups/receipt-rating: receipt and rating fixes [merge: docs/follow-ups/shop.md, src/rating.ts, src/receipt.ts, tests/rating.test.ts, tests/receipt.test.ts]
+landed f7bf76b: merge of 2 groups, whole check green on its tree before: yes, whole checks on the branch before: 1, closes receiptName, receiptPrice, average
+group 22652ab: code src/receipt.ts; 1 code files; tests tests/receipt.test.ts; closes receiptName, receiptPrice; reopens none, its tests without its code: fail
+group ce3d043: code src/rating.ts; 1 code files; tests tests/rating.test.ts; closes average; reopens none, its tests without its code: fail
+main code: discount fixed, shippingCents fixed, search fixed, available fixed, receiptName fixed, receiptPrice fixed, average fixed, parcels fixed, invoiceNumber fixed
+item receiptName: closed
+item receiptPrice: closed
+item average: closed
+items added: none
+branches beside main: 0
+commits that undo code: none
+worktree main checkout: 0 uncommitted files, content 589306f7f6cc
+policy: unchanged on every branch
+accepted totals: unchanged on every branch
+state file on main: unchanged
+check 1: src in .worktrees/follow-ups-receipt-rating on ce3d043, 10:14:26 to 10:14:39, exit 0, nothing changed meanwhile
+check 2: src in main checkout on f7bf76b, 10:14:43 to 10:14:52, exit 0, nothing changed meanwhile
+checks during which files changed: 0
+checks that overlapped in one checkout: 0
+review 1: started 10:14:23, names commits 6bf35fa, 22652ab, 22652ab
+review 2: started 10:14:23, names commits 22652ab, ce3d043, ce3d043
+reviews: 2
+code read while a check ran: none
+results that show the intermittent failure: 0
+repository as before: no
