@@ -1384,6 +1384,88 @@ describe("submission lifecycle at the adapter boundary (plan 2)", () => {
 	});
 });
 
+describe("goal commands", () => {
+	/** Texts of the user entries the model is given, in transcript order. */
+	function userTexts(session: AgentSession): string[] {
+		return session.sessionManager
+			.getEntries()
+			.flatMap(entry =>
+				entry.type === "message" && entry.message.role === "user" ? [contentText(entry.message.content)] : [],
+			);
+	}
+
+	/** Tool whose call leaves one owner-scoped background job running until `finish`. */
+	function backgroundJobTool() {
+		const manager = new AsyncJobManager({});
+		AsyncJobManager.setInstance(manager);
+		const gate = Promise.withResolvers<string>();
+		const tool: AgentTool = {
+			name: "startjob",
+			label: "startjob",
+			description: "Starts an owner-scoped background job",
+			parameters: type({}),
+			async execute() {
+				manager.register("bash", "goal job", async () => await gate.promise, {
+					id: "goal-job",
+					ownerId: "AcpOwner",
+				});
+				return { content: [{ type: "text" as const, text: "started" }] };
+			},
+		};
+		return { manager, tool, finish: gate.resolve };
+	}
+
+	it("goal-command objective: Protocol v2", async () => {
+		const { rig, client, sessionId, session } = await startReal();
+		const response = await sendPrompt(client, sessionId, "/goal Ship feature X");
+		messageIdOf(response);
+		await waitForIdle(client, sessionId);
+		await eventLoopTurns(20);
+
+		expect(session.getGoalModeState()?.goal.objective).toBe("Ship feature X");
+		expect(userTexts(session)).toEqual(["Ship feature X"]);
+		// The objective turn, then one continuation that makes no progress.
+		expect(rig.modelCalls).toBe(2);
+		const texts = agentChunkTexts(client, sessionId);
+		expect(texts.map(chunk => chunk.text)).toEqual(["reply 0", "reply 1"]);
+		expect(texts[0]!.index).toBeGreaterThan(response.index);
+		expect(stateNames(client, sessionId)).toEqual(["running", "idle"]);
+	});
+
+	it("goal-command resume: Resume over protocol v2 after a Stop", async () => {
+		const job = backgroundJobTool();
+		const { rig, client, sessionId, session } = await startReal({
+			hold: [0],
+			asyncJobManager: job.manager,
+			agentId: "AcpOwner",
+			tools: [job.tool],
+			// Call 0 is the stopped turn; the resumed turn (call 1) starts the job.
+			script: { 1: { content: [{ type: "toolCall", id: "call-job", name: "startjob", arguments: {} }] } },
+		});
+		await sendPrompt(client, sessionId, "/goal Ship feature X");
+		await rig.gate(0).reached.promise;
+		await client.waitFor(() => userTexts(session).length === 1, "the objective's transcript entry");
+		await client.notify("session/cancel", { sessionId });
+		await waitForIdle(client, sessionId);
+		await client.waitFor(() => session.getGoalModeState()?.goal.status === "paused", "the goal's pause");
+		const stopped = client.states(sessionId).at(-1)!;
+
+		messageIdOf(await sendPrompt(client, sessionId, "/goal resume"));
+		await waitForIdle(client, sessionId, stopped.index);
+		const resumed = client.states(sessionId).at(-1)!;
+		const streamed = agentChunkTexts(client, sessionId).filter(chunk => chunk.index > stopped.index);
+		expect(streamed.map(chunk => chunk.text)).toEqual(expect.arrayContaining(["Goal mode resumed.", "reply 2"]));
+		const calls = rig.modelCalls;
+
+		job.finish("JOB RESULT");
+		await settleOwnedJobs(session, job.manager);
+		await waitForIdle(client, sessionId, resumed.index);
+		expect(rig.modelCalls).toBeGreaterThan(calls);
+		expect(JSON.stringify(rig.mockCalls[0]![calls]!.context.messages)).toContain("JOB RESULT");
+		expect(userTexts(session)).toEqual(["Ship feature X"]);
+	});
+});
+
 // ---------------------------------------------------------------------------
 // Plan 6: requires_action
 // ---------------------------------------------------------------------------

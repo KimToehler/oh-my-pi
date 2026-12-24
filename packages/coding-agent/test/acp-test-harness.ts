@@ -42,6 +42,7 @@ import type {
 	RoleModelCycle,
 	UsageFallbackConfirmation,
 } from "@oh-my-pi/pi-coding-agent/session/agent-session";
+import type { PromptOptions } from "@oh-my-pi/pi-coding-agent/session/agent-session-types";
 import type { NewSessionOptions } from "@oh-my-pi/pi-coding-agent/session/session-entries";
 import type { CustomMessage } from "@oh-my-pi/pi-coding-agent/session/messages";
 import { closeSessionIndex } from "@oh-my-pi/pi-coding-agent/session/session-index";
@@ -369,10 +370,24 @@ export class FakeAgentSession {
 		return [...this.#listeners];
 	}
 
-	async prompt(text: string, options?: { images?: unknown[]; streamingBehavior?: string }): Promise<boolean> {
+	/**
+	 * Admits a prompt as `AgentSession` does: `canSubmit` can still drop it, a steer into a live run is queued,
+	 * and `onPromptAdmitted` comes before the turn's first event.
+	 */
+	async prompt(
+		text: string,
+		options?: Pick<PromptOptions, "images" | "streamingBehavior" | "canSubmit" | "onPromptAdmitted">,
+	): Promise<boolean> {
+		if (options?.canSubmit?.() === false) return true;
+		if (this.isStreaming && options?.streamingBehavior === "steer") {
+			this.steerCalls.push({ text, images: options.images ?? [] });
+			options.onPromptAdmitted?.();
+			return true;
+		}
 		this.promptCalls.push(text);
 		this.promptImages.push(options?.images ?? []);
 		this.isStreaming = true;
+		options?.onPromptAdmitted?.();
 		this.promptEntered.resolve();
 		await this.promptGate;
 		this.sessionManager.appendMessage({ role: "user", content: text, timestamp: Date.now() });

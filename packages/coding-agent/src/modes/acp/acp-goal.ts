@@ -71,6 +71,8 @@ export interface AcpGoalActorOptions {
 	announce: () => Promise<void>;
 	/** Runs after every reattach, once the final goal state is in place; also deferred ones. */
 	onReconciled: () => Promise<void>;
+	/** A goal command let the goal work on: agent-initiated turns an earlier Stop held back may start again. */
+	onWorkReleased: () => void;
 }
 
 /**
@@ -121,6 +123,7 @@ class PromptAdmission implements AcpPromptAdmission {
 	/** The prompt must not be submitted: the entry saw its ownership lost. */
 	refused = false;
 	#released = false;
+	#releaseContinuation: (() => void) | undefined;
 	readonly #release: (admission: PromptAdmission) => void;
 	readonly #owns: (stamp: Stamp, withModes: boolean) => boolean;
 
@@ -144,15 +147,27 @@ class PromptAdmission implements AcpPromptAdmission {
 		return this.entryOwned() && !this.#owns(this.stamp, true);
 	}
 
+	/** Whether the prompt may still be submitted: no Stop, mode change or session change landed since admission. */
+	owned(): boolean {
+		return !this.refused && !this.stopped && this.#owns(this.stamp, true);
+	}
+
 	confirm(): boolean {
-		const ok = !this.refused && !this.stopped && this.#owns(this.stamp, true);
+		const ok = this.owned();
 		this.release();
 		return ok;
+	}
+
+	/** Keep goal continuation held back until this admission is released: its prompt is the goal's first turn. */
+	holdContinuation(release: () => void): void {
+		if (this.#released) release();
+		else this.#releaseContinuation = release;
 	}
 
 	release(): void {
 		if (this.#released) return;
 		this.#released = true;
+		this.#releaseContinuation?.();
 		this.#release(this);
 	}
 }
@@ -403,8 +418,17 @@ export class AcpGoalActor {
 				await this.#leave({ ...admission.stamp, scope: "transcript" });
 				return { message: "Goal paused." };
 			}
-			const result = await this.#host.runCommand(args, { queued: true });
+			const limited = this.#session.getGoalModeState()?.goal.status === "budget-limited";
+			const result = await this.#host.runCommand(args, {
+				queued: true,
+				onFirstTurnReserved: release => admission.holdContinuation(release),
+			});
 			this.#selectAfterCommand(sub, result);
+			if (result.prompt !== undefined) admission.transition = "created";
+			else if (sub === "resume" || (limited && this.#session.getGoalModeState()?.goal.status === "active")) {
+				admission.transition = "resumed";
+				if (!admission.stopped) this.#options.onWorkReleased();
+			}
 			return result;
 		});
 	}

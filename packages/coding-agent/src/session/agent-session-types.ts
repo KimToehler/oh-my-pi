@@ -585,6 +585,12 @@ export interface PromptOptions {
 	 */
 	onPromptAdmitted?: () => void;
 	/**
+	 * Asked synchronously right before this prompt starts its turn or is queued, after its attachments were prepared.
+	 * `false` drops the prompt as an abort during that preparation does. One submission can ask more than once, so it
+	 * must have no side effects.
+	 */
+	canSubmit?: () => boolean;
+	/**
 	 * Reports where this submission ended up, exactly once, possibly after
 	 * `prompt()` resolved (a queued steer reports at insertion or removal).
 	 * Supported only with `streamingBehavior` absent or `"steer"`; `"followUp"`

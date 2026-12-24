@@ -1704,19 +1704,58 @@ export class AcpAgent implements Agent {
 		try {
 			options.onSubmissionOutcome?.({ kind: "command" });
 			const result = await this.#runBuiltin(record, promptTurn, builtin, false, goalCommand);
-			if (!result || promptTurn?.work.cancelRequested) return;
+			if (!result || !promptTurn || promptTurn.work.cancelRequested) return;
 			if ("prompt" in result) {
-				await record.session.prompt(result.prompt, { images, streamingBehavior: "steer" });
-				return;
+				const baseline = new Set(record.extensionUserMessageTasks);
+				const { admitted, agentInvoked } = await this.#submitGoalPrompt(record, goalCommand, result.prompt, images);
+				if (!admitted) {
+					if (ownsForeground && this.#turnOf(record) === promptTurn && !promptTurn.settled) {
+						this.#finishPrompt(record, { stopReason: "cancelled" });
+					} else {
+						logger.debug("ACP goal prompt dropped: a Stop or mode change overtook it", {
+							sessionId: record.protocolSessionId,
+						});
+					}
+					return;
+				}
+				// An agent turn ends the prompt with its own `agent_end`; an objective naming a local command has none.
+				if (agentInvoked) return;
+				await this.#waitForExtensionUserMessages(record, baseline);
+				await this.#waitForPromptEventHandlers(record);
+			} else {
+				// No turn of its own reports the context the command may have changed.
+				await this.#emitUsageUpdate(record);
 			}
-			// No turn follows a command without a prompt, so report the context it may have changed here.
-			await this.#emitUsageUpdate(record);
 			if (!ownsForeground) return;
-			if (!(await this.#awaitSteeredBuiltins(record, promptTurn?.work, true))) return;
-			this.#finishPrompt(record, { stopReason: "end_turn" });
+			// A resumed or reactivated goal continues inside this prompt, which ends once the goal's turns did.
+			await this.#finishPromptWhenQuiescent(record, promptTurn.work, Symbol("acp-goal-command"));
 		} finally {
 			goalCommand.release();
 		}
+	}
+
+	/**
+	 * Submit the first turn of a goal command. The session asks the command's admission right before the turn starts
+	 * or is queued, so a Stop or mode change that lands while the prompt is prepared drops it.
+	 */
+	async #submitGoalPrompt(
+		record: ManagedSessionRecord,
+		goalCommand: AcpGoalCommandAdmission,
+		prompt: string,
+		images: AgentImageContent[],
+	): Promise<{ admitted: boolean; agentInvoked: boolean }> {
+		let admitted = false;
+		const agentInvoked = await record.session.prompt(prompt, {
+			images,
+			streamingBehavior: "steer",
+			canSubmit: () => !this.#isClosed(record) && goalCommand.owned(),
+			onPromptAdmitted: () => {
+				admitted = true;
+				record.cancelLatched = false;
+				goalCommand.release();
+			},
+		});
+		return { admitted, agentInvoked };
 	}
 
 	/**
@@ -2573,6 +2612,9 @@ export class AcpAgent implements Agent {
 					this.#trackLifetimeDelivery(record, "goal_updated", "mode_update", () =>
 						record.goal.syncAgentModeChange(),
 					),
+				onWorkReleased: () => {
+					record.cancelLatched = false;
+				},
 			}),
 			goalUnsubscribe: undefined,
 			runningBuiltins: new Set(),

@@ -7763,6 +7763,7 @@ describe("ACP agent", () => {
 				selectValues: () => new Map(),
 				announce: async () => {},
 				onReconciled: async () => {},
+				onWorkReleased: () => {},
 			});
 			await session.goalRuntime.createGoal({ objective: "A" }, { origin: "host" });
 			expect(session.goalModeState?.goal.status).toBe("active");
@@ -7832,6 +7833,141 @@ describe("ACP agent", () => {
 				expect(rig.session.goalModeState?.goal.status).toBe("active");
 				return rig;
 			}
+
+			/** Continuation turns run `turns` in order, the last one repeatedly; returns the submitted message types. */
+			function scriptContinuations(session: FakeAgentSession, turns: Array<() => void | Promise<void>>): string[] {
+				const submitted: string[] = [];
+				session.promptCustomMessage = async message => {
+					const turn = turns[Math.min(submitted.length, turns.length - 1)]!;
+					submitted.push(message.customType);
+					session.isStreaming = true;
+					await turn();
+					session.isStreaming = false;
+					return true;
+				};
+				return submitted;
+			}
+
+			/** Whether `pending` is still open after several event-loop turns. */
+			async function staysOpen(pending: Promise<unknown>): Promise<boolean> {
+				let settled = false;
+				void pending.finally(() => {
+					settled = true;
+				});
+				await eventLoopTurns(20);
+				return !settled;
+			}
+
+			it("goal-command objective: Objective creates the goal and runs once", async () => {
+				const { harness, sessionId, session } = await goalHarness();
+				const continuationGate = Promise.withResolvers<void>();
+				const continuations = scriptContinuations(session, [
+					async () => {
+						await continuationGate.promise;
+						emitTurn(session, "continued");
+					},
+				]);
+				const image = { type: "image" as const, data: "aGVsbG8=", mimeType: "image/png" };
+
+				const prompt = harness.agent.prompt({
+					sessionId,
+					prompt: [{ type: "text", text: "/goal Ship feature X" }, image],
+				});
+				expect(await staysOpen(prompt)).toBe(true);
+				expect(continuations).toEqual(["goal-continuation"]);
+				expect(lastModeNotification(harness, sessionId)).toBe("goal");
+				continuationGate.resolve();
+
+				expect((await prompt).stopReason).toBe("end_turn");
+				expect(session.goalModeState?.goal).toMatchObject({ objective: "Ship feature X", status: "active" });
+				expect(session.promptCalls).toEqual(["Ship feature X"]);
+				expect(session.promptImages).toEqual([[image]]);
+				expect(session.steerCalls).toEqual([]);
+				expect(continuations).toEqual(["goal-continuation"]);
+				expect(textChunks(harness, sessionId)).toEqual(["pong", "continued"]);
+				harness.abortController.abort();
+			});
+
+			it("goal-command objective: Armed Goal mode", async () => {
+				const { harness, sessionId, session } = await goalHarness();
+				await harness.agent.setSessionMode({ sessionId, modeId: "goal" });
+				endTurnsWithoutProgress(session);
+
+				await say(harness, sessionId, "/goal Ship feature X");
+				expect((await say(harness, sessionId, "also update the docs")).stopReason).toBe("end_turn");
+
+				expect(session.promptCalls).toEqual(["Ship feature X", "also update the docs"]);
+				expect(session.goalModeState?.goal).toMatchObject({ objective: "Ship feature X", status: "active" });
+				harness.abortController.abort();
+			});
+
+			it("goal-command resume: Resume a goal reopened with its session", async () => {
+				const { harness, sessionId, reopened } = await reopenPausedGoal();
+				const turnGate = Promise.withResolvers<void>();
+				const continuations = scriptContinuations(reopened, [
+					async () => {
+						await turnGate.promise;
+						emitTurn(reopened, "resumed work");
+					},
+				]);
+				const before = textChunks(harness, sessionId).length;
+
+				const prompt = harness.agent.prompt({ sessionId, prompt: [{ type: "text", text: "/goal resume" }] });
+				expect(await staysOpen(prompt)).toBe(true);
+				expect(continuations).toEqual(["goal-continuation"]);
+				turnGate.resolve();
+
+				expect((await prompt).stopReason).toBe("end_turn");
+				expect(textChunks(harness, sessionId).slice(before)).toEqual(["Goal mode resumed.", "resumed work"]);
+				expect(reopened.goalModeState?.goal).toMatchObject({ objective: "Persisted objective", status: "active" });
+				expect(lastModeNotification(harness, sessionId)).toBe("goal");
+				harness.abortController.abort();
+			});
+
+			it("goal-command resume: Budget raised above the limit", async () => {
+				const { harness, sessionId, session } = await activeGoal();
+				session.goalRuntime.onTurnStart("spent", { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 });
+				session.goalUsageTokens = 30;
+				await session.goalRuntime.onBudgetMutated(20);
+				expect(session.goalModeState?.goal.status).toBe("budget-limited");
+				const turnGate = Promise.withResolvers<void>();
+				const continuations = scriptContinuations(session, [
+					async () => {
+						await turnGate.promise;
+						emitTurn(session, "more work");
+					},
+				]);
+				const before = textChunks(harness, sessionId).length;
+
+				const prompt = harness.agent.prompt({ sessionId, prompt: [{ type: "text", text: "/goal budget off" }] });
+				expect(await staysOpen(prompt)).toBe(true);
+				expect(continuations).toEqual(["goal-continuation"]);
+				turnGate.resolve();
+
+				expect((await prompt).stopReason).toBe("end_turn");
+				expect(textChunks(harness, sessionId).slice(before)).toEqual(["Goal budget cleared.", "more work"]);
+				expect(session.goalModeState?.goal.status).toBe("active");
+				harness.abortController.abort();
+			});
+
+			it("goal-command resume: Automatic continuation turned off", async () => {
+				const { harness, sessionId, reopened } = await reopenPausedGoal();
+				cfgGoalContinuationModes.set(Settings.instance, []);
+
+				expect(await say(harness, sessionId, "/goal resume")).toEqual({
+					stopReason: "end_turn",
+					reply: "Goal mode resumed.",
+				});
+				expect(reopened.goalModeState?.goal.status).toBe("active");
+				await eventLoopTurns(10);
+				expect(reopened.promptCalls).toEqual([]);
+				expect(reopened.customMessages).toEqual([]);
+
+				await say(harness, sessionId, "go on");
+				expect(reopened.promptCalls).toEqual(["go on"]);
+				expect(reopened.goalModeState?.goal.status).toBe("active");
+				harness.abortController.abort();
+			});
 
 			it("goal-command answers: Budget, show and drop", async () => {
 				const { harness, sessionId, session } = await activeGoal();

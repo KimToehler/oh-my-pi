@@ -12252,6 +12252,7 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 				audios: options?.audios,
 				onPromptQueued: options?.onPromptQueued,
 				onPromptAdmitted: onPromptQueuedAdmitted,
+				canSubmit: options?.canSubmit,
 				onSubmissionOutcome: options?.onSubmissionOutcome,
 				preparedInput: input,
 				promptGeneration: queueGeneration,
@@ -12305,7 +12306,7 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 		// would dispatch a brand-new turn as if the abort never happened. Drop the
 		// prompt here instead — same contract as #promptWithMessage's own
 		// generation-race checks further down.
-		if (this.#promptGeneration !== preflightGeneration) {
+		if (this.#promptGeneration !== preflightGeneration || options?.canSubmit?.() === false) {
 			outcome.sessionClaimed = false;
 			reportSubmissionOutcome(options?.onSubmissionOutcome, { kind: "dropped" });
 			this.#reportDroppedPrompt(typedText, options, followUps);
@@ -12336,6 +12337,7 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 				preprocessed: { images: normalizedImages },
 				preparedInput: input,
 				onPromptAdmitted: onPromptQueuedAdmitted,
+				canSubmit: options?.canSubmit,
 				onSubmissionOutcome: options?.onSubmissionOutcome,
 				onPromptQueued: options?.onPromptQueued,
 			});
@@ -13753,6 +13755,8 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 			preprocessed?: { images?: ImageContent[] };
 			/** Called synchronously once the message is pushed onto its queue. See {@link PromptOptions.onPromptAdmitted}. */
 			onPromptAdmitted?: () => void;
+			/** Drops the message when it returns false. See {@link PromptOptions.canSubmit}. */
+			canSubmit?: () => boolean;
 			/** Outcome callback for a steer-mode user message; see {@link PromptOptions.onSubmissionOutcome}. */
 			onSubmissionOutcome?: (outcome: SubmissionOutcome) => void;
 			/** Called synchronously with the messages pushed onto the queue. See {@link PromptOptions.onPromptQueued}. */
@@ -13836,7 +13840,8 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 		}
 		if (
 			(mode !== "aside" && this.#sessionGeneration !== sessionGeneration) ||
-			(options?.promptGeneration !== undefined && this.#promptGeneration !== options.promptGeneration)
+			(options?.promptGeneration !== undefined && this.#promptGeneration !== options.promptGeneration) ||
+			options?.canSubmit?.() === false
 		) {
 			// Nothing was created or registered yet: report the drop straight to the caller.
 			reportSubmissionOutcome(options?.onSubmissionOutcome, { kind: "dropped" });

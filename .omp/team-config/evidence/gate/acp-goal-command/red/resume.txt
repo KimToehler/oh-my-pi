@@ -1,0 +1,53 @@
+RED for task 2.1, on the code of group 1. 'Automatic continuation turned off' is baseline-pass here; its RED on the source before the change follows below.
+Source under packages/coding-agent/src: equal to 94e5faf110
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-agent.test.ts packages/coding-agent/test/acp-v2.test.ts -t "goal-command resume:"
+exit code: 1
+
+error: expect(received).toEqual(expected)
+- ExpectArrayContaining {}
++ [
++   "Goal mode resumed.",
++ ]
+- Expected  - 1
++ Received  + 3
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1457:45)
+(fail) goal commands > goal-command resume: Resume over protocol v2 after a Stop [243.67ms]
+error: expect(received).toBe(expected)
+Expected: true
+Received: false
+      at <anonymous> (packages/coding-agent/test/acp-agent.test.ts:7916:37)
+(fail) ACP agent > ACP Goal mode > goal commands > goal-command resume: Resume a goal reopened with its session [12.40ms]
+error: expect(received).toBe(expected)
+Expected: true
+Received: false
+      at <anonymous> (packages/coding-agent/test/acp-agent.test.ts:7943:37)
+(fail) ACP agent > ACP Goal mode > goal commands > goal-command resume: Budget raised above the limit [4.53ms]
+ 1 pass
+ 3 fail
+
+----
+RED on the source before the change
+Source under packages/coding-agent/src: equal to 224553ad15
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-agent.test.ts packages/coding-agent/test/acp-v2.test.ts -t "goal-command resume:"
+exit code: 1
+
+(fail) goal commands > goal-command resume: Resume over protocol v2 after a Stop [20017.61ms]
+error: expect(received).toBe(expected)
+Expected: true
+Received: false
+      at <anonymous> (packages/coding-agent/test/acp-agent.test.ts:7916:37)
+(fail) ACP agent > ACP Goal mode > goal commands > goal-command resume: Resume a goal reopened with its session [16.66ms]
+error: expect(received).toBe(expected)
+Expected: true
+Received: false
+      at <anonymous> (packages/coding-agent/test/acp-agent.test.ts:7943:37)
+(fail) ACP agent > ACP Goal mode > goal commands > goal-command resume: Budget raised above the limit [7.71ms]
+error: expect(received).toEqual(expected)
+-   "reply": "Goal mode resumed.",
++   "reply": "Goal mode is not available in this mode.",
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-agent.test.ts:7957:59)
+(fail) ACP agent > ACP Goal mode > goal commands > goal-command resume: Automatic continuation turned off [5.13ms]
+ 0 pass
+ 4 fail
