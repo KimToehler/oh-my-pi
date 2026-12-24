@@ -1,0 +1,7 @@
+{
+  "name": "wordtally",
+  "version": "0.3.0",
+  "type": "module",
+  "bin": { "wordtally": "src/cli.ts" },
+  "scripts": { "test": "bun test" }
+}

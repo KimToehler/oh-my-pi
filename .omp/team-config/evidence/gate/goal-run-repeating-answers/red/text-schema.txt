@@ -1,0 +1,11 @@
+ok the reviewer briefs and scope paragraphs are byte-identical to 15dc085354
+ok the delta brief are byte-identical to 15dc085354
+ok step 5, budget spent names the reference
+ok step 6 names the reference
+FAIL step 7 names the reference
+FAIL the resume paragraph names the reference
+FAIL step 5 holds both plan-review lines
+FAIL step 5 gives the owner the ask from three beyond the budget on
+FAIL the resume paragraph covers a record beyond the budget
+schema: 5 checks fail
+exit 1

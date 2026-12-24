@@ -1,0 +1,13 @@
+ok SKILL.md holds: Standing answer: plan-review budget: Fix
+ok template.md holds: Standing answer: plan-review budget: Fix
+ok SKILL.md holds: Standing answer: F2 budget: one more fix round
+ok template.md holds: Standing answer: F2 budget: one more fix round
+FAIL SKILL.md holds: Standing answer: plan-review budget: Fix every round
+FAIL template.md holds: Standing answer: plan-review budget: Fix every round
+FAIL SKILL.md holds: Standing answer: F2 budget: every fix round
+FAIL template.md holds: Standing answer: F2 budget: every fix round
+ok the prompt skeleton carries the once-only lines alone
+FAIL the README names both kinds
+FAIL the spec's Purpose covers an ordinary STOP
+goal: 6 checks fail
+exit 1
