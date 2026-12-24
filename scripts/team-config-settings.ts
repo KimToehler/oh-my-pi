@@ -20,15 +20,26 @@ import { BUILT_IN_PLAN_REVIEWER, readBuiltInPlanReviewer } from "./team-config-m
 const KEY = "[A-Za-z][A-Za-z0-9_]*(?:\\.[A-Za-z0-9_]+)*";
 /** One shell word: bare characters and quoted parts, whose quotes the shell removes before omp sees the value. */
 const SHELL_WORD = "(?:'[^'`]*'|\"[^\"`]*\"|[^\\s`])+";
-const CONFIG_COMMAND = new RegExp(`omp config (get|set) (${KEY})(?: (${SHELL_WORD}))?`, "g");
+/** A key or path up to a character that delimits it (`:` starts a line selector of `read`), never only its valid start. */
+const NAME = "[^\\s`\"'<>()[\\]{}|:]*";
+const CONFIG_COMMAND = new RegExp(
+	`omp config (?:get ([A-Za-z]${NAME})|set ([A-Za-z]${NAME})(?: (${SHELL_WORD}))?)`,
+	"g",
+);
 const SHELL_QUOTED = /'([^']*)'|"([^"]*)"/g;
-/** Up to the first character no path holds (a `:` starts a line selector of `read`), without the prose punctuation after it. */
-const CFG_PATH = /cfg:\/\/((?:[^\s`"'<>()[\]{}|*,;:]*[A-Za-z0-9_/])?)/g;
+const CFG_PATH = new RegExp(`cfg://(${NAME})`, "g");
+/** Punctuation and emphasis of the running text after a name. */
+const PROSE_END = /[.,;!?…*]+$/;
 const CODE_SPAN = /`([^`\n]+)`/g;
 const KEY_VALUE = new RegExp(`^(${KEY}): (.+)$`);
 const NAMED_SETTING = new RegExp(`\\bsettings? \`(${KEY})\``, "g");
 /** A key of capitals alone (`KEY`, `SETTING.NAME`) is a placeholder, not a setting reference. */
 const PLACEHOLDER = /^[A-Z0-9_.]+$/;
+
+/** `name`, which ends `match` in `line`: whole when a code span closes there, else without the punctuation after it. */
+function nameAt(line: string, match: RegExpExecArray, name: string): string {
+	return line[match.index + match[0].length] === "`" ? name : name.replace(PROSE_END, "");
+}
 
 function errorReason(err: unknown): string {
 	return (err instanceof Error ? err.message : String(err)).split("\n")[0];
@@ -60,17 +71,19 @@ function lineProblems(line: string, prefixes: ReadonlySet<string>): [string, str
 	const settingLike = (key: string) => key.includes(".") && prefixes.has(key.split(".")[0]) && !PLACEHOLDER.test(key);
 
 	for (const match of line.matchAll(CONFIG_COMMAND)) {
-		const [reference, verb, key, value] = match;
+		const [reference, read, written, value] = match;
+		const key = value === undefined ? nameAt(line, match, read ?? written) : written;
 		if (PLACEHOLDER.test(key)) continue;
-		add(reference, keyProblem(key, verb === "set" ? value?.replace(SHELL_QUOTED, "$1$2") : undefined));
+		add(reference, keyProblem(key, value?.replace(SHELL_QUOTED, "$1$2")));
 	}
 	for (const match of line.matchAll(CFG_PATH)) {
-		const target = parseCfgUrl(match[0]);
-		if (!target || PLACEHOLDER.test(match[1])) continue;
+		const name = nameAt(line, match, match[1]);
+		const target = parseCfgUrl(`cfg://${name}`);
+		if (!target || PLACEHOLDER.test(name)) continue;
 		try {
 			resolveSegments(target.segments);
 		} catch (err) {
-			add(match[0], errorReason(err));
+			add(`cfg://${name}`, errorReason(err));
 		}
 	}
 	for (const match of line.matchAll(CODE_SPAN)) {

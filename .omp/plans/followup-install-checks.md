@@ -25,6 +25,7 @@ The specs do not change.
 - [x] 1. Tests first: the three gap tests failed on the unchanged scripts, the test for the empty chain passed.
 - [x] 2. Fix both scripts; all tests of the file pass.
 - [x] 3. `bun run check:ts` and `bun run test:team-config`.
+- [x] 4. Audit wave 1, B1: a `cfg://` path in a code span is judged up to the closing backtick, so `cfg://computer.enabled-` is refused; only in running text is the punctuation after a path left out, and a hyphen is no punctuation there. The key of `omp config get` and `omp config set` had the same defect (`omp config get computer.enabled-typo` passed) and is read the same way. `scripts/team-config-settings.ts`, tests in `scripts/install-team-config.test.ts`, QA row for criterion 3 extended.
 
 ## Final verification wave
 - [x] F1. Manual QA on the real surface, one evidence path per QA row in `.omp/team-config/evidence/gate/followup-install-checks/f1/`: first merge the default branch into the work branch when it is not an ancestor of the head, and commit; then run QA on the head after the last code commit. Rows: the repository's own team config installs into an empty agent directory in a temporary folder; a copy with each of the three defects is refused by the script with its reason and leaves no agent directory; a quoted valid value installs. `PI_CODING_AGENT_DIR` must point to the temporary folder in every row, because the script takes no other target and ignores unknown flags such as `--help`.

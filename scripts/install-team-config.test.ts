@@ -1306,6 +1306,10 @@ describe("shipped setting references", () => {
 				"Read `cfg://computer.enabled-typo`.",
 				"Read cfg://computer/enabled, then (cfg://computer.takeover). Or cfg://computer.enabled: it is short.",
 				"Write `cfg://computer.enabled/save`, read `cfg://<key>` and `cfg://computer.enabled?x#y`.",
+				"Read `cfg://computer.enabled-`.",
+				"Read cfg://computer.enabled- in running text.",
+				"Read `cfg://computer.enabled,typo` and `cfg://computer.enabled!`.",
+				'Call `read("cfg://computer.enabled")` or **cfg://computer.enabled**, never both!',
 				"",
 			].join("\n"),
 		});
@@ -1315,6 +1319,28 @@ describe("shipped setting references", () => {
 		);
 		expect(message).not.toContain("agent/rules/r.md:2 ");
 		expect(message).not.toContain("agent/rules/r.md:3 ");
+		expect(message).toContain("agent/rules/r.md:4 cfg://computer.enabled-: Unknown setting: computer.enabled-");
+		expect(message).toContain("agent/rules/r.md:5 cfg://computer.enabled-: Unknown setting: computer.enabled-");
+		expect(message).toContain("agent/rules/r.md:6 cfg://computer.enabled,typo: Unknown setting");
+		expect(message).toContain("agent/rules/r.md:6 cfg://computer.enabled!: Unknown setting");
+		expect(message).not.toContain("agent/rules/r.md:7 ");
+	});
+
+	test("judges the whole key of an omp config command", async () => {
+		const t = await setup({
+			"agent/rules/r.md": [
+				"Run `omp config get computer.enabled-typo`.",
+				"Run `omp config set computer.enabled- true`.",
+				"Run omp config get computer.enabled, or omp config get computer.takeover.",
+				"Run `omp config get <key>` or `omp config set KEY VALUE`.",
+				"",
+			].join("\n"),
+		});
+		const message = await refusal(() => t.install());
+		expect(message).toContain("agent/rules/r.md:1 omp config get computer.enabled-typo: unknown setting");
+		expect(message).toContain("agent/rules/r.md:2 omp config set computer.enabled- true: unknown setting");
+		expect(message).not.toContain("agent/rules/r.md:3 ");
+		expect(message).not.toContain("agent/rules/r.md:4 ");
 	});
 
 	test("refuses an unknown setting named in prose and passes a known one", async () => {

@@ -81,6 +81,11 @@ cfg_path() {
 	install 'the same rule, scripts of the head'
 	want 'refused, no agent directory' refused
 	want 'the whole path is named' has 'cfg://computer.enabled-typo: Unknown setting: computer.enabled-typo'
+	fresh; rule 'Read `cfg://computer.enabled-`.' 'Run `omp config get computer.enabled-typo`.'
+	install 'a trailing hyphen, and the same typo in the key of a command'
+	want 'refused, no agent directory' refused
+	want 'the trailing hyphen is kept' has 'cfg://computer.enabled-: Unknown setting: computer.enabled-'
+	want 'the whole key is judged' has 'omp config get computer.enabled-typo: unknown setting'
 	fresh; rule 'Write `cfg://computer.enabled/save`.' 'Read cfg://computer/enabled, then (cfg://computer.takeover).' 'Then cfg://computer.enabled: it is short.'
 	install 'a /save path and paths followed by sentence punctuation'
 	want 'installs' installed
