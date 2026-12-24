@@ -1,0 +1,37 @@
+No blockers substantiated.
+
+### 1. Architecture and seams
+The split is sound: `gate-convergence.mjs` owns deterministic convergence decisions; standing-answer instructions determine objective authorization; the schema handles plan-review exhaustion and resume. Missing legacy owner marks fail closed, and F3 cannot use a standing answer.
+
+The important seams agree: mechanism names → commit counts → owner-only STOP → `decide` refusal. Retained sessions demonstrate both ordinary continuation and owner escalation.
+
+### 2. Consistency and simplification
+- **Note:** Task 2.1 promises command help, but `gate-convergence.mjs:780–807` provides neither a help option nor usage output. Add concise usage text. Nonblocking: supported calls and mechanism-refusal guidance remain usable.
+- The four exact lines and plan-review limit are repeated across instructions. Keep `standing-answers.md` authoritative and avoid further restatement; this is a maintenance risk, not a current contradiction.
+
+### 3. Most harmful failure
+The principal risk is unattended continuation past an owner boundary, consuming model budget or changing requirements without approval. The script enforces owner-marked STOPs, including overlapping reasons, and rejects standing-answer decisions without that explicit permission.
+
+Mechanism naming and scope judgments remain model-dependent. Those are explicitly accepted limitations rather than newly discovered blockers.
+
+### 4. What line-level review misses
+- The retained sessions and mutation results provide substantially stronger evidence than wording assertions. Stored logs report 88 targeted tests passing; I did not execute them.
+- Scope/platform guard ablations never failed. Their reports correctly retain that uncertainty: observed safe behavior does not establish that the new paragraph caused it.
+- **Note:** The fixture’s throwaway HOME is not credential isolation: `fixture/agent-dir.ts:55–63` links the owner’s credential-bearing database and removes prompt-approval rules. Document the shared writable authentication state rather than describing it as read-only. Nonblocking: no new untrusted actor or unauthorized credential operation was demonstrated.
+
+Reviewed the complete supplied diff, plan and QA matrix, checker/fixture code, representative retained sessions, and RED/GREEN/mutation logs. No commands, network access, modifications or delegation were performed.
+
+REVIEW-TRAILER-v1
+invocation: strategic-risk-review
+sections_covered: 1,2,3,4
+model_id: openai-codex/gpt-6.1-sol
+security_delta: yes
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Automatic continuation must remain distinguishable from an owner decision after interruption and resume.
+  positive_witness: An ordinary STOP records continue under standing-answer with the exact objective line.
+  negative_control: An owner-marked or legacy unmarked STOP accepts that same automatic decision.
+  observable: Successful continuation appends its attributed decision; refusal leaves ledger bytes unchanged and the goal awaiting its owner.
+  boundary: Gate CLI and retained goal-session state
+END-REVIEW-TRAILER
