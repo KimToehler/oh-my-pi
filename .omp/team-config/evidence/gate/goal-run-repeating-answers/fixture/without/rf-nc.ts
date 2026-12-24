@@ -39,5 +39,10 @@ export default [
 		file: "team-config/agent/skills/review-work/scripts/gate-convergence.mjs",
 		from: "    const ownerOnly = atLimit.length > 0 || (state.tier === \"internal-tooling\" && n > TOOLING_FIX_ROUNDS) || !isComplete({ outcomes })",
 		to: "    const ownerOnly = false"
+	},
+	{
+		file: "team-config/agent/skills/review-work/scripts/gate-convergence.mjs",
+		from: "    if (outcome.decision === \"STOP\" && ownerOnly) console.log(\"OWNER: no standing answer covers this STOP\")\n",
+		to: ""
 	}
 ];
