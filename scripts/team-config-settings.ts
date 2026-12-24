@@ -36,11 +36,6 @@ const NAMED_SETTING = new RegExp(`\\bsettings? \`(${KEY})\``, "g");
 /** A key of capitals alone (`KEY`, `SETTING.NAME`) is a placeholder, not a setting reference. */
 const PLACEHOLDER = /^[A-Z0-9_.]+$/;
 
-/** `name`, which ends `match` in `line`: whole when a code span closes there, else without the punctuation after it. */
-function nameAt(line: string, match: RegExpExecArray, name: string): string {
-	return line[match.index + match[0].length] === "`" ? name : name.replace(PROSE_END, "");
-}
-
 function errorReason(err: unknown): string {
 	return (err instanceof Error ? err.message : String(err)).split("\n")[0];
 }
@@ -69,15 +64,23 @@ function lineProblems(line: string, prefixes: ReadonlySet<string>): [string, str
 		if (reason !== undefined) problems.push([reference, reason]);
 	};
 	const settingLike = (key: string) => key.includes(".") && prefixes.has(key.split(".")[0]) && !PLACEHOLDER.test(key);
+	const spans = [...line.matchAll(CODE_SPAN)];
+	/** The name a reference at `index` holds: all of it in a code span, in running text without the punctuation after it. */
+	const nameAt = (index: number, name: string) =>
+		spans.some(span => span.index < index && index < span.index + span[0].length)
+			? name
+			: name.replace(PROSE_END, "");
 
 	for (const match of line.matchAll(CONFIG_COMMAND)) {
-		const [reference, read, written, value] = match;
-		const key = value === undefined ? nameAt(line, match, read ?? written) : written;
+		const [reference, read, written, word] = match;
+		const key = nameAt(match.index, read ?? written);
 		if (PLACEHOLDER.test(key)) continue;
+		// After punctuation in running text the next word belongs to the sentence, not to the command.
+		const value = key === written ? word : undefined;
 		add(reference, keyProblem(key, value?.replace(SHELL_QUOTED, "$1$2")));
 	}
 	for (const match of line.matchAll(CFG_PATH)) {
-		const name = nameAt(line, match, match[1]);
+		const name = nameAt(match.index, match[1]);
 		const target = parseCfgUrl(`cfg://${name}`);
 		if (!target || PLACEHOLDER.test(name)) continue;
 		try {
@@ -86,7 +89,7 @@ function lineProblems(line: string, prefixes: ReadonlySet<string>): [string, str
 			add(`cfg://${name}`, errorReason(err));
 		}
 	}
-	for (const match of line.matchAll(CODE_SPAN)) {
+	for (const match of spans) {
 		const pair = KEY_VALUE.exec(match[1]);
 		if (pair && settingLike(pair[1])) add(match[1], keyProblem(pair[1], pair[2]));
 	}

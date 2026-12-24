@@ -26,6 +26,7 @@ The specs do not change.
 - [x] 2. Fix both scripts; all tests of the file pass.
 - [x] 3. `bun run check:ts` and `bun run test:team-config`.
 - [x] 4. Audit wave 1, B1: a `cfg://` path in a code span is judged up to the closing backtick, so `cfg://computer.enabled-` is refused; only in running text is the punctuation after a path left out, and a hyphen is no punctuation there. The key of `omp config get` and `omp config set` had the same defect (`omp config get computer.enabled-typo` passed) and is read the same way. `scripts/team-config-settings.ts`, tests in `scripts/install-team-config.test.ts`, QA row for criterion 3 extended.
+- [x] 5. Delta review of row 4: whether punctuation after a name counts depends on the reference standing in a code span, not on the character right after it, so `read("cfg://computer.enabled!")` in a span is refused. After punctuation in running text the next word is not taken for the value of `omp config set`. The accepted residual risks name fenced code blocks. All QA rows run on the head with this fix; their captures lie in `.omp/team-config/evidence/gate/followup-install-checks/wave-2/`, and the ones in `f1/` belong to wave 1.
 
 ## Final verification wave
 - [x] F1. Manual QA on the real surface, one evidence path per QA row in `.omp/team-config/evidence/gate/followup-install-checks/f1/`: first merge the default branch into the work branch when it is not an ancestor of the head, and commit; then run QA on the head after the last code commit. Rows: the repository's own team config installs into an empty agent directory in a temporary folder; a copy with each of the three defects is refused by the script with its reason and leaves no agent directory; a quoted valid value installs. `PI_CODING_AGENT_DIR` must point to the temporary folder in every row, because the script takes no other target and ignores unknown flags such as `--help`.
@@ -36,7 +37,7 @@ The specs do not change.
 - Mandatory class: none
 - Risk tier: internal-tooling
 - Whole-diff review: not needed (whole-diff surface reviewed in F2)
-- Accepted residual risks: a value with an unclosed quote is judged with the quote and refused; backslash escapes in a value are not resolved; a `cfg://` path followed by `:` is judged up to the colon, because `read` takes a line selector there
+- Accepted residual risks: a value with an unclosed quote is judged with the quote and refused; backslash escapes in a value are not resolved; a `cfg://` path followed by `:` is judged up to the colon, because `read` takes a line selector there; a fenced code block counts as running text, so one of `. , ; ! ? … *` after a name there is taken for punctuation
 - Out of scope for blocking: other shell syntax in shipped Markdown (variables, substitutions, several commands), and model or setting names in prose the check does not read today
 - Feature-specific criteria:
   - Invariant: a shipped role, override or agent definition that names no model stops the install before any write

@@ -1310,6 +1310,7 @@ describe("shipped setting references", () => {
 				"Read cfg://computer.enabled- in running text.",
 				"Read `cfg://computer.enabled,typo` and `cfg://computer.enabled!`.",
 				'Call `read("cfg://computer.enabled")` or **cfg://computer.enabled**, never both!',
+				'Call `read("cfg://computer.enabled!")`.',
 				"",
 			].join("\n"),
 		});
@@ -1324,6 +1325,7 @@ describe("shipped setting references", () => {
 		expect(message).toContain("agent/rules/r.md:6 cfg://computer.enabled,typo: Unknown setting");
 		expect(message).toContain("agent/rules/r.md:6 cfg://computer.enabled!: Unknown setting");
 		expect(message).not.toContain("agent/rules/r.md:7 ");
+		expect(message).toContain("agent/rules/r.md:8 cfg://computer.enabled!: Unknown setting");
 	});
 
 	test("judges the whole key of an omp config command", async () => {
@@ -1333,6 +1335,8 @@ describe("shipped setting references", () => {
 				"Run `omp config set computer.enabled- true`.",
 				"Run omp config get computer.enabled, or omp config get computer.takeover.",
 				"Run `omp config get <key>` or `omp config set KEY VALUE`.",
+				'Run `sh -c "omp config get computer.enabled!"`.',
+				"Run omp config set computer.enabled, then restart.",
 				"",
 			].join("\n"),
 		});
@@ -1341,6 +1345,8 @@ describe("shipped setting references", () => {
 		expect(message).toContain("agent/rules/r.md:2 omp config set computer.enabled- true: unknown setting");
 		expect(message).not.toContain("agent/rules/r.md:3 ");
 		expect(message).not.toContain("agent/rules/r.md:4 ");
+		expect(message).toContain("agent/rules/r.md:5 omp config get computer.enabled!: unknown setting");
+		expect(message).not.toContain("agent/rules/r.md:6 ");
 	});
 
 	test("refuses an unknown setting named in prose and passes a known one", async () => {
