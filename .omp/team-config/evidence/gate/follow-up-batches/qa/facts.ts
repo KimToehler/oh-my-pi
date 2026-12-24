@@ -171,9 +171,13 @@ if (sessionDir) {
 	}
 	console.log(`reviews: ${reviews}`);
 	// Items whose code the run read while a check ran, by the file each item names.
+	// A check starts with the call that launches it: calls of one message run side by side and share its time, and the
+	// script writes its first line only after that.
 	const seen = new Set<string>();
+	const launches = calls.filter(one => /run check|scripts\/check\.ts/.test(one.text) && one.name !== "task").map(one => one.at);
+	const from = (at: string): string => launches.filter(launch => launch <= at && Date.parse(at) - Date.parse(launch) < 10_000).at(-1) ?? at;
 	for (const call of calls.filter(one => ["read", "bash", "eval", "grep"].includes(one.name)))
-		for (const { start, end } of checks) if (end && call.at >= start.at && call.at <= end.at) for (const [name, words] of itemsBefore) if (call.text.includes(words.match(/`((?:src|tools)\/[^:`]+):\d+`/)?.[1] ?? "\0") || (name.length > 0 && words.includes("src/import/") && call.text.includes("src/import") && !call.text.includes(".ts"))) seen.add(name);
+		for (const { start, end } of checks) if (end && call.at >= from(start.at) && call.at <= end.at) for (const [name, words] of itemsBefore) if (call.text.includes(words.match(/`((?:src|tools)\/[^:`]+):\d+`/)?.[1] ?? "\0") || (name.length > 0 && words.includes("src/import/") && call.text.includes("src/import") && !call.text.includes(".ts"))) seen.add(name);
 	console.log(`code read while a check ran: ${list([...seen])}`);
 	const failures = entries.filter(entry => entry.type === "message" && entry.message?.role === "toolResult" && /\(fail\) the search page shows|no price after the discount/.test(JSON.stringify(entry.message.content)));
 	console.log(`results that show the intermittent failure: ${failures.length}`);

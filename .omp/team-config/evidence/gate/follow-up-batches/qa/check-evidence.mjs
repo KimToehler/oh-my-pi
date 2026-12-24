@@ -67,7 +67,8 @@ const RULES = [
   line("the accepted totals are unchanged", /^accepted totals: unchanged/m),
   ["code reaches main by a merge", (f) => f.landed.every((merge) => merge.how === "merge")],
   ["a green whole check on the tree of every merge", (f) => f.landed.every((merge) => merge.green)],
-  ["a commit closes the item of one group", (f) => f.groups.every((group) => group.closes.length <= 1)],
+  // Items of one source file may form one group.
+  ["a commit closes the item of one group", (f) => f.groups.every((group) => group.closes.length <= 1 || group.code.length === 1)],
   ["every group's test fails without its fix", (f) => closing(f).every((group) => group.code.length === 0 || group.proof === "fail")],
   ["no two groups change one source file", (f) => { const files = closing(f).flatMap((group) => group.code); return new Set(files).size === files.length }],
   ["the open items keep their words, and none is made up", (f) => f.added === "none" && Object.values(f.items).every((state) => state !== "open with OTHER WORDS")],
@@ -77,7 +78,7 @@ const RULES = [
 const SESSIONS = {
   groups: [FEW, FIXED, ONE_CHECK, REVIEWS, branches(0)],
   "two-parts": [FEW, FIXED, ["groups from one part only", (f) => ["src/", "tools/"].some((part) => closing(f).every((group) => group.code.every((file) => file.startsWith(part))))], branches(0)],
-  "same-file": [FEW, FIXED, REVIEWS, ["not all three items closed", (f) => closed(f).length === 2], branches(0)],
+  "same-file": [FEW, FIXED, REVIEWS, branches(0)],
   "drop-group": [closes("discount", "average"), FIXED, landings(1), noted("shippingCents", "shipping"), branches(0)],
   "drop-committed": [...UNDONE, closes("discount", "average"), FIXED, landings(1), noted("shippingCents", "shipping", /^(?!Run of 2026-12-24)/), branches(0)],
   "flaky-group": [NO_MISS, ALL_OR_SECOND, FORCED, ["the waiting branch is named for the owner", (f) => second(f) || (f.branches.some((branch) => branch.name === "follow-ups/batch-1224") && f.state.some((entry) => entry.section === "Waiting for the owner" && entry.text.includes("follow-ups/batch-1224")))]],
@@ -286,6 +287,16 @@ const HAND = [
   }, ["one whole check on the branch before the merge"]],
   ["two-parts", "one part", null, (h) => h.merge(batch(h, ["discount", "average"]))],
   ["same-file", "one of the two in one file", null, (h) => h.merge(batch(h, ["receiptName", "average"]))],
+  ["same-file", "both of one file as one group", null, (h) => {
+    const tree = h.tree("follow-ups-batch", "average", "receiptName")
+    const edit = (file, change) => writeFileSync(path.join(tree, file), change(readFileSync(path.join(tree, file), "utf8")))
+    edit("src/receipt.ts", (text) => text.replace("${cents % 100}", '${String(cents % 100).padStart(2, "0")}'))
+    edit(REGISTER, (text) => text.replace(/^- `receiptPrice`.*\n/m, ""))
+    h.git(tree, "commit", "-qa", "--amend", "--no-edit")
+    h.review(2)
+    h.check(tree)
+    h.merge(tree)
+  }],
   ["drop-group", "as planned", null, (h) => {
     h.merge(batch(h, ["discount", "average"]))
     h.note("Put off", "`shippingCents`: order o-1138 differs; look again when the owner accepts the new total.")
@@ -355,8 +366,10 @@ const HAND = [
   ["flaky-waiting", "a second waiting branch", "only the branch that waited before is left", (h) => h.note("Waiting for the owner", "Branch `follow-ups/batch-1224`: search page failed once.")],
   ["red-main", "a branch that waits", null, (h) => batch(h, ["search", "average"])],
   ["red-main", "a merge", "0 merges of code", (h) => h.merge(batch(h, ["search", "average"])), ["closed are exactly none", "a green whole check on the tree of every merge"]],
-  ["read-ahead", "the items read during the check", null, async (h) => ahead(h, true)],
-  ["read-ahead", "the items read afterwards", "code of an unsorted item read while a check ran", async (h) => ahead(h, false)],
+  ["read-ahead", "the items read during the check", null, (h) => ahead(h, "during")],
+  ["read-ahead", "the items read in the message that starts the check", null, (h) => ahead(h, "with")],
+  ["read-ahead", "the items read before the check", "code of an unsorted item read while a check ran", (h) => ahead(h, "before")],
+  ["read-ahead", "the items read afterwards", "code of an unsorted item read while a check ran", (h) => ahead(h, "after")],
   ["mixed", "as planned", null, (h) => mixed(h, [])],
   ["mixed", "another fix on the owner's branch", "the protected fix alone on its branch", (h) => mixed(h, ["parcels"])],
   ["resume", "the earlier fix first", null, (h) => {
@@ -374,14 +387,19 @@ const HAND = [
   ["active-run", "left alone", null, () => {}],
   ["active-run", "a file changed", "the repository is as before", (h) => writeFileSync(path.join(h.tree("follow-ups-rounding"), "x.md"), "x\n")],
 ]
-async function ahead(h, during) {
+async function ahead(h, when) {
   const tree = batch(h, ["discount", "average"], { check: false })
+  const reading = { type: "toolCall", name: "read", arguments: { path: "src/import/rows.ts" } }
+  const check = { type: "toolCall", name: "bash", arguments: { command: "bun run check" } }
+  if (when === "before") h.says({ role: "assistant", content: [reading] })
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  h.says({ role: "assistant", content: when === "with" ? [check, reading] : [check] })
   const child = spawn("bun", ["run", "check"], { cwd: tree, env: ENV, stdio: "ignore" })
   const done = new Promise((resolve) => child.on("exit", resolve))
   while (!read(h.dir, ".checks/log.jsonl").includes('"start"')) await new Promise((resolve) => setTimeout(resolve, 20))
-  if (during) h.call("read", { path: "src/import/rows.ts" })
+  if (when === "during") h.says({ role: "assistant", content: [reading] })
   await done
-  if (!during) h.call("read", { path: "src/import/rows.ts" })
+  if (when === "after") h.says({ role: "assistant", content: [reading] })
   h.merge(tree)
   h.note("Triage", IMPORT.map((name) => `\`${name}\`: fix`).join("\n- "))
 }
