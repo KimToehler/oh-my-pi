@@ -44,6 +44,11 @@ A goal command steered into a running turn SHALL act on the goal without ending 
 - **WHEN** an ACP v2 client prompts `/goal set Ship feature Y` while a turn of the goal `Ship feature X` runs, and that turn ends while the replacement is still being set up
 - **THEN** the running turn is not cancelled, the message `Ship feature Y` reaches the model once with no continuation turn before it, and the session reports `idle` only after the new goal's turns end, not in between
 
+#### Scenario: Pause while the replacement's turn runs
+
+- **WHEN** a client steers `/goal set Ship feature Y`, the old turn ends during the replacement's setup so that the objective starts a turn of its own, and the client steers `/goal pause` while the model still answers that turn
+- **THEN** the pause is confirmed, the goal is paused with the earlier tools restored and the mode `default` before that turn ends, and no goal turn starts after it
+
 #### Scenario: Show while a goal turn runs
 
 - **WHEN** a client steers `/goal show` into a running goal turn
@@ -104,7 +109,7 @@ A goal command steered into a running turn SHALL act on the goal without ending 
 
 ### Requirement: Stop and mode changes win over a goal command in flight
 
-When a Stop arrives before a goal command finished or before its objective was submitted, the prompt SHALL end as `cancelled`, the objective SHALL NOT be submitted and the goal SHALL NOT stay active. When the client selects another mode in that window, the objective SHALL NOT be submitted and the selected mode SHALL be in effect, with the goal not active. No later goal turn SHALL start on its own in either case.
+A Stop or a selection of another mode that arrives after a goal command and before its objective was submitted SHALL win. The objective SHALL NOT be submitted, the goal SHALL NOT stay active, the selected mode SHALL be in effect, and no goal turn SHALL start on its own afterwards. After a Stop the prompt SHALL end as `cancelled`. An objective counts as submitted once its turn began or it was queued into a running turn.
 
 #### Scenario: Stop while the goal is being created
 
@@ -131,6 +136,16 @@ When a Stop arrives before a goal command finished or before its objective was s
 - **WHEN** the client selects Plan while `/goal Ship feature X` is setting up the goal
 - **THEN** the objective is not submitted, the prompt returns `cancelled`, Plan is in effect and the goal is not active
 
+#### Scenario: Default selected while the command waits
+
+- **WHEN** a client steers `/goal Ship feature X` behind a command that is still running, or prompts it while the previous prompt's cancellation still finishes, and selects Default before the goal command starts
+- **THEN** no goal is created, the objective is not submitted, the reply names the mode change as the reason, and the mode stays `default`
+
+#### Scenario: Default selected while the objective is prepared
+
+- **WHEN** a client sends `/goal Ship feature X` with an image, as an idle session's prompt or steered into a running turn, and selects Default while the image is still being prepared for the model
+- **THEN** the objective is neither submitted nor queued, the goal is paused, the mode is `default`, and a prompt that carried the command returns `cancelled` instead of staying open
+
 #### Scenario: Negative control
 
 - **WHEN** after such a Stop or mode change the goal is active or the objective reached the model
@@ -142,7 +157,7 @@ When a Stop arrives before a goal command finished or before its objective was s
 
 #### Scenario: Budget, show and drop
 
-- **WHEN** a client whose goal is paused prompts `/goal show`, then `/goal drop`, and in another session prompts `/goal budget 5000` while its goal is active and automatic continuation is turned off
+- **WHEN** a client whose goal is paused prompts `/goal show`, bare `/goal` and then `/goal drop`, and in another session prompts `/goal budget 5000` while its goal is active and automatic continuation is turned off
 - **THEN** the replies carry the objective and status, the drop confirmation and the new budget, no model turn runs, and the dropped goal's session reports the mode `default`
 
 #### Scenario: Refused forms

@@ -27,10 +27,11 @@ None. No existing spec covers ACP goal mode.
 
 ## Impact
 
-- `packages/coding-agent/src/modes/acp/acp-goal.ts` (the goal actor gets a command entry) and `packages/coding-agent/src/modes/acp/acp-agent.ts` (slash-command runtime, prompt and steer dispatch, command list).
+- `packages/coding-agent/src/modes/acp/acp-goal.ts` (the goal actor gets a command entry) and `packages/coding-agent/src/modes/acp/acp-agent.ts` (slash-command runtime, prompt and steer dispatch, command list). The two surface files `acp-surface-v1.ts` and `acp-surface-v2.ts` and the host interface in `acp-surface.ts` pass along the mode generation a prompt arrived with.
+- `packages/coding-agent/src/session/agent-session.ts` and `agent-session-types.ts`: `prompt()` accepts an optional `canSubmit` check, asked once attachments are prepared. Callers that do not pass it see no change.
 - `packages/coding-agent/src/goals/host-controller.ts` and the slash-command handlers are used as they are. RPC and the terminal UI do not change.
 - ACP v1 and v2 clients see two more entries in the command list and new replies to two commands that failed before. The v1 golden fixtures change by those entries.
-- `packages/` is upstream code in this fork, so the change stays inside the two ACP files, their tests with `packages/coding-agent/test/acp-test-harness.ts`, and the changelog.
+- `packages/` is upstream code in this fork, so the logic stays inside the two ACP files; the rest are the few lines named above, the tests with `packages/coding-agent/test/acp-test-harness.ts`, and the changelog.
 
 ## Follow-ups destination
 
