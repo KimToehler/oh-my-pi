@@ -18,8 +18,12 @@ import { parseCfgUrl } from "@oh-my-pi/pi-coding-agent/internal-urls/cfg-url";
 import { BUILT_IN_PLAN_REVIEWER, readBuiltInPlanReviewer } from "./team-config-models";
 
 const KEY = "[A-Za-z][A-Za-z0-9_]*(?:\\.[A-Za-z0-9_]+)*";
-const CONFIG_COMMAND = new RegExp(`omp config (get|set) (${KEY})(?: ([^\\s\`]+))?`, "g");
-const CFG_PATH = /cfg:\/\/([A-Za-z0-9_./]*)/g;
+/** One shell word: bare characters and quoted parts, whose quotes the shell removes before omp sees the value. */
+const SHELL_WORD = "(?:'[^'`]*'|\"[^\"`]*\"|[^\\s`])+";
+const CONFIG_COMMAND = new RegExp(`omp config (get|set) (${KEY})(?: (${SHELL_WORD}))?`, "g");
+const SHELL_QUOTED = /'([^']*)'|"([^"]*)"/g;
+/** Up to the first character no path holds (a `:` starts a line selector of `read`), without the prose punctuation after it. */
+const CFG_PATH = /cfg:\/\/((?:[^\s`"'<>()[\]{}|*,;:]*[A-Za-z0-9_/])?)/g;
 const CODE_SPAN = /`([^`\n]+)`/g;
 const KEY_VALUE = new RegExp(`^(${KEY}): (.+)$`);
 const NAMED_SETTING = new RegExp(`\\bsettings? \`(${KEY})\``, "g");
@@ -58,7 +62,7 @@ function lineProblems(line: string, prefixes: ReadonlySet<string>): [string, str
 	for (const match of line.matchAll(CONFIG_COMMAND)) {
 		const [reference, verb, key, value] = match;
 		if (PLACEHOLDER.test(key)) continue;
-		add(reference, keyProblem(key, verb === "set" ? value : undefined));
+		add(reference, keyProblem(key, verb === "set" ? value?.replace(SHELL_QUOTED, "$1$2") : undefined));
 	}
 	for (const match of line.matchAll(CFG_PATH)) {
 		const target = parseCfgUrl(match[0]);
