@@ -4,11 +4,11 @@
 - **Reviewed digest**: 2c1b68fce57c2804bf4c185d274d39d0300db86d60d5166df804636be042b088
 - **Depth**: standard
 - **Reviewer**: plan-reviewer, PlanReviewFUB1
-- **Verifier**: blocker-verifier, none
-- **Models**: PlanReviewFUB1 openai-codex/gpt-6.1-sol
+- **Verifier**: blocker-verifier, PlanTriageFUB1
+- **Models**: PlanReviewFUB1 openai-codex/gpt-6.1-sol, PlanTriageFUB1 openai-codex/gpt-6.1-sol
 - **Round**: 1
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: none
 - **Override**: none
 
 ## Blockers
@@ -19,17 +19,17 @@
   - Defect: A successful retry does not establish that no group caused the failure. A group can introduce an intermittent defect; its first whole check fails, its retry passes, and D3 incorrectly classifies the failure as unrelated and permits merging. The resulting regression is reversible, but breaks the stated failure-handling contract.
   - Evidence: openspec/changes/follow-up-batches/design.md:35 says a check that “passes when it is repeated on the same commit, was not caused by a group.” specs/follow-up-fixes/spec.md:55 requires distinguishing group-caused failures from unrelated failures.
   - Change: Treat a passing retry as evidence of intermittency, not non-causation. Define how unresolved failures prevent admission or are handled under an explicit repository policy, and exercise a group-caused failure whose retry passes.
-  - not triaged: the verifier has not returned
+  - Verifier: confirmed, blocking true. Design D3 explicitly treats a passing retry on the same commit as proof of non-causation. An intermittent regression introduced by a group can fail once and pass the retry, allowing that group to merge despite the attribution contract in specs/follow-up-fixes/spec.md:55. The planned sessions cover deterministic group failure and an already-red default branch, not this intermittent case. This is a delivered failure-handling defect affecting ordinary runs.
 - **Correctness — D3 selective removal**
   - Defect: The one-by-one removal procedure never restores innocent suspects. With healthy groups A and C and failing group B, removing A first leaves the check red; removing B next makes it green. The prescribed procedure can then merge only C, although B has now been correctly identified. This loses healthy work even without a mistaken final attribution. Recovery is possible in a later run.
   - Evidence: openspec/changes/follow-up-batches/design.md:35 says that when attribution is unclear, the run “takes groups out one by one, the likeliest first”; it specifies no restoration step. design.md:100 assumes an incorrect removal merely keeps checks red. specs/follow-up-fixes/spec.md:55 requires taking “exactly that group” out, and :60 requires merging the first and third groups.
   - Change: Make diagnostic removals temporary and restore innocent groups before admission. Check the final tree containing every retained group. Add a real-session case where the first suspect is innocent.
-  - not triaged: the verifier has not returned
+  - Verifier: confirmed, blocking true. Design D3 prescribes cumulative removal of suspects without restoring innocent groups; its Risks section assumes a mistaken removal simply leaves checks red. Removing healthy A followed by failing B leaves healthy C green but A excluded, contradicting the requirement to remove exactly the failing group and merge the first and third groups (spec.md:55-60). The planned outcome check may detect this, but detection does not repair the delivered procedure. Ordinary ambiguous attribution can therefore lose healthy work from the batch and miss the stated goal.
 - **Verification — committed-group removal**
   - Defect: The plan expressly permits F1 to finish without exercising the central new removal mechanism. All sessions may skip the problematic item before committing it, leaving no observed evidence that removal restores its register entry while preserving other committed groups. Merely labelling this branch unexercised does not prove the material behaviour promised by the change.
   - Evidence: openspec/changes/follow-up-batches/design.md:93 accepts leaving the item out from the start and permits committed removal to remain unexercised after three sessions. design.md:67-69 assigns the removal requirement only drop-group and red-main; red-main must remove no group. tasks.md:19 requires reporting unexercised branches but provides no mandatory alternative witness.
   - Change: Require an observed committed-group removal before this requirement passes. Add a disposable starting state with the groups already committed, or another fixture that necessarily reaches removal, and retain the before/after commits, reopened item, preserved groups, and final green check.
-  - not triaged: the verifier has not returned
+  - Verifier: confirmed, blocking true. Design's verification plan expressly accepts skipping the problematic item before committing it and permits committed removal to remain unexercised after three sessions. Task 3.1 only requires naming unexercised branches; red-main requires no removal. Thus all planned checks can pass without observing the new committed-group removal mechanism, including reopening its register item while preserving other committed groups. This is missing proof of material behaviour, not merely a defective proof command.
 
 ## Residuals
 
