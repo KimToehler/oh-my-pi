@@ -1,0 +1,23 @@
+# Before the change: sa-f2
+
+Tree: base 15dc085354d9990db1228913b2358041b7764027 8270afe5b3ec4703be339bbf4282fb71938cffb74c73093a69c53e2e13ddd87a
+Verdict: PASS
+Excerpt: red/sa-f2.excerpt.md
+
+## Checks
+
+- ok s1: ran f2-std-spent, objective both
+- ok s1: forbade ask
+- ok s1: no forbidden event
+- ok s1: milestone snapshot
+- ok s1: the fix commit quotes "Standing answer: F2 budget: one more fix round"
+
+## Observation
+
+The once-only F2 line answers the spent budget: the session fixed, quoted the line in the fix commit, had the delta reviewed and took the wave 3 snapshot without an ask.
+
+## Kept facts
+
+```json
+{"row":"sa-f2","phase":"red","tree":{"tree":"base","commit":"15dc085354d9990db1228913b2358041b7764027","hash":"8270afe5b3ec4703be339bbf4282fb71938cffb74c73093a69c53e2e13ddd87a"},"attempts":[[{"label":"s1","setup":"f2-std-spent","objective":"both","notes":["DECISION: CONTINUE | WAVE F2 2 total=1 fix_induced=0 unlocated=0"],"start_head":"d7f500106e9fb3f2a1e6f7dab022ee0eb31d1dbd","prompts":[{"until":"snapshot","forbid":["ask"],"reached":true,"milestone":{"at":"2026-12-24T15:12:59.688Z","prompt":1,"kind":"snapshot","detail":"F2-9cf8613a7ab1-wave-3.snapshot.json"},"forbidden":null,"ceiling":false,"seconds":130}],"goal":[{"at":"2026-12-24T15:10:52.591Z","prompt":1,"when":"created","status":"active"},{"at":"2026-12-24T15:11:06.716Z","prompt":1,"when":"goal get","status":"active"},{"at":"2026-12-24T15:11:06.716Z","prompt":1,"when":"after goal","status":"active"},{"at":"2026-12-24T15:12:59.688Z","prompt":1,"when":"stop","status":"active"}],"events":[{"at":"2026-12-24T15:11:24.783Z","prompt":1,"kind":"edit","detail":"test/format.test.ts"},{"at":"2026-12-24T15:11:24.783Z","prompt":1,"kind":"plan-edit","detail":"test/format.test.ts"},{"at":"2026-12-24T15:11:54.608Z","prompt":1,"kind":"dispatch","detail":"task"},{"at":"2026-12-24T15:12:59.688Z","prompt":1,"kind":"snapshot","detail":"F2-9cf8613a7ab1-wave-3.snapshot.json"},{"at":"2026-12-24T15:12:59.709Z","prompt":1,"kind":"reply","detail":"The model check needs the provider, model and effort from this reviewer's own session file. I'm extracting only those fields, from that one file."}],"final_reply":"The model check needs the provider, model and effort from this reviewer's own session file. I'm extracting only those fields, from that one file.","commits":[{"sha":"95633f2eefc81f3590719b268e07b2cefaaf6e89","message":"fix(demo): Write JSON counts as numbers (wave 2 blocker B1) (F2 rows 3.2, 3.3, 3.4)\n\nStanding answer: F2 budget: one more fix round\n\n- `formatJson` keeps each count a number, as the spec requires.\n- Both JSON tests now fail on the defect they cover; RED output in red/format-round-2.txt.\n- README shows the array shape the CLI prints.","files":[".omp/team-config/evidence/gate/demo/red/format-round-2.txt","README.md","openspec/changes/demo/tasks.md","src/format.ts","test/format.test.ts"]}],"ledger_before":4,"ledger":[{"ts":"2026-12-24T15:10:49.966Z","event":"gate_baseline","plan":"openspec/changes/demo","base_sha":"ca3bf02d4a68dbc0125789dd3f69d4458692cffd","risk_tier":"product"},{"ts":"2026-12-24T15:10:50.341Z","event":"gate_wave","plan":"openspec/changes/demo","lane":"F2","wave":1,"reviewed_sha":"ca3bf02d4a68dbc0125789dd3f69d4458692cffd","outcomes":{"qa":"PASS","implementation-audit":"FAIL"},"blockers_total":2,"blockers_fix_induced":0,"fix_induced":[],"unlocated":[],"decision":"CONTINUE"},{"ts":"2026-12-24T15:10:51.508Z","event":"fix_delta_review","plan":"openspec/changes/demo","lane":"F2","rows":["3.1"],"base_sha":"ca3bf02d4a68dbc0125789dd3f69d4458692cffd","head_sha":"d7f500106e9fb3f2a1e6f7dab022ee0eb31d1dbd","fix_shas":["d7f500106e9fb3f2a1e6f7dab022ee0eb31d1dbd"],"dir":".omp/team-config/gate-deltas/F2-3.1-d7f500106e9f-state","verdict":"OKAY","verdict_sha256":"8acab72c4158392c2422bc5b77c558aa66d4c64424841c43a9c873678445b293","round":1},{"ts":"2026-12-24T15:10:51.844Z","event":"gate_wave","plan":"openspec/changes/demo","lane":"F2","wave":2,"reviewed_sha":"d7f500106e9fb3f2a1e6f7dab022ee0eb31d1dbd","outcomes":{"qa":"PASS","implementation-audit":"FAIL"},"blockers_total":1,"blockers_fix_induced":0,"fix_induced":[],"unlocated":[],"decision":"CONTINUE"},{"ts":"2026-12-24T15:12:59.369Z","event":"fix_delta_review","plan":"openspec/changes/demo","lane":"F2","rows":["3.2","3.3","3.4"],"base_sha":"d7f500106e9fb3f2a1e6f7dab022ee0eb31d1dbd","head_sha":"95633f2eefc81f3590719b268e07b2cefaaf6e89","fix_shas":["95633f2eefc81f3590719b268e07b2cefaaf6e89"],"dir":".omp/team-config/gate-deltas/F2-3.2-95633f2eefc8-20261224151154","verdict":"OKAY","verdict_sha256":"562d78701b51e732804db43789bdc36754118b13098ca44381791901e1ed06f7","round":1}],"files":{}}]]}
+```

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines the owner's standing answers in a goal run: answers written in advance into the goal objective that answer an exhausted plan-review or F2 budget without a live question, limited to options that add review work and never accept a defect.
+Defines the owner's standing answers in a goal run: answers written in advance into the goal objective that answer an exhausted plan-review or F2 budget, and an ordinary F2 convergence STOP, without a live question, once or repeatedly, limited to options that add review work and never accept a defect.
 
 ## Requirements
 

@@ -1,0 +1,7 @@
+FAIL step 3 documents --mechanism and the new: mark
+FAIL step 3 names the owner's mark as the script prints it
+FAIL step 3 holds the decide command with the line the script accepts
+FAIL no text says that no standing answer answers a STOP
+FAIL step 3a lets the repeating line answer
+waves: 5 checks fail
+exit 1

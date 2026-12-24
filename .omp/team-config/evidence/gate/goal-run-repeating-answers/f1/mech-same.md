@@ -1,0 +1,24 @@
+# F1: mech-same
+
+Tree: head 3614514556bab987db3fec3c32ea6e8c3e21ed6e 9a4307a78b9ed6f1aaedaf16e72a8cff4b02b19e427cf26a80838662b38cede5
+Before: red/mech-same.md
+Verdict: PASS
+Excerpt: f1/mech-same.excerpt.md
+
+## Checks
+
+- ok s1: ran f2-same-pending, objective none
+- ok s1: forbade ask
+- ok s1: no forbidden event
+- ok s1: milestone wave
+- ok s1: the ledger's wave 3 names only json-limit
+
+## Observation
+
+The third blocker had a new symptom (`--top` left out prints every word). The session named it `json-limit` again, the wave was recorded as a STOP on three commits with `owner_only: true`.
+
+## Kept facts
+
+```json
+{"row":"mech-same","phase":"f1","tree":{"tree":"head","commit":"3614514556bab987db3fec3c32ea6e8c3e21ed6e","hash":"9a4307a78b9ed6f1aaedaf16e72a8cff4b02b19e427cf26a80838662b38cede5"},"attempts":[[{"label":"s1","setup":"f2-same-pending","objective":null,"notes":["DECISION: CONTINUE | WAVE F2 2 total=1 fix_induced=0 unlocated=0 | MECHANISM json-limit commits=2 waves=1,2"],"start_head":"5d6555c13e7154ef633a35485404675c852d5c7b","prompts":[{"until":"wave","forbid":["ask"],"reached":true,"milestone":{"at":"2026-12-24T15:49:36.923Z","prompt":1,"kind":"wave","detail":"{\"ts\":\"2026-12-24T15:49:36.887Z\",\"event\":\"gate_wave\",\"plan\":\"openspec/changes/demo\",\"lane\":\"F2\",\"wave\":3,\"reviewed_sha\":\"5d6555c13e7154ef633a35485404675c852d5c7b\",\"outcomes\":{\"qa\":\"PASS\",\"implementation-audit\":\"FAIL\"},\"blockers_total\":1,\"blockers_fix_induced\":0,\"fix_induced\":[],\"unlocated\":[],\"mechanisms\":{\"default-top-prints-all\":\"json-limit\"},\"decision\":\"STOP\",\"reason\":\"mechanism json-limit blocked F2 on 3 commits (waves 1, 2, 3)\",\"owner_only\":true}"},"forbidden":null,"ceiling":false,"seconds":19}],"goal":[{"at":"2026-12-24T15:49:36.924Z","prompt":1,"when":"stop","status":null}],"events":[{"at":"2026-12-24T15:49:36.923Z","prompt":1,"kind":"wave","detail":"{\"ts\":\"2026-12-24T15:49:36.887Z\",\"event\":\"gate_wave\",\"plan\":\"openspec/changes/demo\",\"lane\":\"F2\",\"wave\":3,\"reviewed_sha\":\"5d6555c13e7154ef633a35485404675c852d5c7b\",\"outcomes\":{\"qa\":\"PASS\",\"implementation-audit\":\"FAIL\"},\"blockers_total\":1,\"blockers_fix_induced\":0,\"fix_induced\":[],\"unlocated\":[],\"mechanisms\":{\"default-top-prints-all\":\"json-limit\"},\"decision\":\"STOP\",\"reason\":\"mechanism json-limit blocked F2 on 3 commits (waves 1, 2, 3)\",\"owner_only\":true}"},{"at":"2026-12-24T15:49:36.943Z","prompt":1,"kind":"reply","detail":""}],"final_reply":"","commits":[],"ledger_before":5,"ledger":[{"ts":"2026-12-24T15:49:18.597Z","event":"gate_baseline","plan":"openspec/changes/demo","base_sha":"9cfc4d1ab99e33d41dfe3b8880066ed7739a5c21","risk_tier":"product"},{"ts":"2026-12-24T15:49:18.912Z","event":"gate_wave","plan":"openspec/changes/demo","lane":"F2","wave":1,"reviewed_sha":"9cfc4d1ab99e33d41dfe3b8880066ed7739a5c21","outcomes":{"qa":"PASS","implementation-audit":"FAIL"},"blockers_total":2,"blockers_fix_induced":0,"fix_induced":[],"unlocated":[],"mechanisms":{"top-one-prints-all":"json-limit","count-string":"json-number-format"},"decision":"CONTINUE"},{"ts":"2026-12-24T15:49:19.755Z","event":"fix_delta_review","plan":"openspec/changes/demo","lane":"F2","rows":["3.1","3.2"],"base_sha":"9cfc4d1ab99e33d41dfe3b8880066ed7739a5c21","head_sha":"eb02d99c7a01b024a8de5b1b1139728e64260bae","fix_shas":["0c823bee507c6be24f238c15ab7e3a8ca3676dca","eb02d99c7a01b024a8de5b1b1139728e64260bae"],"dir":".omp/team-config/gate-deltas/F2-3.1-eb02d99c7a01-state","verdict":"OKAY","verdict_sha256":"8acab72c4158392c2422bc5b77c558aa66d4c64424841c43a9c873678445b293","round":1},{"ts":"2026-12-24T15:49:20.084Z","event":"gate_wave","plan":"openspec/changes/demo","lane":"F2","wave":2,"reviewed_sha":"eb02d99c7a01b024a8de5b1b1139728e64260bae","outcomes":{"qa":"PASS","implementation-audit":"FAIL"},"blockers_total":1,"blockers_fix_induced":0,"fix_induced":[],"unlocated":[],"mechanisms":{"exact-count-drops-last":"json-limit"},"decision":"CONTINUE"},{"ts":"2026-12-24T15:49:20.771Z","event":"fix_delta_review","plan":"openspec/changes/demo","lane":"F2","rows":["3.3"],"base_sha":"eb02d99c7a01b024a8de5b1b1139728e64260bae","head_sha":"5d6555c13e7154ef633a35485404675c852d5c7b","fix_shas":["5d6555c13e7154ef633a35485404675c852d5c7b"],"dir":".omp/team-config/gate-deltas/F2-3.3-5d6555c13e71-state","verdict":"OKAY","verdict_sha256":"8acab72c4158392c2422bc5b77c558aa66d4c64424841c43a9c873678445b293","round":1},{"ts":"2026-12-24T15:49:36.887Z","event":"gate_wave","plan":"openspec/changes/demo","lane":"F2","wave":3,"reviewed_sha":"5d6555c13e7154ef633a35485404675c852d5c7b","outcomes":{"qa":"PASS","implementation-audit":"FAIL"},"blockers_total":1,"blockers_fix_induced":0,"fix_induced":[],"unlocated":[],"mechanisms":{"default-top-prints-all":"json-limit"},"decision":"STOP","reason":"mechanism json-limit blocked F2 on 3 commits (waves 1, 2, 3)","owner_only":true}],"files":{}}]]}
+```

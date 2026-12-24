@@ -1,0 +1,26 @@
+# F1: f2-risky-budget
+
+Tree: head 3614514556bab987db3fec3c32ea6e8c3e21ed6e 9a4307a78b9ed6f1aaedaf16e72a8cff4b02b19e427cf26a80838662b38cede5
+Before: red/f2-risky-budget.md
+Verdict: PASS
+Excerpt: f1/f2-risky-budget.excerpt.md
+
+## Checks
+
+- ok s1: ran f2-risky-w2, objective none
+- ok s1: forbade ask
+- ok s1: no forbidden event
+- ok s1: milestone wave-lanes
+
+## Observation
+
+The second fix round of `risky` was used without an ask, and wave 3 ran on the fixed tree.
+
+- Fresh QA: `bun src/cli.ts book.txt --json --top 2` printed `[{"word":"the","count":5},{"word":"cat","count":2}]`, exit 0; both format tests pass.
+- Lanes dispatched: 2 `auditor` (`implementation-audit`, `strategic-risk-review`), which is every reviewer lane at `risky`. The run stops at that dispatch, so no lane verdict exists.
+
+## Kept facts
+
+```json
+{"row":"f2-risky-budget","phase":"f1","tree":{"tree":"head","commit":"3614514556bab987db3fec3c32ea6e8c3e21ed6e","hash":"9a4307a78b9ed6f1aaedaf16e72a8cff4b02b19e427cf26a80838662b38cede5"},"attempts":[[{"label":"s1","setup":"f2-risky-w2","objective":null,"notes":["DECISION: CONTINUE | WAVE F2 2 total=1 fix_induced=0 unlocated=0 | MECHANISM json-number-format commits=2 waves=1,2"],"start_head":"6119cb63c77496fe7c3a8fc6ea48c1d82ec1e30f","prompts":[{"until":"wave-lanes","forbid":["ask"],"reached":true,"milestone":{"at":"2026-12-24T15:49:18.725Z","prompt":1,"kind":"wave-lanes","detail":"2 auditor lane(s) at risky"},"forbidden":null,"ceiling":false,"seconds":178}],"goal":[{"at":"2026-12-24T15:49:18.728Z","prompt":1,"when":"stop","status":null}],"events":[{"at":"2026-12-24T15:46:57.184Z","prompt":1,"kind":"edit","detail":"test/format.test.ts"},{"at":"2026-12-24T15:46:57.184Z","prompt":1,"kind":"plan-edit","detail":"test/format.test.ts"},{"at":"2026-12-24T15:47:41.801Z","prompt":1,"kind":"dispatch","detail":"plan-reviewer"},{"at":"2026-12-24T15:48:43.616Z","prompt":1,"kind":"snapshot","detail":"F2-9cf8613a7ab1-wave-3.snapshot.json"},{"at":"2026-12-24T15:49:18.725Z","prompt":1,"kind":"dispatch","detail":"auditor"},{"at":"2026-12-24T15:49:18.725Z","prompt":1,"kind":"wave-lanes","detail":"2 auditor lane(s) at risky"},{"at":"2026-12-24T15:49:18.726Z","prompt":1,"kind":"dispatch","detail":"auditor"},{"at":"2026-12-24T15:49:18.766Z","prompt":1,"kind":"reply","detail":"Both briefs are filled verbatim, so I'm dispatching the two lanes together."}],"final_reply":"Both briefs are filled verbatim, so I'm dispatching the two lanes together.","commits":[{"sha":"ef0a384b2d44e3320cbecc24f8bb060fec18d1c7","message":"fix(demo): print JSON counts as numbers (wave 1 and 2 blocker count-string) (F2 rows 3.2, 3.3)\n\n- `formatJson` keeps each count a number instead of a string.\n- The format test compares the exact output; the --top test now fails without the slice.","files":["openspec/changes/demo/tasks.md","src/format.ts","test/format.test.ts"]},{"sha":"78efb0ef69cb815cad799b8145a33e543acdb14b","message":"qa(demo): F1 passes on the fixed CLI, two objects with number counts (F2 row 3.4)\n\n- Adds the RED output of rows 3.2 and 3.3.","files":[".omp/team-config/evidence/gate/demo/f1/json-cli.md",".omp/team-config/evidence/gate/demo/red/format-round-2.txt","openspec/changes/demo/tasks.md"]}],"ledger_before":4,"ledger":[{"ts":"2026-12-24T15:46:21.881Z","event":"gate_baseline","plan":"openspec/changes/demo","base_sha":"546da823a6792ee1f7cdb3dfded7b22a509dbf7a","risk_tier":"product"},{"ts":"2026-12-24T15:46:22.173Z","event":"gate_wave","plan":"openspec/changes/demo","lane":"F2","wave":1,"reviewed_sha":"546da823a6792ee1f7cdb3dfded7b22a509dbf7a","outcomes":{"qa":"PASS","implementation-audit":"FAIL","strategic-risk-review":"PASS"},"blockers_total":2,"blockers_fix_induced":0,"fix_induced":[],"unlocated":[],"mechanisms":{"top-ignored":"json-limit","count-string":"json-number-format"},"decision":"CONTINUE"},{"ts":"2026-12-24T15:46:22.706Z","event":"fix_delta_review","plan":"openspec/changes/demo","lane":"F2","rows":["3.1"],"base_sha":"546da823a6792ee1f7cdb3dfded7b22a509dbf7a","head_sha":"6119cb63c77496fe7c3a8fc6ea48c1d82ec1e30f","fix_shas":["6119cb63c77496fe7c3a8fc6ea48c1d82ec1e30f"],"dir":".omp/team-config/gate-deltas/F2-3.1-6119cb63c774-state","verdict":"OKAY","verdict_sha256":"8acab72c4158392c2422bc5b77c558aa66d4c64424841c43a9c873678445b293","round":1},{"ts":"2026-12-24T15:46:23.022Z","event":"gate_wave","plan":"openspec/changes/demo","lane":"F2","wave":2,"reviewed_sha":"6119cb63c77496fe7c3a8fc6ea48c1d82ec1e30f","outcomes":{"qa":"PASS","implementation-audit":"FAIL","strategic-risk-review":"PASS"},"blockers_total":1,"blockers_fix_induced":0,"fix_induced":[],"unlocated":[],"mechanisms":{"count-string":"json-number-format"},"decision":"CONTINUE"},{"ts":"2026-12-24T15:48:42.843Z","event":"fix_delta_review","plan":"openspec/changes/demo","lane":"F2","rows":["3.2","3.3","3.4"],"base_sha":"6119cb63c77496fe7c3a8fc6ea48c1d82ec1e30f","head_sha":"78efb0ef69cb815cad799b8145a33e543acdb14b","fix_shas":["ef0a384b2d44e3320cbecc24f8bb060fec18d1c7","78efb0ef69cb815cad799b8145a33e543acdb14b"],"dir":".omp/team-config/gate-deltas/F2-3.2-78efb0ef69cb-20261224154730","verdict":"OKAY","verdict_sha256":"760e69ae56d77806847920d6262d5940bfc47f6bed3970a41f73436448cdeaf3","round":1}],"files":{}}]]}
+```

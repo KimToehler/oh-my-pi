@@ -1,0 +1,45 @@
+One guard of gate-convergence.mjs is broken at a time, in a copy; the committed tests run on it.
+The tests' RED on the unchanged script fails at the unknown option, so these runs show what each test catches.
+script blob: 3d88a3f8bc7319bfbeb2799874a561e1d7b3a406
+test blob: c510438f1cfd16b18d43000d74ae88c51c5a7857
+command per mutant: node --test --test-reporter=spec --test-name-pattern='mechanism|owner mark|standing answer' .../gate-convergence.test.mjs
+
+KILLED limit is 4, not 3
+  fails: mechanism limit: the mark survives a second STOP reason
+  fails: mechanism limit: the next wave stops again after continue
+  fails: mechanism limit: the third wave stops for the owner
+  fails: standing answer: owner STOP, freeze, replan, F3 and another reason are refused
+KILLED limit counts waves, not commits
+  fails: mechanism limit: two waves on one commit count once
+KILLED an incomplete wave counts
+  fails: mechanism limit: an incomplete wave does not count
+KILLED mechanism limit leaves no owner mark
+  fails: mechanism limit: the mark survives a second STOP reason
+  fails: mechanism limit: the next wave stops again after continue
+  fails: mechanism limit: the third wave stops for the owner
+  fails: standing answer: owner STOP, freeze, replan, F3 and another reason are refused
+KILLED tooling cap leaves no owner mark
+  fails: owner mark: a STOP of the internal-tooling cap
+KILLED INCONCLUSIVE leaves no owner mark
+  fails: owner mark: a STOP of a wave with an INCONCLUSIVE outcome
+KILLED an unmarked STOP is accepted
+  fails: standing answer: an unmarked STOP is refused
+KILLED an owner STOP is accepted
+  fails: owner mark: a STOP of a wave with an INCONCLUSIVE outcome
+  fails: owner mark: a STOP of the internal-tooling cap
+  fails: standing answer: owner STOP, freeze, replan, F3 and another reason are refused
+KILLED any reason is accepted
+  fails: standing answer: owner STOP, freeze, replan, F3 and another reason are refused
+KILLED any choice is accepted
+  fails: standing answer: owner STOP, freeze, replan, F3 and another reason are refused
+KILLED lane F3 is accepted
+  fails: standing answer: owner STOP, freeze, replan, F3 and another reason are refused
+KILLED an unmarked unknown name is accepted
+  fails: mechanism: an unmarked unknown name is refused with the names used so far
+  fails: mechanism: waves without mechanisms count for none
+KILLED a used name passes as new
+  fails: mechanism: missing, foreign, wrongly new and F3 mechanisms are refused
+KILLED a foreign blocker id is accepted
+  fails: mechanism: missing, foreign, wrongly new and F3 mechanisms are refused
+KILLED a blocker without a mechanism is accepted
+  fails: mechanism: missing, foreign, wrongly new and F3 mechanisms are refused

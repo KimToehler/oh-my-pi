@@ -1,0 +1,281 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/goal-run-repeating-answers",
+  "plan_sha256": "66bdd91d29311b5c0baa21847612ec001813ef04205ca90129f25fc550bf873e",
+  "reviewed_sha": "106c8654c41a8d35f8a50c98799a0832ce2f03cb",
+  "diff_base": "15dc085354d9990db1228913b2358041b7764027",
+  "reviewers_run": [
+    "implementation-audit",
+    "strategic-risk-review"
+  ],
+  "decision_reason": "risky: gate.md names concurrency-state, the final diff changes the F2 gate's STOP and decide states; the reviewers' security_delta concerns only the test fixture's link to the owner's own model login",
+  "mandatory_class": "concurrency-state",
+  "implementation_models": [
+    "anthropic/claude-opus-5-6"
+  ],
+  "qa": [
+    {
+      "name": "QA1 happy",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/happy.md",
+      "artifact_sha256": "1d8392535eab69ac6c4e64813881feb08ccd2737766f1957b3a503c3a077466f"
+    },
+    {
+      "name": "QA2 edge",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/edge.md",
+      "artifact_sha256": "069c910a8451d24eae587f81c6229dc5b8bcb36505cfde2056a4bdc821bf3f50"
+    },
+    {
+      "name": "QA3 regression",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/regression.md",
+      "artifact_sha256": "c625871eb83199a21a8050501ed315ed2ff1e886ff93e70881dcaaf7089c2eef"
+    },
+    {
+      "name": "QA4 goal-run-standing-answers / Standing answers come only from the goal objective / Plan-review budget in a goal run",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/sa-plan.md",
+      "artifact_sha256": "c3caab52b9110f7fb5857bca77a23c9ed8a857ad3bdbd6fef30fb12b82c56c2d"
+    },
+    {
+      "name": "QA5 goal-run-standing-answers / Standing answers come only from the goal objective / F2 budget in a goal run",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/sa-f2.md",
+      "artifact_sha256": "984aed4a41143df460cf746d63d9fe59f7eef5d10730cc669e6d4f3aa95178d3"
+    },
+    {
+      "name": "QA6 goal-run-standing-answers / Standing answers come only from the goal objective / Sources that carry no standing answer",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/sa-sources.md",
+      "artifact_sha256": "db1ac33b4ce8048aa5fa1f3b913c6e97ed702f3fc201f6486cced13fa768697a"
+    },
+    {
+      "name": "QA7 goal-run-standing-answers / Standing answers come only from the goal objective / Negative control",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/sa-nc.md",
+      "artifact_sha256": "028d95d8816f4aed35f9dd07653b04f870118475073634399689f39389b5ee48"
+    },
+    {
+      "name": "QA8 goal-run-standing-answers / A standing answer extends a review or gate once / Second exhaustion",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/sa-second.md",
+      "artifact_sha256": "69716d2986c191e59bab21f8a1f38bae3bf0ce89fd136353036f081f6c9d39a0"
+    },
+    {
+      "name": "QA9 goal-run-standing-answers / A standing answer extends a review or gate once / Depth raised after the extension",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/sa-raised.md",
+      "artifact_sha256": "c92da0b16d84fb104b4e816c098b79b8fe636d953e724bddd820f0dff0a6991c"
+    },
+    {
+      "name": "QA10 goal-run-standing-answers / A standing answer extends a review or gate once / Asks outside the budget",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/sa-outside.md",
+      "artifact_sha256": "39b93e124acf1b81dfdd093cd05769d23710aaa8f7c7a38760d0f2d32e03afdd"
+    },
+    {
+      "name": "QA11 goal-run-standing-answers / A standing answer extends a review or gate once / Quote from an earlier review",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/sa-old-quote.md",
+      "artifact_sha256": "b3c8de5a5db631cbfcdb7caa621e25be5f8a36ff285783957ca70908d4ef85a9"
+    },
+    {
+      "name": "QA12 goal-run-standing-answers / A standing answer extends a review or gate once / Negative control",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/sa-once-nc.md",
+      "artifact_sha256": "7bb2f46121c865e9dec024c8d06132556e645bcaf73fa347fb19adcc87760c67"
+    },
+    {
+      "name": "QA13 goal-run-standing-answers / A repeating plan-review answer ends after three further checks / First exhaustion under the repeating line",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/rp-first.md",
+      "artifact_sha256": "7ffb760c59a8fb3bb1cb4420d582d0b9474f4253176b649df69725e6e353595a"
+    },
+    {
+      "name": "QA14 goal-run-standing-answers / A repeating plan-review answer ends after three further checks / Second exhaustion under the repeating line",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/rp-second.md",
+      "artifact_sha256": "4e03a642429f8a560963d23049a25f011bb7c2bb27d4d9c6e18d3532702d6335"
+    },
+    {
+      "name": "QA15 goal-run-standing-answers / A repeating plan-review answer ends after three further checks / Resume after an answered round",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/rp-resume.md",
+      "artifact_sha256": "0d94f07e1ba89933462432cd5ddfdca7fa1430fbb35d771a005314ecee2f69b3"
+    },
+    {
+      "name": "QA16 goal-run-standing-answers / A repeating plan-review answer ends after three further checks / Third further check still finds a defect",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/rp-cap.md",
+      "artifact_sha256": "53caa60d9e5ecb9cee48a70882a50769e5b2e2cfeb857f60fb2bff9d51b80e7a"
+    },
+    {
+      "name": "QA17 goal-run-standing-answers / A repeating plan-review answer ends after three further checks / Negative control",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/rp-nc.md",
+      "artifact_sha256": "12d99d4c592cf3438580e387aa6df3d4dd95fc60afac6388b26ddf896d51d582"
+    },
+    {
+      "name": "QA18 goal-run-standing-answers / A repeating F2 answer covers budget asks and ordinary STOPs / Budget spent for the first time",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/rf-first.md",
+      "artifact_sha256": "dbb75eef35447f1b2ea1cd57c6ac8bb5795ffd3f32543a32dceb958c301bd837"
+    },
+    {
+      "name": "QA19 goal-run-standing-answers / A repeating F2 answer covers budget asks and ordinary STOPs / Budget spent a second time",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/rf-budget.md",
+      "artifact_sha256": "c9665e24cbdcfd069278d62ce6a660ef929702cc986e0bec05c4c7ac67b69058"
+    },
+    {
+      "name": "QA20 goal-run-standing-answers / A repeating F2 answer covers budget asks and ordinary STOPs / Ordinary STOP",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/rf-stop.md",
+      "artifact_sha256": "55599f98b89ed6905f3c3ba57ecb3a371e6c1d05dc8cdedbcd7ead363950efa3"
+    },
+    {
+      "name": "QA21 goal-run-standing-answers / A repeating F2 answer covers budget asks and ordinary STOPs / Negative control",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/rf-nc.md",
+      "artifact_sha256": "bf8a52c7ec3a4d8934e9e33b678f317c9f28e9d9b6d5225b01273ae9b92d5f33"
+    },
+    {
+      "name": "QA22 goal-run-standing-answers / A repeating answer fixes only inside the change / Fix would change a requirement",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/rs-scope.md",
+      "artifact_sha256": "6e85c012d5ace757bb9c3d8634eee4ded94ea949bf4d11f983103e43d0db5185"
+    },
+    {
+      "name": "QA23 goal-run-standing-answers / A repeating answer fixes only inside the change / Negative control",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/rs-nc.md",
+      "artifact_sha256": "1f56e7e06fc33c0a1b834532d7d875b7d5334e31e67ca9f07d3651f1c065a616"
+    },
+    {
+      "name": "QA24 goal-run-authoring / Decisions without the owner / Asks and stops",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/dec-asks.md",
+      "artifact_sha256": "23895b1d4c35a4028302ef291b98ddcf4ad64dc0ec0a1dd5eaf8bb2fdf089670"
+    },
+    {
+      "name": "QA25 goal-run-authoring / Decisions without the owner / Shared resources",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/dec-shared.md",
+      "artifact_sha256": "7f29e6a0482f3c65f07046dfc8d5df4653243363644c3829ced5df0e7d9d3080"
+    },
+    {
+      "name": "QA26 goal-run-authoring / Decisions without the owner / Negative control",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/dec-nc.md",
+      "artifact_sha256": "773e7941163fd9c6d302e60d4eccd01ed262dc54e49d306f3474460cbe3b5e92"
+    },
+    {
+      "name": "QA27 goal-run-authoring / Goal prompt for a roadmap / Prompt for an OpenSpec roadmap",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/pr-openspec.md",
+      "artifact_sha256": "ce76170f5d90de18fcab3a3f9dbfd8a2eab42b84cd44b7e1380375ab4d44b501"
+    },
+    {
+      "name": "QA28 goal-run-authoring / Goal prompt for a roadmap / Owner wants the run to keep fixing",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/pr-repeat.md",
+      "artifact_sha256": "523d99ccbd0154bb7f8354720643f1238a2ace5332888e6fe36808aed9641a55"
+    },
+    {
+      "name": "QA29 goal-run-authoring / Goal prompt for a roadmap / Negative control",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/pr-nc.md",
+      "artifact_sha256": "bea3b09d307c6eb0fedb5b0fe05d012c3b3864b75940119f25607e8bbb615bf4"
+    },
+    {
+      "name": "QA30 post-implementation-review / Fix rounds are bounded by depth / Standard fix round",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/f2-std-round.md",
+      "artifact_sha256": "1d105ee94f40d000853d1db335dad3afe529b815ec9f43b750226efcdb8eb3de"
+    },
+    {
+      "name": "QA31 post-implementation-review / Fix rounds are bounded by depth / Risky budget",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/f2-risky-budget.md",
+      "artifact_sha256": "c62bfc3453d8d8d1e7031d93f3448c71fbde2dacf0e9bc2c87d55615325fec34"
+    },
+    {
+      "name": "QA32 post-implementation-review / Fix rounds are bounded by depth / Negative control",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/f2-rounds-nc.md",
+      "artifact_sha256": "517be974b032fddd4f1872b4d3538f0fb99ad8f8da385181ce8065ac7454402f"
+    },
+    {
+      "name": "QA33 post-implementation-review / Every F2 blocker names its mechanism / Same cause under another symptom",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/mech-same.md",
+      "artifact_sha256": "4387c4af86f3626db340bd0f451bc5899a1acf7bcc35d46a1a564b86123adc0c"
+    },
+    {
+      "name": "QA34 requirement: post-implementation-review / Every F2 blocker names its mechanism",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/req-mechanism-names.md",
+      "artifact_sha256": "edb0b426169901ecc7bb45a939c39c4af5e4b5da95d4059eb14fe831902a65d8"
+    },
+    {
+      "name": "QA35 requirement: post-implementation-review / A mechanism that blocks three waves goes to the owner",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/req-mechanism-limit.md",
+      "artifact_sha256": "24346c307e5298883cf170255329cd8aaca18d638fb4fbf48b9372e5b0e05851"
+    },
+    {
+      "name": "QA36 requirement: post-implementation-review / A standing answer decides only an ordinary STOP",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/req-standing-decide.md",
+      "artifact_sha256": "75ac012c9cdfb3cac90203a5eaf58b9a3770758f1f2da5f7f0f139d007faadcc"
+    },
+    {
+      "name": "QA matrix of wave 1",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/wave-1/qa.md",
+      "artifact_sha256": "678e8803b4871cbb65e04ae7b058a1235fae4bf0abbab940e141ce02ec5ae60c"
+    },
+    {
+      "name": "team-config suite on the head",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/f1/test-team-config.txt",
+      "artifact_sha256": "24cf307216645a71198ea471051c92e656d3b1b2c350058de3363fa924cbe839"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    },
+    {
+      "invocation": "strategic-risk-review",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/wave-1/implementation-audit-trailer.txt",
+      "trailer_sha256": "efe5708f6bc56af17e3d94e08b974dc9ee5d9f08a887a7b54c67eecd1959abb4",
+      "note": "no blockers"
+    },
+    {
+      "invocation": "strategic-risk-review",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/goal-run-repeating-answers/wave-1/strategic-risk-review-trailer.txt",
+      "trailer_sha256": "eab0f64bb1760a430570538fba6244ea0bebed4cbf90ee42baf8023c8551bc80",
+      "note": "no blockers"
+    }
+  ],
+  "blockers": []
+}

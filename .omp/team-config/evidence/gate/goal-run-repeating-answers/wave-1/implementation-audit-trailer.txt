@@ -1,0 +1,52 @@
+## 1. Goal and behavioural contract
+
+No blocker found. The delivered texts consistently preserve once-only defaults, require explicit repeating-answer opt-in, bound plan-review extensions, and reserve owner-only decisions. Reviewer briefs and blocking thresholds are unchanged in the supplied diff.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Reviewed the complete supplied diff and traced wave recording, mechanism counting, STOP classification, decisions, readiness, and ledger reading.
+
+The implementation correctly separates mechanism identity from blocker identity, counts distinct reviewed commits, excludes incomplete waves, and refuses standing-answer decisions on legacy or owner-only STOPs. Optional fields preserve old-ledger readability.
+
+**Note N1 — CLI help remains missing.** `team-config/agent/skills/review-work/scripts/gate-convergence.mjs:780–805` has no help option despite task 2.1 requesting help text; the retained `f1/rf-nc.excerpt.md` also shows `--help` rejected. Nonblocking: documented workflow calls work; this affects local discoverability, not the goal.
+
+## 3. Security and privacy delta
+
+No substantiated security blocker. No credential values were inspected.
+
+**Note N2 — fixture HOME is not read-only isolation.** `E/fixture/agent-dir.ts:52–59` symlinks real owner state, including credential-bearing `agent.db`, into the fixture HOME. Those links do not enforce the header’s read-only claim. Nonblocking: the fixture deliberately uses the owner’s configured model access under the same OS principal; no leak or increased external access was demonstrated. Clarify that claim or isolate writable runtime state.
+
+Here, `E` means `.omp/team-config/evidence/gate/goal-run-repeating-answers`.
+
+## 4. Verification adequacy
+
+Reviewed the checker, all top-level fixture TypeScript and ablations, representative retained session records/excerpts, requirement-row command captures, and test outputs. No `repairs.md` exists.
+
+Stored evidence shows:
+- 88 convergence tests passing;
+- 1322 team-config tests passing;
+- real-session continuation, owner pauses, quoted fix commits, and ordinary-STOP decisions;
+- meaningful failing ablations for the plan-review cap and mechanism-owner guard.
+
+**Note N3 — RED isolation is limited.** `E/red/gate-convergence.txt:77–91` primarily fails on the unknown `--mechanism` option rather than reaching each individual guard. `E/green/gate-convergence-mutants.txt` supplies complementary targeted mutation evidence. Nonblocking: committed tests exercise the real CLI and retained head sessions establish the requested behaviours.
+
+The scope/platform ablations were not seen failing after three attempts; their head reports explicitly retain that uncertainty, as the plan permits. Authoring remains manually judged. I ran no tests or sessions.
+
+## 5. Final verdict
+
+No blockers substantiated; residual risks are noted above.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: yes
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Two blockers introduced together may share one newly named mechanism without forcing separate mechanism identities.
+  positive_witness: A=new:shared and B=new:shared in one wave record both blocker bindings successfully.
+  negative_control: The second binding is refused as already used or silently omitted.
+  observable: Command exit status and the recorded mechanisms object containing both bindings.
+  boundary: gate-convergence.mjs wave mechanism parsing and ledger append.
+END-REVIEW-TRAILER

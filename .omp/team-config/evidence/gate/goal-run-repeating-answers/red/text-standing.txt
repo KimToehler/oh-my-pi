@@ -1,0 +1,13 @@
+ok standing-answers.md holds: Standing answer: plan-review budget: Fix
+ok standing-answers.md holds: Standing answer: F2 budget: one more fix round
+FAIL standing-answers.md holds: Standing answer: plan-review budget: Fix every round
+FAIL standing-answers.md holds: Standing answer: F2 budget: every fix round
+FAIL the plan-review once check starts at round 1 of this review
+ok the F2 once check still reads the work branch since the baseline
+FAIL the record rule holds the decide command
+FAIL the plan-review limit is three above the budget
+FAIL the inside-the-change rule exists
+FAIL SKILL.md no longer says that only two asks have an answer
+ok the sentence SKILL.md quotes stands in the reference
+standing: 7 checks fail
+exit 1
