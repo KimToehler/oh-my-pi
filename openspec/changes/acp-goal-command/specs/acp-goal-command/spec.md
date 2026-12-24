@@ -182,7 +182,7 @@ A goal command that pauses, drops or replaces the goal SHALL withdraw the object
 
 ### Requirement: A first turn the session refuses ends the command's prompt
 
-When the session refuses the first turn of `/goal <objective>` or `/guided-goal` after the command was acknowledged, for example because the session reached its cost cap, the prompt that carried the command SHALL end with an error that names the reason, no model request SHALL be sent, and the session SHALL take the next prompt.
+When the session refuses the first turn of `/goal <objective>` or `/guided-goal` after the command was acknowledged, for example because the session reached its cost cap, the prompt that carried the command SHALL end with an error that names the reason, no model request SHALL be sent, and the session SHALL take the next prompt. A command sent while an earlier prompt is open belongs to that prompt: when its first turn is refused, the open prompt ends with the error. A command that was queued into a running turn is part of that turn, which meets the cap like any other message in it.
 
 #### Scenario: Cost cap reached over v1
 
@@ -193,6 +193,11 @@ When the session refuses the first turn of `/goal <objective>` or `/guided-goal`
 
 - **WHEN** a v2 client does the same
 - **THEN** the session leaves `running` for `idle` with the stop reason `error`, the model is not called, and after the cap is lifted an ordinary message runs
+
+#### Scenario: Cost cap reached behind a running turn
+
+- **WHEN** a v1 client steers `/goal set Ship feature Y` into a running goal, or a v2 client prompts it there, and that turn ends and the session reaches its cost cap before the new objective's turn starts
+- **THEN** the open prompt ends with the error (v1: an error response, v2: `idle` with the stop reason `error`) and the new objective's turn sends no model request
 
 #### Scenario: Negative control
 

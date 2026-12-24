@@ -1761,7 +1761,8 @@ export class AcpAgent implements Agent {
 	 * or is queued, so a Stop or mode change that lands while the prompt is prepared drops it.
 	 * Resolves once the prompt was admitted or dropped, not when its turn ends: that turn can take long, and a steered
 	 * command waits for the one before it. A failure before admission rejects here, a later one rejects `run`: so does
-	 * a session that refuses the admitted prompt (cost cap), because no turn would end the prompt then.
+	 * a session that refuses the admitted prompt (cost cap), because no turn would end the prompt then. The open prompt
+	 * ends with that error, also when an earlier message owns it.
 	 * @returns `run`: the submission itself, resolving to whether an agent turn answers the prompt
 	 */
 	async #submitGoalPrompt(
@@ -1771,12 +1772,15 @@ export class AcpAgent implements Agent {
 		images: AgentImageContent[],
 	): Promise<{ admitted: boolean; run: Promise<boolean> }> {
 		const admission = Promise.withResolvers<boolean>();
+		const work = this.#turnOf(record)?.work;
+		let admitted = false;
 		const run = record.session.prompt(prompt, {
 			images,
 			streamingBehavior: "steer",
 			throwOnDrop: true,
 			canSubmit: () => !this.#isClosed(record) && goalCommand.owned(),
 			onPromptAdmitted: () => {
+				admitted = true;
 				admission.resolve(true);
 				record.cancelLatched = false;
 				goalCommand.release();
@@ -1785,6 +1789,7 @@ export class AcpAgent implements Agent {
 		run.then(
 			() => admission.resolve(false),
 			(error: unknown) => {
+				if (admitted && work) work.deferredError ??= error;
 				if (error instanceof PromptDroppedError) admission.resolve(false);
 				else admission.reject(error);
 			},

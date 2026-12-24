@@ -1766,6 +1766,34 @@ describe("goal commands", () => {
 		});
 	}
 
+	it("goal-command refusal: Cost cap reached behind a running turn", async () => {
+		// Guards: the running prompt ends as a success although the command sent into it was refused.
+		for (const protocol of ["v1", "v2"]) {
+			const { rig, client, sessionId, session } = await (protocol === "v1" ? startRealV1 : startReal)({ hold: [0] });
+			const first = request(client, sessionId, "/goal Ship feature X");
+			await rig.gate(0).reached.promise;
+			const setup = holdReplace(session);
+			if (protocol === "v1") await steer(client, sessionId, "/goal set Ship feature Y");
+			else messageIdOf(await request(client, sessionId, "/goal set Ship feature Y"));
+			await setup.entered;
+			// Before the turn ends: with room under the cap the active goal would continue on its own here.
+			vi.spyOn(CostGate.prototype, "check").mockReturnValue({ spent: 2, cap: 1, message: "Cost cap reached: test" });
+			rig.gate(0).release.resolve();
+			await client.waitFor(() => !session.isStreaming, "the end of the first turn");
+			await eventLoopTurns(40);
+			setup.release();
+			if (protocol === "v1") expect(JSON.stringify(await first)).toContain("Cost cap reached: test");
+			else {
+				await waitForIdle(client, sessionId);
+				expect(client.states(sessionId).at(-1)).toMatchObject({ state: "idle", stopReason: "error" });
+			}
+			await eventLoopTurns(40);
+			expect(rig.modelCalls).toBe(1);
+			expect(userTexts(session)).toEqual(["Ship feature X"]);
+			vi.restoreAllMocks();
+		}
+	});
+
 	it("goal-command resume: Resume over protocol v2 after a Stop", async () => {
 		const job = backgroundJobTool();
 		const { rig, client, sessionId, session } = await startReal({
