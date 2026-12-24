@@ -342,6 +342,8 @@ const pw = env.MAESTRO_DEV_PW ?? '';
   if (m.wordLog) fs.writeFileSync(path.join(caseDir, 'notes.log'), m.wordLog);
   if (m.startedMarker) fs.writeFileSync(m.startedMarker, String(process.pid));
   if (m.sleepMs) await new Promise((r) => setTimeout(r, m.sleepMs));
+  // Holds the run until the test writes this file; the limit only keeps a failed test from leaving the fake behind.
+  for (const end = Date.now() + 60000; m.holdUntil && !fs.existsSync(m.holdUntil) && Date.now() < end; ) await new Promise((r) => setTimeout(r, 25));
   if (!m.noReport) {
     // Maestro 2.12.1 writes the failure text as the element's body, not as a message attribute.
     const failure = m.fail ? '<failure>' + xml(m.failMessage.replace('$PW', pw)) + '</failure>' : '';
@@ -567,7 +569,8 @@ function filesBelow(dir) {
 
 const hashes = (dir) => Object.fromEntries(filesBelow(dir).map((f) => [f, createHash('sha256').update(readFileSync(f)).digest('hex')]));
 
-async function waitFor(path, ms = 10000) {
+/** Waits until `path` exists. The limit only ends a hung run: under load a routed command needs far longer than its usual second. */
+async function waitFor(path, ms = 60000) {
   const end = Date.now() + ms;
   while (!existsSync(path)) {
     if (Date.now() > end) throw new Error(`timed out waiting for ${path}`);
@@ -593,6 +596,15 @@ const qaDir = (L) => join(L.tmp, 'app-qa');
 const lockPath = (L) => join(qaDir(L), 'flow.lock');
 const sessionPath = (L, worktree) =>
   join(qaDir(L), 'sessions', `${createHash('sha256').update(worktree).digest('hex').slice(0, 16)}.json`);
+
+test('config: importing the driver outside a Git repository runs no command', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'qa-import-'));
+  roots.push(dir);
+  const importer = join(dir, 'importer.mjs');
+  writeFileSync(importer, `const qa = await import(${JSON.stringify(pathToFileURL(QA_SOURCE).href)});\nconsole.log(typeof qa.scanPaths);\n`);
+  const r = spawnSync(NODE, [importer, 'scan', dir], { cwd: dir, encoding: 'utf8' });
+  assert.deepEqual({ status: r.status, stdout: r.stdout, stderr: r.stderr }, { status: 0, stdout: 'function\n', stderr: '' });
+});
 
 // ---------- vm lane harness (openspec change app-qa-vm-lane) ----------
 // A lane layout adds to a layout: the fake lume (a clone list in a state file) and ssh (runs the joined remote command
@@ -4042,12 +4054,14 @@ test('lock: a run from another repository holds it and refuses this one naming i
   rmSync(marker, { force: true });
   const L = layout();
   const other = L.repoAt('other', 'foreign');
-  L.maestro({ sleepMs: 1500, startedMarker: marker });
+  const release = join(L.root, 'release-holder');
+  L.maestro({ holdUntil: release, startedMarker: marker });
   const holder = startQa(L, ['flow', 'ios', flowFile(L, 'long')], { cwd: other });
   await waitFor(marker);
   rmSync(marker);
-  L.maestro({ sleepMs: 0, startedMarker: null });
+  L.maestro({ holdUntil: null, startedMarker: null });
   const r = await flow(L);
+  writeFileSync(release, '');
   assert.equal(r.status, 2);
   const first = await holder.done;
   assert.equal(first.status, 0, first.stdout);
