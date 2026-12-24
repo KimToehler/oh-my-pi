@@ -19,7 +19,7 @@ The late waves found real defects, such as device keys that were not bound to th
 - When one mechanism blocks an F2 wave on a third commit, `gate-convergence` prints STOP and marks it as the owner's decision. This holds for every gate, with or without a goal.
 - `gate-convergence.mjs decide` accepts a standing answer as the decider only for `continue` on a STOP that is not the owner's, and only with the exact F2 line as the reason.
 - The `goal-roadmap` skill writes the once-only lines by default and the repeating ones when the owner asks for a run that keeps fixing, and says what each accepts.
-- The plan-review once check reads only the commits since the review's first round (taken from the follow-up register).
+- The plan-review once check reads only the commits since the review's first round, which closes the follow-up named below.
 
 The repeating lines work only where an owner puts them into a goal's objective. The mechanism names and the third-time STOP apply to every F2 gate from the deploy on, running goals included. The repeating lines are never a default, because some projects want the owner after two rounds.
 
@@ -39,7 +39,7 @@ None.
 
 ## Impact
 
-- `team-config/agent/skills/review-work/scripts/gate-convergence.mjs` and its test: the `wave` and `decide` commands and three optional ledger fields. Old ledgers stay readable. `GC wave` calls for F2 without a mechanism are refused from the deploy on, with the syntax in the message.
+- `team-config/agent/skills/review-work/scripts/gate-convergence.mjs` and its test: the `wave` and `decide` commands and two optional ledger fields. Old ledgers stay readable. `GC wave` calls for F2 without a mechanism are refused from the deploy on, with the syntax in the message.
 - `team-config/agent/skills/review-work/references/standing-answers.md`, `references/fix-waves.md`, `SKILL.md`.
 - `team-config/agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml`: the review instruction's budget-spent and resume text. A project gets it with its next `install-openspec-workflow.mjs`.
 - `team-config/agent/skills/goal-roadmap/SKILL.md` and `references/template.md`.

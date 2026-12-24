@@ -61,6 +61,14 @@ When a mechanism has blocked complete F2 waves on three different commits, and a
 - **WHEN** a mechanism blocks waves 1 and 3, and wave 2 reports it beside an INCONCLUSIVE reviewer
 - **THEN** wave 3 prints no STOP for that mechanism
 
+#### Scenario: STOP of an incomplete wave
+- **WHEN** a wave with an INCONCLUSIVE outcome prints STOP because blockers did not fall, and no mechanism has blocked three commits
+- **THEN** the STOP is marked as the owner's, and `decide --choice continue --by standing-answer` with the exact repeating F2 line is refused and appends nothing
+
+#### Scenario: STOP of the internal-tooling cap
+- **WHEN** an internal-tooling gate prints STOP because its fix-round cap is spent
+- **THEN** the STOP is marked as the owner's
+
 #### Scenario: Two waves on one commit
 - **WHEN** a mechanism blocks waves 1, 2 and 3, and waves 2 and 3 reviewed the same commit
 - **THEN** wave 3 prints no STOP for that mechanism, and the output counts it with two

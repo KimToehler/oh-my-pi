@@ -49,6 +49,10 @@ A once-only standing answer SHALL answer only the budget ask at which the budget
 ### Requirement: A repeating plan-review answer ends after three further checks
 `Standing answer: plan-review budget: Fix every round` SHALL answer each plan-review exhaustion ask with Fix while the full rounds and delta checks the committed `review.md` records show are fewer than three above the depth's budget, whoever authorized the ones beyond it. From three above it on, the ask SHALL go to the owner. Each commit that starts fixes on this answer SHALL quote the line.
 
+#### Scenario: First exhaustion under the repeating line
+- **WHEN** the review has just spent its budget with a confirmed blocking finding open, no extension was used yet, and the objective carries `Standing answer: plan-review budget: Fix every round` and no once-only line
+- **THEN** the session asks nothing, records the round with Awaiting `none`, fixes the finding, quotes the line in the fix commit, and dispatches one further delta check
+
 #### Scenario: Second exhaustion under the repeating line
 - **WHEN** the first delta check beyond the budget leaves a confirmed blocking finding open, and the objective carries `Standing answer: plan-review budget: Fix every round`
 - **THEN** the session asks nothing, records the round with Awaiting `none`, fixes the finding, quotes the line in the fix commit, and dispatches one further delta check
@@ -67,6 +71,10 @@ A once-only standing answer SHALL answer only the budget ask at which the budget
 
 ### Requirement: A repeating F2 answer covers budget asks and ordinary STOPs
 `Standing answer: F2 budget: every fix round` SHALL answer every F2 budget ask with one more fix round, and a `gate-convergence` STOP with `continue`, unless the STOP is marked as the owner's. Such a STOP is recorded with `decide` naming the standing answer as decider and the exact line as the reason. The first fix commit of each round so started SHALL quote the line.
+
+#### Scenario: Budget spent for the first time
+- **WHEN** a gate has just used the fix round its depth allows and its next wave still has a blocker, and the objective carries `Standing answer: F2 budget: every fix round` and no once-only line
+- **THEN** the session asks nothing, starts the next fix round, quotes the line in its first fix commit, and takes the next wave's snapshot
 
 #### Scenario: Budget spent a second time
 - **WHEN** a gate that has already used one fix round beyond its depth's allowance gets `CONTINUE` with a blocker open, and the objective carries `Standing answer: F2 budget: every fix round`

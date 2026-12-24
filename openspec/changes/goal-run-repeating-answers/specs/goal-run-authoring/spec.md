@@ -21,7 +21,7 @@ The roadmap SHALL route every workflow ask of the run: the asks that the goal pr
 The agent SHALL give, with the roadmap, a goal prompt with the headings `## Objective`, `## Success criteria`, `## Verification`, `## Boundaries` and `## Stop conditions`, in that order. It refers to the roadmap's sections instead of copying them. When the slices are OpenSpec changes the run applies, it authorizes applying them, and `## Boundaries` carries the standing answers the owner accepts: the once-only lines, or the repeating line for an ask where the owner wants the run to keep fixing. It is started as a new session, never a resume.
 
 #### Scenario: Prompt for an OpenSpec roadmap
-- **WHEN** the session presents a roadmap whose slices are OpenSpec changes the owner wants applied in the run
+- **WHEN** the session presents a roadmap whose slices are OpenSpec changes the owner wants applied in the run, and the owner did not ask for a run that keeps fixing
 - **THEN** the goal prompt has the five headings in order, names the roadmap path and its goal-mode section, says that each goal continuation applies the change the previous turn proposed, carries under `## Boundaries` the two once-only standing-answer lines in the exact form of capability `goal-run-standing-answers`, names them in the presentation so the owner sees what starting the prompt accepts, and tells the owner to start it in a new session, not with `--resume` or `--continue`
 
 #### Scenario: Owner wants the run to keep fixing

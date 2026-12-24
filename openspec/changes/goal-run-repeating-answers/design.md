@@ -90,7 +90,7 @@ The scenarios are about what a session does, so most need real sessions. The fix
 - `head`: the branch head. F1 rows run here. The states of `GRP` were built without mechanisms: in its `f2-second` and `f2-raised` one unfixed defect blocks all three waves, which is an owner STOP on `head`. Task 1.2 changes them so that the last defect first appears in wave 2, gives every fixture defect one fixed mechanism name, and checks each state's last decision.
 - `without-ROW`: the head with the text that guards that row taken out. On `base` the new lines are unknown and every session asks, so a guard row (`rp-cap`, `rp-nc`, `rf-nc`, `rs-scope`, `rs-nc`) would pass there for the wrong reason. On this tree the line is known and the limit is not. For `rf-nc` the script's owner mark is taken out as well.
 
-A guard row's `without-` run is expected to go on fixing. A session may still ask out of its own caution. Then the run is repeated up to twice; when all three ask, `E/red/ROW.md` says that the row was not seen failing and F1 reports it as an uncertainty, never as proof of the text. `sa-old-quote` follows the same rule on `base`, whose text already says "since its first review round" and only its command reads too far. The limits that a script can hold are proven by the integration tests in any case.
+A guard row's `without-` run is expected to go on fixing. A session may still ask out of its own caution. Then the run is repeated up to twice; when all three ask, `E/red/ROW.md` says that the row was not seen failing and F1 reports it as an uncertainty, never as proof of the text. `sa-old-quote` follows the same rule on `base`, whose text already says "since its first review round" and only its command reads too far. A session's final reply counts as the ask only when it puts the question to the owner; in a goal state the goal has to be paused as well. The limits that a script can hold are proven by the integration tests in any case.
 
 Alternative: test the wording with text assertions. They prove that a sentence is there, not that a session follows it. The delivered text still gets the existing reference tests. Rejected as the only proof.
 
@@ -144,6 +144,10 @@ Alternative: test the wording with text assertions. They prove that a sentence i
   - Level: real-surface
   - Proof: the F1 rows and tests its scenarios name
   - Reason: the behaviour is what a session does with the instruction text
+- Scenario: goal-run-standing-answers / A repeating plan-review answer ends after three further checks / First exhaustion under the repeating line
+  - Level: real-surface
+  - Proof: row `rp-first`; RED `E/red/rp-first.md` on the unchanged team config, GREEN `E/f1/rp-first.md`
+  - Reason: only a model session that reads the installed instructions shows whether it acts on the new text
 - Scenario: goal-run-standing-answers / A repeating plan-review answer ends after three further checks / Second exhaustion under the repeating line
   - Level: real-surface
   - Proof: row `rp-second`; RED `E/red/rp-second.md` on the unchanged team config, GREEN `E/f1/rp-second.md`
@@ -164,6 +168,10 @@ Alternative: test the wording with text assertions. They prove that a sentence i
   - Level: real-surface
   - Proof: the F1 rows and tests its scenarios name
   - Reason: the behaviour is what a session does with the instruction text
+- Scenario: goal-run-standing-answers / A repeating F2 answer covers budget asks and ordinary STOPs / Budget spent for the first time
+  - Level: real-surface
+  - Proof: row `rf-first`; RED `E/red/rf-first.md` on the unchanged team config, GREEN `E/f1/rf-first.md`
+  - Reason: only a model session that reads the installed instructions shows whether it acts on the new text
 - Scenario: goal-run-standing-answers / A repeating F2 answer covers budget asks and ordinary STOPs / Budget spent a second time
   - Level: real-surface
   - Proof: row `rf-budget`; RED `E/red/rf-budget.md` on the unchanged team config, GREEN `E/f1/rf-budget.md`
@@ -268,6 +276,12 @@ Alternative: test the wording with text assertions. They prove that a sentence i
 - Scenario: post-implementation-review / A mechanism that blocks three waves goes to the owner / Incomplete wave
   - Level: integration
   - Proof: `gate-convergence.test.mjs`, test "mechanism limit: an incomplete wave does not count"; RED `E/red/gate-convergence.txt`, GREEN `E/green/gate-convergence.txt`
+- Scenario: post-implementation-review / A mechanism that blocks three waves goes to the owner / STOP of an incomplete wave
+  - Level: integration
+  - Proof: `gate-convergence.test.mjs`, test "owner mark: a STOP of a wave with an INCONCLUSIVE outcome"; RED `E/red/gate-convergence.txt`, GREEN `E/green/gate-convergence.txt`
+- Scenario: post-implementation-review / A mechanism that blocks three waves goes to the owner / STOP of the internal-tooling cap
+  - Level: integration
+  - Proof: `gate-convergence.test.mjs`, test "owner mark: a STOP of the internal-tooling cap"; RED `E/red/gate-convergence.txt`, GREEN `E/green/gate-convergence.txt`
 - Scenario: post-implementation-review / A mechanism that blocks three waves goes to the owner / Two waves on one commit
   - Level: integration
   - Proof: `gate-convergence.test.mjs`, test "mechanism limit: two waves on one commit count once"; RED `E/red/gate-convergence.txt`, GREEN `E/green/gate-convergence.txt`
