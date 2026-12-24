@@ -37,7 +37,12 @@ A goal command steered into a running turn SHALL act on the goal without ending 
 #### Scenario: Replace while a goal turn runs
 
 - **WHEN** a client steers `/goal set Ship feature Y` into a running turn of the goal `Ship feature X`, and that turn ends while the replacement is being set up
-- **THEN** the goal's objective is `Ship feature Y` and the next turn carries `Ship feature Y`, with no continuation turn before it
+- **THEN** the goal's objective is `Ship feature Y`, the message `Ship feature Y` reaches the model once, and no continuation turn starts before it
+
+#### Scenario: Replace over protocol v2
+
+- **WHEN** an ACP v2 client prompts `/goal set Ship feature Y` while a turn of the goal `Ship feature X` runs
+- **THEN** the running turn is not cancelled, the message `Ship feature Y` reaches the model once with no continuation turn before it, and the session becomes `idle` only after the new goal's turns end
 
 #### Scenario: Show while a goal turn runs
 
@@ -51,16 +56,31 @@ A goal command steered into a running turn SHALL act on the goal without ending 
 
 ### Requirement: Resume continues the goal inside the resuming prompt
 
-`/goal resume` on a paused goal SHALL make it active, report the mode `goal`, and run the goal's next turn. On ACP v1 the prompt that carried the command SHALL stay open until the goal's automatic turns end.
+`/goal resume` on a paused goal SHALL make it active and report the mode `goal`. While automatic continuation is enabled for ACP, it SHALL also run the goal's next turn, and on ACP v1 the prompt that carried the command SHALL stay open until the goal's automatic turns end. The same SHALL hold for a `/goal budget` that makes a budget-limited goal active again.
 
 #### Scenario: Resume a goal reopened with its session
 
 - **WHEN** a client loads a session whose goal is paused and prompts `/goal resume`
 - **THEN** the reply says that the goal resumed, a goal turn runs and streams inside that prompt, and the prompt returns after the turn ended
 
+#### Scenario: Resume over protocol v2 after a Stop
+
+- **WHEN** an ACP v2 client stops a goal turn, prompts `/goal resume`, and a background job started by the resumed turn finishes
+- **THEN** the goal's turns stream, and the job's result reaches the goal without another message from the user
+
+#### Scenario: Budget raised above the limit
+
+- **WHEN** a goal stopped at its token budget and an ACP v1 client prompts `/goal budget off`
+- **THEN** the reply confirms the budget, a goal turn runs inside that prompt, and the prompt returns after the turn ended
+
+#### Scenario: Automatic continuation turned off
+
+- **WHEN** automatic continuation is turned off for ACP and a client prompts `/goal resume`, then the ordinary message `go on`
+- **THEN** the first prompt returns with the goal active and no turn run, and the message runs as a turn of the active goal
+
 #### Scenario: Negative control
 
-- **WHEN** `/goal resume` returns with the goal active and no goal turn was run
+- **WHEN** with automatic continuation enabled, `/goal resume` returns with the goal active and no goal turn was run
 - **THEN** the resume check MUST fail
 
 ### Requirement: The pause command leaves Goal mode
