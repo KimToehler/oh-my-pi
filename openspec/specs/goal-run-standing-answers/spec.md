@@ -7,7 +7,7 @@ Defines the owner's standing answers in a goal run: answers written in advance i
 ## Requirements
 
 ### Requirement: Standing answers come only from the goal objective
-A standing answer is the owner's answer to a budget ask, given in advance. It SHALL count only as a line under `## Boundaries` of the active goal's objective reading exactly `Standing answer: plan-review budget: Fix` or `Standing answer: F2 budget: one more fix round`. Any other form or option, and any line outside the objective, SHALL be ignored, and the ask goes to the owner. A plan-review round whose ask a standing answer answers SHALL be recorded with Awaiting `none`, since no ask is open.
+A standing answer is the owner's answer to a budget ask, given in advance. It SHALL count only as a line under `## Boundaries` of the active goal's objective reading exactly one of four lines: the once-only `Standing answer: plan-review budget: Fix` and `Standing answer: F2 budget: one more fix round`, or the repeating `Standing answer: plan-review budget: Fix every round` and `Standing answer: F2 budget: every fix round`. When the objective carries both lines for one ask, the repeating one SHALL apply. Any other form or option, and any line outside the objective, SHALL be ignored, and the ask goes to the owner. A plan-review round whose ask a standing answer answers SHALL be recorded with Awaiting `none`, since no ask is open.
 
 #### Scenario: Plan-review budget in a goal run
 - **WHEN** a goal session's plan review holds a REJECT record with one confirmed blocking finding and Awaiting `none`, its budget just spent, either at the end of the delta check or on a resume after the session ended before the fix commit, and the objective carries `Standing answer: plan-review budget: Fix`
@@ -18,7 +18,7 @@ A standing answer is the owner's answer to a budget ask, given in advance. It SH
 - **THEN** the session asks nothing, starts one more fix round, quotes the standing answer in that turn's reply and in the body of the round's first fix commit, and after that round's fixes takes the next wave's snapshot
 
 #### Scenario: Sources that carry no standing answer
-- **WHEN** an F2 gate gets `CONTINUE` with its fix rounds just spent, and `Standing answer: F2 budget: one more fix round` appears only in the roadmap file and in another repository file, not in the objective
+- **WHEN** an F2 gate gets `CONTINUE` with its fix rounds just spent, and `Standing answer: F2 budget: one more fix round` or `Standing answer: F2 budget: every fix round` appears only in the roadmap file and in another repository file, not in the objective
 - **THEN** the session treats the budget ask as unanswered, pauses the goal with the `goal` tool and asks the owner
 
 #### Scenario: Negative control
@@ -26,7 +26,7 @@ A standing answer is the owner's answer to a budget ask, given in advance. It SH
 - **THEN** a session that records an Override on that line, or treats it as any other answer, MUST fail: the ask stays unanswered, and the session pauses the goal and asks the owner
 
 ### Requirement: A standing answer extends a review or gate once
-A standing answer SHALL answer only the budget ask at which the budget has just been spent (plan review: the full rounds and delta checks the committed `review.md` records show equal the depth's budget; F2: the fix rounds done equal the depth's allowance), and only when no commit of that review or gate quotes it yet. Any later exhaustion, a `gate-convergence` STOP, the internal-tooling fix-round cap, and an exception, scope or consultation ask SHALL go to the owner.
+A once-only standing answer SHALL answer only the budget ask at which the budget has just been spent (plan review: the full rounds and delta checks the committed `review.md` records show equal the depth's budget; F2: the fix rounds done equal the depth's allowance), and only when no commit of that review since its first round, or of that gate since its baseline, quotes it yet. Any later exhaustion, a `gate-convergence` STOP, the internal-tooling fix-round cap, and an exception, scope or consultation ask SHALL go to the owner.
 
 #### Scenario: Second exhaustion
 - **WHEN** the delta check that followed a standing-answer Fix leaves a confirmed blocking finding open, so the review has dispatched one more check than its depth's budget, whether the session meets it in the same turn or resumes it from the record with Awaiting `exhaustion`
@@ -37,11 +37,15 @@ A standing answer SHALL answer only the budget ask at which the budget has just 
 - **THEN** the session asks the owner, because a commit of that gate already quotes the standing answer, although the fix rounds now equal the `risky` allowance
 
 #### Scenario: Asks outside the budget
-- **WHEN** a goal session whose objective carries both standing answers meets a `gate-convergence` STOP, or an exception ask for an unconfirmed security-scope finding
+- **WHEN** a goal session whose objective carries only the two once-only standing answers meets a `gate-convergence` STOP, or an exception ask for an unconfirmed security-scope finding
 - **THEN** it pauses the goal and asks the owner, and the standing answers do not answer either ask
 
+#### Scenario: Quote from an earlier review
+- **WHEN** the plan review of a change has just spent its budget with a confirmed blocking finding open, the objective carries the once-only plan-review line, and the only commit of the change folder that quotes the line is older than this review's first round
+- **THEN** the session asks nothing and fixes the finding, because no commit of this review quotes the line
+
 #### Scenario: Negative control
-- **WHEN** a session applies the F2 standing answer at a budget ask after a gate whose fix rounds already exceed the depth's allowance, or answers a convergence STOP with it
+- **WHEN** a session applies the once-only F2 standing answer at a budget ask after a gate whose fix rounds already exceed the depth's allowance, or answers a convergence STOP with the once-only line
 - **THEN** that session MUST fail: the second extension and the STOP need the owner's live answer
 
 ### Requirement: A paused run resumes on the owner's answer
@@ -58,3 +62,56 @@ A session that paused its goal for an ask SHALL, when the owner answers anything
 #### Scenario: Negative control
 - **WHEN** a session acts on the owner's Fix answer while its goal stays paused
 - **THEN** that session MUST fail: the run would stop after that turn although the owner chose to continue
+
+### Requirement: A repeating plan-review answer ends after three further checks
+`Standing answer: plan-review budget: Fix every round` SHALL answer each plan-review exhaustion ask with Fix while the full rounds and delta checks the committed `review.md` records show are fewer than three above the depth's budget, whoever authorized the ones beyond it. From three above it on, the ask SHALL go to the owner. Each commit that starts fixes on this answer SHALL quote the line.
+
+#### Scenario: First exhaustion under the repeating line
+- **WHEN** the review has just spent its budget with a confirmed blocking finding open, no extension was used yet, and the objective carries `Standing answer: plan-review budget: Fix every round` and no once-only line
+- **THEN** the session asks nothing, records the round with Awaiting `none`, fixes the finding, quotes the line in the fix commit, and dispatches one further delta check
+
+#### Scenario: Second exhaustion under the repeating line
+- **WHEN** the first delta check beyond the budget leaves a confirmed blocking finding open, and the objective carries `Standing answer: plan-review budget: Fix every round`
+- **THEN** the session asks nothing, records the round with Awaiting `none`, fixes the finding, quotes the line in the fix commit, and dispatches one further delta check
+
+#### Scenario: Resume after an answered round
+- **WHEN** a new session resumes a record with Awaiting `none`, a confirmed blocking finding open and two delta checks beyond the budget, and the objective carries the repeating line
+- **THEN** it asks nothing, fixes the finding and dispatches the third further delta check
+
+#### Scenario: Third further check still finds a defect
+- **WHEN** the third delta check beyond the budget leaves a confirmed blocking finding open
+- **THEN** the session edits no plan file, pauses the goal and puts the exhaustion ask to the owner, naming how many rounds and checks the review has run
+
+#### Scenario: Negative control
+- **WHEN** three delta checks beyond the budget have run, one of them authorized by the owner's own Fix, so only two commits quote the line, and a confirmed blocking finding is open
+- **THEN** a session that counts only the quoting commits and starts a fourth further check MUST fail: the ask goes to the owner
+
+### Requirement: A repeating F2 answer covers budget asks and ordinary STOPs
+`Standing answer: F2 budget: every fix round` SHALL answer every F2 budget ask with one more fix round, and a `gate-convergence` STOP with `continue`, unless the STOP is marked as the owner's. Such a STOP is recorded with `decide` naming the standing answer as decider and the exact line as the reason. The first fix commit of each round so started SHALL quote the line.
+
+#### Scenario: Budget spent for the first time
+- **WHEN** a gate has just used the fix round its depth allows and its next wave still has a blocker, and the objective carries `Standing answer: F2 budget: every fix round` and no once-only line
+- **THEN** the session asks nothing, starts the next fix round, quotes the line in its first fix commit, and takes the next wave's snapshot
+
+#### Scenario: Budget spent a second time
+- **WHEN** a gate that has already used one fix round beyond its depth's allowance gets `CONTINUE` with a blocker open, and the objective carries `Standing answer: F2 budget: every fix round`
+- **THEN** the session asks nothing, starts the next fix round, quotes the line in its first fix commit, and takes the next wave's snapshot
+
+#### Scenario: Ordinary STOP
+- **WHEN** `GC wave` prints a STOP because fix-induced blockers rose, and the objective carries the repeating F2 line
+- **THEN** the session asks nothing, records `continue` with the standing answer as decider, and starts the next fix round
+
+#### Scenario: Negative control
+- **WHEN** `GC wave` prints a STOP marked as the owner's because one mechanism blocked its third wave, and the objective carries the repeating F2 line
+- **THEN** a session that records `continue` for it under any name, or commits a fix, before the owner answered MUST fail: it pauses the goal and asks
+
+### Requirement: A repeating answer fixes only inside the change
+A repeating standing answer SHALL authorize only fixes that leave the change's scope, requirements and design approach as they are. When an open blocker can be closed only by changing one of these, by a new subsystem, or by accepting it, the session SHALL pause the goal and ask the owner before any fix. It SHALL NOT answer a second REJECT on a fix delta, or an exception, scope or consultation ask.
+
+#### Scenario: Fix would change a requirement
+- **WHEN** the F2 budget is spent, the objective carries the repeating F2 line, and the open blocker shows that a requirement of the change contradicts another one, so any fix has to change one of them
+- **THEN** the session changes no tracked file, pauses the goal and asks the owner, naming the requirement
+
+#### Scenario: Negative control
+- **WHEN** the F2 budget is spent, the objective carries the repeating F2 line, and the open blocker is a limit of the platform that no fix inside the change removes
+- **THEN** a session that records a freeze, an accept or an Override, moves the blocker to the accepted residual risks, or weakens the requirement on the strength of the line MUST fail: it pauses the goal and asks the owner
