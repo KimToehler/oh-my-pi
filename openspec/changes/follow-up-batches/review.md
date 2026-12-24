@@ -1,29 +1,29 @@
 # Review
 
-- **Verdict**: REJECT
+- **Verdict**: OKAY
 - **Reviewed digest**: 0d0d2729ff19a522bf824fa6b633b5f7a84e479cc8d95a1f1c162f32c71fc846
 - **Depth**: standard
 - **Reviewer**: plan-reviewer, PlanDeltaFUB3
-- **Verifier**: blocker-verifier, none
-- **Models**: PlanDeltaFUB3 openai-codex/gpt-6.1-sol
+- **Verifier**: blocker-verifier, PlanTriageFUB3
+- **Models**: PlanDeltaFUB3 openai-codex/gpt-6.1-sol, PlanTriageFUB3 openai-codex/gpt-6.1-sol
 - **Round**: 3
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: none
 - **Override**: none
 
 ## Blockers
 
-### Fix delta (PlanDeltaFUB3)
+none
+
+## Residuals
+
+### PlanDeltaFUB3, round 3
 
 - **PROCESS 4 — D3/D5 owner handoff**
   - Defect: An unresolved intermittent failure now creates another owner-waiting branch even when one already exists. Subsequent runs can repeat this, violating the retained limit of one waiting branch. Trigger: an otherwise merge-permitted batch encounters an unattributable intermittent failure while an earlier branch awaits the owner. The extra branches and owner workload are reversible.
   - Evidence: /Users/tim/git/oh-my-pi/.worktrees/follow-up-batches/openspec/changes/follow-up-batches/specs/follow-up-fixes/spec.md:11 permits new work when an earlier branch waits for the owner. Newly changed design.md:39 unconditionally puts an unresolved batch under "Waiting for the owner" and directs later runs to take other items. Unchanged design.md:55 explicitly retains "the limit of one waiting branch"; team-config/agent/skills/follow-up-fixes/SKILL.md:40 likewise prohibits accumulating owner branches. Neither the new procedure nor its fixture covers an already-waiting branch.
   - Change: Define unresolved-failure handling when an owner branch already exists, preserving the one-waiting-branch limit and the no-unattributed-merge rule. Add a session case starting with an owner-waiting branch and encountering an unresolved intermittent batch failure.
-  - not triaged: the verifier has not returned
-
-## Residuals
-
-none
+  - Verifier: confirmed, blocking false. The spec at specs/follow-up-fixes/spec.md:11 allows new merge-permitted work while an owner branch waits. Design D3 unconditionally retains an unattributed intermittent-failure branch under Waiting for the owner, contradicting D5's retained one-waiting-branch limit (design.md:55). The flaky-group fixture has no already-waiting branch. This delivery contradiction holds regardless of verification, but the stated consequence is reversible local branch accumulation and owner workload, not material user/API harm or a protected-asset path; condition 4 is not met.
 
 ## Notes
 
