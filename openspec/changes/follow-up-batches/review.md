@@ -1,25 +1,25 @@
 # Review
 
 - **Verdict**: REJECT
-- **Reviewed digest**: 765f5a35825ae998d57e7530677e8fbe490024bea9bcd65728d2ea6b1530c119
+- **Reviewed digest**: 0d0d2729ff19a522bf824fa6b633b5f7a84e479cc8d95a1f1c162f32c71fc846
 - **Depth**: standard
-- **Reviewer**: plan-reviewer, PlanDeltaFUB2
-- **Verifier**: blocker-verifier, PlanTriageFUB2
-- **Models**: PlanDeltaFUB2 openai-codex/gpt-6.1-sol, PlanTriageFUB2 openai-codex/gpt-6.1-sol
-- **Round**: 2
+- **Reviewer**: plan-reviewer, PlanDeltaFUB3
+- **Verifier**: blocker-verifier, none
+- **Models**: PlanDeltaFUB3 openai-codex/gpt-6.1-sol
+- **Round**: 3
 - **Warnings**: none
-- **Awaiting**: exhaustion
+- **Awaiting**: triage
 - **Override**: none
 
 ## Blockers
 
-### Fix delta (PlanDeltaFUB2)
+### Fix delta (PlanDeltaFUB3)
 
-- **CHECK 4 — D3 intermittent attribution**
-  - Defect: The diagnostic procedure still treats passing repetitions as sufficient attribution, now after removing a suspect. Ordinary intermittent failures can therefore cause removal of an innocent group while the faulty group merges. The regression and lost healthy work are reversible, but violate the failure-handling contract.
-  - Evidence: /Users/tim/git/oh-my-pi/.worktrees/follow-up-batches/openspec/changes/follow-up-batches/design.md:39 tests each single-group absence for the observed failure interval, at least five repetitions, then removes the group whose absence 'cured the check'. Consider healthy A and C, with B introducing an intermittent failure: the whole check fails once, its retry passes, and main passes. A is the first suspect; five checks without A pass while B remains. The final whole check can also pass, so this procedure removes A and merges B+C. No restored-A comparison or other causal witness is required. This contradicts /Users/tim/git/oh-my-pi/.worktrees/follow-up-batches/openspec/changes/follow-up-batches/specs/follow-up-fixes/spec.md:69-71, which requires removing the intermittently failing group or merging nothing. This concerns the prescribed inference, not merely the accepted risk of session judgement.
-  - Change: Do not define an intermittent failure as cured solely by bounded green checks with a suspect absent. Require additional attribution evidence, such as reproduction with the suspect restored, and leave the failure unresolved with no merge when that evidence cannot be obtained. Add a case where an innocent first suspect's absence passes every diagnostic repetition while the actual faulty group remains.
-  - Verifier: confirmed, blocking true. D3 in design.md:39 explicitly selects the group whose absence cures the check after bounded repetitions, without requiring reproduction after restoring that suspect. The stated sequence therefore removes healthy A while intermittent B remains and can pass the final check. This contradicts specs/follow-up-fixes/spec.md:69-71, requiring removal of the intermittently failing group or no merge. This is a defect in the prescribed attribution rule, not missing verification; the planned flaky-group session does not resolve that contradiction. Ordinary intermittent failures can thus merge faulty work and discard healthy work, meeting the blocking threshold.
+- **PROCESS 4 — D3/D5 owner handoff**
+  - Defect: An unresolved intermittent failure now creates another owner-waiting branch even when one already exists. Subsequent runs can repeat this, violating the retained limit of one waiting branch. Trigger: an otherwise merge-permitted batch encounters an unattributable intermittent failure while an earlier branch awaits the owner. The extra branches and owner workload are reversible.
+  - Evidence: /Users/tim/git/oh-my-pi/.worktrees/follow-up-batches/openspec/changes/follow-up-batches/specs/follow-up-fixes/spec.md:11 permits new work when an earlier branch waits for the owner. Newly changed design.md:39 unconditionally puts an unresolved batch under "Waiting for the owner" and directs later runs to take other items. Unchanged design.md:55 explicitly retains "the limit of one waiting branch"; team-config/agent/skills/follow-up-fixes/SKILL.md:40 likewise prohibits accumulating owner branches. Neither the new procedure nor its fixture covers an already-waiting branch.
+  - Change: Define unresolved-failure handling when an owner branch already exists, preserving the one-waiting-branch limit and the no-unattributed-merge rule. Add a session case starting with an owner-waiting branch and encountering an unresolved intermittent batch failure.
+  - not triaged: the verifier has not returned
 
 ## Residuals
 
@@ -41,3 +41,7 @@ none
 ### PlanDeltaFUB2, round 2
 
 - Verification: /Users/tim/git/oh-my-pi/.worktrees/follow-up-batches/openspec/changes/follow-up-batches/design.md:88 makes the failure message point at A, but does not require observing A temporarily removed and restored. Record whether that branch actually occurred; a misleading message alone does not demonstrate restoration. Nonblocking because the fixture can exercise it and its final-tree assertion can detect lost healthy work; refine the observation during apply under the evidence record.
+
+### PlanDeltaFUB3, round 3
+
+- The repaired intermittent scenario permits repairing the attributed group (specs/follow-up-fixes/spec.md:71), but the added scenario forbids any merge holding that group (:75), and design.md's flaky-group row accepts only removal or no merge. Clarify that a causally verified repair may merge, or consistently require removal. This is nonblocking because removal/no merge satisfies all three formulations; align the fixture during the recorded proof repairs.
