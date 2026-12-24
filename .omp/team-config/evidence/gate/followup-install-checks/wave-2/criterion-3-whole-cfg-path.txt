@@ -1,0 +1,32 @@
+head e5d66d34c256ecdc8b4e159424f8973c688c2805, scripts before the fix from 67b3112040e4aa49cef0f5047bb1904f7804c2f4
+
+$ bun scripts/install-team-config.ts   # cfg://computer.enabled-typo, scripts before the fix
+exit 0; agent directory exists: yes
+  added (519): AGENTS.md, agents/architecture-oracle.md, agents/auditor.md, agents/blocker-verifier.md, agents/oracle.md, agents/plan-reviewer.md, commands/opsx-apply.md, commands/opsx-archive.md, commands/opsx-explore.md, commands/opsx-propose.md, commands/op
+
+ok: before the fix it installs
+$ bun scripts/install-team-config.ts   # the same rule, scripts of the head
+exit 1; agent directory exists: no
+error: The team config names omp settings or setting values omp does not accept, so nothing was installed:
+  agent/rules/qa-probe.md:1 cfg://computer.enabled-typo: Unknown setting: computer.enabled-typo
+
+ok: refused, no agent directory
+ok: the whole path is named
+$ bun scripts/install-team-config.ts   # a trailing hyphen, the same typo in the key of a command, and a mark inside a quoted call
+exit 1; agent directory exists: no
+error: The team config names omp settings or setting values omp does not accept, so nothing was installed:
+  agent/rules/qa-probe.md:1 cfg://computer.enabled-: Unknown setting: computer.enabled-
+  agent/rules/qa-probe.md:2 omp config get computer.enabled-typo: unknown setting
+  agent/rules/qa-probe.md:3 cfg://computer.enabled!: Unknown setting: computer.enabled!
+
+ok: refused, no agent directory
+ok: the trailing hyphen is kept
+ok: the whole key is judged
+ok: the mark is kept in a code span
+$ bun scripts/install-team-config.ts   # a /save path and paths followed by sentence punctuation
+exit 0; agent directory exists: yes
+  added (519): AGENTS.md, agents/architecture-oracle.md, agents/auditor.md, agents/blocker-verifier.md, agents/oracle.md, agents/plan-reviewer.md, commands/opsx-apply.md, commands/opsx-archive.md, commands/opsx-explore.md, commands/opsx-propose.md, commands/op
+
+ok: installs
+
+verdict: PASS

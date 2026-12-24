@@ -1,0 +1,22 @@
+head e5d66d34c256ecdc8b4e159424f8973c688c2805, scripts before the fix from 67b3112040e4aa49cef0f5047bb1904f7804c2f4
+
+$ bun scripts/install-team-config.ts   # the refusals from before: unknown model, unset role, unknown setting, refused value
+exit 1; agent directory exists: no
+error: The team config ships model selectors that do not resolve, so nothing was installed:
+  seed/config.yml modelRoles.a: @b: modelRoles.b is not set in the seed
+  seed/config.yml modelRoles.review2: openai-codex/gpt-unknown:high: unknown model "openai-codex/gpt-unknown" (not in the bundled catalog)
+The team config names omp settings or setting values omp does not accept, so nothing was installed:
+  agent/rules/qa-probe.md:1 omp config get computer.backgroundFallback: unknown setting
+  agent/rules/qa-probe.md:2 omp config set computer.enabled maybe: Invalid boolean value: maybe. Use true/false, yes/no, on/off, or 1/0
+  agent/rules/qa-probe.md:3 cfg://computer.backgroundFallback: Unknown setting: computer.backgroundFallback
+
+ok: refused, no agent directory
+ok: unknown model
+ok: unset role
+ok: unknown setting
+ok: refused value
+ok: unknown path
+ok: valid value passes
+ok: placeholders pass
+
+verdict: PASS

@@ -1,0 +1,81 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": ".omp/plans/followup-install-checks.md",
+  "plan_sha256": "b1fbc02725842d790f80adb225ce45748cd2f086acf72f232d328e345e90c11d",
+  "reviewed_sha": "e5d66d34c256ecdc8b4e159424f8973c688c2805",
+  "diff_base": "67b3112040e4aa49cef0f5047bb1904f7804c2f4",
+  "reviewers_run": [
+    "implementation-audit"
+  ],
+  "decision_reason": "Mandatory class none on the final diff: installer checks on shipped text, no credential, schema, wire contract or shared state; internal-tooling, so standard depth",
+  "mandatory_class": "none",
+  "implementation_models": [
+    "anthropic/claude-opus-5-6"
+  ],
+  "qa": [
+    {
+      "name": "criterion-1-names-no-model",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-install-checks/wave-2/criterion-1-names-no-model.txt",
+      "artifact_sha256": "ec3198f77a8aff9a43a830bfa77862e919904699e7f9a8408e1ee5cea84b1f9c"
+    },
+    {
+      "name": "criterion-2-quoted-value",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-install-checks/wave-2/criterion-2-quoted-value.txt",
+      "artifact_sha256": "fb519f425f4840026862659d6d087af330550d67cf95788a66fb46292d3c0999"
+    },
+    {
+      "name": "criterion-3-whole-cfg-path",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-install-checks/wave-2/criterion-3-whole-cfg-path.txt",
+      "artifact_sha256": "0922a19456ab7713e87d61b615ffb697eaf887357ca6cf13e52b7806346805ab"
+    },
+    {
+      "name": "criterion-4-shipped-config",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-install-checks/wave-2/criterion-4-shipped-config.txt",
+      "artifact_sha256": "c69f22daeda2c1784c25218e3e09d19efa8201ce020fb4d94a622665217ae031"
+    },
+    {
+      "name": "minimum-happy-path",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-install-checks/wave-2/minimum-happy-path.txt",
+      "artifact_sha256": "93bef9e060ce83937c3170eb10709051bc20c045fac6a1d68a1f9124777e354c"
+    },
+    {
+      "name": "minimum-regression",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-install-checks/wave-2/minimum-regression.txt",
+      "artifact_sha256": "240c368880e57da7063ea16a19579564a63cf6f53205c9cd547082fb82f1fe50"
+    },
+    {
+      "name": "minimum-riskiest-edge",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-install-checks/wave-2/minimum-riskiest-edge.txt",
+      "artifact_sha256": "2cfd8677a81619d7916ca19cec151a20030a21d11863da9f1e0f0eec97e916fe"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/followup-install-checks/wave-2/trailer-implementation-audit.txt",
+      "trailer_sha256": "fb0e482027b9de13063dbd03a068ac8ba56886352236ad5bb5deefc26961421d",
+      "note": "wave 2; wave 1 failed on B1, closed by e5d66d34c2"
+    }
+  ],
+  "blockers": []
+}

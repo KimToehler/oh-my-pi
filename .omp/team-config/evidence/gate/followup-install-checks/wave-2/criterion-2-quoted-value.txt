@@ -1,0 +1,23 @@
+head e5d66d34c256ecdc8b4e159424f8973c688c2805, scripts before the fix from 67b3112040e4aa49cef0f5047bb1904f7804c2f4
+
+$ bun scripts/install-team-config.ts   # omp config set computer.enabled 'true', scripts before the fix
+exit 1; agent directory exists: no
+error: The team config names omp settings or setting values omp does not accept, so nothing was installed:
+  agent/rules/qa-probe.md:1 omp config set computer.enabled 'true': Invalid boolean value: 'true'. Use true/false, yes/no, on/off, or 1/0
+
+ok: before the fix it is refused
+ok: because the quotes reach the parser
+$ bun scripts/install-team-config.ts   # 'true' and "false", scripts of the head
+exit 0; agent directory exists: yes
+  added (519): AGENTS.md, agents/architecture-oracle.md, agents/auditor.md, agents/blocker-verifier.md, agents/oracle.md, agents/plan-reviewer.md, commands/opsx-apply.md, commands/opsx-archive.md, commands/opsx-explore.md, commands/opsx-propose.md, commands/op
+
+ok: installs
+$ bun scripts/install-team-config.ts   # 'maybe'
+exit 1; agent directory exists: no
+error: The team config names omp settings or setting values omp does not accept, so nothing was installed:
+  agent/rules/qa-probe.md:1 omp config set computer.enabled 'maybe': Invalid boolean value: maybe. Use true/false, yes/no, on/off, or 1/0
+
+ok: refused, no agent directory
+ok: judged without the quotes
+
+verdict: PASS

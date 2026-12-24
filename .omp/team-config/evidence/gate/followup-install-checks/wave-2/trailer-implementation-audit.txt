@@ -1,0 +1,40 @@
+## 1. Goal and behavioural contract
+
+The three gaps are addressed without changing the specification or hard-coding model names. Both checks still finish before the first destination write (`scripts/install-team-config.ts:478–508`). Empty fallback chains remain valid.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Reviewed the complete supplied diff, both check modules, installer callers, tests, model normalization, cfg resolution and CLI value parsing. No blocker found. Shared name handling consistently covers cfg paths and command keys; quote removal preserves setting-owned validation.
+
+Note N1 — **PRE-EXISTING / OUT-OF-SCOPE:** `NAME` excludes `:` for command keys as well as cfg paths (`scripts/team-config-settings.ts:24–26`). Consequently, `omp config get computer.enabled:typo` still checks only `computer.enabled`. Non-blocking: this unsupported spelling already passed before the change, with no increased exposure. A future extension should separate URL line-selector boundaries from command-key boundaries.
+
+## 3. Security and privacy delta
+
+No authentication, authorization, real-credential or third-party-data delta identified. Shipped command text is parsed, never executed.
+
+## 4. Verification adequacy
+
+Read all seven wave-2 captures bound to `e5d66d34c256ecdc8b4e159424f8973c688c2805` and their QA script. They demonstrate baseline failures, corrected outcomes, current shipped-config installation and unchanged installed-file bytes after rejection. Tests exercise the real installer and observable diagnostics/filesystem effects.
+
+The brief reports 131 installer tests, 1307 team-config tests and successful type checking; I did not rerun them. No applicable change-folder `repairs.md` was found.
+
+Note N2 — Literal opposite-type quotes inside shell-quoted values lack a dedicated regression test. Static inspection supports correct preservation; the independent adversarial criterion below was not executed. Non-blocking verification improvement.
+
+## 5. Final
+
+No blocking findings. Residual limitations are identified above and in the plan.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Quote characters carried as data inside an opposite-quoted shell word must survive quote removal.
+  positive_witness: computer.enabled with "true" passes; with '"true"' is rejected because literal double quotes remain in the boolean input.
+  negative_control: Recursively stripping both quote layers incorrectly accepts '"true"'; that implementation must fail this criterion.
+  observable: Installer exit status and invalid-boolean diagnostic retaining the literal double quotes.
+  boundary: Shipped Markdown command through checkShippedSettingReferences and the registered boolean parser.
+END-REVIEW-TRAILER
