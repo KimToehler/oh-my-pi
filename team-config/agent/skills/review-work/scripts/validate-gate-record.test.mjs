@@ -3052,6 +3052,40 @@ test("#given an overridden record with a whole-diff report #when --follow-ups ru
   })
 })
 
+test("#given two reviewers that each name a B1, one residual and one follow-up #when --follow-ups runs #then each downgrade keeps its own reviewer, trailer and disposition", () => {
+  const strategicTrailer = `${FU_EV}/f2/trailer-strategic-risk-review.txt`
+  const strategicBody = fuTrailerBody().replace("invocation: implementation-audit", "invocation: strategic-risk-review")
+  const reason = "the retry limit belongs to the transport slice"
+  const edit = (record, repo) => {
+    fuPut(repo, strategicTrailer, strategicBody)
+    return {
+      ...record,
+      reviewers_run: ["implementation-audit", "strategic-risk-review"],
+      verdicts: [
+        ...record.verdicts,
+        { invocation: "strategic-risk-review", verdict: "FAIL", trailer_artifact: strategicTrailer, trailer_sha256: fuDigest(repo, strategicTrailer) },
+      ],
+      downgrades: [
+        { invocation: "implementation-audit", blocker: "B1", rule: "out-of-scope", reason: FU_B2_REASON, disposition: "residual" },
+        { invocation: "strategic-risk-review", blocker: "B1", rule: "accepted-residual", reason, disposition: "follow-up" },
+      ],
+    }
+  }
+  withFollowUpsRepo({ edit }, (repo) => {
+    const result = runFollowUps(repo)
+    assert.equal(result.status, 0, result.stderr)
+    assert.equal(
+      result.stdout,
+      `follow-ups of ${FU_RECORD}\n` +
+        "not for follow-up implementation-audit B1\n" +
+        `downgrade strategic-risk-review B1 (trailer ${strategicTrailer}): ${reason}\n` +
+        reply(FU_TRAILER, fuTrailerBody()) +
+        reply(strategicTrailer, strategicBody) +
+        reply(FU_REPORT, fuReportBody()),
+    )
+  })
+})
+
 test("#given a record whose evidence folder holds an unbound earlier-wave reply and a residual downgrade #when --follow-ups runs #then neither the unbound reply nor the residual reason nor a downgrade line for it is printed", () => {
   withFollowUpsRepo({}, (repo) => {
     const result = runFollowUps(repo)
