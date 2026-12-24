@@ -141,6 +141,7 @@ class ReplayTestSession {
 	setClientBridge = () => {};
 	setSessionRelocator = () => {};
 	setMcpServerInstructionsSource = () => {};
+	setHostMcpManager = () => {};
 	registerSessionChangeCallback = () => () => {};
 	subscribe = () => () => {};
 	refreshMCPTools = async () => {};

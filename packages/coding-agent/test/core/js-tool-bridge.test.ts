@@ -367,7 +367,7 @@ describe("callSessionTool", () => {
 		expect(await call("custom", {})).toEqual({
 			text: message,
 			details: "details" in toolResult ? toolResult.details : undefined,
-			hasError: true,
+			isError: true,
 		});
 		expect(statuses).toEqual([
 			expect.objectContaining({ op: "custom", chars: message.length, hasError: true, error: message }),
@@ -385,7 +385,7 @@ describe("callSessionTool", () => {
 				items: null,
 				reason: null,
 			});
-			expect(result).not.toEqual(expect.objectContaining({ hasError: true }));
+			expect(result).not.toHaveProperty("isError");
 			expect(todo.state.phases[0]?.tasks.map(task => task.status)).toEqual(["completed"]);
 		});
 
@@ -396,7 +396,7 @@ describe("callSessionTool", () => {
 				__parseError: "Unexpected token",
 				__rawJson: '{"list": [broken}',
 			});
-			expect(result).not.toEqual(expect.objectContaining({ hasError: true }));
+			expect(result).not.toHaveProperty("isError");
 			expect(todo.state.phases).toEqual([
 				{ name: "Recovered", tasks: [{ content: "From malformed JSON", status: "in_progress" }] },
 			]);
@@ -540,7 +540,7 @@ describe("callSessionTool prelude status", () => {
 			{ session, emitStatus: e => statuses.push(e) },
 		);
 
-		expect(result).toEqual(expect.objectContaining({ text: windowMiss, hasError: true }));
+		expect(result).toEqual(expect.objectContaining({ text: windowMiss, isError: true }));
 		expect(errorStatuses(statuses)).toEqual([{ op: "probe", error: "failed" }]);
 	});
 
