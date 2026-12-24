@@ -59,7 +59,7 @@ A fix here goes to the owner, beside the mandatory classes. A new test for uncha
 
 - Host: the owner's Mac, in the main checkout `/Users/tim/git/oh-my-pi`. Default branch: `main`, local.
 - Worktree, from the main checkout: `git worktree add "$PWD/.worktrees/followup-<topic>" -b followup/<topic>`, then `bun install --frozen-lockfile` inside it and `cp packages/natives/native/*.node .worktrees/followup-<topic>/packages/natives/native/` from the main checkout. Without that addon six test files fail to load.
-- Merge, in the main checkout: `git merge --no-ff followup/<topic>`. Only while that checkout is on `main` and has no uncommitted change in a tracked file; otherwise leave the branch for the next run and say so.
+- Merge, in the main checkout: `git merge-base --is-ancestor main followup/<topic> && git merge --no-ff followup/<topic>`. The condition is there because other sessions merge during the 12 minutes of checks, and two changes that are green alone can break together. When it stops the merge, bring `main` into the branch and check again; if `main` gained only files no check reads, the earlier result still holds and the plain merge is fine. Merge only while that checkout is on `main` and has no uncommitted change in a tracked file; otherwise leave the branch for the next run and say so.
 - Never push, and never install or deploy the team config. When a merge changed something below `team-config/agent/`, the report says that `bun scripts/install-team-config.ts --with-profiles` is still to be run.
 
 ## Checks
