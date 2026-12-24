@@ -7969,6 +7969,67 @@ describe("ACP agent", () => {
 				harness.abortController.abort();
 			});
 
+			async function steer(harness: AgentHarness, sessionId: string, text: string): Promise<unknown> {
+				return await harness.agent.extMethod("_session/steering", { sessionId, prompt: [{ type: "text", text }] });
+			}
+
+			/** Prompt `work` and hold its turn open until `end`. */
+			async function heldTurn(harness: AgentHarness, sessionId: string, session: FakeAgentSession) {
+				const gate = Promise.withResolvers<void>();
+				session.promptGate = gate.promise;
+				session.promptEntered = Promise.withResolvers<void>();
+				const prompt = harness.agent.prompt({ sessionId, prompt: [{ type: "text", text: "work" }] });
+				await session.promptEntered.promise;
+				return { prompt, end: gate.resolve };
+			}
+
+			it("goal-command steer: Replace while a goal turn runs", async () => {
+				const { harness, sessionId, session } = await activeGoal();
+				// What had been submitted when each continuation started.
+				const submittedBefore: string[][] = [];
+				scriptContinuations(session, [
+					() => {
+						submittedBefore.push([...session.promptCalls]);
+						emitTurn(session, "continued");
+					},
+				]);
+				const turn = await heldTurn(harness, sessionId, session);
+				const setup = holdGoalEmit(session);
+
+				expect(await steer(harness, sessionId, "/goal set Ship feature Y")).toMatchObject({ outcome: "injected" });
+				await setup.entered;
+				turn.end();
+				await eventLoopTurns(20);
+				expect(session.isStreaming).toBe(false);
+				expect(submittedBefore).toEqual([]);
+				setup.release();
+
+				expect((await turn.prompt).stopReason).toBe("end_turn");
+				expect(session.goalModeState?.goal).toMatchObject({ objective: "Ship feature Y", status: "active" });
+				expect(session.promptCalls).toEqual(["Ship feature X", "work", "Ship feature Y"]);
+				expect(session.steerCalls).toEqual([]);
+				expect(submittedBefore).toEqual([["Ship feature X", "work", "Ship feature Y"]]);
+				harness.abortController.abort();
+			});
+
+			it("goal-command steer: Show while a goal turn runs", async () => {
+				const { harness, sessionId, session } = await activeGoal();
+				const turn = await heldTurn(harness, sessionId, session);
+				const before = textChunks(harness, sessionId).length;
+
+				await steer(harness, sessionId, "/goal show");
+				await eventLoopTurns(10);
+				expect(textChunks(harness, sessionId).slice(before).join("")).toContain("Objective: Ship feature X");
+				expect(session.isStreaming).toBe(true);
+				expect(await staysOpen(turn.prompt)).toBe(true);
+				turn.end();
+
+				expect((await turn.prompt).stopReason).toBe("end_turn");
+				expect(session.abortCalls).toBe(0);
+				expect(session.goalModeState?.goal).toMatchObject({ objective: "Ship feature X", status: "active" });
+				harness.abortController.abort();
+			});
+
 			it("goal-command answers: Budget, show and drop", async () => {
 				const { harness, sessionId, session } = await activeGoal();
 				await session.goalRuntime.pauseGoal();

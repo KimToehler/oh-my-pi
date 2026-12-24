@@ -1,0 +1,74 @@
+RED for task 2.2, on the code of 2.1. 'Show while a goal turn runs' and 'Pause while the replacement's turn runs' are baseline-pass here; each is run with the code it guards removed below.
+Source under packages/coding-agent/src: equal to a84fb92d91
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-agent.test.ts packages/coding-agent/test/acp-v2.test.ts -t "goal-command steer:"
+exit code: 1
+
+error: expect(received).toEqual(expected)
++   "idle",
+- Expected  - 0
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1479:41)
+(fail) goal commands > goal-command steer: Replace over protocol v2 [199.94ms]
+error: expect(received).toEqual(expected)
+-   "Ship feature Y",
+- Expected  - 1
++ Received  + 0
+      at <anonymous> (packages/coding-agent/test/acp-agent.test.ts:8009:33)
+(fail) ACP agent > ACP Goal mode > goal commands > goal-command steer: Replace while a goal turn runs [5.21ms]
+ 2 pass
+ 2 fail
+
+----
+
+Baseline-pass test, guarded code removed: a steered goal command gets no admission, so it cannot run
+Test: goal-command steer: Show while a goal turn runs
+HEAD: a84fb92d91
+Source change:
+--- a/packages/coding-agent/src/modes/acp/acp-agent.ts
++++ b/packages/coding-agent/src/modes/acp/acp-agent.ts
+@@ -2189,7 +2189,7 @@
+ 				// lane keeps commands in arrival order and non-overlapping (a second
+ 				// `/compact` would fail "already in progress").
+ 				turn.work.pendingBuiltinSteers++;
+-				const goalCommand = builtin.hostFeature === "goal" ? record.goal.reserveCommand() : undefined;
++				const goalCommand = undefined;
+ 				const run = turn.work.builtinSteerLane.then(() =>
+ 					this.#runSteeredBuiltin(record, turn, builtin, images, goalCommand),
+ 				);
+
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-agent.test.ts packages/coding-agent/test/acp-v2.test.ts -t "goal-command steer: Show while a goal turn runs"
+exit code: 1
+error: expect(received).toContain(expected)
+Expected to contain: "Objective: Ship feature X"
+Received: "Goal mode is not available in this mode."
+      at <anonymous> (packages/coding-agent/test/acp-agent.test.ts:8022:67)
+(fail) ACP agent > ACP Goal mode > goal commands > goal-command steer: Show while a goal turn runs [15.94ms]
+ 0 pass
+ 1 fail
+
+----
+
+Baseline-pass test, guarded code removed: the lane step ends only when the objective's turn ends
+Test: goal-command steer: Pause while the replacement's turn runs
+HEAD: a84fb92d91
+Source change:
+--- a/packages/coding-agent/src/modes/acp/acp-agent.ts
++++ b/packages/coding-agent/src/modes/acp/acp-agent.ts
+@@ -2313,7 +2313,7 @@
+ 		const sessionId = record.protocolSessionId;
+ 		const { admitted, run } = await this.#submitGoalPrompt(record, goalCommand, prompt, images);
+ 		if (!admitted) logger.debug("ACP steered goal prompt dropped: a Stop or mode change overtook it", { sessionId });
+-		// The turn reports its own failure to the client; this is only what the submission itself threw.
++		await run;
+ 		run.catch((error: unknown) => {
+ 			logger.warn("ACP steered goal prompt failed", { sessionId, error });
+ 		});
+
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-agent.test.ts packages/coding-agent/test/acp-v2.test.ts -t "goal-command steer: Pause while the replacement's turn runs"
+exit code: 1
+error: timed out waiting for the pause's confirmation
+      at waitFor (packages/coding-agent/test/acp-test-harness.ts:1373:41)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1521:16)
+(fail) goal commands > goal-command steer: Pause while the replacement's turn runs [2073.39ms]
+ 0 pass
+ 1 fail

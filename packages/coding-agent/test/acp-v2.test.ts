@@ -299,6 +299,20 @@ async function initialize(
 	return resultOf(await client.request("initialize", { protocolVersion: 2, info: INFO, capabilities }));
 }
 
+/** {@link startReal} for a client that negotiated protocol v1. */
+async function startRealV1(rigOptions: RigOptions = {}): Promise<Started> {
+	const rig = new RealSessionRig(rigOptions);
+	const h = await createV2WireHarness({ factory: rig.factory, maxVersion: 1, validate: false });
+	teardown.push(async () => {
+		await h.close();
+		await rig.dispose();
+	});
+	resultOf(await h.client.request("initialize", { protocolVersion: 1, clientCapabilities: {} }));
+	const created = resultOf(await h.client.request("session/new", { cwd: h.cwd, mcpServers: [] }));
+	const sessionId = String(created.sessionId);
+	return { h, rig, client: h.client, sessionId, session: rig.sessionById(sessionId) };
+}
+
 async function startReal(
 	rigOptions: RigOptions = {},
 	onRequest?: RawAcpRequestHandler,
@@ -1430,6 +1444,94 @@ describe("goal commands", () => {
 		expect(texts.map(chunk => chunk.text)).toEqual(["reply 0", "reply 1"]);
 		expect(texts[0]!.index).toBeGreaterThan(response.index);
 		expect(stateNames(client, sessionId)).toEqual(["running", "idle"]);
+	});
+
+	/** Hold the next goal replacement before it changes anything. */
+	function holdReplace(session: AgentSession) {
+		const entered = Promise.withResolvers<void>();
+		const gate = Promise.withResolvers<void>();
+		const runtime = session.goalRuntime;
+		const replaceGoal = runtime.replaceGoal.bind(runtime);
+		runtime.replaceGoal = async (...args: Parameters<typeof replaceGoal>) => {
+			entered.resolve();
+			await gate.promise;
+			return await replaceGoal(...args);
+		};
+		teardown.unshift(async () => gate.resolve());
+		return { entered: entered.promise, release: gate.resolve };
+	}
+
+	/** The last message model call `n` was given. */
+	function lastMessageOf(rig: RealSessionRig, n: number): string {
+		return JSON.stringify(rig.mockCalls[0]![n]!.context.messages.at(-1)!.content);
+	}
+
+	it("goal-command steer: Replace over protocol v2", async () => {
+		const { rig, client, sessionId, session } = await startReal({ hold: [0, 1] });
+		await sendPrompt(client, sessionId, "/goal Ship feature X");
+		await rig.gate(0).reached.promise;
+		const setup = holdReplace(session);
+		messageIdOf(await sendPrompt(client, sessionId, "/goal set Ship feature Y"));
+		await setup.entered;
+		rig.gate(0).release.resolve();
+		await client.waitFor(() => !session.isStreaming, "the end of the replaced goal's turn");
+		await eventLoopTurns(40);
+		expect(stateNames(client, sessionId)).toEqual(["running"]);
+		expect(rig.modelCalls).toBe(1);
+		setup.release();
+
+		await rig.gate(1).reached.promise;
+		expect(lastMessageOf(rig, 1)).toContain("Ship feature Y");
+		expect(session.getGoalModeState()?.goal).toMatchObject({ objective: "Ship feature Y", status: "active" });
+		await eventLoopTurns(40);
+		expect(stateNames(client, sessionId)).toEqual(["running"]);
+		rig.gate(1).release.resolve();
+		await waitForIdle(client, sessionId);
+		await eventLoopTurns(40);
+
+		expect(userTexts(session)).toEqual(["Ship feature X", "Ship feature Y"]);
+		// Both objectives, then one continuation without progress: the first turn was not cancelled.
+		expect(agentChunkTexts(client, sessionId).map(chunk => chunk.text)).toEqual(["reply 0", "reply 1", "reply 2"]);
+		expect(stateNames(client, sessionId)).toEqual(["running", "idle"]);
+		expect(client.states(sessionId).at(-1)).toMatchObject({ stopReason: "end_turn" });
+	});
+
+	it("goal-command steer: Pause while the replacement's turn runs", async () => {
+		const { rig, client, sessionId, session } = await startRealV1({ hold: [0, 1] });
+		const steer = async (text: string) =>
+			resultOf(await client.request("_session/steering", { sessionId, prompt: [{ type: "text", text }] }));
+		const updates = (kind: string) =>
+			client.updates(sessionId).filter(update => update.update.sessionUpdate === kind);
+		const toolsBefore = session.getEnabledToolNames();
+		const prompt = client.request("session/prompt", {
+			sessionId,
+			prompt: [{ type: "text", text: "/goal Ship feature X" }],
+		});
+		await rig.gate(0).reached.promise;
+		const setup = holdReplace(session);
+		await steer("/goal set Ship feature Y");
+		await setup.entered;
+		rig.gate(0).release.resolve();
+		await client.waitFor(() => !session.isStreaming, "the end of the replaced goal's turn");
+		setup.release();
+		await rig.gate(1).reached.promise;
+		expect(lastMessageOf(rig, 1)).toContain("Ship feature Y");
+
+		await steer("/goal pause");
+		await client.waitFor(
+			() => JSON.stringify(updates("agent_message_chunk")).includes("Goal paused."),
+			"the pause's confirmation",
+			2000,
+		);
+		expect(session.isStreaming).toBe(true);
+		expect(session.getGoalModeState()?.goal).toMatchObject({ objective: "Ship feature Y", status: "paused" });
+		expect(session.getEnabledToolNames()).toEqual(toolsBefore);
+		expect(updates("current_mode_update").at(-1)?.update).toMatchObject({ currentModeId: "default" });
+		rig.gate(1).release.resolve();
+
+		expect(resultOf(await prompt)).toMatchObject({ stopReason: "end_turn" });
+		await eventLoopTurns(40);
+		expect(rig.modelCalls).toBe(2);
 	});
 
 	it("goal-command resume: Resume over protocol v2 after a Stop", async () => {
