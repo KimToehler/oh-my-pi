@@ -1,0 +1,38 @@
+$ node --test --test-reporter tap --test-name-pattern "^up-config: " team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs
+qa.mjs under test: blob 1b6b298563bbe631e5eb19a2ae61e56e03bf4f35 (unchanged, as in commit a44f7af7dba8)
+
+not ok 1 - up-config: Other configuration named
+  location: 'team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4367:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    ssh: settle: load 1.00 below 8 CPUs after 0 s
+    ssh: desktop: pid 33978
+    vm up: app-qa-slot-1 holds desktop
+    ssh: warning: templates not found in /private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/qa-test-YVwbMl/guest/share/git-core/templates
+    0 !== 2
+  expected: 2
+  actual: 0
+    TestContext.<anonymous> (file://team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4372:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1454:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+not ok 2 - up-config: Negative control
+  location: 'team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4379:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    ssh: settle: load 1.00 below 8 CPUs after 0 s
+    ssh: ios: LANE-SIM-1
+    vm up: app-qa-slot-1 holds ios
+    ssh: warning: templates not found in /private/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/qa-test-vAevwQ/guest/share/git-core/templates
+    0 !== 2
+  expected: 2
+  actual: 0
+    TestContext.<anonymous> (file://team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4388:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1454:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+# tests 2
+# pass 0
+# fail 2
+
+

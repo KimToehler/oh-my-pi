@@ -1,0 +1,42 @@
+$ node --test --test-reporter tap --test-name-pattern "^up-start: " team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs
+qa.mjs under test: blob 1b6b298563bbe631e5eb19a2ae61e56e03bf4f35 (unchanged, as in commit a44f7af7dba8)
+
+not ok 1 - up-start: VM limit reached
+  location: 'team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4401:1'
+  failureType: 'testCodeFailure'
+  error: 'vm up still ran after 15000 ms'
+    within (file://team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:994:10)
+    async TestContext.<anonymous> (file://team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4408:13)
+    async Test.run (node:internal/test_runner/test:1454:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+not ok 2 - up-start: Another start error
+  location: 'team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4419:1'
+  failureType: 'testCodeFailure'
+  error: 'vm up still ran after 15000 ms'
+    within (file://team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:994:10)
+    async TestContext.<anonymous> (file://team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4422:13)
+    async Test.run (node:internal/test_runner/test:1454:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+not ok 3 - up-start: Negative control
+  location: 'team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4429:1'
+  failureType: 'testCodeFailure'
+  error: 'vm up still ran after 15000 ms'
+    within (file://team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:994:10)
+    async TestContext.<anonymous> (file://team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4445:16)
+    async Test.run (node:internal/test_runner/test:1454:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+# tests 3
+# pass 0
+# fail 3
+
+baseline-pass: the first part of the negative control (an old limit line in the log, a slow start) passed on the unchanged qa.mjs; the test failed there only at its second part.
+The same test on the implemented qa.mjs with the guard removed (logFrom = 0 instead of the log's size before the start):
+not ok 1 - up-start: Negative control
+  error: 'timed out waiting for a condition'
+    waitUntil (file://team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:977:33)
+    async TestContext.<anonymous> (file://team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4436:3)
+    async Test.run (node:internal/test_runner/test:1454:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+# tests 1
+# pass 0
+# fail 1

@@ -1,0 +1,93 @@
+$ node --test --test-reporter tap --test-name-pattern "^build-orphan: " team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs
+qa.mjs under test: blob 5a5599a85c58b75e65cfe2e1687cf65c845c3f94 (unchanged, as in commit 5da9f364201f)
+
+not ok 1 - build-orphan: Killed during a build
+  location: 'team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4481:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    no process of the old build runs when the new one starts
+    - []
+  expected:
+  actual:
+    0: 38299
+    1: 38300
+    TestContext.<anonymous> (file://team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4491:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1454:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+not ok 2 - build-orphan: Only a child of the build is left
+  location: 'team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4511:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    the child is gone before the clone is deleted and the slot freed
+    true !== false
+  expected: false
+  actual: true
+    TestContext.<anonymous> (file://team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4524:10)
+    async Test.run (node:internal/test_runner/test:1454:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+not ok 3 - build-orphan: Killed before the build was recorded
+  location: 'team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4532:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    the build command never runs
+    1 !== 0
+  expected: 0
+  actual: 1
+    TestContext.<anonymous> (file://team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4545:10)
+    async Test.run (node:internal/test_runner/test:1454:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+not ok 4 - build-orphan: Sweep killed while ending a build
+  location: 'team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4551:1'
+  failureType: 'testCodeFailure'
+  error: 'timed out waiting for a condition'
+    waitUntil (file://team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:995:33)
+    async TestContext.<anonymous> (file://team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4557:3)
+    async Test.run (node:internal/test_runner/test:1454:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+not ok 5 - build-orphan: Build that cannot be ended
+  location: 'team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4575:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    lane: sweep: deleted app-qa-slot-1 (starting lease of dead pid 38710)
+    lane: sweep: freed slot-1
+    slot 1: free
+    slot 2: free
+    0 !== 2
+  expected: 2
+  actual: 0
+    TestContext.<anonymous> (file://team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4584:12)
+    async Test.run (node:internal/test_runner/test:1454:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:1019:7)
+ok 6 - build-orphan: Negative control
+# tests 6
+# pass 1
+# fail 5
+
+baseline-pass: the whole negative control (a live vm up's build left alone, a reused group id not signalled, an old lease without a build) passed on the unchanged qa.mjs, which ends no build at all.
+The same test on the implemented qa.mjs, each time with one check removed:
+--- removed: live holder never swept
+not ok 1 - build-orphan: Negative control
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(isAlive(build))
+    
+    TestContext.<anonymous> (file://team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4606:10)
+# tests 1
+# pass 0
+# fail 1
+--- removed: start time of the leader compared
+not ok 1 - build-orphan: Negative control
+  error: '{"started":"Thu Jan  1 00:00:00 1970"}'
+    TestContext.<anonymous> (file://team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4621:12)
+# tests 1
+# pass 0
+# fail 1
+--- removed: boot session compared
+not ok 1 - build-orphan: Negative control
+  error: '{"boot":"ANOTHER-BOOT"}'
+    TestContext.<anonymous> (file://team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4621:12)
+# tests 1
+# pass 0
+# fail 1

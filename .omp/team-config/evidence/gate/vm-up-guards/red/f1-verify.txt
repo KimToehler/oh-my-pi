@@ -1,0 +1,11 @@
+$ node .omp/team-config/evidence/gate/vm-up-guards/f1/check-f1.mjs --self-test
+min-happy.md: ENOENT
+min-edge.md: ENOENT
+min-regression.md: ENOENT
+limit.md: ENOENT
+req-config.md: ENOENT
+req-start.md: ENOENT
+req-build-orphan.md: ENOENT
+req-build-end.md: ENOENT
+refused: 8 problems
+[exit 1]

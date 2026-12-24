@@ -1,0 +1,55 @@
+$ node --test --test-reporter tap --test-name-pattern "^build-end: " team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs
+qa.mjs under test: blob 047cf632e5143e881cb812cb9ec69f95db37ca2b (unchanged, as in commit ae19c7442fb9)
+
+not ok 1 - build-end: Worker left by a build
+  location: 'team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4642:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    - []
+  expected:
+  actual:
+    0: 'failed command, output file: the child is gone'
+    1: |-
+      successful command, output file: the child is gone before the next build starts
+      - []
+    2: 'failed command, output pipes: vm up still ran after 10000 ms'
+    3: 'successful command, output pipes: vm up still ran after 10000 ms'
+    TestContext.<anonymous> (file://team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4675:10)
+not ok 2 - build-end: Ended by a signal during a build
+  location: 'team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4678:1'
+  failureType: 'testCodeFailure'
+  error: 'SIGINT: the build and its child are gone'
+  expected: true
+  actual: false
+    TestContext.<anonymous> (file://team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4688:12)
+not ok 3 - build-end: Negative control
+  location: 'team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4693:1'
+  failureType: 'testCodeFailure'
+  error: 'the build and its child are gone'
+  expected: true
+  actual: false
+    TestContext.<anonymous> (file://team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4704:10)
+# tests 3
+# pass 0
+# fail 3
+
+The unchanged qa.mjs fails the negative control at its first part, so its second part (a group nothing ends) was not reached above.
+The same test on the implemented qa.mjs, each time with one guard removed:
+--- removed: slot kept while the group is left (failStart after every failed build)
+not ok 1 - build-end: Negative control
+  error: "ENOENT: no such file or directory, open '/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/qa-test-XSyup6/tmp/app-qa/vm/slot-1/lease.json'"
+    readFileSync (node:fs:627:20)
+    readJson (file://team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:658:36)
+    L.lease (file://team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:778:20)
+    TestContext.<anonymous> (file://team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4722:20)
+# tests 1
+# pass 0
+# fail 1
+--- removed: record kept while the group is left
+not ok 1 - build-end: Negative control
+  error: "Cannot read properties of undefined (reading 'pgid')"
+    TestContext.<anonymous> (file://team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4723:34)
+# tests 1
+# pass 0
+# fail 1
