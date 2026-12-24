@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Checks the F1 reports of tasks 3.1 and 4.2: every row exists and passed, a minimum row holds exchanged messages, and a
+// Checks the F1 reports of tasks 3.1, 4.2 and 5.2: every row exists and passed, a minimum row holds exchanged messages, and a
 // requirement row names for each scenario of the spec a failing run without the code and a passing run on the head.
 //   node check.mjs check | selftest
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -18,6 +18,7 @@ const REQUIREMENTS = {
 	pause: "The pause command leaves Goal mode",
 	overlap: "Stop and mode changes win over a goal command in flight",
 	order: "Goal commands and a Stop apply in the order they were sent",
+	refusal: "A first turn the session refuses ends the command's prompt",
 	answers: "Goal details, budget and drop answer without a turn",
 	guided: "The guided interview ends in a goal the agent creates",
 	offer: "Goal commands are offered where Goal mode is offered",
