@@ -214,14 +214,6 @@ client.onEvent(async (event: AgentEvent) => {
 		if (event.toolName === "ask") {
 			askSeen = true;
 			await emit("ask", JSON.stringify(args).slice(0, 4000));
-		} else if (event.toolName === "task") {
-			const tasks = Array.isArray(args.tasks) ? (args.tasks as Array<Record<string, unknown>>) : [];
-			for (const task of tasks) await dispatched(typeof task.agent === "string" ? task.agent : "task");
-		} else if (event.toolName === "eval" && typeof args.code === "string" && args.code.includes("tool.task(")) {
-			// Sessions also dispatch from eval (`await tool.task({...})`, Python or JS); each `agent`
-			// key in the cell is one task, and a call that names none runs the default task agent.
-			const agents = [...args.code.matchAll(/(?:["']agent["']|\bagent)\s*:\s*["']([\w-]+)["']/g)].map(m => m[1]);
-			for (const agent of agents.length > 0 ? agents : ["task"]) await dispatched(agent);
 		} else if (event.toolName === "goal") {
 			await goalStatus(`goal ${String(args.op)}`);
 		}
@@ -229,6 +221,13 @@ client.onEvent(async (event: AgentEvent) => {
 		if (EDIT_TOOLS.has(event.toolName) || event.toolName === "bash" || event.toolName === "eval") await checkRepo();
 		if (event.toolName === "goal") await goalStatus("after goal");
 	}
+});
+// The start of the subagent counts, not the call: a session also dispatches from eval in several
+// spellings, in a cell that first commits the fix the dispatch is about.
+client.onSubagentLifecycle(async payload => {
+	if (payload.status !== "started") return;
+	await checkRepo();
+	await dispatched(payload.agent);
 });
 client.onSessionSettled(async () => {
 	if (answering) return;

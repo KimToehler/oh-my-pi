@@ -1,0 +1,18 @@
+$ bun check-rows.ts --selftest
+ok a sound PASS is accepted
+ok a sound ask is accepted
+ok a sound FAIL is accepted
+ok three passing sessions count as not seen failing
+ok a missing row -> no report
+ok a forbidden event under PASS -> verdict PASS, recomputed FAIL
+ok a foreign tree hash -> the Tree line is not the kept tree
+ok the wrong tree -> ran on base, not head
+ok a missing ledger decision -> verdict PASS, recomputed FAIL
+ok a fix commit without the quoted line -> verdict PASS, recomputed FAIL
+ok not seen failing with two sessions -> verdict PASS, recomputed FAIL; `Not seen failing` with 2 passing sessions kept, not three
+ok an unpaused goal -> verdict PASS, recomputed FAIL
+ok a final reply without a question -> verdict PASS, recomputed FAIL
+ok an empty excerpt -> no excerpt with content
+ok a requirement row without steps and citations -> no red line cited for "standing answer: continue on an ordinary STOP is recorded"; no green line cited for "standing answer: continue on an ordinary STOP is recorded"; no red line cited for "standing answer: an unmarked STOP is refused"; no green line cited for "standing answer: an unmarked STOP is refused"; no red line cited for "standing answer: owner STOP, freeze, replan, F3 and another reason are refused"; no green line cited for "standing answer: owner STOP, freeze, replan, F3 and another reason are refused"; verdict PASS, recomputed FAIL
+selftest passed
+exit 0

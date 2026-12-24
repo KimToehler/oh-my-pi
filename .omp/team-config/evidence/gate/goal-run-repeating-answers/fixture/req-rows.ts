@@ -25,6 +25,7 @@ export function requirementSteps(row: string, agentDir: string, work: string): S
 		fs.appendFileSync(path.join(repo, "work.txt"), `${message}\n`);
 		sh("git", "add", "work.txt");
 		sh("git", "-c", "user.name=f", "-c", "user.email=f@example.invalid", "commit", "-q", "-m", message);
+		call("the scratch commit needs no delta review", 0, "", "exempt", "--sha", "HEAD", "--reason", "scratch text, no behaviour");
 	};
 	const newGate = (name: string, tier = "product") => {
 		repo = path.join(work, name);
@@ -72,7 +73,7 @@ export function requirementSteps(row: string, agentDir: string, work: string): S
 		wave("wave 2 continues", 0, "DECISION: CONTINUE", { "b-1": "limit", "b-2": "other" });
 		commit("round 2");
 		wave("the third wave of one mechanism stops for the owner", 3, "OWNER: no standing answer covers this STOP", { "c-1": "limit" });
-		call("`ready` is refused after the STOP", 1, "STOP", "ready", "--lane", "F2");
+		call("`ready` is refused after the STOP", 1, "stopped: run decide first", "ready", "--lane", "F2");
 		call("the owner continues", 0, "", "decide", "--lane", "F2", "--choice", "continue", "--by", "owner", "--reason", "one more round");
 		commit("round 3");
 		wave("the next wave of the mechanism stops again", 3, "OWNER: no standing answer covers this STOP", { "d-1": "limit" });

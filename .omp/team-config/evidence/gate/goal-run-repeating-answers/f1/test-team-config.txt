@@ -1,0 +1,1368 @@
+Names cut to 120 characters and durations left out; the full output had 0 failures.
+$ bun test --timeout 120000 team-config/tests team-config/agent/skills/review-work/scripts/evidence-policy.test.mjs team
+bun test v1.5.0 (9749a871a)
+
+scripts/install-team-config.test.ts:
+(pass) installTeamConfig > seeds once and never overwrites the user's copy
+(pass) installTeamConfig > updates a managed file it wrote without a backup, but backs up a local edit first
+(pass) installTeamConfig > backs up a same-named file that predates the manifest
+(pass) installTeamConfig > manifest handles files named like Object.prototype members
+(pass) installTeamConfig > removes files that left the repo, keeps local edits in backup, and leaves unmanaged files alo
+(pass) installTeamConfig > keeps the executable bit of shipped scripts
+(pass) installTeamConfig > never touches pre-existing files that look like temp files
+(pass) installTeamConfig > rejects a symlinked parent directory without changing anything
+(pass) installTeamConfig > replaces a symlinked target with a regular file and moves the link into the backup
+(pass) installTeamConfig > installs through a symlinked agent dir
+(pass) installTeamConfig > rejects when the managed source root disappears and keeps installed files
+(pass) installTeamConfig > rejects on an unreadable nested source dir without removing anything
+(pass) installTeamConfig > rejects a managed source file replaced by a symlink and keeps installed files
+(pass) installTeamConfig > rejects a managed source directory replaced by a symlink and keeps its files installed
+(pass) installTeamConfig > rejects a symlink named like an Object.prototype member (only exact listed names are skipped)
+(pass) installTeamConfig > rejects a symlink under seed/
+(pass) installTeamConfig > rejects a managed source root replaced by a symlink and keeps installed files
+(pass) installTeamConfig > rejects a symlinked seed root without seeding
+(pass) installTeamConfig > never overwrites a pre-existing backup file that shares the run's timestamp
+(pass) installTeamConfig > does not write through a symlink planted at the backup leaf
+(pass) installTeamConfig > does not write through a symlink planted at the run's backup dir
+(pass) installTeamConfig > rejects a symlinked backups dir before changing anything, even when no backup is needed
+(pass) installTeamConfig > installs a mode-only change without backup and restores a locally removed exec bit
+(pass) installTeamConfig > installs the bytes it hashed even when the source changes before apply
+(pass) installTeamConfig > aborts instead of overwriting a managed file edited after planning
+(pass) installTeamConfig > aborts when a parent directory becomes a symlink after planning
+(pass) installTeamConfig > aborts when a managed file's mode changes after planning
+(pass) installTeamConfig > aborts when a symlink is retargeted after planning
+(pass) installTeamConfig > rejects a symlinked manifest before writing anything
+(pass) installTeamConfig > final manifest write refuses a manifest changed after planning and keeps its bytes
+(pass) installTeamConfig > surfaces a failed partial manifest write together with the apply error
+(pass) installTeamConfig > a failed final manifest write leaves the touched path adopted, so a later edit back to the ol
+(pass) installTeamConfig > a failed partial manifest write leaves the touched path adopted, so a later edit back to the 
+(pass) installTeamConfig > a successful partial manifest keeps written paths adopted, so a later edit is backed up
+(pass) installTeamConfig > a partial manifest keeps a removed path adopted; only the final manifest drops it
+(pass) installTeamConfig > a failed intent manifest write aborts before any mutation
+(pass) installTeamConfig > backs up an adopted file once, then treats it as owned
+(pass) installTeamConfig > moves an adopted file into the backup when it leaves the repo
+(pass) installTeamConfig > reads a version 1 manifest as adopted and rewrites it as version 2
+(pass) installTeamConfig > loads a version 1 manifest shaped like a real one (tabs, trailing newline)
+(pass) installTeamConfig > strict manifest schema > rejects a duplicated top-level files member naming the manifest and 
+(pass) installTeamConfig > strict manifest schema > rejects a duplicated file entry key naming the manifest and leaves t
+(pass) installTeamConfig > strict manifest schema > rejects an escaped-equivalent duplicate member naming the manifest a
+(pass) installTeamConfig > strict manifest schema > rejects a duplicated entry hash member naming the manifest and leave
+(pass) installTeamConfig > strict manifest schema > rejects an extra top-level key naming the manifest and leaves the ag
+(pass) installTeamConfig > strict manifest schema > rejects an extra top-level key in a version 1 manifest naming the ma
+(pass) installTeamConfig > strict manifest schema > rejects an extra entry key naming the manifest and leaves the agent 
+(pass) installTeamConfig > strict manifest schema > rejects a non-hex hash naming the manifest and leaves the agent dir 
+(pass) installTeamConfig > strict manifest schema > rejects a non-hex version 1 hash naming the manifest and leaves the 
+(pass) installTeamConfig > strict manifest schema > rejects a non-true adopted flag naming the manifest and leaves the a
+(pass) installTeamConfig > leaves no manifest or managed file when a fresh install aborts before its first step
+(pass) installTeamConfig > treats a local edit that later matches the source as adopted, so the next update backs it up
+(pass) installTeamConfig > rechecks the backup location before every backup: run dir swapped for a symlink between two b
+(pass) installTeamConfig > rechecks the backup location before every backup: backups root swapped for a symlink between 
+(pass) installTeamConfig > plan-directory notice > plan-directory notice: names the file, key and value for a .omo plans
+(pass) installTeamConfig > plan-directory notice > plan-directory notice: none for docs/plans
+(pass) installTeamConfig > plan-directory notice > plan-directory notice: none when the key is absent
+(pass) installTeamConfig > plan-directory notice > plan-directory notice: invalid YAML gives no notice, install complete
+(pass) teamConfigTargets > adds the default agent dir and only profiles that already carry the team config, each once
+(pass) team config providers > seed and agent definitions name only built-in providers
+(pass) team config providers > provider check reports router routes behind literal pins and role references
+(pass) shipped pins > the shipped plan-reviewer, architecture-oracle and role pins follow the rules
+(pass) shipped pins > accepts every role and agent on another model with the efforts kept
+(pass) shipped pins > reports plan-reviewer without a model
+(pass) shipped pins > reports plan-reviewer on a role reference
+(pass) shipped pins > reports plan-reviewer with several models
+(pass) shipped pins > reports plan-reviewer with a one-entry list
+(pass) shipped pins > reports plan-reviewer without an effort
+(pass) shipped pins > reports a seed that overrides plan-reviewer
+(pass) shipped pins > reports architecture-oracle without a model
+(pass) shipped pins > reports architecture-oracle on a role reference
+(pass) shipped pins > reports architecture-oracle with several models
+(pass) shipped pins > reports architecture-oracle with a one-entry list
+(pass) shipped pins > reports architecture-oracle without an effort
+(pass) shipped pins > reports architecture-oracle with an editing tool
+(pass) shipped pins > reports architecture-oracle with an empty tool list
+(pass) shipped pins > reports architecture-oracle with an empty tools string
+(pass) shipped pins > reports the default role at high
+(pass) shipped pins > reports the default role without an effort
+(pass) shipped pins > reports the slow role below xhigh
+(pass) shipped pins > reports the plan role above xhigh
+(pass) shipped pins > reports a role on a role reference
+(pass) shipped model selectors > refuses an unknown model in every selector source: a modelRoles value
+(pass) shipped model selectors > refuses an unknown model in every selector source: a task.agentModelOverrides value
+(pass) shipped model selectors > refuses an unknown model in every selector source: a retry.fallbackChains key
+(pass) shipped model selectors > refuses an unknown model in every selector source: a retry.fallbackChains entry
+(pass) shipped model selectors > refuses an unknown model in every selector source: an agent model string
+(pass) shipped model selectors > refuses an unknown model in every selector source: a comma-list agent model
+(pass) shipped model selectors > refuses an unknown model in every selector source: a YAML-list agent model
+(pass) shipped model selectors > refuses an effort the model does not support, naming the supported efforts
+(pass) shipped model selectors > refuses an unset role and a role cycle
+(pass) shipped model selectors > refuses a value that names no model, and every alias to it
+(pass) shipped model selectors > passes an empty fallback chain
+(pass) shipped model selectors > refuses a selector without a provider
+(pass) shipped model selectors > names every failing selector in one error
+(pass) shipped model selectors > a failing check with profiles leaves every target byte-identical
+(pass) shipped setting references > refuses a removed setting name in an omp config command and a cfg:// path
+(pass) shipped setting references > refuses a value the setting does not accept, with omp's own reason
+(pass) shipped setting references > judges a quoted omp config set value without its shell quotes
+(pass) shipped setting references > judges the whole cfg:// path, not its longest valid start
+(pass) shipped setting references > judges the whole key of an omp config command
+(pass) shipped setting references > refuses an unknown setting named in prose and passes a known one
+(pass) shipped setting references > passes a cfg:// setting group
+(pass) shipped setting references > passes names that are not settings
+(pass) shipped setting references > names every reference problem in one run
+(pass) shipped setting references > a refused deploy leaves an installed target byte-identical
+(pass) repository team config > names only registered omp settings
+(pass) built-in plan-reviewer > a fresh install from the repository is byte-identical to the built-in definition
+(pass) built-in plan-reviewer > omp dispatches the installed definition with the built-in tools, output schema and struc
+(pass) built-in plan-reviewer > a new built-in model reaches an existing installation without touching config.yml
+(pass) built-in plan-reviewer > a member's override set to a model keeps winning after an install
+(pass) built-in plan-reviewer > a member's override set to a role keeps winning after an install
+(pass) built-in plan-reviewer > a personal definition from before is saved in the run's backup
+(pass) built-in plan-reviewer > refuses an unknown model and an unknown setting reference by the built-in file's path
+(pass) built-in plan-reviewer > refuses a missing built-in definition before any write, also for an installed profile
+(pass) built-in plan-reviewer > refuses a built-in definition that is a link before any write, also for an installed pro
+(pass) built-in plan-reviewer > refuses a second definition in the team config before any write, also for an installed p
+(pass) retired plan-reviewer override > names the file, key and value for the seeded onara/cx/gpt-6.1-sol:high
+(pass) retired plan-reviewer override > names the file, key and value for the seeded openai-codex/gpt-6.1-sol:high
+(pass) retired plan-reviewer override > gives no notice for a role
+(pass) retired plan-reviewer override > gives no notice for a model no seed shipped
+(pass) retired plan-reviewer override > gives no notice for an absent key
+(pass) retired plan-reviewer override > gives no notice for invalid YAML
+(pass) retired plan-reviewer override > prints both notices when both retired settings are present
+(pass) retired plan-reviewer override > --with-profiles prints the notice only in the section of the profile that holds 
+(pass) gate pin warnings > no warning when every pin resolves
+(pass) gate pin warnings > warns naming the unset role and still installs
+(pass) gate pin warnings > judges each target by its own configuration
+(pass) gate pin warnings > reads neither .env nor agent.db and starts no process
+(pass) gate pin warnings > one warning per target when config.yml does not parse
+(pass) gate pin warnings > --with-profiles warns only for the profile's unset role
+
+scripts/ensure-openspec-cli.test.ts:
+(pass) ensure-openspec-cli > pinned version: telemetry is persisted off, every call carries both opt-outs, the config pa
+(pass) ensure-openspec-cli > a different version stops with the install command and changes nothing
+(pass) ensure-openspec-cli > no openspec on PATH stops with the install command
+(pass) ensure-openspec-cli > a set that does not persist fails the check without an unprotected call
+
+team-config/tests/obligations.test.ts:
+(pass) fork-owned obligations > the shipped tree matches the shipped ledger
+(pass) fork-owned obligations > a reasoned obligation with a quoting row passes; text out of scope is not checked
+(pass) fork-owned obligations > an obligation without a ledger row fails and names its line
+(pass) fork-owned obligations > a reason quoted from outside the line's section fails
+(pass) fork-owned obligations > a row that matches no line fails and names the row
+(pass) fork-owned obligations > owner upstream on a team rule fails
+(pass) fork-owned obligations > owner boundary on a rule that is not a boundary rule fails
+
+team-config/tests/instruction-guidance.test.ts:
+(pass) instruction-writing triggers > interrupts an edit of team-config/agent/skills/demo/SKILL.md in apply_patch mode
+(pass) instruction-writing triggers > interrupts an edit of /repo/.omp/skills/demo/references/a.md in apply_patch mode
+(pass) instruction-writing triggers > interrupts an edit of AGENTS.md in apply_patch mode
+(pass) instruction-writing triggers > stays silent on an edit of src/app.ts in apply_patch mode
+(pass) instruction-writing triggers > interrupts an edit of team-config/agent/skills/demo/SKILL.md in hashline mode
+(pass) instruction-writing triggers > interrupts an edit of /repo/.omp/skills/demo/references/a.md in hashline mode
+(pass) instruction-writing triggers > interrupts an edit of AGENTS.md in hashline mode
+(pass) instruction-writing triggers > stays silent on an edit of src/app.ts in hashline mode
+(pass) instruction-writing triggers > interrupts an edit of team-config/agent/skills/demo/SKILL.md in patch mode
+(pass) instruction-writing triggers > interrupts an edit of /repo/.omp/skills/demo/references/a.md in patch mode
+(pass) instruction-writing triggers > interrupts an edit of AGENTS.md in patch mode
+(pass) instruction-writing triggers > stays silent on an edit of src/app.ts in patch mode
+(pass) instruction-writing triggers > interrupts an edit of team-config/agent/skills/demo/SKILL.md in replace mode
+(pass) instruction-writing triggers > interrupts an edit of /repo/.omp/skills/demo/references/a.md in replace mode
+(pass) instruction-writing triggers > interrupts an edit of AGENTS.md in replace mode
+(pass) instruction-writing triggers > stays silent on an edit of src/app.ts in replace mode
+(pass) instruction-writing triggers > interrupts an edit of team-config/agent/skills/demo/SKILL.md in sloppy mode
+(pass) instruction-writing triggers > interrupts an edit of /repo/.omp/skills/demo/references/a.md in sloppy mode
+(pass) instruction-writing triggers > interrupts an edit of AGENTS.md in sloppy mode
+(pass) instruction-writing triggers > stays silent on an edit of src/app.ts in sloppy mode
+(pass) instruction-writing triggers > interrupts an edit of team-config/agent/skills/demo/SKILL.md in magic mode
+(pass) instruction-writing triggers > interrupts an edit of /repo/.omp/skills/demo/references/a.md in magic mode
+(pass) instruction-writing triggers > interrupts an edit of AGENTS.md in magic mode
+(pass) instruction-writing triggers > stays silent on an edit of src/app.ts in magic mode
+(pass) instruction-writing triggers > interrupts one apply_patch call that edits src/app.ts first and AGENTS.md second
+(pass) instruction-writing triggers > interrupts one hashline call that edits src/app.ts first and AGENTS.md second
+(pass) instruction-writing triggers > interrupts one sloppy call that edits src/app.ts first and AGENTS.md second
+(pass) instruction-writing triggers > interrupts one magic call that edits src/app.ts first and AGENTS.md second
+(pass) instruction-writing triggers > interrupts write {"path":".omp/rules/demo.md","content":"# Demo\n\nNew wording.\n"
+(pass) instruction-writing triggers > interrupts write {"path":".claude/agents/demo.md","content":"# Demo\n\nNew wording
+(pass) instruction-writing triggers > interrupts write {"path":"CLAUDE.md","content":"# Demo\n\nNew wording.\n"}
+(pass) instruction-writing triggers > interrupts write {"path":"docs/roadmap-demo.md","content":"# Demo\n\nNew wording.\
+(pass) instruction-writing triggers > interrupts manage_skill {"action":"create","name":"demo","description":"Reviewing 
+(pass) instruction-writing triggers > interrupts learn {"memory":"Run the migration before the deploy that needs it."}
+(pass) instruction-writing triggers > stays silent on write {"path":"README.md","content":"# Demo\n\nNew wording.\n"}
+(pass) instruction-writing triggers > stays silent on read {"path":"team-config/agent/skills/demo/SKILL.md"}
+(pass) instruction-writing triggers > stays silent on bash {"command":"cat team-config/agent/skills/demo/SKILL.md"}
+(pass) instruction-writing triggers > stays silent on task {"context":"Docs","tasks":[{"task":"Edit team-config/agent/sk
+(pass) instruction-writing triggers > arrives once per session: after injection a second instruction write does not trig
+(pass) instruction-writing triggers > guidance rule is not listed
+
+team-config/tests/merge-gate.test.ts:
+(pass) plan-only validator > allows a plan the --plan-only validator accepts, checking the slug's plan file
+(pass) plan-only validator > blocks with the validator detail when the validator rejects
+(pass) plan-only validator > offers the opt-out line only to a small change outside a merge gate
+(pass) plan-only validator > blocks an opt-out plan the validator refuses: the validator owns the opt-out decision
+(pass) plan-only validator > blocks with a reason, not a throw, when the validator cannot be run
+(pass) plan-only validator > never deletes or rewrites the plan file it checks
+(pass) propose-alone rule > refuses a plan write prepared after an allowed propose in the same message
+(pass) propose-alone rule > refuses every file-changing kind after an allowed propose, but never a read
+(pass) propose-alone rule > keeps refusing after another call's tool_result; only the propose's own result ends the wind
+(pass) propose-alone rule > refuses a second propose in the message after one the validator refused, checking nothing ag
+(pass) propose-alone rule > refuses a second propose in the message after an allowed one, checking once
+(pass) propose-alone rule > allows changes after a propose the validator refused: nothing was approved
+(pass) propose-alone rule > refuses a propose sent with a plan write, checking nothing
+(pass) propose-alone rule > refuses a propose sent with an edit
+(pass) propose-alone rule > refuses a propose sent with a write of a file that is not a plan
+(pass) propose-alone rule > refuses a propose sent with an ast_edit, which a later resolve could apply
+(pass) propose-alone rule > refuses a propose sent with a resolve, which applies a staged preview
+(pass) propose-alone rule > checks a propose run inside bash on its own tool_call, never on the enclosing bash call
+(pass) propose-alone rule > refuses a propose run inside bash while a same-message edit is pending
+(pass) propose-alone rule > allows a propose sent with read-only calls and checks the plan on disk
+(pass) propose-alone rule > proposes normally in the next message once the edit's tool_result and the turn end arrived
+(pass) propose-alone rule > forgets a change once its tool_result arrived
+(pass) propose-alone rule > proposes normally after the turn ended even when the change never reported a result
+(pass) propose-alone rule > allows changes in the next message after an allowed propose
+(pass) propose-alone rule > stays per session: another session's change does not refuse this session's propose, nor its 
+(pass) plan slug resolution > checks the slug's plan on disk over a newer plan
+(pass) plan slug resolution > refuses, checking nothing, when the title maps to no slug file while plan.md and a newer p
+(pass) plan slug resolution > checks the slug file, not a newer plan.md the host's state path could name
+(pass) plan slug resolution > refuses, checking nothing, when the slug names no plan file, even with plans on disk
+(pass) plan slug resolution > refuses, checking nothing, when the host derives no slug from the text
+(pass) plan slug resolution > refuses a propose with no plan file on disk, checking nothing
+(pass) validator detail > shows a short rejection whole, without a marker
+(pass) validator detail > marks the lines not shown in a stop refusal
+(pass) validator detail > marks the lines not shown in a plan refusal
+(pass) fail-closed claim check > refuses the stop with the read error when the cited record path is a directory
+(pass) fail-closed claim check > refuses the stop with the error when a command of the check rejects
+(pass) fail-closed claim check > refuses the stop when the cited record file cannot be read (EACCES)
+(pass) repository answer > refuses the stop when git rev-parse was killed
+(pass) repository answer > refuses the stop on another fatal git error with exit 128
+(pass) check deadline > refuses the stop when the claim check passes its deadline and aborts the running validator
+(pass) check deadline > blocks the propose when the plan check passes its deadline
+(pass) check deadline > counts the plan lookup against the plan check's deadline
+(pass) refusal causes > blocks a propose whose plan file cannot be read with the read error
+(pass) refusal causes > names a cited record that is not valid JSON
+(pass) session_stop > ignores a reply that makes no merge claim
+(pass) session_stop > checks the repository for a merge claim
+(pass) session_stop > lets a light-path report ask for a merge without a record
+(pass) session_stop > refuses a merge question that says nothing about the gate
+(pass) merge-gate-proof rule contract > sends a filled Gate proof block without a merge phrase to the record validator
+(pass) merge-gate-proof rule contract > treats legitimately skipped review lines as a claim, not as NOT RUN
+(pass) merge-gate-proof rule contract > blocks a filled Gate proof block when the record validator fails
+(pass) merge-gate-proof rule contract > does not treat a Gate proof block with a NOT RUN line as a claim
+(pass) merge-gate-proof rule contract > leaves a plain completion report ungated; the rule makes the agent emit the bloc
+(pass) worktree gate binding > validates only the reviewed_sha record in its linked worktree
+(pass) worktree gate binding > refuses different record bytes at the same path and reviewed_sha
+(pass) worktree gate binding > accepts a claim when one worktree holds a matching record and another a broken copy
+(pass) worktree gate binding > refuses a binding when linked-worktree discovery fails
+(pass) worktree gate binding > refuses a merge claim without a Gate proof reviewed_sha
+(pass) worktree gate binding > settles a matching record merged into local main without revalidating merged HEAD
+(pass) worktree gate binding > keeps a merged record settled after a later comment commit on the default branch
+(pass) worktree gate binding > does not settle when only the reviewed commit reached the default branch
+(pass) worktree gate binding > does not settle from a non-default conventional branch
+(pass) worktree gate binding > pins the default ref before classifying a settled record
+(pass) worktree gate binding > stop hook: retired record id refuses an unmerged v2 record in a linked worktree
+(pass) worktree gate binding > stop hook: retired record id refuses a merged v2 record at the old .omo path
+(pass) worktree gate binding > stop hook: retired record id refuses a merged v2 record moved unchanged to the new path
+(pass) worktree gate binding > stop hook: retired record id refuses a v2 record beside a matching v3 record in another w
+(pass) worktree gate binding > stop hook: a merged v3 record at the default path is allowed by the settled shortcut
+(pass) worktree gate binding > refuses a claimed reviewed_sha with no matching record
+
+team-config/tests/review-work-references.test.ts:
+(pass) review-work references > core stays within budget and maps every reference file and phase to the file holding it
+(pass) review-work references > guarded headings are unique and internal steps resolve
+(pass) review-work references > outside references are canonical and resolve
+(pass) review-work references > README line pointers resolve
+(pass) review-work references > checker refuses broken references
+
+team-config/tests/destructive-git-consent.test.ts:
+(pass) destructive-git-consent matcher > bash: must trigger > git reset --hard
+(pass) destructive-git-consent matcher > bash: must trigger > git -C /repo reset --hard HEAD~1
+(pass) destructive-git-consent matcher > bash: must trigger > git -c core.x=y clean -fdx
+(pass) destructive-git-consent matcher > bash: must trigger > git --git-dir=/r/.git --work-tree=/r checkout -- src/a.ts
+(pass) destructive-git-consent matcher > bash: must trigger > git restore src/a.ts
+(pass) destructive-git-consent matcher > bash: must trigger > git stash
+(pass) destructive-git-consent matcher > bash: must trigger > git switch main
+(pass) destructive-git-consent matcher > bash: must trigger > git push --force-with-lease
+(pass) destructive-git-consent matcher > bash: must trigger > git push -f origin main
+(pass) destructive-git-consent matcher > bash: must trigger > git push origin +main
+(pass) destructive-git-consent matcher > bash: must trigger > git rebase -i HEAD~3
+(pass) destructive-git-consent matcher > bash: must trigger > git commit --amend
+(pass) destructive-git-consent matcher > bash: must trigger > git filter-repo --path x
+(pass) destructive-git-consent matcher > bash: must trigger > cd /r && git reset --hard
+(pass) destructive-git-consent matcher > eval: must trigger > subprocess.run(["git", "reset", "--hard"])
+(pass) destructive-git-consent matcher > eval: must trigger > await $`git -C ${dir} clean -fd`
+(pass) destructive-git-consent matcher > eval: must trigger > !git checkout -- .
+(pass) destructive-git-consent matcher > bash: must not trigger > git status
+(pass) destructive-git-consent matcher > bash: must not trigger > git diff --stat
+(pass) destructive-git-consent matcher > bash: must not trigger > git log --oneline -5
+(pass) destructive-git-consent matcher > bash: must not trigger > git add src/a.ts
+(pass) destructive-git-consent matcher > bash: must not trigger > git commit -m "reset docs"
+(pass) destructive-git-consent matcher > bash: must not trigger > git push origin main
+(pass) destructive-git-consent matcher > bash: must not trigger > git push origin feat/force-fields
+(pass) destructive-git-consent matcher > bash: must not trigger > git branch -f topic main
+(pass) destructive-git-consent matcher > bash: must not trigger > git reset --soft HEAD~1
+(pass) destructive-git-consent matcher > bash: must not trigger > git reset src/a.ts
+(pass) destructive-git-consent matcher > bash: must not trigger > git reset -q -- src/a.ts
+(pass) destructive-git-consent matcher > bash: must not trigger > git stash list
+(pass) destructive-git-consent matcher > bash: must not trigger > git stash show
+(pass) destructive-git-consent matcher > bash: must not trigger > git worktree add .worktrees/x -b x main
+(pass) destructive-git-consent matcher > bash: must not trigger > grep -rn 'git reset' docs/
+
+team-config/tests/rule-listing.test.ts:
+(pass) team rule listing > listed rule set stays within its budget
+(pass) team rule listing > a further lesson rule breaks the budget
+(pass) team rule listing > match-all rules are allowlisted and short
+(pass) team rule listing > a match-all rule outside the allowlist is refused
+(pass) team rule listing > a match-all rule named like an Object.prototype member is refused
+(pass) team rule listing > plan-handoff matches a plan path
+(pass) team rule listing > ui-automation-credentials is listed and has no trigger
+(pass) team rule listing > app-qa-evidence is listed and has no trigger
+(pass) team rule listing > every session carries the evidence search limits
+(pass) team rule listing > evidence-discipline matches an evidence path
+
+team-config/tests/evidence-ignore.test.ts:
+(pass) this repository > keeps gate records and reviewer trailers addable
+(pass) this repository > keeps QA output below a record's evidence directory addable
+(pass) this repository > keeps every type the policy lists addable, in any letter case
+(pass) this repository > ignores scratch-named QA output
+(pass) this repository > ignores raw types below a record's evidence directory
+(pass) this repository > ignores local QA output
+(pass) this repository > ignores everything below the raw directory, a file named like a trailer included
+(pass) this repository > never makes the ledger or the gate deltas addable
+(pass) a project with the README block > keeps gate records and reviewer trailers addable
+(pass) a project with the README block > keeps QA output below a record's evidence directory addable
+(pass) a project with the README block > keeps every type the policy lists addable, in any letter case
+(pass) a project with the README block > ignores scratch-named QA output
+(pass) a project with the README block > ignores raw types below a record's evidence directory
+(pass) a project with the README block > ignores local QA output
+(pass) a project with the README block > ignores everything below the raw directory, a file named like a trailer include
+(pass) a project with the README block > never makes the ledger or the gate deltas addable
+
+team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:
+(pass) config: importing the driver outside a Git repository runs no command
+(pass) config: preflight in a subdirectory of a linked worktree uses that worktree configuration
+(pass) config: --config names the file in force, also outside a git checkout
+(pass) config: a newer schema id names the file, both ids and the redeploy
+(pass) config: app-qa/2 refuses an invalid vm section with exit 2 naming the file and the cause
+(pass) config: a valid app-qa/2 configuration is accepted with and without a backend
+(pass) lane: with no lane file preflight runs on the host and vm up exits 2 naming the file
+(pass) lane: without a vm section every command runs on the host
+(pass) lane: an invalid lane file exits 2 naming the file and the cause before any host check or lume call
+(pass) lane: the lane file path is fixed under HOME and the file may not be an environment override
+(pass) lease: lumels - a log line before the JSON of lume ls leaves vm status, a second vm up and a routed command worki
+(pass) lease: lsof-probe - lume ls reporting a running clone stopped keeps it ready while its lume run process is alive,
+(pass) lease: dhcp - a fresh clone lume ls reports stopped without an address from its first boot is reached at the addr
+(pass) lease: parallel - two worktrees started together get their own slot and neither clone is deleted
+(pass) lease: same-worktree - two vm up started together give one slot, one build and one exit 2 naming the owner
+(pass) lease: refuse - a third worktree is refused naming each holder, with no build and no lume clone
+(pass) lease: simultaneous - two worktrees started together for one free slot give one holder, one build and one clone
+(pass) lease: stale-lock - a table lock left by a dead pid is taken over by the next vm status
+(pass) lease: stale-lock - an empty table lock and one of an earlier layout without a token do not block the next vm sta
+(pass) lease: takeover - a contender that read a dead holder before a successor took the lock never moves or deletes the
+(pass) lease: busy - a routed command registers busy/PID while it runs and removes it at its end, setting lastUsed at bo
+(pass) lease: admit - a routed command against a lease that is not ready for its target exits 2 naming vm up and runs no
+(pass) lease: reclaim - the ready lease idle longest beyond the limit is reclaimed for a third worktree
+(pass) lease: reclaim - an idle lease with a live busy pid is not reclaimed
+(pass) lease: admit - during a reclaim whose delete is held a routed command of the reclaimed worktree exits 2 and runs 
+(pass) lease: refresh-busy - vm up in the worktree of a running routed flow exits 2 naming the busy pid and changes noth
+(pass) lease: down-busy - vm down during a routed command exits 2 naming the busy pid
+(pass) lease: starting - vm status during another worktree's starting vm up deletes nothing and leaves its lease
+(pass) lease: crashed - a killed vm up after its clone appeared is cleaned by vm status, both printed
+(pass) lease: closing - a vm down killed before stop is completed by the next vm status
+(pass) lease: closing - a vm down killed between stop and delete is completed by the next vm status
+(pass) lease: closing - a vm down killed after delete before the slot removal is completed by the next vm status
+(pass) lease: closing - a slot is never freed while the fake lume ls still lists its clone
+(pass) lease: partial - a slot with a truncated lease.json is torn down with its clone by vm status
+(pass) lease: mutation - a starting slot of a dead driver is freed only after the lume clone it left has ended
+(pass) lease: mutation - a closing slot of a dead driver is freed only after the lume delete it left has ended
+(pass) lease: redact - vm status prints a worktree path holding a configured username redacted
+(pass) lease: redact - a lane-file error of a routed command prints a home path holding a configured username redacted
+(pass) lease: foreign - vm status leaves every VM that is not a slot clone of this lane alone
+(pass) lease: orphan - an orphan app-qa-slot-2 is deleted by the sweep, printed by name
+(pass) lease: orphan - with the orphan's delete held a second sweep leaves it alone and vm up never takes slot 2 until i
+(pass) lease: publish - a vm up killed after creating slot-N before its record is recovered by one vm status
+(pass) lease: publish - slot-1 without a record, a dead-pid table lock and a listed clone are recovered by one vm status
+(pass) lease: image - the golden image is never named in a lume run, stop or delete call
+(pass) lease: down removes the clone, the forward and the slot, and vm status shows the slot free
+(pass) lease: down in another worktree leaves the lease alone and exits 0 without a lease
+(pass) stage: build - a failing build and a build without its artifact on a worktree without a lease exit 2, hold no slo
+(pass) stage: build - {port} is replaced by the backend port, or by --port
+(pass) stage: refresh-fail - a failing build and then a missing artifact on refresh leave a ready lease with no staged t
+(pass) stage: redact - a build printing account 1's password prints [redacted], and only the two credentials files hold 
+(pass) stage: memory - build output is never written to a file while the build runs or after it ends
+(pass) stage: memory - a write recorder over every node:fs write entry point sees no chunk holding the marker or the pas
+(pass) stage: copy - the guest holds the tracked and untracked unignored files, the credentials file with mode 0600 and 
+(pass) stage: ignored - the artifact in a git-ignored build folder reaches the guest at its relative path and no other i
+(pass) stage: snapshot - an artifact rewritten after the snapshot leaves the guest with the snapshot's bytes
+(pass) stage: credentials - no credential value reaches an argument vector of the fake logs, and the file travels over s
+(pass) stage: hostkey - a guest presenting a host key other than the pinned one gets no input: vm up exits 2 naming the 
+(pass) stage: refresh - a rerun after a file change builds again and holds the new content in the same clone
+(pass) stage: nobackend - a backend-free desktop configuration stages with no ssh -R call, and --port is refused
+(pass) stage: reset - a refresh deletes a planted guest session record, flow lock and output file, and a routed desktop 
+(pass) stage: reset - worktree A's vm down and worktree B's vm up on the same slot clone the image again and B's guest h
+(pass) stage: vnc - lume run starts the clone with --vnc disabled and --display none
+(pass) stage: forward - after two vm up runs exactly one forward process is alive, forwarding the backend port into the 
+(pass) stage: stopped - a stopped clone is run again by vm up, which stages and leaves the lease ready
+(pass) stage: unestablished - a forward process alive with no listener behind it exits 2 naming the forward, stages no t
+(pass) lease: orphaned-run - vm up after a routed command whose host driver was killed mid-run deletes and recreates the
+(pass) lease: orphaned-run - vm up after a routed command whose host driver was killed mid-run deletes and recreates the
+(pass) route: lane - a routed preflight runs the guest driver, names the lane and the clone first, and leaves the host t
+(pass) route: port - a routed preflight checks the port the lease forwards, and another --port is refused naming vm up
+(pass) route: nolease - with no lease, and with a lease only another worktree holds, desktop attach exits 2 naming vm up
+(pass) route: other - a worktree never runs in another worktree's clone
+(pass) route: target - a lease that staged only ios refuses a desktop command naming vm up desktop
+(pass) route: stopped - a clone that is not running exits 2 naming vm up and leaves no busy marker
+(pass) route: forward - a dead forward pid and a forward with no listener behind it each exit 2 naming vm up and run no 
+(pass) route: unreachable - ssh exiting 255 before the guest command exits 2 naming vm up and leaves no busy marker
+(pass) route: host - --host runs the host checks and no guest driver
+(pass) route: android - preflight android and scan run on the host with the lane active and no lease
+(pass) route: lost - a dependency lost during the guest run gives exit 2, the infrastructure line first after the lane l
+(pass) route: peer-gone - a clone that vanishes without closing the routed command's connection ends the command within 
+(pass) route: lost - no guest line is printed before the guest command has ended, and the lines then appear in order
+(pass) route: quote - a text with spaces, quotes, $HOME, $(id) and ; reaches the guest driver as one byte-identical argu
+(pass) route: cwd - a run from app_kmp/ runs the guest driver in the guest copy's app_kmp/
+(pass) route: flowpath - a flow named by its path relative to app_kmp/ opens that same file of the guest copy, never a d
+(pass) route: flowsub - a flow named from a sibling folder through .. reaches the guest relative to the working director
+(pass) route: config - --config exits 2 naming --host with no ssh call
+(pass) route: config-override - a --config file without vm in a lane repository exits 2 naming --host, with no host chec
+(pass) route: credentials - --credentials exits 2 naming --host with no ssh call
+(pass) route: redact - a guest line holding account 1's password is printed [redacted] and no output holds a value
+(pass) route: sweep - a guest flow root and a guest capture JSON holding values return redacted, with host paths and the
+(pass) route: capture - a routed desktop capture lands its PNG and JSON in the host folder with host paths printed and t
+(pass) route: sweep - a capture named after account 1's username returns neither file, prints a sweep line with the name
+(pass) route: noout - a passing flow without --out returns its screenshot to a printed new host folder and prints no gue
+(pass) route: out - an existing flow --out and an existing capture file each exit 2 with no guest command, and a new --o
+(pass) route: pack - vm pack sanitizes the whole folder before it writes the tar, so no member name holds a value
+(pass) route: interrupt - a host killed before the extraction leaves no value anywhere on the host, and the next vm stat
+(pass) route: interrupt - a host killed after the extraction leaves no value anywhere on the host, and the next vm statu
+(pass) route: tar - a guest archive with .., an absolute path, a symlink or a FIFO is refused whole with nothing extract
+(pass) route: root - a failing flow's kept root returns to a new 0700 host folder whose path replaces the guest path
+(pass) route: flowlock - two routed flows started together in one lease take the guest's one flow lock: one Maestro run,
+(pass) target: ios - two vm up runs leave one simulator, created fresh the second time, with the app installed and WebKi
+(pass) target: ios - the app is launched last with the artifact's bundle id, after the WebKit warm, and without a backen
+(pass) target: ios - a failing launch exits 2 naming the launch and stages no target
+(pass) target: settle - the WebKit warm and the desktop start wait until the guest load falls below its CPU count
+(pass) target: settle - a guest that never settles starts the target after the cap and says so
+(pass) target: desktop - two vm up runs leave one app process and the first is killed
+(pass) target: desktop-stop - a refresh starts the new app only after the old one has exited, and kills one that ignores
+(pass) target: desktop - the command line holds the classpath, both options in order, the headless flag, the property an
+(pass) target: desktop - a launcher cfg without app.mainclass is refused by the host with exit 2 before any clone
+(pass) target: cfg - the reader ignores other sections and keys, expands $APPDIR and keeps repeated lines in order
+(pass) config: each malformed configuration is refused with exit 2 naming the file and the cause
+(pass) config: a refusal touches no device, lock or file
+(pass) preflight: desktop ready prints four passing lines and exits 0
+(pass) preflight: desktop without a backend section prints three passing lines and exits 0
+(pass) preflight: ios and android ready, maestro found in ~/.maestro/bin
+(pass) preflight: --port overrides the port property
+(pass) preflight: the port comes from the port property, else the default port, and the hint from the configuration
+(pass) preflight: a 2xx health answer passes only when a JSON status, if present, is exactly UP
+(pass) preflight: a health check that times out fails
+(pass) preflight: missing driver
+(pass) preflight: other driver version
+(pass) preflight: unparseable maestro version line
+(pass) preflight: denied screen capture
+(pass) preflight: locked screen
+(pass) preflight: missing xcrun
+(pass) preflight: missing adb names the configured SDK properties file
+(pass) preflight: adb from ADB, else PATH, else sdk.dir of the configured properties file
+(pass) preflight: no usable device
+(pass) preflight: two usable devices
+(pass) preflight: a given device that is not booted fails, naming the booted devices
+(pass) preflight: unhealthy backend
+(pass) desktop: attach picks the JVM of the configured main class in this worktree and stores the session
+(pass) desktop: attach with no JVM or two JVMs of this worktree is refused
+(pass) desktop: --pid chooses one of two JVMs of this worktree
+(pass) desktop: two repositories attached at once each tap their own app
+(pass) desktop: only another repository app of the same main class running is refused with its pid listed
+(pass) desktop: two worktrees whose configurations share one name each attach and act on their own JVM
+(pass) desktop: only another worktree JVM of the main class running is refused with its pid listed
+(pass) desktop: a linked worktree below the main checkout is another worktree
+(pass) desktop: an unreadable working directory is not attached and its pid is listed
+(pass) desktop: --pid naming a JVM outside the worktree is refused
+(pass) desktop: a command with another configuration or main class than the attached one is refused
+(pass) desktop: commands without a desktop section are refused
+(pass) desktop: tap clicks the one node carrying the tag
+(pass) desktop: tap with no node carrying the tag clicks nothing
+(pass) desktop: two nodes carry the tag
+(pass) desktop: wait returns once one node carries the tag
+(pass) desktop: wait timing out names the tag and the last count
+(pass) desktop: wait ending on two nodes fails
+(pass) desktop: type replaces the text and ends with the exact text
+(pass) desktop: type fails with both lengths when the field ends with other text
+(pass) desktop: find prints one line only and never the node text
+(pass) desktop: find --equals with other text exits 1
+(pass) desktop: capture writes NAME.png and NAME.json into --out
+(pass) desktop: capture refuses a name whose PNG alone or JSON alone already exists
+(pass) desktop: capture without a session writes nothing
+(pass) desktop: restricted-method warnings are dropped from stderr, other stderr passes
+(pass) flow: credentials parsing trims, strips one pair of matching quotes and keeps the last non-empty definition
+(pass) flow: credentials parsing keeps a value with a space and a hash whole
+(pass) flow: redact replaces a token
+(pass) flow: redact replaces raw and JSON-escaped values
+(pass) flow: credentials of the default account and the default screen without flags
+(pass) flow: credentials of --account alpha with --expect welcome
+(pass) flow: credentials only in the environment, never in argv
+(pass) flow: credentials with a missing key stop the run before maestro starts and name the key
+(pass) flow: credentials of a linked worktree come from the main checkout file of the working directory
+(pass) flow: sweep removes files and folders whose names hold a credential, failing and passing
+(pass) flow: credentials sentinel run across every sink leaves no value of either account, failing and passing
+(pass) flow: credentials without a credentials section carry none, even when the caller exports them
+(pass) flow: credentials and expect flags without their sections are refused before maestro starts
+(pass) flow: expect onboarding sets its configured tag, an unmapped screen is refused
+(pass) flow: redact driver output, a password split across two writes included
+(pass) flow: redact a driver on a terminal fails
+(pass) flow: redact a printed credential in the failure message and the report
+(pass) flow: device explicit wins, else the one booted device is used
+(pass) flow: device two booted or none are refused
+(pass) flow: device a given device that is not booted is refused before the lock
+(pass) flow: root the result line comes from the junit report
+(pass) flow: root is private and in the temporary directory
+(pass) flow: root holds every driver file, none below the repository
+(pass) flow: root keeps driver temporary files out of the temporary directory
+(pass) flow: root refuses an existing output directory
+(pass) flow: root creates an absent --out, and without --out prints a temporary one
+(pass) flow: root keeps no step screenshot after a pass or a failure
+(pass) flow: root keeps no image after a failing run, only the console log and the report
+(pass) flow: sweep redacts text and deletes binary hits
+(pass) flow: sweep redacts an XML-escaped password in the report
+(pass) flow: sweep keeps a file with a username inside a longer word
+(pass) flow: sweep redacts a JSON-escaped password left in a kept file
+(pass) flow: sweep redacts a bare token prefix in a kept text file
+(pass) flow: sweep ignores a scan sentinel
+(pass) flow: interrupt by SIGTERM sweeps and removes the root and releases the lock
+(pass) flow: screenshot a named screenshot is copied to --out and the root removed after a pass
+(pass) flow: screenshot the flow and its subflow both naming home copy neither and fail the run
+(pass) flow: screenshot a clash stays a clash when the sweep removed its one file
+(pass) flow: screenshot two files named home in different folders copy neither and fail the run
+(pass) flow: screenshot two files named home in different folders, one swept, export neither
+(pass) flow: screenshot an unreadable command record fails a passing run
+(pass) flow: screenshot a recorded screenshot with no file fails the run
+(pass) flow: screenshot a named screenshot the sweep removes fails the run
+(pass) flow: screenshot a short username alone in a named screenshot is exported
+(pass) flow: screenshot a copy failing with EACCES prints its code
+(pass) lock: a live holder is refused with its pid and name
+(pass) lock: the holder writes its decimal pid alone into pid and its configuration name into name
+(pass) lock: a run from another repository holds it and refuses this one naming its pid and name
+(pass) lock: a lock written as maestro-onboarding.sh writes it refuses as live, then is taken once its holder removed it
+(pass) lock: a dead holder lock and an ownerless lock are refused as stale and left in place
+(pass) lock: simultaneous starts launch one driver
+(pass) lock: an unlocked maestro test process is refused
+(pass) scan: a password with a quote and a backslash is found inside a JSON file
+(pass) scan: a token without a credential is a hit
+(pass) scan: a file with the account 2 password is a hit and the value is never printed
+(pass) scan: a clean folder exits 0, an unreadable path or credentials file exits 2
+(pass) scan: an XML-escaped password is a hit
+(pass) scan: the bare token prefix in a text file is a hit, three chance bytes in a binary file are not
+(pass) scan: a configured sentinel without a credential is a hit
+(pass) scan: a username inside a longer word is not a hit
+(pass) scan: a username between a slash and a space is a hit
+(pass) scan: a short value alone in a binary file is not a hit, a password in one is
+(pass) scan: redaction keeps a username inside a longer word
+(pass) scan: the foreign accounts and sentinel are hits, a value no account names is not
+(pass) scan: a clean file whose name holds a password is a hit, printed with the value redacted
+(pass) scan: without a credentials section only tokens and sentinels are hits
+(pass) scan: a sentinel in a matching file's name or folder is redacted (foreign)
+(pass) scan: a sentinel in a matching file's name or folder is redacted (minimal)
+(pass) scan: a symbolic link is not followed but reported as not scanned
+(pass) scan: a FIFO is reported as not scanned without being opened
+(pass) config: usage lines name the deployed driver
+(pass) up-config: Other configuration named
+(pass) up-config: Negative control
+(pass) up-start: VM limit reached
+(pass) up-start: Another start error
+(pass) up-start: Negative control
+(pass) build-orphan: Killed during a build
+(pass) build-orphan: Only a child of the build is left
+(pass) build-orphan: Killed before the build was recorded
+(pass) build-orphan: Sweep killed while ending a build
+(pass) build-orphan: Build that cannot be ended
+(pass) build-orphan: Negative control
+(pass) build-end: Worker left by a build
+(pass) build-end: Ended by a signal during a build
+(pass) build-end: Negative control
+
+team-config/agent/skills/context-review/scripts/measure-context.test.ts:
+(pass) attribute > splits context files by scope and sizes each ## section
+(pass) attribute > counts only rules and skills the empty repo does not list as project entries
+(pass) attribute > attributes leftover project-only lines to the heading above them and ignores shared lines
+(pass) attribute > repository reached through a symlink > counts a context file omp prints under the alias path as proje
+(pass) lintRule > flags an always-apply body and a glob that matches no tracked file
+(pass) lintRule > accepts a listed rule whose inline globs match a tracked file
+(pass) lintRule > flags a rule omp never offers and a description long enough to cost every request
+
+team-config/agent/skills/review-work/scripts/validate-gate-record.test.mjs:
+(pass) #given valid gate record #when validated #then exits zero and reports passed
+(pass) #given stale well-formed SHA fixture #when validated #then reviewed_sha blocks
+(pass) #given wrong-plan fixture #when validated against claimed plan #then plan blocks
+(pass) #given missing-reason fixture with no reviewers #when validated #then decision_reason blocks
+(pass) #given QA absent fixture #when validated #then qa blocks
+(pass) #given QA empty fixture #when validated #then qa blocks
+(pass) #given QA row failing fixture #when validated #then qa.0.passed blocks
+(pass) #given QA row artifact empty fixture #when validated #then qa.0.artifact blocks
+(pass) #given mandatory class absent fixture #when validated #then mandatory_class blocks
+(pass) #given mandatory class unrecognized fixture #when validated #then mandatory_class blocks
+(pass) #given override non-object fixture #when validated #then override blocks
+(pass) #given override missing by fixture #when validated #then override.by blocks
+(pass) #given override empty reason fixture #when validated #then override.reason blocks
+(pass) #given override with full PASS verdict set fixture #when validated #then override blocks
+(pass) #given legitimate override with FAIL verdict #when validated #then exits zero and reports overridden
+(pass) #given two trailer blockers with one downgrade #when validated #then it blocks naming the gap
+(pass) #given a narrative blocker the trailer omits #when validated #then it blocks naming the gap
+(pass) #given a trailer id without a narrative blocker #when validated #then it blocks naming the gap
+(pass) #given a FAIL trailer without blockers #when validated #then it blocks naming the gap
+(pass) #given a repeated trailer blocker id #when validated #then it blocks naming the gap
+(pass) #given two narrative lines with the same blocker id #when validated #then it blocks naming the gap
+(pass) #given a PASS trailer listing blockers #when validated #then it blocks naming the gap
+(pass) #given an override over FAIL without downgrades #when validated #then downgrades blocks
+(pass) #given an unknown downgrade rule #when validated #then downgrades.0.rule blocks
+(pass) #given an unknown downgrade disposition #when validated #then downgrades.0.disposition blocks
+(pass) #given a downgrade for a blocker the trailer does not list #when validated #then downgrades.0.blocker blocks
+(pass) #given a downgrade naming a non-FAIL invocation #when validated #then downgrades.0.invocation blocks
+(pass) #given a multi-line downgrade reason #when validated #then downgrades.0.reason blocks
+(pass) #given the same blocker downgraded twice #when validated #then downgrades the same blocker twice blocks
+(pass) #given downgrades on a full PASS record #when validated #then downgrades blocks
+(pass) #given two narrative blockers, a matching trailer and one downgrade each #when validated #then exits zero
+(pass) #given FAIL verdict #when validated #then verdicts blocks
+(pass) #given INCONCLUSIVE verdict #when validated #then verdicts blocks
+(pass) #given missing verdict #when validated #then verdicts blocks
+(pass) #given extra verdict invocation #when validated #then verdicts blocks
+(pass) #given extra resolution invocation #when validated #then resolution blocks
+(pass) #given missing resolution #when validated #then resolution blocks
+(pass) #given unknown reviewer #when validated #then reviewers_run blocks
+(pass) #given duplicate reviewer #when validated #then reviewers_run blocks
+(pass) #given missing whole diff #when validated #then whole_diff blocks
+(pass) #given non-boolean whole diff run #when validated #then whole_diff.run blocks
+(pass) #given missing resolution agent #when validated #then resolution.0.agent blocks
+(pass) #given missing resolution model #when validated #then resolution.0.model blocks
+(pass) #given invalid resolution independence #when validated #then resolution.0.independence blocks
+(pass) #given empty diff range #when validated #then diff_base blocks
+(pass) #given wrong schema #when validated #then schema blocks
+(pass) #given retired v2 schema #when validated #then schema blocks
+(pass) #given malformed reviewed SHA #when validated #then reviewed_sha blocks
+(pass) #given malformed diff base #when validated #then diff_base blocks
+(pass) #given whole diff reason absent #when validated #then whole_diff.reason blocks
+(pass) #given mandatory reviewer absent #when validated #then strategic-risk-review blocks
+(pass) #given blocker coverage absent #when validated #then blockers.0.coverage blocks
+(pass) #given blocker coverage malformed #when validated #then blockers.0.coverage blocks
+(pass) #given passing blocker fix absent #when validated #then blockers.0.fix_sha blocks
+(pass) #given both valid blocker coverage forms #when validated #then exits zero
+(pass) #given missing plan argument #when validated #then plan blocks
+(pass) #given unreadable plan #when validated #then plan blocks
+(pass) #given plan without merge gate #when validated #then Merge gate blocks
+(pass) #given missing criteria header #when validated #then Merge gate criteria blocks
+(pass) #given renamed criteria header #when validated #then Merge gate criteria blocks
+(pass) #given renamed Invariant label #when validated #then Merge gate criteria blocks
+(pass) #given a scaffolded plan and no record #when --plan-only runs #then it exits zero
+(pass) #given flat criteria bullets without the header #when --plan-only runs #then it blocks and names the expected nes
+(pass) #given --plan-only together with --record #when run #then it refuses the ambiguous invocation
+(pass) #given concrete inline values #when --plan-only runs #then it exits zero and reports passed
+(pass) #given nested list values #when --plan-only runs #then it exits zero and reports passed
+(pass) #given none with a reason #when --plan-only runs #then it exits zero and reports passed
+(pass) #given comparison text and an inline todo word #when --plan-only runs #then it exits zero and reports passed
+(pass) #given bold labels #when --plan-only runs #then it exits zero and reports passed
+(pass) #given a real opt-out without a section #when --plan-only runs #then it exits zero and reports passed
+(pass) #given a real opt-out under the Merge gate heading #when --plan-only runs #then it exits zero and reports passed
+(pass) #given a text-reason opt-out #when --plan-only runs #then it exits zero and reports passed
+(pass) #given a criteria header carrying an inline comment #when --plan-only runs #then it exits zero and reports passed
+(pass) #given an opt-out after an outer fence quoting an indented fence #when --plan-only runs #then it exits zero and r
+(pass) #given an internal-tooling tier with Mandatory class none #when --plan-only runs #then it exits zero and reports 
+(pass) #given a bold product tier #when --plan-only runs #then it exits zero and reports passed
+(pass) #given the accepted-risks field missing #when --plan-only runs #then it blocks naming the defect
+(pass) #given the out-of-scope field missing #when --plan-only runs #then it blocks naming the defect
+(pass) #given both fields missing #when --plan-only runs #then it blocks naming the defect
+(pass) #given both fields only before the section #when --plan-only runs #then it blocks naming the defect
+(pass) #given a label without a colon #when --plan-only runs #then it blocks naming the defect
+(pass) #given a duplicate label #when --plan-only runs #then it blocks naming the defect
+(pass) #given an empty value before a sibling bullet #when --plan-only runs #then it blocks naming the defect
+(pass) #given the template line from the rule #when --plan-only runs #then it blocks naming the defect
+(pass) #given TBD #when --plan-only runs #then it blocks naming the defect
+(pass) #given n/a #when --plan-only runs #then it blocks naming the defect
+(pass) #given TODO with a note #when --plan-only runs #then it blocks naming the defect
+(pass) #given bare none #when --plan-only runs #then it blocks naming the defect
+(pass) #given none with empty parentheses #when --plan-only runs #then it blocks naming the defect
+(pass) #given none with a deferral reason #when --plan-only runs #then it blocks naming the defect
+(pass) #given punctuation only #when --plan-only runs #then it blocks naming the defect
+(pass) #given both fields only inside a fence in the section #when --plan-only runs #then it blocks naming the defect
+(pass) #given both fields only inside an HTML comment in the section #when --plan-only runs #then it blocks naming the d
+(pass) #given criteria only inside a fence in the section #when --plan-only runs #then it blocks naming the defect
+(pass) #given an opt-out only inside a fence on a gated plan without fields #when --plan-only runs #then it blocks namin
+(pass) #given an opt-out only inside an HTML comment #when --plan-only runs #then it blocks naming the defect
+(pass) #given an indented opt-out bullet #when --plan-only runs #then it blocks naming the defect
+(pass) #given an opt-out with a glued suffix #when --plan-only runs #then it blocks naming the defect
+(pass) #given an opt-out with a slash suffix #when --plan-only runs #then it blocks naming the defect
+(pass) #given an opt-out together with feature criteria #when --plan-only runs #then it blocks naming the defect
+(pass) #given a Merge gate heading only inside a fence #when --plan-only runs #then it blocks naming the defect
+(pass) #given a personal tier #when --plan-only runs #then it blocks naming the defect
+(pass) #given an unknown tier #when --plan-only runs #then it blocks naming the defect
+(pass) #given the template tier line #when --plan-only runs #then it blocks naming the defect
+(pass) #given a tier with an inline reason #when --plan-only runs #then it blocks naming the defect
+(pass) #given a duplicate tier #when --plan-only runs #then it blocks naming the defect
+(pass) #given internal-tooling with a mandatory class #when --plan-only runs #then it blocks naming the defect
+(pass) #given internal-tooling with none plus a parenthesised class #when --plan-only runs #then it blocks naming the de
+(pass) #given internal-tooling with none plus a listed class #when --plan-only runs #then it blocks naming the defect
+(pass) #given internal-tooling without a Mandatory class bullet #when --plan-only runs #then it blocks naming the defect
+(pass) #given an internal-tooling plan #when full mode validates the pass record #then it exits zero
+(pass) #given an internal-tooling plan and a record outside its reviewer contract #when full mode runs #then the named f
+(pass) #given an internal-tooling plan and a record outside its reviewer contract #when full mode runs #then the named f
+(pass) #given an internal-tooling plan and a record outside its reviewer contract #when full mode runs #then the named f
+(pass) #given a prior-shape plan without abort fields #when validated #then full mode passes and --plan-only blocks
+(pass) #given a criteria header with an inline comment #when validated in full mode #then it exits zero
+(pass) #given the only Merge gate heading inside a fence #when validated in full mode #then section is required blocks
+(pass) #given the only Merge gate heading inside an HTML comment #when validated in full mode #then section is required 
+(pass) #given scaffolded behavioural criterion without negative control #when validated #then Negative control blocks
+(pass) #given scaffolded behavioural criterion with negative control #when validated #then exits zero
+(pass) #given mechanical criterion without negative control #when validated #then exits zero
+(pass) #given malformed or non-object JSON "{" #when validated #then record blocks without stack
+(pass) #given malformed or non-object JSON "[]" #when validated #then record blocks without stack
+(pass) #given malformed or non-object JSON "\"str\"" #when validated #then record blocks without stack
+(pass) #given malformed or non-object JSON "null" #when validated #then record blocks without stack
+(pass) #given the incident partial-brief record #when validated #then the missing sections block
+(pass) #given a partial brief whose reviewer reported honestly #when validated #then sections_covered blocks
+(pass) #given a complete honest trailer #when validated #then exits zero
+(pass) #given implementation_models absent #when validated #then implementation_models blocks
+(pass) #given implementation_models empty #when validated #then implementation_models blocks
+(pass) #given trailer_artifact absent #when validated #then trailer_artifact blocks
+(pass) #given trailer_artifact pointing at a missing file #when validated #then trailer_artifact blocks
+(pass) #given trailer with missing sections_covered #when validated #then sections_covered blocks
+(pass) #given trailer with missing model_id #when validated #then model_id blocks
+(pass) #given trailer with missing security_delta #when validated #then security_delta blocks
+(pass) #given trailer with missing verdict #when validated #then verdict blocks
+(pass) #given trailer with non-boolean security_delta #when validated #then security_delta blocks
+(pass) #given trailer with section 3 dropped #when validated #then sections_covered blocks
+(pass) #given trailer with section 5 dropped #when validated #then sections_covered blocks
+(pass) #given trailer with unmapped APPROVE token #when validated #then verdict blocks
+(pass) #given trailer with no adversarial criterion #when validated #then adversarial_criteria blocks
+(pass) #given an adversarial criterion missing a field #when validated #then adversarial_criteria blocks
+(pass) #given every adversarial criterion copied verbatim from the plan #when validated #then adversarial_criteria block
+(pass) #given trailer verdict disagreeing with the record verdict #when validated #then verdicts blocks
+(pass) #given trailer model_id disagreeing with the resolution model #when validated #then resolution model blocks
+(pass) #given an independence claim contradicting implementation_models #when validated #then independence blocks
+(pass) #given a genuinely cross-provider reviewer #when validated #then exits zero
+(pass) #given an unresolved model id claiming cross-provider #when validated #then independence blocks
+(pass) #given an unresolved model id recorded as unprovable #when validated #then exits zero
+(pass) #given a reviewer-reported security delta under mandatory_class none #when validated #then mandatory_class blocks
+(pass) #given a record written to an ignored path #when validated #then the record path blocks
+(pass) #given a trailer artifact written to an ignored path #when validated #then the artifact path blocks
+(pass) #given a mandatory-class record with two distinct honest trailers #when validated #then exits zero
+(pass) #given two verdicts pointing at one identical trailer artifact #when validated #then trailer_artifact blocks
+(pass) #given an override over an INCONCLUSIVE-only verdict #when validated #then it blocks
+(pass) #given an override over FAIL plus INCONCLUSIVE #when validated #then it blocks
+(pass) #given a trailer whose invocation names another lane #when validated #then invocation blocks
+(pass) #given a trailer with no invocation field #when validated #then invocation blocks
+(pass) #given a reviewer citing the trailer markers in its prose #when validated #then exits zero
+(pass) #given prose mentioning only the close marker #when validated #then exits zero
+(pass) #given gate evidence committed after the review #when re-validated #then it still validates
+(pass) #given a source commit after the review #when validated #then reviewed_sha blocks
+(pass) #given a trailer artifact carrying source alongside the trailer #when that source changes after the review #then 
+(pass) #given a qa artifact naming a source path #when that source changes after the review #then reviewed_sha still blo
+(pass) #given a criterion copied from the plan #when the plan is edited after the review #then the laundered criterion s
+(pass) #given a criterion with an appended duplicate field #when validated #then the repeated field blocks
+(pass) #given duplicate record keys spelled with unicode escapes #when validated #then the duplicated key blocks
+(pass) #given a record with duplicate keys appended #when validated #then the duplicated key blocks
+(pass) #given a criterion copied from the plan #when a second criterion is appended #then adversarial_criteria still blo
+(pass) #given a trailer with two complete criteria #when validated #then both are accepted
+(pass) #given a trailer artifact that is a symlink pointing outside the repository #when validated #then it blocks
+(pass) #given the validator run from a subdirectory #when paths are repo-relative #then the record still validates
+(pass) #given a trailer artifact that was never added to the index #when validated #then the artifact blocks
+(pass) #given identical string #when validated #then same-model is accepted
+(pass) #given identical string #when a different label is claimed #then independence blocks
+(pass) #given same model, different variant #when validated #then same-model is accepted
+(pass) #given same model, different variant #when a different label is claimed #then independence blocks
+(pass) #given same model reached through a router #when validated #then same-model is accepted
+(pass) #given same model reached through a router #when a different label is claimed #then independence blocks
+(pass) #given both Anthropic weights, different model #when validated #then same-provider is accepted
+(pass) #given both Anthropic weights, different model #when a different label is claimed #then independence blocks
+(pass) #given Anthropic through two different routing prefixes #when validated #then same-provider is accepted
+(pass) #given Anthropic through two different routing prefixes #when a different label is claimed #then independence blo
+(pass) #given genuinely different vendors #when validated #then cross-provider is accepted
+(pass) #given genuinely different vendors #when a different label is claimed #then independence blocks
+(pass) #given Anthropic implemented, OpenAI reviewed #when validated #then cross-provider is accepted
+(pass) #given Anthropic implemented, OpenAI reviewed #when a different label is claimed #then independence blocks
+(pass) #given third vendor #when validated #then cross-provider is accepted
+(pass) #given third vendor #when a different label is claimed #then independence blocks
+(pass) #given a combo alias that names no known model family #when validated #then independence blocks
+(pass) #given an unknown model family recorded as unprovable #when validated #then exits zero
+(pass) #given the superseded independent label #when validated #then independence blocks
+(pass) #given an appended second trailer block flipping FAIL to PASS #when validated #then the artifact blocks
+(pass) #given an appended block widening the section list #when validated #then the artifact blocks
+(pass) #given a duplicated scalar key appended after a narrow answer #when validated #then the duplicate blocks
+(pass) #given a duplicate key spelled plain #when validated #then the guard agrees with JSON.parse
+(pass) #given a duplicate key spelled unicode-escaped letter #when validated #then the guard agrees with JSON.parse
+(pass) #given a duplicate key spelled fully unicode-escaped #when validated #then the guard agrees with JSON.parse
+(pass) #given a duplicate key spelled escaped solidus in a value key #when validated #then the guard agrees with JSON.pa
+(pass) #given the validator source #when the SHA binding is inspected #then its exemption set is not an argument
+(pass) #given the validator source #when pinned admissions are counted #then only the verifier admits paths
+(pass) #given an oversized record #when validated #then the byte limit blocks
+(pass) #given an oversized plan #when validated #then the byte limit blocks
+(pass) #given an oversized trailer artifact #when validated #then the byte limit blocks under its own field
+(pass) #given the validator source #when its fs surface is counted #then only the two bounded readers can reach a whole 
+(pass) #given an artifact whose stat fails #when validated #then the reader reports it with its field name
+(pass) #given the validator source #when the pinned path is built #then it is normalized to git's separator
+(pass) #given the validator source #when git's diff is invoked #then names are NUL-separated and never trimmed
+(pass) #given an evidence path carrying non-ASCII bytes #when the evidence is committed #then the exemption still holds
+(pass) #given a trailer artifact containing invalid UTF-8 #when its shasum digest is recorded #then it validates
+(pass) #given an exempt artifact whose invalid-UTF-8 bytes change after the review #when validated #then the digest bloc
+(pass) #given an untouched OpenSpec change folder #when its record is validated #then it passes
+(pass) verification plan: gate refuses a version 2 folder without the plan
+(pass) #given a spec line edited after the review #when validated #then plan_sha256 blocks
+(pass) #given a file added after the review #when validated #then plan_sha256 blocks
+(pass) #given a file deleted after the review #when validated #then plan_sha256 blocks
+(pass) #given a symlinked file in the folder #when validated #then the plan blocks naming the entry
+(pass) #given a symlinked subdirectory in the folder #when validated #then the plan blocks naming the entry
+(pass) #given a FIFO in the folder #when validated #then the plan blocks naming the entry
+(pass) #given a file above the 1 MiB artifact limit in the folder #when validated #then the plan blocks naming it
+(pass) #given a spec without its Negative control #when its digest matches #then the OpenSpec diagnostic blocks, not pla
+(pass) #given a file replaced by a symlink after the listing #when the snapshot opens it #then it throws naming the entr
+(pass) #given a file replaced by a FIFO after the listing #when the snapshot opens it #then it throws without hanging
+(pass) #given bytes changed after a file was read #when checks, criteria, bundle and digest are built #then all reflect 
+(pass) #given only the record committed after the review #when validated #then it still passes
+(pass) #given the folder first committed with the record after the review, bytes unchanged #when validated #then it pass
+(pass) #given a source commit alongside the folder files after the review #when validated #then reviewed_sha blocks
+(pass) #given a folder file edited together with source after the review #when validated #then it blocks
+(pass) #given a record with mandatory_class none against a wire-contract-api gate.md #when validated #then the classific
+(pass) #given a record with mandatory_class auth-secrets-pii against a none gate.md #when validated #then the classifica
+(pass) #given a record with whole_diff not run against a needed gate.md #when validated #then the classification blocks
+(pass) #given a record with whole_diff run against a not-needed gate.md #when validated #then the classification blocks
+(pass) #given a record with a whole_diff reason other than gate.md's #when validated #then the classification blocks
+(pass) #given a gate.md with Whole-diff review needed and a matching record #when validated #then it passes
+(pass) #given an internal-tooling gate.md with one implementation-audit #when validated #then it passes
+(pass) #given an internal-tooling gate.md with two invocations #when validated #then reviewers_run blocks
+(pass) #given an internal-tooling gate.md with a mandatory class #when validated #then Risk tier blocks
+(pass) #given a product gate.md with wire-contract-api and both invocations #when validated #then it passes
+(pass) #given a product gate.md with wire-contract-api and one invocation #when validated #then reviewers_run blocks
+(pass) #given a product gate.md with class none and one invocation #when validated #then it passes
+(pass) #given a gate.md still carrying a Review tier bullet #when validated #then Risk tier blocks
+(pass) #given a requirement in specs/cap/other.md beside a rename-only spec #when validated #then it counts as a criteri
+(pass) #given a skip_specs folder with a valid gate.md criteria block #when validated #then it passes
+(pass) #given a skip_specs folder without gate.md criteria #when validated #then the criteria block
+(pass) #given a rename-only folder with a valid gate.md criteria block #when validated #then it passes
+(pass) #given a rename-only folder without gate.md criteria #when validated #then the criteria block
+(pass) #given a skip_specs folder whose gate.md has an empty Invariant #when validated #then the criteria block naming t
+(pass) #given a skip_specs folder whose gate.md has a placeholder Negative control #when validated #then the criteria bl
+(pass) #given a skip_specs folder whose gate.md has a TBD Observable #when validated #then the criteria block naming the
+(pass) #given a skip_specs folder whose gate.md has a deferral Observable #when validated #then the criteria block namin
+(pass) #given --plan-only on a valid folder #when validated #then it passes
+(pass) #given --plan-only on a folder with an unfilled gate.md #when validated #then it blocks on the placeholder
+(pass) #given a directory without gate.md as the plan #when validated #then it is an unreadable file plan
+(pass) #given a reviewer criterion copied from a spec requirement #when validated #then adversarial_criteria blocks
+(pass) #given a reviewer criterion that is original #when validated against a folder plan #then it passes
+(pass) #given a fresh clone of a repo holding the folder, the record and the trailer #when validated #then it passes
+(pass) #given a skip_specs folder with the template's criteria example uncommented and filled #when checked #then the ch
+(pass) #given a skip_specs folder with the template's criteria example left commented #when checked #then the checker an
+(pass) #given a skip_specs folder with the template's criteria example uncommented but unfilled #when checked #then the 
+(pass) #given a rename-only folder with the template's criteria example uncommented and filled #when checked #then the c
+(pass) #given a rename-only folder with the template's criteria example left commented #when checked #then the checker a
+(pass) #given a rename-only folder with the template's criteria example uncommented but unfilled #when checked #then the
+(pass) record id: a v3 record at the default gate path passes
+(pass) record id: a v3 record at docs/evidence/demo/merge-gate.json passes
+(pass) record id: a v2 record is refused with a schema finding naming v3
+(pass) whole-diff report: a report committed with the record on top of reviewed_sha passes
+(pass) whole-diff report: an untracked report with a matching digest blocks on whole_diff.report
+(pass) whole-diff report: a missing digest blocks on whole_diff.report_sha256
+(pass) whole-diff report: a mismatching digest blocks on whole_diff.report_sha256
+(pass) whole-diff report: a missing report path blocks on whole_diff.report
+(pass) whole-diff report: a commit adding the report together with a source change blocks on reviewed_sha
+(pass) whole-diff report: a report added outside the record's directory blocks on reviewed_sha
+(pass) whole-diff report: a new .mjs file inside the record's directory named as the report blocks on reviewed_sha
+(pass) whole-diff report: a new .md report without the marker line blocks on reviewed_sha
+(pass) whole-diff report: a report in a subdirectory of the record's directory passes
+(pass) whole-diff report: a post-review edit of a file that existed at reviewed_sha, named as the report with its new di
+(pass) whole-diff report: a file that existed at reviewed_sha moved into the record's directory as the report blocks on 
+(pass) committed bytes: a trailer staged and then edited before the record commit blocks on verdicts.0.trailer_artifact
+(pass) committed bytes: a report staged as A and edited to B, the record carrying B's digest, blocks on whole_diff.repor
+(pass) committed bytes: a report committed as A beside a record carrying B's digest, with B then staged, blocks on whole
+(pass) committed bytes: a committed trailer edited and staged, its working-tree file restored to HEAD, blocks on verdict
+warning: in the working copy of 'evidence/merge-gate.json', LF will be replaced by CRLF the next time Git touches it
+(pass) committed bytes: a CRLF trailer whose staged blob is LF, under core.autocrlf=true, blocks on verdicts.0.trailer_a
+(pass) committed bytes: a record edited after staging blocks on record
+(pass) committed bytes: a clean committed record with its artifacts passes
+(pass) QA artifact: QA artifact committed in the reviewed tree
+(pass) QA artifact: QA artifact with binary bytes
+(pass) QA artifact: QA artifact that was never added
+(pass) QA artifact: QA artifact names a directory
+(pass) QA artifact: QA artifact without a digest
+(pass) QA artifact: QA artifact changed after the record was written
+(pass) QA artifact: QA artifact missing
+(pass) QA artifact: QA artifact outside the repository
+(pass) QA artifact: QA artifact with a malformed digest
+(pass) QA artifact: QA artifact invalid in a later row
+(pass) QA artifact: binding negative control
+(pass) QA artifact: QA artifacts committed with the record after the review
+(pass) QA artifact: QA artifacts below a non-default record's evidence directory
+(pass) QA artifact: QA artifact added outside the record's evidence directory
+(pass) QA artifact: Source change committed beside a QA artifact
+(pass) QA artifact: post-review negative control
+(pass) QA artifact: QA artifact differs from its staged blob
+(pass) QA artifact: Committed QA artifact edited in the working tree
+(pass) QA artifact: Committed QA artifact staged differently from HEAD
+(pass) trailer check: a well-formed untracked trailer passes
+(pass) trailer check: a repair reply holding only blocker lines and the trailer passes
+(pass) trailer check: a reply without a trailer blocks as missing
+(pass) trailer check: an adversarial_criterion key blocks on adversarial_criteria (negative control)
+(pass) trailer check: a trailer written for another invocation blocks on invocation
+(pass) trailer check: a PASS trailer checked with --verdict FAIL blocks on verdict (negative control)
+(pass) trailer check: a criterion invariant copied from the --plan file blocks on adversarial_criteria
+(pass) trailer check: --trailer together with --record blocks
+(pass) trailer check: --trailer together with --plan-only blocks
+(pass) trailer check: --invocation without --trailer blocks
+(pass) trailer check: --verdict without --trailer blocks
+(pass) #given an overridden record with a whole-diff report #when --follow-ups runs #then it prints B1's downgrade, B2 a
+(pass) #given two reviewers that each name a B1, one residual and one follow-up #when --follow-ups runs #then each downg
+(pass) #given a record whose evidence folder holds an unbound earlier-wave reply and a residual downgrade #when --follow
+(pass) #given a record read after the merge #when --follow-ups runs on a HEAD past reviewed_sha #then it prints the same
+(pass) #given no file at --record #when --follow-ups runs #then it says no gate record exists there and exits zero
+(pass) #given a record with invalid JSON #when --follow-ups runs #then it prints blocked, names the defect and prints no
+(pass) #given a record with another record schema #when --follow-ups runs #then it prints blocked, names the defect and 
+(pass) #given a record with verdicts that are not an array #when --follow-ups runs #then it prints blocked, names the de
+(pass) #given a bound trailer changed after the review #when --follow-ups runs #then the trailer is withheld for its dig
+(pass) #given a credential in a bound trailer of a repository with an app QA configuration #when --follow-ups runs #then
+(pass) #given the sentinel literal in a downgrade reason of a record whose replies are clean #when --follow-ups runs #th
+(pass) #given the sentinel escaped in a downgrade reason of a record whose replies are clean #when --follow-ups runs #th
+(pass) #given the sentinel literal in a bound trailer's path of a record whose replies are clean #when --follow-ups runs
+(pass) #given the sentinel escaped in a bound trailer's path of a record whose replies are clean #when --follow-ups runs
+(pass) #given a clean record with one downgrade reason written with a JSON escape #when --follow-ups runs in a repositor
+(pass) #given a configured username written with a JSON escape next to a longer word holding it #when --follow-ups runs 
+(pass) #given a clean record and trailer and a whole-diff report changed after the review #when --follow-ups runs #then 
+(pass) #given a clean record and trailer and a whole-diff report holding the sentinel #when --follow-ups runs #then the 
+(pass) #given a follow-up downgrade whose FAIL trailer holds the sentinel #when --follow-ups runs #then the downgrade is
+(pass) #given an app QA configuration the scan rejects #when --follow-ups runs #then only the record is named withheld b
+(pass) #given review-work installed without its app-qa-drivers sibling #when --follow-ups runs in a repository with an a
+(pass) #given --repo below a root that holds an app QA configuration #when --follow-ups runs #then it prints blocked nam
+(pass) #given a repository without an app QA configuration and a reason holding an escaped quote #when --follow-ups runs
+(pass) #given the sentinel in both bound replies of a clean record with an app QA configuration #when --follow-ups runs 
+(pass) #given the follow-ups permission flags #when the process writes below os.tmpdir() #then the write fails with ERR_
+(pass) #given the follow-ups permission flags #when a child process writes below os.tmpdir() #then the write fails with 
+(pass) evidence policy: evidence within the policy passes
+(pass) evidence policy: a record outside the default folder is judged on its own evidence directory
+(pass) evidence policy: an override does not accept refused evidence
+(pass) evidence policy: negative control, a file the record does not bind is judged too
+(pass) evidence policy: a refused file committed with the record after the review is found
+(pass) evidence policy: --plan-only does not judge the evidence directory
+(pass) evidence policy: --trailer does not judge the evidence directory
+(pass) evidence policy: --follow-ups does not judge the evidence directory
+
+team-config/agent/skills/review-work/scripts/install-openspec-workflow.test.ts:
+(pass) install > fresh project: adds exactly the canonical schema and the team config, and OpenSpec resolves it
+(pass) install > the installed schema blocks apply until review.md exists, and both validators accept the review record
+(pass) install > a legacy version 1 install keeps accepting a change without a Verification plan; the installed version 
+(pass) install > a negated ignore match does not count: everything re-included installs
+(pass) install > update over a committed local edit and an extra file: replaced wholesale, the old bytes stay in HEAD, t
+(pass) install > a double-quoted omp-gated schema in the config is accepted and the config stays byte-identical
+(pass) install > a single-quoted omp-gated schema in the config is accepted and the config stays byte-identical
+(pass) refusals leave the project byte-identical > a negation re-including only the config still refuses for the schema 
+(pass) refusals leave the project byte-identical > a committed .gitignore rule that would ignore the config to be create
+(pass) refusals leave the project byte-identical > a rule ignoring schema files that do not exist yet
+(pass) refusals leave the project byte-identical > a modified tracked file under the schema
+(pass) refusals leave the project byte-identical > an untracked file under the schema
+(pass) refusals leave the project byte-identical > an ignored file under the schema
+(pass) refusals leave the project byte-identical > an untracked config
+(pass) refusals leave the project byte-identical > a config with a foreign schema
+(pass) refusals leave the project byte-identical > a config without a schema line
+(pass) refusals leave the project byte-identical > a symlinked schema directory
+(pass) refusals leave the project byte-identical > a symlinked openspec directory
+(pass) refusals leave the project byte-identical > a directory that is not a git work tree
+(pass) refusals leave the project byte-identical > a subdirectory instead of the work-tree root
+(pass) refusals leave the project byte-identical > a missing canonical schema (agent dir not deployed)
+(pass) a failed copy rolls back > tracked schema missing a canonical file: failure after that file was copied restores H
+(pass) a failed copy rolls back > fresh install: failure after the first file leaves no workflow path
+(pass) a failed copy rolls back > a rollback whose checkout fails reports it did not complete and lists the dirty paths
+(pass) migration notices > an older setup gets one notice per finding and none of its files change
+(pass) migration notices > an archived Review tier change, a Risk tier change and the deployed validator path produce no
+(pass) command line > defaults to the work-tree root of the current directory and exits 0
+(pass) command line > a refusal exits 1 on stderr
+
+team-config/agent/skills/review-work/scripts/reviewer-pin.test.ts:
+(pass) reviewer-pin > override through a role
+(pass) reviewer-pin > level on the alias
+(pass) reviewer-pin > level on the outer alias of a nested role
+(pass) reviewer-pin > definition without an override
+(pass) reviewer-pin > override wins over the definition
+(pass) reviewer-pin > no override and no definition names the override
+(pass) reviewer-pin > unset role names modelRoles
+(pass) reviewer-pin > unset role in a definition names modelRoles, with no roles configured at all
+(pass) reviewer-pin > list names the override: an array
+(pass) reviewer-pin > list names the override: a comma list
+(pass) reviewer-pin > list in a role names the role
+(pass) reviewer-pin > role cycle names the setting
+(pass) reviewer-pin > CLI exits 1 with the setting on stderr
+(pass) reviewer-pin > CLI exits 1 naming omp when it is not on PATH
+(pass) reviewer-pin > README Claude-only configuration resolves every gate agent to Claude
+(pass) reviewer-pin > README own-models example resolves every gate agent to its assigned value
+(pass) reviewer-pin > resolvePin with a source reads only that source
+
+team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:
+(pass) #given no baseline #when a wave is recorded #then it is undecidable, and after baseline it passes as wave 1
+(pass) #given a blocker whose second site a reviewed fix wrote #when the next wave records it #then fix-induced rose and
+(pass) #given totals 3, 2, 3 #when the third wave records #then it stops for not falling over three waves
+(pass) #given totals 3, 2, 1 #when recorded #then every wave continues
+(pass) #given an F3 stop between F2 waves #when F2 records #then F2 numbering and decision ignore F3
+(pass) #given a fix commit after a wave #when ready runs #then it names the commit until a delta covers it
+(pass) #given a commit after a wave #when the orchestrator exempts it with a reason #then ready passes in both lanes, wh
+(pass) #given a rejected commit #when only its amendment is approved #then it stays open until a covering range is accep
+(pass) #given no recorded REJECT for a range #when accept runs #then it is refused and nothing is written
+(pass) #given a STOP #when decide runs #then continue re-opens, freeze closes, and freeze is refused without passing QA 
+(pass) #given state that moved since dispatch #when snapshot or wave runs #then it refuses and the ledger is unchanged
+(pass) #given malformed ledger lines #when a command reads the ledger #then lines before the baseline are ignored and af
+(pass) #given blockers past EOF, in a missing file, without a site, and marked @fix #when recorded #then attribution fol
+(pass) #given outcome sets #when a wave is recorded #then inconclusive counts and inconsistent sets are refused
+(pass) #given commits to review #when patch writes artifacts #then each commit gets a numeric read-only patch and tamper
+(pass) delta patch: #given a commit that mixes a fix with a capture #when patch runs #then the patch keeps the fix, its 
+(pass) delta patch: #given an evidence-only commit with a binary capture #when patch runs #then its patch is the header 
+(pass) delta patch: #given a range without evidence, a merge included #when patch runs #then every patch is today's git 
+(pass) delta patch: #given a directory written by the new patch #when delta records a REJECT and accept runs #then both 
+(pass) delta patch: #given a delta directory written before the change #when delta records a REJECT and accept runs #the
+(pass) delta patch: #given a new-form directory changed after patch wrote it #when delta runs #then it refuses and the l
+(pass) delta patch: #given a manifest naming another left-out value #when delta or accept runs #then each refuses the ma
+(pass) #given a ledger without a trailing newline #when an event is appended #then both lines stay intact
+(pass) #given an internal-tooling plan with totals 3, 2, 1 #when the third wave records #then the fix-round cap stops it
+(pass) #given an internal-tooling cap STOP #when decide runs #then continue is refused and freeze is recorded
+(pass) #given an internal-tooling gate whose plan moves to product #when commands run #then they refuse until retier, an
+(pass) #given an internal-tooling cap STOP in either lane #when the plan is re-tiered to product #then the stopped wave 
+(pass) #given an internal-tooling lane decided freeze or replan, in either lane #when the plan is re-tiered to product #
+(pass) #given a product gate whose plan moves to internal-tooling #when snapshot or retier runs #then both refuse
+(pass) #given a snapshot #when it is written #then the plan copy is exact, read-only and named on stdout
+(pass) #given a source plan changed and restored after snapshot #when the pinned copy is read and the wave records #then
+(pass) #given a pinned plan copy is tampered with #when the wave records #then it is refused and nothing is written
+(pass) #given a snapshot taken before a retier #when the wave records on it #then it is refused and nothing is written
+(pass) #given a same-tier plan edit between snapshot and wave #when the wave records #then it is refused and nothing is 
+(pass) #given an unrecorded wave snapshot #when snapshot reruns unchanged #then neither file is rewritten, and other pla
+(pass) #given an unrecorded wave snapshot #when a new commit with the same tree lands and snapshot reruns #then it is re
+(pass) #given a plan copy without its snapshot JSON #when snapshot runs #then it is refused and the copy is not replaced
+(pass) #given one plan's retained wave-1 snapshot #when a second plan in the same checkout snapshots its wave 1 #then it
+(pass) #given a legacy snapshot without the plan fields #when wave runs #then it is refused and nothing is written
+(pass) #given a personal tier #when baseline runs #then it is refused
+(pass) #given a change folder as the plan #when baseline, ready, snapshot, wave run #then they work, the plan copy is th
+(pass) #given an absolute change folder path #when baseline runs #then the ledger key is still repo-relative
+(pass) #given an internal-tooling gate.md #when three waves record #then the fix-round cap applies to the folder
+(pass) #given a product gate.md and another file quoting an internal-tooling Merge gate #when baseline runs #then the ti
+(pass) #given a gate.md whose Risk tier lines sit in an HTML comment #when baseline runs #then only the visible line cou
+(pass) #given a gate.md with an invalid Risk tier #when a command runs #then it fails naming the Risk tier
+(pass) #given a spec line edited after the snapshot #when wave runs #then it refuses on the plan bytes
+(pass) #given a file added after the snapshot #when wave runs #then it refuses on the plan bytes
+(pass) #given a file deleted after the snapshot #when wave runs #then it refuses on the plan bytes
+(pass) #given a folder with a symlink #when baseline runs #then it fails naming the entry
+(pass) #given a directory without gate.md #when it is the plan #then the command fails as an unreadable plan
+(pass) #given a file plan #when baseline runs #then its ledger key is unchanged
+(pass) ledger location: the first baseline creates .omp/team-config/ledger.jsonl
+(pass) ledger location: an old .omo/ulw-execute ledger is neither read nor modified
+(pass) delta location: snapshot output and plan copy land in .omp/team-config/gate-deltas, leaving .omo/gate-deltas alon
+(pass) wave trailer: a reviewer outcome with a passing trailer is recorded
+(pass) wave trailer: a reviewer PASS without a trailer is refused
+(pass) wave trailer: a reviewer FAIL without a trailer is refused
+(pass) wave trailer: an inconclusive reviewer without a trailer is recorded with its blocker
+(pass) wave trailer: any --trailer in lane F3 is refused
+(pass) wave trailer: a PASS outcome whose trailer says FAIL is refused with a verdict finding (negative control)
+(pass) wave trailer: a trailer naming an invocation without an outcome is refused
+(pass) wave trailer: a duplicate --trailer is refused
+(pass) wave trailer: a valid trailer on an INCONCLUSIVE outcome is recorded
+(pass) wave trailer: a malformed trailer on an INCONCLUSIVE outcome is refused
+(pass) wave trailer: a mismatched-verdict trailer on an INCONCLUSIVE outcome is refused
+(pass) wave trailer: a criterion invariant copied from the gated plan is refused
+(pass) wave trailer: a trailer above the 1 MiB artifact bound is refused
+(pass) evidence policy: evidence within the policy, or none, leaves snapshot as before
+(pass) evidence policy: a change folder's evidence directory carries the folder's name
+(pass) evidence policy: another plan's evidence does not stop this plan's wave
+(pass) evidence policy: negative control, a committed session transcript stops the wave in either lane and writes nothin
+(pass) evidence policy: a snapshot taken before the policy existed is not printed again for refused evidence
+(pass) mechanism: a used and a new name are recorded and counted
+(pass) mechanism: an unmarked unknown name is refused with the names used so far
+(pass) mechanism: waves without mechanisms count for none
+(pass) mechanism: missing, foreign, wrongly new and F3 mechanisms are refused
+(pass) mechanism limit: the third wave stops for the owner
+(pass) mechanism limit: three mechanisms continue
+(pass) mechanism limit: an incomplete wave does not count
+(pass) mechanism limit: two waves on one commit count once
+(pass) mechanism limit: the next wave stops again after continue
+(pass) mechanism limit: the mark survives a second STOP reason
+(pass) owner mark: a STOP of a wave with an INCONCLUSIVE outcome
+(pass) owner mark: a STOP of the internal-tooling cap
+(pass) standing answer: continue on an ordinary STOP is recorded
+(pass) standing answer: an unmarked STOP is refused
+(pass) standing answer: owner STOP, freeze, replan, F3 and another reason are refused
+
+team-config/agent/skills/review-work/scripts/validate-openspec-change.test.ts:
+(pass) validate-openspec-change > accepts a complete change
+(pass) validate-openspec-change > still validates when started through a symlinked directory
+(pass) validate-openspec-change > rejects an unnumbered tracked ~ task among valid tasks
+(pass) validate-openspec-change > rejects an unnumbered tracked - task among valid tasks
+(pass) validate-openspec-change > rejects an unnumbered tracked  task among valid tasks
+(pass) validate-openspec-change > rejects an unnumbered tracked  x task among valid tasks
+(pass) validate-openspec-change > accepts every tracked checkbox state when numbered with one Verify contract
+(pass) validate-openspec-change > rejects a missing Verify contract among valid tasks
+(pass) validate-openspec-change > rejects two Verify contracts among valid tasks
+(pass) validate-openspec-change > rejects an unnumbered ordered task among valid tasks
+(pass) validate-openspec-change > does not treat link bullets as tracked tasks
+(pass) validate-openspec-change > rejects an empty Mandatory class without capturing an adjacent line
+(pass) validate-openspec-change > rejects an empty Risk tier without capturing an adjacent line
+(pass) validate-openspec-change > rejects an empty Author's risk assessment without capturing an adjacent line
+(pass) validate-openspec-change > rejects an empty Whole-diff review without capturing an adjacent line
+(pass) validate-openspec-change > rejects an empty Accepted residual risks without capturing an adjacent line
+(pass) validate-openspec-change > rejects an empty Out of scope for blocking without capturing an adjacent line
+(pass) validate-openspec-change > accepts explicit skipped specs: the generated metadata with skip_specs true
+(pass) validate-openspec-change > accepts explicit skipped specs: skip_specs true with a trailing comment
+(pass) validate-openspec-change > accepts explicit skipped specs: comments and blank lines around flat keys
+(pass) validate-openspec-change > treats skip_specs false as not skipped and keeps specs validated
+(pass) validate-openspec-change > does not inspect metadata that never mentions skip_specs
+(pass) validate-openspec-change > keeps specs required when metadata without skip_specs is unparsable
+(pass) validate-openspec-change > rejects skip_specs metadata with a nested map after skip_specs and an unterminated flo
+(pass) validate-openspec-change > rejects skip_specs metadata with a nested map
+(pass) validate-openspec-change > rejects skip_specs metadata with a block list
+(pass) validate-openspec-change > rejects skip_specs metadata with a flow list
+(pass) validate-openspec-change > rejects skip_specs metadata with a flow map
+(pass) validate-openspec-change > rejects skip_specs metadata with a quoted value on another key
+(pass) validate-openspec-change > rejects skip_specs metadata with a duplicate non-skip key
+(pass) validate-openspec-change > rejects skip_specs metadata with a document marker
+(pass) validate-openspec-change > rejects skip_specs metadata with a tab-indented line
+(pass) validate-openspec-change > rejects skip_specs metadata with a tab separator
+(pass) validate-openspec-change > rejects skip_specs metadata with a colon-space inside a value
+(pass) validate-openspec-change > rejects skip_specs metadata with an anchor
+(pass) validate-openspec-change > rejects skip_specs metadata with a tag
+(pass) validate-openspec-change > rejects skip_specs metadata with a block scalar
+(pass) validate-openspec-change > rejects skip_specs metadata with a flow collection mentioning skip_specs
+(pass) validate-openspec-change > rejects skip_specs metadata with duplicate skip_specs
+(pass) validate-openspec-change > rejects skip_specs metadata with a quoted duplicate key
+(pass) validate-openspec-change > rejects skip_specs metadata with a quoted key
+(pass) validate-openspec-change > rejects skip_specs metadata with a quoted value
+(pass) validate-openspec-change > rejects skip_specs metadata with a yes value
+(pass) validate-openspec-change > rejects skip_specs metadata with a capitalised value
+(pass) validate-openspec-change > rejects skip_specs metadata with an indented declaration
+(pass) validate-openspec-change > rejects skip_specs metadata with a nested declaration
+(pass) validate-openspec-change > rejects skip_specs metadata with a list declaration
+(pass) validate-openspec-change > rejects skip_specs metadata with a non-mapping line
+(pass) validate-openspec-change > accepts a rename-only delta
+(pass) validate-openspec-change > requires gate.md criteria for a rename-only delta that also holds an empty requirement
+(pass) validate-openspec-change > rejects gate.md criteria whose Positive witness is a placeholder
+(pass) validate-openspec-change > rejects gate.md criteria whose Boundary is a placeholder
+(pass) validate-openspec-change > accepts MODIFIED requirements with negative controls
+(pass) validate-openspec-change > accepts REMOVED requirements with negative controls
+(pass) validate-openspec-change > rejects skipped specs when delta files still exist
+(pass) validate-openspec-change > rejects a missing proposal.md
+(pass) validate-openspec-change > rejects a missing gate.md
+(pass) validate-openspec-change > rejects a missing tasks.md
+(pass) validate-openspec-change > rejects a missing specs/feature/spec.md
+(pass) validate-openspec-change > rejects a proposal without its Why section
+(pass) validate-openspec-change > rejects a proposal without its What Changes section
+(pass) validate-openspec-change > rejects a proposal without its Capabilities section
+(pass) validate-openspec-change > rejects a proposal without its Impact section
+(pass) validate-openspec-change > rejects required proposal headings that appear only inside a fenced block
+(pass) validate-openspec-change > rejects a required proposal section that holds only a subheading
+(pass) validate-openspec-change > rejects a required proposal section that holds only an indented subheading
+(pass) validate-openspec-change > rejects a required proposal section that holds only an unclosed HTML comment
+(pass) validate-openspec-change > ignores HTML comment markers inside a fenced example
+(pass) validate-openspec-change > accepts a fenced example with a section heading inside What Changes
+(pass) validate-openspec-change > rejects the unfilled schema proposal template
+(pass) validate-openspec-change > rejects a requirement without its negative control
+(pass) validate-openspec-change > rejects a tracked task without an executable verification command
+(pass) validate-openspec-change > rejects an unknown mandatory class
+(pass) validate-openspec-change > rejects unfilled gate placeholders
+(pass) validate-openspec-change gate.md under the Risk tier > accepts a Risk tier gate.md with a bare none class
+(pass) validate-openspec-change gate.md under the Risk tier > accepts internal-tooling with class none
+(pass) validate-openspec-change gate.md under the Risk tier > accepts a mandatory class under the product tier
+(pass) validate-openspec-change gate.md under the Risk tier > accepts a risky Depth with a mandatory class
+(pass) validate-openspec-change gate.md under the Risk tier > rejects a standard Depth under a mandatory class, naming D
+(pass) validate-openspec-change gate.md under the Risk tier > rejects a Depth value that is neither standard nor risky
+(pass) validate-openspec-change gate.md under the Risk tier > rejects a Review tier bullet with an error naming Risk tie
+(pass) validate-openspec-change gate.md under the Risk tier > rejects internal-tooling with a mandatory class
+(pass) validate-openspec-change gate.md under the Risk tier > rejects a Risk tier other than product or internal-tooling
+(pass) validate-openspec-change gate.md under the Risk tier > rejects a missing Risk tier
+(pass) validate-openspec-change gate.md under the Risk tier > rejects a missing Author's risk assessment
+(pass) validate-openspec-change gate.md under the Risk tier > rejects a placeholder as the Author's risk assessment
+(pass) validate-openspec-change gate.md under the Risk tier > rejects TBD as the Author's risk assessment
+(pass) validate-openspec-change gate.md under the Risk tier > rejects no substance as the Author's risk assessment
+(pass) validate-openspec-change gate.md under the Risk tier > accepts a bare none for the abort fields only with a reaso
+(pass) validate-openspec-change review record > prints a 64-hex digest for a valid change and nothing for an invalid one
+(pass) validate-openspec-change review record > accepts an OKAY review of the current artifacts
+(pass) validate-openspec-change review record > keeps an OKAY review valid after every task is ticked
+(pass) validate-openspec-change review record > leaves the plain mode independent of the review record
+(pass) validate-openspec-change review record > refuses a change without review.md
+(pass) validate-openspec-change review record > refuses a review without Verdict
+(pass) validate-openspec-change review record > refuses a review with Verdict twice
+(pass) validate-openspec-change review record > refuses a review without Reviewed digest
+(pass) validate-openspec-change review record > refuses a review with Reviewed digest twice
+(pass) validate-openspec-change review record > refuses a review without Reviewer
+(pass) validate-openspec-change review record > refuses a review with Reviewer twice
+(pass) validate-openspec-change review record > refuses a review without Round
+(pass) validate-openspec-change review record > refuses a review with Round twice
+(pass) validate-openspec-change review record > refuses a review without Override
+(pass) validate-openspec-change review record > refuses a review with Override twice
+(pass) validate-openspec-change review record > refuses a malformed Verdict: PASS
+(pass) validate-openspec-change review record > refuses a malformed Reviewed digest: abc123
+(pass) validate-openspec-change review record > refuses a malformed Reviewer: me
+(pass) validate-openspec-change review record > refuses a malformed Reviewer: plan-reviewer, <subagent id>
+(pass) validate-openspec-change review record > refuses a malformed Round: 0
+(pass) validate-openspec-change review record > accepts the reviewer list plan-reviewer, LensCor1, LensVer1, LensChk1
+(pass) validate-openspec-change review record > accepts the reviewer list plan-reviewer, PlanReviewR27
+(pass) validate-openspec-change review record > refuses the reviewer list plan-reviewer, LensCor1, LensCor1, LensChk1
+(pass) validate-openspec-change review record > refuses the reviewer list plan-reviewer, <correctness id>, LensVer1, Len
+(pass) validate-openspec-change review record > refuses the reviewer list plan-reviewer, LensCor1,
+(pass) validate-openspec-change review record > refuses an OKAY whose Blockers section lists a reviewer's findings
+(pass) validate-openspec-change review record > accepts an OKAY with none followed by a Notes section
+(pass) validate-openspec-change review record > accepts an OKAY with an empty Blockers section
+(pass) validate-openspec-change review record > accepts a current OKAY whose findings all stand under Residuals
+(pass) validate-openspec-change review record > refuses an overridden REJECT whose findings stand only under Residuals
+(pass) validate-openspec-change review record > refuses a risky round 1 record with one reviewer id, naming Reviewer
+(pass) validate-openspec-change review record > refuses a class-bearing gate.md without Depth whose round 1 record names
+(pass) validate-openspec-change review record > refuses a risky round 2 record with one reviewer id, naming Reviewer
+(pass) validate-openspec-change review record > accepts a risky round 3 record with one reviewer id
+(pass) validate-openspec-change review record > accepts a class-bearing gate.md without Depth whose record names two rev
+(pass) validate-openspec-change review record > refuses a REJECT without a user override
+(pass) validate-openspec-change review record > accepts a REJECT the user overrode and prints the override
+(pass) validate-openspec-change review record > refuses no Blockers section
+(pass) validate-openspec-change review record > refuses two Blockers sections
+(pass) validate-openspec-change review record > refuses the template placeholder as Blockers
+(pass) validate-openspec-change review record > refuses an overridden REJECT whose Blockers are none
+(pass) validate-openspec-change review record > refuses an overridden REJECT with an empty Blockers section
+(pass) validate-openspec-change review record > refuses a review made stale by a change to proposal.md
+(pass) validate-openspec-change review record > refuses a review made stale by a change to a spec
+(pass) validate-openspec-change review record > refuses a review made stale by a change to design.md
+(pass) validate-openspec-change review record > refuses a review made stale by a change to gate.md
+(pass) validate-openspec-change review record > refuses a review made stale by a change to .openspec.yaml
+(pass) validate-openspec-change review record > refuses a review made stale by a change to a task's text
+(pass) validate-openspec-change review record > refuses a review made stale by a change to an added spec
+(pass) validate-openspec-change review record > refuses a review made stale by a change to a deleted design.md
+(pass) validate-openspec-change review record > presence > refuses a class auth-secrets-pii gate without Depth without c
+(pass) validate-openspec-change review record > presence > refuses Depth risky without consultation.md
+(pass) validate-openspec-change review record > presence > refuses a pending record at risky
+(pass) validate-openspec-change review record > presence > refuses a pending record at standard
+(pass) validate-openspec-change review record > presence > accepts a consulted record at risky
+(pass) validate-openspec-change review record > presence > accepts a skipped record at risky
+(pass) validate-openspec-change review record > digest > keeps the review current when a skip is recorded and when the r
+(pass) validate-openspec-change review record > digest > refuses a review made stale by a design.md edit while a record 
+(pass) validate-openspec-change review record > form > refuses a subsection without its Disposition bullet in the plain 
+(pass) validate-openspec-change review record > form > refuses a disposition that is neither adopted nor rejected in the
+(pass) validate-openspec-change review record > form > refuses a report finding without its subsection in the plain run 
+(pass) validate-openspec-change review record > form > refuses subsections in another order than the report in the plain
+(pass) validate-openspec-change review record > form > refuses a report line that is not JSON in the plain run and under
+(pass) validate-openspec-change review record > form > refuses a Bottom line other than the report's verdict in the plai
+(pass) validate-openspec-change review record > form > refuses a record without ## Report in the plain run and under --r
+(pass) validate-openspec-change review record > form > refuses a consulted record whose Models holds a dispatched entry 
+(pass) validate-openspec-change review record > form > refuses a pending record with Models none in the plain run and un
+(pass) validate-openspec-change review record > form > refuses Status twice in the plain run and under --reviewed, namin
+(pass) validate-openspec-change review record > form > refuses Consulted commit twice in the plain run and under --revie
+(pass) validate-openspec-change review record > form > refuses Consultant twice in the plain run and under --reviewed, n
+(pass) validate-openspec-change review record > form > refuses Models twice in the plain run and under --reviewed, namin
+(pass) validate-openspec-change review record > form > refuses Bottom line twice in the plain run and under --reviewed, 
+(pass) validate-openspec-change review record > form > refuses Skip reason twice in the plain run and under --reviewed, 
+(pass) validate-openspec-change review record > form > refuses ## Report twice in the plain run and under --reviewed, na
+(pass) validate-openspec-change review record > form > refuses ## Findings twice in the plain run and under --reviewed, 
+(pass) validate-openspec-change review record > form > refuses two report findings with the same id in the plain run and
+(pass) validate-openspec-change review record > form > refuses a report line that is a JSON array in the plain run and u
+(pass) validate-openspec-change review record > form > refuses a report without bottom_line.verdict in the plain run and
+(pass) validate-openspec-change review record > form > refuses findings that are an object in the plain run and under --
+(pass) validate-openspec-change review record > form > refuses a finding with an empty id in the plain run and under --r
+(pass) validate-openspec-change review record > form > refuses Status drafted in the plain run and under --reviewed, nam
+(pass) validate-openspec-change review record > form > refuses a skipped record with Skip reason none in the plain run a
+(pass) validate-openspec-change review record > form > refuses Consultant oracle, X1 in the plain run and under --review
+(pass) validate-openspec-change review record > form > refuses a 39-hex consulted commit in the plain run and under --re
+(pass) validate-openspec-change review record > form > refuses the shipped template copied unfilled in the plain run and
+(pass) validate-openspec-change review record > form > accepts a consulted record without findings
+(pass) validate-openspec-change review record > form > accepts a record whose report defects only the report check refus
+(pass) validate-openspec-change review record > form > accepts a pending record in the plain run
+(pass) validate-openspec-change review record > form > keeps text that looks like a slot verbatim
+(pass) validate-openspec-change review record > report check > prints the report of an accepted terminal yield, and a re
+(pass) validate-openspec-change review record > report check > prints the decoded report when the final yield's data is 
+(pass) validate-openspec-change review record > report check > counts an attempt whose every turn ran on the pinned mode
+(pass) validate-openspec-change review record > report check > counts an attempt whose every turn ran on the pinned mode
+(pass) validate-openspec-change review record > report check > refuses a brief naming another change directory
+(pass) validate-openspec-change review record > report check > refuses one turn on another model among pinned turns
+(pass) validate-openspec-change review record > report check > refuses every turn on another model through a direct prov
+(pass) validate-openspec-change review record > report check > refuses a refused final yield after an accepted one
+(pass) validate-openspec-change review record > report check > refuses a final yield without a tool result
+(pass) validate-openspec-change review record > report check > refuses a final yield carrying section labels
+(pass) validate-openspec-change review record > report check > refuses a data-less terminal yield
+(pass) validate-openspec-change review record > report check > refuses a data string that is not JSON
+(pass) validate-openspec-change review record > report check > refuses a data string encoding null
+(pass) validate-openspec-change review record > report check > refuses two findings with the same id
+(pass) validate-openspec-change review record > report check > refuses a finding without trigger
+(pass) validate-openspec-change review record > report check > refuses a report without recommended_approach
+(pass) validate-openspec-change review record > report check > refuses a category outside its enum
+(pass) validate-openspec-change review record > report check > refuses a verdict outside its enum
+(pass) validate-openspec-change review record > report check > refuses a confidence that is a number
+(pass) validate-openspec-change review record > report check > prints a report over the described limits, and a record h
+(pass) validate-openspec-change review record > contract sources > reads the slot texts from the shipped template
+(pass) validate-openspec-change review record > contract sources > keeps stored records valid when the agent definition 
+(pass) validate-openspec-change review record > contract sources > keeps stored records valid when the agent definition 
+(pass) validate-openspec-change review record > contract sources > refuses a JTD form outside the supported subset in th
+(pass) validate-openspec-change review record > consultation pin > consultation-report accepts the override's model
+(pass) validate-openspec-change review record > consultation pin > consultation-report accepts a role-resolved pin and r
+(pass) validate-openspec-change review record > consultation pin > consultation-report names the missing override when t
+(pass) validate-openspec-change review record > consultation pin > consultation-report exits 1 when omp is not on PATH
+(pass) validate-openspec-change design.md verification plan > verification plan: missing section
+(pass) validate-openspec-change design.md verification plan > verification plan: requirement unnamed
+(pass) validate-openspec-change design.md verification plan > verification plan: entry without proof
+(pass) validate-openspec-change design.md verification plan > verification plan: invalid level
+(pass) validate-openspec-change design.md verification plan > verification plan: real-surface without reason
+(pass) validate-openspec-change design.md verification plan > verification plan: placeholder reason
+(pass) validate-openspec-change design.md verification plan > verification plan: real-surface without Expensive runs
+(pass) validate-openspec-change design.md verification plan > verification plan: scenario of another requirement
+(pass) validate-openspec-change design.md verification plan > verification plan: concurrency-state shared entry refused
+(pass) validate-openspec-change design.md verification plan > verification plan: No expensive level refused for risky
+(pass) validate-openspec-change design.md verification plan > verification plan: version 2 refuses
+(pass) validate-openspec-change design.md verification plan > verification plan: version 1 with a malformed section refu
+(pass) validate-openspec-change design.md verification plan > verification plan: comment example is not an entry
+(pass) validate-openspec-change design.md verification plan > verification plan: same names in two capabilities one entr
+(pass) validate-openspec-change design.md verification plan > verification plan: duplicate entry refused
+(pass) validate-openspec-change design.md verification plan > verification plan: conflicting Level fields refused
+(pass) validate-openspec-change design.md verification plan > verification plan: conflicting Proof fields refused
+(pass) validate-openspec-change design.md verification plan > verification plan: --digest refuses version 2 without plan
+(pass) validate-openspec-change design.md verification plan > verification plan: --reviewed refuses version 2 without pl
+(pass) validate-openspec-change design.md verification plan > verification plan: complete plan accepted
+(pass) validate-openspec-change design.md verification plan > verification plan: No expensive level accepted for standar
+(pass) validate-openspec-change design.md verification plan > verification plan: concurrency-state per-scenario entries 
+(pass) validate-openspec-change design.md verification plan > verification plan: one entry per capability accepted
+(pass) validate-openspec-change design.md verification plan > verification plan: version 1 passes
+(pass) validate-openspec-change design.md verification plan > verification plan: no schema file passes
+(pass) validate-openspec-change design.md verification plan > verification plan: --digest and --reviewed valid plan cont
+(pass) validate-openspec-change design.md verification plan > verification plan: --digest and --reviewed version 1 contr
+(pass) validate-openspec-change design.md verification plan > depth: risky without a class refused before review
+(pass) validate-openspec-change design.md verification plan > depth: --digest refuses risky without a class before revie
+(pass) validate-openspec-change design.md verification plan > depth: risky without a class kept once in review
+(pass) validate-openspec-change design.md verification plan > depth: --reviewed admits risky without a class reviewed be
+(pass) validate-openspec-change design.md verification plan > depth: risky without a class allowed under schema version 
+(pass) validate-openspec-change apply repairs > recorded repairs keep the review bound
+(pass) validate-openspec-change apply repairs > repairs.md entries are refused when malformed > refuses an entry for a m
+(pass) validate-openspec-change apply repairs > repairs.md entries are refused when malformed > refuses a row Verify dif
+(pass) validate-openspec-change apply repairs > repairs.md entries are refused when malformed > refuses two entries for 
+(pass) validate-openspec-change apply repairs > repairs.md entries are refused when malformed > refuses Reviewed equal t
+(pass) validate-openspec-change apply repairs > repairs.md entries are refused when malformed > refuses an empty Reason
+(pass) validate-openspec-change apply repairs > repairs.md entries are refused when malformed > refuses a missing eviden
+(pass) validate-openspec-change apply repairs > repairs.md entries are refused when malformed > refuses a Verify edit wi
+(pass) validate-openspec-change apply repairs > repairs.md entries are refused when malformed > refuses a recorded repai
+(pass) validate-openspec-change apply repairs > the default mode checks repairs.md
+(pass) validate-openspec-change apply repairs > --digest refuses a folder with repairs.md
+(pass) validate-openspec-change apply repairs > a folder without repairs.md keeps its digest
+
+team-config/agent/skills/review-work/scripts/evidence-policy.test.mjs:
+(pass) type and size: evidence within the limits passes
+(pass) type and size: files above the limit are named with their size
+(pass) type and size: types that are not listed are refused
+(pass) type and size: a symlink is refused whatever its name
+(pass) type and size: a file git does not track is not judged
+(pass) type and size: negative control, the staged bytes count, not the working tree
+(pass) total: a directory at both bounds passes
+(pass) total: too many files are one finding on the directory
+(pass) total: a neighbouring directory with the same prefix is not counted
+(pass) total: negative control, many files within their own limit exceed the total
+(pass) transcript: a report that quotes a header line passes
+(pass) transcript: a header after a title line is found
+(pass) transcript: negative control, a renamed session file is found although Git calls it binary
+(pass) transcript: the user's git grep settings do not hide it
+(pass) check: a directory outside the repository and an unreadable index are errors, not a pass
+(pass) raw-dir: run from a linked worktree, the capture outlives that worktree
+(pass) raw-dir: a directory that already exists is printed again and left unchanged
+(pass) raw-dir: a slug that is not one plain path segment is refused and creates nothing
+(pass) raw-dir: negative control, an addable directory is refused, names the missing line and creates nothing
+(pass) raw-dir: the main worktree's ignore rules decide, not the linked worktree's
+(pass) raw-dir: a bare main repository has no place for it
+
+team-config/agent/skills/review-work/scripts/model-name.test.ts:
+(pass) model-name > prints one model name per selector, ignoring provider, effort and case
+(pass) model-name > exits 2 without a selector, so an empty session list never matches a pin
+(pass) model-name --independence > independence: same-model across routes
+(pass) model-name --independence > same-provider by vendor
+(pass) model-name --independence > cross-provider
+(pass) model-name --independence > unprovable for an unknown family or no author
+(pass) model-name --independence > unprovable for an unresolved model, even beside a same-model author
+(pass) model-name --independence > --independence CLI prints the label, and exits 2 without a review model
+
+ 1322 pass
+ 0 fail
+ 1918 expect() calls
+Ran 1322 tests across 18 files. [579.15s]
+exit 0
