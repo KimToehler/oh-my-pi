@@ -16,12 +16,6 @@ Sorted on 2026-12-23 against `797dc243e4` and confirmed by the owner the same da
 
 - `app-qa-shared-driver`, implementation-audit-trailer.md, N1 ("qa.mjs scan prints the credentials file's path before the configured scan sentinels join …"): `cmdScan` still prints the credentials path before it adds the sentinels to the redaction. Goes to the owner (`qa.mjs`)
 
-`install.md`
-
-- `install-model-checks`, implementation-audit-trailer.md, N1 ("An empty list or a whitespace-only value in a seed modelRoles entry expands to no …"): tried: a role set to `[]` or blanks passes, and so does an alias to it. Goes to the owner (`scripts/team-config-*.ts`), together with the two setting checks
-- `app-qa-takeover-setting`, implementation-audit-trailer.md, N1 ("omp config set values are not shell-unquoted before the setting's own parsing, so a valid …"): tried: `omp config set computer.enabled 'true'` is refused. Goes to the owner, same group
-- `app-qa-takeover-setting`, implementation-audit-trailer.md, N2 ("The cfg:// matcher stops at the first non-key character, so cfg://computer.enabled-typo …"): tried: `cfg://computer.enabled-typo` passes. Goes to the owner, same group
-
 `instructions.md`
 
 - `lesson-pipeline`, trailer-implementation-audit.md, N2 ("lesson-filing says only the last tier (rule) costs context in every request, while its …"): the first sentence still contradicts tier 3. Goes to the owner (instruction text)
@@ -53,3 +47,5 @@ Taken by the open change `persona-workshop-existing-design`, whose archive step 
 ## Questions to the owner
 
 ## Waiting for the owner
+
+- Branch `followup/install-checks`, worktree `.worktrees/followup-install-checks`, prepared on 2026-12-24. It fixes `install-model-checks` N1 and `app-qa-takeover-setting` N1 and N2 of `install.md`: the installer accepts a role that names no model, refuses a quoted `omp config set` value and accepts `cfg://computer.enabled-typo`. It waits because the installer scripts are protected: the merge gate has not run, and the owner decides whether the fix is worth it. The plan is `.omp/plans/followup-install-checks.md` on that branch.
