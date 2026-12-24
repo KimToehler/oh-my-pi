@@ -2,7 +2,7 @@
 
 Real run: `.omp/team-config/evidence/gate/acp-goal-command/f1/min-edge.md`.
 
-Tests `goal-command resume: <scenario>`, passing run at 26c55d6ba976ec6b4ede3806ba3520226985d1ec:
+Tests `goal-command resume: <scenario>`, passing run at b61957bc6b3b8ffa4239fd8613005b4dcf8cd5f3:
 
 | Scenario | Run without the code | What it shows | Passing run |
 |---|---|---|---|

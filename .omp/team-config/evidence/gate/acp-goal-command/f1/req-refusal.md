@@ -2,7 +2,7 @@
 
 The tests make the cost gate refuse; a real session at its cap was not driven.
 
-Tests `goal-command refusal: <scenario>`, passing run at 26c55d6ba976ec6b4ede3806ba3520226985d1ec:
+Tests `goal-command refusal: <scenario>`, passing run at b61957bc6b3b8ffa4239fd8613005b4dcf8cd5f3:
 
 | Scenario | Run without the code | What it shows | Passing run |
 |---|---|---|---|

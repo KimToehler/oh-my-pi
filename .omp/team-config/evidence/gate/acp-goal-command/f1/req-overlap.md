@@ -2,7 +2,7 @@
 
 The windows of this requirement last milliseconds, so the tests hold them open. A Stop during the first turn is in `.omp/team-config/evidence/gate/acp-goal-command/f1/min-edge.md`.
 
-Tests `goal-command overlap: <scenario>`, passing run at 26c55d6ba976ec6b4ede3806ba3520226985d1ec:
+Tests `goal-command overlap: <scenario>`, passing run at b61957bc6b3b8ffa4239fd8613005b4dcf8cd5f3:
 
 | Scenario | Run without the code | What it shows | Passing run |
 |---|---|---|---|

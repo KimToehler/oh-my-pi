@@ -1,6 +1,6 @@
 # Minimum row: Stop during the first goal turn, show, resume
 
-Source: `omp acp` started from this worktree's `packages/coding-agent/src/cli.ts` at 26c55d6ba976ec6b4ede3806ba3520226985d1ec, protocol v1 over stdio, model openai-codex/gpt-6-luna, a scratch directory as project.
+Source: `omp acp` started from this worktree's `packages/coding-agent/src/cli.ts` at b61957bc6b3b8ffa4239fd8613005b4dcf8cd5f3, protocol v1 over stdio, model openai-codex/gpt-6-luna, a scratch directory as project.
 
 `node .omp/team-config/evidence/gate/acp-goal-command/f1/acp-qa.mjs edge` (exit code 0):
 

@@ -182,7 +182,7 @@ A goal command that pauses, drops or replaces the goal SHALL withdraw the object
 
 ### Requirement: A first turn the session refuses ends the command's prompt
 
-When the session refuses the first turn of `/goal <objective>` or `/guided-goal` after the command was acknowledged, for example because the session reached its cost cap, the prompt that carried the command SHALL end with an error that names the reason, no model request SHALL be sent, and the session SHALL take the next prompt. A command sent while an earlier prompt is open belongs to that prompt: when its first turn is refused, the open prompt ends with the error. A command that was queued into a running turn is part of that turn, which meets the cap like any other message in it.
+When the session refuses to start the first turn of `/goal <objective>` or `/guided-goal`, for example at its cost cap, the prompt that is open for the command SHALL end with an error that names the reason, no model request SHALL be sent, and the session SHALL take the next prompt. A command queued into a running turn is part of that turn, which meets the cap like any other message in it.
 
 #### Scenario: Cost cap reached over v1
 
