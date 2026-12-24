@@ -2,12 +2,13 @@
 
 The tests make the cost gate refuse; a real session at its cap was not driven.
 
-Tests `goal-command refusal: <scenario>`, passing run at 921a44efe86028cf1c9b6b77192a76ea4ecbfdcd:
+Tests `goal-command refusal: <scenario>`, passing run at 9c8bcce9908cf46197d3416763d85677b5b21830:
 
 | Scenario | Run without the code | What it shows | Passing run |
 |---|---|---|---|
 | Cost cap reached over v1 | `.omp/team-config/evidence/gate/acp-goal-command/red/refusal.txt` | fails before the group's code | `.omp/team-config/evidence/gate/acp-goal-command/f1/head-goal-command.txt` |
 | Cost cap reached over v2 | `.omp/team-config/evidence/gate/acp-goal-command/red/refusal.txt` | fails before the group's code | `.omp/team-config/evidence/gate/acp-goal-command/f1/head-goal-command.txt` |
+| Cost cap reached behind a running turn | `.omp/team-config/evidence/gate/acp-goal-command/red/refusal.txt` | fails before the group's code | `.omp/team-config/evidence/gate/acp-goal-command/f1/head-goal-command.txt` |
 | Negative control | `.omp/team-config/evidence/gate/acp-goal-command/red/control-refusal.txt` | mutation run fails | not applicable: the unmutated test passes in `.omp/team-config/evidence/gate/acp-goal-command/f1/head-goal-command.txt` |
 
 Result: PASS

@@ -1,22 +1,22 @@
 Negative control: the objective is submitted without throwOnDrop
 Test: goal-command refusal: Cost cap reached over v1
-HEAD: 921a44efe8
+HEAD: 9c8bcce990
 Source change:
 --- a/packages/coding-agent/src/modes/acp/acp-agent.ts
 +++ b/packages/coding-agent/src/modes/acp/acp-agent.ts
-@@ -1774,7 +1774,6 @@
+@@ -1777,7 +1777,6 @@
  		const run = record.session.prompt(prompt, {
  			images,
  			streamingBehavior: "steer",
 -			throwOnDrop: true,
  			canSubmit: () => !this.#isClosed(record) && goalCommand.owned(),
  			onPromptAdmitted: () => {
- 				admission.resolve(true);
+ 				admitted = true;
 
 $ env -u NODE_ENV bun test packages/coding-agent/test/acp-agent.test.ts packages/coding-agent/test/acp-v2.test.ts -t "goal-command refusal: Cost cap reached over v1"
 exit code: 1
 error: timed out waiting for the command's response
       at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1749:30)
-(fail) goal commands > goal-command refusal: Cost cap reached over v1 [1051.77ms]
+(fail) goal commands > goal-command refusal: Cost cap reached over v1 [1077.14ms]
  0 pass
  1 fail

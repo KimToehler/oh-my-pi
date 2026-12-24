@@ -2,7 +2,7 @@
 
 The windows of this requirement last milliseconds, so the tests hold them open. A replacement of a goal whose turn already runs is in `.omp/team-config/evidence/gate/acp-goal-command/f1/req-steer.md`.
 
-Tests `goal-command order: <scenario>`, passing run at 921a44efe86028cf1c9b6b77192a76ea4ecbfdcd:
+Tests `goal-command order: <scenario>`, passing run at 9c8bcce9908cf46197d3416763d85677b5b21830:
 
 | Scenario | Run without the code | What it shows | Passing run |
 |---|---|---|---|
