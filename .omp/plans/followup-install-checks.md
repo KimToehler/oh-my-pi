@@ -1,6 +1,6 @@
 # Installer checks: three gaps in the model and setting checks
 
-Status: prepared by a `follow-up-fixes` run on 2026-12-24. The fix, its tests and the checks are done. The owner decides whether it is worth the merge gate; no review wave has run.
+Status: prepared by a `follow-up-fixes` run on 2026-12-24. The owner decided the same day to run the merge gate and to merge if it passes.
 
 ## Problem
 
@@ -27,8 +27,8 @@ The specs do not change.
 - [x] 3. `bun run check:ts` and `bun run test:team-config`.
 
 ## Final verification wave
-- [ ] F1. Manual QA on the real surface, one evidence path per QA row in `.omp/team-config/evidence/gate/followup-install-checks/f1/`: first merge the default branch into the work branch when it is not an ancestor of the head, and commit; then run QA on the head after the last code commit. Rows: the repository's own team config installs into an empty agent directory in a temporary folder; a copy with each of the three defects is refused by the script with its reason and leaves no agent directory; a quoted valid value installs. `PI_CODING_AGENT_DIR` must point to the temporary folder in every row, because the script takes no other target and ignores unknown flags such as `--help`.
-- [ ] F2. Merge gate: `review-work`, SHA-bound team-config.merge-gate/v3 record validated
+- [x] F1. Manual QA on the real surface, one evidence path per QA row in `.omp/team-config/evidence/gate/followup-install-checks/f1/`: first merge the default branch into the work branch when it is not an ancestor of the head, and commit; then run QA on the head after the last code commit. Rows: the repository's own team config installs into an empty agent directory in a temporary folder; a copy with each of the three defects is refused by the script with its reason and leaves no agent directory; a quoted valid value installs. `PI_CODING_AGENT_DIR` must point to the temporary folder in every row, because the script takes no other target and ignores unknown flags such as `--help`.
+- [x] F2. Merge gate: `review-work`, SHA-bound team-config.merge-gate/v3 record validated
 
 ## Merge gate
 - Author's risk assessment: a check that is too strict stops every install and deploy of the team config until the text or the script is corrected; nothing is written in that case. A check that is too loose lets a wrong name through, as today.

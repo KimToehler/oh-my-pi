@@ -1,0 +1,25 @@
+head be0724817d7103b9372816a3eaeab4147c03195e, scripts before the fix from 67b3112040e4aa49cef0f5047bb1904f7804c2f4
+
+$ bun scripts/install-team-config.ts   # modelRoles.none: [] and reviewer: "@none", scripts before the fix
+exit 0; agent directory exists: yes
+  added (518): AGENTS.md, agents/architecture-oracle.md, agents/auditor.md, agents/blocker-verifier.md, agents/oracle.md, agents/plan-reviewer.md, commands/opsx-apply.md, commands/opsx-archive.md, commands/opsx-explore.md, commands/opsx-propose.md, commands/op
+
+ok: before the fix it installs
+$ bun scripts/install-team-config.ts   # the same seed, scripts of the head
+exit 1; agent directory exists: no
+error: The team config ships model selectors that do not resolve, so nothing was installed:
+  seed/config.yml modelRoles.none: []: names no model
+  seed/config.yml task.agentModelOverrides.reviewer: @none: modelRoles.none names no model
+
+ok: refused, no agent directory
+ok: the role is named
+ok: the alias is named
+$ bun scripts/install-team-config.ts   # an agent definition with a blank model
+exit 1; agent directory exists: no
+error: The team config ships model selectors that do not resolve, so nothing was installed:
+  agent/agents/qa.md model: " ": names no model
+
+ok: refused, no agent directory
+ok: the definition is named
+
+verdict: PASS
