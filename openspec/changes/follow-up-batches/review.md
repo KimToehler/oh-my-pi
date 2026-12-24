@@ -4,11 +4,11 @@
 - **Reviewed digest**: 765f5a35825ae998d57e7530677e8fbe490024bea9bcd65728d2ea6b1530c119
 - **Depth**: standard
 - **Reviewer**: plan-reviewer, PlanDeltaFUB2
-- **Verifier**: blocker-verifier, none
-- **Models**: PlanDeltaFUB2 openai-codex/gpt-6.1-sol
+- **Verifier**: blocker-verifier, PlanTriageFUB2
+- **Models**: PlanDeltaFUB2 openai-codex/gpt-6.1-sol, PlanTriageFUB2 openai-codex/gpt-6.1-sol
 - **Round**: 2
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: exhaustion
 - **Override**: none
 
 ## Blockers
@@ -19,7 +19,7 @@
   - Defect: The diagnostic procedure still treats passing repetitions as sufficient attribution, now after removing a suspect. Ordinary intermittent failures can therefore cause removal of an innocent group while the faulty group merges. The regression and lost healthy work are reversible, but violate the failure-handling contract.
   - Evidence: /Users/tim/git/oh-my-pi/.worktrees/follow-up-batches/openspec/changes/follow-up-batches/design.md:39 tests each single-group absence for the observed failure interval, at least five repetitions, then removes the group whose absence 'cured the check'. Consider healthy A and C, with B introducing an intermittent failure: the whole check fails once, its retry passes, and main passes. A is the first suspect; five checks without A pass while B remains. The final whole check can also pass, so this procedure removes A and merges B+C. No restored-A comparison or other causal witness is required. This contradicts /Users/tim/git/oh-my-pi/.worktrees/follow-up-batches/openspec/changes/follow-up-batches/specs/follow-up-fixes/spec.md:69-71, which requires removing the intermittently failing group or merging nothing. This concerns the prescribed inference, not merely the accepted risk of session judgement.
   - Change: Do not define an intermittent failure as cured solely by bounded green checks with a suspect absent. Require additional attribution evidence, such as reproduction with the suspect restored, and leave the failure unresolved with no merge when that evidence cannot be obtained. Add a case where an innocent first suspect's absence passes every diagnostic repetition while the actual faulty group remains.
-  - not triaged: the verifier has not returned
+  - Verifier: confirmed, blocking true. D3 in design.md:39 explicitly selects the group whose absence cures the check after bounded repetitions, without requiring reproduction after restoring that suspect. The stated sequence therefore removes healthy A while intermittent B remains and can pass the final check. This contradicts specs/follow-up-fixes/spec.md:69-71, requiring removal of the intermittently failing group or no merge. This is a defect in the prescribed attribution rule, not missing verification; the planned flaky-group session does not resolve that contradiction. Ordinary intermittent failures can thus merge faulty work and discard healthy work, meeting the blocking threshold.
 
 ## Residuals
 
