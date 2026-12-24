@@ -122,6 +122,10 @@ class PromptAdmission implements AcpPromptAdmission {
 	compensated = false;
 	/** The prompt must not be submitted: the entry saw its ownership lost. */
 	refused = false;
+	/** The command set a goal or an interview up and its first turn is not submitted yet. */
+	firstTurnPending = false;
+	/** A later goal command withdrew the first turn before it was submitted. */
+	superseded = false;
 	#released = false;
 	#releaseContinuation: (() => void) | undefined;
 	readonly #release: (admission: PromptAdmission) => void;
@@ -149,7 +153,7 @@ class PromptAdmission implements AcpPromptAdmission {
 
 	/** Whether the prompt may still be submitted: no Stop, mode change or session change landed since admission. */
 	owned(): boolean {
-		return !this.refused && !this.stopped && this.#owns(this.stamp, true);
+		return !this.refused && !this.stopped && !this.superseded && this.#owns(this.stamp, true);
 	}
 
 	confirm(): boolean {
@@ -162,6 +166,12 @@ class PromptAdmission implements AcpPromptAdmission {
 	holdContinuation(release: () => void): void {
 		if (this.#released) release();
 		else this.#releaseContinuation = release;
+	}
+
+	/** Withdraw the pending first turn. The goal is the later command's now, so nothing holds its continuation back. */
+	supersede(): void {
+		this.superseded = true;
+		this.#releaseContinuation?.();
 	}
 
 	release(): void {
@@ -404,9 +414,12 @@ export class AcpGoalActor {
 	 * Reserve ownership for a `/goal` or `/guided-goal` before it waits for anything.
 	 * @param modeGeneration {@link modeGeneration} when the command's prompt arrived. A prompt can wait behind an
 	 *   earlier one, whose turn may move the session but whose client may also have picked another mode meanwhile.
+	 * @param stopped the client pressed Stop during that wait
 	 */
-	reserveCommand(modeGeneration = this.#modes): AcpGoalCommandAdmission {
-		return this.#reserve({ ...this.#stamp("entry"), modes: modeGeneration });
+	reserveCommand(modeGeneration = this.#modes, stopped = false): AcpGoalCommandAdmission {
+		const admission = this.#reserve({ ...this.#stamp("entry"), modes: modeGeneration });
+		admission.stopped = stopped;
+		return admission;
 	}
 
 	/** Run `/goal` with its raw arguments. Refusals throw and leave goal, mode and armed objective as they were. */
@@ -424,6 +437,8 @@ export class AcpGoalActor {
 				onFirstTurnReserved: release => admission.holdContinuation(release),
 			});
 			this.#selectAfterCommand(sub, result);
+			admission.firstTurnPending = result.prompt !== undefined;
+			if (admission.firstTurnPending || sub === "pause" || sub === "drop") this.#supersedeFirstTurns(admission);
 			if (result.prompt !== undefined) admission.transition = "created";
 			else if (sub === "resume" || (limited && this.#session.getGoalModeState()?.goal.status === "active")) {
 				admission.transition = "resumed";
@@ -443,8 +458,20 @@ export class AcpGoalActor {
 			const kickoff = await this.#host.startGuided(initial, { queued: true });
 			this.#selected = false;
 			this.#objectivePending = false;
+			admission.firstTurnPending = true;
+			this.#supersedeFirstTurns(admission);
 			return kickoff;
 		});
+	}
+
+	/**
+	 * A command that paused, dropped or replaced the goal withdraws the first turns of earlier commands that are still
+	 * being prepared: they would start work the user has just called off, or arrive behind their replacement.
+	 */
+	#supersedeFirstTurns(by: PromptAdmission): void {
+		for (const admission of this.#admissions) {
+			if (admission !== by && admission.firstTurnPending) admission.supersede();
+		}
 	}
 
 	/** The client's selection follows a goal command that succeeded, as it follows the mode selector. */

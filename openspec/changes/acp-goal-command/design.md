@@ -60,6 +60,8 @@ With `acp` removed from `goal.continuationModes` nothing is pending, so the prom
 
 **D7: The test double admits prompts as the session does.** `FakeAgentSession.prompt` in `acp-test-harness.ts` emits `agent_end` before it resolves and never calls `onPromptAdmitted`. It gets that call before its first event. A hold released too late then fails a test. Turn order that depends on the real queue (`Replace over protocol v2`, `Resume over protocol v2 after a Stop`, `Pause while the replacement's turn runs`, `Stop while a steered objective is prepared`, `Default selected while the objective is prepared`) is tested with the real session rig in `acp-v2.test.ts`; the last three connect it to the v1 wire harness, because steering is a v1 method.
 
+**D8: A later command withdraws an earlier first turn.** A builtin's lane step ends before its objective is submitted, so a second goal command can take effect while the first one's attachments are being prepared. A command that pauses, drops or replaces the goal, and `/guided-goal`, therefore marks every other admission whose first turn is pending as superseded, in its own lane step after its effect succeeded. `owned()` is then false, so `canSubmit` drops the text, and the superseded admission's continuation hold ends at once. A prompt whose objective was superseded ends through the quiescence waiter (D5) and not as `cancelled`, because the later command may run its turn inside it. An objective submitted before the later command's effect finished keeps its turn, as in the scenario `Pause while the replacement's turn runs`. A Stop reaches a v2 prompt that has no foreground yet through `pendingPromptDispatches`, the list v1 already keeps for this: `admitPrompt` registers the prompt on arrival, and the command's admission starts as stopped when the entry is marked. Other v2 prompts keep today's behaviour.
+
 **Scope:** one subsystem, the ACP host's goal handling.
 
 ## Verification plan
@@ -129,6 +131,19 @@ With `acp` removed from `goal.continuationModes` nothing is pending, so the prom
   - Proof: `packages/coding-agent/test/acp-v2.test.ts`, test `goal-command overlap: Default selected while the objective is prepared`; RED at `.omp/team-config/evidence/gate/acp-goal-command/red/overlap.txt`
 - Scenario: acp-goal-command / Stop and mode changes win over a goal command in flight / Negative control
   - Proof: `packages/coding-agent/test/acp-agent.test.ts`, test `goal-command overlap: Stop while the goal is being created`, run once against the finished code with this mutation: skip the compensating pause; and test `goal-command overlap: Plan selected while the goal is being created`, run once with this mutation: submit without `canSubmit`; the failing output is kept at `.omp/team-config/evidence/gate/acp-goal-command/red/control-overlap.txt`
+- Requirement: acp-goal-command / Goal commands and a Stop apply in the order they were sent
+  - Level: integration
+  - Proof: `packages/coding-agent/test/acp-v2.test.ts`, the `goal-command order` tests, one per scenario; RED at `.omp/team-config/evidence/gate/acp-goal-command/red/order.txt`
+- Scenario: acp-goal-command / Goal commands and a Stop apply in the order they were sent / Stop while a command waits for the plan model switch
+  - Proof: `packages/coding-agent/test/acp-v2.test.ts`, test `goal-command order: Stop while a command waits for the plan model switch`; RED at `.omp/team-config/evidence/gate/acp-goal-command/red/order.txt`
+- Scenario: acp-goal-command / Goal commands and a Stop apply in the order they were sent / Pause while the objective is prepared
+  - Proof: `packages/coding-agent/test/acp-v2.test.ts`, test `goal-command order: Pause while the objective is prepared`; RED at `.omp/team-config/evidence/gate/acp-goal-command/red/order.txt`
+- Scenario: acp-goal-command / Goal commands and a Stop apply in the order they were sent / Replace while the objective is prepared
+  - Proof: `packages/coding-agent/test/acp-v2.test.ts`, test `goal-command order: Replace while the objective is prepared`; RED at `.omp/team-config/evidence/gate/acp-goal-command/red/order.txt`
+- Scenario: acp-goal-command / Goal commands and a Stop apply in the order they were sent / Resume after pausing an objective still in preparation
+  - Proof: `packages/coding-agent/test/acp-v2.test.ts`, test `goal-command order: Resume after pausing an objective still in preparation`; RED at `.omp/team-config/evidence/gate/acp-goal-command/red/order.txt`
+- Scenario: acp-goal-command / Goal commands and a Stop apply in the order they were sent / Negative control
+  - Proof: `packages/coding-agent/test/acp-v2.test.ts`, test `goal-command order: Pause while the objective is prepared`, run once against the finished code with this mutation: leave the superseded mark out of `owned()`; the failing output is kept at `.omp/team-config/evidence/gate/acp-goal-command/red/control-order.txt`
 - Requirement: acp-goal-command / Goal details, budget and drop answer without a turn
   - Level: integration
   - Proof: `packages/coding-agent/test/acp-agent.test.ts`, the `goal-command answers` tests, one per scenario; RED at `.omp/team-config/evidence/gate/acp-goal-command/red/answers.txt`

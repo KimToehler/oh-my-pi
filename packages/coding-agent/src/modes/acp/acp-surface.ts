@@ -232,6 +232,8 @@ export interface PromptOrCommandOptions {
 	onSubmissionOutcome?: (outcome: SubmissionOutcome) => void;
 	/** `record.goal.modeGeneration` when the prompt arrived, before it waited behind an earlier one. */
 	modeGeneration: number;
+	/** Marked when a Stop lands before the prompt starts; only a surface that starts prompts regardless passes it. */
+	cancellation?: PromptDispatchCancellation;
 }
 
 /** Core operations a surface may call; implemented by `AcpAgent` over its private state. */

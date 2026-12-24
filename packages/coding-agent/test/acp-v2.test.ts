@@ -1619,6 +1619,103 @@ describe("goal commands", () => {
 		}
 	});
 
+	/** Send a v2 prompt without waiting for its response. */
+	const request = (client: RawAcpClient, sessionId: string, text: string, ...blocks: unknown[]) =>
+		client.request("session/prompt", { sessionId, prompt: [{ type: "text", text }, ...blocks] });
+
+	const pauseConfirmed = (client: RawAcpClient) =>
+		client.waitFor(() => JSON.stringify(client.frames).includes("Goal paused."), "the pause's confirmation");
+
+	it("goal-command order: Stop while a command waits for the plan model switch", async () => {
+		const h = await createV2WireHarness();
+		teardown.push(() => h.close());
+		await initialize(h.client);
+		const created = resultOf(await h.client.request("session/new", { cwd: h.cwd, mcpServers: [] }));
+		const sessionId = String(created.sessionId);
+		const session = h.sessions.find(candidate => candidate.sessionId === sessionId)!;
+		vi.spyOn(session.settings, "getModelRole").mockReturnValue("plan-model");
+		const idle = Promise.withResolvers<void>();
+		session.waitForIdleBlocker = () => idle.promise;
+		const setMode = async (value: string) =>
+			resultOf(
+				await h.client.request("session/set_config_option", { sessionId, configId: "mode", type: "id", value }),
+			);
+		// The switch into Plan waits for a running turn, and the way back to Default waits behind it.
+		session.isStreaming = true;
+		await setMode("plan");
+		await setMode("default");
+		session.isStreaming = false;
+
+		const command = request(h.client, sessionId, "/goal Ship feature X");
+		await eventLoopTurns(10);
+		await h.client.notify("session/cancel", { sessionId });
+		idle.resolve();
+		await command;
+		await eventLoopTurns(40);
+
+		expect(session.goalModeState).toBeUndefined();
+		expect(session.promptCalls).toEqual([]);
+	});
+
+	it("goal-command order: Pause while the objective is prepared", async () => {
+		for (const protocol of ["v1", "v2"]) {
+			const { rig, client, sessionId, session } = await (protocol === "v1" ? startRealV1() : startReal());
+			const images = holdImages();
+			const objective = request(client, sessionId, "/goal Ship feature X", IMAGE);
+			await images.entered;
+			if (protocol === "v1") await steer(client, sessionId, "/goal pause");
+			else messageIdOf(await request(client, sessionId, "/goal pause"));
+			await pauseConfirmed(client);
+			images.release();
+			if (protocol === "v1") expect(resultOf(await objective)).toMatchObject({ stopReason: "end_turn" });
+			else await waitForIdle(client, sessionId);
+			await eventLoopTurns(40);
+
+			expect(rig.modelCalls).toBe(0);
+			expect(userTexts(session)).toEqual([]);
+			expect(session.getGoalModeState()?.goal.status).toBe("paused");
+		}
+	});
+
+	it("goal-command order: Replace while the objective is prepared", async () => {
+		const { rig, client, sessionId, session } = await startReal({ hold: [0] });
+		const images = holdImages();
+		messageIdOf(await request(client, sessionId, "/goal Ship feature X", IMAGE));
+		await images.entered;
+		messageIdOf(await request(client, sessionId, "/goal set Ship feature Y"));
+		await rig.gate(0).reached.promise;
+		images.release();
+		await eventLoopTurns(40);
+		// The replaced command must not end the foreground the replacement's turn runs in.
+		expect(stateNames(client, sessionId)).toEqual(["running"]);
+		rig.gate(0).release.resolve();
+		await waitForIdle(client, sessionId);
+		await eventLoopTurns(40);
+
+		expect(userTexts(session)).toEqual(["Ship feature Y"]);
+		// The replacement's turn, then one continuation without progress.
+		expect(rig.modelCalls).toBe(2);
+		expect(session.getGoalModeState()?.goal).toMatchObject({ objective: "Ship feature Y", status: "active" });
+		expect(stateNames(client, sessionId)).toEqual(["running", "idle"]);
+	});
+
+	it("goal-command order: Resume after pausing an objective still in preparation", async () => {
+		const { rig, client, sessionId, session } = await startReal();
+		const images = holdImages();
+		messageIdOf(await request(client, sessionId, "/goal Ship feature X", IMAGE));
+		await images.entered;
+		messageIdOf(await request(client, sessionId, "/goal pause"));
+		await pauseConfirmed(client);
+		messageIdOf(await request(client, sessionId, "/goal resume"));
+		images.release();
+		await client.waitFor(() => rig.modelCalls > 0, "the resumed goal's turn", 2000);
+		await waitForIdle(client, sessionId);
+		await eventLoopTurns(40);
+
+		expect(userTexts(session)).toEqual([]);
+		expect(JSON.stringify(session.sessionManager.getEntries())).toContain("goal-continuation");
+	});
+
 	it("goal-command resume: Resume over protocol v2 after a Stop", async () => {
 		const job = backgroundJobTool();
 		const { rig, client, sessionId, session } = await startReal({

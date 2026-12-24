@@ -151,6 +151,35 @@ A Stop or a selection of another mode that arrives after a goal command and befo
 - **WHEN** after such a Stop or mode change the goal is active or the objective reached the model
 - **THEN** the overlap check MUST fail
 
+### Requirement: Goal commands and a Stop apply in the order they were sent
+
+A goal command that pauses, drops or replaces the goal SHALL withdraw the objective of an earlier goal command that was not submitted yet: the model SHALL NOT receive it, and the prompt that carried it SHALL end once the later command's own work ended. A Stop SHALL also refuse a goal command that is still waiting to start, whatever it waits for.
+
+#### Scenario: Stop while a command waits for the plan model switch
+
+- **WHEN** a v2 client leaves Plan mode, prompts `/goal Ship feature X` while the switch back from the plan model is still under way, and sends Stop
+- **THEN** no goal is created and the objective is not submitted once the switch is done
+
+#### Scenario: Pause while the objective is prepared
+
+- **WHEN** a client prompts `/goal Ship feature X` with an image and sends `/goal pause` while the image is still being prepared for the model, steered on v1 and as a prompt on v2
+- **THEN** after the pause is confirmed no turn starts, the goal stays paused, and the first prompt ends with `end_turn`
+
+#### Scenario: Replace while the objective is prepared
+
+- **WHEN** a v2 client prompts `/goal Ship feature X` with an image and then `/goal set Ship feature Y` while the image is still being prepared
+- **THEN** the model receives only `Ship feature Y`, and the session stays `running` until that goal's turns end
+
+#### Scenario: Resume after pausing an objective still in preparation
+
+- **WHEN** a v2 client prompts `/goal Ship feature X` with an image, then `/goal pause` and `/goal resume` while the image is still being prepared
+- **THEN** the goal goes on by its own continuation turn, and the withdrawn prompt is not submitted
+
+#### Scenario: Negative control
+
+- **WHEN** the model receives the objective of the first command after a pause was confirmed
+- **THEN** the order check MUST fail
+
 ### Requirement: Goal details, budget and drop answer without a turn
 
 `/goal show`, bare `/goal`, `/goal drop` and `/goal budget <N|off>` SHALL answer with text in the same words as over RPC. `drop` SHALL end the goal and report the mode `default`. A refused form SHALL answer with its reason and leave goal, mode and armed objective unchanged.

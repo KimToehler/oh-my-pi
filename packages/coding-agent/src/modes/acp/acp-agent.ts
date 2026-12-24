@@ -1705,7 +1705,7 @@ export class AcpAgent implements Agent {
 	): Promise<void> {
 		const promptTurn = this.#turnOf(record);
 		const ownsForeground = options.ownsForeground !== false;
-		const goalCommand = record.goal.reserveCommand(options.modeGeneration);
+		const goalCommand = record.goal.reserveCommand(options.modeGeneration, options.cancellation?.cancelled);
 		// Sent during a run it does not own (v2): that run must not go idle before the command's own turn started.
 		const releaseForeground = ownsForeground ? undefined : this.#holdForeground(record);
 		try {
@@ -1716,7 +1716,7 @@ export class AcpAgent implements Agent {
 				const baseline = new Set(record.extensionUserMessageTasks);
 				const { admitted, run } = await this.#submitGoalPrompt(record, goalCommand, result.prompt, images);
 				releaseForeground?.();
-				if (!admitted) {
+				if (!admitted && !goalCommand.superseded) {
 					if (ownsForeground && this.#turnOf(record) === promptTurn && !promptTurn.settled) {
 						this.#finishPrompt(record, { stopReason: "cancelled" });
 					} else {
@@ -1726,8 +1726,9 @@ export class AcpAgent implements Agent {
 					}
 					return;
 				}
-				// An agent turn ends the prompt with its own `agent_end`; an objective naming a local command has none.
-				if (await run) return;
+				// An agent turn ends the prompt with its own `agent_end`; an objective naming a local command has none, nor
+				// has one a later goal command withdrew. That command may run its turn inside this prompt.
+				if (admitted && (await run)) return;
 				await this.#waitForExtensionUserMessages(record, baseline);
 				await this.#waitForPromptEventHandlers(record);
 			} else {
@@ -2317,7 +2318,10 @@ export class AcpAgent implements Agent {
 	): Promise<void> {
 		const sessionId = record.protocolSessionId;
 		const { admitted, run } = await this.#submitGoalPrompt(record, goalCommand, prompt, images);
-		if (!admitted) logger.debug("ACP steered goal prompt dropped: a Stop or mode change overtook it", { sessionId });
+		if (!admitted)
+			logger.debug("ACP steered goal prompt dropped: a Stop, mode change or later command overtook it", {
+				sessionId,
+			});
 		// The turn reports its own failure to the client; this is only what the submission itself threw.
 		run.catch((error: unknown) => {
 			logger.warn("ACP steered goal prompt failed", { sessionId, error });

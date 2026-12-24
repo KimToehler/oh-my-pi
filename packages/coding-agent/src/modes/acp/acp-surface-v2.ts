@@ -52,6 +52,8 @@ import type {
 	FormElicitation,
 	FormElicitationTransport,
 	ManagedSessionRecord,
+	PromptDispatchCancellation,
+	PromptOrCommandOptions,
 	SessionSetupKind,
 } from "./acp-surface";
 import { sessionEntryIdOf } from "../../session/session-entry-id";
@@ -151,6 +153,9 @@ export class AcpSurfaceV2 implements AcpSurface<AcpWireV2> {
 
 	async admitPrompt(record: ManagedSessionRecord, params: v2.PromptRequest): Promise<v2.PromptResponse> {
 		const modeGeneration = record.goal.modeGeneration;
+		// Marked by a Stop that lands while this prompt waits below, when no foreground may exist to carry it.
+		const cancellation: PromptDispatchCancellation = { cancelled: false };
+		record.pendingPromptDispatches.push(cancellation);
 		// Serialised only until the previous prompt's outcome (insertion or rejection), never its foreground end.
 		const slot = Promise.withResolvers<void>();
 		const previous = record.promptQueue.promise;
@@ -161,8 +166,9 @@ export class AcpSurfaceV2 implements AcpSurface<AcpWireV2> {
 			// foreground work does not, since the switch itself waits for that work to end.
 			if (record.planModelSync && !record.foreground) await record.planModelSync;
 			this.#host.throwIfRecordClosed(record);
-			return await this.#submit(record, params, modeGeneration, slot.resolve);
+			return await this.#submit(record, params, { modeGeneration, cancellation }, slot.resolve);
 		} finally {
+			record.pendingPromptDispatches.splice(record.pendingPromptDispatches.indexOf(cancellation), 1);
 			slot.resolve();
 		}
 	}
@@ -170,7 +176,7 @@ export class AcpSurfaceV2 implements AcpSurface<AcpWireV2> {
 	async #submit(
 		record: ManagedSessionRecord,
 		params: v2.PromptRequest,
-		modeGeneration: number,
+		arrival: Pick<PromptOrCommandOptions, "modeGeneration" | "cancellation">,
 		releaseQueue: () => void,
 	): Promise<v2.PromptResponse> {
 		const converted = this.#host.convertPromptBlocks(
@@ -204,7 +210,7 @@ export class AcpSurfaceV2 implements AcpSurface<AcpWireV2> {
 		const run = this.#host.runPromptOrCommand(record, converted.text, converted.images, {
 			ownsForeground: ownWork !== undefined,
 			onSubmissionOutcome: settle,
-			modeGeneration,
+			...arrival,
 		});
 		run.then(
 			// A resolved run without an outcome is a steer still queued: insertion or the foreground end reports it.
