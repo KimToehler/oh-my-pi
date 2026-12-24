@@ -1430,12 +1430,12 @@ describe("validate-openspec-change design.md verification plan", () => {
 		expect(result.stderr).not.toContain("review.md");
 	});
 
-	async function writeReview(change: string): Promise<void> {
+	async function writeReview(change: string, reviewers = "OpenSpecReview"): Promise<void> {
 		const digest = run("--digest", change);
 		expect(digest.exitCode).toBe(0);
 		await Bun.write(
 			path.join(change, "review.md"),
-			`# Review\n\n- **Verdict**: OKAY\n- **Reviewed digest**: ${digest.stdout.trim()}\n- **Reviewer**: plan-reviewer, OpenSpecReview\n- **Round**: 1\n- **Override**: none\n\n## Blockers\n\nnone\n`,
+			`# Review\n\n- **Verdict**: OKAY\n- **Reviewed digest**: ${digest.stdout.trim()}\n- **Reviewer**: plan-reviewer, ${reviewers}\n- **Round**: 1\n- **Override**: none\n\n## Blockers\n\nnone\n`,
 		);
 	}
 
@@ -1502,6 +1502,19 @@ describe("validate-openspec-change design.md verification plan", () => {
 			"# Review\n\n- **Verdict**: OKAY\n- **Reviewed digest**: 0\n- **Reviewer**: plan-reviewer, ReviewA, ReviewB\n- **Round**: 1\n- **Override**: none\n\n## Blockers\n\nnone\n",
 		);
 		accepted(change);
+	});
+	it("depth: --reviewed admits risky without a class reviewed before schema version 3", async () => {
+		const change = await planChange({ version: 2, design: VALID, gate: gate("none", "risky (it changes a gate script)") });
+		await Bun.write(
+			path.join(change, "consultation.md"),
+			"# Consultation\n\n- **Status**: skipped\n- **Consulted commit**: none\n- **Consultant**: none\n- **Models**: none\n- **Bottom line**: none\n- **Skip reason**: The change is already in apply on another branch\n- **Warnings**: none\n\n## Report\n\nnone\n\n## Findings\n\nnone\n",
+		);
+		await writeReview(change, "ScopeA1, ScopeB1");
+		await Bun.write(
+			path.join(change, "..", "..", "schemas", "omp-gated", "schema.yaml"),
+			"name: omp-gated\nversion: 3\ndescription: fixture schema\n",
+		);
+		expect(run("--reviewed", change)).toEqual({ exitCode: 0, stdout: "reviewed: OKAY in round 1\n", stderr: "" });
 	});
 	it("depth: risky without a class allowed under schema version 2", async () => {
 		accepted(await planChange({ version: 2, design: VALID, gate: gate("none", "risky (it changes a gate script)") }));

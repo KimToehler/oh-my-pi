@@ -27,6 +27,8 @@ const CWD = "/repo";
 
 type Mode = (typeof EDIT_MODES)[number] | "magic";
 const MODES: readonly Mode[] = [...EDIT_MODES, "magic"];
+/** The modes whose one call can edit several files; `replace` and `patch` take a single path. */
+const MULTI_FILE_MODES: readonly Mode[] = ["apply_patch", "hashline", "sloppy", "magic"];
 
 function parseRule(name: string, rulePath: string, text: string): Rule {
 	return buildRuleFromMarkdown(name, text, rulePath, createSourceMeta("ttsr-cli", rulePath, "project"), {
@@ -72,8 +74,8 @@ function sessionFor(mode: Mode): ToolSession {
 	};
 }
 
-/** The edit tool, its call name and an argument builder for one mode; each payload rewrites one line of `file`. */
-function editSetup(mode: Mode): { inspector: TtsrToolInspector; editCall: (file: string) => ToolCall } {
+/** The edit tool, its call name and an argument builder for one mode; each payload rewrites one line of every file. */
+function editSetup(mode: Mode): { inspector: TtsrToolInspector; editCall: (...files: string[]) => ToolCall } {
 	const session = sessionFor(mode);
 	const editTool = mode === "magic" ? new EditTool(session) : new EditTool(session, mode);
 	const tools = [editTool, new WriteTool(session)];
@@ -82,23 +84,27 @@ function editSetup(mode: Mode): { inspector: TtsrToolInspector; editCall: (file:
 		() => CWD,
 	);
 	const name = editTool.customWireName ?? "edit";
-	const args = (file: string): Record<string, unknown> => {
+	const args = (files: readonly string[]): Record<string, unknown> => {
+		const [file] = files;
+		const sections = (section: (file: string) => string) => files.map(section).join("\n");
 		switch (mode) {
 			case "replace":
 				return { path: file, old_string: "old", new_string: "new wording" };
 			case "patch":
 				return { path: file, edits: [{ op: "update", diff: "@@\n-old\n+new wording" }] };
 			case "apply_patch":
-				return { input: `*** Begin Patch\n*** Update File: ${file}\n@@\n-old\n+new wording\n*** End Patch\n` };
+				return {
+					input: `*** Begin Patch\n${sections(f => `*** Update File: ${f}\n@@\n-old\n+new wording`)}\n*** End Patch\n`,
+				};
 			case "hashline":
-				return { input: `[${file}#ABCD]\nPUT 1-1:\n+new wording\n` };
+				return { input: `${sections(f => `[${f}#ABCD]\nPUT 1-1:\n+new wording`)}\n` };
 			case "sloppy":
-				return { input: `@@:open ${file}\n@@:find\nold\n@@:rep\nnew wording` };
+				return { input: sections(f => `@@:open ${f}\n@@:find\nold\n@@:rep\nnew wording`) };
 			case "magic":
-				return { input: `# ${file}\n- Reword the first line.` };
+				return { input: sections(f => `# ${f}\n- Reword the first line.`) };
 		}
 	};
-	return { inspector, editCall: file => toolCall(name, args(file)) };
+	return { inspector, editCall: (...files) => toolCall(name, args(files)) };
 }
 
 function toolCall(name: string, args: Record<string, unknown>): ToolCall {
@@ -152,6 +158,14 @@ describe(`${RULE_NAME} triggers`, () => {
 		it(`stays silent on an edit of src/app.ts in ${mode} mode`, async () => {
 			const { manager } = await managerWithRule();
 			expect(triggered(manager, inspector, editCall("src/app.ts"))).toEqual([]);
+		});
+	}
+
+	for (const mode of MULTI_FILE_MODES) {
+		it(`interrupts one ${mode} call that edits src/app.ts first and AGENTS.md second`, async () => {
+			const { inspector, editCall } = editSetup(mode);
+			const { manager } = await managerWithRule();
+			expect(triggered(manager, inspector, editCall("src/app.ts", "AGENTS.md")).map(r => r.name)).toEqual([RULE_NAME]);
 		});
 	}
 

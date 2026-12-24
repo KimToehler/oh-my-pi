@@ -94,7 +94,7 @@ function matchAllViolations(rules: readonly Rule[]): string[] {
 	const violations: string[] = [];
 	for (const rule of rules) {
 		if (!(rule.globs ?? []).includes(MATCH_ALL_GLOB)) continue;
-		if (!MATCH_ALL_ALLOWLIST[rule.name]) {
+		if (!Object.hasOwn(MATCH_ALL_ALLOWLIST, rule.name)) {
 			violations.push(`${rule.name}: ${MATCH_ALL_GLOB} outside the allowlist`);
 			continue;
 		}
@@ -147,6 +147,11 @@ describe("team rule listing", () => {
 			`worktrees: description ${MATCH_ALL_DESCRIPTION_MAX + 1} > ${MATCH_ALL_DESCRIPTION_MAX}`,
 			`worktrees: body ${MATCH_ALL_BODY_MAX + 1} > ${MATCH_ALL_BODY_MAX}`,
 		]);
+	});
+
+	it("a match-all rule named like an Object.prototype member is refused", () => {
+		const inherited = syntheticRule("constructor", `description: short\nglobs:\n  - "${MATCH_ALL_GLOB}"`);
+		expect(matchAllViolations([inherited])).toEqual([`constructor: ${MATCH_ALL_GLOB} outside the allowlist`]);
 	});
 
 	it("plan-handoff matches a plan path", () => {
