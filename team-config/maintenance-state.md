@@ -47,5 +47,3 @@ Taken by the open change `persona-workshop-existing-design`, whose archive step 
 ## Questions to the owner
 
 ## Waiting for the owner
-
-- Branch `followup/install-checks`, worktree `.worktrees/followup-install-checks`, prepared on 2026-12-24. It fixes `install-model-checks` N1 and `app-qa-takeover-setting` N1 and N2 of `install.md`: the installer accepts a role that names no model, refuses a quoted `omp config set` value and accepts `cfg://computer.enabled-typo`. It waits because the installer scripts are protected: the merge gate has not run, and the owner decides whether the fix is worth it. The plan is `.omp/plans/followup-install-checks.md` on that branch.
