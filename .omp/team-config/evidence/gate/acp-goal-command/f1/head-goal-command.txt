@@ -1,0 +1,30 @@
+The goal-command tests on the merged head.
+HEAD: f8af57a0a5012ae7b7bad9751119917239e7cffd
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-agent.test.ts packages/coding-agent/test/acp-v2.test.ts -t "goal-command"
+(pass) goal commands > goal-command objective: Protocol v2 [197.56ms]
+(pass) goal commands > goal-command steer: Replace over protocol v2 [21.93ms]
+(pass) goal commands > goal-command steer: Pause while the replacement's turn runs [12.38ms]
+(pass) goal commands > goal-command overlap: Stop while a steered objective is prepared [15.71ms]
+(pass) goal commands > goal-command overlap: Default selected while the objective is prepared [17.11ms]
+(pass) goal commands > goal-command resume: Resume over protocol v2 after a Stop [1050.89ms]
+(pass) ACP agent > ACP Goal mode > goal commands > goal-command objective: Objective creates the goal and runs once [6.66ms]
+(pass) ACP agent > ACP Goal mode > goal commands > goal-command objective: Armed Goal mode [4.06ms]
+(pass) ACP agent > ACP Goal mode > goal commands > goal-command resume: Resume a goal reopened with its session [8.74ms]
+(pass) ACP agent > ACP Goal mode > goal commands > goal-command resume: Budget raised above the limit [3.66ms]
+(pass) ACP agent > ACP Goal mode > goal commands > goal-command resume: Automatic continuation turned off [4.11ms]
+(pass) ACP agent > ACP Goal mode > goal commands > goal-command steer: Replace while a goal turn runs [3.06ms]
+(pass) ACP agent > ACP Goal mode > goal commands > goal-command steer: Show while a goal turn runs [2.98ms]
+(pass) ACP agent > ACP Goal mode > goal commands > goal-command overlap: Stop while the goal is being created [2.57ms]
+(pass) ACP agent > ACP Goal mode > goal commands > goal-command overlap: Stop before the command took effect [2.18ms]
+(pass) ACP agent > ACP Goal mode > goal commands > goal-command overlap: Stop while the goal is being resumed [3.21ms]
+(pass) ACP agent > ACP Goal mode > goal commands > goal-command overlap: Plan selected while the goal is being created [2.29ms]
+(pass) ACP agent > ACP Goal mode > goal commands > goal-command overlap: Default selected while the command waits [4.31ms]
+(pass) ACP agent > ACP Goal mode > goal commands > goal-command guided: Interview from an armed Goal mode [2.44ms]
+(pass) ACP agent > ACP Goal mode > goal commands > goal-command answers: Budget, show and drop [4.01ms]
+(pass) ACP agent > ACP Goal mode > goal commands > goal-command answers: Refused forms [5.32ms]
+(pass) ACP agent > ACP Goal mode > goal commands > goal-command pause: Pause, then an ordinary message [2.16ms]
+(pass) ACP agent > ACP Goal mode > goal commands > goal-command pause: Pause typed while a v1 goal turn runs [2.19ms]
+(pass) ACP agent > ACP Goal mode > goal commands > goal-command offer: Offered session [5.70ms]
+(pass) ACP agent > ACP Goal mode > goal commands > goal-command offer: Goal mode turned off or session without tools [7.30ms]
+ 25 pass
+ 0 fail
