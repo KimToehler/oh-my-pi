@@ -2,7 +2,7 @@
 
 Real runs of `/goal show`: `.omp/team-config/evidence/gate/acp-goal-command/f1/min-happy.md` and `.omp/team-config/evidence/gate/acp-goal-command/f1/min-edge.md`.
 
-Tests `goal-command answers: <scenario>`, passing run at f8af57a0a5012ae7b7bad9751119917239e7cffd:
+Tests `goal-command answers: <scenario>`, passing run at 7ce7d7c8049fcd96c19d1fd4df22e19df294854f:
 
 | Scenario | Run without the code | What it shows | Passing run |
 |---|---|---|---|

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Checks the negative-control runs of task 2.5: every named mutation was applied to the source, and the test it is
+// Checks the negative-control runs of tasks 2.5 and 4.2: every named mutation was applied to the source, and the test it is
 // meant to break failed on an assertion of its own.
 //   node check-controls.mjs check | selftest
 import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -23,6 +23,7 @@ const CONTROLS = {
 		["Stop while the goal is being created", "acp-goal.ts", /^-.*this\.#host\.pause\(/m],
 		["Plan selected while the goal is being created", "acp-agent.ts", /^-.*canSubmit/m],
 	],
+	order: [["Pause while the objective is prepared", "acp-goal.ts", /^-.*!this\.superseded/m]],
 	answers: [["Refused forms", "host-controller.ts", /^-.*getPlanModeState\(\)/m]],
 	guided: [["Interview from an armed Goal mode", "acp-goal.ts", /^-.*#objectivePending = false/m]],
 	offer: [["Goal mode turned off or session without tools", "acp-agent.ts", /^\+.*goal: true/m]],
