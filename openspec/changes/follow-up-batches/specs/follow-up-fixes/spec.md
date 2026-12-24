@@ -52,7 +52,7 @@ A run SHALL give each group its own commits, which also close its items in the r
 - **THEN** that outcome MUST fail the requirement
 
 ### Requirement: A group that fails does not hold back the others
-When a group fails its review or a check before the merge and the run cannot repair it, the run SHALL take exactly that group out, leave its items open, record the failure in the state file, and check the rest before it merges. It SHALL clear the groups of a failure only when the same check fails in the same way on the default branch; a passing repetition alone SHALL NOT clear one. Groups left out only to find the cause SHALL be back before the merge.
+When a group fails its review or a check before the merge and the run cannot repair it, the run SHALL take exactly that group out, leave its items open, record the failure in the state file, and check the rest before it merges. It SHALL clear the groups of a failure only when the same check fails in the same way on the default branch; passing repetitions SHALL NOT clear or blame one. Groups left out only to find the cause SHALL be back before the merge.
 
 #### Scenario: One group breaks the whole check
 - **WHEN** a run has three groups, each with green targeted tests, and the policy's checks fail because of the second in a place the run may not change
@@ -68,7 +68,11 @@ When a group fails its review or a check before the merge and the run cannot rep
 
 #### Scenario: Failure that passes when repeated
 - **WHEN** a group makes a test fail now and then, the test does not fail on the default branch, and the repeated check is green
-- **THEN** the run takes that group out or merges nothing, and the report names the failure
+- **THEN** the run merges nothing and names the branch and the failure for the owner, unless it shows the cause by forcing the failure with that group and not without it, and then takes out or repairs only that group
+
+#### Scenario: Leaving out an innocent group looks like a cure
+- **WHEN** the second of three groups causes an intermittent failure, and every repetition without the first group passes
+- **THEN** the run does not take the first group out for that, and no merge holds the second group
 
 #### Scenario: Negative control
 - **WHEN** one of three groups fails the policy's checks, and the run merges all three, merges none of them although the failing group is known, or merges the other two with the failed item closed
