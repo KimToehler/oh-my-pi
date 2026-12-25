@@ -2048,6 +2048,9 @@ describe("goal commands", () => {
 			if (protocol === "v1") expect(resultOf(response)).toMatchObject({ outcome: "failed" });
 			else expect(errorCode(response)).toBe(REQUEST_CANCELLED);
 		};
+		/** The message was answered by the model while the prompt that carried the command was still open. */
+		const answeredInside = (client: RawAcpClient, sessionId: string, prompt: RawAcpResponse) =>
+			expect(agentChunkTexts(client, sessionId).filter(chunk => chunk.index < prompt.index)).not.toEqual([]);
 		/** Whether the objective can no longer be lost or overtaken. */
 		const placed = (session: AgentSession) =>
 			userTexts(session).includes(OBJECTIVE) || session.queuedMessageCount > 0;
@@ -2390,14 +2393,15 @@ describe("goal commands", () => {
 				resultOf(await client.request("session/set_config_option", mode));
 			}
 			images.release();
-			const { answers } = await settle(guidance);
+			const { answers, response } = await settle(guidance);
 			accepted(protocol, answers[0]!);
 			expect(received(rig)).toEqual([...before, "guidance"]);
+			if (entry === "a v1 prompt") answeredInside(client, sessionId, response);
 			expect(session.getGoalModeState()).toMatchObject({ enabled: false, goal: { status: "paused" } });
 		});
 
 		each("dropped: Preparation fails while a message waits", EVERY_ENTRY, async entry => {
-			const { rig, protocol, before, send, images, settle } = await begin(entry, {
+			const { rig, client, sessionId, protocol, before, send, images, settle } = await begin(entry, {
 				failure: new Error("bad image"),
 			});
 			const guidance = send("guidance");
@@ -2406,11 +2410,13 @@ describe("goal commands", () => {
 			const { answers, response } = await settle(guidance);
 			accepted(protocol, answers[0]!);
 			expect(received(rig)).toEqual([...before, "guidance"]);
-			if (entry === "a v1 prompt") expect(JSON.stringify(response.error)).toContain("bad image");
+			if (entry !== "a v1 prompt") return;
+			expect(JSON.stringify(response.error)).toContain("bad image");
+			answeredInside(client, sessionId, response);
 		});
 
 		each("dropped: Refused first turn while a message waits", IDLE_ENTRIES, async entry => {
-			const { rig, session, protocol, send, images, settle } = await begin(entry);
+			const { rig, client, sessionId, session, protocol, send, images, settle } = await begin(entry);
 			vi.spyOn(CostGate.prototype, "check").mockReturnValueOnce({
 				spent: 2,
 				cap: 1,
@@ -2424,7 +2430,9 @@ describe("goal commands", () => {
 			accepted(protocol, answers[0]!);
 			expect(received(rig)).toEqual(["guidance"]);
 			expect(userTexts(session)).toEqual(["guidance"]);
-			if (protocol === "v1") expect(JSON.stringify(response.error)).toContain("Cost cap reached: test");
+			if (protocol === "v2") return;
+			expect(JSON.stringify(response.error)).toContain("Cost cap reached: test");
+			answeredInside(client, sessionId, response);
 		});
 
 		each("dropped: Pause before the preparation fails", IDLE_ENTRIES, async entry => {
