@@ -46,7 +46,7 @@ Whatever a client sends into a session after a goal command SHALL take effect on
 
 ### Requirement: A later goal command overtakes waiting input
 
-A goal command sent after input that waits for an earlier goal command's first turn SHALL NOT wait for that input or for that first turn. The waiting input SHALL stay, and SHALL take effect after the first turn of the later command, or as ordinary input when the later command starts none.
+A goal command sent after input that waits for an earlier goal command's first turn SHALL NOT wait for that input or for that first turn. The waiting input SHALL stay, and SHALL take effect after the first turn of the later command, or as ordinary input when the later command starts none. On v1 this SHALL also hold for a goal command sent as a new `session/prompt` before that first turn has its place; both prompts then end together.
 
 #### Scenario: Pause overtakes a waiting message
 
@@ -57,6 +57,21 @@ A goal command sent after input that waits for an earlier goal command's first t
 
 - **WHEN** a client sends `/goal set Ship feature Y` with an image that is still being prepared, in each of the four ways, then the message `guidance`, and then `/goal set Ship feature Z`
 - **THEN** the model never receives `Ship feature Y`, and it receives `Ship feature Z` first and `guidance` after it
+
+#### Scenario: Goal command sent as a new prompt overtakes a waiting message
+
+- **WHEN** a v1 client prompts `/goal set Ship feature Y` in an idle session with an image that is still being prepared, steers the message `guidance`, and then sends `/goal pause`, or `/goal set Ship feature Z`, as a new prompt
+- **THEN** the later command takes effect while the image is still being prepared, the model never receives `Ship feature Y`, it receives `guidance` once, after `Ship feature Z` if that was set, and both prompts are answered `end_turn`
+
+#### Scenario: Steered goal command follows one sent as a new prompt
+
+- **WHEN** a v1 client prompts `/goal set Ship feature Y` in an idle session, then sends `/goal set Ship feature Z` as a new prompt, both with images that are still being prepared, and then steers `/goal pause`
+- **THEN** the pause is confirmed while the images are still being prepared, and the model receives neither `Ship feature Y` nor `Ship feature Z`
+
+#### Scenario: Goal command sent as a new prompt while an earlier one still waits
+
+- **WHEN** a v1 client's prompt is still open because it waits for a background job, and the client sends `/goal set Ship feature Y` with an image as a new prompt, steers `guidance`, sends `/goal pause` as another new prompt, and the job then ends
+- **THEN** the goal is set and then paused while the image is still being prepared, the model never receives `Ship feature Y`, and it receives `guidance` once
 
 #### Scenario: Negative control
 
