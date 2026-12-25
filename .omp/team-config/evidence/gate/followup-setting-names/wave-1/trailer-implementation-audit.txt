@@ -1,0 +1,35 @@
+## 1. Goal and behavioural contract
+The change addresses the colon/index truncation defect without changing the spec. Command keys retain colons; `cfg://` paths retain line-selector handling. Bracketed suffixes now reach registry validation.
+
+## 2. Correctness, regressions, architecture, wire contracts
+No blocking findings. Reviewed the whole supplied diff, the installer caller, registry lookup, URL parsing/resolution, neighbouring tests, and documentation.
+
+Validation still precedes installer writes. The shared runtime registry remains authoritative; no upstream code or exported interface changes.
+
+## 3. Security and privacy delta
+None. No credential, authentication, authorisation, personal-data, or protected-asset access changes.
+
+## 4. Verification adequacy
+The new test exercises the real installer and checks full-reference diagnostics alongside accepted cases. Read all six supplied F1 artifacts: they cover before/after controls, shipped-config installation, accepted references, and byte-identical installed state after refusal.
+
+The reported 132-test pass and type-check results were not rerun. Residual risk remains the explicitly accepted lexical limitations, including fenced-code punctuation and unsupported shell syntax.
+
+An additional adversarial criterion below checks that URL query handling does not hide an invalid suffix preceding the query. Static tracing supports it; it was not separately executed.
+
+## 5. Final verdict
+No blockers identified.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Ignoring a cfg URL query must not discard an invalid setting suffix that precedes the query.
+  positive_witness: cfg://computer.enabled?view=[0] resolves the registered setting and permits installation.
+  negative_control: cfg://computer.enabled[0]?view=x must refuse installation rather than resolve computer.enabled.
+  observable: Installer exit status, whole-path unknown-setting diagnostic, and absence of target writes on refusal.
+  boundary: Shipped Markdown extraction through parseCfgUrl and resolveSegments, before installer mutation.
+END-REVIEW-TRAILER

@@ -1,0 +1,27 @@
+head c2d5225d77d1e2ad85d8351fcc30f831558e9e09, script before the fix from edf37b87f5b1e2d2cec1ed29913e91fd3e0ab3e4
+
+$ bun scripts/install-team-config.ts   # the refusals and passes from before
+  rule: Run `omp config get computer.backgroundFallback`.
+  rule: Run `omp config set computer.enabled maybe`.
+  rule: Read `cfg://computer.backgroundFallback`.
+  rule: Read `cfg://computer.enabled-typo`.
+  rule: Run `omp config set computer.enabled 'true'`.
+  rule: Run `omp config get KEY` and read `cfg://<key>`.
+  rule: Read cfg://computer/enabled, then (cfg://computer.takeover). Or cfg://computer.enabled: it is short.
+exit 1; agent directory exists: no
+error: The team config names omp settings or setting values omp does not accept, so nothing was installed:
+  agent/rules/qa-probe.md:1 omp config get computer.backgroundFallback: unknown setting
+  agent/rules/qa-probe.md:2 omp config set computer.enabled maybe: Invalid boolean value: maybe. Use true/false, yes/no, on/off, or 1/0
+  agent/rules/qa-probe.md:3 cfg://computer.backgroundFallback: Unknown setting: computer.backgroundFallback
+  agent/rules/qa-probe.md:4 cfg://computer.enabled-typo: Unknown setting: computer.enabled-typo
+
+ok: refused, no agent directory
+ok: unknown setting
+ok: refused value
+ok: unknown path
+ok: hyphenated path
+ok: line 5 passes
+ok: line 6 passes
+ok: line 7 passes
+
+verdict: PASS
