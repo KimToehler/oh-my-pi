@@ -2,7 +2,7 @@
 
 Audit of F2 wave 1, B1: a message that waited in the queue ran in the context of the request whose end started it.
 
-Tests `goal-first-turn echo: <scenario> (<way in>)`, passing run at 312e1dee7a7b4c65d7324df0d6e84273a2577d0e:
+Tests `goal-first-turn echo: <scenario> (<way in>)`, passing run at 7d058ccc9ce911e8cd5c54404475c1a2e8809a7e:
 
 | Scenario | Run without the fix | What it shows | Passing run |
 |---|---|---|---|

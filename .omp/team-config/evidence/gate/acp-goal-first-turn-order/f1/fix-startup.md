@@ -2,7 +2,7 @@
 
 Risk review of F2 wave 1, B1: the session had admitted the objective, and its turn was still being set up.
 
-Tests `goal-first-turn startup: <scenario> (<way in>)`, passing run at 312e1dee7a7b4c65d7324df0d6e84273a2577d0e:
+Tests `goal-first-turn startup: <scenario> (<way in>)`, passing run at 7d058ccc9ce911e8cd5c54404475c1a2e8809a7e:
 
 | Scenario | Run without the fix | What it shows | Passing run |
 |---|---|---|---|
@@ -10,7 +10,8 @@ Tests `goal-first-turn startup: <scenario> (<way in>)`, passing run at 312e1dee7
 | Drop while the first turn starts | `.omp/team-config/evidence/gate/acp-goal-first-turn-order/red/startup.txt` | 2 of 2 ways in fail before the fix | `.omp/team-config/evidence/gate/acp-goal-first-turn-order/f1/head-tests.txt` |
 | Replacement while the first turn starts | `.omp/team-config/evidence/gate/acp-goal-first-turn-order/red/startup.txt` | 2 of 2 ways in fail before the fix | `.omp/team-config/evidence/gate/acp-goal-first-turn-order/f1/head-tests.txt` |
 | Mode change while the first turn starts | `.omp/team-config/evidence/gate/acp-goal-first-turn-order/red/startup.txt` | 2 of 2 ways in fail before the fix | `.omp/team-config/evidence/gate/acp-goal-first-turn-order/f1/head-tests.txt` |
-| Negative control | `.omp/team-config/evidence/gate/acp-goal-first-turn-order/red/control-startup.txt` | the mutation run fails | not applicable: the unmutated tests pass in `.omp/team-config/evidence/gate/acp-goal-first-turn-order/f1/head-tests.txt` |
+| Pause while the first turn starts: what was to accompany the turn (delta review of 4.1) | `.omp/team-config/evidence/gate/acp-goal-first-turn-order/red/notices.txt` | 2 of 2 ways in lose the memory notice on the code of row 4.1 | `.omp/team-config/evidence/gate/acp-goal-first-turn-order/f1/head-tests.txt` |
+| Negative control | `.omp/team-config/evidence/gate/acp-goal-first-turn-order/red/control-startup.txt` | each of the three mutation runs fails | not applicable: the unmutated tests pass in `.omp/team-config/evidence/gate/acp-goal-first-turn-order/f1/head-tests.txt` |
 
 The same on the real surface: `omp acp` from this worktree's source, with an extension in the scratch project whose `before_agent_start` hook takes three seconds.
 
@@ -19,20 +20,20 @@ The same on the real surface: `omp acp` from this worktree's source, with an ext
 ```text
    1.1s -- session open, model openai-codex/gpt-6-luna
    1.1s -> session/prompt: /goal Create n1.txt, n2.txt, n3.txt and n4.txt, each holding its own number. Use one bash call per file, each starting with `sleep 3`, never two calls in one message.
-   1.2s <- current_mode_update: goal
-   1.2s -> _session/steering: /goal pause
-   1.2s <- steering response: injected
-   1.2s <- current_mode_update: default
-   1.2s <- available_commands_update: 94 commands, goal commands: /goal, /guided-goal, /skill:goal-roadmap, /skill:goal-session-metrics
-   4.5s <- agent text: "Goal paused."
-   4.5s <- prompt response: end_turn
-  12.5s -- 8s after that: 0 further updates, text unchanged
-  12.5s -- files: none
-  12.8s -- user messages in the session file: []
-  12.8s -> session/prompt: Reply with the single word pong.
-  17.9s <- agent text: "pong"
-  17.9s <- prompt response: end_turn
-  18.2s -- user messages in the session file: ["Reply with the single word pong."]
+   1.1s <- current_mode_update: goal
+   1.1s -> _session/steering: /goal pause
+   1.1s <- steering response: injected
+   1.1s <- current_mode_update: default
+   1.1s <- available_commands_update: 94 commands, goal commands: /goal, /guided-goal, /skill:goal-roadmap, /skill:goal-session-metrics
+   4.4s <- agent text: "Goal paused."
+   4.4s <- prompt response: end_turn
+  12.4s -- 8s after that: 0 further updates, text unchanged
+  12.4s -- files: none
+  12.7s -- user messages in the session file: []
+  12.7s -> session/prompt: Reply with the single word pong.
+  17.5s <- agent text: "pong"
+  17.5s <- prompt response: end_turn
+  17.8s -- user messages in the session file: ["Reply with the single word pong."]
 ```
 
 - The pause is confirmed at once, the objective's prompt ends with `end_turn` when the turn's setup is over, no file is written, and the objective is not in the session file.

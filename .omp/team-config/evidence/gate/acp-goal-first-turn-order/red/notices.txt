@@ -1,0 +1,19 @@
+RED: goal-first-turn startup, the committed test of 7d058ccc9c on the code of row 4.1
+Source of agent-session.ts: 48b84a8dc4
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-v2.test.ts -t "goal-first-turn startup: Pause while the first turn starts"
+exit code: 1
+error: expect(received).toHaveLength(expected)
+Expected length: 2
+Received length: 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2537:43)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1974:92)
+(fail) goal commands > goal-first-turn > goal-first-turn startup: Pause while the first turn starts (a v1 prompt) [66.95ms]
+error: expect(received).toHaveLength(expected)
+Expected length: 2
+Received length: 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2537:43)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1974:92)
+(fail) goal commands > goal-first-turn > goal-first-turn startup: Pause while the first turn starts (a v2 prompt) [192.82ms]
+ 0 pass
+ 2 fail
+Ran 2 tests across 1 file. [619.00ms]
