@@ -1,0 +1,49 @@
+## 1. Goal and behavioural contract
+
+The implementation connects ACP to the existing goal controller, preserves shared command wording, synchronizes mode selection, and handles first-turn admission and continuation ownership.
+
+Two uncovered v2 interleavings remain. Findings below are **[INFERENCE] from static control-flow traces**, not executed reproductions.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Paths below are relative to `packages/coding-agent/src/`.
+
+Blocker B1: **High — Stop misses goal commands waiting in the v2 prompt queue.** At `modes/acp/acp-surface-v2.ts:153-164`, wire arrival captures only the mode generation before awaiting the previous submission. The command’s Stop-sensitive admission is created later at `modes/acp/acp-agent.ts:1708`. **Trigger/preconditions:** an ordinary v2 prompt is still preparing an image, `/goal X` arrives behind it, then the user presses Stop. `beforeCancel()` drops registered submissions (`acp-surface-v2.ts:459-469`), releasing the earlier queue slot; cancellation can clear the foreground before `/goal X` starts. The queued command has neither a cancellation carrier nor an admission for `goal.stop()` to mark, so it subsequently reserves fresh ownership and can create and submit X. **Impact:** work accepted before Stop can begin afterwards, violating the Stop-wins contract. Local output may be reversible; consumed provider usage is not. **Fix direction:** register cancellation ownership at v2 wire arrival and check it after queue/plan-sync waits, before command execution. **class:** cancellation-registration gap. **sites:** single instance, the v2 queue-to-goal-admission seam; v1 registers `pendingPromptDispatches` before waiting, and explicit steering reserves its admission immediately. Repository search: `pendingPromptDispatches|reserveCommand\(|#runGoalCommandPrompt|#steerGoalPrompt|#submitGoalPrompt` across `packages`, followed by the uncapped `acp-agent.ts` search. Corresponding v1 and steering paths are fenced; v2 remains open.
+
+Blocker B2: **Medium — successive v2 goal commands can submit objectives backwards.** `modes/acp/acp-agent.ts:1712` reports `command` before goal setup and residual submission finish. Consequently, `modes/acp/acp-surface-v2.ts:241-247` releases the request queue before `#submitGoalPrompt` admits the objective. **Trigger/preconditions:** `/goal X` is acknowledged and waits during image normalization; the user then sends `/goal set Y` without an image. Y can replace the goal and reach the model first. X’s admission remains valid because replacement changes neither its transcript/change/mode stamps (`modes/acp/acp-goal.ts:408-409,454-459`). Its final check at `modes/acp/acp-agent.ts:1774` therefore still permits X afterwards. **Impact:** the model receives Y then obsolete X under goal Y; X was not its goal’s first turn, and replacement ordering is reversed. Local results are recoverable, but unwanted provider work is already consumed. **Fix direction:** preserve objective-admission ordering independently of early command acknowledgement, or explicitly invalidate superseded residual objectives. Do not serialize through the entire model turn. **class:** premature queue release before residual admission. **sites:** single instance, v2’s goal-command prompt path. The same repository search covers both residual-submission callers; v1 prompts serialize through completion, and explicit steering awaits residual admission before releasing its lane. Those paths are fenced; v2 remains open.
+
+The remaining wiring consistently reuses the actor/controller rather than duplicating RPC semantics. No protocol-message shape change was identified.
+
+## 3. Security and privacy delta
+
+No changed credential handling, authentication/authorization boundary, or third-party personal-data flow was identified. The blockers concern work ownership and ordering.
+
+## 4. Verification adequacy
+
+Reviewed the supplied diff, relevant production callers/controller/session admission paths, added tests, F1 reports, RED/mutation evidence, and evidence checkers. No `repairs.md` is present.
+
+The existing proofs meaningfully cover individual command setup, Stop/mode overlaps, continuation ordering, and post-Stop background delivery. They do **not** cover:
+
+- Stop while a goal command still waits behind another v2 submission.
+- Two objective-producing v2 commands with unequal attachment-preparation latency.
+
+Add real-session wire tests for both before clearing the blockers. Supplied results report 25 feature tests and 519 preserved tests passing, plus `check:ts`; I ran no checks.
+
+## 5. Final verdict
+
+See the closing record.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: FAIL
+blockers: B1,B2
+adversarial_criteria:
+- invariant: Unequal attachment-preparation latency must not reverse the model-visible order of successive accepted v2 objective commands.
+  positive_witness: A delayed objective X followed by replacement Y produces user-message order X,Y and leaves Y as the goal.
+  negative_control: Y reaches the model first, followed by delayed X, while Y remains the goal.
+  observable: Persisted user-message order and captured provider contexts after releasing the attachment gate.
+  boundary: ACP v2 command acknowledgement and AgentSession residual-prompt admission.
+END-REVIEW-TRAILER

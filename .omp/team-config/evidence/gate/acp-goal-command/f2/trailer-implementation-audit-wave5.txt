@@ -1,0 +1,53 @@
+## 1. Goal and behavioural contract
+
+The implementation connects both shared goal handlers to ACP’s existing goal actor/controller. Objective, replacement, inspection, budget, pause, resume, drop and guided-interview paths align with the supplied contract and its explicit exclusions.
+
+No substantiated contract violation found.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Reviewed the supplied whole diff and traced dispatch through both ACP surfaces, command admission, foreground ownership, the goal controller and real-session prompt preparation.
+
+The important seams are consistent:
+- Arrival-time mode generations and Stop markers survive dispatch waits.
+- First-turn ownership is checked after attachment preparation.
+- Continuation holds release at admission, while later goal controls can withdraw pending objectives.
+- Quiescence accounts for command preparation and propagates post-admission failures.
+- Goal availability uses the same predicate as the mode picker.
+
+RPC and terminal callers retain their existing paths; the new submission predicate is optional. No protocol-message shape changes were found.
+
+My additional adversarial check was cross-session isolation. Actors, command queues, cancellation state and foreground errors are record/work-owned, rather than shared across sessions.
+
+## 3. Security and privacy delta
+
+No credential, authentication, authorisation or third-party-personal-data delta identified. Test credentials are synthetic. The changed code does not introduce a new access path to protected assets.
+
+## 4. Verification adequacy
+
+Reviewed the new behavioural tests, real-session wire harness, saved passing output, requirement reports, live-QA reports, evidence checkers and selected failing mutation/baseline outputs.
+
+The tests exercise meaningful effects: model-visible messages, queued work, restored tools, mode/state notifications, cost-cap errors and subsequent session usability. The negative controls demonstrate failures for premature continuation, blocked pause, withdrawn-objective leakage and lost objectives around compaction.
+
+The change folder contains no `repairs.md`.
+
+Note: I ran no checks. Saved feature output records 70 passing tests at `263282a792`; applicability to the reviewed head relies on the brief’s statement that subsequent changes were confined to specifications and evidence. Live QA covers protocol v1; real-session wire tests cover v2. These are review limitations, not substantiated delivery defects.
+
+## 5. Final verdict
+
+No blockers or additional implementation defects substantiated. The accepted client-mode and session-move residuals remain as documented.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Goal-command preparation and cancellation in one session must not block or mutate another session sharing the ACP connection.
+  positive_witness: Session B answers normally while session A prepares an objective; pausing B leaves A's goal unchanged.
+  negative_control: A connection-global queue or admission set delays B or withdraws A's objective when B is paused.
+  observable: Independently attributed transcript entries, goal snapshots and protocol responses for both session ids.
+  boundary: ACP session-record routing and per-foreground command ownership.
+END-REVIEW-TRAILER

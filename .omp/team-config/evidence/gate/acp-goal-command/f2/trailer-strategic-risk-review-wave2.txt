@@ -1,0 +1,51 @@
+### 1. Architecture and seams
+
+The approach holds up: command semantics remain in `GoalHostController`; ACP ownership, cancellation and mode selection remain in `AcpGoalActor`.
+
+The critical seams are:
+- Surfaces → admission: arrival-time mode generation and cancellation.
+- Builtin → actor: ordered effects and refusal.
+- Actor → session: continuation reservations and final `canSubmit` checks.
+- Session → foreground: admission, streaming and quiescent completion.
+
+No prohibited scope expansion was found.
+
+### 2. Consistency and simplification
+
+The shared submission helper avoids separate prompt/steering implementations. The additional admission state represents meaningful concurrency distinctions rather than obvious duplication.
+
+**Note N1 — the shared hook promises slightly more than it guarantees.**  
+`agent-session-types.ts:595–599` describes `canSubmit` as checked immediately before queuing. However, `agent-session.ts:13884` checks it before the aside branch awaits `#sessionGenerationChanged` at `13904`. Ownership can change during that await before insertion.
+
+Nonblocking: the current production caller, `acp-agent.ts:1774–1775`, uses `"steer"`, not `"aside"`. For future reuse, either restrict the documented contract or recheck after the aside await.
+
+### 3. Most damaging failure mode
+
+The greatest risk is autonomous work—and spending—continuing after Stop, pause or replacement withdrew its authority.
+
+The changed paths address this through stopped admissions, compensating pauses, superseded first turns and admission-time ownership checks. The supplied real-session tests meaningfully exercise delayed attachment preparation, replacement ordering and post-Stop background delivery. No blocker was substantiated.
+
+### 4. What line-level reading misses
+
+- V1 prompts implicitly cancel a running turn; v2 prompts join it. Identical command text therefore has different preconditions.
+- “Goal selected,” “goal enabled” and “foreground open” are separate states.
+- Clearing the cancellation latch matters beyond immediate streaming: it also permits later background-result delivery.
+- A command acknowledgement is not proof its residual objective reached the model.
+- Fake-session coverage alone cannot establish queue ordering; the real-session wire tests are important.
+
+Reviewed the complete supplied diff, pinned plan and QA matrix, with targeted reads of surrounding controller/session code. No commands or tests were run. Reported QA results were supplied evidence, not independently reproduced.
+
+REVIEW-TRAILER-v1
+invocation: strategic-risk-review
+sections_covered: 1,2,3,4
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Transport acknowledgement and transcript insertion must remain independent events.
+  positive_witness: A v2 goal command receives its acknowledgement while only its admitted objective becomes a user transcript entry.
+  negative_control: A command acknowledgement alone creates a user entry or permits a withdrawn residual objective to appear later.
+  observable: Correlate wire responses, user transcript entries and model-call contexts.
+  boundary: ACP surface acknowledgement versus AgentSession admission and persistence.
+END-REVIEW-TRAILER

@@ -1,0 +1,47 @@
+## 1. Goal and behavioural contract
+
+The implementation connects both commands to the existing goal controller, preserves per-session availability, and handles the specified Stop, mode-change and replacement ordering. One additional lifecycle failure blocks completion.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Blocker B1: **P2 — admitted-but-undispatched goal commands leave the foreground open.** At `packages/coding-agent/src/modes/acp/acp-agent.ts:1731`, the new path assumes `admitted && await run` guarantees a subsequent `agent_end`. **Trigger/preconditions:** an idle session has reached its configured `session.maxCost`, and the user sends `/goal <objective>` or `/guided-goal`. **Code-traced failure [INFERENCE]:** `AgentSession` calls `onPromptAdmitted` at `agent-session.ts:12982`, then refuses the request at `:12991-12992`. Without `throwOnDrop`, dispatch still resolves `true` (`:12467-12478`). No agent turn starts, but the ACP branch returns without invoking its quiescence waiter. Consequently, v1 receives no prompt completion and v2 remains running; `/goal` also leaves an active goal whose objective never ran. This violates the gate’s requirement against wedged sessions. Damage is reversible with Stop. **Fix direction:** propagate residual-prompt drops—such as through `throwOnDrop: true`—and terminate the owning foreground through the existing error/drop handling.
+
+**Class:** conflating prompt admission/boolean completion with actual dispatch. **Sites audit:** repository-wide search for `residualAgentInvoked`, `if (!agentInvoked)`, `if (admitted && (await run))`, and `throwOnDrop: true`, plus LSP references to `#submitGoalPrompt`, found:
+- **New affected site:** `acp-agent.ts:1731`, shared by both commands and protocols.
+- **PRE-EXISTING / OUT-OF-SCOPE analogues:** `acp-agent.ts:1626,1687`.
+- The steering caller at `:2320` arms a quiescence waiter in its caller’s `finally`; RPC supplies `throwOnDrop: true` at `rpc-mode.ts:2550`.
+
+The class remains open at the new site; no second introduced instance was found.
+
+Otherwise, the cross-module wiring reuses existing mechanisms without introducing another controller or changing protocol message shapes.
+
+## 3. Security and privacy delta
+
+No credential, authentication, authorization or third-party-data delta identified. B1 does not bypass the cost cap: the provider request remains refused.
+
+## 4. Verification adequacy
+
+Reviewed the changed tests, real-session wire harness, F1 reports, recorded RED runs, mutation controls and evidence checkers. The retained head artifact records **29 passing feature tests**. No `repairs.md` is present.
+
+The tests exercise meaningful turn ordering and wire behavior, but omit residual-prompt refusal after `onPromptAdmitted`. The existing usage-preflight test at `acp-v2.test.ts:558` covers an ordinary prompt, not the new locally acknowledged command path.
+
+Add real-session regression coverage for B1 on both protocols, asserting zero provider calls, terminal foreground completion and continued session usability. I ran no tests or commands.
+
+## 5. Final verdict
+
+Merge is blocked by B1.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: FAIL
+blockers: B1
+adversarial_criteria:
+- invariant: A session.maxCost refusal of a goal command's residual prompt must remain a terminal submission refusal despite the command already being acknowledged.
+  positive_witness: Required outcome: zero provider calls, no persisted residual user message, and terminal foreground completion reporting the refusal.
+  negative_control: Treating early admission plus prompt() resolving true as successful dispatch leaves the foreground running indefinitely and MUST fail.
+  observable: Provider-call count, persisted user entries, v1 prompt completion, and v2 terminal state.
+  boundary: ACP command lifecycle across AgentSession pre-dispatch policy enforcement.
+END-REVIEW-TRAILER

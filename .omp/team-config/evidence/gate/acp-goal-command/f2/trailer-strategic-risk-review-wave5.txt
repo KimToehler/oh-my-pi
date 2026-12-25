@@ -1,0 +1,38 @@
+Blocker B1: **High — ordinary v2 prompts can overtake a goal’s first turn.**
+- **Trigger/preconditions:** Send `/goal Ship X` with an image, then ordinary guidance while that image is still being prepared.
+- **Evidence:** `acp-agent.ts:1714` immediately reports the goal command’s outcome, releasing v2’s prompt queue (`acp-surface-v2.ts:264`). The following ordinary prompt reaches `session.prompt` without waiting for the objective’s admission (`acp-agent.ts:1664–1678`). Image preparation precedes the session’s streaming claim (`agent-session.ts:12316–12348,12972`), so the image-free guidance can start first.
+- **Impact:** The model receives guidance before the objective and its attachment, violating “An objective command starts the goal in its own prompt.” This is reversible locally, but the wrong model turn has already run.
+- **class:** First-turn ordering bypass.
+- **single instance:** The shared ACP v2 goal-command submission seam serves both objective and guided commands. Traced both surface callers through LSP references; searched `holdGoalPrompt`, `goalPromptsSettled`, and `runPromptOrCommand` throughout `packages/coding-agent/src`. V1 serializes whole prompt requests.
+- **Fix direction:** Gate ordinary model-bound submissions behind an outstanding goal first-turn admission, while allowing goal controls and Stop to bypass that gate. Add a real-session test using the existing image-preparation gate: send the objective, send ordinary guidance, release preparation, and assert objective-first transcript order.
+
+### 1. Architecture and seams
+The controller/actor split remains sound: the shared controller owns goal semantics; the ACP actor owns client selection, ordering and cancellation; surfaces own protocol lifecycle. `canSubmit` closes the attachment-preparation race without changing callers that omit it.
+
+The remaining seam defect is between immediate command acknowledgement and subsequent ordinary prompt admission: continuation ordering is protected, but user-message ordering is not.
+
+### 2. Consistency and complexity
+**Non-blocking note:** Prompt and steering paths duplicate admission, release and failure orchestration (`acp-agent.ts:1699–1788,2318–2354`). The shared submission helper limits divergence, but the surrounding lifecycle remains difficult to audit. No separate correctness failure is substantiated here.
+
+### 3. Highest-impact production failure
+Continuing work after Stop—or submitting an objective twice—would hurt most. The ownership checks, compensating pause, submission predicate and supplied race tests address those paths substantially. Cost-cap refusal also has explicit lifecycle handling. B1 leaves an uncovered way to start the wrong first turn.
+
+### 4. What line-level reading misses
+The v2 acknowledgement changes when another request may enter, before attachments are ready. Individual functions look reasonable; their composition permits overtaking. The added matrix exercises later goal commands and Stop, but not ordinary guidance during first-turn preparation.
+
+Reviewed the supplied diff, complete plan copy and relevant callers/session machinery. No commands, tests or network requests were run; verification totals remain supplied evidence.
+
+REVIEW-TRAILER-v1
+invocation: strategic-risk-review
+sections_covered: 1,2,3,4
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: FAIL
+blockers: B1
+adversarial_criteria:
+- invariant: Ordinary guidance cannot reach the model before the outstanding objective that established its goal.
+  positive_witness: An image-bearing objective is admitted before later image-free guidance.
+  negative_control: Guidance starts a model turn while the earlier objective remains in image preparation.
+  observable: Ordered user transcript entries and the messages supplied to each model request.
+  boundary: ACP v2 prompt dispatch into the real AgentSession.
+END-REVIEW-TRAILER

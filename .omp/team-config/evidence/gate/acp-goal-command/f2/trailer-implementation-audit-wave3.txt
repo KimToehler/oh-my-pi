@@ -1,0 +1,43 @@
+## 1. Goal and behavioural contract
+
+The implementation connects ACP v1/v2 to the shared goal controller, preserves RPC/terminal paths, and aligns command availability with Goal mode. One successful-pause path fails to withdraw an earlier objective.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Blocker B1: **High — successful pause can still submit a pending objective.** `packages/coding-agent/src/modes/acp/acp-goal.ts:429-432` returns early when Goal remains selected but its state is already paused, bypassing withdrawal at line 441. **Trigger/preconditions:** during a running goal, a v2 replacement objective waits on image preparation; the running agent invokes the supported `goal pause` operation (`src/goals/tools/goal-tool.ts:97-99`); the client then sends `/goal pause`. **Impact:** [INFERENCE, static control-flow trace] the command confirms the pause, but the earlier admission remains owned and can submit its objective when preparation finishes—even after the original turn ends. This violates the pending-objective withdrawal contract and can cause another model request after confirmation. Session state is recoverable; request charges are not. **Fix direction:** perform successful-pause bookkeeping, including `#supersedeFirstTurns(admission)`, before this early return, or route it through the common successful-command path.
+
+**Class:** early successful return bypassing pending-first-turn invalidation.  
+**Sites:** repository-wide search `#supersedeFirstTurns|A Stop paused the goal`, excluding evidence directories, found only `acp-goal.ts:430,441,462,471`. The ordinary command and guided paths perform invalidation; the already-paused branch is the single uncovered instance. The class remains open there.
+
+Otherwise, the composition is coherent: actor ownership reaches session admission, foreground reservations cover asynchronous preparation, steered commands release their lane at admission, and deferred failures reach the owning foreground. No protocol-message shape change was identified.
+
+## 3. Security and privacy delta
+
+No authentication, authorisation, credential, or third-party-data exposure change identified. B1 concerns control ordering and potentially unintended spending, not a new access path.
+
+## 4. Verification adequacy
+
+Reviewed source, supplied diff, specification/tasks, recorded head results, RED/control evidence, and QA reports. Tests meaningfully cover real-session queues, image preparation, cost-cap refusals, foreground lifecycle, and background delivery—not merely handler mocks.
+
+The missing interleaving is **tool-originated pause during pending objective preparation, followed by `/goal pause`**. Add a real-session regression proving the withdrawn objective never enters the transcript or starts another request after preparation resumes.
+
+No `repairs.md` exists. Recorded feature results show 34 passing tests; live reports cover objective completion, Stop/resume, steering, guided goals, and ordinary-mode regression. I did not execute checks or independently reproduce B1.
+
+## 5. Final verdict
+
+One blocking correctness defect remains.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: FAIL
+blockers: B1
+adversarial_criteria:
+- invariant: Goal admission and foreground reservations remain isolated between two sessions sharing one ACP connection.
+  positive_witness: Stopping session A leaves session B able to admit its prepared objective exactly once and finish normally.
+  negative_control: Stopping A drops B's objective, changes B's mode, or leaves B's foreground permanently reserved.
+  observable: Session-tagged state updates, transcript entries, and model requests distinguish independent completion from cross-session interference.
+  boundary: ACP per-session actor, admission, and foreground state.
+END-REVIEW-TRAILER
