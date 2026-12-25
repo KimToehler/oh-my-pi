@@ -1,0 +1,29 @@
+row: riskiest-edge
+head: 7c95053565ed7eb0150ba69583199549d17d5e93
+$ bun scripts/install-team-config.ts 
+exit: 0
+stdout:
+Team config → <home>/.omp/agent
+  added (518): …
+  seeded (1): config.yml
+
+stderr:
+
+$ bun scripts/install-team-config.ts --with-profile
+exit: 2
+stdout:
+
+stderr:
+Unknown option '--with-profile'
+Arguments: --with-profile
+
+Usage: bun scripts/install-team-config.ts [--with-profiles | --help]
+
+Installs the team config of this checkout into the active omp agent directory.
+
+  --with-profiles  also update the default agent directory and every profile that already holds the team config
+  -h, --help       print this text and install nothing
+
+ok: --with-profile refused
+ok: installed directory byte-identical
+verdict: PASS
