@@ -1,0 +1,19 @@
+RED: goal-first-turn echo, the committed tests of 312e1dee7a on the code before the fix
+Source under packages/coding-agent/src: equal to 5eb19aab54 (tree 054a21bbd3)
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-v2.test.ts -t "goal-first-turn echo:"
+exit code: 1
+error: expect(received).toBeGreaterThan(expected)
+Expected: > 9
+Received: 8
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2558:29)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1972:92)
+(fail) goal commands > goal-first-turn > goal-first-turn echo: Waiting message is answered before it is echoed (a v2 prompt) [236.63ms]
+error: expect(received).toBeGreaterThan(expected)
+Expected: > 15
+Received: 14
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2558:29)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1972:92)
+(fail) goal commands > goal-first-turn > goal-first-turn echo: Waiting message is answered before it is echoed (a v2 prompt during a run) [30.94ms]
+ 0 pass
+ 2 fail
+Ran 2 tests across 1 file. [657.00ms]

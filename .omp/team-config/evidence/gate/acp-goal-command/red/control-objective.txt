@@ -1,0 +1,25 @@
+Negative control: the residual objective is submitted a second time after session.prompt
+Test: goal-command objective: Objective creates the goal and runs once
+HEAD: 93b513fd1f
+Source change:
+--- a/packages/coding-agent/src/modes/acp/acp-agent.ts
++++ b/packages/coding-agent/src/modes/acp/acp-agent.ts
+@@ -1779,6 +1779,7 @@
+ 			},
+ 		});
+ 		run.then(() => admission.resolve(false), admission.reject);
++		void run.then(() => record.session.prompt(prompt, { streamingBehavior: "steer" }));
+ 		return { admitted: await admission.promise, run };
+ 	}
+ 
+
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-agent.test.ts packages/coding-agent/test/acp-v2.test.ts -t "goal-command objective: Objective creates the goal and runs once"
+exit code: 1
+error: expect(received).toEqual(expected)
++   "Ship feature X",
+- Expected  - 0
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-agent.test.ts:7883:33)
+(fail) ACP agent > ACP Goal mode > goal commands > goal-command objective: Objective creates the goal and runs once [15.53ms]
+ 0 pass
+ 1 fail

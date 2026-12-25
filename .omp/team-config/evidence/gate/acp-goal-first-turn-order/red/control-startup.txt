@@ -1,0 +1,103 @@
+Negative control: the session does not ask again before the turn starts
+Tests: goal-first-turn startup: Pause while the first turn starts
+HEAD: f47b67a392
+Source change (undone afterwards):
+--- a/packages/coding-agent/src/session/agent-session.ts
++++ b/packages/coding-agent/src/session/agent-session.ts
+@@ -13216,5 +13216,5 @@ export class AgentSession implements SettingsScope, AgentViewSession {
+ 			}
+ 			// Synchronous from here to dispatch: the caller cannot withdraw the prompt after this.
+-			if (options?.canSubmit?.() === false) {
++			if (false) {
+ 				// Only this prompt is called off; what was to accompany it goes with the next one.
+ 				this.#pendingNextTurnMessages = [...nextTurnMessages, ...this.#pendingNextTurnMessages];
+
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-v2.test.ts -t "goal-first-turn startup: Pause while the first turn starts"
+exit code: 1
+error: expect(received).toEqual(expected)
+  [
+    "hi",
++   "Ship feature Y",
+    "guidance",
+  ]
+- Expected  - 0
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2551:26)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1974:92)
+(fail) goal commands > goal-first-turn > goal-first-turn startup: Pause while the first turn starts (a v1 prompt) [63.02ms]
+error: expect(received).toEqual(expected)
+  [
+    "hi",
++   "Ship feature Y",
+    "guidance",
+  ]
+- Expected  - 0
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2551:26)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1974:92)
+(fail) goal commands > goal-first-turn > goal-first-turn startup: Pause while the first turn starts (a v2 prompt) [199.37ms]
+ 0 pass
+ 2 fail
+Ran 2 tests across 1 file. [623.00ms]
+----
+Negative control: the memory backend is not told that the turn was withdrawn
+Tests: goal-first-turn startup: Pause while the first turn starts
+HEAD: f47b67a392
+Source change (undone afterwards):
+--- a/packages/coding-agent/src/session/agent-session.ts
++++ b/packages/coding-agent/src/session/agent-session.ts
+@@ -13219,5 +13219,4 @@ export class AgentSession implements SettingsScope, AgentViewSession {
+ 				// Only this prompt is called off; what was to accompany it goes with the next one.
+ 				this.#pendingNextTurnMessages = [...nextTurnMessages, ...this.#pendingNextTurnMessages];
+-				preparation.withdraw?.();
+ 				return false;
+ 			}
+
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-v2.test.ts -t "goal-first-turn startup: Pause while the first turn starts"
+exit code: 1
+error: expect(received).toContain(expected)
+Expected to contain: "A recalled memory changed."
+Received: "[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"hi\"}],\"attribution\":\"user\",\"timestamp\":1798206353045},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"reply 0\"}],\"api\":\"mock\",\"provider\":\"anthropic\",\"model\":\"claude-sonnet-4-5\",\"usage\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"totalTokens\":0,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798206353062,\"errorId\":0,\"duration\":0.9838340000000017,\"completedAt\":1798206353063,\"contextSnapshot\":{\"promptTokens\":0,\"nonMessageTokens\":1,\"toolSchemaTokens\":0,\"compactionEpoch\":0}},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"guidance\"}],\"steering\":true,\"attribution\":\"user\",\"timestamp\":1798206353074}]"
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2554:29)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1974:92)
+(fail) goal commands > goal-first-turn > goal-first-turn startup: Pause while the first turn starts (a v1 prompt) [63.31ms]
+error: expect(received).toContain(expected)
+Expected to contain: "A recalled memory changed."
+Received: "[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"hi\"}],\"attribution\":\"user\",\"timestamp\":1798206353267},{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"reply 0\"}],\"api\":\"mock\",\"provider\":\"anthropic\",\"model\":\"claude-sonnet-4-5\",\"usage\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"totalTokens\":0,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"stop\",\"timestamp\":1798206353268,\"errorId\":0,\"duration\":0.28204200000004676,\"completedAt\":1798206353268,\"contextSnapshot\":{\"promptTokens\":0,\"nonMessageTokens\":1,\"toolSchemaTokens\":0,\"compactionEpoch\":0}},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"guidance\"}],\"attribution\":\"user\",\"timestamp\":1798206353272},{\"role\":\"developer\",\"content\":[{\"type\":\"text\",\"text\":\"a note for the next turn\"}],\"attribution\":\"agent\",\"timestamp\":1798206353268}]"
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2554:29)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1974:92)
+(fail) goal commands > goal-first-turn > goal-first-turn startup: Pause while the first turn starts (a v2 prompt) [194.38ms]
+ 0 pass
+ 2 fail
+Ran 2 tests across 1 file. [598.00ms]
+----
+Negative control: the messages kept for the withdrawn turn are not given back
+Tests: goal-first-turn startup: Pause while the first turn starts
+HEAD: f47b67a392
+Source change (undone afterwards):
+--- a/packages/coding-agent/src/session/agent-session.ts
++++ b/packages/coding-agent/src/session/agent-session.ts
+@@ -13218,5 +13218,4 @@ export class AgentSession implements SettingsScope, AgentViewSession {
+ 			if (options?.canSubmit?.() === false) {
+ 				// Only this prompt is called off; what was to accompany it goes with the next one.
+-				this.#pendingNextTurnMessages = [...nextTurnMessages, ...this.#pendingNextTurnMessages];
+ 				preparation.withdraw?.();
+ 				return false;
+
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-v2.test.ts -t "goal-first-turn startup: Pause while the first turn starts"
+exit code: 1
+error: expect(received).toHaveLength(expected)
+Expected length: 2
+Received length: 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2559:34)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1974:92)
+(fail) goal commands > goal-first-turn > goal-first-turn startup: Pause while the first turn starts (a v1 prompt) [65.57ms]
+error: expect(received).toHaveLength(expected)
+Expected length: 2
+Received length: 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2559:34)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1974:92)
+(fail) goal commands > goal-first-turn > goal-first-turn startup: Pause while the first turn starts (a v2 prompt) [205.97ms]
+ 0 pass
+ 2 fail
+Ran 2 tests across 1 file. [617.00ms]

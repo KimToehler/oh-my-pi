@@ -5,6 +5,7 @@
  * half); the v2 surface also creates agent-originated work for turns nobody
  * prompted.
  */
+import { AsyncLocalStorage } from "node:async_hooks";
 import type { AssistantMessage } from "@oh-my-pi/pi-ai";
 import * as AIError from "@oh-my-pi/pi-ai/error";
 import { stripRawHttpRequestDiagnostics } from "@oh-my-pi/pi-ai/utils/http-inspector";
@@ -18,6 +19,131 @@ import type { UsageStatistics } from "../../session/session-entries";
  * `agent_end` repeats the last loop's messages (the same array) when no loop ran after its pause.
  */
 export type LoopEndEvent = Extract<AgentSessionEvent, { type: "agent_end" | "agent_pause" }>;
+
+/** One thing the client sent, waiting for its turn in {@link ClientInputQueue}. */
+export interface ClientInput {
+	/** `/goal` or `/guided-goal`. */
+	goal: boolean;
+	/** The open work must not end before it is done. */
+	holdsWork: boolean;
+	/** A steered message: later ones queue behind it. */
+	message?: boolean;
+	/**
+	 * A v1 goal command waiting to become a prompt of its own. It needs the open work to end, so nothing behind it
+	 * holds that work.
+	 */
+	ownPrompt?: boolean;
+	start(): Promise<void>;
+	drop(): void;
+}
+
+/**
+ * Orders what a client sends into a session around its goal commands. Inputs start one at a time, in arrival order.
+ * While the first turn of a goal command is outstanding only goal commands start: the first turn is the goal's own,
+ * and a later input could reach the model before it or lose it (`/compact` starts with an abort). A Stop closes the
+ * queue and the session gets a new one, so nothing sent before it starts afterwards and nothing stuck blocks later input.
+ */
+export class ClientInputQueue {
+	readonly #waiting: ClientInput[] = [];
+	#running: ClientInput | undefined;
+	/** Goal commands from their start until their first turn has its place or they are done. */
+	readonly #firstTurns = new Set<symbol>();
+	#closed = false;
+	#changed = Promise.withResolvers<void>();
+
+	/** Whether an input sent now has to wait for a goal command sent before it. */
+	get goalPending(): boolean {
+		return this.#firstTurns.size > 0 || this.#running?.goal === true || this.#waiting.some(input => input.goal);
+	}
+
+	/** Whether a steered message sent now has to wait. */
+	get messageMustWait(): boolean {
+		return this.goalPending || this.#running?.message === true || this.#waiting.some(input => input.message);
+	}
+
+	/** Whether the open work must stay open for something in here. */
+	get holdsWork(): boolean {
+		return this.#firstTurns.size > 0 || this.hasWorkInput;
+	}
+
+	/** Whether an input that holds the work waits or runs. Nothing behind a goal command that needs the work's end does. */
+	get hasWorkInput(): boolean {
+		if (this.#running?.ownPrompt) return false;
+		if (this.#running?.holdsWork) return true;
+		const end = this.#waiting.findIndex(input => input.ownPrompt);
+		return (end < 0 ? this.#waiting : this.#waiting.slice(0, end)).some(input => input.holdsWork);
+	}
+
+	/** Runs `run` in turn; rejects as cancelled when a Stop came first. */
+	add<T>(kind: Omit<ClientInput, "start" | "drop">, run: (input: ClientInput) => Promise<T>): Promise<T> {
+		const result = Promise.withResolvers<T>();
+		const drop = () => result.reject(RequestError.requestCancelled());
+		if (this.#closed) {
+			drop();
+			return result.promise;
+		}
+		const input: ClientInput = {
+			...kind,
+			drop,
+			// Another request's end may start this input: it still belongs to its own, whose response it may wait for.
+			start: AsyncLocalStorage.bind(async () => {
+				try {
+					result.resolve(await run(input));
+				} catch (error) {
+					result.reject(error);
+				}
+			}),
+		};
+		this.#waiting.push(input);
+		void this.#advance();
+		return result.promise;
+	}
+
+	/** Announce a goal command's first turn; call the result once it has its place or will not come. Idempotent. */
+	holdFirstTurn(): () => void {
+		const hold = Symbol("acp-goal-first-turn");
+		this.#firstTurns.add(hold);
+		return () => {
+			if (!this.#firstTurns.delete(hold)) return;
+			this.#notify();
+			void this.#advance();
+		};
+	}
+
+	/** Whether a goal command's first turn has no place yet. */
+	get firstTurnOutstanding(): boolean {
+		return this.#firstTurns.size > 0;
+	}
+
+	/** Drop everything that has not started. */
+	close(): void {
+		this.#closed = true;
+		for (const input of this.#waiting.splice(0)) input.drop();
+		this.#notify();
+	}
+
+	/** Resolves once no input that holds the work waits or runs. */
+	async workInputsDone(): Promise<void> {
+		while (this.hasWorkInput) await this.#changed.promise;
+	}
+
+	async #advance(): Promise<void> {
+		if (this.#running) return;
+		const next = this.#firstTurns.size > 0 ? this.#waiting.findIndex(input => input.goal) : 0;
+		const [input] = next < 0 ? [] : this.#waiting.splice(next, 1);
+		if (!input) return;
+		this.#running = input;
+		await input.start();
+		this.#running = undefined;
+		this.#notify();
+		void this.#advance();
+	}
+
+	#notify(): void {
+		this.#changed.resolve();
+		this.#changed = Promise.withResolvers();
+	}
+}
 
 export type ForegroundOrigin = "prompt" | "agent";
 
@@ -58,14 +184,6 @@ export type ForegroundWork = {
 	 */
 	quiescenceWait: Promise<void> | undefined;
 	/**
-	 * Serializes builtin slash commands steered into this work (`/compact`,
-	 * `/model`, …): each starts after the previous one finished. Owned by the
-	 * work, so a command stuck in a cancelled work never blocks a later one.
-	 */
-	builtinSteerLane: Promise<void>;
-	/** Steered builtins admitted into this work that have not finished yet; holds the work open. */
-	pendingBuiltinSteers: number;
-	/**
 	 * Failure of the work's own command, kept when a steered builtin already
 	 * armed the quiescence waiter: that waiter fails the work with it once
 	 * the work the steered command started has finished.
@@ -96,8 +214,6 @@ export function createForegroundWork(origin: ForegroundOrigin, usageBaseline: Us
 		usageBaseline,
 		lastAgentEnd: undefined,
 		quiescenceWait: undefined,
-		builtinSteerLane: Promise.resolve(),
-		pendingBuiltinSteers: 0,
 		deferredError: undefined,
 		pendingInteractions: 0,
 		runningTools: new Set(),
@@ -134,14 +250,15 @@ export type AcpQuiescenceHost = {
 	readonly session: AgentSession;
 	readonly pendingSteers: number;
 	readonly goal: { readonly continuationPending: boolean };
+	readonly inputs: { readonly holdsWork: boolean };
 };
 
 /**
  * True when nothing can still produce output for the open foreground work: no run is
  * live or admitted, no tracked post-prompt work (queued-message drain, idle
  * yield flush, retry, compaction continuation) is scheduled, no owner-scoped
- * background work can wake the session, and no steer or steered builtin
- * command is still being admitted or run.
+ * background work can wake the session, and no steer, steered builtin
+ * command or goal command's first turn is still being admitted or run.
  *
  * `queuedMessageCount` is deliberately not consulted: it also counts hidden
  * next-turn context (e.g. `/tan`'s dispatch breadcrumb) and interrupt-held
@@ -159,7 +276,7 @@ export function isAcpSessionQuiescent(
 	return (
 		host.pendingSteers === 0 &&
 		!host.goal.continuationPending &&
-		work.pendingBuiltinSteers === 0 &&
+		!host.inputs.holdsWork &&
 		!session.isStreaming &&
 		!session.hasAdmittedSubmission &&
 		!session.hasPostPromptWork &&

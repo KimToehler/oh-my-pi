@@ -42,7 +42,7 @@ import type { ConfiguredThinkingLevel } from "../../utils/render-utils";
 import type { AcpDisplayTerminals } from "./acp-display-terminals";
 import type { AcpEventMapperOptions } from "./acp-event-mapper";
 import type { AcpGoalActor } from "./acp-goal";
-import type { ForegroundOrigin, ForegroundWork, PromptTurnState } from "./acp-foreground";
+import type { ClientInputQueue, ForegroundOrigin, ForegroundWork, PromptTurnState } from "./acp-foreground";
 
 /** One form-mode elicitation: a property schema the client renders and answers. */
 export type FormElicitation = {
@@ -116,6 +116,8 @@ export type ManagedSessionRecord = {
 	/** v2: last `state_update` sent, so identical consecutive states are suppressed. Unused by v1. */
 	lastEmittedState: v2.StateUpdate["state"] | undefined;
 	promptQueue: PromptQueueState;
+	/** Order of client input around goal commands; replaced by a Stop. */
+	inputs: ClientInputQueue;
 	liveMessageId: string | undefined;
 	liveMessageProgress: { textEmitted: boolean; thoughtEmitted: boolean } | undefined;
 	toolArgsById: Map<string, unknown>;
@@ -226,6 +228,16 @@ export interface AcpWireV2 extends AcpWire {
 	sessionSetup: { configOptions: v2.SessionConfigOption[]; availableCommands: v2.AvailableCommand[] };
 }
 
+/** How a surface hands a prompt to the core; see {@link AcpSurfaceHost.runPromptOrCommand}. */
+export interface PromptOrCommandOptions {
+	ownsForeground?: boolean;
+	onSubmissionOutcome?: (outcome: SubmissionOutcome) => void;
+	/** `record.goal.modeGeneration` when the prompt arrived, before it waited behind an earlier one. */
+	modeGeneration: number;
+	/** Marked when a Stop lands before the prompt starts; only a surface that starts prompts regardless passes it. */
+	cancellation?: PromptDispatchCancellation;
+}
+
 /** Core operations a surface may call; implemented by `AcpAgent` over its private state. */
 export interface AcpSurfaceHost {
 	readonly connection: AgentSideConnection;
@@ -244,7 +256,7 @@ export interface AcpSurfaceHost {
 		record: ManagedSessionRecord,
 		text: string,
 		images: AgentImageContent[],
-		options?: { ownsForeground?: boolean; onSubmissionOutcome?: (outcome: SubmissionOutcome) => void },
+		options: PromptOrCommandOptions,
 	): Promise<void>;
 	/** Wait until every builtin steered into `work` ran; see `AcpAgent##awaitSteeredBuiltins`. */
 	awaitSteeredBuiltins(
@@ -259,6 +271,17 @@ export interface AcpSurfaceHost {
 	/** Resolves once the update handlers in flight right now have delivered. */
 	waitForUpdateDeliveries(record: ManagedSessionRecord): Promise<void>;
 	/** Idempotent cancel of `work`; the returned barrier is its cleanup. */
+	/** Whether a prompt is `/goal` or `/guided-goal`. */
+	isGoalCommand(blocks: Parameters<AcpSurfaceHost["convertPromptBlocks"]>[0]): boolean;
+	/** Run a goal command sent as a prompt inside the open turn `turn`; never rejects. */
+	runGoalCommandInside(
+		record: ManagedSessionRecord,
+		turn: PromptTurnState,
+		blocks: Parameters<AcpSurfaceHost["convertPromptBlocks"]>[0],
+		modeGeneration: number,
+	): Promise<void>;
+	/** A Stop: nothing the client sent before it and that has not started may start any more. */
+	dropWaitingInput(record: ManagedSessionRecord): void;
 	beginCancelCleanup(record: ManagedSessionRecord, work: ForegroundWork): Promise<void>;
 	closeSession(sessionId: string, record: ManagedSessionRecord): Promise<void>;
 	buildConfigOptions(record: ManagedSessionRecord): SessionConfigOption[];

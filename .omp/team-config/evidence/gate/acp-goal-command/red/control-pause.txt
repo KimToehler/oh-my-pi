@@ -1,0 +1,25 @@
+Negative control: Goal stays selected after the pause
+Test: goal-command pause: Pause, then an ordinary message
+HEAD: 93b513fd1f
+Source change:
+--- a/packages/coding-agent/src/modes/acp/acp-goal.ts
++++ b/packages/coding-agent/src/modes/acp/acp-goal.ts
+@@ -450,7 +450,7 @@
+ 	/** The client's selection follows a goal command that succeeded, as it follows the mode selector. */
+ 	#selectAfterCommand(sub: GoalSubcommand | undefined, result: GoalCommandResult): void {
+ 		if (result.prompt !== undefined || sub === "resume") this.#selected = true;
+-		else if (sub === "pause" || sub === "drop") this.#selected = false;
++		else if (sub === "drop") this.#selected = false;
+ 		else return;
+ 		this.#objectivePending = false;
+ 	}
+
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-agent.test.ts packages/coding-agent/test/acp-v2.test.ts -t "goal-command pause: Pause, then an ordinary message"
+exit code: 1
+error: expect(received).toBe(expected)
+Expected: "default"
+Received: "goal"
+      at <anonymous> (packages/coding-agent/test/acp-agent.test.ts:8280:54)
+(fail) ACP agent > ACP Goal mode > goal commands > goal-command pause: Pause, then an ordinary message [14.35ms]
+ 0 pass
+ 1 fail

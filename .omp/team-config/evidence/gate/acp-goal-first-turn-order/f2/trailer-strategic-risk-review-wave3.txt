@@ -1,0 +1,51 @@
+No substantiated blockers found.
+
+### 1. Architecture and cross-module seams
+
+The architecture holds up: one session-level input queue orders delivery, while `AcpGoalActor` retains ownership of goal and mode mutations.
+
+The important seams are handled explicitly:
+
+- **Surfaces → queue:** v1 distinguishes a new owning prompt from a goal command joining an outstanding first turn; v2 preserves each queued request’s asynchronous context.
+- **Goal actor → session:** admission remains withdrawable until the objective is queued or inserted, with a final `canSubmit` check after turn setup and any overlapping run.
+- **Session → memory backend:** withdrawing a prepared turn returns its one-time memory notice to the originating backend rather than carrying it across a backend change.
+- **Queue → foreground settlement:** first-turn holds prevent premature settlement; own-prompt entries avoid making the older foreground wait on its successor.
+
+### 2. Inconsistency and simplification
+
+Two non-blocking notes:
+
+- **Stale scope description:** `openspec/changes/acp-goal-first-turn-order/proposal.md:29` says the goal actor and session do not change. Subsequent fixes change both and extend the memory-preparation contract. Update the impact description. This does not block because the final design and fix tasks describe those changes.
+- **Avoidable allocation:** `packages/coding-agent/src/modes/acp/acp-foreground.ts:73-74` copies the waiting prefix before checking `holdsWork`. A scan stopping at the first `ownPrompt` would avoid the allocation. This does not block: no incorrect result or material performance failure is demonstrated.
+
+The shared `#submitGoalPrompt` appropriately centralizes admission and refusal handling; the different owning-prompt and steered-command settlement paths remain justified.
+
+### 3. Most damaging production failure
+
+The highest-impact failure would be starting withdrawn work—and spending money—after Stop or a confirmed pause/replacement.
+
+The reviewed code addresses this through queue replacement on Stop, actor ownership checks, session-generation fencing, and the final pre-dispatch check. The real-session tests exercise preparation, startup, overlapping runs, refusal, and subsequent usability. Inspected negative-control records demonstrate failures when the startup preservation or v1 joining protection is removed.
+
+### 4. What line-level reading misses
+
+Two essential properties emerge only across layers:
+
+- A queued v2 request must retain **its own response barrier**, even when another request’s completion starts it. `AsyncLocalStorage.bind` and the wire-level echo assertions cover that dependency.
+- Withdrawing an objective must not silently consume accompanying next-turn context or memory-change notices. The session restoration and backend withdrawal contract must work together; neither file alone establishes correctness.
+
+I inspected the supplied diffs, relevant source and controller paths, test implementations, selected F1 reports, the recorded 142-test passing output, and selected negative controls. I executed no commands or checks. Accepted residual risks remain as specified, particularly preparation that requires Stop to release waiting input and the explicitly excluded v2 skill/residual-prompt ordering race.
+
+REVIEW-TRAILER-v1
+invocation: strategic-risk-review
+sections_covered: 1,2,3,4
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: A queued request must retain its own transport response barrier regardless of which request starts it.
+  positive_witness: Request B is echoed only after response B, even when completion of request A starts B.
+  negative_control: B borrows A's response barrier and its user_message precedes response B.
+  observable: Wire-frame indices place response B before the single echo bearing B's returned message id.
+  boundary: ClientInputQueue asynchronous context to ACP v2 transport emission.
+END-REVIEW-TRAILER

@@ -1,0 +1,92 @@
+RED for task 4.1, on the code before the fix
+Source under packages/coding-agent/src: equal to 1793135f99
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-v2.test.ts -t "goal-command order:"
+exit code: 1
+
+bun test v1.5.0 (9749a871a)
+
+packages/coding-agent/test/acp-v2.test.ts:
+1651 |     await h.client.notify("session/cancel", { sessionId });
+1652 |     idle.resolve();
+1653 |     await command;
+1654 |     await eventLoopTurns(40);
+1655 |
+1656 |     expect(session.goalModeState).toBeUndefined();
+                                       ^
+error: expect(received).toBeUndefined()
+
+Received: {
+  enabled: true,
+  mode: "active",
+  goal: {
+    id: "1601c6a189063847",
+    objective: "Ship feature X",
+    status: "active",
+    tokenBudget: undefined,
+    tokensUsed: 0,
+    timeUsedSeconds: 0,
+    createdAt: 1798146700836,
+    updatedAt: 1798146700836,
+  },
+}
+
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1656:33)
+(fail) goal commands > goal-command order: Stop while a command waits for the plan model switch [154.50ms]
+1669 |       images.release();
+1670 |       if (protocol === "v1") expect(resultOf(await objective)).toMatchObject({ stopReason: "end_turn" });
+1671 |       else await waitForIdle(client, sessionId);
+1672 |       await eventLoopTurns(40);
+1673 |
+1674 |       expect(rig.modelCalls).toBe(0);
+                                 ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: 1
+
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1674:27)
+(fail) goal commands > goal-command order: Pause while the objective is prepared [47.33ms]
+1690 |     expect(stateNames(client, sessionId)).toEqual(["running"]);
+1691 |     rig.gate(0).release.resolve();
+1692 |     await waitForIdle(client, sessionId);
+1693 |     await eventLoopTurns(40);
+1694 |
+1695 |     expect(userTexts(session)).toEqual(["Ship feature Y"]);
+                                    ^
+error: expect(received).toEqual(expected)
+
+  [
+    "Ship feature Y",
++   "Ship feature X",
+  ]
+
+- Expected  - 0
++ Received  + 1
+
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1695:30)
+(fail) goal commands > goal-command order: Replace while the objective is prepared [23.81ms]
+1710 |     images.release();
+1711 |     await client.waitFor(() => rig.modelCalls > 0, "the resumed goal's turn", 2000);
+1712 |     await waitForIdle(client, sessionId);
+1713 |     await eventLoopTurns(40);
+1714 |
+1715 |     expect(userTexts(session)).toEqual([]);
+                                    ^
+error: expect(received).toEqual(expected)
+
+- []
++ [
++   "Ship feature X",
++ ]
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1715:30)
+(fail) goal commands > goal-command order: Resume after pausing an objective still in preparation [17.75ms]
+
+ 0 pass
+ 63 filtered out
+ 4 fail
+ 7 expect() calls
+Ran 4 tests across 1 file. [590.00ms]

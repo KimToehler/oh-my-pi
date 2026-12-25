@@ -1,0 +1,46 @@
+No substantiated blockers.
+
+### 1. Architecture and seams
+The change preserves the existing ownership structure: surfaces capture arrival state, `AcpGoalActor` serializes effects, `GoalHostController` owns command semantics, and `AgentSession` decides actual admission.
+
+The critical seams are covered coherently:
+- Stop/mode generations survive surface dispatch waits.
+- `canSubmit` rechecks ownership after attachment preparation.
+- `onPromptAdmitted` releases continuation holds.
+- Foreground reservations and deferred errors prevent premature success or permanently open prompts.
+
+### 2. Consistency and simplification
+Both prompt and explicit-steering paths share `#submitGoalPrompt`; availability also uses one predicate. I found no substantive duplicated implementation.
+
+**Nonblocking note:** `acp-goal.ts:189` exports the mutable `PromptAdmission` implementation as the command-admission type. A narrower capability interface would reduce coupling between dispatch and actor bookkeeping. This does not block: no incorrect mutation or resulting failure was demonstrated.
+
+### 3. Most damaging failure
+Continuing paid work after an acknowledged Stop or pause would hurt most. The implementation addresses both stages: compensating goal-state changes before admission, and rejecting stale first turns after asynchronous preparation.
+
+The supplied real-session tests meaningfully distinguish stopped, superseded, queued and already-running objectives. Cost-cap refusal also reaches the foreground error path rather than silently leaving it busy.
+
+### 4. What line-level reading misses
+Correctness depends on lifecycle composition:
+- Admission is not necessarily a started model turn.
+- Acknowledging a v2 command must not release its foreground protection.
+- A steered command must release its lane at admission, allowing a later pause during its turn.
+- v1 replacement prompts implicitly cancel; v2 prompts do not.
+
+The real-session tests are important because the fake only records queued steering rather than executing its lifecycle.
+
+Reviewed the supplied complete diff, pinned plan, and relevant controller/session/foreground paths. QA results are supplied evidence, not checks independently executed here. Live QA covers protocol v1; protocol-v2 confidence rests on the wire/real-session tests.
+
+REVIEW-TRAILER-v1
+invocation: strategic-risk-review
+sections_covered: 1,2,3,4
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Withdrawn work cannot regain execution rights when delayed attachment preparation finishes.
+  positive_witness: A later pause is confirmed, the delayed objective never reaches the model, and the foreground settles.
+  negative_control: Releasing delayed attachments after the pause starts the withdrawn objective or leaves the foreground permanently busy.
+  observable: Model-call count, transcript user entries, goal status, and terminal response or idle state.
+  boundary: ACP wire through real AgentSession admission and foreground settlement.
+END-REVIEW-TRAILER

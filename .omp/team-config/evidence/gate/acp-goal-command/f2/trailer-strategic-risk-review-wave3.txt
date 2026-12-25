@@ -1,0 +1,49 @@
+### 1. Architecture and seams
+
+The approach holds together: command effects remain serialized by `AcpGoalActor`, while the existing controller retains goal semantics and refusal wording.
+
+The important seams are covered:
+- Surfaces capture arrival-time mode/cancellation state.
+- The actor reserves ownership before commands wait.
+- `AgentSession.canSubmit` checks ownership after attachment preparation.
+- Admission releases continuation holds; foreground quiescence determines completion.
+- Command availability and Goal-mode availability share one predicate.
+
+The supplied diff stays within the plan’s scope; I found no substantiated blocker.
+
+### 2. Consistency and complexity
+
+The shared `#submitGoalPrompt` avoids duplicating admission/error handling between prompted and steered commands. Separate foreground-ownership paths are justified by v1/v2 semantics.
+
+**Note — test-double fidelity:** `acp-test-harness.ts:370–393` returns successfully when `canSubmit` refuses and only records queued steering. It therefore cannot establish real queue-draining or rejection semantics. This does not block: the supplied real-session tests exercise those boundaries. Keep future concurrency proofs in that rig.
+
+A future simplification candidate is the expanding mutable state on `PromptAdmission`, now also exposed as `AcpGoalCommandAdmission`. No current correctness defect follows from it.
+
+### 3. Most damaging failure mode
+
+The greatest risk is work—and model spending—continuing after Stop, pause, or replacement, especially when attachment preparation outlives the original turn.
+
+The implementation addresses this with ownership checks, Stop compensation, superseded first turns, and continuation holds. Tests meaningfully exercise delayed preparation, replacement ordering, foreground lifetime, and cost-cap refusal, rather than only checking command replies.
+
+### 4. What line-level review misses
+
+The essential property is coordination between **three different completion moments**: command acknowledgement, prompt admission, and foreground completion. Each can succeed independently; confusing them would produce premature idle, stalled sessions, or duplicate work.
+
+The real-session tests connect those moments. The reported live QA additionally covers v1, but not live v2 client behavior. Client mode-pinning compatibility and session movement remain explicitly accepted residual risks.
+
+Reviewed: the complete supplied diff, pinned plan, and QA matrix. No commands, network requests, modifications, or delegated reviews were performed. Reported verification results were not independently rerun; omitted fixture/evidence contents were not inspected.
+
+REVIEW-TRAILER-v1
+invocation: strategic-risk-review
+sections_covered: 1,2,3,4
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Command acknowledgements cannot independently retire foreground work owned by another submission.
+  positive_witness: A replacement acknowledged during a running turn preserves one uninterrupted foreground until the replacement work finishes.
+  negative_control: The acknowledged replacement causes an intermediate idle notification while its objective still awaits admission.
+  observable: Ordered running/idle notifications correlated with model-call gates and submitted transcript entries.
+  boundary: ACP v2 wire integration backed by the real AgentSession.
+END-REVIEW-TRAILER

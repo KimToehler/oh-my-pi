@@ -1,0 +1,17 @@
+RED: goal-command pause, on code without the change
+Source under packages/coding-agent/src: 224553ad15
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-agent.test.ts -t "goal-command pause:"
+exit code: 1
+
+error: expect(received).toBe(expected)
+Expected: "Goal paused."
+Received: "Goal mode is not available in this mode."
+      at <anonymous> (packages/coding-agent/test/acp-agent.test.ts:7905:66)
+(fail) ACP agent > ACP Goal mode > goal commands > goal-command pause: Pause, then an ordinary message [15.70ms]
+error: expect(received).toBe(expected)
+Expected: "Goal paused."
+Received: "Goal mode is not available in this mode."
+      at <anonymous> (packages/coding-agent/test/acp-agent.test.ts:7929:19)
+(fail) ACP agent > ACP Goal mode > goal commands > goal-command pause: Pause typed while a v1 goal turn runs [3.33ms]
+ 0 pass
+ 2 fail

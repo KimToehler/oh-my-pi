@@ -1,0 +1,32 @@
+RED: joined, the committed tests of d5e84dfd40 on the code before the fix
+Source under packages/coding-agent/src: e98f843eaa
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-v2.test.ts -t "goal-first-turn joined:"
+exit code: 1
+error: expect(received).toMatchObject(expected)
+-   "outcome": "injected",
++   "outcome": "failed",
++   "reason": "Request cancelled",
+- Expected  - 1
++ Received  + 2
+      at accepted (packages/coding-agent/test/acp-v2.test.ts:2050:54)
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2500:5)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2650:27)
+(fail) goal commands > goal-first-turn > goal-first-turn joined: New goal prompt while the first turn starts (/goal pause) [51.05ms]
+error: expect(received).toMatchObject(expected)
+-   "outcome": "injected",
++   "outcome": "failed",
++   "reason": "Request cancelled",
+- Expected  - 1
++ Received  + 2
+      at accepted (packages/coding-agent/test/acp-v2.test.ts:2050:54)
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2664:5)
+(fail) goal commands > goal-first-turn > goal-first-turn joined: New goal prompt while a steered objective waits in a running turn (/goal pause) [37.05ms]
+error: timed out waiting for the later command's effect before the first turn
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2649:11)
+(fail) goal commands > goal-first-turn > goal-first-turn joined: New goal prompt while the first turn starts (/goal set Ship feature Z) [5027.44ms]
+error: timed out waiting for the later command's effect before the first turn
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2660:11)
+(fail) goal commands > goal-first-turn > goal-first-turn joined: New goal prompt while a steered objective waits in a running turn (/goal set Ship feature Z) [5043.70ms]
+ 0 pass
+ 4 fail
+Ran 4 tests across 1 file. [10.55s]

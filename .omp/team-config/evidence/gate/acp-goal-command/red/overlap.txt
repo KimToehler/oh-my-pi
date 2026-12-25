@@ -1,0 +1,183 @@
+RED for task 2.3, on the code of 2.2. The six passing tests are baseline-pass here; each is run with the code it guards removed below.
+Source under packages/coding-agent/src: equal to ae4857b035
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-agent.test.ts packages/coding-agent/test/acp-v2.test.ts -t "goal-command overlap:"
+exit code: 1
+
+error: expect(received).toBeUndefined()
+Received: {
+      at <anonymous> (packages/coding-agent/test/acp-agent.test.ts:8084:35)
+(fail) ACP agent > ACP Goal mode > goal commands > goal-command overlap: Stop before the command took effect [2.83ms]
+ 6 pass
+ 1 fail
+
+----
+
+Baseline-pass test, guarded code removed: no pause compensates the Stop
+Test: goal-command overlap: Stop while the goal is being created
+HEAD: ae4857b035
+Source change:
+--- a/packages/coding-agent/src/modes/acp/acp-goal.ts
++++ b/packages/coding-agent/src/modes/acp/acp-goal.ts
+@@ -504,7 +504,7 @@
+ 	/** Pause for a Stop. A stale `stamp` means the session moved to another transcript: the pause is not ours. */
+ 	async #pauseForCancel(stamp: GoalOwnerStamp): Promise<void> {
+ 		try {
+-			await this.#host.pause({ stamp });
++			void stamp;
+ 		} catch (error) {
+ 			if (!(error instanceof GoalOwnerStale)) throw error;
+ 			return;
+
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-agent.test.ts packages/coding-agent/test/acp-v2.test.ts -t "goal-command overlap: Stop while the goal is being created"
+exit code: 1
+error: expect(received).toEqual(expected)
++   "goal",
+- Expected  - 0
++ Received  + 1
+      at expectStoppedGoal (packages/coding-agent/test/acp-agent.test.ts:8036:34)
+      at <anonymous> (packages/coding-agent/test/acp-agent.test.ts:8063:11)
+(fail) ACP agent > ACP Goal mode > goal commands > goal-command overlap: Stop while the goal is being created [14.96ms]
+ 0 pass
+ 1 fail
+
+----
+
+Baseline-pass test, guarded code removed: no pause compensates the Stop
+Test: goal-command overlap: Stop while the goal is being resumed
+HEAD: ae4857b035
+Source change:
+--- a/packages/coding-agent/src/modes/acp/acp-goal.ts
++++ b/packages/coding-agent/src/modes/acp/acp-goal.ts
+@@ -504,7 +504,7 @@
+ 	/** Pause for a Stop. A stale `stamp` means the session moved to another transcript: the pause is not ours. */
+ 	async #pauseForCancel(stamp: GoalOwnerStamp): Promise<void> {
+ 		try {
+-			await this.#host.pause({ stamp });
++			void stamp;
+ 		} catch (error) {
+ 			if (!(error instanceof GoalOwnerStale)) throw error;
+ 			return;
+
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-agent.test.ts packages/coding-agent/test/acp-v2.test.ts -t "goal-command overlap: Stop while the goal is being resumed"
+exit code: 1
+error: expect(received).toEqual(expected)
++   "goal",
+- Expected  - 0
++ Received  + 1
+      at expectStoppedGoal (packages/coding-agent/test/acp-agent.test.ts:8036:34)
+      at <anonymous> (packages/coding-agent/test/acp-agent.test.ts:8103:11)
+(fail) ACP agent > ACP Goal mode > goal commands > goal-command overlap: Stop while the goal is being resumed [17.57ms]
+ 0 pass
+ 1 fail
+
+----
+
+Baseline-pass test, guarded code removed: the steered objective is submitted through session.steer
+Test: goal-command overlap: Stop while a steered objective is prepared
+HEAD: ae4857b035
+Source change:
+--- a/packages/coding-agent/src/modes/acp/acp-agent.ts
++++ b/packages/coding-agent/src/modes/acp/acp-agent.ts
+@@ -2267,8 +2267,7 @@
+ 			// attachments into a later prompt.
+ 			if ("prompt" in result) {
+ 				if (record.promptTurn === turn && !turn.settled && !turn.work.cancelRequested) {
+-					if (goalCommand) await this.#steerGoalPrompt(record, goalCommand, result.prompt, images);
+-					else await record.session.steer(result.prompt, images);
++					await record.session.steer(result.prompt, images);
+ 				} else {
+ 					logger.debug("ACP steered command residual dropped: its prompt ended", {
+ 						sessionId,
+
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-agent.test.ts packages/coding-agent/test/acp-v2.test.ts -t "goal-command overlap: Stop while a steered objective is prepared"
+exit code: 1
+error: expect(received).toBe(expected)
+Expected: 0
+Received: 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1578:38)
+(fail) goal commands > goal-command overlap: Stop while a steered objective is prepared [67.39ms]
+ 0 pass
+ 1 fail
+
+----
+
+Baseline-pass test, guarded code removed: the objective is submitted without canSubmit
+Test: goal-command overlap: Plan selected while the goal is being created
+HEAD: ae4857b035
+Source change:
+--- a/packages/coding-agent/src/modes/acp/acp-agent.ts
++++ b/packages/coding-agent/src/modes/acp/acp-agent.ts
+@@ -1766,7 +1766,6 @@
+ 		const run = record.session.prompt(prompt, {
+ 			images,
+ 			streamingBehavior: "steer",
+-			canSubmit: () => !this.#isClosed(record) && goalCommand.owned(),
+ 			onPromptAdmitted: () => {
+ 				admission.resolve(true);
+ 				record.cancelLatched = false;
+
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-agent.test.ts packages/coding-agent/test/acp-v2.test.ts -t "goal-command overlap: Plan selected while the goal is being created"
+exit code: 1
+error: expect(received).toBe(expected)
+Expected: "cancelled"
+Received: "end_turn"
+      at <anonymous> (packages/coding-agent/test/acp-agent.test.ts:8121:39)
+(fail) ACP agent > ACP Goal mode > goal commands > goal-command overlap: Plan selected while the goal is being created [15.74ms]
+ 0 pass
+ 1 fail
+
+----
+
+Baseline-pass test, guarded code removed: the objective is submitted without canSubmit
+Test: goal-command overlap: Default selected while the objective is prepared
+HEAD: ae4857b035
+Source change:
+--- a/packages/coding-agent/src/modes/acp/acp-agent.ts
++++ b/packages/coding-agent/src/modes/acp/acp-agent.ts
+@@ -1766,7 +1766,6 @@
+ 		const run = record.session.prompt(prompt, {
+ 			images,
+ 			streamingBehavior: "steer",
+-			canSubmit: () => !this.#isClosed(record) && goalCommand.owned(),
+ 			onPromptAdmitted: () => {
+ 				admission.resolve(true);
+ 				record.cancelLatched = false;
+
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-agent.test.ts packages/coding-agent/test/acp-v2.test.ts -t "goal-command overlap: Default selected while the objective is prepared"
+exit code: 1
+error: expect(received).toMatchObject(expected)
+-   "stopReason": "cancelled",
++   "stopReason": "end_turn",
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1612:34)
+(fail) goal commands > goal-command overlap: Default selected while the objective is prepared [58.64ms]
+ 0 pass
+ 1 fail
+
+----
+
+Baseline-pass test, guarded code removed: a mode change does not refuse the waiting command
+Test: goal-command overlap: Default selected while the command waits
+HEAD: ae4857b035
+Source change:
+--- a/packages/coding-agent/src/modes/acp/acp-goal.ts
++++ b/packages/coding-agent/src/modes/acp/acp-goal.ts
+@@ -448,7 +448,6 @@
+ 	async #runOnLane<T>(admission: PromptAdmission, effect: () => Promise<T>): Promise<T> {
+ 		return await this.#lane(async () => {
+ 			await this.#host.settled();
+-			if (admission.modeChanged()) throw new Error("The mode changed. Run the command again.");
+ 			if (admission.refused || !admission.entryOwned()) throw new Error(SESSION_CHANGED);
+ 			if (admission.stopped) throw new Error("The goal command was aborted.");
+ 			try {
+
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-agent.test.ts packages/coding-agent/test/acp-v2.test.ts -t "goal-command overlap: Default selected while the command waits"
+exit code: 1
+error: expect(received).toContain(expected)
+Expected to contain: "The mode changed. Run the command again."
+Received: "Compacted.pong"
+      at <anonymous> (packages/coding-agent/test/acp-agent.test.ts:8166:54)
+(fail) ACP agent > ACP Goal mode > goal commands > goal-command overlap: Default selected while the command waits [17.75ms]
+ 0 pass
+ 1 fail

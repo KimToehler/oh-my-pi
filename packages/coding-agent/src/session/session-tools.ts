@@ -245,6 +245,8 @@ interface SystemPromptPreparation {
 	memoryNotice?: MemoryPromptPreparation["notice"];
 	/** Publish staged state at validated delivery; false declines the prepared turn without mutation. */
 	commit?(): boolean;
+	/** The committed turn never reached the model ({@link MemoryPromptPreparation.withdraw}). */
+	withdraw?(): void;
 }
 
 export interface MountedMCPToolRouteSource {
@@ -3024,6 +3026,7 @@ export class SessionTools {
 					systemPrompt: this.#baseSystemPrompt,
 					memoryNotice: memory.notice,
 					commit: () => isCurrent() && memory.commit(),
+					withdraw: memory.withdraw,
 				};
 			}
 
@@ -3054,6 +3057,7 @@ export class SessionTools {
 					this.#commitHead(undefined, "memory");
 					return true;
 				},
+				withdraw: memory.withdraw,
 			};
 		} catch (err) {
 			logger.debug("Memory backend beforeAgentStartPrompt failed", {

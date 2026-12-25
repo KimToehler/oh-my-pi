@@ -31,11 +31,15 @@
  * - A mode change bumps `#modes` at arrival. A prompt admitted before it is not submitted
  *   (`confirm()` is the last synchronous step before `session.prompt`); the mode change's own
  *   effect, queued behind the entry on the lane, pauses whatever the entry created.
+ * - `/goal` and `/guided-goal` reserve an admission on arrival and run the controller's command on the lane.
+ *   A command whose admission was overtaken changes nothing.
  */
 import { isRecord, logger } from "@oh-my-pi/pi-utils";
 import { GoalHostController, type GoalHostSession } from "../../goals/host-controller";
 import { type GoalOwnerScope, type GoalOwnerStamp, GoalOwnerStale } from "../../goals/runtime";
 import type { AgentSessionEvent } from "../../session/agent-session";
+import { type GoalSubcommand, parseGoalSubcommand } from "../../slash-commands/helpers/goal";
+import type { GoalCommandResult } from "../../slash-commands/types";
 
 export const ACP_DEFAULT_MODE_ID = "default";
 export const ACP_PLAN_MODE_ID = "plan";
@@ -53,6 +57,9 @@ export const ACP_MODE_CONFIG_ID = "mode";
  */
 const ACP_STALE_CLIENT_CONFIG_ENTRY = "acp-stale-client-config";
 
+/** Refusal of a goal command whose session moved on before it could run. */
+const SESSION_CHANGED = "The session changed. Run the command again.";
+
 export interface AcpGoalActorOptions {
 	/** Whether a client prompt is open: continuations stream into it and never run after it closed. */
 	promptOpen: () => boolean;
@@ -64,6 +71,8 @@ export interface AcpGoalActorOptions {
 	announce: () => Promise<void>;
 	/** Runs after every reattach, once the final goal state is in place; also deferred ones. */
 	onReconciled: () => Promise<void>;
+	/** A goal command let the goal work on: agent-initiated turns an earlier Stop held back may start again. */
+	onWorkReleased: () => void;
 }
 
 /**
@@ -113,17 +122,23 @@ class PromptAdmission implements AcpPromptAdmission {
 	compensated = false;
 	/** The prompt must not be submitted: the entry saw its ownership lost. */
 	refused = false;
-	#released = false;
-	readonly #release: (admission: PromptAdmission) => void;
+	/** A later goal command withdrew the first turn before it had its place. */
+	superseded = false;
+	#submitted = false;
+	#releaseContinuation: (() => void) | undefined;
+	readonly #onSubmitted: (admission: PromptAdmission) => void;
+	readonly #onReleased: (admission: PromptAdmission) => void;
 	readonly #owns: (stamp: Stamp, withModes: boolean) => boolean;
 
 	constructor(
 		stamp: Stamp,
-		release: (admission: PromptAdmission) => void,
+		onSubmitted: (admission: PromptAdmission) => void,
+		onReleased: (admission: PromptAdmission) => void,
 		owns: (stamp: Stamp, withModes: boolean) => boolean,
 	) {
 		this.stamp = stamp;
-		this.#release = release;
+		this.#onSubmitted = onSubmitted;
+		this.#onReleased = onReleased;
 		this.#owns = owns;
 	}
 
@@ -132,18 +147,53 @@ class PromptAdmission implements AcpPromptAdmission {
 		return this.#owns(this.stamp, false);
 	}
 
+	/** Whether a mode change arrived since the admission was reserved. */
+	modeChanged(): boolean {
+		return this.entryOwned() && !this.#owns(this.stamp, true);
+	}
+
+	/** Whether the prompt may still be submitted: no Stop, mode change or session change landed since admission. */
+	owned(): boolean {
+		return !this.refused && !this.stopped && !this.superseded && this.#owns(this.stamp, true);
+	}
+
 	confirm(): boolean {
-		const ok = !this.refused && !this.stopped && this.#owns(this.stamp, true);
+		const ok = this.owned();
 		this.release();
 		return ok;
 	}
 
+	/** Keep goal continuation held back until this admission's prompt is submitted: its prompt is the goal's first turn. */
+	holdContinuation(release: () => void): void {
+		if (this.#submitted) release();
+		else this.#releaseContinuation = release;
+	}
+
+	/** Withdraw the pending first turn. The goal is the later command's now, so nothing holds its continuation back. */
+	supersede(): void {
+		this.superseded = true;
+		this.#releaseContinuation?.();
+	}
+
+	/**
+	 * The session took the prompt over and prepares its turn. A Stop reaches it through the session's abort from here on;
+	 * a later goal command can still withdraw it until {@link release}.
+	 */
+	submitted(): void {
+		if (this.#submitted) return;
+		this.#submitted = true;
+		this.#releaseContinuation?.();
+		this.#onSubmitted(this);
+	}
+
 	release(): void {
-		if (this.#released) return;
-		this.#released = true;
-		this.#release(this);
+		this.submitted();
+		this.#onReleased(this);
 	}
 }
+
+/** One `/goal` or `/guided-goal`, from its arrival until its first turn has its place or it is done. */
+export type AcpGoalCommandAdmission = PromptAdmission;
 
 export class AcpGoalActor {
 	readonly #session: GoalHostSession;
@@ -182,6 +232,8 @@ export class AcpGoalActor {
 
 	#laneTail: Promise<void> = Promise.resolve();
 	readonly #admissions = new Set<PromptAdmission>();
+	/** Goal commands whose first turn can still be withdrawn: not submitted yet, or the session still prepares it. */
+	readonly #firstTurns = new Set<PromptAdmission>();
 	readonly #stale = new Map<string, Map<string, string>>();
 
 	constructor(session: GoalHostSession, options: AcpGoalActorOptions) {
@@ -234,6 +286,11 @@ export class AcpGoalActor {
 		return this.#selected || state?.enabled === true || state?.mode === "exiting"
 			? ACP_GOAL_MODE_ID
 			: ACP_DEFAULT_MODE_ID;
+	}
+
+	/** Counts mode changes; a surface reads it when a prompt arrives, see {@link reserveCommand}. */
+	get modeGeneration(): number {
+		return this.#modes;
 	}
 
 	/** A continuation has been decided and not yet admitted; the open prompt must not settle. */
@@ -311,13 +368,7 @@ export class AcpGoalActor {
 	 * owns the goal state, so there is nothing to compensate.
 	 */
 	async admitPrompt(text: string): Promise<AcpPromptAdmission> {
-		const admission = new PromptAdmission(
-			this.#stamp("entry"),
-			done => void this.#admissions.delete(done),
-			(stamp, withModes) => this.#owns(stamp, withModes),
-		);
-		this.#admissions.add(admission);
-		if (this.#sessionChanges > 0) admission.refused = true;
+		const admission = this.#reserve(this.#stamp("entry"));
 		try {
 			await this.#lane(async () => {
 				await this.#host.settled();
@@ -343,6 +394,18 @@ export class AcpGoalActor {
 		return admission;
 	}
 
+	#reserve(stamp: Stamp): PromptAdmission {
+		const admission = new PromptAdmission(
+			stamp,
+			done => void this.#admissions.delete(done),
+			done => void this.#firstTurns.delete(done),
+			(candidate, withModes) => this.#owns(candidate, withModes),
+		);
+		this.#admissions.add(admission);
+		if (this.#sessionChanges > 0) admission.refused = true;
+		return admission;
+	}
+
 	async #enter(admission: PromptAdmission, text: string): Promise<void> {
 		const stamp = admission.stamp;
 		if (this.#objectivePending) {
@@ -356,6 +419,105 @@ export class AcpGoalActor {
 			await this.#host.resumeForHostPrompt({ stamp });
 			admission.transition = "resumed";
 		}
+	}
+
+	// ---- goal commands ---------------------------------------------------------------------
+
+	/**
+	 * Reserve ownership for a `/goal` or `/guided-goal` before it waits for anything.
+	 * @param modeGeneration {@link modeGeneration} when the command's prompt arrived. A prompt can wait behind an
+	 *   earlier one, whose turn may move the session but whose client may also have picked another mode meanwhile.
+	 * @param stopped the client pressed Stop during that wait
+	 */
+	reserveCommand(modeGeneration = this.#modes, stopped = false): AcpGoalCommandAdmission {
+		const admission = this.#reserve({ ...this.#stamp("entry"), modes: modeGeneration });
+		admission.stopped = stopped;
+		return admission;
+	}
+
+	/** Run `/goal` with its raw arguments. Refusals throw and leave goal, mode and armed objective as they were. */
+	async runCommand(admission: AcpGoalCommandAdmission, args: string): Promise<GoalCommandResult> {
+		const { sub } = parseGoalSubcommand(args);
+		return await this.#runOnLane(admission, async () => {
+			const status = this.#session.getGoalModeState()?.goal.status;
+			const limited = status === "budget-limited";
+			let result: GoalCommandResult;
+			if (sub === "pause" && this.#selected && status === "paused") {
+				// A Stop or the agent paused the goal and kept Goal selected: the command still has to leave Goal mode.
+				await this.#leave({ ...admission.stamp, scope: "transcript" });
+				result = { message: "Goal paused." };
+			} else {
+				result = await this.#host.runCommand(args, {
+					queued: true,
+					onFirstTurnReserved: release => admission.holdContinuation(release),
+				});
+			}
+			this.#selectAfterCommand(sub, result);
+			if (result.prompt !== undefined || sub === "pause" || sub === "drop") this.#supersedeFirstTurns();
+			if (result.prompt !== undefined) this.#firstTurns.add(admission);
+			if (result.prompt !== undefined) admission.transition = "created";
+			else if (sub === "resume" || (limited && this.#session.getGoalModeState()?.goal.status === "active")) {
+				admission.transition = "resumed";
+				if (!admission.stopped) this.#options.onWorkReleased();
+			}
+			return result;
+		});
+	}
+
+	/**
+	 * Run `/guided-goal`: the agent interviews the user and creates the goal itself, so an armed objective is
+	 * disarmed; it would take the user's first answer.
+	 * @returns the interview's kickoff prompt
+	 */
+	async startGuided(admission: AcpGoalCommandAdmission, initial: string): Promise<string> {
+		return await this.#runOnLane(admission, async () => {
+			const kickoff = await this.#host.startGuided(initial, { queued: true });
+			this.#selected = false;
+			this.#objectivePending = false;
+			this.#supersedeFirstTurns();
+			this.#firstTurns.add(admission);
+			return kickoff;
+		});
+	}
+
+	/**
+	 * A command that paused, dropped or replaced the goal withdraws the first turns of earlier commands that have no
+	 * place yet: they would start work the user has just called off, or arrive behind their replacement.
+	 */
+	#supersedeFirstTurns(): void {
+		for (const admission of this.#firstTurns) admission.supersede();
+	}
+
+	/** The client's selection follows a goal command that succeeded, as it follows the mode selector. */
+	#selectAfterCommand(sub: GoalSubcommand | undefined, result: GoalCommandResult): void {
+		if (result.prompt !== undefined || sub === "resume") this.#selected = true;
+		else if (sub === "pause" || sub === "drop") this.#selected = false;
+		else return;
+		this.#objectivePending = false;
+	}
+
+	/**
+	 * Run a goal command's effect in lane order, unless its admission was overtaken while it waited. A Stop that lands
+	 * during the effect is compensated here, as in {@link admitPrompt}, whether or not the effect then fails.
+	 */
+	async #runOnLane<T>(admission: PromptAdmission, effect: () => Promise<T>): Promise<T> {
+		return await this.#lane(async () => {
+			await this.#host.settled();
+			if (admission.modeChanged()) throw new Error("The mode changed. Run the command again.");
+			if (admission.refused || !admission.entryOwned()) throw new Error(SESSION_CHANGED);
+			if (admission.stopped) throw new Error("The goal command was aborted.");
+			try {
+				return await effect();
+			} catch (error) {
+				if (error instanceof GoalOwnerStale) throw new Error(SESSION_CHANGED);
+				throw error;
+			} finally {
+				if (admission.stopped && admission.entryOwned() && this.#session.getGoalModeState()?.enabled) {
+					admission.compensated = true;
+					await this.#pauseForCancel({ ...admission.stamp, scope: "transcript" });
+				}
+			}
+		});
 	}
 
 	// ---- Stop ------------------------------------------------------------------------------

@@ -52,6 +52,8 @@ import type {
 	FormElicitation,
 	FormElicitationTransport,
 	ManagedSessionRecord,
+	PromptDispatchCancellation,
+	PromptOrCommandOptions,
 	SessionSetupKind,
 } from "./acp-surface";
 import { sessionEntryIdOf } from "../../session/session-entry-id";
@@ -150,26 +152,32 @@ export class AcpSurfaceV2 implements AcpSurface<AcpWireV2> {
 	}
 
 	async admitPrompt(record: ManagedSessionRecord, params: v2.PromptRequest): Promise<v2.PromptResponse> {
-		// Serialised only until the previous prompt's outcome (insertion or rejection), never its foreground end.
-		const slot = Promise.withResolvers<void>();
-		const previous = record.promptQueue.promise;
-		record.promptQueue = { promise: slot.promise, release: slot.resolve };
+		const modeGeneration = record.goal.modeGeneration;
+		// Marked by a Stop that lands while this prompt waits below, when no foreground may exist to carry it.
+		const cancellation: PromptDispatchCancellation = { cancelled: false };
+		record.pendingPromptDispatches.push(cancellation);
+		const goal = this.#host.isGoalCommand(params.prompt as Parameters<AcpSurfaceHost["convertPromptBlocks"]>[0]);
+		// Serialised only until the previous prompt's outcome (insertion or rejection), never its foreground end; behind a
+		// goal command until the first turn it starts has its place.
 		try {
-			await previous;
-			// A prompt that starts a run waits for a plan-mode model switch still in flight; a steer into open
-			// foreground work does not, since the switch itself waits for that work to end.
-			if (record.planModelSync && !record.foreground) await record.planModelSync;
-			this.#host.throwIfRecordClosed(record);
-			return await this.#submit(record, params, slot.resolve);
+			return await record.inputs.add({ goal, holdsWork: false }, async () => {
+				// A prompt that starts a run waits for a plan-mode model switch still in flight; a steer into open
+				// foreground work does not, since the switch itself waits for that work to end.
+				if (record.planModelSync && !record.foreground) await record.planModelSync;
+				this.#host.throwIfRecordClosed(record);
+				// A cancelled goal command goes on: its admission undoes what the Stop overtook.
+				if (cancellation.cancelled && !goal) throw RequestError.requestCancelled();
+				return await this.#submit(record, params, { modeGeneration, cancellation });
+			});
 		} finally {
-			slot.resolve();
+			record.pendingPromptDispatches.splice(record.pendingPromptDispatches.indexOf(cancellation), 1);
 		}
 	}
 
 	async #submit(
 		record: ManagedSessionRecord,
 		params: v2.PromptRequest,
-		releaseQueue: () => void,
+		arrival: Pick<PromptOrCommandOptions, "modeGeneration" | "cancellation">,
 	): Promise<v2.PromptResponse> {
 		const converted = this.#host.convertPromptBlocks(
 			params.prompt as Parameters<AcpSurfaceHost["convertPromptBlocks"]>[0],
@@ -202,6 +210,7 @@ export class AcpSurfaceV2 implements AcpSurface<AcpWireV2> {
 		const run = this.#host.runPromptOrCommand(record, converted.text, converted.images, {
 			ownsForeground: ownWork !== undefined,
 			onSubmissionOutcome: settle,
+			...arrival,
 		});
 		run.then(
 			// A resolved run without an outcome is a steer still queued: insertion or the foreground end reports it.
@@ -237,11 +246,9 @@ export class AcpSurfaceV2 implements AcpSurface<AcpWireV2> {
 		try {
 			submission = await outcome.promise;
 		} catch (error) {
-			releaseQueue();
 			if (ownWork) this.onForegroundEnd(record, ownWork, { error });
 			throw error;
 		}
-		releaseQueue();
 		if (submission.kind === "dropped") {
 			const cancelled = targetWork?.cancelRequested === true;
 			const error = cancelled

@@ -1,0 +1,33 @@
+RED for task 6.1, on the code before the fix
+Source under packages/coding-agent/src: equal to d97668f423
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-v2.test.ts -t "goal-command already paused:"
+exit code: 1
+
+bun test v1.5.0 (9749a871a)
+
+packages/coding-agent/test/acp-v2.test.ts:
+1810 |     await eventLoopTurns(40);
+1811 |     rig.gate(0).release.resolve();
+1812 |     await waitForIdle(client, sessionId);
+1813 |     await eventLoopTurns(40);
+1814 |
+1815 |     expect(userTexts(session)).toEqual(["Ship feature X"]);
+                                    ^
+error: expect(received).toEqual(expected)
+
+  [
+    "Ship feature X",
++   "Ship feature Y",
+  ]
+
+- Expected  - 0
++ Received  + 1
+
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1815:30)
+(fail) goal commands > goal-command already paused: /goal pause withdraws an objective still in preparation [1180.66ms]
+
+ 0 pass
+ 72 filtered out
+ 1 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [2.42s]

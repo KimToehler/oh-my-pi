@@ -1,0 +1,32 @@
+Run on the code of group 1. All three are baseline-pass here: group 1 already routes the objective through the existing prompt path. Their RED on the source before the change follows below.
+Source under packages/coding-agent/src: equal to 94e5faf110
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-agent.test.ts packages/coding-agent/test/acp-v2.test.ts -t "goal-command objective:"
+exit code: 0
+
+ 3 pass
+ 0 fail
+
+----
+RED on the source before the change
+Source under packages/coding-agent/src: equal to 224553ad15
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-agent.test.ts packages/coding-agent/test/acp-v2.test.ts -t "goal-command objective:"
+exit code: 1
+
+error: expect(received).toBe(expected)
+Expected: "Ship feature X"
+Received: undefined
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1425:54)
+(fail) goal commands > goal-command objective: Protocol v2 [199.21ms]
+error: expect(received).toBe(expected)
+Expected: true
+Received: false
+      at <anonymous> (packages/coding-agent/test/acp-agent.test.ts:7876:37)
+(fail) ACP agent > ACP Goal mode > goal commands > goal-command objective: Objective creates the goal and runs once [3.21ms]
+error: expect(received).toEqual(expected)
+-   "Ship feature X",
+- Expected  - 1
++ Received  + 0
+      at <anonymous> (packages/coding-agent/test/acp-agent.test.ts:7899:33)
+(fail) ACP agent > ACP Goal mode > goal commands > goal-command objective: Armed Goal mode [4.99ms]
+ 0 pass
+ 3 fail

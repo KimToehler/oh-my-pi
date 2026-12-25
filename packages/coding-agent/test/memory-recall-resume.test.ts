@@ -312,6 +312,24 @@ describe("Mnemopi recall across a resume", () => {
 		expect((await firstTurn(await resume(dir, sessionFile))).notice?.content).toContain("No longer in memory");
 	});
 
+	it("reports a change with the next prompt when the turn carrying the note was withdrawn", async () => {
+		const { dir, live, id, sessionFile } = await recalledTranscript("The deploy host is alpha-7.");
+		expect((await live.editScopedMemory("forget", id)).status).toBe("deleted");
+		const resumed = await resume(dir, sessionFile);
+		const prepare = () => mnemopiBackend.beforeAgentStartPrompt?.(resumed.session, PROMPT);
+
+		const withdrawn = await prepare();
+		expect(withdrawn?.commit()).toBe(true);
+		withdrawn?.withdraw?.();
+
+		// The block is in the system prompt already, so only the note follows, and only once.
+		const next = await prepare();
+		expect(next?.context).toBeUndefined();
+		expect(next?.notice?.content).toContain("No longer in memory");
+		expect(next?.commit()).toBe(true);
+		expect(await prepare()).toBeUndefined();
+	});
+
 	it("tracks memories the budgeted block showed, even in part, and not ones it cut", async () => {
 		const runbook = "Runbook: the deploy steps live on the deploy host wiki.";
 		/** Recalls with a budget that cuts the block `at` characters into the runbook bullet; forgets every memory. */

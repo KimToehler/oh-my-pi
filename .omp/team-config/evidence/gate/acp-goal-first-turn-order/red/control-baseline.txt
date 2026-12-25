@@ -1,0 +1,368 @@
+Negative control: a waiting message starts at once and does not park until the open prompt is live
+Tests: goal-first-turn order: (Message|Skill) after an
+HEAD: 837eaea129
+Source change (undone afterwards):
+--- a/packages/coding-agent/src/modes/acp/acp-agent.ts
++++ b/packages/coding-agent/src/modes/acp/acp-agent.ts
+@@ -2270,5 +2270,5 @@ export class AcpAgent implements Agent {
+ 			if (open) record.pendingSteers++;
+ 			try {
+-				let admitted = await record.session.joinActiveTurn(text, images, { queue });
++				let admitted = false;
+ 				if (!admitted && open) {
+ 					// `joinActiveTurn` only admits into a run a client prompt owns. An open
+--- a/packages/coding-agent/src/modes/acp/acp-foreground.ts
++++ b/packages/coding-agent/src/modes/acp/acp-foreground.ts
+@@ -128,5 +128,5 @@ export class ClientInputQueue {
+ 	async #advance(): Promise<void> {
+ 		if (this.#running) return;
+-		const next = this.#firstTurns.size > 0 ? this.#waiting.findIndex(input => input.goal) : 0;
++		const next = 0;
+ 		const [input] = next < 0 ? [] : this.#waiting.splice(next, 1);
+ 		if (!input) return;
+
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-v2.test.ts -t "goal-first-turn order: (Message|Skill) after an"
+exit code: 1
+
+error: expect(received).toEqual(expected)
+  [
+-   "Ship feature Y",
+    "guidance",
++   "Ship feature Y",
+  ]
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2110:26)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn order: Message after an objective (a v1 prompt) [68.08ms]
+error: expect(received).toEqual(expected)
+  [
+    "hi",
+-   "Ship feature Y",
+    "guidance",
++   "Ship feature Y",
+  ]
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2110:26)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn order: Message after an objective (a v1 steer) [13.78ms]
+error: expect(received).toEqual(expected)
+  [
+-   "Ship feature Y",
+    "guidance",
++   "Ship feature Y",
+  ]
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2110:26)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn order: Message after an objective (a v2 prompt) [176.77ms]
+error: expect(received).toEqual(expected)
+  [
+    "hi",
+-   "Ship feature Y",
+    "guidance",
++   "Ship feature Y",
+  ]
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2110:26)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn order: Message after an objective (a v2 prompt during a run) [16.55ms]
+error: expect(received).toEqual(expected)
+  [
+-   "interview",
+    "guidance",
++   "interview",
+  ]
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2122:26)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn order: Message after an interview (a v1 prompt) [9.74ms]
+error: expect(received).toEqual(expected)
+  [
+    "hi",
+-   "interview",
+    "guidance",
++   "interview",
+  ]
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2122:26)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn order: Message after an interview (a v1 steer) [8.58ms]
+error: expect(received).toEqual(expected)
+  [
+-   "interview",
+    "guidance",
++   "interview",
+  ]
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2122:26)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn order: Message after an interview (a v2 prompt) [11.21ms]
+error: expect(received).toEqual(expected)
+  [
+    "hi",
+-   "interview",
+    "guidance",
++   "interview",
+  ]
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2122:26)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn order: Message after an interview (a v2 prompt during a run) [11.91ms]
+error: expect(received).toEqual(expected)
+  [
+-   "Ship feature Y",
+    "/skill:myskill go",
++   "Ship feature Y",
+  ]
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2133:26)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn order: Skill after an objective (a v1 prompt) [11.00ms]
+error: expect(received).toEqual(expected)
+  [
+    "hi",
+-   "Ship feature Y",
+    "/skill:myskill go",
++   "Ship feature Y",
+  ]
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2133:26)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn order: Skill after an objective (a v1 steer) [10.80ms]
+error: expect(received).toEqual(expected)
+  [
+-   "Ship feature Y",
+    "skill",
++   "Ship feature Y",
+  ]
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2133:26)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn order: Skill after an objective (a v2 prompt) [19.56ms]
+error: expect(received).toEqual(expected)
+  [
+    "hi",
+-   "Ship feature Y",
+    "skill",
++   "Ship feature Y",
+  ]
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2133:26)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn order: Skill after an objective (a v2 prompt during a run) [16.56ms]
+ 0 pass
+ 12 fail
+Ran 12 tests across 1 file. [1394.00ms]
+----
+Negative control: a goal command waits while a first turn is outstanding (Replacement)
+Tests: goal-first-turn overtake: Replacement overtakes a waiting message
+HEAD: 837eaea129
+Source change (undone afterwards):
+--- a/packages/coding-agent/src/modes/acp/acp-foreground.ts
++++ b/packages/coding-agent/src/modes/acp/acp-foreground.ts
+@@ -128,5 +128,5 @@ export class ClientInputQueue {
+ 	async #advance(): Promise<void> {
+ 		if (this.#running) return;
+-		const next = this.#firstTurns.size > 0 ? this.#waiting.findIndex(input => input.goal) : 0;
++		const next = this.#firstTurns.size > 0 ? -1 : 0;
+ 		const [input] = next < 0 ? [] : this.#waiting.splice(next, 1);
+ 		if (!input) return;
+
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-v2.test.ts -t "goal-first-turn overtake: Replacement overtakes a waiting message"
+exit code: 1
+
+error: timed out waiting for the replacement while the image is prepared
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2220:17)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn overtake: Replacement overtakes a waiting message (a v1 prompt) [2056.39ms]
+error: timed out waiting for the replacement while the image is prepared
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2220:17)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn overtake: Replacement overtakes a waiting message (a v1 steer) [2044.34ms]
+error: timed out waiting for the replacement while the image is prepared
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2220:17)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn overtake: Replacement overtakes a waiting message (a v2 prompt) [2027.38ms]
+error: timed out waiting for the replacement while the image is prepared
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2220:17)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn overtake: Replacement overtakes a waiting message (a v2 prompt during a run) [2016.01ms]
+ 0 pass
+ 4 fail
+Ran 4 tests across 1 file. [8.50s]
+----
+Negative control: a goal command waits while a first turn is outstanding (Pause)
+Tests: goal-first-turn overtake: Pause overtakes a waiting message
+HEAD: 837eaea129
+Source change (undone afterwards):
+--- a/packages/coding-agent/src/modes/acp/acp-foreground.ts
++++ b/packages/coding-agent/src/modes/acp/acp-foreground.ts
+@@ -128,5 +128,5 @@ export class ClientInputQueue {
+ 	async #advance(): Promise<void> {
+ 		if (this.#running) return;
+-		const next = this.#firstTurns.size > 0 ? this.#waiting.findIndex(input => input.goal) : 0;
++		const next = this.#firstTurns.size > 0 ? -1 : 0;
+ 		const [input] = next < 0 ? [] : this.#waiting.splice(next, 1);
+ 		if (!input) return;
+
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-v2.test.ts -t "goal-first-turn overtake: Pause overtakes a waiting message"
+exit code: 1
+
+error: timed out waiting for the pause while the image is prepared
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2203:17)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn overtake: Pause overtakes a waiting message (a v1 prompt) [2051.41ms]
+error: timed out waiting for the pause while the image is prepared
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2203:17)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn overtake: Pause overtakes a waiting message (a v1 steer) [2031.32ms]
+error: timed out waiting for the pause while the image is prepared
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2203:17)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn overtake: Pause overtakes a waiting message (a v2 prompt) [2029.78ms]
+error: timed out waiting for the pause while the image is prepared
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2203:17)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn overtake: Pause overtakes a waiting message (a v2 prompt during a run) [2043.30ms]
+ 0 pass
+ 4 fail
+Ran 4 tests across 1 file. [8.52s]
+----
+Negative control: waiting input stays in place on a Stop or close
+Tests: goal-first-turn stop: (Stop while a message waits|Session closed)
+HEAD: 837eaea129
+Source change (undone afterwards):
+--- a/packages/coding-agent/src/modes/acp/acp-agent.ts
++++ b/packages/coding-agent/src/modes/acp/acp-agent.ts
+@@ -1893,6 +1893,4 @@ export class AcpAgent implements Agent {
+ 
+ 	#dropWaitingInput(record: ManagedSessionRecord): void {
+-		record.inputs.close();
+-		record.inputs = new ClientInputQueue();
+ 	}
+ 
+
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-v2.test.ts -t "goal-first-turn stop: (Stop while a message waits|Session closed)"
+exit code: 1
+
+error: timed out waiting for the message's answer
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1974:15)
+(fail) goal commands > goal-first-turn > goal-first-turn stop: Stop while a message waits (a v1 prompt) [3047.70ms]
+error: timed out waiting for the message's answer
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1974:15)
+(fail) goal commands > goal-first-turn > goal-first-turn stop: Stop while a message waits (a v1 steer) [3040.13ms]
+error: timed out waiting for the message's answer
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1974:15)
+(fail) goal commands > goal-first-turn > goal-first-turn stop: Stop while a message waits (a v2 prompt) [3038.90ms]
+error: timed out waiting for the message's answer
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1974:15)
+(fail) goal commands > goal-first-turn > goal-first-turn stop: Stop while a message waits (a v2 prompt during a run) [3041.73ms]
+error: timed out waiting for the message's answer
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1974:15)
+(fail) goal commands > goal-first-turn > goal-first-turn stop: Session closed while a message waits (a v1 prompt) [3025.29ms]
+error: timed out waiting for the message's answer
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1974:15)
+(fail) goal commands > goal-first-turn > goal-first-turn stop: Session closed while a message waits (a v1 steer) [3028.62ms]
+error: timed out waiting for the message's answer
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1974:15)
+(fail) goal commands > goal-first-turn > goal-first-turn stop: Session closed while a message waits (a v2 prompt) [3036.32ms]
+error: timed out waiting for the message's answer
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1974:15)
+(fail) goal commands > goal-first-turn > goal-first-turn stop: Session closed while a message waits (a v2 prompt during a run) [3036.15ms]
+(pass) goal commands > goal-first-turn > goal-first-turn stop: Stop while a message waits for the plan model switch [18.65ms]
+ 1 pass
+ 8 fail
+Ran 9 tests across 1 file. [24.65s]
+----
+Negative control: the hold for a first turn is never released
+Tests: goal-first-turn dropped:
+HEAD: 837eaea129
+Source change (undone afterwards):
+--- a/packages/coding-agent/src/modes/acp/acp-foreground.ts
++++ b/packages/coding-agent/src/modes/acp/acp-foreground.ts
+@@ -103,5 +103,5 @@ export class ClientInputQueue {
+ 		this.#firstTurns.add(hold);
+ 		return () => {
+-			if (!this.#firstTurns.delete(hold)) return;
++			if (hold) return;
+ 			this.#notify();
+ 			void this.#advance();
+
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-v2.test.ts -t "goal-first-turn dropped:"
+exit code: 1
+
+error: timed out waiting for an answer
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1974:15)
+(fail) goal commands > goal-first-turn > goal-first-turn dropped: Mode change while a message waits (a v1 prompt) [3041.81ms]
+error: timed out waiting for an answer
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1974:15)
+(fail) goal commands > goal-first-turn > goal-first-turn dropped: Mode change while a message waits (a v1 steer) [3026.36ms]
+error: timed out waiting for an answer
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1974:15)
+(fail) goal commands > goal-first-turn > goal-first-turn dropped: Mode change while a message waits (a v2 prompt) [3025.70ms]
+error: timed out waiting for an answer
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1974:15)
+(fail) goal commands > goal-first-turn > goal-first-turn dropped: Mode change while a message waits (a v2 prompt during a run) [3029.40ms]
+error: timed out waiting for an answer
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1974:15)
+(fail) goal commands > goal-first-turn > goal-first-turn dropped: Preparation fails while a message waits (a v1 prompt) [3012.30ms]
+error: timed out waiting for an answer
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1974:15)
+(fail) goal commands > goal-first-turn > goal-first-turn dropped: Preparation fails while a message waits (a v1 steer) [3012.47ms]
+error: timed out waiting for an answer
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1974:15)
+(fail) goal commands > goal-first-turn > goal-first-turn dropped: Preparation fails while a message waits (a v2 prompt) [3016.74ms]
+error: timed out waiting for an answer
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1974:15)
+(fail) goal commands > goal-first-turn > goal-first-turn dropped: Preparation fails while a message waits (a v2 prompt during a run) [3015.21ms]
+error: timed out waiting for an answer
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1974:15)
+(fail) goal commands > goal-first-turn > goal-first-turn dropped: Refused first turn while a message waits (a v1 prompt) [3012.31ms]
+error: timed out waiting for an answer
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1974:15)
+(fail) goal commands > goal-first-turn > goal-first-turn dropped: Refused first turn while a message waits (a v2 prompt) [3017.35ms]
+error: timed out waiting for the end of the command's prompt
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1974:15)
+(fail) goal commands > goal-first-turn > goal-first-turn dropped: Pause before the preparation fails (a v1 prompt) [3027.63ms]
+(pass) goal commands > goal-first-turn > goal-first-turn dropped: Pause before the preparation fails (a v2 prompt) [15.12ms]
+ 1 pass
+ 11 fail
+Ran 12 tests across 1 file. [33.64s]
+----
+Negative control: a failed v2 prompt does not end its foreground
+Tests: goal-first-turn dropped: Pause before the preparation fails
+HEAD: 837eaea129
+Source change (undone afterwards):
+--- a/packages/coding-agent/src/modes/acp/acp-surface-v2.ts
++++ b/packages/coding-agent/src/modes/acp/acp-surface-v2.ts
+@@ -236,5 +236,4 @@ export class AcpSurfaceV2 implements AcpSurface<AcpWireV2> {
+ 					ownWork.deferredError ??= wire;
+ 					if (!(await this.#host.awaitSteeredBuiltins(record, ownWork, true))) return;
+-					this.onForegroundEnd(record, ownWork, { error: wire });
+ 				} else {
+ 					logger.warn("ACP v2 steered prompt failed after insertion", { error: wire });
+
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-v2.test.ts -t "goal-first-turn dropped: Pause before the preparation fails"
+exit code: 1
+
+(pass) goal commands > goal-first-turn > goal-first-turn dropped: Pause before the preparation fails (a v1 prompt) [41.48ms]
+error: timed out waiting for the end of all work
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2032:18)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2445:10)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn dropped: Pause before the preparation fails (a v2 prompt) [3207.48ms]
+ 1 pass
+ 1 fail
+Ran 2 tests across 1 file. [3.61s]

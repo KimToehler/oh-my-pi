@@ -1,0 +1,100 @@
+RED for task 5.1, on the code before the fix
+Source under packages/coding-agent/src: equal to fe880f2de7
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-v2.test.ts -t "goal-command refusal:"
+exit code: 1
+
+bun test v1.5.0 (9749a871a)
+
+packages/coding-agent/test/acp-v2.test.ts:
+1744 |         const { rig, client, sessionId, session } = await (protocol === "v1" ? startRealV1() : startReal());
+1745 |         const cap = vi
+1746 |           .spyOn(CostGate.prototype, "check")
+1747 |           .mockReturnValue({ spent: 2, cap: 1, message: "Cost cap reached: test" });
+1748 |         const response = await Promise.race([request(client, sessionId, command), Bun.sleep(1000)]);
+1749 |         if (!response) throw new Error("timed out waiting for the command's response");
+                                    ^
+error: timed out waiting for the command's response
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1749:30)
+(fail) goal commands > goal-command refusal: Cost cap reached over v1 [1038.19ms]
+1369 |
+1370 |   /** Resolves once `predicate` holds over the recorded frames; rejects after `timeoutMs`. */
+1371 |   async waitFor(predicate: (client: RawAcpClient) => boolean, description: string, timeoutMs = 5000): Promise<void> {
+1372 |     const deadline = Date.now() + timeoutMs;
+1373 |     while (!predicate(this)) {
+1374 |       if (Date.now() > deadline) throw new Error(`timed out waiting for ${description}`);
+                                               ^
+error: timed out waiting for idle state_update
+      at waitFor (packages/coding-agent/test/acp-test-harness.ts:1374:41)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1752:12)
+(fail) goal commands > goal-command refusal: Cost cap reached over v2 [5026.87ms]
+
+ 0 pass
+ 69 filtered out
+ 2 fail
+Ran 2 tests across 1 file. [6.48s]
+
+---
+
+RED for task 5.1, on the first version of the fix
+Source under packages/coding-agent/src: equal to c586fead6f
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-v2.test.ts -t "goal-command refusal: Cost cap reached behind"
+exit code: 1
+
+bun test v1.5.0 (9749a871a)
+
+packages/coding-agent/test/acp-v2.test.ts:
+1780 |       vi.spyOn(CostGate.prototype, "check").mockReturnValue({ spent: 2, cap: 1, message: "Cost cap reached: test" });
+1781 |       rig.gate(0).release.resolve();
+1782 |       await client.waitFor(() => !session.isStreaming, "the end of the first turn");
+1783 |       await eventLoopTurns(40);
+1784 |       setup.release();
+1785 |       if (protocol === "v1") expect(JSON.stringify(await first)).toContain("Cost cap reached: test");
+                                                                     ^
+error: expect(received).toContain(expected)
+
+Expected to contain: "Cost cap reached: test"
+Received: "{\"result\":{\"stopReason\":\"end_turn\"},\"index\":10}"
+
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1785:63)
+(fail) goal commands > goal-command refusal: Cost cap reached behind a running turn [88.59ms]
+
+ 0 pass
+ 71 filtered out
+ 1 fail
+ 2 expect() calls
+Ran 1 test across 1 file. [680.00ms]
+
+The same test with its loop limited to v2, because the v1 half fails first
+exit code: 1
+
+bun test v1.5.0 (9749a871a)
+
+packages/coding-agent/test/acp-v2.test.ts:
+1783 |       await eventLoopTurns(40);
+1784 |       setup.release();
+1785 |       if (protocol === "v1") expect(JSON.stringify(await first)).toContain("Cost cap reached: test");
+1786 |       else {
+1787 |         await waitForIdle(client, sessionId);
+1788 |         expect(client.states(sessionId).at(-1)).toMatchObject({ state: "idle", stopReason: "error" });
+                                                   ^
+error: expect(received).toMatchObject(expected)
+
+  {
++   "error": undefined,
++   "index": 12,
+    "state": "idle",
+-   "stopReason": "error",
++   "stopReason": "end_turn",
+  }
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1788:45)
+(fail) goal commands > goal-command refusal: Cost cap reached behind a running turn [260.01ms]
+
+ 0 pass
+ 71 filtered out
+ 1 fail
+ 1 expect() calls
+Ran 1 test across 1 file. [716.00ms]

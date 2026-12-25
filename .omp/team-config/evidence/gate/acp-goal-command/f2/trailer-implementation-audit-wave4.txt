@@ -1,0 +1,43 @@
+## 1. Goal and behavioural contract
+
+The implementation connects ACP to the existing goal controller, aligns command availability with Goal mode, and preserves RPC and terminal paths. One ordering defect remains for consecutive steered commands.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Blocker B1: **P2 — a steered objective blocks the control that should withdraw it.** Trigger/preconditions: in a running ACP v1 session, steer `/goal set Y` with an image, then steer `/goal pause`, `/goal drop`, or another replacement while that image is being prepared. `acp-agent.ts:2213–2216` serializes both commands on `builtinSteerLane`, but `:2290` and `:2334` keep the first lane step occupied until its objective is admitted. Consequently, the later command cannot reach `acp-goal.ts:444` and supersede the pending objective before it is queued. The withdrawn objective can therefore reach the model, violating “Goal commands and a Stop apply in the order they were sent.” Local state is recoverable; work and provider spend already incurred are not. **Fix direction:** finish the serialized handler/effect step before awaiting residual-prompt preparation, while retaining a separate foreground/admission hold until submission settles.
+
+- **class:** control-lane starvation behind asynchronous residual admission.
+- **sites:** single execution instance: the explicit-steering path above. Repository search for `builtinSteerLane|#steerGoalPrompt|#submitGoalPrompt`, excluding evidence directories, found the lane construction, its waiter/state declarations, and these two submission paths. The ordinary prompt path does not hold this steering lane during preparation. The class remains open at that one execution site.
+
+Otherwise, the cross-module wiring reuses the controller and existing foreground/quiescence machinery. No protocol-message schema change was found.
+
+## 3. Security and privacy delta
+
+No authentication, authorization, real-credential, or third-party-personal-data delta was found. Goal-tool access follows the session’s existing Goal-mode capability.
+
+## 4. Verification adequacy
+
+Reviewed the supplied diff, relevant callers and session admission paths, recorded GREEN/RED and negative-control evidence, and live ACP QA reports. No checks were executed during this read-only audit.
+
+The existing preparation-order test starts its first objective through `session/prompt` (`acp-v2.test.ts:1661`); the steered-pause test waits until the replacement’s model turn has begun (`:1501`). Neither exercises **steered objective preparation followed by another steered control**, which exposes B1.
+
+Add that real-session v1 regression: hold image preparation for a steered replacement, send the later control, require its effect before releasing preparation, then verify the withdrawn objective never enters the transcript/model context.
+
+An additional adversarial criterion is cross-session isolation. Per-record actors and work state support it statically; it was not runtime-tested by this reviewer.
+
+## 5. Final
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: FAIL
+blockers: B1
+adversarial_criteria:
+- invariant: Goal-command preparation and controls in one ACP session cannot alter or stall another session's goal, mode, or reply stream.
+  positive_witness: With session A's goal-image preparation held, session B independently creates and pauses its own goal while A's state remains unchanged.
+  negative_control: B inherits A's objective, changes A's selected mode, or waits for A's preparation gate; the isolation check must fail.
+  observable: Per-session transcript entries, mode notifications, goal state, and completion of B before A's gate is released.
+  boundary: Two sessions sharing one ACP agent connection.
+END-REVIEW-TRAILER

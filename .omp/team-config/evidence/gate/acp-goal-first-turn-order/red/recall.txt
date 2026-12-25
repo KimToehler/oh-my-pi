@@ -1,0 +1,9 @@
+RED: recall, the committed tests of f47b67a392 on the code of row 4.3
+Source under packages/coding-agent/src: 7d058ccc9c
+$ env -u NODE_ENV bun test packages/coding-agent/test/memory-recall-resume.test.ts -t "when the turn carrying the note was withdrawn"
+exit code: 1
+error: Received value must be an array type, or both received and expected values must be strings.
+(fail) Mnemopi recall across a resume > reports a change with the next prompt when the turn carrying the note was withdrawn [95.89ms]
+ 0 pass
+ 1 fail
+Ran 1 test across 1 file. [440.00ms]

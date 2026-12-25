@@ -1,0 +1,68 @@
+Negative control: the continuation hold is released before the objective is queued
+Test: goal-command steer: Replace while a goal turn runs
+HEAD: 263282a792
+Source change:
+--- a/packages/coding-agent/src/modes/acp/acp-goal.ts
++++ b/packages/coding-agent/src/modes/acp/acp-goal.ts
+@@ -436,7 +436,7 @@
+ 			} else {
+ 				result = await this.#host.runCommand(args, {
+ 					queued: true,
+-					onFirstTurnReserved: release => admission.holdContinuation(release),
++					onFirstTurnReserved: release => release(),
+ 				});
+ 			}
+ 			this.#selectAfterCommand(sub, result);
+
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-agent.test.ts packages/coding-agent/test/acp-v2.test.ts -t "goal-command steer: Replace while a goal turn runs"
+exit code: 1
+error: expect(received).toEqual(expected)
+- []
++ [
++   [
++     "Ship feature X",
++     "work",
++   ],
++ ]
+- Expected  - 1
++ Received  + 6
+      at <anonymous> (packages/coding-agent/test/acp-agent.test.ts:8004:29)
+(fail) ACP agent > ACP Goal mode > goal commands > goal-command steer: Replace while a goal turn runs [5018.86ms]
+ 0 pass
+ 1 fail
+
+----
+
+Negative control: the steered command finishes only when session.prompt resolves
+Test: goal-command steer: Pause while the replacement's turn runs
+HEAD: 263282a792
+Source change:
+--- a/packages/coding-agent/src/modes/acp/acp-agent.ts
++++ b/packages/coding-agent/src/modes/acp/acp-agent.ts
+@@ -2275,7 +2275,7 @@
+ 					if (goalCommand) {
+ 						// Not awaited: the next goal command may have to withdraw this one while it is prepared.
+ 						submitted = true;
+-						void this.#steerGoalPrompt(record, turn, builtin, goalCommand, result.prompt, images);
++						await this.#steerGoalPrompt(record, turn, builtin, goalCommand, result.prompt, images);
+ 					} else await record.session.steer(result.prompt, images);
+ 				} else {
+ 					logger.debug("ACP steered command residual dropped: its prompt ended", {
+@@ -2338,7 +2338,7 @@
+ 				});
+ 				return;
+ 			}
+-			// The turn reports its own failure to the client; this is only what the submission itself threw.
++			await run;
+ 			run.catch((error: unknown) => {
+ 				logger.warn("ACP steered goal prompt failed", { sessionId, error });
+ 			});
+
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-agent.test.ts packages/coding-agent/test/acp-v2.test.ts -t "goal-command steer: Pause while the replacement's turn runs"
+exit code: 1
+error: timed out waiting for the pause's confirmation
+      at waitFor (packages/coding-agent/test/acp-test-harness.ts:1374:41)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1521:16)
+(fail) goal commands > goal-command steer: Pause while the replacement's turn runs [2066.61ms]
+ 0 pass
+ 1 fail

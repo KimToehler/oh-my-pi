@@ -1,0 +1,44 @@
+### 1. Architecture and seams
+
+The change appropriately reuses `GoalHostController`, with ACP ownership retained in `AcpGoalActor`. The important seams are surface arrival → admission reservation → controller effect → session submission → foreground settlement.
+
+Stop and explicit-mode fencing cross those seams correctly. However, **later goal commands do not invalidate an earlier command’s unsubmitted objective**.
+
+### 2. Consistency and simplification
+
+Availability now has one shared predicate. Both objective-submission paths share `#submitGoalPrompt`, avoiding separate attachment and cancellation semantics.
+
+Nonblocking note: foreground holds and builtin-steering holds use different counters and release paths. This increases reasoning cost, but their different lifetimes justify the distinction; no separate defect established.
+
+### 3. Most damaging failure mode
+
+Continuing work after the user stops or pauses it is the principal risk. Stop has substantial coverage, but command-versus-command overlap remains defective.
+
+Blocker B1: **High — stale objective executes after a successful pause/drop, or overtakes a replacement.**
+- **Trigger/preconditions:** Send `/goal X` with an image, then send `/goal pause` while that image is being prepared—through v2 prompting or explicit steering into the open v1 prompt.
+- **Evidence:** `acp-agent.ts:1712–1717` finishes the builtin before awaiting objective admission; its lease ends at `:2375–2377`, allowing the later command to execute. `acp-goal.ts:426,451–456` changes the selection after pause/drop but neither invalidates earlier admissions nor advances their generation. Consequently, `owned()` at `:151–152` remains true, and `acp-agent.ts:1774` admits X after the pause confirmation. `/goal drop` has the same exposure; `/goal set Y` can submit Y before the delayed X.
+- **Impact:** Work and model spending can begin after “Goal paused.” or “Goal dropped.” Replacement ordering can also be reversed. Local changes may be reversible; model charges are not.
+- **Fix direction:** Bind each returned objective to a goal-command revision after its effect succeeds. Successful pause, drop, or replacement must invalidate older, still-unsubmitted objectives without cancelling already-admitted turns. Cover image-preparation overlaps using the real-session rig.
+- **class:** Missing command-to-command supersession fence.
+- **sites:** Shared ownership implementation in `acp-goal.ts:151–152,413–456`; both consumers in `acp-agent.ts:1717,2319` use `#submitGoalPrompt`. Repository-wide `grep` for `reserveCommand|AcpGoalCommandAdmission|class PromptAdmission|#selectAfterCommand` found no other implementation, excluding evidence and agent-context directories.
+
+### 4. What line-level reading misses
+
+The builtin finishes **before** its residual objective is admitted. Serialising handlers therefore does not serialise their complete effects. Existing overlap tests predominantly pair a command with Stop or an explicit mode change; those operations invalidate admissions, unlike another goal command.
+
+Reviewed the supplied complete diff, pinned plan, test additions and QA matrix, and traced the affected repository paths. No commands, tests, network requests or modifications were performed; verification results remain supplied evidence.
+
+REVIEW-TRAILER-v1
+invocation: strategic-risk-review
+sections_covered: 1,2,3,4
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: FAIL
+blockers: B1
+adversarial_criteria:
+- invariant: An unsubmitted objective cannot outlive a successful command that withdraws or replaces its authority.
+  positive_witness: Pausing during objective image preparation prevents that objective from subsequently reaching the model.
+  negative_control: The client receives the pause confirmation, then the delayed objective starts a model turn.
+  observable: Ordered confirmation messages, model-call count, transcript user entries and final goal state after image preparation resumes.
+  boundary: ACP command admission through real AgentSession submission.
+END-REVIEW-TRAILER

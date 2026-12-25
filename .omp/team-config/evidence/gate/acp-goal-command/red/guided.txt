@@ -1,0 +1,12 @@
+RED for task 2.4, on the code of 2.3
+Source under packages/coding-agent/src: equal to 7c995c3cbe
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-agent.test.ts -t "goal-command guided:"
+exit code: 1
+
+error: expect(received).toHaveLength(expected)
+Expected length: 1
+Received length: 0
+      at <anonymous> (packages/coding-agent/test/acp-agent.test.ts:8182:33)
+(fail) ACP agent > ACP Goal mode > goal commands > goal-command guided: Interview from an armed Goal mode [13.80ms]
+ 0 pass
+ 1 fail

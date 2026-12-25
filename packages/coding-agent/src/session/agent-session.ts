@@ -754,7 +754,7 @@ import {
 import { resolveWebsocketPreference } from "./settings-stream-fn";
 import { ToolChoiceQueue } from "./tool-choice-queue";
 import { planTurnPersistence, sameMessageContent, sessionMessagePersistenceKey } from "./turn-persistence";
-import { type TextOutputSink, TurnRecovery, type TurnRecoveryHost } from "./turn-recovery";
+import { PRIOR_RUN_TIMEOUT_MS, type TextOutputSink, TurnRecovery, type TurnRecoveryHost } from "./turn-recovery";
 import { type IdleDelivery, YieldQueue, yieldQueueStaleMessage } from "./yield-queue";
 
 export * from "./agent-session-events";
@@ -12291,6 +12291,7 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 				audios: options?.audios,
 				onPromptQueued: options?.onPromptQueued,
 				onPromptAdmitted: onPromptQueuedAdmitted,
+				canSubmit: options?.canSubmit,
 				onSubmissionOutcome: options?.onSubmissionOutcome,
 				preparedInput: input,
 				promptGeneration: queueGeneration,
@@ -12344,7 +12345,7 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 		// would dispatch a brand-new turn as if the abort never happened. Drop the
 		// prompt here instead — same contract as #promptWithMessage's own
 		// generation-race checks further down.
-		if (this.#promptGeneration !== preflightGeneration) {
+		if (this.#promptGeneration !== preflightGeneration || options?.canSubmit?.() === false) {
 			outcome.sessionClaimed = false;
 			reportSubmissionOutcome(options?.onSubmissionOutcome, { kind: "dropped" });
 			this.#reportDroppedPrompt(typedText, options, followUps);
@@ -12375,6 +12376,7 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 				preprocessed: { images: normalizedImages },
 				preparedInput: input,
 				onPromptAdmitted: onPromptQueuedAdmitted,
+				canSubmit: options?.canSubmit,
 				onSubmissionOutcome: options?.onSubmissionOutcome,
 				onPromptQueued: options?.onPromptQueued,
 			});
@@ -12836,7 +12838,13 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 		generation: number,
 		signal: AbortSignal | undefined,
 		origin: "direct" | "queued",
-	): Promise<QueuedMessagePreparation & { toolCommandDelivery: ToolCommandPromptDelivery }> {
+	): Promise<
+		QueuedMessagePreparation & {
+			toolCommandDelivery: ToolCommandPromptDelivery;
+			/** Tells the memory backend that the committed turn never reached the model. */
+			withdraw?: () => void;
+		}
+	> {
 		const sessionGeneration = this.#sessionGeneration;
 		const alreadyDisposing = this.#isDisposed && origin === "direct";
 		const isCurrent = () =>
@@ -12927,6 +12935,7 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 			logger.debug("Agent start prepared", { origin, attempts: attempt + 1, ...laps.record() });
 			return {
 				toolCommandDelivery: toolCommandPromptDelivery(basePreparation.systemPrompt, result?.systemPrompt),
+				withdraw: basePreparation.withdraw,
 				commit: () => {
 					// No await may separate ownership validation from publishing memory and policy.
 					if (!isCurrent() || !overrideIsCurrent()) return undefined;
@@ -12954,7 +12963,7 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 		expandedText: string,
 		options?: Pick<
 			PromptOptions,
-			"toolChoice" | "images" | "skipCompactionCheck" | "solutionSpace" | "onPromptAdmitted"
+			"toolChoice" | "images" | "skipCompactionCheck" | "solutionSpace" | "onPromptAdmitted" | "canSubmit"
 		> & {
 			prependMessages?: AgentMessage[];
 			skipPostPromptRecoveryWait?: boolean;
@@ -13101,9 +13110,8 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 
 			messages.push(message);
 			// Inject any pending "nextTurn" messages as context alongside the user message
-			for (const msg of this.#pendingNextTurnMessages) {
-				messages.push(msg);
-			}
+			const nextTurnMessages = this.#pendingNextTurnMessages;
+			messages.push(...nextTurnMessages);
 			this.#pendingNextTurnMessages = [];
 
 			// Auto-read @filepath mentions
@@ -13193,12 +13201,28 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 				const hint = this.#autoParallel.apply(plan);
 				if (hint) messages.push(hint);
 			}
-			if (autoPrewalk) {
-				const decision = await autoPrewalk.decision;
+			const decision = await autoPrewalk?.decision;
+			if (this.#promptGeneration !== generation) {
+				return false;
+			}
+			// Another turn may have claimed the agent during the setup. Wait for its end while the caller can still
+			// withdraw the prompt; the dispatch below would wait without asking again.
+			const idleDeadline = Date.now() + PRIOR_RUN_TIMEOUT_MS;
+			while (options?.canSubmit && this.agent.state.isStreaming) {
+				await this.#recovery.waitForPriorRun(idleDeadline);
 				if (this.#promptGeneration !== generation) {
 					return false;
 				}
-				// Synchronous from here to dispatch, so the arm travels with this task.
+			}
+			// Synchronous from here to dispatch: the caller cannot withdraw the prompt after this.
+			if (options?.canSubmit?.() === false) {
+				// Only this prompt is called off; what was to accompany it goes with the next one.
+				this.#pendingNextTurnMessages = [...nextTurnMessages, ...this.#pendingNextTurnMessages];
+				preparation.withdraw?.();
+				return false;
+			}
+			if (autoPrewalk) {
+				// The arm travels with this task.
 				if (this.#prewalk.applyAuto(decision)) {
 					// The first-turn eager todo reminder was built before this task armed. Like a configured
 					// prewalk (#10510), the plan nudge owns todo creation, so the reminder would contradict it.
@@ -13793,6 +13817,8 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 			preprocessed?: { images?: ImageContent[] };
 			/** Called synchronously once the message is pushed onto its queue. See {@link PromptOptions.onPromptAdmitted}. */
 			onPromptAdmitted?: () => void;
+			/** Drops the message when it returns false. See {@link PromptOptions.canSubmit}. */
+			canSubmit?: () => boolean;
 			/** Outcome callback for a steer-mode user message; see {@link PromptOptions.onSubmissionOutcome}. */
 			onSubmissionOutcome?: (outcome: SubmissionOutcome) => void;
 			/** Called synchronously with the messages pushed onto the queue. See {@link PromptOptions.onPromptQueued}. */
@@ -13876,7 +13902,8 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 		}
 		if (
 			(mode !== "aside" && this.#sessionGeneration !== sessionGeneration) ||
-			(options?.promptGeneration !== undefined && this.#promptGeneration !== options.promptGeneration)
+			(options?.promptGeneration !== undefined && this.#promptGeneration !== options.promptGeneration) ||
+			options?.canSubmit?.() === false
 		) {
 			// Nothing was created or registered yet: report the drop straight to the caller.
 			reportSubmissionOutcome(options?.onSubmissionOutcome, { kind: "dropped" });

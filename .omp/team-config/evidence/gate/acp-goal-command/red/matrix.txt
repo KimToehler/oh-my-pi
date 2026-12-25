@@ -1,0 +1,174 @@
+RED for task 7.1, on the code before the fix
+Source under packages/coding-agent/src: equal to 3335c2a67e
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-v2.test.ts -t "goal-command matrix:"
+exit code: 1
+
+bun test v1.5.0 (9749a871a)
+
+packages/coding-agent/test/acp-v2.test.ts:
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v1 prompt, then /goal pause [56.99ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v1 prompt, then /goal drop [10.30ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v1 prompt, then /goal set Ship feature Z [13.77ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v1 prompt, then /guided-goal faster startup [11.00ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v1 prompt, then a Stop [10.18ms]
+(pass) goal commands > goal-command matrix: > /guided-goal faster startup as a v1 prompt, then /goal set Ship feature Z [11.64ms]
+(pass) goal commands > goal-command matrix: > /guided-goal faster startup as a v1 prompt, then a Stop [7.56ms]
+1369 |
+1370 |   /** Resolves once `predicate` holds over the recorded frames; rejects after `timeoutMs`. */
+1371 |   async waitFor(predicate: (client: RawAcpClient) => boolean, description: string, timeoutMs = 5000): Promise<void> {
+1372 |     const deadline = Date.now() + timeoutMs;
+1373 |     while (!predicate(this)) {
+1374 |       if (Date.now() > deadline) throw new Error(`timed out waiting for ${description}`);
+                                               ^
+error: timed out waiting for the later command's effect while the image is prepared
+      at waitFor (packages/coding-agent/test/acp-test-harness.ts:1374:41)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1867:20)
+(fail) goal commands > goal-command matrix: > /goal set Ship feature Y as a v1 steer, then /goal pause [2026.99ms]
+1369 |
+1370 |   /** Resolves once `predicate` holds over the recorded frames; rejects after `timeoutMs`. */
+1371 |   async waitFor(predicate: (client: RawAcpClient) => boolean, description: string, timeoutMs = 5000): Promise<void> {
+1372 |     const deadline = Date.now() + timeoutMs;
+1373 |     while (!predicate(this)) {
+1374 |       if (Date.now() > deadline) throw new Error(`timed out waiting for ${description}`);
+                                               ^
+error: timed out waiting for the later command's effect while the image is prepared
+      at waitFor (packages/coding-agent/test/acp-test-harness.ts:1374:41)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1867:20)
+(fail) goal commands > goal-command matrix: > /goal set Ship feature Y as a v1 steer, then /goal drop [2033.34ms]
+1369 |
+1370 |   /** Resolves once `predicate` holds over the recorded frames; rejects after `timeoutMs`. */
+1371 |   async waitFor(predicate: (client: RawAcpClient) => boolean, description: string, timeoutMs = 5000): Promise<void> {
+1372 |     const deadline = Date.now() + timeoutMs;
+1373 |     while (!predicate(this)) {
+1374 |       if (Date.now() > deadline) throw new Error(`timed out waiting for ${description}`);
+                                               ^
+error: timed out waiting for the later command's effect while the image is prepared
+      at waitFor (packages/coding-agent/test/acp-test-harness.ts:1374:41)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1867:20)
+(fail) goal commands > goal-command matrix: > /goal set Ship feature Y as a v1 steer, then /goal set Ship feature Z [2038.87ms]
+1369 |
+1370 |   /** Resolves once `predicate` holds over the recorded frames; rejects after `timeoutMs`. */
+1371 |   async waitFor(predicate: (client: RawAcpClient) => boolean, description: string, timeoutMs = 5000): Promise<void> {
+1372 |     const deadline = Date.now() + timeoutMs;
+1373 |     while (!predicate(this)) {
+1374 |       if (Date.now() > deadline) throw new Error(`timed out waiting for ${description}`);
+                                               ^
+error: timed out waiting for the later command's effect while the image is prepared
+      at waitFor (packages/coding-agent/test/acp-test-harness.ts:1374:41)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1867:20)
+(fail) goal commands > goal-command matrix: > /goal set Ship feature Y as a v1 steer, then /guided-goal faster startup [2036.24ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v1 steer, then a Stop [36.41ms]
+1369 |
+1370 |   /** Resolves once `predicate` holds over the recorded frames; rejects after `timeoutMs`. */
+1371 |   async waitFor(predicate: (client: RawAcpClient) => boolean, description: string, timeoutMs = 5000): Promise<void> {
+1372 |     const deadline = Date.now() + timeoutMs;
+1373 |     while (!predicate(this)) {
+1374 |       if (Date.now() > deadline) throw new Error(`timed out waiting for ${description}`);
+                                               ^
+error: timed out waiting for the later command's effect while the image is prepared
+      at waitFor (packages/coding-agent/test/acp-test-harness.ts:1374:41)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1867:20)
+(fail) goal commands > goal-command matrix: > /guided-goal faster startup as a v1 steer, then /goal set Ship feature Z [2025.25ms]
+(pass) goal commands > goal-command matrix: > /guided-goal faster startup as a v1 steer, then a Stop [29.29ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v2 prompt, then /goal pause [28.43ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v2 prompt, then /goal drop [16.31ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v2 prompt, then /goal set Ship feature Z [15.53ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v2 prompt, then /guided-goal faster startup [14.69ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v2 prompt, then a Stop [11.34ms]
+(pass) goal commands > goal-command matrix: > /guided-goal faster startup as a v2 prompt, then /goal set Ship feature Z [12.83ms]
+(pass) goal commands > goal-command matrix: > /guided-goal faster startup as a v2 prompt, then a Stop [10.55ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v2 prompt during a run, then /goal pause [14.79ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v2 prompt during a run, then /goal drop [13.92ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v2 prompt during a run, then /goal set Ship feature Z [22.61ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v2 prompt during a run, then /guided-goal faster startup [13.30ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v2 prompt during a run, then a Stop [11.91ms]
+(pass) goal commands > goal-command matrix: > /guided-goal faster startup as a v2 prompt during a run, then /goal set Ship feature Z [19.38ms]
+(pass) goal commands > goal-command matrix: > /guided-goal faster startup as a v2 prompt during a run, then a Stop [11.00ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v1 steer, then /compact [113.92ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v1 steer, then /compact and /goal [119.15ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v1 steer, then /compact and /guided-goal faster startup [124.69ms]
+1920 |           await eventLoopTurns(40);
+1921 |           rig.gate(0).release.resolve();
+1922 |           if (protocol === "v1") expect(resultOf(await opened)).toMatchObject({ stopReason: "end_turn" });
+1923 |           else await waitForIdle(client, sessionId);
+1924 |           await eventLoopTurns(40);
+1925 |           expect(userTexts(session)).toEqual(["Ship feature X", "Ship feature Y"]);
+                                       ^
+error: expect(received).toEqual(expected)
+
+  [
+    "Ship feature X",
+-   "Ship feature Y",
+  ]
+
+- Expected  - 1
++ Received  + 0
+
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1925:33)
+(fail) goal commands > goal-command matrix: > /goal set Ship feature Y as a v2 prompt during a run, then /compact [130.18ms]
+1920 |           await eventLoopTurns(40);
+1921 |           rig.gate(0).release.resolve();
+1922 |           if (protocol === "v1") expect(resultOf(await opened)).toMatchObject({ stopReason: "end_turn" });
+1923 |           else await waitForIdle(client, sessionId);
+1924 |           await eventLoopTurns(40);
+1925 |           expect(userTexts(session)).toEqual(["Ship feature X", "Ship feature Y"]);
+                                       ^
+error: expect(received).toEqual(expected)
+
+  [
+    "Ship feature X",
+-   "Ship feature Y",
+  ]
+
+- Expected  - 1
++ Received  + 0
+
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1925:33)
+(fail) goal commands > goal-command matrix: > /goal set Ship feature Y as a v2 prompt during a run, then /compact and /goal [133.17ms]
+1920 |           await eventLoopTurns(40);
+1921 |           rig.gate(0).release.resolve();
+1922 |           if (protocol === "v1") expect(resultOf(await opened)).toMatchObject({ stopReason: "end_turn" });
+1923 |           else await waitForIdle(client, sessionId);
+1924 |           await eventLoopTurns(40);
+1925 |           expect(userTexts(session)).toEqual(["Ship feature X", "Ship feature Y"]);
+                                       ^
+error: expect(received).toEqual(expected)
+
+  [
+    "Ship feature X",
+-   "Ship feature Y",
+  ]
+
+- Expected  - 1
++ Received  + 0
+
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1925:33)
+(fail) goal commands > goal-command matrix: > /goal set Ship feature Y as a v2 prompt during a run, then /compact and /guided-goal faster startup [133.50ms]
+1369 |
+1370 |   /** Resolves once `predicate` holds over the recorded frames; rejects after `timeoutMs`. */
+1371 |   async waitFor(predicate: (client: RawAcpClient) => boolean, description: string, timeoutMs = 5000): Promise<void> {
+1372 |     const deadline = Date.now() + timeoutMs;
+1373 |     while (!predicate(this)) {
+1374 |       if (Date.now() > deadline) throw new Error(`timed out waiting for ${description}`);
+                                               ^
+error: timed out waiting for the pause's confirmation
+      at waitFor (packages/coding-agent/test/acp-test-harness.ts:1374:41)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1940:10)
+(fail) goal commands > goal-command matrix: > /goal set Ship feature Y as a v1 steer, then /compact and /goal pause [5030.06ms]
+
+9 tests failed:
+(fail) goal commands > goal-command matrix: > /goal set Ship feature Y as a v1 steer, then /goal pause [2026.99ms]
+(fail) goal commands > goal-command matrix: > /goal set Ship feature Y as a v1 steer, then /goal drop [2033.34ms]
+(fail) goal commands > goal-command matrix: > /goal set Ship feature Y as a v1 steer, then /goal set Ship feature Z [2038.87ms]
+(fail) goal commands > goal-command matrix: > /goal set Ship feature Y as a v1 steer, then /guided-goal faster startup [2036.24ms]
+(fail) goal commands > goal-command matrix: > /guided-goal faster startup as a v1 steer, then /goal set Ship feature Z [2025.25ms]
+(fail) goal commands > goal-command matrix: > /goal set Ship feature Y as a v2 prompt during a run, then /compact [130.18ms]
+(fail) goal commands > goal-command matrix: > /goal set Ship feature Y as a v2 prompt during a run, then /compact and /goal [133.17ms]
+(fail) goal commands > goal-command matrix: > /goal set Ship feature Y as a v2 prompt during a run, then /compact and /guided-goal faster startup [133.50ms]
+(fail) goal commands > goal-command matrix: > /goal set Ship feature Y as a v1 steer, then /compact and /goal pause [5030.06ms]
+
+ 26 pass
+ 73 filtered out
+ 9 fail
+ 124 expect() calls
+Ran 35 tests across 1 file. [16.69s]

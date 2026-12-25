@@ -1,0 +1,25 @@
+Negative control: a superseded objective still counts as owned
+Test: goal-command order: Pause while the objective is prepared
+HEAD: 7ce7d7c804
+Source change:
+--- a/packages/coding-agent/src/modes/acp/acp-goal.ts
++++ b/packages/coding-agent/src/modes/acp/acp-goal.ts
+@@ -153,7 +153,7 @@
+ 
+ 	/** Whether the prompt may still be submitted: no Stop, mode change or session change landed since admission. */
+ 	owned(): boolean {
+-		return !this.refused && !this.stopped && !this.superseded && this.#owns(this.stamp, true);
++		return !this.refused && !this.stopped && this.#owns(this.stamp, true);
+ 	}
+ 
+ 	confirm(): boolean {
+
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-agent.test.ts packages/coding-agent/test/acp-v2.test.ts -t "goal-command order: Pause while the objective is prepared"
+exit code: 1
+error: expect(received).toBe(expected)
+Expected: 0
+Received: 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1674:27)
+(fail) goal commands > goal-command order: Pause while the objective is prepared [63.07ms]
+ 0 pass
+ 1 fail

@@ -90,6 +90,7 @@ import {
 	type AgentSession,
 	type AgentSessionEvent,
 	cutsTurnOff,
+	PromptDroppedError,
 	type ResolvedRoleModel,
 } from "../../session/agent-session";
 import type { SubmissionOutcome } from "../../session/agent-session-types";
@@ -150,6 +151,7 @@ import { AcpDisplayTerminals } from "./acp-display-terminals";
 import {
 	buildTurnUsage,
 	cloneUsageStatistics,
+	ClientInputQueue,
 	createForegroundWork,
 	type ForegroundWork,
 	isAcpSessionQuiescent,
@@ -167,6 +169,7 @@ import {
 	type AcpLifetimeNotification,
 	type AcpSurface,
 	type AcpSurfaceHost,
+	type PromptOrCommandOptions,
 	type AcpWireV1,
 	type AcpWireV2,
 	type AgentImageContent,
@@ -182,6 +185,7 @@ import {
 	ACP_MODE_CONFIG_ID,
 	ACP_PLAN_MODE_ID,
 	AcpGoalActor,
+	type AcpGoalCommandAdmission,
 	type AcpModeTransition,
 	type AcpGoalStop,
 	type AcpPromptAdmission,
@@ -200,11 +204,16 @@ import { cfgPlanEnabled } from "../../plan-mode/settings";
 import { currentTheme } from "@oh-my-pi/pi-tui/theme/runtime";
 import { extensionTheme } from "../../ui/extensions/render-output";
 
-/**
- * `/plan` drives the session mode. ACP runs no loop controller, and its goal mode is the `goal` session mode,
- * not `/goal` or `/guided-goal`.
- */
-const ACP_HOST_FEATURES: Record<SlashCommandHostFeature, boolean> = { plan: true, loop: false, goal: false };
+/** Goal mode needs the `goal` tool, which a --no-tools session does not register. */
+function goalModeOffered(session: AgentSession): boolean {
+	return cfgGoalEnabled.get(session.settings) && !session.restrictToolNames;
+}
+
+/** `/plan` drives the session mode. ACP runs no loop controller. */
+function acpHostFeatures(session: AgentSession): Record<SlashCommandHostFeature, boolean> {
+	return { plan: true, loop: false, goal: goalModeOffered(session) };
+}
+
 const DEFAULT_PLAN_FILE_URL = "local://PLAN.md";
 /** Plan-approval select values: `approve:<role>` per execution tier, or bare `approve` without tiers. */
 const PLAN_APPROVE_VALUE = "approve";
@@ -1144,6 +1153,15 @@ export class AcpAgent implements Agent {
 			recordFor: sessionId => this.#sessions.get(sessionId) ?? this.#closing.get(sessionId)?.record,
 			buildAvailableCommands: record => this.#buildAvailableCommands(record.session),
 			waitForUpdateDeliveries: record => this.#waitForUpdateDeliveries(record),
+			isGoalCommand: blocks => this.#isGoalCommand(this.#convertPromptBlocks(blocks).text),
+			runGoalCommandInside: async (record, turn, blocks, modeGeneration) => {
+				const { text, images } = this.#convertPromptBlocks(blocks);
+				const builtin = resolveAcpBuiltinSlashCommand(text);
+				if (builtin) {
+					await this.#runSteeredBuiltin(record, turn, builtin, images, record.goal.reserveCommand(modeGeneration));
+				}
+			},
+			dropWaitingInput: record => this.#dropWaitingInput(record),
 			beginCancelCleanup: (record, work) => this.#beginCancelCleanup(record, work),
 			closeSession: (sessionId, record) => this.#closeManagedSession(sessionId, record),
 			buildConfigOptions: record => this.#buildConfigOptions(record),
@@ -1483,9 +1501,26 @@ export class AcpAgent implements Agent {
 	 * Text-mode slash-command runtime for a command running inside `turn` (the
 	 * prompt's own command or a steered one). Output after `turn` was cancelled
 	 * or finished is dropped: it would land as a stray chunk outside any reply.
+	 * `goalCommand` is the admission of a `/goal` or `/guided-goal`; other commands have none.
 	 */
-	#buildSlashCommandRuntime(record: ManagedSessionRecord, turn: PromptTurnState | undefined): SlashCommandRuntime {
+	#buildSlashCommandRuntime(
+		record: ManagedSessionRecord,
+		turn: PromptTurnState | undefined,
+		goalCommand?: AcpGoalCommandAdmission,
+	): SlashCommandRuntime {
 		return {
+			...(goalCommand && {
+				runGoalCommand: async args => {
+					const result = await record.goal.runCommand(goalCommand, args);
+					await record.goal.syncAgentModeChange();
+					return result;
+				},
+				startGuidedGoal: async initial => {
+					const kickoff = await record.goal.startGuided(goalCommand, initial);
+					await record.goal.syncAgentModeChange();
+					return kickoff;
+				},
+			}),
 			session: record.session,
 			sessionManager: record.session.sessionManager,
 			settings: record.session.settings,
@@ -1567,12 +1602,14 @@ export class AcpAgent implements Agent {
 		record: ManagedSessionRecord,
 		text: string,
 		images: AgentImageContent[],
-		options?: { ownsForeground?: boolean; onSubmissionOutcome?: (outcome: SubmissionOutcome) => void },
+		options: PromptOrCommandOptions,
 	): Promise<void> {
+		const builtin = resolveAcpBuiltinSlashCommand(text);
+		if (builtin?.hostFeature === "goal") return await this.#runGoalCommandPrompt(record, builtin, images, options);
 		const promptTurn = this.#turnOf(record);
 		// A locally handled command must not end foreground work that is not its own.
-		const ownsForeground = options?.ownsForeground !== false;
-		const onSubmissionOutcome = singleShotOutcome(options?.onSubmissionOutcome);
+		const ownsForeground = options.ownsForeground !== false;
+		const onSubmissionOutcome = singleShotOutcome(options.onSubmissionOutcome);
 		const skillResult = await this.#tryRunSkillCommand(record, text, images, onSubmissionOutcome);
 		if (skillResult || promptTurn?.work.cancelRequested) {
 			// A Stop before `session.prompt` registered an outcome: settle the admission as dropped.
@@ -1580,7 +1617,6 @@ export class AcpAgent implements Agent {
 			return;
 		}
 
-		const builtin = resolveAcpBuiltinSlashCommand(text);
 		// A builtin answers as a command up front; a Stop while it runs ends the turn but never re-reports the submission.
 		if (builtin) onSubmissionOutcome?.({ kind: "command" });
 		const builtinResult = builtin ? await this.#runBuiltin(record, promptTurn, builtin, false) : false;
@@ -1669,6 +1705,144 @@ export class AcpAgent implements Agent {
 	}
 
 	/**
+	 * Run a `/goal` or `/guided-goal` sent as a prompt. Its admission is reserved here, before the command waits for
+	 * anything, so a Stop or mode change that overtakes it wins.
+	 */
+	async #runGoalCommandPrompt(
+		record: ManagedSessionRecord,
+		builtin: ResolvedAcpBuiltinSlashCommand,
+		images: AgentImageContent[],
+		options: PromptOrCommandOptions,
+	): Promise<void> {
+		const promptTurn = this.#turnOf(record);
+		const ownsForeground = options.ownsForeground !== false;
+		const goalCommand = record.goal.reserveCommand(options.modeGeneration, options.cancellation?.cancelled);
+		// Nothing sent later may start, and an open run must not go idle, before the command's first turn has its place.
+		const releaseFirstTurn = record.inputs.holdFirstTurn();
+		let heldUntilEnd = false;
+		try {
+			options.onSubmissionOutcome?.({ kind: "command" });
+			const result = await this.#runBuiltin(record, promptTurn, builtin, false, goalCommand);
+			if (!result || !promptTurn || promptTurn.work.cancelRequested) return;
+			if ("prompt" in result) {
+				const baseline = new Set(record.extensionUserMessageTasks);
+				const { admitted, run } = await this.#submitGoalPrompt(
+					record,
+					goalCommand,
+					result.prompt,
+					images,
+					releaseFirstTurn,
+				);
+				const answered = admitted ? await run : "withdrawn";
+				if (answered === "withdrawn" && !goalCommand.superseded) {
+					if (ownsForeground && record.inputs.hasWorkInput) {
+						// What waited behind it goes on inside this prompt.
+						releaseFirstTurn();
+						await this.#finishPromptWhenQuiescent(record, promptTurn.work, Symbol("acp-goal-command"));
+					} else if (ownsForeground && this.#turnOf(record) === promptTurn && !promptTurn.settled) {
+						this.#finishPrompt(record, { stopReason: "cancelled" });
+					} else {
+						logger.debug("ACP goal prompt dropped: a Stop or mode change overtook it", {
+							sessionId: record.protocolSessionId,
+						});
+					}
+					return;
+				}
+				// An agent turn ends the prompt with its own `agent_end`; an objective naming a local command has none, nor
+				// has one a later goal command withdrew. That command may run its turn inside this prompt.
+				if (answered === true) return;
+				// Before the waits: the event handler of a later command's turn may itself be waiting for this release.
+				releaseFirstTurn();
+				await this.#waitForExtensionUserMessages(record, baseline);
+				await this.#waitForPromptEventHandlers(record);
+			} else {
+				// No turn of its own reports the context the command may have changed.
+				await this.#emitUsageUpdate(record);
+				releaseFirstTurn();
+			}
+			if (!ownsForeground) return;
+			// A resumed or reactivated goal continues inside this prompt, which ends once the goal's turns did.
+			await this.#finishPromptWhenQuiescent(record, promptTurn.work, Symbol("acp-goal-command"));
+		} catch (error) {
+			if (!ownsForeground || !promptTurn || this.#turnOf(record) !== promptTurn || promptTurn.settled) throw error;
+			if (promptTurn.work.cancelRequested) throw error;
+			// The surface ends the prompt with this error. What was sent into it goes on first; anything else starts after it.
+			if (record.inputs.hasWorkInput || promptTurn.work.quiescenceWait) {
+				releaseFirstTurn();
+				void this.#finishPromptWhenQuiescent(record, promptTurn.work, Symbol("acp-goal-command"));
+			} else {
+				heldUntilEnd = true;
+				void promptTurn.work.ended.then(releaseFirstTurn);
+			}
+			throw error;
+		} finally {
+			goalCommand.release();
+			if (!heldUntilEnd) releaseFirstTurn();
+		}
+	}
+
+	/**
+	 * Submit the first turn of a goal command. The session asks the command's admission again right before the turn starts
+	 * or is queued, so a Stop, mode change or later goal command that lands while the prompt is prepared drops it.
+	 * Resolves once the prompt was admitted or dropped, not when its turn ends: that turn can take long, and the
+	 * open prompt is only held until then. A failure before admission rejects here, a later one rejects `run`: so does
+	 * a session that refuses the admitted prompt (cost cap), because no turn would end the prompt then. The open prompt
+	 * ends with that error, also when an earlier message owns it.
+	 * @returns `run`: the submission itself, resolving to whether an agent turn answers the prompt, or to `withdrawn`
+	 *   when the prompt was dropped after its admission because the command no longer owns it
+	 */
+	async #submitGoalPrompt(
+		record: ManagedSessionRecord,
+		goalCommand: AcpGoalCommandAdmission,
+		prompt: string,
+		images: AgentImageContent[],
+		releaseFirstTurn: () => void,
+	): Promise<{ admitted: boolean; run: Promise<boolean | "withdrawn"> }> {
+		const admission = Promise.withResolvers<boolean>();
+		const work = this.#turnOf(record)?.work;
+		let admitted = false;
+		const placed = () => {
+			goalCommand.release();
+			releaseFirstTurn();
+		};
+		const submission = record.session.prompt(prompt, {
+			images,
+			streamingBehavior: "steer",
+			throwOnDrop: true,
+			canSubmit: () => !this.#isClosed(record) && goalCommand.owned(),
+			// Its place is certain once it is queued behind a live run or, with a turn of its own, in the transcript.
+			onPromptQueued: placed,
+			onSubmissionOutcome: outcome => {
+				if (outcome.kind === "inserted") placed();
+			},
+			onPromptAdmitted: () => {
+				admitted = true;
+				admission.resolve(true);
+				record.cancelLatched = false;
+				goalCommand.submitted();
+			},
+		});
+		const run = submission.catch((error: unknown): "withdrawn" => {
+			// The session refuses an admitted prompt at its cost cap too; that failure is the user's to see.
+			if (admitted && error instanceof PromptDroppedError && !error.refusal && !goalCommand.owned())
+				return "withdrawn";
+			throw error;
+		});
+		run.then(
+			() => {
+				placed();
+				admission.resolve(false);
+			},
+			(error: unknown) => {
+				if (admitted && work) work.deferredError ??= error;
+				if (error instanceof PromptDroppedError) admission.resolve(false);
+				else admission.reject(error);
+			},
+		);
+		return { admitted: await admission.promise, run };
+	}
+
+	/**
 	 * Wait for the actor's goal admission of an ordinary prompt, then report the mode it changed.
 	 * The admission is confirmed right before `session.prompt`; see {@link AcpPromptAdmission.confirm}.
 	 */
@@ -1697,7 +1871,7 @@ export class AcpAgent implements Agent {
 		deferToWaiter: boolean,
 	): Promise<boolean> {
 		if (!work) return false;
-		while (work.pendingBuiltinSteers > 0) await work.builtinSteerLane;
+		await record.inputs.workInputsDone();
 		if (this.#surface.activeWork(record) !== work || work.cancelRequested) return false;
 		return !(deferToWaiter && work.quiescenceWait);
 	}
@@ -1729,6 +1903,15 @@ export class AcpAgent implements Agent {
 		return true;
 	}
 
+	#dropWaitingInput(record: ManagedSessionRecord): void {
+		record.inputs.close();
+		record.inputs = new ClientInputQueue();
+	}
+
+	#isGoalCommand(text: string): boolean {
+		return resolveAcpBuiltinSlashCommand(text)?.hostFeature === "goal";
+	}
+
 	async cancel(params: { sessionId: string }): Promise<void> {
 		// A deleted session's turn may still be finishing: Stop must reach it.
 		const record = this.#closing.get(params.sessionId)?.record ?? this.#getSessionRecord(params.sessionId);
@@ -1738,6 +1921,7 @@ export class AcpAgent implements Agent {
 		for (const cancellation of record.pendingPromptDispatches) {
 			cancellation.cancelled = true;
 		}
+		this.#dropWaitingInput(record);
 		const promptTurn = this.#turnOf(record);
 		// A turn whose cancel cleanup is still unwinding counts as in
 		// flight: a repeated cancel notification must reuse that barrier
@@ -2062,74 +2246,87 @@ export class AcpAgent implements Agent {
 		const respond = (outcome: "injected" | "promptRequired" | "startedNewTurn"): { [key: string]: unknown } =>
 			intelliJ ? { outcome } : { outcome, queue };
 
-		const turn = record.promptTurn;
-		const open = turn !== undefined && !turn.settled && !turn.work.cancelRequested;
-		if (!open && intelliJ) {
-			void this.prompt({ sessionId, prompt: promptBlocks }).catch((error: unknown) => {
-				logger.warn("ACP steering turn failed", { sessionId, error });
-			});
-			return respond("startedNewTurn");
-		}
-		if (open) {
-			const builtin = resolveAcpBuiltinSlashCommand(text);
-			if (builtin) {
-				// A builtin (`/compact`, `/model`, …) runs as a command, not as model
-				// text. Reserve now: pendingBuiltinSteers keeps the prompt from
-				// finishing (quiescence and locally handled prompts both wait on it)
-				// between this request and the lane running the command. The prompt's
-				// lane keeps commands in arrival order and non-overlapping (a second
-				// `/compact` would fail "already in progress").
-				turn.work.pendingBuiltinSteers++;
-				const run = turn.work.builtinSteerLane.then(() => this.#runSteeredBuiltin(record, turn, builtin, images));
-				turn.work.builtinSteerLane = run.catch(() => undefined);
-				void run.catch((error: unknown) => {
-					logger.warn("ACP steered command failed", { sessionId, error });
+		const openTurn = (): PromptTurnState | undefined => {
+			const turn = record.promptTurn;
+			return turn !== undefined && !turn.settled && !turn.work.cancelRequested ? turn : undefined;
+		};
+		const builtin = resolveAcpBuiltinSlashCommand(text);
+		if (builtin && (openTurn() || record.inputs.goalPending)) {
+			// A builtin (`/compact`, `/model`, …) runs as a command, not as model
+			// text. Queued now: the prompt cannot finish (quiescence and locally
+			// handled prompts both wait on the queue) between this request and the
+			// command running, and commands never overlap (a second `/compact`
+			// would fail "already in progress").
+			const goalCommand = builtin.hostFeature === "goal" ? record.goal.reserveCommand() : undefined;
+			void record.inputs
+				.add({ goal: goalCommand !== undefined, holdsWork: true }, async () => {
+					const turn = openTurn();
+					if (turn) await this.#runSteeredBuiltin(record, turn, builtin, images, goalCommand);
+					else goalCommand?.release();
+				})
+				.catch(() => {
+					goalCommand?.release();
 				});
-				return respond("injected");
-			}
+			return respond("injected");
 		}
+		const steer = async (): Promise<{ [key: string]: unknown }> => {
+			const open = openTurn() !== undefined;
+			if (!open && intelliJ) {
+				void this.prompt({ sessionId, prompt: promptBlocks }).catch((error: unknown) => {
+					logger.warn("ACP steering turn failed", { sessionId, error });
+				});
+				return respond("startedNewTurn");
+			}
 
-		// While the steer is being admitted the prompt is not quiescent yet.
-		if (open) record.pendingSteers++;
+			// While the steer is being admitted the prompt is not quiescent yet.
+			if (open) record.pendingSteers++;
+			try {
+				let admitted = await record.session.joinActiveTurn(text, images, { queue });
+				if (!admitted && open) {
+					// `joinActiveTurn` only admits into a run a client prompt owns. An open
+					// prompt idling on background work has no live run, yet still owns the
+					// turn: inject through the session so the client keeps it.
+					if (queue === "followUp") await record.session.followUp(text, images);
+					else await record.session.steer(text, images);
+					admitted = true;
+				}
+				if (!admitted) {
+					// Not admitted only when no client prompt owns the turn:
+					// idle (nothing to inject into — the host resubmits
+					// through `session/prompt` as a fresh turn), an autonomous
+					// IRC wake streaming with no client forwarder (a steered
+					// answer would be invisible — the host keeps its content),
+					// or the abort window (a resubmitted prompt there matches
+					// the user's stop intent). A steer that lands mid-dispatch
+					// parks inside `joinActiveTurn` until the owning prompt
+					// goes live and admits it, so it is never refused back.
+					return respond("promptRequired");
+				}
+			} catch (error: unknown) {
+				if (intelliJ) throw error;
+				return {
+					outcome: "failed",
+					reason: error instanceof Error ? error.message : String(error),
+				};
+			} finally {
+				if (open) record.pendingSteers--;
+			}
+			return respond("injected");
+		};
+		if (!record.inputs.messageMustWait) return await steer();
 		try {
-			let admitted = await record.session.joinActiveTurn(text, images, { queue });
-			if (!admitted && open) {
-				// `joinActiveTurn` only admits into a run a client prompt owns. An open
-				// prompt idling on background work has no live run, yet still owns the
-				// turn: inject through the session so the client keeps it.
-				if (queue === "followUp") await record.session.followUp(text, images);
-				else await record.session.steer(text, images);
-				admitted = true;
-			}
-			if (!admitted) {
-				// Not admitted only when no client prompt owns the turn:
-				// idle (nothing to inject into — the host resubmits
-				// through `session/prompt` as a fresh turn), an autonomous
-				// IRC wake streaming with no client forwarder (a steered
-				// answer would be invisible — the host keeps its content),
-				// or the abort window (a resubmitted prompt there matches
-				// the user's stop intent). A steer that lands mid-dispatch
-				// parks inside `joinActiveTurn` until the owning prompt
-				// goes live and admits it, so it is never refused back.
-				return respond("promptRequired");
-			}
+			return await record.inputs.add({ goal: false, holdsWork: true, message: true }, steer);
 		} catch (error: unknown) {
 			if (intelliJ) throw error;
-			return {
-				outcome: "failed",
-				reason: error instanceof Error ? error.message : String(error),
-			};
-		} finally {
-			if (open) record.pendingSteers--;
+			return { outcome: "failed", reason: errorMessage(error) };
 		}
-		return respond("injected");
 	}
 
 	/**
 	 * Run a steered builtin inside the prompt it was admitted to; a command
 	 * whose prompt ended before it could start is dropped, never moved to
-	 * another prompt. Releases the reservation taken by #steer however the
-	 * command ends, then finishes the prompt once the session is quiescent:
+	 * another prompt. However the command ends, the prompt then finishes once
+	 * the session is quiescent:
 	 * `/compact` aborts the live run with the agent disconnected, so that run's
 	 * `agent_end` never reaches this prompt, and without a resume nothing else
 	 * would finish it. A resumed run's `agent_end` finds the same waiter and
@@ -2140,10 +2337,12 @@ export class AcpAgent implements Agent {
 		turn: PromptTurnState,
 		builtin: ResolvedAcpBuiltinSlashCommand,
 		images: AgentImageContent[],
+		goalCommand: AcpGoalCommandAdmission | undefined,
 	): Promise<void> {
 		const sessionId = record.protocolSessionId;
+		let submitted = false;
 		try {
-			const result = await this.#runBuiltin(record, turn, builtin, true);
+			const result = await this.#runBuiltin(record, turn, builtin, true, goalCommand);
 			if (!result) {
 				logger.debug("ACP steered command dropped: its prompt ended", { sessionId, command: builtin.parsed.name });
 				return;
@@ -2154,7 +2353,11 @@ export class AcpAgent implements Agent {
 			// attachments into a later prompt.
 			if ("prompt" in result) {
 				if (record.promptTurn === turn && !turn.settled && !turn.work.cancelRequested) {
-					await record.session.steer(result.prompt, images);
+					if (goalCommand) {
+						// Not awaited: the next goal command may have to withdraw this one while it is prepared.
+						submitted = true;
+						void this.#steerGoalPrompt(record, turn, builtin, goalCommand, result.prompt, images);
+					} else await record.session.steer(result.prompt, images);
 				} else {
 					logger.debug("ACP steered command residual dropped: its prompt ended", {
 						sessionId,
@@ -2164,15 +2367,9 @@ export class AcpAgent implements Agent {
 			}
 			await this.#emitUsageUpdate(record);
 		} catch (error) {
-			logger.warn("ACP steered command failed", { sessionId, command: builtin.parsed.name, error });
-			if (!turn.settled && !turn.work.cancelRequested) {
-				await this.#emitCommandOutput(
-					record,
-					`Command /${builtin.parsed.name} failed: ${errorMessage(error)}`,
-				).catch(() => undefined);
-			}
+			await this.#reportSteeredFailure(record, turn, builtin, error);
 		} finally {
-			turn.work.pendingBuiltinSteers--;
+			if (!submitted) goalCommand?.release();
 			// Armed from `finally` so a failing command or output delivery can never
 			// leave the prompt open.
 			if (record.promptTurn === turn && !turn.settled && !turn.work.cancelRequested) {
@@ -2182,6 +2379,62 @@ export class AcpAgent implements Agent {
 					},
 				);
 			}
+		}
+	}
+
+	async #reportSteeredFailure(
+		record: ManagedSessionRecord,
+		turn: PromptTurnState,
+		builtin: ResolvedAcpBuiltinSlashCommand,
+		error: unknown,
+	): Promise<void> {
+		const command = builtin.parsed.name;
+		logger.warn("ACP steered command failed", { sessionId: record.protocolSessionId, command, error });
+		if (turn.settled || turn.work.cancelRequested) return;
+		await this.#emitCommandOutput(record, `Command /${command} failed: ${errorMessage(error)}`).catch(
+			() => undefined,
+		);
+	}
+
+	/**
+	 * Submit a steered goal command's first turn; other goal commands may run before it is done. The run it was steered into may
+	 * have ended while the goal was set up, so this can start a turn of its own; the prompt the command was steered into
+	 * stays open until the first turn was admitted or dropped. Never rejects.
+	 */
+	async #steerGoalPrompt(
+		record: ManagedSessionRecord,
+		turn: PromptTurnState,
+		builtin: ResolvedAcpBuiltinSlashCommand,
+		goalCommand: AcpGoalCommandAdmission,
+		prompt: string,
+		images: AgentImageContent[],
+	): Promise<void> {
+		const sessionId = record.protocolSessionId;
+		const releaseFirstTurn = record.inputs.holdFirstTurn();
+		let placed = Promise.resolve();
+		try {
+			const { admitted, run } = await this.#submitGoalPrompt(record, goalCommand, prompt, images, releaseFirstTurn);
+			if (!admitted) {
+				logger.debug("ACP steered goal prompt dropped: a Stop, mode change or later command overtook it", {
+					sessionId,
+				});
+				return;
+			}
+			// The turn reports its own failure to the client; this is only what the submission itself threw.
+			placed = run.then(
+				() => {},
+				(error: unknown) => {
+					logger.warn("ACP steered goal prompt failed", { sessionId, error });
+				},
+			);
+		} catch (error) {
+			await this.#reportSteeredFailure(record, turn, builtin, error);
+		} finally {
+			// Admitted but not placed yet: a refusal by the session comes with the end of the submission.
+			void placed.then(() => {
+				goalCommand.release();
+				releaseFirstTurn();
+			});
 		}
 	}
 
@@ -2201,9 +2454,9 @@ export class AcpAgent implements Agent {
 		turn: PromptTurnState | undefined,
 		builtin: ResolvedAcpBuiltinSlashCommand,
 		steered: boolean,
+		goalCommand?: AcpGoalCommandAdmission,
 	): Promise<Exclude<AcpBuiltinSlashCommandResult, false> | undefined> {
-		// Same-prompt handlers finish first (the prompt's steered lane already
-		// orders its own commands).
+		// Same-prompt handlers finish first.
 		for (const running of record.runningBuiltins) {
 			if (running.work === turn?.work) await running.done;
 		}
@@ -2213,7 +2466,7 @@ export class AcpAgent implements Agent {
 			return undefined;
 		// Built only now: the command waited out may have changed what the runtime
 		// snapshots (e.g. `/move` changes the session's cwd).
-		const runtime = this.#buildSlashCommandRuntime(record, turn);
+		const runtime = this.#buildSlashCommandRuntime(record, turn, goalCommand);
 		for (const running of record.runningBuiltins) {
 			if (running.work !== turn?.work && (steered || running.steered)) {
 				await runtime.output(
@@ -2483,6 +2736,7 @@ export class AcpAgent implements Agent {
 			cancelLatched: false,
 			lastEmittedState: undefined,
 			promptQueue: { promise: Promise.resolve(), release: undefined },
+			inputs: new ClientInputQueue(),
 			liveMessageId: undefined,
 			liveMessageProgress: undefined,
 			toolArgsById: new Map(),
@@ -2516,6 +2770,9 @@ export class AcpAgent implements Agent {
 					this.#trackLifetimeDelivery(record, "goal_updated", "mode_update", () =>
 						record.goal.syncAgentModeChange(),
 					),
+				onWorkReleased: () => {
+					record.cancelLatched = false;
+				},
 			}),
 			goalUnsubscribe: undefined,
 			runningBuiltins: new Set(),
@@ -3246,8 +3503,7 @@ export class AcpAgent implements Agent {
 				description: "Read-only planning mode that drafts a plan to a markdown file before any code changes",
 			});
 		}
-		// Goal mode needs the `goal` tool, which a --no-tools session does not register.
-		if (cfgGoalEnabled.get(session.settings) && !session.restrictToolNames) {
+		if (goalModeOffered(session)) {
 			modes.push({
 				id: ACP_GOAL_MODE_ID,
 				name: "Goal",
@@ -3654,7 +3910,7 @@ export class AcpAgent implements Agent {
 	}
 
 	async #buildAvailableCommands(session: AgentSession): Promise<AvailableCommand[]> {
-		return toAcpAvailableCommands(await buildAvailableSlashCommands(session, ACP_HOST_FEATURES));
+		return toAcpAvailableCommands(await buildAvailableSlashCommands(session, acpHostFeatures(session)));
 	}
 
 	#toSessionInfo(session: StoredSessionInfo): SessionInfo {
@@ -4278,6 +4534,7 @@ export class AcpAgent implements Agent {
 
 	async #cancelPromptForClose(record: ManagedSessionRecord, reason: string = USER_INTERRUPT_LABEL): Promise<void> {
 		// The same view `cancel` uses: v2 work lives in `record.foreground`, not `record.promptTurn`.
+		this.#dropWaitingInput(record);
 		const promptTurn = this.#turnOf(record);
 		if (!isPromptTurnInFlight(promptTurn)) {
 			return;
