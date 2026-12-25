@@ -27,7 +27,7 @@ import * as skillsModule from "@oh-my-pi/pi-coding-agent/extensibility/skills";
 import * as availableCommandsModule from "@oh-my-pi/pi-coding-agent/slash-commands/available-commands";
 import * as memoryBackend from "@oh-my-pi/pi-coding-agent/memory-backend";
 import { offBackend } from "@oh-my-pi/pi-coding-agent/memory-backend/off-backend";
-import { singleShotOutcome } from "@oh-my-pi/pi-coding-agent/modes/acp/acp-foreground";
+import { ClientInputQueue, singleShotOutcome } from "@oh-my-pi/pi-coding-agent/modes/acp/acp-foreground";
 import type { AcpSessionFactory } from "@oh-my-pi/pi-coding-agent/modes/acp/acp-mode";
 import { AgentSession } from "@oh-my-pi/pi-coding-agent/session/agent-session";
 import { CostGate } from "@oh-my-pi/pi-coding-agent/session/cost-gate";
@@ -2345,6 +2345,20 @@ describe("goal commands", () => {
 			const other = String(created.sessionId);
 			const goal = request(client, other, `/goal set ${OBJECTIVE}`, IMAGE);
 			await client.waitFor(() => images.held() === 2, "both objectives in preparation");
+			// A message started too early can park unseen until the goal's turn is live, so watch the waiting line itself.
+			const line = { joined: 0, started: 0 };
+			const add = ClientInputQueue.prototype.add;
+			const spy = vi.spyOn(ClientInputQueue.prototype, "add").mockImplementation(function <T>(
+				this: ClientInputQueue,
+				...[kind, run]: Parameters<typeof add<T>>
+			) {
+				line.joined++;
+				return add.call(this, kind, input => {
+					line.started++;
+					return run(input);
+				}) as Promise<T>;
+			});
+			teardown.unshift(async () => spy.mockRestore());
 			const waiting = ["guidance", "more"].map(text =>
 				protocol === "v1"
 					? client.request("_session/steering", { sessionId: other, prompt: [{ type: "text", text }] })
@@ -2352,11 +2366,12 @@ describe("goal commands", () => {
 			);
 			let answered = 0;
 			for (const reply of waiting) void reply.then(() => answered++);
-			await eventLoopTurns(40);
+			await client.waitFor(() => line.joined === 2, "both messages in the waiting line");
 
 			await client.notify("session/cancel", { sessionId });
 			notDelivered(protocol, await within(dropped, "the stopped session's answer"));
 			await eventLoopTurns(40);
+			expect(line.started).toBe(0);
 			expect(answered).toBe(0);
 			expect(rig.modelCalls).toBe(0);
 
