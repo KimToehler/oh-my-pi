@@ -1,0 +1,29 @@
+head c2d5225d77d1e2ad85d8351fcc30f831558e9e09, script before the fix from edf37b87f5b1e2d2cec1ed29913e91fd3e0ab3e4
+
+$ bun scripts/install-team-config.ts   # a colon and an index after the key, script before the fix
+  rule: Run `omp config get computer.enabled:typo`.
+  rule: Run `omp config get computer.enabled[0]`.
+exit 0; agent directory exists: yes
+  added (519): AGENTS.md, agents/architecture-oracle.md, agents/auditor.md, agents/blocker-verifier.md, agents/oracle.md, agents/plan-reviewer.md, commands/opsx-apply.md, commands/opsx-archive.md, com
+
+ok: before the fix it installs
+$ bun scripts/install-team-config.ts   # the same rule, script of the head
+  rule: Run `omp config get computer.enabled:typo`.
+  rule: Run `omp config get computer.enabled[0]`.
+exit 1; agent directory exists: no
+error: The team config names omp settings or setting values omp does not accept, so nothing was installed:
+  agent/rules/qa-probe.md:1 omp config get computer.enabled:typo: unknown setting
+  agent/rules/qa-probe.md:2 omp config get computer.enabled[0]: unknown setting
+
+ok: refused, no agent directory
+ok: the colon belongs to the key
+ok: the index belongs to the key
+$ bun scripts/install-team-config.ts   # a colon of the sentence and a Markdown link around the command
+  rule: Run omp config get computer.enabled: it prints the value.
+  rule: See [omp config get computer.enabled](x.md).
+exit 0; agent directory exists: yes
+  added (519): AGENTS.md, agents/architecture-oracle.md, agents/auditor.md, agents/blocker-verifier.md, agents/oracle.md, agents/plan-reviewer.md, commands/opsx-apply.md, commands/opsx-archive.md, com
+
+ok: installs
+
+verdict: PASS
