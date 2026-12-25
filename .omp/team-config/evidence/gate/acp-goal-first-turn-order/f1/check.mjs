@@ -58,6 +58,10 @@ const FIXES = {
 		title: "What a withdrawn objective leaves behind, and when it can still be withdrawn",
 		scenarios: ["Pause while the first turn waits for another turn to end", "Memory is switched off before the next turn", CONTROL],
 	},
+	joined: {
+		title: "A new v1 goal prompt joins an open prompt whose goal has no first turn yet",
+		scenarios: ["New goal prompt while the first turn starts", "New goal prompt while a steered objective waits in a running turn", CONTROL],
+	},
 	echo: { title: "A waiting v2 message is echoed after its own response", scenarios: ["Waiting message is answered before it is echoed", CONTROL] },
 };
 /** One report per group of `goal-first-turn` tests: [group, report, heading, scenarios] */

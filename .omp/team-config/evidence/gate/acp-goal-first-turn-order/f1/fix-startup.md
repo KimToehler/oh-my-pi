@@ -2,7 +2,7 @@
 
 Risk review of F2 wave 1, B1: the session had admitted the objective, and its turn was still being set up.
 
-Tests `goal-first-turn startup: <scenario> (<way in>)`, passing run at f47b67a3928984c4b8cf0711ea482eec9fb80c68:
+Tests `goal-first-turn startup: <scenario> (<way in>)`, passing run at d5e84dfd40446c956a527822853794e4dad25e2d:
 
 | Scenario | Run without the fix | What it shows | Passing run |
 |---|---|---|---|
@@ -18,22 +18,22 @@ The same on the real surface: `omp acp` from this worktree's source, with an ext
 `node .omp/team-config/evidence/gate/acp-goal-first-turn-order/f1/acp-qa.mjs start-pause` (exit code 0):
 
 ```text
-   2.8s -- session open, model openai-codex/gpt-6-luna
-   2.8s -> session/prompt: /goal Create n1.txt, n2.txt, n3.txt and n4.txt, each holding its own number. Use one bash call per file, each starting with `sleep 3`, never two calls in one message.
-   2.8s <- current_mode_update: goal
-   2.8s -> _session/steering: /goal pause
-   2.8s <- steering response: injected
-   2.9s <- current_mode_update: default
-   2.9s <- available_commands_update: 94 commands, goal commands: /goal, /guided-goal, /skill:goal-roadmap, /skill:goal-session-metrics
-   6.2s <- agent text: "Goal paused."
-   6.2s <- prompt response: end_turn
-  14.2s -- 8s after that: 0 further updates, text unchanged
-  14.2s -- files: none
-  15.0s -- user messages in the session file: []
-  15.0s -> session/prompt: Reply with the single word pong.
-  20.6s <- agent text: "pong"
-  20.6s <- prompt response: end_turn
-  20.9s -- user messages in the session file: ["Reply with the single word pong."]
+   1.2s -- session open, model openai-codex/gpt-6-luna
+   1.2s -> session/prompt: /goal Create n1.txt, n2.txt, n3.txt and n4.txt, each holding its own number. Use one bash call per file, each starting with `sleep 3`, never two calls in one message.
+   1.3s <- current_mode_update: goal
+   1.3s -> _session/steering: /goal pause
+   1.3s <- steering response: injected
+   1.3s <- current_mode_update: default
+   1.3s <- available_commands_update: 94 commands, goal commands: /goal, /guided-goal, /skill:goal-roadmap, /skill:goal-session-metrics
+   4.6s <- agent text: "Goal paused."
+   4.6s <- prompt response: end_turn
+  12.6s -- 8s after that: 0 further updates, text unchanged
+  12.6s -- files: none
+  13.0s -- user messages in the session file: []
+  13.0s -> session/prompt: Reply with the single word pong.
+  17.4s <- agent text: "pong"
+  17.4s <- prompt response: end_turn
+  17.7s -- user messages in the session file: ["Reply with the single word pong."]
 ```
 
 - The pause is confirmed at once, the objective's prompt ends with `end_turn` when the turn's setup is over, no file is written, and the objective is not in the session file.

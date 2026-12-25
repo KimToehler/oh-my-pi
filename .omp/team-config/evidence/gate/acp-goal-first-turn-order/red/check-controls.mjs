@@ -35,6 +35,10 @@ const CONTROLS = {
 		["Pause while the first turn waits for another turn to end", "agent-session.ts", /^-.*while \(options\?\.canSubmit/m],
 		["Memory is switched off before the next turn", "agent-session.ts", /^-.*preparation\.withdraw/m],
 	],
+	joined: [
+		["New goal prompt while the first turn starts", "acp-surface-v1.ts", /^-.*const joins = goalCommand/m],
+		["New goal prompt while a steered objective waits in a running turn", "acp-surface-v1.ts", /^-.*const joins = goalCommand/m],
+	],
 	echo: [["Waiting message is answered before it is echoed", "acp-foreground.ts", /^-.*AsyncLocalStorage\.bind/m]],
 };
 

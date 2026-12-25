@@ -2,7 +2,7 @@
 // F1 client of acp-goal-first-turn-order, a copy of the one of acp-goal-command with image blocks, requests sent without
 // awaiting the previous reply, and the user texts of the saved session: drives `omp acp` from the worktree's source over stdio (protocol v1) with a real model
 // in a scratch directory. Prints the decisive messages of one scenario; every frame goes to the raw directory.
-//   node acp-qa.mjs <first|first-stop|start-pause|steered|happy|edge|regression|steer|guided> [model]
+//   node acp-qa.mjs <first|first-stop|start-pause|start-replace|steered|happy|edge|regression|steer|guided> [model]
 import { spawn } from "node:child_process";
 import { createWriteStream, globSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
@@ -17,7 +17,7 @@ const [scenario, model = "openai-codex/gpt-6-luna"] = process.argv.slice(2);
 mkdirSync(RAW, { recursive: true });
 const raw = createWriteStream(path.join(RAW, `f1-${scenario}.jsonl`));
 const cwd = mkdtempSync(path.join(tmpdir(), `acp-goal-${scenario}-`));
-if (scenario === "start-pause") {
+if (scenario.startsWith("start-")) {
 	// A hook that takes three seconds to start a turn, as a slow MCP server or compaction would.
 	mkdirSync(path.join(cwd, ".omp/extensions"), { recursive: true });
 	writeFileSync(
@@ -205,6 +205,20 @@ const SCENARIOS = {
 		files();
 		session.transcript();
 		await session.prompt("Reply with the single word pong.");
+		session.transcript();
+	},
+	/** The same three seconds; the replacement comes as a prompt of its own, not steered, behind a waiting message. */
+	async "start-replace"() {
+		const session = await open();
+		const mode = nextUpdate("Goal mode", update => update.sessionUpdate === "current_mode_update");
+		const goal = session.prompt(`/goal ${SLOW}`);
+		await mode;
+		const message = session.steer("Also create c.txt containing the word three before you finish the goal.");
+		const second = session.prompt("/goal set Create only d.txt containing the word four, and whatever later messages ask for.");
+		await message;
+		await goal;
+		await second;
+		files();
 		session.transcript();
 	},
 	async steered() {
