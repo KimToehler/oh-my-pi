@@ -1,0 +1,137 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/acp-goal-first-turn-order",
+  "plan_sha256": "447ffabc1f5ad391af1e306710f7dab3c67ba239c1d8bef96abdae45c4e74397",
+  "reviewed_sha": "60ffc476c2fbe2c1ef543a6e39a8a30720afe322",
+  "diff_base": "38d24d27f85dc83c4d859ad8298fa37e8f6a99a4",
+  "reviewers_run": [
+    "implementation-audit",
+    "strategic-risk-review"
+  ],
+  "decision_reason": "Mandatory class concurrency-state (order and withdrawal of session input), so depth risky and both invocations run; the range covers acp-goal-command and acp-goal-first-turn-order, and the final diff shows no other class.",
+  "mandatory_class": "concurrency-state",
+  "implementation_models": [
+    "anthropic/claude-opus-5-6"
+  ],
+  "qa": [
+    {
+      "name": "F1 fix-echo",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/acp-goal-first-turn-order/f1/fix-echo.md",
+      "artifact_sha256": "6b7beb83d4a284d585cb75d62ab28d3d597b0efd11844ea930272ff4d76f7de5"
+    },
+    {
+      "name": "F1 fix-joined",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/acp-goal-first-turn-order/f1/fix-joined.md",
+      "artifact_sha256": "c43df7293d9265afcea5676ca2bfd6afc925916594d7244788ec30809b818bc7"
+    },
+    {
+      "name": "F1 fix-startup",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/acp-goal-first-turn-order/f1/fix-startup.md",
+      "artifact_sha256": "23272b5146c8cac5b503afe9e85f4bc857724c3aff23544374b095172390780f"
+    },
+    {
+      "name": "F1 fix-withdrawn",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/acp-goal-first-turn-order/f1/fix-withdrawn.md",
+      "artifact_sha256": "da22cd3436f84e166b05d95523caf8f816950d2ea2dbb87a243c92c99b6ad617"
+    },
+    {
+      "name": "F1 head-tests",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/acp-goal-first-turn-order/f1/head-tests.txt",
+      "artifact_sha256": "cca3678c7a6b3957701ef35e2a3b9ae59a8325704eec4e3627c14b15ed87c231"
+    },
+    {
+      "name": "F1 min-edge",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/acp-goal-first-turn-order/f1/min-edge.md",
+      "artifact_sha256": "9a2a790d02dad648f19b4c7e12644de9e766a603e968b01f408e2f18ef5617a7"
+    },
+    {
+      "name": "F1 min-happy",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/acp-goal-first-turn-order/f1/min-happy.md",
+      "artifact_sha256": "4f50e3e59450bb6f7aa0834d8f2f530b78c25f4b128418c900a22cc01b92e096"
+    },
+    {
+      "name": "F1 min-regression",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/acp-goal-first-turn-order/f1/min-regression.md",
+      "artifact_sha256": "87ee4fba346eb6da6f9abf21027928cfab849b9edc94318a5fd956bb52e3a060"
+    },
+    {
+      "name": "F1 recall-tests",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/acp-goal-first-turn-order/f1/recall-tests.txt",
+      "artifact_sha256": "37e3f8a817b35c8a20643c584a98e245c6d37d2c86aba1ef3adff5d3dbe473b7"
+    },
+    {
+      "name": "F1 req-acp-goal-command",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/acp-goal-first-turn-order/f1/req-acp-goal-command.md",
+      "artifact_sha256": "18baf49ba4f21593232f80724149e9faeca18d0a0c010017fe695a3e24a08918"
+    },
+    {
+      "name": "F1 req-dropped",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/acp-goal-first-turn-order/f1/req-dropped.md",
+      "artifact_sha256": "8b3778ac79da9255152aafb5abac4da5503b04631dbd1705349858f3205dc4d0"
+    },
+    {
+      "name": "F1 req-order",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/acp-goal-first-turn-order/f1/req-order.md",
+      "artifact_sha256": "63a1d2de8af4c6084598250098776e3a62b0a0d1ac61c7e0c9e3983114637a74"
+    },
+    {
+      "name": "F1 req-overtake",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/acp-goal-first-turn-order/f1/req-overtake.md",
+      "artifact_sha256": "9ed12882bb25de64cf415f80816aa0cc2a961bc109de7bb2eb2a017f8e314f2e"
+    },
+    {
+      "name": "F1 req-stop",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/acp-goal-first-turn-order/f1/req-stop.md",
+      "artifact_sha256": "7c21abd8db79ed6f6db530d0c952e30f144521ddd58441b76430e814741caad5"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    },
+    {
+      "invocation": "strategic-risk-review",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/acp-goal-first-turn-order/f2/trailer-implementation-audit-wave3.txt",
+      "trailer_sha256": "a25524f570a0f1aaa8bc769e6e64694aa3082c301476ac98352e381d0435e675",
+      "note": "wave 3, no blockers; notes are follow-ups"
+    },
+    {
+      "invocation": "strategic-risk-review",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/acp-goal-first-turn-order/f2/trailer-strategic-risk-review-wave3.txt",
+      "trailer_sha256": "50aa89a2a08ef57ae278db788107d3b9f599a8673baf927e120425cfd4cf4186",
+      "note": "wave 3, no blockers; notes are follow-ups"
+    }
+  ],
+  "blockers": []
+}

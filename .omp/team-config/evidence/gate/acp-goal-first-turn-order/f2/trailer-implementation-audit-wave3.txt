@@ -1,0 +1,50 @@
+## 1. Goal and behavioural contract
+
+Reviewed both changes, their requirements and accepted exclusions. No blocking contract violation found. The first-turn hold, later-command withdrawal and v1 prompt-joining paths address the previously reported ordering failures.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Traced the complete supplied diff through both ACP surfaces, input queue, goal actor/controller, session preparation, dispatch and memory bookkeeping. No blocker found; ACP message shapes remain unchanged.
+
+Non-blocking notes:
+- `packages/coding-agent/src/modes/acp/acp-foreground.ts:74`: `hasWorkInput` copies a queue prefix with `slice` just to search it. A bounded scan avoids allocation. Performance cleanup only.
+- `openspec/changes/acp-goal-first-turn-order/proposal.md:29`: the impact statement still says the actor and session do not change. Update it to reflect the approved fix rounds. Documentation drift only.
+
+## 3. Security and privacy delta
+
+No changed credential, authentication, authorisation or third-party-personal-data path found. No substantiated security regression.
+
+## 4. Verification adequacy
+
+The added tests exercise real `AgentSession` behaviour through both protocol surfaces, including delayed preparation, withdrawal, cancellation, refused turns and response-before-echo ordering.
+
+Inspected recorded evidence showing:
+- 142 goal-command/first-turn tests passing;
+- 42 memory-recall tests passing;
+- real-surface happy, Stop, regression and joined-replacement outcomes;
+- joined-prompt RED and mutation-control failures.
+
+Neither change contains `repairs.md`. No commands or tests were executed during this audit; the broader regression/check results remain author-supplied evidence.
+
+Additional non-blocking note: `.omp/team-config/evidence/gate/acp-goal-first-turn-order/f1/acp-qa.mjs:25` generates a TypeScript hook using `any`. Use the extension API type to meet the stated typing convention. This affects disposable QA setup, not product behaviour.
+
+The additional adversarial criterion below checks cross-session isolation. Separate queue allocation and record-scoped cancellation support it structurally; a dedicated concurrent runtime witness was not supplied.
+
+## 5. Final verdict
+
+No substantiated blocker. Residual concerns are the non-blocking cleanup items above and the unexecuted cross-session witness.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Cancelling one session must not release, reject or reorder input held in another session on the same ACP connection.
+  positive_witness: With both sessions preparing objectives, cancelling A leaves B able to deliver its objective and guidance exactly once.
+  negative_control: Cancelling A rejects B's waiting guidance or releases it ahead of B's objective.
+  observable: Session-tagged responses, cancellation outcomes and model-received message order.
+  boundary: Multi-session ACP adapter on one connection.
+END-REVIEW-TRAILER
