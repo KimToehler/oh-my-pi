@@ -33,6 +33,10 @@ A new all-caps obligation needs its condition and reason in its section first an
 | `AGENTS.md` | - **NEVER use inline imports** — | - | - | upstream |
 | `AGENTS.md` | orker kinds MUST add their selector to t | - | - | upstream |
 | `AGENTS.md` | **NEVER hard-code model- or pro | - | - | upstream |
+| `AGENTS.md` | shown in `/settings` MUST come with an entry | - | - | upstream |
+| `AGENTS.md` | NEVER guess from the setting's name | - | - | upstream |
+| `AGENTS.md` | - NEVER delete or edit the entry of a released change | - | - | upstream |
+| `AGENTS.md` | - NEVER edit `packages/coding-agent/scripts/setting-defaults.json` | - | - | upstream |
 | `AGENTS.md` | **NEVER pattern-match bash comm | - | - | upstream |
 | `AGENTS.md` | **NEVER edit `packages/catalog/ | - | - | upstream |
 | `AGENTS.md` | are active MUST NOT use `console.log`/` | - | - | upstream |
