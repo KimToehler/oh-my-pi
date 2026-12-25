@@ -16,7 +16,8 @@
  * canonically on every run, so do not edit it by hand. A manifest that is not exactly the v1 or v2
  * shape is rejected before any change.
  *
- * Usage: bun scripts/install-team-config.ts [--with-profiles]
+ * Usage: bun scripts/install-team-config.ts [--with-profiles | --help]
+ *   Any other argument stops the run before any target is touched.
  *   Installs into the active agent dir. `--with-profiles` (what scripts/deploy-local.sh passes) also
  *   updates the default agent dir and every `~/.omp/profiles/<name>/agent` that already holds a
  *   team-config manifest: they all run the one deployed omp binary, so a profile left on older
@@ -29,6 +30,7 @@
 import type { Stats } from "node:fs";
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
+import { parseArgs } from "node:util";
 import {
 	getAgentDir,
 	getBaseConfigRoot,
@@ -771,11 +773,38 @@ export async function runInstall(options: RunInstallOptions): Promise<TargetRepo
 	return reports;
 }
 
+const USAGE = `Usage: bun scripts/install-team-config.ts [--with-profiles | --help]
+
+Installs the team config of this checkout into the active omp agent directory.
+
+  --with-profiles  also update the default agent directory and every profile that already holds the team config
+  -h, --help       print this text and install nothing`;
+
+/** The options of the command line. Anything else ends the process before an agent dir is touched. */
+function readCommandLine(args: string[]): { withProfiles: boolean; help: boolean } {
+	try {
+		const { values } = parseArgs({
+			args,
+			options: { "with-profiles": { type: "boolean" }, help: { type: "boolean", short: "h" } },
+			strict: true,
+			allowPositionals: false,
+		});
+		return { withProfiles: values["with-profiles"] === true, help: values.help === true };
+	} catch (err) {
+		// parseArgs names only the flag of `--flag=value`, so the arguments follow as they were given.
+		console.error(`${err instanceof Error ? err.message : err}\nArguments: ${args.join(" ")}\n\n${USAGE}`);
+		process.exit(2);
+	}
+}
+
 if (import.meta.main) {
+	const { withProfiles, help } = readCommandLine(process.argv.slice(2));
+	if (help) {
+		console.log(USAGE);
+		process.exit(0);
+	}
 	const primary = getAgentDir();
-	const targets = process.argv.includes("--with-profiles")
-		? await teamConfigTargets(primary, getBaseConfigRoot())
-		: [primary];
+	const targets = withProfiles ? await teamConfigTargets(primary, getBaseConfigRoot()) : [primary];
 	await runInstall({
 		repoDir: path.resolve(import.meta.dir, ".."),
 		targets,

@@ -1804,3 +1804,91 @@ describe("gate pin warnings", () => {
 		expect(stdout).not.toContain("not on PATH");
 	});
 });
+
+describe("installer command line", () => {
+	interface CliHome {
+		agentDir: string;
+		run(...args: string[]): { exitCode: number; stdout: string; stderr: string };
+	}
+
+	/** An empty home directory and the installer started as a process in it. */
+	async function cliHome(): Promise<CliHome> {
+		const tmp = await TempDir.create("team-config-cli-");
+		dirs.push(tmp);
+		const home = tmp.path();
+		return {
+			agentDir: path.join(home, ".omp", "agent"),
+			run(...args) {
+				const result = Bun.spawnSync(
+					[process.execPath, path.join(import.meta.dir, "install-team-config.ts"), ...args],
+					{
+						cwd: home,
+						env: { HOME: home, PATH: "/usr/bin:/bin" },
+					},
+				);
+				return {
+					exitCode: result.exitCode,
+					stdout: result.stdout.toString(),
+					stderr: result.stderr.toString(),
+				};
+			},
+		};
+	}
+
+	/** An installed agent directory with a local edit that an install would back up and replace. */
+	async function editedInstall(): Promise<CliHome & { before: Record<string, string> }> {
+		const cli = await cliHome();
+		await installTeamConfig({ repoDir: REPO_DIR, agentDir: cli.agentDir, timestamp: "t0" });
+		await Bun.write(path.join(cli.agentDir, "agents", "auditor.md"), "local edit\n");
+		return { ...cli, before: await snapshot(cli.agentDir) };
+	}
+
+	test("an unknown argument stops the install before any change", async () => {
+		for (const { args, named } of [
+			{ args: ["--dry-run"], named: "--dry-run" },
+			{ args: ["--with-profiles=false"], named: "--with-profiles=false" },
+			{ args: ["some/dir"], named: "some/dir" },
+			{ args: ["--with-profiles", "--dry-run"], named: "--dry-run" },
+			{ args: ["--help", "--dry-run"], named: "--dry-run" },
+		]) {
+			const cli = await cliHome();
+			const { exitCode, stdout, stderr } = cli.run(...args);
+			expect({ args, refused: exitCode !== 0, stdout }).toEqual({ args, refused: true, stdout: "" });
+			expect(stderr).toContain(named);
+			expect(stderr).toContain("Usage: bun scripts/install-team-config.ts");
+			expect(await fs.exists(cli.agentDir)).toBe(false);
+		}
+
+		const installed = await editedInstall();
+		const misspelt = installed.run("--with-profile");
+		expect(misspelt.exitCode).not.toBe(0);
+		expect(misspelt.stderr).toContain("--with-profile");
+		expect(await snapshot(installed.agentDir)).toEqual(installed.before);
+	});
+
+	test("help prints the usage and installs nothing", async () => {
+		for (const args of [["--help"], ["-h"], ["--help", "--with-profiles"]]) {
+			const cli = await cliHome();
+			const { exitCode, stdout, stderr } = cli.run(...args);
+			expect({ args, exitCode, stderr }).toEqual({ args, exitCode: 0, stderr: "" });
+			expect(stdout).toContain("Usage: bun scripts/install-team-config.ts");
+			expect(stdout).toContain("--with-profiles");
+			expect(stdout).toContain("--help");
+			expect(await fs.exists(cli.agentDir)).toBe(false);
+		}
+
+		const installed = await editedInstall();
+		expect(installed.run("--help").stdout).not.toContain("Team config →");
+		expect(await snapshot(installed.agentDir)).toEqual(installed.before);
+	});
+
+	test("known arguments still install", async () => {
+		for (const args of [[], ["--with-profiles"]]) {
+			const cli = await cliHome();
+			const { exitCode, stdout, stderr } = cli.run(...args);
+			expect({ args, exitCode, stderr }).toEqual({ args, exitCode: 0, stderr: "" });
+			expect(stdout).toContain(`Team config → ${cli.agentDir}\n`);
+			expect(await fs.exists(path.join(cli.agentDir, "config.yml"))).toBe(true);
+		}
+	});
+});
