@@ -280,6 +280,7 @@ import { agentMesh } from "../irc/mesh";
 import type { JobWidgetEntry } from "../tools/details/job-widget";
 import type { DaemonCompletionEvent } from "../daemon/protocol";
 import { MEMORY_RECALL_CHANGES_MESSAGE_TYPE } from "../memory-backend/recall-entry";
+import type { MemoryPromptPreparation } from "../memory-backend/types";
 import { shutdownMnemopiEmbedClient } from "../mnemopi/embed-client";
 import { getMnemopiSessionState, type MnemopiSessionState, setMnemopiSessionState } from "../mnemopi/state";
 import { MAGIC_KEYWORDS, type MagicKeywordContext, type MagicKeywordId } from "../modes/magic-keywords";
@@ -1908,6 +1909,13 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 	#pendingMCPDiscovery: Promise<void> | (() => Promise<void>) | undefined;
 	/** Whether a tool name belongs to an MCP server still in its startup connect (its mount is no change). */
 	#mcpStartupMount: ((toolName: string) => boolean) | undefined;
+	/**
+	 * The memory backend's notice of a turn that was withdrawn after its preparation was committed. The backend
+	 * reports a changed recall once per session, so the next turn carries the notice instead.
+	 */
+	#undeliveredMemoryNotice:
+		| { notice: NonNullable<MemoryPromptPreparation["notice"]>; sessionGeneration: number }
+		| undefined;
 	/**
 	 * Startup-deferred extensions (see `startup-deferral.ts`): the loader binding
 	 * them into this session, then its in-flight run once started. Submissions and
@@ -12838,7 +12846,13 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 		generation: number,
 		signal: AbortSignal | undefined,
 		origin: "direct" | "queued",
-	): Promise<QueuedMessagePreparation & { toolCommandDelivery: ToolCommandPromptDelivery }> {
+	): Promise<
+		QueuedMessagePreparation & {
+			toolCommandDelivery: ToolCommandPromptDelivery;
+			/** The memory backend's notice among the messages `commit` returns. */
+			memoryNotice?: MemoryPromptPreparation["notice"];
+		}
+	> {
 		const sessionGeneration = this.#sessionGeneration;
 		const alreadyDisposing = this.#isDisposed && origin === "direct";
 		const isCurrent = () =>
@@ -12890,12 +12904,16 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 			};
 			if (!overrideIsCurrent()) continue;
 			const messages: AgentMessage[] = [];
-			if (basePreparation.memoryNotice) {
+			const undelivered = this.#undeliveredMemoryNotice;
+			const memoryNotice =
+				basePreparation.memoryNotice ??
+				(undelivered?.sessionGeneration === sessionGeneration ? undelivered.notice : undefined);
+			if (memoryNotice) {
 				messages.push({
 					role: "custom",
 					customType: MEMORY_RECALL_CHANGES_MESSAGE_TYPE,
-					content: basePreparation.memoryNotice.content,
-					details: basePreparation.memoryNotice.details,
+					content: memoryNotice.content,
+					details: memoryNotice.details,
 					display: false,
 					attribution: "agent",
 					timestamp: Date.now(),
@@ -12929,10 +12947,12 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 			logger.debug("Agent start prepared", { origin, attempts: attempt + 1, ...laps.record() });
 			return {
 				toolCommandDelivery: toolCommandPromptDelivery(basePreparation.systemPrompt, result?.systemPrompt),
+				memoryNotice,
 				commit: () => {
 					// No await may separate ownership validation from publishing memory and policy.
 					if (!isCurrent() || !overrideIsCurrent()) return undefined;
 					if (basePreparation.commit?.() === false) return undefined;
+					if (memoryNotice) this.#undeliveredMemoryNotice = undefined;
 					this.#noteTurnSystemPromptOverride(result?.systemPrompt);
 					if (result?.systemPrompt !== undefined) {
 						this.#tools.setTurnSystemPromptOverride(result.systemPrompt, basePreparation.systemPrompt);
@@ -13202,6 +13222,12 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 			if (options?.canSubmit?.() === false) {
 				// Only this prompt is called off; what was to accompany it goes with the next one.
 				this.#pendingNextTurnMessages = [...nextTurnMessages, ...this.#pendingNextTurnMessages];
+				if (preparation.memoryNotice) {
+					this.#undeliveredMemoryNotice = {
+						notice: preparation.memoryNotice,
+						sessionGeneration: this.#sessionGeneration,
+					};
+				}
 				return false;
 			}
 			if (autoPrewalk) {

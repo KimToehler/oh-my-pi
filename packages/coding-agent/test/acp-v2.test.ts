@@ -25,6 +25,8 @@ import type { ExtensionAskDialogResult, ExtensionUIContext } from "@oh-my-pi/pi-
 import { ExtensionToolWrapper } from "@oh-my-pi/pi-coding-agent/extensibility/extensions/wrapper";
 import * as skillsModule from "@oh-my-pi/pi-coding-agent/extensibility/skills";
 import * as availableCommandsModule from "@oh-my-pi/pi-coding-agent/slash-commands/available-commands";
+import * as memoryBackend from "@oh-my-pi/pi-coding-agent/memory-backend";
+import { offBackend } from "@oh-my-pi/pi-coding-agent/memory-backend/off-backend";
 import { singleShotOutcome } from "@oh-my-pi/pi-coding-agent/modes/acp/acp-foreground";
 import type { AcpSessionFactory } from "@oh-my-pi/pi-coding-agent/modes/acp/acp-mode";
 import { AgentSession } from "@oh-my-pi/pi-coding-agent/session/agent-session";
@@ -2453,25 +2455,31 @@ describe("goal commands", () => {
 
 		// ---- startup ----
 
-		/** Something that is to accompany the next turn, whichever that is. */
-		const NOTE = "a note for the next turn";
-
 		/** Send the objective to an idle session, then `guidance`, and stop while the objective's turn starts up. */
-		async function beginStartup(entry: Entry) {
+		async function beginStartup(entry: Entry, duringFirstRun?: (session: AgentSession) => Promise<unknown>) {
 			const { protocol } = ENTRIES[entry];
 			const entered = Promise.withResolvers<void>();
 			const gate = Promise.withResolvers<void>();
 			teardown.unshift(async () => gate.resolve());
+			let holdStart = !duringFirstRun;
 			const onTurnStart = async () => {
+				if (!holdStart) return;
 				entered.resolve();
 				await gate.promise;
 			};
-			const started = await (protocol === "v1" ? startRealV1 : startReal)({ onTurnStart });
-			const { client, sessionId, session } = started;
-			await session.sendCustomMessage(
-				{ customType: "note", content: NOTE, display: false },
-				{ deliverAs: "nextTurn" },
-			);
+			const hold = duringFirstRun ? [0] : [];
+			const started = await (protocol === "v1" ? startRealV1 : startReal)({ onTurnStart, hold });
+			const { rig, client, sessionId, session } = started;
+			if (duringFirstRun) {
+				const first = request(client, sessionId, "hi");
+				await rig.gate(0).reached.promise;
+				await duringFirstRun(session);
+				rig.gate(0).release.resolve();
+				resultOf(await within(first, "the first run"));
+				await client.waitFor(() => !session.isStreaming, "the end of the first run");
+				await eventLoopTurns(40);
+				holdStart = true;
+			}
 			const send = (text: string): Promise<RawAcpResponse> =>
 				protocol === "v1"
 					? client.request("_session/steering", { sessionId, prompt: [{ type: "text", text }] })
@@ -2498,16 +2506,35 @@ describe("goal commands", () => {
 		}
 
 		each("startup: Pause while the first turn starts", IDLE_ENTRIES, async entry => {
-			const { rig, client, session, send, finish } = await beginStartup(entry);
+			// Only the objective is called off: what was to accompany its turn still reaches the model, once.
+			const NOTE = "a note for the next turn";
+			const MEMORY_CHANGE = "A recalled memory changed.";
+			// A backend reports a changed recall once per session, when the prompt that carries it is committed.
+			let reported = false;
+			vi.spyOn(memoryBackend, "resolveMemoryBackend").mockResolvedValue({
+				...offBackend,
+				async beforeAgentStartPrompt(_session, prompt) {
+					if (reported || prompt === "hi") return undefined;
+					const notice = { content: MEMORY_CHANGE, details: { scope: "test", memories: [] } };
+					return { notice, commit: () => (reported = true) };
+				},
+			});
+			const { rig, client, sessionId, session, send, finish } = await beginStartup(entry, running =>
+				running.sendCustomMessage({ customType: "note", content: NOTE, display: false }, { deliverAs: "nextTurn" }),
+			);
 			void send("/goal pause");
 			await pauseConfirmed(client);
 			const response = await finish();
 			expect(response.error).toBeUndefined();
-			expect(received(rig)).toEqual(["guidance"]);
-			expect(userTexts(session)).toEqual(["guidance"]);
+			expect(received(rig)).toEqual(["hi", "guidance"]);
+			expect(userTexts(session)).toEqual(["hi", "guidance"]);
 			expect(session.getGoalModeState()?.goal.status).toBe("paused");
-			// Only the objective was called off.
-			expect(JSON.stringify(rig.mockCalls.flat().at(-1)?.context.messages).split(NOTE)).toHaveLength(2);
+
+			resultOf(await within(request(client, sessionId, "more"), "the next prompt"));
+			await client.waitFor(() => received(rig).includes("more") && !session.isStreaming, "the next prompt's turn");
+			const delivered = JSON.stringify(rig.mockCalls.flat().at(-1)?.context.messages);
+			expect(delivered.split(NOTE)).toHaveLength(2);
+			expect(delivered.split(MEMORY_CHANGE)).toHaveLength(2);
 		});
 
 		each("startup: Drop while the first turn starts", IDLE_ENTRIES, async entry => {
