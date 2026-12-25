@@ -1,0 +1,9 @@
+head c2d5225d77d1e2ad85d8351fcc30f831558e9e09, script before the fix from edf37b87f5b1e2d2cec1ed29913e91fd3e0ab3e4
+
+$ bun scripts/install-team-config.ts   # the repository's own team config, empty agent directory
+exit 0; agent directory exists: yes
+  added (518): AGENTS.md, agents/architecture-oracle.md, agents/auditor.md, agents/blocker-verifier.md, agents/oracle.md, agents/plan-reviewer.md, commands/opsx-apply.md, commands/opsx-archive.md, com
+
+ok: installs and seeds config.yml
+
+verdict: PASS

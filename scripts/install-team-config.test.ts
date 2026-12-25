@@ -1358,6 +1358,31 @@ describe("shipped setting references", () => {
 		expect(message).not.toContain("agent/rules/r.md:6 ");
 	});
 
+	test("judges a name with what follows it at a colon or a square bracket", async () => {
+		const t = await setup({
+			"agent/rules/r.md": [
+				"Run `omp config get computer.enabled:typo`.",
+				"Run `omp config set computer.enabled: true`.",
+				"Run `omp config get computer.enabled[0]`.",
+				"Read `cfg://computer.enabled[0]`.",
+				"Read cfg://computer.enabled[0] in running text.",
+				"Read `cfg://computer.enabled:1-5` and `cfg://computer:raw`.",
+				"Two ways to run omp config get computer.enabled: by hand or [omp config get computer.enabled].",
+				"See [cfg://computer.enabled](cfg://computer.enabled) and [omp config get computer.enabled](x.md).",
+				"Run omp config set computer.enabled: it needs a value.",
+				"",
+			].join("\n"),
+		});
+		const message = await refusal(() => t.install());
+		expect(message).toContain("agent/rules/r.md:1 omp config get computer.enabled:typo: unknown setting");
+		expect(message).toContain("agent/rules/r.md:2 omp config set computer.enabled: true: unknown setting");
+		expect(message).toContain("agent/rules/r.md:3 omp config get computer.enabled[0]: unknown setting");
+		expect(message).toContain("agent/rules/r.md:4 cfg://computer.enabled[0]: Unknown setting: computer.enabled[0]");
+		expect(message).toContain("agent/rules/r.md:5 cfg://computer.enabled[0]: Unknown setting: computer.enabled[0]");
+		// A `cfg://` path may carry a line selector of `read`; the other lines only stand next to a name.
+		for (const line of [6, 7, 8, 9]) expect(message).not.toContain(`agent/rules/r.md:${line} `);
+	});
+
 	test("refuses an unknown setting named in prose and passes a known one", async () => {
 		const t = await setup({
 			"agent/rules/r.md":
