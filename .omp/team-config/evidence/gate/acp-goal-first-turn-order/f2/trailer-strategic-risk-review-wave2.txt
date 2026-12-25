@@ -1,0 +1,49 @@
+No substantiated runtime blocker found.
+
+### 1. Architecture and seams
+
+The per-session queue is a sound replacement for separate ordering mechanisms. The important seams are covered:
+
+- **Surfaces → queue:** v1 retains prompt ownership; v2 serializes submission outcomes without waiting for foreground completion.
+- **Queue → goal actor:** first-turn holds order input, while actor admissions independently fence goal mutations and withdrawal.
+- **Actor → session:** `canSubmit` is checked after preparation and again immediately before dispatch, including after another agent run finishes.
+- **Session → memory backend:** withdrawn recall notices return to their originating backend rather than remaining in session-level storage.
+- **Queue → transport:** `AsyncLocalStorage.bind` preserves the waiting request’s response context.
+
+### 2. Consistency and simplification
+
+**Note — verification-document drift.** `openspec/changes/acp-goal-first-turn-order/tasks.md`, task 2.2, still requires `618 pass`, although the brief reports 632. Likewise, the retained `f1/recall-tests.txt` ends with **42 pass**, whereas the QA matrix says 43. Update the counts or references so verification instructions remain reproducible. Non-blocking: the retained recall output includes the new withdrawal regression and reports no failures; these discrepancies do not establish a product defect.
+
+The several holds are not redundant: continuation ownership, first-turn placement and foreground lifetime have different release points. Combining them would risk recreating the reviewed races. The main simplification opportunity is keeping their lifecycle documentation together, not collapsing their state.
+
+### 3. Most damaging failure mode
+
+The highest-impact failure would be starting paid model work after a confirmed pause or Stop, or accepting guidance and silently losing it.
+
+The reviewed implementation addresses both: late ownership validation prevents withdrawn objectives from dispatching; queue replacement rejects waiting input on Stop; failure paths retain the foreground until admitted waiting work finishes. The supplied tests exercise real sessions behind both surfaces, and the retained live startup-pause report shows no objective submission or file creation after pause.
+
+### 4. What line-level reading misses
+
+Correctness depends on **release timing across modules**, not any individual guard:
+
+- `onPromptAdmitted` is too early to establish first-turn placement.
+- A queued request must retain its own async transport context.
+- Foreground completion must not wait on v2 entries whose outcomes depend on that completion.
+- Withdrawing a turn must preserve one-time context without carrying it across backend changes.
+
+Those boundaries have meaningful regression coverage. Reviewed evidence includes both specifications, source paths, supplied test diffs, retained live QA reports, the 138-test goal output and the 42-test recall output. Nothing was executed. Accepted residual risks remain, including hung preparation requiring Stop and the explicitly excluded ordering races.
+
+REVIEW-TRAILER-v1
+invocation: strategic-risk-review
+sections_covered: 1,2,3,4
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: A request keeps its identity and delivery obligation even when another request releases it.
+  positive_witness: Waiting guidance reaches the model once and its v2 echo follows its own response.
+  negative_control: Guidance is acknowledged but lost, or echoed before its response supplies the message id.
+  observable: Ordered response and notification frames, persisted user entries, and model-call context.
+  boundary: ClientInputQueue, ACP surfaces, and AgentSession submission lifecycle.
+END-REVIEW-TRAILER
