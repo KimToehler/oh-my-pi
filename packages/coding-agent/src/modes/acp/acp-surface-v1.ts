@@ -28,6 +28,7 @@ import type {
 import { requestAcpPermission } from "./acp-client-bridge";
 import { type AcpEventMapperOptions, mapAgentSessionEventToAcpSessionUpdates } from "./acp-event-mapper";
 import {
+	type ClientInput,
 	cloneUsageStatistics,
 	createForegroundWork,
 	type ForegroundWork,
@@ -143,6 +144,7 @@ export class AcpSurfaceV1 implements AcpSurface<AcpWireV1> {
 			// timeout, close the managed session instead of leaving it registered
 			// with a still-streaming AgentSession. The queued prompt below observes
 			// the same cleanup rejection and fails accordingly.
+			this.#host.dropWaitingInput(record);
 			this.#host.beginCancelCleanup(record, activeTurn.work).catch(async (error: unknown) => {
 				logger.warn("ACP cancel cleanup timed out; closing session", {
 					acpSessionId: record.protocolSessionId,
@@ -156,6 +158,26 @@ export class AcpSurfaceV1 implements AcpSurface<AcpWireV1> {
 		// the session). The carrier is marked by cancel() and consumed below.
 		const cancellation: PromptDispatchCancellation = { cancelled: false };
 		record.pendingPromptDispatches.push(cancellation);
+		// A goal command can wait for the open prompt's end: what is sent meanwhile stays behind it.
+		const started = Promise.withResolvers<void>();
+		let dispatched = false;
+		let joined: Promise<PromptResponse> | undefined;
+		if (this.#host.isGoalCommand(params.prompt)) {
+			const start = async (input: ClientInput): Promise<void> => {
+				const open = record.promptTurn;
+				if (dispatched || !open || open.settled || !record.inputs.firstTurnOutstanding) {
+					await started.promise;
+					return;
+				}
+				// The open prompt's goal command still prepares its first turn. Waiting for that prompt would let the turn
+				// this command may withdraw reach the model, so it runs inside the prompt and ends with it.
+				joined = open.promise;
+				input.ownPrompt = false;
+				input.holdsWork = true;
+				await this.#host.runGoalCommandInside(record, open, params.prompt, modeGeneration);
+			};
+			record.inputs.add({ goal: true, holdsWork: false, ownPrompt: true }, start).catch(() => {});
+		}
 		try {
 			return await this.#queuePrompt(record, async () => {
 				const previousTurn = record.promptTurn;
@@ -168,6 +190,7 @@ export class AcpSurfaceV1 implements AcpSurface<AcpWireV1> {
 					await previousTurn.promise.catch(() => undefined);
 					await previousTurn.work.cleanup;
 				}
+				if (joined) return await joined;
 				// A plan-mode model switch still in flight: the prompt runs on the model it settles on.
 				if (record.planModelSync) await record.planModelSync;
 				// A cancelled prompt resolves (and is evicted) before its goal admission finishes; this
@@ -214,7 +237,9 @@ export class AcpSurfaceV1 implements AcpSurface<AcpWireV1> {
 				// A prompt landing on a busy session is queued as steer below; AgentBusyError
 				// can still escape builtin commands. Type it for the wire instead of letting
 				// transport.ts wrap it as a generic -32603 internal error.
+				dispatched = true;
 				const run = this.#host.runPromptOrCommand(record, converted.text, converted.images, { modeGeneration });
+				started.resolve();
 				run.catch(async (error: unknown) => {
 					// A Stop already answered this prompt; the abort making its run reject must not
 					// settle it again, nor a prompt that has since taken the slot.
@@ -239,6 +264,7 @@ export class AcpSurfaceV1 implements AcpSurface<AcpWireV1> {
 				return await pendingPrompt.promise;
 			});
 		} finally {
+			started.resolve();
 			const index = record.pendingPromptDispatches.indexOf(cancellation);
 			if (index >= 0) {
 				record.pendingPromptDispatches.splice(index, 1);

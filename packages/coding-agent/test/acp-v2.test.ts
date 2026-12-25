@@ -1920,10 +1920,11 @@ describe("goal commands", () => {
 					const images = holdImages();
 					await send("/goal set Ship feature Y", IMAGE);
 					await images.entered;
-					await send("/compact");
-					if (after) await send(after);
+					// Behind the objective: on v2 the replies come once the objective has its place.
+					const later = [send("/compact"), ...(after ? [send(after)] : [])];
 					await eventLoopTurns(40);
 					images.release();
+					await Promise.all(later);
 					await eventLoopTurns(40);
 					rig.gate(0).release.resolve();
 					if (protocol === "v1") expect(resultOf(await opened)).toMatchObject({ stopReason: "end_turn" });

@@ -19,64 +19,120 @@ import type { UsageStatistics } from "../../session/session-entries";
  */
 export type LoopEndEvent = Extract<AgentSessionEvent, { type: "agent_end" | "agent_pause" }>;
 
+/** One thing the client sent, waiting for its turn in {@link ClientInputQueue}. */
+export interface ClientInput {
+	/** `/goal` or `/guided-goal`. */
+	goal: boolean;
+	/** The open work must not end before it is done. */
+	holdsWork: boolean;
+	/** A steered message: later ones queue behind it. */
+	message?: boolean;
+	/**
+	 * A v1 goal command waiting to become a prompt of its own. It needs the open work to end, so nothing behind it
+	 * holds that work.
+	 */
+	ownPrompt?: boolean;
+	start(): Promise<void>;
+	drop(): void;
+}
+
 /**
- * The builtin commands steered into one foreground work, run one at a time in arrival order. While the first turn of a
- * goal command is being prepared only goal commands run: they may have to withdraw it, and any other command could
- * lose it (`/compact` starts with an abort, which drops a text still in preparation).
+ * Orders what a client sends into a session around its goal commands. Inputs start one at a time, in arrival order.
+ * While the first turn of a goal command is outstanding only goal commands start: the first turn is the goal's own,
+ * and a later input could reach the model before it or lose it (`/compact` starts with an abort). A Stop closes the
+ * queue and the session gets a new one, so nothing sent before it starts afterwards and nothing stuck blocks later input.
  */
-export class SteeredCommandQueue {
-	readonly #waiting: Array<{ goal: boolean; run: () => Promise<void> }> = [];
-	/** Commands added and not finished. */
-	#pending = 0;
-	#running = false;
-	/** Goal commands whose first turn is neither submitted nor dropped yet, however they were sent. */
-	#goalPrompts = 0;
+export class ClientInputQueue {
+	readonly #waiting: ClientInput[] = [];
+	#running: ClientInput | undefined;
+	/** Goal commands from their start until their first turn has its place or they are done. */
+	readonly #firstTurns = new Set<symbol>();
+	#closed = false;
 	#changed = Promise.withResolvers<void>();
 
-	/** No command waits or runs and no goal command's first turn is outstanding; the work stays open until then. */
-	get idle(): boolean {
-		return this.#pending === 0 && this.#goalPrompts === 0;
+	/** Whether an input sent now has to wait for a goal command sent before it. */
+	get goalPending(): boolean {
+		return this.#firstTurns.size > 0 || this.#running?.goal === true || this.#waiting.some(input => input.goal);
 	}
 
-	/** @param run the command; it reports its own failure and never rejects */
-	add(goal: boolean, run: () => Promise<void>): void {
-		this.#pending++;
-		this.#waiting.push({ goal, run });
+	/** Whether a steered message sent now has to wait. */
+	get messageMustWait(): boolean {
+		return this.goalPending || this.#running?.message === true || this.#waiting.some(input => input.message);
+	}
+
+	/** Whether the open work must stay open for something in here. */
+	get holdsWork(): boolean {
+		return this.#firstTurns.size > 0 || this.hasWorkInput;
+	}
+
+	/** Whether an input that holds the work waits or runs. Nothing behind a goal command that needs the work's end does. */
+	get hasWorkInput(): boolean {
+		if (this.#running?.ownPrompt) return false;
+		if (this.#running?.holdsWork) return true;
+		const end = this.#waiting.findIndex(input => input.ownPrompt);
+		return (end < 0 ? this.#waiting : this.#waiting.slice(0, end)).some(input => input.holdsWork);
+	}
+
+	/** Runs `run` in turn; rejects as cancelled when a Stop came first. */
+	add<T>(kind: Omit<ClientInput, "start" | "drop">, run: (input: ClientInput) => Promise<T>): Promise<T> {
+		const result = Promise.withResolvers<T>();
+		const drop = () => result.reject(RequestError.requestCancelled());
+		if (this.#closed) {
+			drop();
+			return result.promise;
+		}
+		const input: ClientInput = {
+			...kind,
+			drop,
+			start: async () => {
+				try {
+					result.resolve(await run(input));
+				} catch (error) {
+					result.reject(error);
+				}
+			},
+		};
+		this.#waiting.push(input);
 		void this.#advance();
+		return result.promise;
 	}
 
-	/** Announce a goal command's first turn; call the result once it was submitted or dropped. Idempotent. */
-	holdGoalPrompt(): () => void {
-		this.#goalPrompts++;
-		let held = true;
+	/** Announce a goal command's first turn; call the result once it has its place or will not come. Idempotent. */
+	holdFirstTurn(): () => void {
+		const hold = Symbol("acp-goal-first-turn");
+		this.#firstTurns.add(hold);
 		return () => {
-			if (!held) return;
-			held = false;
-			this.#goalPrompts--;
+			if (!this.#firstTurns.delete(hold)) return;
 			this.#notify();
 			void this.#advance();
 		};
 	}
 
-	/** Resolves once every command finished. */
-	async finished(): Promise<void> {
-		while (this.#pending > 0) await this.#changed.promise;
+	/** Whether a goal command's first turn has no place yet. */
+	get firstTurnOutstanding(): boolean {
+		return this.#firstTurns.size > 0;
 	}
 
-	/** Resolves once no goal command's first turn is outstanding. */
-	async goalPromptsSettled(): Promise<void> {
-		while (this.#goalPrompts > 0) await this.#changed.promise;
+	/** Drop everything that has not started. */
+	close(): void {
+		this.#closed = true;
+		for (const input of this.#waiting.splice(0)) input.drop();
+		this.#notify();
+	}
+
+	/** Resolves once no input that holds the work waits or runs. */
+	async workInputsDone(): Promise<void> {
+		while (this.hasWorkInput) await this.#changed.promise;
 	}
 
 	async #advance(): Promise<void> {
 		if (this.#running) return;
-		const next = this.#goalPrompts > 0 ? this.#waiting.findIndex(command => command.goal) : 0;
-		const [command] = next < 0 ? [] : this.#waiting.splice(next, 1);
-		if (!command) return;
-		this.#running = true;
-		await command.run();
-		this.#running = false;
-		this.#pending--;
+		const next = this.#firstTurns.size > 0 ? this.#waiting.findIndex(input => input.goal) : 0;
+		const [input] = next < 0 ? [] : this.#waiting.splice(next, 1);
+		if (!input) return;
+		this.#running = input;
+		await input.start();
+		this.#running = undefined;
 		this.#notify();
 		void this.#advance();
 	}
@@ -126,11 +182,6 @@ export type ForegroundWork = {
 	 */
 	quiescenceWait: Promise<void> | undefined;
 	/**
-	 * Builtin slash commands steered into this work (`/compact`, `/model`, …). Owned by the
-	 * work, so a command stuck in a cancelled work never blocks a later one.
-	 */
-	commands: SteeredCommandQueue;
-	/**
 	 * Failure of the work's own command, kept when a steered builtin already
 	 * armed the quiescence waiter: that waiter fails the work with it once
 	 * the work the steered command started has finished.
@@ -161,7 +212,6 @@ export function createForegroundWork(origin: ForegroundOrigin, usageBaseline: Us
 		usageBaseline,
 		lastAgentEnd: undefined,
 		quiescenceWait: undefined,
-		commands: new SteeredCommandQueue(),
 		deferredError: undefined,
 		pendingInteractions: 0,
 		runningTools: new Set(),
@@ -198,6 +248,7 @@ export type AcpQuiescenceHost = {
 	readonly session: AgentSession;
 	readonly pendingSteers: number;
 	readonly goal: { readonly continuationPending: boolean };
+	readonly inputs: { readonly holdsWork: boolean };
 };
 
 /**
@@ -223,7 +274,7 @@ export function isAcpSessionQuiescent(
 	return (
 		host.pendingSteers === 0 &&
 		!host.goal.continuationPending &&
-		work.commands.idle &&
+		!host.inputs.holdsWork &&
 		!session.isStreaming &&
 		!session.hasAdmittedSubmission &&
 		!session.hasPostPromptWork &&
