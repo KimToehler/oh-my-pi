@@ -1,0 +1,57 @@
+## 1. Goal and behavioural contract
+
+No blocker found. Strict parsing completes before target selection or installation. Unknown arguments override help, diagnostics include the original arguments, and help exits without reaching `runInstall`.
+
+The tests cover both absent targets and existing installations containing a local edit.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Reviewed the complete supplied diff, installer entry point, exported installation functions, process tests, deployment caller, directory/environment resolution, and existing `parseArgs` convention.
+
+- No-argument and `--with-profiles` calls retain the existing installation path.
+- `runInstall`, `installTeamConfig`, and `teamConfigTargets` remain unchanged.
+- `scripts/deploy-local.sh:97` passes the supported `--with-profiles` argument.
+- No cross-file contract mismatch, obsolete compatibility layer, or unnecessary dependency found.
+
+Note — nonblocking documentation ambiguity: `scripts/install-team-config.ts:776` presents `--with-profiles | --help` as alternatives, although their combination is supported and tested. Show independently optional flags. This affects usage clarity, not execution.
+
+Note — **PRE-EXISTING / OUT-OF-SCOPE**: import-time environment reads precede parsing (`packages/utils/src/env.ts:288-292`). The plan already acknowledges this; it does not defeat the specified no-change boundary.
+
+## 3. Security and privacy delta
+
+No qualifying security delta found. The change introduces no authentication, authorisation, credential handling, third-party personal data, or protected-asset access.
+
+The process fixtures replace the environment with temporary `HOME` and a restricted `PATH`, rather than inheriting the owner’s target-directory overrides.
+
+## 4. Verification adequacy
+
+Reviewed the committed process tests, snapshot helper, F1 runner/checker, five F1 captures, supplied RED output, and both repair artifacts.
+
+The tests exercise the real CLI rather than mocked parsing. Existing-directory comparisons include file contents and the manifest, detecting replacement and backup creation.
+
+**Repair 1.2:** The replacement command checks both documented flags and the refusal statement, strengthening the original phrase-only check. Its RED artifact records exit 1 against the unchanged README; the supplied diff corroborates the missing sentence.
+
+**Repair 2.2:** The replacement checks the five named captures, required steps, failure markers, terminal verdict, consistent captured revision, and subsequent committed changes in the relevant code directories. Its selftest includes malformed-capture controls. The RED artifact records all five captures missing and exit 1. This strengthens the original arbitrary PASS-count check.
+
+All five inspected captures record the expected outcomes. I did not execute tests, checks, or QA; the reported 135 passing installer tests and successful `check:ts` remain author-supplied results. The disclosed broader-suite failure is unrelated to the changed CLI path.
+
+Independent adversarial criterion: installation must locate shipped configuration independently of the caller’s working directory. The process tests use an unrelated temporary working directory, while F1 uses the repository root; the implementation resolves its source checkout through `import.meta.dir`.
+
+## 5. Final
+
+No blocking findings. Residual concerns are the nonblocking usage ambiguity and acknowledged pre-existing import-time reads.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Shipped configuration discovery is independent of the caller's working directory.
+  positive_witness: A supported installation launched from an unrelated empty directory finds this checkout's shipped configuration and succeeds.
+  negative_control: Resolving the source checkout from process.cwd() makes that invocation fail or install unrelated configuration and MUST fail this criterion.
+  observable: Process exit status, target section in stdout, and installed config.yml distinguish successful source discovery from a cwd-dependent failure.
+  boundary: Real installer subprocess launched outside the checkout.
+END-REVIEW-TRAILER

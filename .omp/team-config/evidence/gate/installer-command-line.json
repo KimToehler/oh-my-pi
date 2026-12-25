@@ -1,0 +1,69 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/installer-command-line",
+  "plan_sha256": "2163d3283cbc2a48c2e456be93ca6d45193a57708b08f582d3d51bcd2ba9142e",
+  "reviewed_sha": "db8ac92e33e0e6ce87b1935a1432fb28abd0ee3a",
+  "diff_base": "b5cee096dcb33b62771b0fc77f0b5422346be6eb",
+  "reviewers_run": [
+    "implementation-audit"
+  ],
+  "decision_reason": "Mandatory class none on the final diff: the command line of an internal installer, no credential, schema, wire contract or shared state; internal-tooling, so standard depth",
+  "mandatory_class": "none",
+  "implementation_models": [
+    "anthropic/claude-opus-5-6"
+  ],
+  "qa": [
+    {
+      "name": "happy-path",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/installer-command-line/f1/happy-path.txt",
+      "artifact_sha256": "4e9d1a21309dbf2f33236d7b3a578b76121bf0411f719b9d5823ad308257abaa"
+    },
+    {
+      "name": "riskiest-edge",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/installer-command-line/f1/riskiest-edge.txt",
+      "artifact_sha256": "b8e74ab0fd25d5aa51cd08f4df739c3edca36b7d84414727d89fb33e796589d0"
+    },
+    {
+      "name": "regression",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/installer-command-line/f1/regression.txt",
+      "artifact_sha256": "dbdc51b0e493e114e00adefc5e74d8a546ff82cd64b10d212d130d2748f0e8c0"
+    },
+    {
+      "name": "requirement-unknown-arguments",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/installer-command-line/f1/requirement-unknown-arguments.txt",
+      "artifact_sha256": "2e167f3c7df90ea8c37c861c43fe5ca5d7b2ea328da023d16b7e6f79d5d2253b"
+    },
+    {
+      "name": "requirement-help",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/installer-command-line/f1/requirement-help.txt",
+      "artifact_sha256": "36d025dbc11b53eaa17853b9e6969bcacb1920ab11d021c687c6dd7df2e9c160"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/installer-command-line/wave-1/trailer-implementation-audit.txt",
+      "trailer_sha256": "be962964ccb0268901fa5880bd29702c46a2319387d3cf5ca060fd78a88c59de",
+      "note": "wave 1; no blockers"
+    }
+  ],
+  "blockers": []
+}
