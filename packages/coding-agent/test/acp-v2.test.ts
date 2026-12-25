@@ -1895,22 +1895,37 @@ describe("goal commands", () => {
 			}
 		}
 
-		it("/goal set Ship feature Y as a v1 steer, then /compact", async () => {
-			// Guards: the abort a compaction starts with silently loses the objective that is still being prepared.
-			const { rig, client, sessionId, session } = await startRealV1({ hold: [0] });
-			const opened = request(client, sessionId, "/goal Ship feature X");
-			await rig.gate(0).reached.promise;
-			const images = holdImages();
-			await steer(client, sessionId, "/goal set Ship feature Y", IMAGE);
-			await images.entered;
-			await steer(client, sessionId, "/compact");
-			await eventLoopTurns(40);
-			images.release();
-			await eventLoopTurns(40);
-			rig.gate(0).release.resolve();
-			expect(resultOf(await opened)).toMatchObject({ stopReason: "end_turn" });
-			expect(userTexts(session)).toEqual(["Ship feature X", "Ship feature Y"]);
-		});
+		// Guards: the abort a compaction starts with silently loses the objective that is still being prepared, also when a
+		// goal command that calls nothing off follows it.
+		for (const [entry, { protocol, running }] of Object.entries(ENTRIES)) {
+			if (!running) continue;
+			for (const after of [undefined, "/goal", "/guided-goal faster startup"]) {
+				it(`/goal set Ship feature Y as ${entry}, then /compact${after ? ` and ${after}` : ""}`, async () => {
+					const { rig, client, sessionId, session } = await (protocol === "v1" ? startRealV1 : startReal)({
+						hold: [0],
+					});
+					const send = async (text: string, ...blocks: unknown[]) => {
+						if (protocol === "v1") await steer(client, sessionId, text, ...blocks);
+						else messageIdOf(await request(client, sessionId, text, ...blocks));
+					};
+					const opened = request(client, sessionId, "/goal Ship feature X");
+					await rig.gate(0).reached.promise;
+					const images = holdImages();
+					await send("/goal set Ship feature Y", IMAGE);
+					await images.entered;
+					await send("/compact");
+					if (after) await send(after);
+					await eventLoopTurns(40);
+					images.release();
+					await eventLoopTurns(40);
+					rig.gate(0).release.resolve();
+					if (protocol === "v1") expect(resultOf(await opened)).toMatchObject({ stopReason: "end_turn" });
+					else await waitForIdle(client, sessionId);
+					await eventLoopTurns(40);
+					expect(userTexts(session)).toEqual(["Ship feature X", "Ship feature Y"]);
+				});
+			}
+		}
 
 		it("/goal set Ship feature Y as a v1 steer, then /compact and /goal pause", async () => {
 			// Guards: the pause waits behind the compaction, which waits for the objective the pause calls off.

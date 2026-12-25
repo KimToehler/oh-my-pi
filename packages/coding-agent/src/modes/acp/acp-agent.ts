@@ -188,7 +188,6 @@ import {
 	type AcpModeTransition,
 	type AcpGoalStop,
 	type AcpPromptAdmission,
-	canWithdrawFirstTurn,
 } from "./acp-goal";
 import { buildToolCallStartUpdate, extractAssistantMessageText } from "./acp-event-mapper";
 
@@ -1708,8 +1707,9 @@ export class AcpAgent implements Agent {
 		const promptTurn = this.#turnOf(record);
 		const ownsForeground = options.ownsForeground !== false;
 		const goalCommand = record.goal.reserveCommand(options.modeGeneration, options.cancellation?.cancelled);
-		// Sent during a run it does not own (v2): that run must not go idle before the command's own turn started.
-		const releaseForeground = ownsForeground || !promptTurn ? undefined : this.#holdForeground(promptTurn.work);
+		// Sent during a run it does not own (v2): that run must not go idle, and no other command may start, before the
+		// command's own turn was queued.
+		const releaseForeground = ownsForeground ? undefined : promptTurn?.work.commands.holdGoalPrompt();
 		try {
 			options.onSubmissionOutcome?.({ kind: "command" });
 			const result = await this.#runBuiltin(record, promptTurn, builtin, false, goalCommand);
@@ -1744,17 +1744,6 @@ export class AcpAgent implements Agent {
 			goalCommand.release();
 			releaseForeground?.();
 		}
-	}
-
-	/** Keep `work` from finishing until the returned release is called; idempotent. */
-	#holdForeground(work: ForegroundWork): () => void {
-		work.pendingGoalPrompts++;
-		let held = true;
-		return () => {
-			if (!held) return;
-			held = false;
-			work.pendingGoalPrompts--;
-		};
 	}
 
 	/**
@@ -1827,7 +1816,7 @@ export class AcpAgent implements Agent {
 		deferToWaiter: boolean,
 	): Promise<boolean> {
 		if (!work) return false;
-		while (work.pendingBuiltinSteers > 0) await work.builtinSteerLane;
+		await work.commands.finished();
 		if (this.#surface.activeWork(record) !== work || work.cancelRequested) return false;
 		return !(deferToWaiter && work.quiescenceWait);
 	}
@@ -2204,26 +2193,14 @@ export class AcpAgent implements Agent {
 			const builtin = resolveAcpBuiltinSlashCommand(text);
 			if (builtin) {
 				// A builtin (`/compact`, `/model`, …) runs as a command, not as model
-				// text. Reserve now: pendingBuiltinSteers keeps the prompt from
-				// finishing (quiescence and locally handled prompts both wait on it)
-				// between this request and the lane running the command. The prompt's
-				// lane keeps commands in arrival order and non-overlapping (a second
-				// `/compact` would fail "already in progress").
-				turn.work.pendingBuiltinSteers++;
+				// text. Queued now: the prompt cannot finish (quiescence and locally
+				// handled prompts both wait on the queue) between this request and the
+				// command running, and commands never overlap (a second `/compact`
+				// would fail "already in progress").
 				const goalCommand = builtin.hostFeature === "goal" ? record.goal.reserveCommand() : undefined;
-				if (goalCommand && canWithdrawFirstTurn(builtin.parsed)) {
-					turn.work.goalPromptOverride.resolve();
-					turn.work.goalPromptOverride = Promise.withResolvers();
-				}
-				// Read now: a command arriving from here on may withdraw this one's first turn.
-				const overridden = turn.work.goalPromptOverride.promise;
-				const run = turn.work.builtinSteerLane.then(() =>
-					this.#runSteeredBuiltin(record, turn, builtin, images, goalCommand, overridden),
+				turn.work.commands.add(goalCommand !== undefined, () =>
+					this.#runSteeredBuiltin(record, turn, builtin, images, goalCommand),
 				);
-				turn.work.builtinSteerLane = run.catch(() => undefined);
-				void run.catch((error: unknown) => {
-					logger.warn("ACP steered command failed", { sessionId, error });
-				});
 				return respond("injected");
 			}
 		}
@@ -2267,8 +2244,8 @@ export class AcpAgent implements Agent {
 	/**
 	 * Run a steered builtin inside the prompt it was admitted to; a command
 	 * whose prompt ended before it could start is dropped, never moved to
-	 * another prompt. Releases the reservation taken by #steer however the
-	 * command ends, then finishes the prompt once the session is quiescent:
+	 * another prompt. However the command ends, the prompt then finishes once
+	 * the session is quiescent:
 	 * `/compact` aborts the live run with the agent disconnected, so that run's
 	 * `agent_end` never reaches this prompt, and without a resume nothing else
 	 * would finish it. A resumed run's `agent_end` finds the same waiter and
@@ -2280,7 +2257,6 @@ export class AcpAgent implements Agent {
 		builtin: ResolvedAcpBuiltinSlashCommand,
 		images: AgentImageContent[],
 		goalCommand: AcpGoalCommandAdmission | undefined,
-		overridden: Promise<void>,
 	): Promise<void> {
 		const sessionId = record.protocolSessionId;
 		let submitted = false;
@@ -2297,11 +2273,9 @@ export class AcpAgent implements Agent {
 			if ("prompt" in result) {
 				if (record.promptTurn === turn && !turn.settled && !turn.work.cancelRequested) {
 					if (goalCommand) {
+						// Not awaited: the next goal command may have to withdraw this one while it is prepared.
 						submitted = true;
-						const submission = this.#steerGoalPrompt(record, turn, builtin, goalCommand, result.prompt, images);
-						// The next command waits for the submission (the abort `/compact` starts with would lose the text),
-						// unless a goal command waits that may have to withdraw it while it is prepared.
-						await Promise.race([submission, overridden]);
+						void this.#steerGoalPrompt(record, turn, builtin, goalCommand, result.prompt, images);
 					} else await record.session.steer(result.prompt, images);
 				} else {
 					logger.debug("ACP steered command residual dropped: its prompt ended", {
@@ -2315,7 +2289,6 @@ export class AcpAgent implements Agent {
 			await this.#reportSteeredFailure(record, turn, builtin, error);
 		} finally {
 			if (!submitted) goalCommand?.release();
-			turn.work.pendingBuiltinSteers--;
 			// Armed from `finally` so a failing command or output delivery can never
 			// leave the prompt open.
 			if (record.promptTurn === turn && !turn.settled && !turn.work.cancelRequested) {
@@ -2343,7 +2316,7 @@ export class AcpAgent implements Agent {
 	}
 
 	/**
-	 * Submit a steered goal command's first turn; the lane of steered commands may go on before it is done. The run it was steered into may
+	 * Submit a steered goal command's first turn; other goal commands may run before it is done. The run it was steered into may
 	 * have ended while the goal was set up, so this can start a turn of its own; the prompt the command was steered into
 	 * stays open until the first turn was admitted or dropped. Never rejects.
 	 */
@@ -2356,7 +2329,7 @@ export class AcpAgent implements Agent {
 		images: AgentImageContent[],
 	): Promise<void> {
 		const sessionId = record.protocolSessionId;
-		const releaseForeground = this.#holdForeground(turn.work);
+		const releaseForeground = turn.work.commands.holdGoalPrompt();
 		try {
 			const { admitted, run } = await this.#submitGoalPrompt(record, goalCommand, prompt, images);
 			if (!admitted) {
@@ -2395,8 +2368,10 @@ export class AcpAgent implements Agent {
 		steered: boolean,
 		goalCommand?: AcpGoalCommandAdmission,
 	): Promise<Exclude<AcpBuiltinSlashCommandResult, false> | undefined> {
-		// Same-prompt handlers finish first (the prompt's steered lane already
-		// orders its own commands).
+		// Same-prompt handlers finish first (the prompt's queue already orders
+		// its steered commands), and so does the preparation of an objective
+		// sent into this run, which e.g. `/compact` would lose.
+		if (!goalCommand) await turn?.work.commands.goalPromptsSettled();
 		for (const running of record.runningBuiltins) {
 			if (running.work === turn?.work) await running.done;
 		}

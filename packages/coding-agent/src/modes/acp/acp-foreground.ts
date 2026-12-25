@@ -19,6 +19,74 @@ import type { UsageStatistics } from "../../session/session-entries";
  */
 export type LoopEndEvent = Extract<AgentSessionEvent, { type: "agent_end" | "agent_pause" }>;
 
+/**
+ * The builtin commands steered into one foreground work, run one at a time in arrival order. While the first turn of a
+ * goal command is being prepared only goal commands run: they may have to withdraw it, and any other command could
+ * lose it (`/compact` starts with an abort, which drops a text still in preparation).
+ */
+export class SteeredCommandQueue {
+	readonly #waiting: Array<{ goal: boolean; run: () => Promise<void> }> = [];
+	/** Commands added and not finished. */
+	#pending = 0;
+	#running = false;
+	/** Goal commands whose first turn is neither submitted nor dropped yet, however they were sent. */
+	#goalPrompts = 0;
+	#changed = Promise.withResolvers<void>();
+
+	/** No command waits or runs and no goal command's first turn is outstanding; the work stays open until then. */
+	get idle(): boolean {
+		return this.#pending === 0 && this.#goalPrompts === 0;
+	}
+
+	/** @param run the command; it reports its own failure and never rejects */
+	add(goal: boolean, run: () => Promise<void>): void {
+		this.#pending++;
+		this.#waiting.push({ goal, run });
+		void this.#advance();
+	}
+
+	/** Announce a goal command's first turn; call the result once it was submitted or dropped. Idempotent. */
+	holdGoalPrompt(): () => void {
+		this.#goalPrompts++;
+		let held = true;
+		return () => {
+			if (!held) return;
+			held = false;
+			this.#goalPrompts--;
+			this.#notify();
+			void this.#advance();
+		};
+	}
+
+	/** Resolves once every command finished. */
+	async finished(): Promise<void> {
+		while (this.#pending > 0) await this.#changed.promise;
+	}
+
+	/** Resolves once no goal command's first turn is outstanding. */
+	async goalPromptsSettled(): Promise<void> {
+		while (this.#goalPrompts > 0) await this.#changed.promise;
+	}
+
+	async #advance(): Promise<void> {
+		if (this.#running) return;
+		const next = this.#goalPrompts > 0 ? this.#waiting.findIndex(command => command.goal) : 0;
+		const [command] = next < 0 ? [] : this.#waiting.splice(next, 1);
+		if (!command) return;
+		this.#running = true;
+		await command.run();
+		this.#running = false;
+		this.#pending--;
+		this.#notify();
+		void this.#advance();
+	}
+
+	#notify(): void {
+		this.#changed.resolve();
+		this.#changed = Promise.withResolvers();
+	}
+}
+
 export type ForegroundOrigin = "prompt" | "agent";
 
 export type ForegroundWork = {
@@ -58,17 +126,10 @@ export type ForegroundWork = {
 	 */
 	quiescenceWait: Promise<void> | undefined;
 	/**
-	 * Serializes builtin slash commands steered into this work (`/compact`,
-	 * `/model`, …): each starts after the previous one finished. Owned by the
+	 * Builtin slash commands steered into this work (`/compact`, `/model`, …). Owned by the
 	 * work, so a command stuck in a cancelled work never blocks a later one.
 	 */
-	builtinSteerLane: Promise<void>;
-	/** Steered builtins admitted into this work that have not finished yet; holds the work open. */
-	pendingBuiltinSteers: number;
-	/** Goal commands sent into this work whose first turn is neither submitted nor dropped yet. */
-	pendingGoalPrompts: number;
-	/** Resolved, and replaced, when a goal command that can withdraw an earlier one's first turn is steered in. */
-	goalPromptOverride: PromiseWithResolvers<void>;
+	commands: SteeredCommandQueue;
 	/**
 	 * Failure of the work's own command, kept when a steered builtin already
 	 * armed the quiescence waiter: that waiter fails the work with it once
@@ -100,10 +161,7 @@ export function createForegroundWork(origin: ForegroundOrigin, usageBaseline: Us
 		usageBaseline,
 		lastAgentEnd: undefined,
 		quiescenceWait: undefined,
-		builtinSteerLane: Promise.resolve(),
-		pendingBuiltinSteers: 0,
-		pendingGoalPrompts: 0,
-		goalPromptOverride: Promise.withResolvers(),
+		commands: new SteeredCommandQueue(),
 		deferredError: undefined,
 		pendingInteractions: 0,
 		runningTools: new Set(),
@@ -165,8 +223,7 @@ export function isAcpSessionQuiescent(
 	return (
 		host.pendingSteers === 0 &&
 		!host.goal.continuationPending &&
-		work.pendingBuiltinSteers === 0 &&
-		work.pendingGoalPrompts === 0 &&
+		work.commands.idle &&
 		!session.isStreaming &&
 		!session.hasAdmittedSubmission &&
 		!session.hasPostPromptWork &&
