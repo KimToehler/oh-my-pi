@@ -426,16 +426,19 @@ export class AcpGoalActor {
 	async runCommand(admission: AcpGoalCommandAdmission, args: string): Promise<GoalCommandResult> {
 		const { sub } = parseGoalSubcommand(args);
 		return await this.#runOnLane(admission, async () => {
-			if (sub === "pause" && this.#selected && this.#session.getGoalModeState()?.goal.status === "paused") {
-				// A Stop paused the goal and kept Goal selected: the command still has to leave Goal mode.
+			const status = this.#session.getGoalModeState()?.goal.status;
+			const limited = status === "budget-limited";
+			let result: GoalCommandResult;
+			if (sub === "pause" && this.#selected && status === "paused") {
+				// A Stop or the agent paused the goal and kept Goal selected: the command still has to leave Goal mode.
 				await this.#leave({ ...admission.stamp, scope: "transcript" });
-				return { message: "Goal paused." };
+				result = { message: "Goal paused." };
+			} else {
+				result = await this.#host.runCommand(args, {
+					queued: true,
+					onFirstTurnReserved: release => admission.holdContinuation(release),
+				});
 			}
-			const limited = this.#session.getGoalModeState()?.goal.status === "budget-limited";
-			const result = await this.#host.runCommand(args, {
-				queued: true,
-				onFirstTurnReserved: release => admission.holdContinuation(release),
-			});
 			this.#selectAfterCommand(sub, result);
 			admission.firstTurnPending = result.prompt !== undefined;
 			if (admission.firstTurnPending || sub === "pause" || sub === "drop") this.#supersedeFirstTurns(admission);

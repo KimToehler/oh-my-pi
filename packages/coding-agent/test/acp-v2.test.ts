@@ -1794,6 +1794,28 @@ describe("goal commands", () => {
 		}
 	});
 
+	it("goal-command already paused: /goal pause withdraws an objective still in preparation", async () => {
+		// Guards: the pause is confirmed, but the earlier command's objective is still sent and paid for.
+		const { rig, client, sessionId, session } = await startReal({ hold: [0] });
+		messageIdOf(await request(client, sessionId, "/goal Ship feature X"));
+		await rig.gate(0).reached.promise;
+		const images = holdImages();
+		messageIdOf(await request(client, sessionId, "/goal set Ship feature Y", IMAGE));
+		await images.entered;
+		// What the agent's `goal` tool does for its pause operation.
+		await session.goalRuntime.pauseGoal();
+		messageIdOf(await request(client, sessionId, "/goal pause"));
+		await pauseConfirmed(client);
+		images.release();
+		await eventLoopTurns(40);
+		rig.gate(0).release.resolve();
+		await waitForIdle(client, sessionId);
+		await eventLoopTurns(40);
+
+		expect(userTexts(session)).toEqual(["Ship feature X"]);
+		expect(session.getGoalModeState()?.goal.status).toBe("paused");
+	});
+
 	it("goal-command resume: Resume over protocol v2 after a Stop", async () => {
 		const job = backgroundJobTool();
 		const { rig, client, sessionId, session } = await startReal({
