@@ -2,7 +2,7 @@
 
 ### Requirement: Input sent after a goal command waits for its first turn
 
-Whatever a client sends into a session after a goal command SHALL take effect only once that command's first turn has its place: the turn's text is in the transcript or queued behind the running turn, or it is certain that no such text will come. Waiting input SHALL then take effect in the order it was sent. Exempt are only later goal commands, a Stop, a mode or configuration change and closing the session.
+Whatever a client sends into a session after a goal command SHALL take effect only once that command's first turn has its place: the turn's text is in the transcript or queued behind the running turn, or it is certain that no such text will come. Waiting input SHALL then start in the order it was sent, and messages sent later SHALL NOT overtake it. Exempt are only later goal commands, a Stop, a mode or configuration change and closing the session.
 
 #### Scenario: Message after an objective
 
@@ -17,7 +17,7 @@ Whatever a client sends into a session after a goal command SHALL take effect on
 #### Scenario: Skill after an objective
 
 - **WHEN** a client sends `/goal set Ship feature Y` with an image that is still being prepared, in each of the same four ways, and then `/skill:<name>`
-- **THEN** the model receives `Ship feature Y` first and the skill's text after it
+- **THEN** the model receives `Ship feature Y` first and after it the skill's text, or, when steered over v1, the line as typed, since steering expands no skill
 
 #### Scenario: Extension command after an objective
 
@@ -28,6 +28,11 @@ Whatever a client sends into a session after a goal command SHALL take effect on
 
 - **WHEN** a client sends `/goal set Ship feature Y` with an image that is still being prepared, in each of the same four ways, then `/compact` and then the message `guidance`
 - **THEN** the objective is not lost, the compaction starts after the objective has its place, and `guidance` reaches the model last
+
+#### Scenario: Message sent while earlier input still waits
+
+- **WHEN** a v1 client steers `/goal set Ship feature Y` with an image, `/compact` and the message `guidance`, and steers the message `more` once the objective has its place but the compaction still runs
+- **THEN** the model receives `guidance` before `more`
 
 #### Scenario: Negative control
 
@@ -55,7 +60,7 @@ A goal command sent after input that waits for an earlier goal command's first t
 
 ### Requirement: A Stop drops waiting input
 
-Input that has not started when a Stop arrives, or when the session is closed, SHALL NOT take effect afterwards, and its sender SHALL get an answer that says so: a steered v1 input `failed` or, on the IntelliJ request, an error, and a v2 prompt the cancellation error. On v1 a new `session/prompt` that replaces a running turn counts as a Stop. Input sent after the Stop SHALL work normally.
+Input that has not started when a Stop arrives, or when the session is closed, SHALL NOT take effect afterwards, and its sender SHALL get an answer that says so: a steered v1 input `failed` or, on the IntelliJ request, an error, and a v2 prompt the cancellation error. A steered v1 builtin command, already answered when it was sent, gets no second answer. On v1 a new `session/prompt` that replaces a running turn counts as a Stop. Input sent after the Stop SHALL work normally.
 
 #### Scenario: Stop while a message waits
 
