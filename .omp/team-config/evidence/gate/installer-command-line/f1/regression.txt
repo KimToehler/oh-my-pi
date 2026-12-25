@@ -1,0 +1,16 @@
+row: regression
+head: 7c95053565ed7eb0150ba69583199549d17d5e93
+$ bun scripts/install-team-config.ts --with-profiles
+exit: 0
+stdout:
+Team config → <home>/.omp/agent
+  added (518): …
+  seeded (1): config.yml
+Team config → <home>/.omp/profiles/p/agent
+  added (518): …
+
+stderr:
+
+ok: deploy call exits zero
+ok: one section per directory
+verdict: PASS

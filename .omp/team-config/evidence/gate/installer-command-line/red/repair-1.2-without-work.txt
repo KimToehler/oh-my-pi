@@ -1,0 +1,2 @@
+# README.md of main
+exit 1

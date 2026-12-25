@@ -1,0 +1,39 @@
+row: requirement-help
+head: 7c95053565ed7eb0150ba69583199549d17d5e93
+$ bun scripts/.f1-base-install.ts --help
+exit: 0
+stdout:
+Team config → <home>/.omp/agent
+  added (518): …
+  seeded (1): config.yml
+
+stderr:
+
+ok: base installs with --help
+$ bun scripts/install-team-config.ts --help
+exit: 0
+stdout:
+Usage: bun scripts/install-team-config.ts [--with-profiles | --help]
+
+Installs the team config of this checkout into the active omp agent directory.
+
+  --with-profiles  also update the default agent directory and every profile that already holds the team config
+  -h, --help       print this text and install nothing
+
+stderr:
+
+ok: help --help
+$ bun scripts/install-team-config.ts -h
+exit: 0
+stdout:
+Usage: bun scripts/install-team-config.ts [--with-profiles | --help]
+
+Installs the team config of this checkout into the active omp agent directory.
+
+  --with-profiles  also update the default agent directory and every profile that already holds the team config
+  -h, --help       print this text and install nothing
+
+stderr:
+
+ok: help -h
+verdict: PASS
