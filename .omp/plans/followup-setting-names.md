@@ -22,7 +22,7 @@ The spec does not change.
 
 - [x] 1. Test first: on the unchanged script the install succeeded, so the test failed.
 - [x] 2. Fix the script; all tests of the file pass.
-- [ ] 3. `bun run check:ts` and `bun run test:team-config`.
+- [x] 3. `bun run check:ts` passes (Bun 1.5.0). The Linux form of `bun run test:team-config` passes except "no openspec on PATH stops with the install command", the known exception on a machine with `/usr/bin/openspec`.
 
 ## Final verification wave
 - [ ] F1. Manual QA on the real surface, one evidence path per QA row in `.omp/team-config/evidence/gate/followup-setting-names/f1/`: first merge the default branch into the work branch when it is not an ancestor of the head, and commit; then run QA on the head after the last code commit. Rows: the repository's own team config installs into an empty agent directory in a temporary folder; a copy whose rule names each of the three refused references is refused with its reason and leaves no agent directory; a copy with the accepted references installs. `PI_CODING_AGENT_DIR` must point to the temporary folder in every row, because the script takes no other target and ignores unknown flags such as `--help`.
