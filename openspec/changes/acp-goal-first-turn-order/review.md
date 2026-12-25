@@ -4,11 +4,11 @@
 - **Reviewed digest**: f408a69f4d690e6da09a21309a09f4ad5587d600c5f5341375689b435efd3269
 - **Depth**: risky
 - **Reviewer**: plan-reviewer, PlanReviewA2-2, PlanReviewB2-2
-- **Verifier**: blocker-verifier, none
-- **Models**: PlanReviewA2-2 openai-codex/gpt-6.1-sol, PlanReviewB2-2 openai-codex/gpt-6.1-sol
+- **Verifier**: blocker-verifier, PlanTriage2
+- **Models**: PlanReviewA2-2 openai-codex/gpt-6.1-sol, PlanReviewB2-2 openai-codex/gpt-6.1-sol, PlanTriage2 openai-codex/gpt-6.1-sol
 - **Round**: 2
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: exhaustion
 - **Override**: none
 
 ## Blockers
@@ -21,7 +21,7 @@
 - Defect: With an idle v1 `/goal set Y` still preparing its image, steer `guidance`, then send `/goal pause` as another session/prompt. The planned own-prompt entry waits for the earlier prompt to end rather than withdrawing its objective. Y can therefore reach the model before the pause runs. A steered pause behind that own-prompt entry is also barred from overtaking it. This violates the later-goal-command requirement. Stop can recover the blocked session, but cannot undo work already started on Y.
 - Evidence: openspec/changes/acp-goal-first-turn-order/specs/acp-goal-command/spec.md:49 requires later goal commands not to wait for the earlier first turn or waiting input. design.md:34 says an own-prompt entry waits for the open work to end, does not overtake earlier input, and cannot be overtaken by later goal commands; design.md:50 retains promptQueue for this path. packages/coding-agent/src/modes/acp/acp-surface-v1.ts:135-136 implicitly cancels only when session.isStreaming; :162-170 and :251-258 otherwise await the preceding prompt. Image preparation precedes #promptWithMessage (agent-session.ts:12233-12242, :12439), whose :12972 raises the in-flight count used by isStreaming (:10165-10166). Thus this ordinary preparation window does not trigger implicit cancellation.
 - Change: Design how a later v1 own-prompt goal command withdraws the outstanding first turn before waiting for its predecessor, without letting guidance enter the wrong foreground. Also prevent an own-prompt reservation from blocking subsequent steered goal controls. Add controls for both sequences while the first image remains held; pause must be confirmed before preparation finishes and Y must never reach the model.
-- Verifier: not triaged: the verifier has not returned
+- Verifier: confirmed, blocking true, protected false. The concrete preparation-window sequence is supported: acp-surface-v1.ts:135-136 cancels only when isStreaming, otherwise :162-170 and :251-258 serialize behind the preceding prompt. agent-session.ts:12233-12242 prepares images before #promptWithMessage (:12439), whose :12972 begins the in-flight accounting used by isStreaming (:10165-10166). Design D1 explicitly makes an own-prompt goal entry wait for the open work to end and forbids later goal commands overtaking it; D3 retains v1 promptQueue. Consequently a new own-prompt pause cannot withdraw Y before preparation finishes, and a subsequent steered pause cannot bypass that reservation. This contradicts spec.md:49-54, which requires pause confirmation during preparation and no model receipt of Y. This is a delivery-rule defect, not merely missing verification; planned overtake tests do not resolve the contradictory design. Ordinary v1 use can therefore start model work on an objective the user has already paused.
 
 ### Scope B (PlanReviewB2-2)
 
