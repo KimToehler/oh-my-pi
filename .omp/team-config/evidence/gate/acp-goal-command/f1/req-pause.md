@@ -2,7 +2,7 @@
 
 Covered by the tests below; the real runs hold no pause command.
 
-Tests `goal-command pause: <scenario>`, passing run at 56fa41d0d866e81c1a2622e7703d4dcf051812da:
+Tests `goal-command pause: <scenario>`, passing run at 263282a7927347be5b9b9ca3339cf03e600fe00f:
 
 | Scenario | Run without the code | What it shows | Passing run |
 |---|---|---|---|

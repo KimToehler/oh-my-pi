@@ -1,10 +1,10 @@
 Negative control: the continuation hold is released before the objective is queued
 Test: goal-command steer: Replace while a goal turn runs
-HEAD: 56fa41d0d8
+HEAD: 263282a792
 Source change:
 --- a/packages/coding-agent/src/modes/acp/acp-goal.ts
 +++ b/packages/coding-agent/src/modes/acp/acp-goal.ts
-@@ -442,7 +442,7 @@
+@@ -436,7 +436,7 @@
  			} else {
  				result = await this.#host.runCommand(args, {
  					queued: true,
@@ -27,28 +27,28 @@ error: expect(received).toEqual(expected)
 - Expected  - 1
 + Received  + 6
       at <anonymous> (packages/coding-agent/test/acp-agent.test.ts:8004:29)
-(fail) ACP agent > ACP Goal mode > goal commands > goal-command steer: Replace while a goal turn runs [5016.97ms]
+(fail) ACP agent > ACP Goal mode > goal commands > goal-command steer: Replace while a goal turn runs [5018.86ms]
  0 pass
  1 fail
 
 ----
 
-Negative control: the lane step ends only when session.prompt resolves
+Negative control: the steered command finishes only when session.prompt resolves
 Test: goal-command steer: Pause while the replacement's turn runs
-HEAD: 56fa41d0d8
+HEAD: 263282a792
 Source change:
 --- a/packages/coding-agent/src/modes/acp/acp-agent.ts
 +++ b/packages/coding-agent/src/modes/acp/acp-agent.ts
-@@ -2301,7 +2301,7 @@
- 						const submission = this.#steerGoalPrompt(record, turn, builtin, goalCommand, result.prompt, images);
- 						// The next command waits for the submission (the abort `/compact` starts with would lose the text),
- 						// unless a goal command waits that may have to withdraw it while it is prepared.
--						await Promise.race([submission, overridden]);
-+						await submission;
+@@ -2275,7 +2275,7 @@
+ 					if (goalCommand) {
+ 						// Not awaited: the next goal command may have to withdraw this one while it is prepared.
+ 						submitted = true;
+-						void this.#steerGoalPrompt(record, turn, builtin, goalCommand, result.prompt, images);
++						await this.#steerGoalPrompt(record, turn, builtin, goalCommand, result.prompt, images);
  					} else await record.session.steer(result.prompt, images);
  				} else {
  					logger.debug("ACP steered command residual dropped: its prompt ended", {
-@@ -2365,7 +2365,7 @@
+@@ -2338,7 +2338,7 @@
  				});
  				return;
  			}
@@ -63,6 +63,6 @@ exit code: 1
 error: timed out waiting for the pause's confirmation
       at waitFor (packages/coding-agent/test/acp-test-harness.ts:1374:41)
       at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1521:16)
-(fail) goal commands > goal-command steer: Pause while the replacement's turn runs [2082.94ms]
+(fail) goal commands > goal-command steer: Pause while the replacement's turn runs [2066.61ms]
  0 pass
  1 fail
