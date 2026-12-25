@@ -1,0 +1,66 @@
+Negative control: the session does not wait for the other turn before it asks
+Tests: goal-first-turn withdrawn: Pause while the first turn waits for another turn to end
+HEAD: f47b67a392
+Source change (undone afterwards):
+--- a/packages/coding-agent/src/session/agent-session.ts
++++ b/packages/coding-agent/src/session/agent-session.ts
+@@ -13209,5 +13209,5 @@ export class AgentSession implements SettingsScope, AgentViewSession {
+ 			// withdraw the prompt; the dispatch below would wait without asking again.
+ 			const idleDeadline = Date.now() + PRIOR_RUN_TIMEOUT_MS;
+-			while (options?.canSubmit && this.agent.state.isStreaming) {
++			while (false) {
+ 				await this.#recovery.waitForPriorRun(idleDeadline);
+ 				if (this.#promptGeneration !== generation) {
+
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-v2.test.ts -t "goal-first-turn withdrawn: Pause while the first turn waits for another turn to end"
+exit code: 1
+error: expect(received).toEqual(expected)
+  [
++   "Ship feature Y",
+    "guidance",
+  ]
+- Expected  - 0
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2615:26)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1974:92)
+(fail) goal commands > goal-first-turn > goal-first-turn withdrawn: Pause while the first turn waits for another turn to end (a v1 prompt) [71.83ms]
+error: expect(received).toEqual(expected)
+  [
++   "Ship feature Y",
+    "guidance",
+  ]
+- Expected  - 0
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2615:26)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1974:92)
+(fail) goal commands > goal-first-turn > goal-first-turn withdrawn: Pause while the first turn waits for another turn to end (a v2 prompt) [206.69ms]
+ 0 pass
+ 2 fail
+Ran 2 tests across 1 file. [646.00ms]
+----
+Negative control: the session keeps the memory notice for its next turn
+Tests: goal-first-turn withdrawn: Memory is switched off before the next turn
+HEAD: f47b67a392
+Source change (undone afterwards):
+--- a/packages/coding-agent/src/session/agent-session.ts
++++ b/packages/coding-agent/src/session/agent-session.ts
+@@ -13219,5 +13219,5 @@ export class AgentSession implements SettingsScope, AgentViewSession {
+ 				// Only this prompt is called off; what was to accompany it goes with the next one.
+ 				this.#pendingNextTurnMessages = [...nextTurnMessages, ...this.#pendingNextTurnMessages];
+-				preparation.withdraw?.();
++				this.#pendingNextTurnMessages.push(...(preparedMessages.filter(m => m.role === "custom") as CustomMessage[]));
+ 				return false;
+ 			}
+
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-v2.test.ts -t "goal-first-turn withdrawn: Memory is switched off before the next turn"
+exit code: 1
+(pass) goal commands > goal-first-turn > goal-first-turn withdrawn: Memory is switched off before the next turn (a v1 prompt) [65.44ms]
+error: expect(received).not.toContain(expected)
+Expected to not contain: "A recalled memory changed."
+Received: "[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"guidance\"}],\"attribution\":\"user\",\"timestamp\":1798206355287},{\"role\":\"developer\",\"content\":[{\"type\":\"text\",\"text\":\"A recalled memory changed.\"}],\"attribution\":\"agent\",\"timestamp\":1798206355287}]"
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2628:33)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1974:92)
+(fail) goal commands > goal-first-turn > goal-first-turn withdrawn: Memory is switched off before the next turn (a v2 prompt) [194.75ms]
+ 1 pass
+ 1 fail
+Ran 2 tests across 1 file. [612.00ms]

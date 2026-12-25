@@ -28,8 +28,12 @@ const CONTROLS = {
 	dropped: [["Preparation fails while a message waits", "acp-agent.ts", /^-.*void this\.#finishPromptWhenQuiescent/m]],
 	startup: [
 		["Pause while the first turn starts", "agent-session.ts", /^-.*options\?\.canSubmit\?\.\(\) === false/m],
-		["Pause while the first turn starts", "agent-session.ts", /^-.*preparation\.memoryNotice/m],
+		["Pause while the first turn starts", "agent-session.ts", /^-.*preparation\.withdraw/m],
 		["Pause while the first turn starts", "agent-session.ts", /^-.*\[\.\.\.nextTurnMessages/m],
+	],
+	withdrawn: [
+		["Pause while the first turn waits for another turn to end", "agent-session.ts", /^-.*while \(options\?\.canSubmit/m],
+		["Memory is switched off before the next turn", "agent-session.ts", /^-.*preparation\.withdraw/m],
 	],
 	echo: [["Waiting message is answered before it is echoed", "acp-foreground.ts", /^-.*AsyncLocalStorage\.bind/m]],
 };

@@ -54,6 +54,10 @@ const FIXES = {
 		title: "An objective is withdrawn while its turn starts",
 		scenarios: ["Pause while the first turn starts", "Drop while the first turn starts", "Replacement while the first turn starts", "Mode change while the first turn starts", CONTROL],
 	},
+	withdrawn: {
+		title: "What a withdrawn objective leaves behind, and when it can still be withdrawn",
+		scenarios: ["Pause while the first turn waits for another turn to end", "Memory is switched off before the next turn", CONTROL],
+	},
 	echo: { title: "A waiting v2 message is echoed after its own response", scenarios: ["Waiting message is answered before it is echoed", CONTROL] },
 };
 /** One report per group of `goal-first-turn` tests: [group, report, heading, scenarios] */

@@ -2,7 +2,7 @@
 
 The windows of this requirement last milliseconds, so the tests hold the image of the first turn back.
 
-Tests `goal-first-turn stop: <scenario> (<way in>)`, passing run at 7d058ccc9ce911e8cd5c54404475c1a2e8809a7e:
+Tests `goal-first-turn stop: <scenario> (<way in>)`, passing run at f47b67a3928984c4b8cf0711ea482eec9fb80c68:
 
 | Scenario | Run without the code | What it shows | Passing run |
 |---|---|---|---|

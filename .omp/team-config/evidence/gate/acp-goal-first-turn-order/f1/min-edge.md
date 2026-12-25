@@ -1,6 +1,6 @@
 # Minimum row: Stop while a message waits behind an objective
 
-Source: `omp acp` started from this worktree's `packages/coding-agent/src/cli.ts` at 7d058ccc9ce911e8cd5c54404475c1a2e8809a7e, protocol v1 over stdio, model openai-codex/gpt-6-luna, a scratch directory as project.
+Source: `omp acp` started from this worktree's `packages/coding-agent/src/cli.ts` at f47b67a3928984c4b8cf0711ea482eec9fb80c68, protocol v1 over stdio, model openai-codex/gpt-6-luna, a scratch directory as project.
 
 `node .omp/team-config/evidence/gate/acp-goal-first-turn-order/f1/acp-qa.mjs first-stop` (exit code 0):
 
@@ -21,9 +21,9 @@ Source: `omp acp` started from this worktree's `packages/coding-agent/src/cli.ts
   10.0s <- agent text: "Goal dropped."
   10.0s <- prompt response: end_turn
   10.0s -> session/prompt: Reply with the single word pong.
-  11.7s <- agent text: "pong"
-  11.7s <- prompt response: end_turn
-  12.0s -- user messages in the session file: ["Reply with the single word pong."]
+  11.6s <- agent text: "pong"
+  11.6s <- prompt response: end_turn
+  11.9s -- user messages in the session file: ["Reply with the single word pong."]
 ```
 
 - The waiting message is answered `failed` and the prompt `cancelled`; no update follows in the next 8 seconds, no file is written, and neither text is in the session file.
