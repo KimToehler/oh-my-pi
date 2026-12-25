@@ -3,31 +3,32 @@
 Real run, `node .omp/team-config/evidence/gate/acp-goal-command/f1/acp-qa.mjs steer` (exit code 0):
 
 ```text
-   4.4s -- session open, model openai-codex/gpt-6-luna
-   4.4s -> session/prompt: /goal Create n1.txt, n2.txt, n3.txt and n4.txt, each holding its own number. Use one bash call per file, each starting with `sleep 3`, never two calls in one message.
-   4.4s <- current_mode_update: goal
-   4.4s <- available_commands_update: 94 commands, goal commands: /goal, /guided-goal, /skill:goal-roadmap, /skill:goal-session-metrics
-   6.8s <- tool_call: $ sleep 3; printf '1\n' > n1.txt
-   6.8s -> _session/steering: /goal show
-   6.8s <- steering response: injected
-   6.8s -> _session/steering: /goal set Create only d.txt containing the word four. Do not create any further n files.
-   6.8s <- steering response: injected
-  16.0s <- agent text: "Objective: Create n1.txt, n2.txt, n3.txt and n4.txt, each holding its own number. Use one bash call per file, each starting with `sleep 3`, never two calls in one message.\nStatus: active\nTokens: 0 (no budget)\nTime spent: 0s"
-  16.0s <- tool_call: $ sleep 3; printf 'four\n' > d.txt
-  23.2s <- tool_call: wait
-  24.5s <- tool_call: read: d.txt
-  27.3s <- agent text: "Created `d.txt` containing `four`. No further `n` files were created."
-  27.3s <- tool_call: read: d.txt
-  28.4s <- tool_call: goal
-  29.4s <- agent text: "Created `d.txt` containing `four`. No further `n` files were created."
-  29.4s <- current_mode_update: default
-  29.7s <- prompt response: end_turn
-  29.7s -- files: d.txt="four", n1.txt="1"
+  12.7s -- session open, model openai-codex/gpt-6-luna
+  12.7s -> session/prompt: /goal Create n1.txt, n2.txt, n3.txt and n4.txt, each holding its own number. Use one bash call per file, each starting with `sleep 3`, never two calls in one message.
+  12.7s <- current_mode_update: goal
+  12.8s <- available_commands_update: 94 commands, goal commands: /goal, /guided-goal, /skill:goal-roadmap, /skill:goal-session-metrics
+  14.6s <- tool_call: $ sleep 3; printf '1\n' > n1.txt
+  14.6s -> _session/steering: /goal show
+  14.6s <- steering response: injected
+  14.6s -> _session/steering: /goal set Create only d.txt containing the word four. Do not create any further n files.
+  14.6s <- steering response: injected
+  21.7s <- agent text: "Objective: Create n1.txt, n2.txt, n3.txt and n4.txt, each holding its own number. Use one bash call per file, each starting with `sleep 3`, never two calls in one message.\nStatus: active\nTokens: 0 (no budget)\nTime spent: 0s"
+  21.7s <- tool_call: $ sleep 3; printf 'four\n' > d.txt
+  31.2s <- tool_call: wait
+  38.2s <- tool_call: $ rm -f n1.txt; test "$(cat d.txt)" = four && test ! -e n1.txt && printf 'verified d.txt contains four; n1.txt absent\n'
+  40.4s <- agent text: "Created `d.txt` containing `four`. Removed the earlier `n1.txt`; verified it is absent."
+  40.4s <- tool_call: read: d.txt
+  43.8s <- tool_call: $ test "$(cat d.txt)" = four && test ! -e n1.txt && test ! -e n2.txt && test ! -e n3.txt && test ! -e n4.txt && printf 'verified d.txt=four; n1.txt–n4.txt absent\n'
+  45.0s <- tool_call: goal
+  46.0s <- agent text: "Verified `d.txt` contains `four`; `n1.txt`–`n4.txt` are absent."
+  46.0s <- current_mode_update: default
+  46.3s <- prompt response: end_turn
+  46.3s -- files: d.txt="four"
 ```
 
-The steered objective replaced the first one within the running turn: only the command already running finished (`n1.txt`), and one prompt response ended the whole run.
+The steered objective replaced the first one within the running turn: of the first objective only the command already running finished; the agent later deleted its file `n1.txt` itself. One prompt response ended the whole run.
 
-Tests `goal-command steer: <scenario>`, passing run at b61957bc6b3b8ffa4239fd8613005b4dcf8cd5f3:
+Tests `goal-command steer: <scenario>`, passing run at 319e323ff450c92d3e11abd3d721716a3bc35e1e:
 
 | Scenario | Run without the code | What it shows | Passing run |
 |---|---|---|---|

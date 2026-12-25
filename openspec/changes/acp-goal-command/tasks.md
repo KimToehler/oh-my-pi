@@ -33,7 +33,7 @@ Paths: `E` = `.omp/team-config/evidence/gate/acp-goal-command`, `T` = `packages/
 ## 6. Fix round 3 (F2 wave 3)
 
 - [x] 6.1 Fix the audit's B1 of wave 3 (`/goal pause` on a goal the agent has already paused confirms the pause, but the objective of an earlier command still in preparation is sent afterwards) as D8 describes: no early return before the withdrawal. Write the `already paused` test in `T2`, run it on the code before the fix and keep the RED output at `E/red/already-paused.txt`; then fix it. Verify: `bash -c 'set -o pipefail; env -u NODE_ENV bun test packages/coding-agent/test/acp-v2.test.ts -t "goal-command already paused:" 2>&1 | grep -E "^ *1 pass"'`
-- [ ] 6.2 Repeat the five real runs of 3.1 on the fixed code and renew the F1 reports. Verify: `bash -c 'cd .omp/team-config/evidence/gate/acp-goal-command && node red/check-controls.mjs selftest && node red/check-controls.mjs check && node f1/check.mjs selftest && node f1/check.mjs check'`
+- [x] 6.2 Repeat the five real runs of 3.1 on the fixed code and renew the F1 reports. Verify: `bash -c 'cd .omp/team-config/evidence/gate/acp-goal-command && node red/check-controls.mjs selftest && node red/check-controls.mjs check && node f1/check.mjs selftest && node f1/check.mjs check'`
 
 ## Workflow follow-up
 
