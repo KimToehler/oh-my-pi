@@ -553,6 +553,11 @@ its own Apache-2.0 notice (`agent/skills/frontend/ATTRIBUTION.md`). `angular-dev
 [blader/humanizer](https://github.com/blader/humanizer) (MIT, Siqi Chen), version 5.0.0 at commit
 `a7d8ee075f06e624024beac0d4485b179a5e16ab`; it edits English prose. To update it, copy the upstream
 root `SKILL.md` over it unchanged and record the new commit here.
+`mobile-design` is a verbatim copy of `SKILL.md`, `LICENSE` and `references/` from
+[RubenGlez/mobile-design](https://github.com/RubenGlez/mobile-design) (MIT, Ruben González Alonso), version 1.0.0 at
+commit `fac8ab400594e278c1580e8e8e8c7deece1f161a`; it covers native app design, where `frontend` covers the web. The
+upstream `research/` and `evals/` folders are for its maintainers and are left out. To update it, copy the same three
+paths over it unchanged and record the new commit here.
 The files under `agent/commands/opsx-*.md` are generated from OpenSpec 1.15.0 (MIT).
 
 ## Follow-ups
