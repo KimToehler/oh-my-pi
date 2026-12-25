@@ -12956,7 +12956,7 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 		expandedText: string,
 		options?: Pick<
 			PromptOptions,
-			"toolChoice" | "images" | "skipCompactionCheck" | "solutionSpace" | "onPromptAdmitted"
+			"toolChoice" | "images" | "skipCompactionCheck" | "solutionSpace" | "onPromptAdmitted" | "canSubmit"
 		> & {
 			prependMessages?: AgentMessage[];
 			skipPostPromptRecoveryWait?: boolean;
@@ -13103,9 +13103,8 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 
 			messages.push(message);
 			// Inject any pending "nextTurn" messages as context alongside the user message
-			for (const msg of this.#pendingNextTurnMessages) {
-				messages.push(msg);
-			}
+			const nextTurnMessages = this.#pendingNextTurnMessages;
+			messages.push(...nextTurnMessages);
 			this.#pendingNextTurnMessages = [];
 
 			// Auto-read @filepath mentions
@@ -13195,12 +13194,18 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 				const hint = this.#autoParallel.apply(plan);
 				if (hint) messages.push(hint);
 			}
+			const decision = await autoPrewalk?.decision;
+			if (this.#promptGeneration !== generation) {
+				return false;
+			}
+			// Synchronous from here to dispatch: the caller cannot withdraw the prompt after this.
+			if (options?.canSubmit?.() === false) {
+				// Only this prompt is called off; what was to accompany it goes with the next one.
+				this.#pendingNextTurnMessages = [...nextTurnMessages, ...this.#pendingNextTurnMessages];
+				return false;
+			}
 			if (autoPrewalk) {
-				const decision = await autoPrewalk.decision;
-				if (this.#promptGeneration !== generation) {
-					return false;
-				}
-				// Synchronous from here to dispatch, so the arm travels with this task.
+				// The arm travels with this task.
 				if (this.#prewalk.applyAuto(decision)) {
 					// The first-turn eager todo reminder was built before this task armed. Like a configured
 					// prewalk (#10510), the plan nudge owns todo creation, so the reminder would contradict it.

@@ -1733,7 +1733,8 @@ export class AcpAgent implements Agent {
 					images,
 					releaseFirstTurn,
 				);
-				if (!admitted && !goalCommand.superseded) {
+				const answered = admitted ? await run : "withdrawn";
+				if (answered === "withdrawn" && !goalCommand.superseded) {
 					if (ownsForeground && record.inputs.hasWorkInput) {
 						// What waited behind it goes on inside this prompt.
 						releaseFirstTurn();
@@ -1749,7 +1750,7 @@ export class AcpAgent implements Agent {
 				}
 				// An agent turn ends the prompt with its own `agent_end`; an objective naming a local command has none, nor
 				// has one a later goal command withdrew. That command may run its turn inside this prompt.
-				if (admitted && (await run)) return;
+				if (answered === true) return;
 				// Before the waits: the event handler of a later command's turn may itself be waiting for this release.
 				releaseFirstTurn();
 				await this.#waitForExtensionUserMessages(record, baseline);
@@ -1781,13 +1782,14 @@ export class AcpAgent implements Agent {
 	}
 
 	/**
-	 * Submit the first turn of a goal command. The session asks the command's admission right before the turn starts
-	 * or is queued, so a Stop or mode change that lands while the prompt is prepared drops it.
+	 * Submit the first turn of a goal command. The session asks the command's admission again right before the turn starts
+	 * or is queued, so a Stop, mode change or later goal command that lands while the prompt is prepared drops it.
 	 * Resolves once the prompt was admitted or dropped, not when its turn ends: that turn can take long, and the
 	 * open prompt is only held until then. A failure before admission rejects here, a later one rejects `run`: so does
 	 * a session that refuses the admitted prompt (cost cap), because no turn would end the prompt then. The open prompt
 	 * ends with that error, also when an earlier message owns it.
-	 * @returns `run`: the submission itself, resolving to whether an agent turn answers the prompt
+	 * @returns `run`: the submission itself, resolving to whether an agent turn answers the prompt, or to `withdrawn`
+	 *   when the prompt was dropped after its admission because the command no longer owns it
 	 */
 	async #submitGoalPrompt(
 		record: ManagedSessionRecord,
@@ -1795,30 +1797,40 @@ export class AcpAgent implements Agent {
 		prompt: string,
 		images: AgentImageContent[],
 		releaseFirstTurn: () => void,
-	): Promise<{ admitted: boolean; run: Promise<boolean> }> {
+	): Promise<{ admitted: boolean; run: Promise<boolean | "withdrawn"> }> {
 		const admission = Promise.withResolvers<boolean>();
 		const work = this.#turnOf(record)?.work;
 		let admitted = false;
-		const run = record.session.prompt(prompt, {
+		const placed = () => {
+			goalCommand.release();
+			releaseFirstTurn();
+		};
+		const submission = record.session.prompt(prompt, {
 			images,
 			streamingBehavior: "steer",
 			throwOnDrop: true,
 			canSubmit: () => !this.#isClosed(record) && goalCommand.owned(),
 			// Its place is certain once it is queued behind a live run or, with a turn of its own, in the transcript.
-			onPromptQueued: releaseFirstTurn,
+			onPromptQueued: placed,
 			onSubmissionOutcome: outcome => {
-				if (outcome.kind === "inserted") releaseFirstTurn();
+				if (outcome.kind === "inserted") placed();
 			},
 			onPromptAdmitted: () => {
 				admitted = true;
 				admission.resolve(true);
 				record.cancelLatched = false;
-				goalCommand.release();
+				goalCommand.submitted();
 			},
+		});
+		const run = submission.catch((error: unknown): "withdrawn" => {
+			// The session refuses an admitted prompt at its cost cap too; that failure is the user's to see.
+			if (admitted && error instanceof PromptDroppedError && !error.refusal && !goalCommand.owned())
+				return "withdrawn";
+			throw error;
 		});
 		run.then(
 			() => {
-				releaseFirstTurn();
+				placed();
 				admission.resolve(false);
 			},
 			(error: unknown) => {
@@ -2419,8 +2431,10 @@ export class AcpAgent implements Agent {
 			await this.#reportSteeredFailure(record, turn, builtin, error);
 		} finally {
 			// Admitted but not placed yet: a refusal by the session comes with the end of the submission.
-			void placed.then(releaseFirstTurn);
-			goalCommand.release();
+			void placed.then(() => {
+				goalCommand.release();
+				releaseFirstTurn();
+			});
 		}
 	}
 

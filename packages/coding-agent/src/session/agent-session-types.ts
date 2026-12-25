@@ -592,8 +592,9 @@ export interface PromptOptions {
 	 */
 	onPromptAdmitted?: () => void;
 	/**
-	 * Asked synchronously right before this prompt starts its turn or is queued, after its attachments were prepared.
-	 * `false` drops the prompt as an abort during that preparation does. One submission can ask more than once, so it
+	 * Asked synchronously right before this prompt is admitted or queued, after its attachments were prepared, and again
+	 * right before its own turn starts, after the turn's setup.
+	 * `false` drops the prompt as an abort at that point does. One submission can ask more than once, so it
 	 * must have no side effects.
 	 */
 	canSubmit?: () => boolean;

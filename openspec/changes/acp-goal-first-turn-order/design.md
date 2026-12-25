@@ -35,6 +35,8 @@ A `/goal` sent as v1 `session/prompt` needs a third property. When the open prom
 
 It overtakes waiting input like any goal command while a first turn is outstanding, and then must not wait for the open prompt's end, because the first turn it may withdraw would reach the model. When its entry starts and finds a first turn outstanding in an open prompt, the command therefore runs inside that prompt, on the path of a steered goal command (`#runSteeredBuiltin`, with the admission taken at the mode generation of its arrival). From then on the entry holds the open work like a steered command, and its `session/prompt` is answered with the result of the open prompt instead of taking a turn slot. This covers a goal prompt sent during the preparation, and one that was already waiting when an earlier goal prompt started. Only while the entry waits for its slot does a steered goal command wait behind it; the open prompt's end does not depend on anything behind it. A command that fails this way is reported as text in the session, as a steered one is, and its prompt ends with `end_turn`. Stopping the open prompt instead was rejected: a Stop pauses the first goal, and `/goal set Z` on a paused goal is refused.
 
+An entry runs in the asynchronous context of the request that brought it, whichever request's end starts it: a v2 message is echoed only after its own response was written, and that wait is bound to the request.
+
 Alternative: extend the three places one by one. Rejected, since that is how the earlier review rounds each found one more open input.
 
 **D2: How long a first turn is outstanding.** Every goal command takes a hold (`holdFirstTurn()`) when it starts, before its first await. It is released, idempotently, when
@@ -44,6 +46,8 @@ Alternative: extend the three places one by one. Rejected, since that is how the
 - the first turn failed or was dropped, in the order D5 gives.
 
 Not at `onPromptAdmitted`: an abort right after admission, as `/compact` makes, still drops the text. The hold that keeps a goal continuation back keeps its own, earlier release there. An outcome `dropped` does not release by itself, because the prompt is not settled yet at that moment. Passing `onSubmissionOutcome` registers the objective with the session as an ordinary v2 prompt is registered.
+
+A later goal command or a mode change can withdraw the first turn just as long. The session's setup of an admitted turn waits for MCP servers, extension hooks and compaction, which takes seconds, so the session asks `canSubmit` a second time right before the turn starts, and the command's admission stays known to the actor until the hold ends. Only a Stop's compensation ends with `onPromptAdmitted`, since from there the session's own abort reaches the prompt. A first turn withdrawn that late ends its prompt like one withdrawn during the preparation; notices that were to accompany it stay for the next turn.
 
 **D3: What enters the queue.**
 

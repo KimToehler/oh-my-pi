@@ -5,6 +5,7 @@
  * half); the v2 surface also creates agent-originated work for turns nobody
  * prompted.
  */
+import { AsyncLocalStorage } from "node:async_hooks";
 import type { AssistantMessage } from "@oh-my-pi/pi-ai";
 import * as AIError from "@oh-my-pi/pi-ai/error";
 import { stripRawHttpRequestDiagnostics } from "@oh-my-pi/pi-ai/utils/http-inspector";
@@ -84,13 +85,14 @@ export class ClientInputQueue {
 		const input: ClientInput = {
 			...kind,
 			drop,
-			start: async () => {
+			// Another request's end may start this input: it still belongs to its own, whose response it may wait for.
+			start: AsyncLocalStorage.bind(async () => {
 				try {
 					result.resolve(await run(input));
 				} catch (error) {
 					result.reject(error);
 				}
-			},
+			}),
 		};
 		this.#waiting.push(input);
 		void this.#advance();

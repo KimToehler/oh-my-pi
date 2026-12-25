@@ -73,6 +73,8 @@ interface RigOptions {
 	/** Registers an extension command with this name; its handler calls `onExtensionCommand`. */
 	extensionCommand?: string;
 	onExtensionCommand?: () => void;
+	/** Awaited by an extension's `before_agent_start` handler: the prompt is admitted, its turn has not started. */
+	onTurnStart?: () => Promise<void>;
 	/** Registers a `/skill:<name>` command backed by a real SKILL.md in the session cwd. */
 	skill?: string;
 	asyncJobManager?: AsyncJobManager;
@@ -150,13 +152,15 @@ class RealSessionRig {
 		const modelRegistry = new ModelRegistry(authStorage);
 		const manager = SessionManager.create(cwd);
 		let extensionRunner: ExtensionRunner | undefined;
-		if (options.extensionCommand) {
+		const { extensionCommand, onTurnStart } = options;
+		if (extensionCommand || onTurnStart) {
 			const runtime = new ExtensionRuntime();
 			const extension = await loadExtensionFromFactory(
-				pi =>
-					pi.registerCommand(options.extensionCommand!, {
-						handler: async () => options.onExtensionCommand?.(),
-					}),
+				pi => {
+					if (extensionCommand)
+						pi.registerCommand(extensionCommand, { handler: async () => options.onExtensionCommand?.() });
+					if (onTurnStart) pi.on("before_agent_start", async () => await onTurnStart());
+				},
 				cwd,
 				new EventBus(),
 				runtime,
@@ -2445,6 +2449,113 @@ describe("goal commands", () => {
 			await settle(pause);
 			expect(rig.modelCalls).toBe(0);
 			expect(session.getGoalModeState()?.goal.status).toBe("paused");
+		});
+
+		// ---- startup ----
+
+		/** Something that is to accompany the next turn, whichever that is. */
+		const NOTE = "a note for the next turn";
+
+		/** Send the objective to an idle session, then `guidance`, and stop while the objective's turn starts up. */
+		async function beginStartup(entry: Entry) {
+			const { protocol } = ENTRIES[entry];
+			const entered = Promise.withResolvers<void>();
+			const gate = Promise.withResolvers<void>();
+			teardown.unshift(async () => gate.resolve());
+			const onTurnStart = async () => {
+				entered.resolve();
+				await gate.promise;
+			};
+			const started = await (protocol === "v1" ? startRealV1 : startReal)({ onTurnStart });
+			const { client, sessionId, session } = started;
+			await session.sendCustomMessage(
+				{ customType: "note", content: NOTE, display: false },
+				{ deliverAs: "nextTurn" },
+			);
+			const send = (text: string): Promise<RawAcpResponse> =>
+				protocol === "v1"
+					? client.request("_session/steering", { sessionId, prompt: [{ type: "text", text }] })
+					: request(client, sessionId, text);
+			const opened = request(client, sessionId, `/goal set ${OBJECTIVE}`);
+			await within(entered.promise, "the start of the objective's turn");
+			const guidance = send("guidance");
+			await eventLoopTurns(40);
+			/** Let the turn start, then wait for the end of all work. */
+			const finish = async () => {
+				await eventLoopTurns(40);
+				gate.resolve();
+				accepted(protocol, await within(guidance, "the answer to the message"));
+				const response = await within(opened, "the end of the command's prompt");
+				await client.waitFor(
+					() => !session.isStreaming && (protocol === "v1" || client.states(sessionId).at(-1)?.state === "idle"),
+					"the end of all work",
+					3000,
+				);
+				await eventLoopTurns(40);
+				return response;
+			};
+			return { ...started, protocol, send, finish };
+		}
+
+		each("startup: Pause while the first turn starts", IDLE_ENTRIES, async entry => {
+			const { rig, client, session, send, finish } = await beginStartup(entry);
+			void send("/goal pause");
+			await pauseConfirmed(client);
+			const response = await finish();
+			expect(response.error).toBeUndefined();
+			expect(received(rig)).toEqual(["guidance"]);
+			expect(userTexts(session)).toEqual(["guidance"]);
+			expect(session.getGoalModeState()?.goal.status).toBe("paused");
+			// Only the objective was called off.
+			expect(JSON.stringify(rig.mockCalls.flat().at(-1)?.context.messages).split(NOTE)).toHaveLength(2);
+		});
+
+		each("startup: Drop while the first turn starts", IDLE_ENTRIES, async entry => {
+			const { rig, client, session, send, finish } = await beginStartup(entry);
+			void send("/goal drop");
+			await client.waitFor(() => JSON.stringify(client.frames).includes("Goal dropped."), "the drop's confirmation");
+			const response = await finish();
+			expect(response.error).toBeUndefined();
+			expect(received(rig)).toEqual(["guidance"]);
+			expect(userTexts(session)).toEqual(["guidance"]);
+		});
+
+		each("startup: Replacement while the first turn starts", IDLE_ENTRIES, async entry => {
+			const { rig, client, session, send, finish } = await beginStartup(entry);
+			void send("/goal set Ship feature Z");
+			await client.waitFor(() => session.getGoalModeState()?.goal.objective === "Ship feature Z", "the new goal");
+			const response = await finish();
+			expect(response.error).toBeUndefined();
+			expect(received(rig)).toEqual(["Ship feature Z", "guidance"]);
+			expect(userTexts(session)).toEqual(["Ship feature Z", "guidance"]);
+		});
+
+		each("startup: Mode change while the first turn starts", IDLE_ENTRIES, async entry => {
+			const { rig, client, sessionId, session, protocol, finish } = await beginStartup(entry);
+			if (protocol === "v1") resultOf(await client.request("session/set_mode", { sessionId, modeId: "default" }));
+			else {
+				const mode = { sessionId, configId: "mode", type: "id", value: "default" };
+				resultOf(await client.request("session/set_config_option", mode));
+			}
+			const response = await finish();
+			expect(response.error).toBeUndefined();
+			expect(received(rig)).toEqual(["guidance"]);
+			expect(session.getGoalModeState()).toMatchObject({ enabled: false, goal: { status: "paused" } });
+		});
+
+		// ---- echo ----
+
+		each("echo: Waiting message is answered before it is echoed", V2_ENTRIES, async entry => {
+			// Guards: the client sees the message under an id it was not told yet.
+			const { client, sessionId, send, images, settle } = await begin(entry);
+			const guidance = send("guidance");
+			await eventLoopTurns(40);
+			images.release();
+			const { answers } = await settle(guidance);
+			const messageId = messageIdOf(answers[0]!);
+			const echoes = userMessages(client, sessionId).filter(message => message.messageId === messageId);
+			expect(echoes).toHaveLength(1);
+			expect(echoes[0]!.index).toBeGreaterThan(answers[0]!.index);
 		});
 	});
 

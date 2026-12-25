@@ -122,22 +122,23 @@ class PromptAdmission implements AcpPromptAdmission {
 	compensated = false;
 	/** The prompt must not be submitted: the entry saw its ownership lost. */
 	refused = false;
-	/** The command set a goal or an interview up and its first turn is not submitted yet. */
-	firstTurnPending = false;
-	/** A later goal command withdrew the first turn before it was submitted. */
+	/** A later goal command withdrew the first turn before it had its place. */
 	superseded = false;
-	#released = false;
+	#submitted = false;
 	#releaseContinuation: (() => void) | undefined;
-	readonly #release: (admission: PromptAdmission) => void;
+	readonly #onSubmitted: (admission: PromptAdmission) => void;
+	readonly #onReleased: (admission: PromptAdmission) => void;
 	readonly #owns: (stamp: Stamp, withModes: boolean) => boolean;
 
 	constructor(
 		stamp: Stamp,
-		release: (admission: PromptAdmission) => void,
+		onSubmitted: (admission: PromptAdmission) => void,
+		onReleased: (admission: PromptAdmission) => void,
 		owns: (stamp: Stamp, withModes: boolean) => boolean,
 	) {
 		this.stamp = stamp;
-		this.#release = release;
+		this.#onSubmitted = onSubmitted;
+		this.#onReleased = onReleased;
 		this.#owns = owns;
 	}
 
@@ -162,9 +163,9 @@ class PromptAdmission implements AcpPromptAdmission {
 		return ok;
 	}
 
-	/** Keep goal continuation held back until this admission is released: its prompt is the goal's first turn. */
+	/** Keep goal continuation held back until this admission's prompt is submitted: its prompt is the goal's first turn. */
 	holdContinuation(release: () => void): void {
-		if (this.#released) release();
+		if (this.#submitted) release();
 		else this.#releaseContinuation = release;
 	}
 
@@ -174,15 +175,24 @@ class PromptAdmission implements AcpPromptAdmission {
 		this.#releaseContinuation?.();
 	}
 
-	release(): void {
-		if (this.#released) return;
-		this.#released = true;
+	/**
+	 * The session took the prompt over and prepares its turn. A Stop reaches it through the session's abort from here on;
+	 * a later goal command can still withdraw it until {@link release}.
+	 */
+	submitted(): void {
+		if (this.#submitted) return;
+		this.#submitted = true;
 		this.#releaseContinuation?.();
-		this.#release(this);
+		this.#onSubmitted(this);
+	}
+
+	release(): void {
+		this.submitted();
+		this.#onReleased(this);
 	}
 }
 
-/** One `/goal` or `/guided-goal`, from its arrival until its first turn is submitted or it is done. */
+/** One `/goal` or `/guided-goal`, from its arrival until its first turn has its place or it is done. */
 export type AcpGoalCommandAdmission = PromptAdmission;
 
 export class AcpGoalActor {
@@ -222,6 +232,8 @@ export class AcpGoalActor {
 
 	#laneTail: Promise<void> = Promise.resolve();
 	readonly #admissions = new Set<PromptAdmission>();
+	/** Goal commands whose first turn can still be withdrawn: not submitted yet, or the session still prepares it. */
+	readonly #firstTurns = new Set<PromptAdmission>();
 	readonly #stale = new Map<string, Map<string, string>>();
 
 	constructor(session: GoalHostSession, options: AcpGoalActorOptions) {
@@ -386,6 +398,7 @@ export class AcpGoalActor {
 		const admission = new PromptAdmission(
 			stamp,
 			done => void this.#admissions.delete(done),
+			done => void this.#firstTurns.delete(done),
 			(candidate, withModes) => this.#owns(candidate, withModes),
 		);
 		this.#admissions.add(admission);
@@ -440,8 +453,8 @@ export class AcpGoalActor {
 				});
 			}
 			this.#selectAfterCommand(sub, result);
-			admission.firstTurnPending = result.prompt !== undefined;
-			if (admission.firstTurnPending || sub === "pause" || sub === "drop") this.#supersedeFirstTurns(admission);
+			if (result.prompt !== undefined || sub === "pause" || sub === "drop") this.#supersedeFirstTurns();
+			if (result.prompt !== undefined) this.#firstTurns.add(admission);
 			if (result.prompt !== undefined) admission.transition = "created";
 			else if (sub === "resume" || (limited && this.#session.getGoalModeState()?.goal.status === "active")) {
 				admission.transition = "resumed";
@@ -461,20 +474,18 @@ export class AcpGoalActor {
 			const kickoff = await this.#host.startGuided(initial, { queued: true });
 			this.#selected = false;
 			this.#objectivePending = false;
-			admission.firstTurnPending = true;
-			this.#supersedeFirstTurns(admission);
+			this.#supersedeFirstTurns();
+			this.#firstTurns.add(admission);
 			return kickoff;
 		});
 	}
 
 	/**
-	 * A command that paused, dropped or replaced the goal withdraws the first turns of earlier commands that are still
-	 * being prepared: they would start work the user has just called off, or arrive behind their replacement.
+	 * A command that paused, dropped or replaced the goal withdraws the first turns of earlier commands that have no
+	 * place yet: they would start work the user has just called off, or arrive behind their replacement.
 	 */
-	#supersedeFirstTurns(by: PromptAdmission): void {
-		for (const admission of this.#admissions) {
-			if (admission !== by && admission.firstTurnPending) admission.supersede();
-		}
+	#supersedeFirstTurns(): void {
+		for (const admission of this.#firstTurns) admission.supersede();
 	}
 
 	/** The client's selection follows a goal command that succeeded, as it follows the mode selector. */
