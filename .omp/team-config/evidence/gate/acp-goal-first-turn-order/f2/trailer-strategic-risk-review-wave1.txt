@@ -1,0 +1,49 @@
+## Blocker
+
+Blocker B1: **High — first-turn ownership is released before preflight finishes.**
+- **Trigger/preconditions:** Send `/goal Ship X` into an idle session. While its first turn waits on normal startup work—such as MCP discovery or a `before_agent_start` hook—send `/goal pause` through v1 steering or a v2 prompt.
+- **Evidence:** `packages/coding-agent/src/modes/acp/acp-agent.ts:1812–1816` releases the goal admission at `onPromptAdmitted`. That removes it from the actor’s admissions (`acp-goal.ts:177–181,382–388`), so subsequent pause/drop/replacement commands cannot supersede it (`acp-goal.ts:474–476`). However, admission precedes asynchronous preflight (`agent-session.ts:12982–13042,12854–12878`). The remaining startup checks inspect prompt generation, not `canSubmit`, before dispatch (`agent-session.ts:13100–13293`).
+- **Failure mode [INFERENCE from control flow]:** The pause can be confirmed before any objective is persisted or model request starts, yet releasing preflight still sends `Ship X`. This leaves a gap after attachment preparation in the promised withdrawal window.
+- **Impact/reversibility:** Work can start after the user’s confirmed pause. Session state is recoverable; an already-issued model request and its charge cannot be undone.
+- **class:** Premature first-turn ownership release.
+- **sites:** The shared `#submitGoalPrompt` admission callback serves prompted and steered commands. Tree-wide TypeScript search for `goalCommand\.release\(|firstTurnPending|canSubmit\??:|canSubmit\?\.` and LSP references to admission release/supersession identified this shared instance.
+- **Fix direction:** Separate continuation-hold release from admission deregistration. Retain withdrawal ownership through direct-turn preflight, and check it immediately before actual dispatch. Add real-session cases that hold startup **after admission**, confirm pause/drop/replacement, then release startup and inspect model requests and transcript entries.
+
+## 1. Architecture and seams
+
+The overall division holds: the controller owns goal semantics, the actor owns ACP selection and ownership, the queue orders client input, and surfaces own protocol lifecycle.
+
+The critical seam is **admission versus placement versus execution**. The new queue correctly distinguishes admission from transcript placement, but goal ownership still ends at admission. B1 falls between those differing boundaries.
+
+## 2. Consistency and simplification
+
+The shared availability predicate and optional session submission predicate are consistent across callers. Separate continuation and input-placement holds are justified; collapsing them would recreate earlier races.
+
+**Non-blocking note:** `acp-foreground.ts:72` copies the waiting prefix with `slice()` during `hasWorkInput` probes. An indexed scan could avoid this allocation. No consumer-visible performance failure is substantiated, so it does not block.
+
+## 3. Highest-consequence production failure
+
+Starting unwanted work after a pause or Stop is the largest risk. Explicit Stop has stronger protection: it closes the input queue, marks dispatches/admissions and aborts session startup. B1 concerns goal controls that intentionally do **not** abort an existing turn.
+
+The supplied tests meaningfully cover attachment preparation, withdrawal, cost-cap refusal, ordering and subsequent usability. They do not cover a control arriving during post-admission preflight.
+
+## 4. What line-level reading misses
+
+`onPromptAdmitted`, transcript insertion and model dispatch are different milestones. Each local release looks reasonable, but their composition leaves an outstanding first turn that the queue still protects while the actor can no longer withdraw it.
+
+Reviewed the supplied whole diff and plans, relevant session/controller code, previous wave-5 reports, and current F1 reports and saved test output. No commands, tests, network requests or modifications were performed.
+
+REVIEW-TRAILER-v1
+invocation: strategic-risk-review
+sections_covered: 1,2,3,4
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: FAIL
+blockers: B1
+adversarial_criteria:
+- invariant: Entering asynchronous startup must not irrevocably authorize an objective that has not reached execution.
+  positive_witness: A pause confirmed during startup prevents the pending objective from reaching the model.
+  negative_control: Releasing a startup hook after pause confirmation still sends the withdrawn objective.
+  observable: Ordered command confirmations, persisted user entries and captured model requests.
+  boundary: ACP goal ownership through real AgentSession preflight and dispatch.
+END-REVIEW-TRAILER

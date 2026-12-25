@@ -1,0 +1,38 @@
+## 1. Goal and behavioural contract
+
+Reviewed both changes’ contracts, the complete supplied production/test diff, goal-controller integration, session admission paths, and retained QA evidence. The first-turn ordering design addresses the earlier image-preparation race, but introduces a wire-ordering regression.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Blocker B1: **HIGH — request-context loss in queued v2 prompts.** Changed `acp-surface-v2.ts:163–171` executes submission inside `ClientInputQueue`; `acp-foreground.ts:87–96,128–137` later invokes waiting callbacks under the advancing entry’s asynchronous context, not their originating request’s context. Consequently, `acp-surface-v2.ts:277` obtains the wrong `responseWritten()` promise: that function reads request-local `AsyncLocalStorage` (`packages/utils/src/acp/transport.ts:151–159,321–327`). **Trigger/preconditions:** send `/goal …` with an image, then a v2 guidance prompt while preparation remains pending. When guidance starts, its echo can wait on the already-written goal response and precede its **own** response carrying its message ID. This violates the existing response-before-echo contract and can break client message correlation. Damage is reversible by reconnecting/reloading, but affects normal supported use. **Fix:** capture the originating request’s response-write promise before enqueueing and pass it through to the echo, or preserve asynchronous context when storing queue callbacks. **class:** request-local context lost across a scheduler boundary. **sites:** queue storage/invocation above and its sole production `responseWritten()` consumer at `acp-surface-v2.ts:277`; this single causal instance remains open. Repository search for `responseWritten(` and async-context binding, plus LSP references, found no other production consumer.
+
+**Note N1:** Added `#private` fields at `acp-foreground.ts:46–51` and `acp-goal.ts:130` contradict the brief’s explicit construct constraint. Non-blocking under the supplied runtime/protected-asset threshold; these are genuinely added lines, not pre-existing declarations.
+
+## 3. Security and privacy delta
+
+No identified authentication, authorisation, credential, or third-party-personal-data delta. B1 concerns request correlation, not an established security boundary.
+
+## 4. Verification adequacy
+
+Reviewed the real-surface happy, Stop, and regression reports; retained results show 124 feature tests and 618 preserved tests passing. Reviewed negative-control evidence and checker logic. No checks were executed.
+
+The tests meaningfully exercise real session behavior. However, response-before-echo assertions cover single prompts (`acp-v2.test.ts:498–560`), while the new concurrent first-turn tests assert delivery order without checking each queued request’s own response/echo ordering. Extend that coverage to catch B1.
+
+## 5. Final verdict
+
+One blocking wire-contract regression remains.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: FAIL
+blockers: B1
+adversarial_criteria:
+- invariant: A queued v2 prompt’s echo waits for that same request’s response write, regardless of which request advances the queue.
+  positive_witness: Guidance queued behind an image-bearing goal receives its response before the matching user_message echo.
+  negative_control: Guidance’s echo waits only for the earlier goal response and appears before its own acknowledgement.
+  observable: Match response and echo messageId values and compare their wire-frame indexes.
+  boundary: ACP v2 request admission, input queue, and transport response context.
+END-REVIEW-TRAILER

@@ -1,0 +1,50 @@
+## 1. Goal and behavioural contract
+
+Reviewed both changes, the complete supplied diff, the ACP admission/steering paths, goal controller, session preparation/recovery, memory withdrawal, tests and retained QA reports.
+
+One first-turn boundary remains inconsistent with the contract.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Blocker B1: HIGH — `packages/coding-agent/src/modes/acp/acp-surface-v1.ts:136-148,165-179`: a new v1 goal prompt implicitly cancels an earlier goal whose first turn is still starting. **Trigger/preconditions:** `/goal Y` is waiting in `before_agent_start` or MCP setup; guidance waits behind it; the client sends `/goal set Z` as another `session/prompt`. **Impact [INFERENCE, source-traced]:** `AgentSession.isStreaming` includes preparation (`agent-session.ts:10165-10167`), so the implicit-cancel guard runs before the new joining path. It drops the waiting guidance and pauses Y; the controller then refuses replacement of that paused goal (`goals/host-controller.ts:339-345`). Z never starts. This violates the later-goal-command requirement and design D1’s explicit rejection of cancelling an unplaced first turn. Damage is locally reversible through further commands/resubmission. **Fix direction:** recognize a goal prompt joining an outstanding first turn before applying implicit cancellation; retain cancellation for genuinely submitted turns.
+
+**class:** premature implicit cancellation conflates preparation with a submitted goal turn.  
+**sites:** single instance, the v1 admission guard above. Whole-`packages` search for `activeTurn && !activeTurn\.settled && record\.session\.isStreaming|implicitly cancel the running|firstTurnOutstanding`, plus LSP references to `beginCancelCleanup`, found no second admission guard of this class. It remains unclosed at this site.
+
+Otherwise, the per-session queue, request-context binding, admission ownership and backend-owned withdrawal compose coherently. No additional wire-shape or terminal/RPC regression was substantiated.
+
+## 3. Security and privacy delta
+
+No changed credential, authentication, authorization or third-party-personal-data path was identified. B1 is a behavioural defect, not a security finding.
+
+## 4. Verification adequacy
+
+The retained real-surface reports and behavioural integration tests provide meaningful evidence. However, the two relevant dimensions are tested separately:
+
+- New v1 goal prompts overtake during **image preparation** (`acp-v2.test.ts:2243-2264`).
+- Startup tests send subsequent v1 controls through **steering**, not another prompt (`acp-v2.test.ts:2491-2495`).
+
+Their missing combination exposes B1. Extend the startup rig with a new v1 prompt carrying replacement/pause, checking retained guidance, both prompt outcomes and actual model delivery.
+
+No `repairs.md` exists in either change folder. No checks were executed during this read-only audit.
+
+Nonblocking note: verification counts have drifted: task 2.2 still expects 618 rather than the reported 632; retained `recall-tests.txt` records 42, not the brief’s 43. These discrepancies do not themselves establish a product defect.
+
+## 5. Final
+
+Blocked by B1.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: FAIL
+blockers: B1
+adversarial_criteria:
+- invariant: Moving an equivalent pre-submission delay from image normalization into before_agent_start must not change how a subsequent v1 goal prompt is classified.
+  positive_witness: Replacement Z and waiting guidance are delivered in that order under either delay, without implicit cancellation.
+  negative_control: Only the hook-delayed variant cancels the original prompt, rejects replacement because the goal became paused, or drops guidance.
+  observable: Compare v1 response frames, guidance acknowledgement, persisted user-message order and final goal objective across the two executions.
+  boundary: ACP v1 admission through real AgentSession preparation and model dispatch.
+END-REVIEW-TRAILER
