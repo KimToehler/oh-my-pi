@@ -15,6 +15,7 @@
 import { getSeenDefaultsPath, isEnoent, isRecord, logger } from "@oh-my-pi/pi-utils";
 import type { AnySetting, Setting } from "../config/registry";
 import type { Settings } from "../config/settings";
+import { cfgGoalContinuationModes } from "../goals/settings";
 import { cfgCompactionMethodOrder } from "../session/context-settings";
 import { cfgSteeringTarget } from "./settings";
 
@@ -97,6 +98,12 @@ export const DEFAULT_CHANGES: readonly DefaultChange[] = [
 	}),
 	changed(cfgCompactionMethodOrder, ["remote", "snapcompact", "handoff", "spotlight", "shake", "smolscan", "soft"], {
 		unannounced: "Only swaps two fallback methods; whoever set an order chose it deliberately and keeps it.",
+	}),
+	changed(cfgGoalContinuationModes, ["interactive"], {
+		about: "Where omp keeps working on an active goal by itself, turn after turn.",
+		before: "Only in the terminal. In an editor connected over ACP, omp stops after each turn and waits for you.",
+		now: "In editors connected over ACP too. One message can run for many turns and use more tokens; Stop pauses the goal.",
+		why: "A goal you start in your editor runs until it is complete, without you asking omp to go on.",
 	}),
 ];
 
