@@ -4,11 +4,11 @@
 - **Reviewed digest**: 0a9aeec6bd5898ea48971cda6e9c0bc39f90aaaa3351170857c155b9fc7ba131
 - **Depth**: risky
 - **Reviewer**: plan-reviewer, PlanReviewA, PlanReviewB
-- **Verifier**: blocker-verifier, none
-- **Models**: PlanReviewA openai-codex/gpt-6.1-sol, PlanReviewB openai-codex/gpt-6.1-sol
+- **Verifier**: blocker-verifier, PlanTriage1
+- **Models**: PlanReviewA openai-codex/gpt-6.1-sol, PlanReviewB openai-codex/gpt-6.1-sol, PlanTriage1 openai-codex/gpt-6.1-sol
 - **Round**: 1
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: none
 - **Override**: none
 
 ## Blockers
@@ -21,7 +21,7 @@
 - Defect: When an existing v1 prompt is open but not streaming, a new goal session/prompt waits for that prompt to end without entering ClientInputQueue or taking its first-turn hold. A subsequent steered message therefore sees neither goalPending nor an earlier queued message and runs inside the older prompt, ahead of the goal. This violates the promised ordering for input sent after a goal command. The conversation misordering is not automatically reversible.
 - Evidence: openspec/changes/acp-goal-first-turn-order/design.md:36 takes the hold only when the command starts; design.md:48,54 explicitly excludes v1 session/prompt from the queue. However, packages/coding-agent/src/modes/acp/acp-surface-v1.ts:135 cancels the previous prompt only when session.isStreaming, and :160-168 otherwise waits for its end. An open, nonstreaming prompt awaiting background work is a supported state, demonstrated by packages/coding-agent/test/acp-agent.test.ts:5101-5135. Steering in that state is delivered through session.steer at packages/coding-agent/src/modes/acp/acp-agent.ts:2211-2218. Sequence: older prompt awaits a background job; client sends session/prompt '/goal set Y'; client steers 'guidance'; guidance runs before Y. This contradicts openspec/changes/acp-goal-first-turn-order/specs/acp-goal-command/spec.md:5. It is later input escaping the barrier, not the explicitly excluded ordering of earlier input.
 - Change: Track pending v1 goal prompts from wire admission, including their wait behind an older prompt, and park subsequent steering behind that reservation. Keep these future-prompt entries out of the older foreground's quiescence accounting so the repair does not introduce a circular wait. Cover the open-but-nonstreaming background-work sequence explicitly.
-- Verifier: not triaged: the verifier has not returned
+- Verifier: confirmed, blocking true, protected false. D2 takes the hold only when the goal command starts, and D3 explicitly excludes v1 session/prompt from ClientInputQueue. acp-surface-v1.ts:135-168 cancels only a streaming predecessor and otherwise waits for its completion. The supported nonstreaming background-work state is demonstrated at acp-agent.test.ts:5101-5135; steering in that state reaches session.steer at acp-agent.ts:2211-2218. Consequently, guidance arriving after the waiting goal prompt can enter the older prompt before the goal starts. This contradicts spec.md's first requirement and is not excluded by the non-goal concerning input sent before a goal command. It is a delivered ordering defect under ordinary use.
 
 ### Scope B (PlanReviewB)
 
@@ -31,7 +31,7 @@
 - Defect: The planned Stop matrix does not exercise a replacing v1 session/prompt while a steered message waits in the new queue. Normal use can therefore leave waiting input alive after this implicit Stop while every named check passes. This breaks the Stop requirement; the session-level failure is reversible, but can initiate unwanted work.
 - Evidence: openspec/changes/acp-goal-first-turn-order/specs/acp-goal-command/spec.md:63 explicitly makes a replacing v1 session/prompt count as Stop. tasks.md:8 promises this behavior, but design.md:119-126 only allocates tests for Stop, close and the model-switch wait; its four-way matrix varies how the original goal enters, not how cancellation enters. The distinct implicit path calls beginCancelCleanup directly at packages/coding-agent/src/modes/acp/acp-surface-v1.ts:135-146. The preserved implicit-cancel test at packages/coding-agent/test/acp-agent.test.ts:3999-4066 has no queued steering input. Consequently, omitting queue closure from beginCancelCleanup while retaining it in cancel and close is not exposed by the stated checks.
 - Change: Explicitly exercise this interleaving: hold a running v1 turn, steer an image-bearing goal command and then guidance, and replace the running prompt through session/prompt without session/cancel. Assert guidance is answered failed, never reaches the model after image preparation resumes, and the replacing prompt completes normally. Bind this test to task 1.2 and F1's req-stop evidence; demonstrate it fails when only beginCancelCleanup's queue closure is removed.
-- Verifier: not triaged: the verifier has not returned
+- Verifier: confirmed, blocking true, protected false. The Stop requirement explicitly includes replacing v1 session/prompt, and task 1.2 promises implicit cancellation support. However, the nine planned Stop tests cover explicit Stop, close, and the model-switch wait; varying the original goal's entry path does not exercise replacement as cancellation. The existing implicit-cancel test at acp-agent.test.ts:3999-4066 has no waiting steering input, and the named F1 runs do not add that interleaving. Omitting queue closure specifically from beginCancelCleanup could therefore preserve all planned checks while allowing waiting guidance to execute after replacement. This is missing verification of material user-visible cancellation behavior, not merely a defect in evidence mechanics.
 
 ## Residuals
 
