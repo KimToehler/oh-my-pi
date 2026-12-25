@@ -2439,6 +2439,8 @@ describe("goal commands", () => {
 			const { rig, client, session, send, images, settle } = await begin(entry, { failure: new Error("bad image") });
 			const pause = send("/goal pause");
 			await pauseConfirmed(client);
+			// The pause is done and already waits for the prompt's end when the preparation fails.
+			await eventLoopTurns(40);
 			images.release();
 			await settle(pause);
 			expect(rig.modelCalls).toBe(0);
