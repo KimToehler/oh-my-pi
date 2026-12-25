@@ -2,7 +2,7 @@
 
 The windows of this requirement last milliseconds, so the tests hold the image of the first turn back.
 
-Tests `goal-first-turn overtake: <scenario> (<way in>)`, passing run at 2c0945d2bb12ebcaccf2ea055875c7098ba55cc2:
+Tests `goal-first-turn overtake: <scenario> (<way in>)`, passing run at 312e1dee7a7b4c65d7324df0d6e84273a2577d0e:
 
 | Scenario | Run without the code | What it shows | Passing run |
 |---|---|---|---|

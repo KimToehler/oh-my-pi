@@ -2,9 +2,9 @@
 // F1 client of acp-goal-first-turn-order, a copy of the one of acp-goal-command with image blocks, requests sent without
 // awaiting the previous reply, and the user texts of the saved session: drives `omp acp` from the worktree's source over stdio (protocol v1) with a real model
 // in a scratch directory. Prints the decisive messages of one scenario; every frame goes to the raw directory.
-//   node acp-qa.mjs <first|first-stop|steered|happy|edge|regression|steer|guided> [model]
+//   node acp-qa.mjs <first|first-stop|start-pause|steered|happy|edge|regression|steer|guided> [model]
 import { spawn } from "node:child_process";
-import { createWriteStream, globSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { createWriteStream, globSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import path from "node:path";
 import readline from "node:readline";
@@ -17,6 +17,14 @@ const [scenario, model = "openai-codex/gpt-6-luna"] = process.argv.slice(2);
 mkdirSync(RAW, { recursive: true });
 const raw = createWriteStream(path.join(RAW, `f1-${scenario}.jsonl`));
 const cwd = mkdtempSync(path.join(tmpdir(), `acp-goal-${scenario}-`));
+if (scenario === "start-pause") {
+	// A hook that takes three seconds to start a turn, as a slow MCP server or compaction would.
+	mkdirSync(path.join(cwd, ".omp/extensions"), { recursive: true });
+	writeFileSync(
+		path.join(cwd, ".omp/extensions/slow-start.ts"),
+		'export default (pi: any) => { pi.on("before_agent_start", async () => { await Bun.sleep(3000); }); };\n',
+	);
+}
 const child = spawn("bun", [path.join(ROOT, "packages/coding-agent/src/cli.ts"), "acp"], { cwd, stdio: ["pipe", "pipe", "pipe"] });
 child.stderr.pipe(createWriteStream(path.join(RAW, `f1-${scenario}.stderr.log`)));
 
@@ -182,6 +190,20 @@ const SCENARIOS = {
 		files();
 		session.transcript();
 		await session.prompt("/goal drop");
+		await session.prompt("Reply with the single word pong.");
+		session.transcript();
+	},
+	/** No image: the pause falls into the three seconds the objective's turn takes to start, before the first model request. */
+	async "start-pause"() {
+		const session = await open();
+		const mode = nextUpdate("Goal mode", update => update.sessionUpdate === "current_mode_update");
+		const goal = session.prompt(`/goal ${SLOW}`);
+		await mode;
+		await session.steer("/goal pause");
+		await goal;
+		await quiet(8);
+		files();
+		session.transcript();
 		await session.prompt("Reply with the single word pong.");
 		session.transcript();
 	},

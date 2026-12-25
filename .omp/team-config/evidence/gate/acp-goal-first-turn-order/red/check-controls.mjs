@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Checks the negative-control runs of task 2.1: every named mutation was applied to the source, and a test it is meant to
+// Checks the negative-control runs of tasks 2.1 and 4.2: every named mutation was applied to the source, and a test it is meant to
 // break failed on an assertion of its own. Also: every test that passed before the change failed in control-baseline.txt.
 //   node check-controls.mjs check | selftest
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -26,6 +26,8 @@ const CONTROLS = {
 		["New prompt replaces the running turn while a message waits", "acp-surface-v1.ts", /^-.*dropWaitingInput/m],
 	],
 	dropped: [["Preparation fails while a message waits", "acp-agent.ts", /^-.*void this\.#finishPromptWhenQuiescent/m]],
+	startup: [["Pause while the first turn starts", "agent-session.ts", /^-.*options\?\.canSubmit\?\.\(\) === false/m]],
+	echo: [["Waiting message is answered before it is echoed", "acp-foreground.ts", /^-.*AsyncLocalStorage\.bind/m]],
 };
 
 const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

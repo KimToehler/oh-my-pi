@@ -1,6 +1,6 @@
 # The ten requirements of acp-goal-command
 
-Its failing runs are its own; its 70 tests, all of them, were run again at 2c0945d2bb12ebcaccf2ea055875c7098ba55cc2.
+Its failing runs are its own; its 70 tests, all of them, were run again at 312e1dee7a7b4c65d7324df0d6e84273a2577d0e.
 
 ## Requirement: An objective command starts the goal in its own prompt
 

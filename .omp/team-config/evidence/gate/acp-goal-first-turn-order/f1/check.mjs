@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Checks the F1 reports of task 3.1: every row exists and passed, a minimum row holds exchanged messages, every cited file
+// Checks the F1 reports of tasks 3.1 and 4.2: every row exists and passed, a minimum row holds exchanged messages, every cited file
 // exists, and each scenario of either spec names its run without the code and passes on the head in every way in.
 //   node check.mjs check | selftest
 import { cpSync, existsSync, globSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -48,6 +48,20 @@ function specOf(change) {
 }
 const SPECS = { [OWN]: specOf(OWN), [EARLIER]: specOf(EARLIER) };
 
+/** What the review of the whole diff found, each with its own tests; not scenarios of the spec. */
+const FIXES = {
+	startup: {
+		title: "An objective is withdrawn while its turn starts",
+		scenarios: ["Pause while the first turn starts", "Drop while the first turn starts", "Replacement while the first turn starts", "Mode change while the first turn starts", CONTROL],
+	},
+	echo: { title: "A waiting v2 message is echoed after its own response", scenarios: ["Waiting message is answered before it is echoed", CONTROL] },
+};
+/** One report per group of `goal-first-turn` tests: [group, report, heading, scenarios] */
+const GROUPS = [
+	...Object.entries(REQUIREMENTS).map(([group, title]) => [group, `req-${group}`, `# Requirement: ${title}`, SPECS[OWN].get(title) ?? []]),
+	...Object.entries(FIXES).map(([group, { title, scenarios }]) => [group, `fix-${group}`, `# Fix: ${title}`, scenarios]),
+];
+
 /** @param dir a copy of the evidence of both changes */
 function check(dir) {
 	const problems = [];
@@ -93,12 +107,11 @@ function check(dir) {
 			problems.push(`${name}.md: holds no exchanged messages`);
 		}
 	}
-	for (const [group, requirement] of Object.entries(REQUIREMENTS)) {
-		const name = `req-${group}`;
+	for (const [group, name, heading, scenarios] of GROUPS) {
 		const text = report(name);
 		if (text === undefined) continue;
-		if (!text.startsWith(`# Requirement: ${requirement}\n`)) problems.push(`${name}.md: is not about "${requirement}"`);
-		for (const scenario of SPECS[OWN].get(requirement) ?? []) {
+		if (!text.startsWith(`${heading}\n`)) problems.push(`${name}.md: is not about "${heading}"`);
+		for (const scenario of scenarios) {
 			const files = cited(text, scenario);
 			const where = `${name}.md: ${scenario}`;
 			if (scenario === CONTROL) {
@@ -150,7 +163,7 @@ function selftest() {
 	};
 	const add = (name, alter, expected) => cases.push([name, alter, expected]);
 	const f1 = name => `${OWN}/f1/${name}.md`;
-	for (const name of [...MINIMUM, ...Object.keys(REQUIREMENTS).map(group => `req-${group}`), "req-acp-goal-command"]) {
+	for (const name of [...MINIMUM, ...GROUPS.map(([, name]) => name), "req-acp-goal-command"]) {
 		add(`${name} missing`, dir => rmSync(path.join(dir, f1(name))), `${name}.md: missing`);
 		add(`${name} failed`, edit(f1(name), text => text.replace("Result: PASS", "Result: FAIL")), `${name}.md: no "Result: PASS"`);
 		const dangling = `${PREFIX}${OWN}/f1/nowhere.txt`;
@@ -160,10 +173,9 @@ function selftest() {
 		add(`${name} no messages`, edit(f1(name), text => text.replace(/```text\n[^]*?```/g, "")), `${name}.md: holds no exchanged messages`);
 	}
 	const renamed = test => text => text.split("\n").map(line => (line.includes(`> ${test} [`) || line.includes(`> ${test} (`) ? "" : line)).join("\n");
-	for (const [group, requirement] of Object.entries(REQUIREMENTS)) {
-		const name = `req-${group}`;
-		add(`${name} other requirement`, edit(f1(name), text => text.replace(requirement, "Another")), `${name}.md: is not about`);
-		for (const scenario of SPECS[OWN].get(requirement)) {
+	for (const [group, name, heading, scenarios] of GROUPS) {
+		add(`${name} other subject`, edit(f1(name), text => text.replace(heading, "# Another")), `${name}.md: is not about`);
+		for (const scenario of scenarios) {
 			const where = `${name}.md: ${scenario}: `;
 			const row = change => edit(f1(name), text => text.split("\n").map(line => (line.startsWith(`| ${scenario} |`) ? change(line) : line)).join("\n"));
 			if (scenario === CONTROL) {
