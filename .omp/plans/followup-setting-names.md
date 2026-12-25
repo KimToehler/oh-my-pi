@@ -1,6 +1,6 @@
 # Setting check: judge what follows a name at a colon or a bracket
 
-Status: prepared by a `follow-up-fixes` run on 2026-12-25. The owner decides whether the merge gate runs.
+Status: prepared by a `follow-up-fixes` run on 2026-12-25. The owner decided the same day to run the merge gate and to merge if it passes.
 
 ## Problem
 
@@ -25,8 +25,8 @@ The spec does not change.
 - [x] 3. `bun run check:ts` passes (Bun 1.5.0). The Linux form of `bun run test:team-config` passes except "no openspec on PATH stops with the install command", the known exception on a machine with `/usr/bin/openspec`.
 
 ## Final verification wave
-- [ ] F1. Manual QA on the real surface, one evidence path per QA row in `.omp/team-config/evidence/gate/followup-setting-names/f1/`: first merge the default branch into the work branch when it is not an ancestor of the head, and commit; then run QA on the head after the last code commit. Rows: the repository's own team config installs into an empty agent directory in a temporary folder; a copy whose rule names each of the three refused references is refused with its reason and leaves no agent directory; a copy with the accepted references installs. `PI_CODING_AGENT_DIR` must point to the temporary folder in every row, because the script takes no other target and ignores unknown flags such as `--help`.
-- [ ] F2. Merge gate: `review-work`, SHA-bound team-config.merge-gate/v3 record validated
+- [x] F1. Manual QA on the real surface, one evidence path per QA row in `.omp/team-config/evidence/gate/followup-setting-names/f1/`: first merge the default branch into the work branch when it is not an ancestor of the head, and commit; then run QA on the head after the last code commit. Rows: the repository's own team config installs into an empty agent directory in a temporary folder; a copy whose rule names each of the three refused references is refused with its reason and leaves no agent directory; a copy with the accepted references installs. `PI_CODING_AGENT_DIR` must point to the temporary folder in every row, because the script takes no other target and ignores unknown flags such as `--help`.
+- [x] F2. Merge gate: `review-work`, SHA-bound team-config.merge-gate/v3 record validated
 
 ## Merge gate
 - Author's risk assessment: a check that is too strict stops every install and deploy of the team config until the text or the script is corrected; nothing is written in that case. A check that is too loose lets a wrong name through, as today.
