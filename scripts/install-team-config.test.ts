@@ -1283,6 +1283,8 @@ describe("shipped setting references", () => {
 				"Run `omp config set computer.enabled 'maybe'`.",
 				"Run `omp config set computer.enabled 'true false'`.",
 				"Run `omp config set computer.enabled 'true`.",
+				`Run \`omp config set computer.enabled '"true"'\`.`,
+				`Run \`omp config set computer.enabled "'true'"\`.`,
 				"",
 			].join("\n"),
 		});
@@ -1297,6 +1299,13 @@ describe("shipped setting references", () => {
 		);
 		expect(message).toContain(
 			"agent/rules/r.md:5 omp config set computer.enabled 'true: Invalid boolean value: 'true",
+		);
+		// The shell removes only the outer pair, so omp would receive the inner quotes.
+		expect(message).toContain(
+			`agent/rules/r.md:6 omp config set computer.enabled '"true"': Invalid boolean value: "true"`,
+		);
+		expect(message).toContain(
+			`agent/rules/r.md:7 omp config set computer.enabled "'true'": Invalid boolean value: 'true'`,
 		);
 	});
 

@@ -27,7 +27,7 @@ import * as skillsModule from "@oh-my-pi/pi-coding-agent/extensibility/skills";
 import * as availableCommandsModule from "@oh-my-pi/pi-coding-agent/slash-commands/available-commands";
 import * as memoryBackend from "@oh-my-pi/pi-coding-agent/memory-backend";
 import { offBackend } from "@oh-my-pi/pi-coding-agent/memory-backend/off-backend";
-import { singleShotOutcome } from "@oh-my-pi/pi-coding-agent/modes/acp/acp-foreground";
+import { ClientInputQueue, singleShotOutcome } from "@oh-my-pi/pi-coding-agent/modes/acp/acp-foreground";
 import type { AcpSessionFactory } from "@oh-my-pi/pi-coding-agent/modes/acp/acp-mode";
 import { AgentSession } from "@oh-my-pi/pi-coding-agent/session/agent-session";
 import { CostGate } from "@oh-my-pi/pi-coding-agent/session/cost-gate";
@@ -1557,8 +1557,10 @@ describe("goal commands", () => {
 	function holdImages(failure?: Error) {
 		const entered = Promise.withResolvers<void>();
 		const gate = Promise.withResolvers<void>();
+		let held = 0;
 		const spy = vi.spyOn(imageLoading, "normalizeModelContextImages").mockImplementation(async images => {
 			if (images?.length) {
+				held++;
 				entered.resolve();
 				await gate.promise;
 				if (failure) throw failure;
@@ -1569,7 +1571,7 @@ describe("goal commands", () => {
 			gate.resolve();
 			spy.mockRestore();
 		});
-		return { entered: entered.promise, release: gate.resolve };
+		return { entered: entered.promise, release: gate.resolve, held: () => held };
 	}
 
 	it("goal-command overlap: Stop while a steered objective is prepared", async () => {
@@ -2333,6 +2335,55 @@ describe("goal commands", () => {
 			await ask("/goal set Ship feature Z");
 			expect(received(rig)).toEqual([...before, "what is the state?", "Ship feature Z"]);
 			expect(JSON.stringify(rig.mockCalls)).not.toContain('"guidance"');
+		});
+
+		each("stop: Stop in another session of the connection", IDLE_ENTRIES, async entry => {
+			// Guards: a Stop in one session rejects, releases or reorders what waits behind a goal command in another.
+			const { h, rig, client, sessionId, protocol, send, images } = await begin(entry);
+			const dropped = send("what is the state?");
+			const created = resultOf(await client.request("session/new", { cwd: h.cwd, mcpServers: [] }));
+			const other = String(created.sessionId);
+			const goal = request(client, other, `/goal set ${OBJECTIVE}`, IMAGE);
+			await client.waitFor(() => images.held() === 2, "both objectives in preparation");
+			// A message started too early can park unseen until the goal's turn is live, so watch the waiting line itself.
+			const line = { joined: 0, started: 0 };
+			const add = ClientInputQueue.prototype.add;
+			const spy = vi.spyOn(ClientInputQueue.prototype, "add").mockImplementation(function <T>(
+				this: ClientInputQueue,
+				...[kind, run]: Parameters<typeof add<T>>
+			) {
+				line.joined++;
+				return add.call(this, kind, input => {
+					line.started++;
+					return run(input);
+				}) as Promise<T>;
+			});
+			teardown.unshift(async () => spy.mockRestore());
+			const waiting = ["guidance", "more"].map(text =>
+				protocol === "v1"
+					? client.request("_session/steering", { sessionId: other, prompt: [{ type: "text", text }] })
+					: request(client, other, text),
+			);
+			let answered = 0;
+			for (const reply of waiting) void reply.then(() => answered++);
+			await client.waitFor(() => line.joined === 2, "both messages in the waiting line");
+
+			await client.notify("session/cancel", { sessionId });
+			notDelivered(protocol, await within(dropped, "the stopped session's answer"));
+			await eventLoopTurns(40);
+			expect(line.started).toBe(0);
+			expect(answered).toBe(0);
+			expect(rig.modelCalls).toBe(0);
+
+			images.release();
+			for (const reply of waiting) accepted(protocol, await within(reply, "a waiting message's answer"));
+			const response = await within(goal, "the end of the other session's goal prompt");
+			if (protocol === "v1") expect(resultOf(response)).toMatchObject({ stopReason: "end_turn" });
+			else await waitForIdle(client, other);
+			await eventLoopTurns(40);
+			expect(userTexts(rig.sessionById(sessionId))).toEqual([]);
+			expect(userTexts(rig.sessionById(other))).toEqual([OBJECTIVE, "guidance", "more"]);
+			expect(received(rig)).toEqual([OBJECTIVE, "guidance", "more"]);
 		});
 
 		each("stop: Session closed while a message waits", EVERY_ENTRY, async entry => {
