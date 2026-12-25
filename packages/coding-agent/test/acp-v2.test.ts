@@ -2628,6 +2628,46 @@ describe("goal commands", () => {
 			expect(lastContext(rig)).not.toContain(MEMORY_CHANGE);
 		});
 
+		// ---- joined ----
+
+		for (const { later, reaches } of [
+			{ later: "/goal pause", reaches: ["guidance"] },
+			{ later: "/goal set Ship feature Z", reaches: ["Ship feature Z", "guidance"] },
+		]) {
+			const effect = (client: RawAcpClient, session: AgentSession) =>
+				client.waitFor(
+					() =>
+						later === "/goal pause"
+							? JSON.stringify(client.frames).includes("Goal paused.")
+							: session.getGoalModeState()?.goal.objective === "Ship feature Z",
+					"the later command's effect before the first turn",
+				);
+
+			it(`goal-first-turn joined: New goal prompt while the first turn starts (${later})`, async () => {
+				const { rig, client, sessionId, session, finish } = await beginStartup("a v1 prompt");
+				const second = request(client, sessionId, later);
+				await effect(client, session);
+				expect(resultOf(await finish())).toMatchObject({ stopReason: "end_turn" });
+				expect(resultOf(await within(second, "the new prompt's end"))).toMatchObject({ stopReason: "end_turn" });
+				expect(received(rig)).toEqual(reaches);
+			});
+
+			it(`goal-first-turn joined: New goal prompt while a steered objective waits in a running turn (${later})`, async () => {
+				const { rig, client, sessionId, session, send, images, settle } = await begin("a v1 steer");
+				const guidance = send("guidance");
+				await eventLoopTurns(20);
+				const second = request(client, sessionId, later);
+				await effect(client, session);
+				await eventLoopTurns(20);
+				images.release();
+				const { answers, response } = await settle(guidance, second);
+				accepted("v1", answers[0]!);
+				expect(resultOf(answers[1]!)).toMatchObject({ stopReason: "end_turn" });
+				expect(resultOf(response)).toMatchObject({ stopReason: "end_turn" });
+				expect(received(rig)).toEqual(["hi", ...reaches]);
+			});
+		}
+
 		// ---- echo ----
 
 		each("echo: Waiting message is answered before it is echoed", V2_ENTRIES, async entry => {

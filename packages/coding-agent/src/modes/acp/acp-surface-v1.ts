@@ -133,7 +133,11 @@ export class AcpSurfaceV1 implements AcpSurface<AcpWireV1> {
 	async admitPrompt(record: ManagedSessionRecord, params: PromptRequest): Promise<PromptResponse> {
 		const modeGeneration = record.goal.modeGeneration;
 		const activeTurn = record.promptTurn;
-		if (activeTurn && !activeTurn.settled && record.session.isStreaming) {
+		const goalCommand = this.#host.isGoalCommand(params.prompt);
+		// A goal command joins a prompt whose goal command has no first turn yet (below); the session may stream by then,
+		// since a turn's setup counts as streaming.
+		const joins = goalCommand && record.inputs.firstTurnOutstanding;
+		if (activeTurn && !activeTurn.settled && record.session.isStreaming && !joins) {
 			// New prompt arrived while the previous turn is still in-flight (e.g. the
 			// client sent a message immediately after pressing stop, before or without
 			// a preceding session/cancel notification). Implicitly cancel the running
@@ -162,7 +166,7 @@ export class AcpSurfaceV1 implements AcpSurface<AcpWireV1> {
 		const started = Promise.withResolvers<void>();
 		let dispatched = false;
 		let joined: Promise<PromptResponse> | undefined;
-		if (this.#host.isGoalCommand(params.prompt)) {
+		if (goalCommand) {
 			const start = async (input: ClientInput): Promise<void> => {
 				const open = record.promptTurn;
 				if (dispatched || !open || open.settled || !record.inputs.firstTurnOutstanding) {
