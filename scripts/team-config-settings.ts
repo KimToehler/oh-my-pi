@@ -20,16 +20,19 @@ import { BUILT_IN_PLAN_REVIEWER, readBuiltInPlanReviewer } from "./team-config-m
 const KEY = "[A-Za-z][A-Za-z0-9_]*(?:\\.[A-Za-z0-9_]+)*";
 /** One shell word: bare characters and quoted parts, whose quotes the shell removes before omp sees the value. */
 const SHELL_WORD = "(?:'[^'`]*'|\"[^\"`]*\"|[^\\s`])+";
-/** A key or path up to a character that delimits it (`:` starts a line selector of `read`), never only its valid start. */
-const NAME = "[^\\s`\"'<>()[\\]{}|:]*";
-const CONFIG_COMMAND = new RegExp(
-	`omp config (?:get ([A-Za-z]${NAME})|set ([A-Za-z]${NAME})(?: (${SHELL_WORD}))?)`,
-	"g",
-);
+/** One character of a name: anything but what quotes or encloses it. */
+const NAME_CHAR = "[^\\s`\"'<>()[\\]{}|:]";
+/** An index (`[0]`) belongs to the name it follows; a `]` without its `[` encloses the name. */
+const INDEX = `\\[${NAME_CHAR}*\\]?`;
+/** A `cfg://` path, never only its valid start. A `:` ends it, because it starts a line selector of `read`. */
+const PATH = `(?:${NAME_CHAR}|${INDEX})*`;
+/** The key of an `omp config` command, which takes no selector: a `:` belongs to it. */
+const COMMAND_KEY = `[A-Za-z](?:${NAME_CHAR}|:|${INDEX})*`;
+const CONFIG_COMMAND = new RegExp(`omp config (?:get (${COMMAND_KEY})|set (${COMMAND_KEY})(?: (${SHELL_WORD}))?)`, "g");
 const SHELL_QUOTED = /'([^']*)'|"([^"]*)"/g;
-const CFG_PATH = new RegExp(`cfg://(${NAME})`, "g");
+const CFG_PATH = new RegExp(`cfg://(${PATH})`, "g");
 /** Punctuation and emphasis of the running text after a name. */
-const PROSE_END = /[.,;!?…*]+$/;
+const PROSE_END = /[.,:;!?…*]+$/;
 const CODE_SPAN = /`([^`\n]+)`/g;
 const KEY_VALUE = new RegExp(`^(${KEY}): (.+)$`);
 const NAMED_SETTING = new RegExp(`\\bsettings? \`(${KEY})\``, "g");
