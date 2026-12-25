@@ -35,6 +35,11 @@ Paths: `E` = `.omp/team-config/evidence/gate/acp-goal-command`, `T` = `packages/
 - [x] 6.1 Fix the audit's B1 of wave 3 (`/goal pause` on a goal the agent has already paused confirms the pause, but the objective of an earlier command still in preparation is sent afterwards) as D8 describes: no early return before the withdrawal. Write the `already paused` test in `T2`, run it on the code before the fix and keep the RED output at `E/red/already-paused.txt`; then fix it. Verify: `bash -c 'set -o pipefail; env -u NODE_ENV bun test packages/coding-agent/test/acp-v2.test.ts -t "goal-command already paused:" 2>&1 | grep -E "^ *1 pass"'`
 - [x] 6.2 Repeat the five real runs of 3.1 on the fixed code and renew the F1 reports. Verify: `bash -c 'cd .omp/team-config/evidence/gate/acp-goal-command && node red/check-controls.mjs selftest && node red/check-controls.mjs check && node f1/check.mjs selftest && node f1/check.mjs check'`
 
+## 7. Fix round 4 (F2 wave 4)
+
+- [x] 7.1 Fix the audit's B1 of wave 4 (a steered objective whose image is being prepared holds up the `/goal pause`, `/goal drop` or replacement steered behind it, and reaches the model first) as D2 describes. Write the `matrix` tests in `T2`: every way a goal command enters (v1 prompt, v1 steer, v2 prompt, v2 prompt during a run) against every later command and a Stop, plus `/compact` in between. Run them on the code before the fix and keep the RED output at `E/red/matrix.txt`, with a control for `/compact` at `E/red/matrix-compact.txt`; then fix it. Verify: `bash -c 'set -o pipefail; env -u NODE_ENV bun test packages/coding-agent/test/acp-v2.test.ts -t "goal-command matrix:" 2>&1 | grep -E "^ *30 pass"'`
+- [ ] 7.2 Repeat the five real runs of 3.1 on the fixed code, repeat the control for the steered lane and renew the F1 reports. Verify: `bash -c 'cd .omp/team-config/evidence/gate/acp-goal-command && node red/check-controls.mjs selftest && node red/check-controls.mjs check && node f1/check.mjs selftest && node f1/check.mjs check'`
+
 ## Workflow follow-up
 
 - F2 merge gate (`review-work`), after 3.1 and never a checkbox: the record binds every file of this folder by `plan_sha256`, tasks.md included, so the folder is final before the F2 snapshot.

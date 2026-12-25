@@ -188,6 +188,7 @@ import {
 	type AcpModeTransition,
 	type AcpGoalStop,
 	type AcpPromptAdmission,
+	canWithdrawFirstTurn,
 } from "./acp-goal";
 import { buildToolCallStartUpdate, extractAssistantMessageText } from "./acp-event-mapper";
 
@@ -1708,7 +1709,7 @@ export class AcpAgent implements Agent {
 		const ownsForeground = options.ownsForeground !== false;
 		const goalCommand = record.goal.reserveCommand(options.modeGeneration, options.cancellation?.cancelled);
 		// Sent during a run it does not own (v2): that run must not go idle before the command's own turn started.
-		const releaseForeground = ownsForeground ? undefined : this.#holdForeground(record);
+		const releaseForeground = ownsForeground || !promptTurn ? undefined : this.#holdForeground(promptTurn.work);
 		try {
 			options.onSubmissionOutcome?.({ kind: "command" });
 			const result = await this.#runBuiltin(record, promptTurn, builtin, false, goalCommand);
@@ -1745,22 +1746,22 @@ export class AcpAgent implements Agent {
 		}
 	}
 
-	/** Keep the open foreground from finishing until the returned release is called; idempotent. */
-	#holdForeground(record: ManagedSessionRecord): () => void {
-		record.pendingSteers++;
+	/** Keep `work` from finishing until the returned release is called; idempotent. */
+	#holdForeground(work: ForegroundWork): () => void {
+		work.pendingGoalPrompts++;
 		let held = true;
 		return () => {
 			if (!held) return;
 			held = false;
-			record.pendingSteers--;
+			work.pendingGoalPrompts--;
 		};
 	}
 
 	/**
 	 * Submit the first turn of a goal command. The session asks the command's admission right before the turn starts
 	 * or is queued, so a Stop or mode change that lands while the prompt is prepared drops it.
-	 * Resolves once the prompt was admitted or dropped, not when its turn ends: that turn can take long, and a steered
-	 * command waits for the one before it. A failure before admission rejects here, a later one rejects `run`: so does
+	 * Resolves once the prompt was admitted or dropped, not when its turn ends: that turn can take long, and the
+	 * open prompt is only held until then. A failure before admission rejects here, a later one rejects `run`: so does
 	 * a session that refuses the admitted prompt (cost cap), because no turn would end the prompt then. The open prompt
 	 * ends with that error, also when an earlier message owns it.
 	 * @returns `run`: the submission itself, resolving to whether an agent turn answers the prompt
@@ -2210,8 +2211,14 @@ export class AcpAgent implements Agent {
 				// `/compact` would fail "already in progress").
 				turn.work.pendingBuiltinSteers++;
 				const goalCommand = builtin.hostFeature === "goal" ? record.goal.reserveCommand() : undefined;
+				if (goalCommand && canWithdrawFirstTurn(builtin.parsed)) {
+					turn.work.goalPromptOverride.resolve();
+					turn.work.goalPromptOverride = Promise.withResolvers();
+				}
+				// Read now: a command arriving from here on may withdraw this one's first turn.
+				const overridden = turn.work.goalPromptOverride.promise;
 				const run = turn.work.builtinSteerLane.then(() =>
-					this.#runSteeredBuiltin(record, turn, builtin, images, goalCommand),
+					this.#runSteeredBuiltin(record, turn, builtin, images, goalCommand, overridden),
 				);
 				turn.work.builtinSteerLane = run.catch(() => undefined);
 				void run.catch((error: unknown) => {
@@ -2273,8 +2280,10 @@ export class AcpAgent implements Agent {
 		builtin: ResolvedAcpBuiltinSlashCommand,
 		images: AgentImageContent[],
 		goalCommand: AcpGoalCommandAdmission | undefined,
+		overridden: Promise<void>,
 	): Promise<void> {
 		const sessionId = record.protocolSessionId;
+		let submitted = false;
 		try {
 			const result = await this.#runBuiltin(record, turn, builtin, true, goalCommand);
 			if (!result) {
@@ -2287,8 +2296,13 @@ export class AcpAgent implements Agent {
 			// attachments into a later prompt.
 			if ("prompt" in result) {
 				if (record.promptTurn === turn && !turn.settled && !turn.work.cancelRequested) {
-					if (goalCommand) await this.#steerGoalPrompt(record, goalCommand, result.prompt, images);
-					else await record.session.steer(result.prompt, images);
+					if (goalCommand) {
+						submitted = true;
+						const submission = this.#steerGoalPrompt(record, turn, builtin, goalCommand, result.prompt, images);
+						// The next command waits for the submission (the abort `/compact` starts with would lose the text),
+						// unless a goal command waits that may have to withdraw it while it is prepared.
+						await Promise.race([submission, overridden]);
+					} else await record.session.steer(result.prompt, images);
 				} else {
 					logger.debug("ACP steered command residual dropped: its prompt ended", {
 						sessionId,
@@ -2298,15 +2312,9 @@ export class AcpAgent implements Agent {
 			}
 			await this.#emitUsageUpdate(record);
 		} catch (error) {
-			logger.warn("ACP steered command failed", { sessionId, command: builtin.parsed.name, error });
-			if (!turn.settled && !turn.work.cancelRequested) {
-				await this.#emitCommandOutput(
-					record,
-					`Command /${builtin.parsed.name} failed: ${errorMessage(error)}`,
-				).catch(() => undefined);
-			}
+			await this.#reportSteeredFailure(record, turn, builtin, error);
 		} finally {
-			goalCommand?.release();
+			if (!submitted) goalCommand?.release();
 			turn.work.pendingBuiltinSteers--;
 			// Armed from `finally` so a failing command or output delivery can never
 			// leave the prompt open.
@@ -2320,28 +2328,53 @@ export class AcpAgent implements Agent {
 		}
 	}
 
+	async #reportSteeredFailure(
+		record: ManagedSessionRecord,
+		turn: PromptTurnState,
+		builtin: ResolvedAcpBuiltinSlashCommand,
+		error: unknown,
+	): Promise<void> {
+		const command = builtin.parsed.name;
+		logger.warn("ACP steered command failed", { sessionId: record.protocolSessionId, command, error });
+		if (turn.settled || turn.work.cancelRequested) return;
+		await this.#emitCommandOutput(record, `Command /${command} failed: ${errorMessage(error)}`).catch(
+			() => undefined,
+		);
+	}
+
 	/**
-	 * Submit a steered goal command's first turn. The run it was steered into may have ended while the goal was set
-	 * up, so this can start a turn of its own; the caller goes on once the prompt was admitted or dropped.
+	 * Submit a steered goal command's first turn; the lane of steered commands may go on before it is done. The run it was steered into may
+	 * have ended while the goal was set up, so this can start a turn of its own; the prompt the command was steered into
+	 * stays open until the first turn was admitted or dropped. Never rejects.
 	 */
 	async #steerGoalPrompt(
 		record: ManagedSessionRecord,
+		turn: PromptTurnState,
+		builtin: ResolvedAcpBuiltinSlashCommand,
 		goalCommand: AcpGoalCommandAdmission,
 		prompt: string,
 		images: AgentImageContent[],
 	): Promise<void> {
 		const sessionId = record.protocolSessionId;
-		const { admitted, run } = await this.#submitGoalPrompt(record, goalCommand, prompt, images);
-		if (!admitted) {
-			logger.debug("ACP steered goal prompt dropped: a Stop, mode change or later command overtook it", {
-				sessionId,
+		const releaseForeground = this.#holdForeground(turn.work);
+		try {
+			const { admitted, run } = await this.#submitGoalPrompt(record, goalCommand, prompt, images);
+			if (!admitted) {
+				logger.debug("ACP steered goal prompt dropped: a Stop, mode change or later command overtook it", {
+					sessionId,
+				});
+				return;
+			}
+			// The turn reports its own failure to the client; this is only what the submission itself threw.
+			run.catch((error: unknown) => {
+				logger.warn("ACP steered goal prompt failed", { sessionId, error });
 			});
-			return;
+		} catch (error) {
+			await this.#reportSteeredFailure(record, turn, builtin, error);
+		} finally {
+			goalCommand.release();
+			releaseForeground();
 		}
-		// The turn reports its own failure to the client; this is only what the submission itself threw.
-		run.catch((error: unknown) => {
-			logger.warn("ACP steered goal prompt failed", { sessionId, error });
-		});
 	}
 
 	/**

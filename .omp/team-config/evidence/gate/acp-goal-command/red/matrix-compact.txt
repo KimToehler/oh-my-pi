@@ -1,0 +1,66 @@
+Control for task 7.1, on the fixed code with one change in acp-agent.ts
+- await Promise.race([submission, overridden]);
++ void submission;
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-v2.test.ts -t "goal-command matrix:"
+exit code: 1
+
+bun test v1.5.0 (9749a871a)
+
+packages/coding-agent/test/acp-v2.test.ts:
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v1 prompt, then /goal pause [63.53ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v1 prompt, then /goal drop [12.22ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v1 prompt, then /goal set Ship feature Z [14.59ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v1 prompt, then /guided-goal faster startup [13.53ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v1 prompt, then a Stop [12.63ms]
+(pass) goal commands > goal-command matrix: > /guided-goal faster startup as a v1 prompt, then /goal set Ship feature Z [12.06ms]
+(pass) goal commands > goal-command matrix: > /guided-goal faster startup as a v1 prompt, then a Stop [8.36ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v1 steer, then /goal pause [12.37ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v1 steer, then /goal drop [11.01ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v1 steer, then /goal set Ship feature Z [25.88ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v1 steer, then /guided-goal faster startup [12.91ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v1 steer, then a Stop [13.87ms]
+(pass) goal commands > goal-command matrix: > /guided-goal faster startup as a v1 steer, then /goal set Ship feature Z [17.98ms]
+(pass) goal commands > goal-command matrix: > /guided-goal faster startup as a v1 steer, then a Stop [8.78ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v2 prompt, then /goal pause [167.53ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v2 prompt, then /goal drop [16.10ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v2 prompt, then /goal set Ship feature Z [19.81ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v2 prompt, then /guided-goal faster startup [18.22ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v2 prompt, then a Stop [14.40ms]
+(pass) goal commands > goal-command matrix: > /guided-goal faster startup as a v2 prompt, then /goal set Ship feature Z [15.70ms]
+(pass) goal commands > goal-command matrix: > /guided-goal faster startup as a v2 prompt, then a Stop [12.67ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v2 prompt during a run, then /goal pause [14.33ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v2 prompt during a run, then /goal drop [13.89ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v2 prompt during a run, then /goal set Ship feature Z [21.47ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v2 prompt during a run, then /guided-goal faster startup [14.77ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v2 prompt during a run, then a Stop [12.25ms]
+(pass) goal commands > goal-command matrix: > /guided-goal faster startup as a v2 prompt during a run, then /goal set Ship feature Z [19.12ms]
+(pass) goal commands > goal-command matrix: > /guided-goal faster startup as a v2 prompt during a run, then a Stop [11.02ms]
+1907 |       await eventLoopTurns(40);
+1908 |       images.release();
+1909 |       await eventLoopTurns(40);
+1910 |       rig.gate(0).release.resolve();
+1911 |       expect(resultOf(await opened)).toMatchObject({ stopReason: "end_turn" });
+1912 |       expect(userTexts(session)).toEqual(["Ship feature X", "Ship feature Y"]);
+                                     ^
+error: expect(received).toEqual(expected)
+
+  [
+    "Ship feature X",
+-   "Ship feature Y",
+  ]
+
+- Expected  - 1
++ Received  + 0
+
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1912:31)
+(fail) goal commands > goal-command matrix: > /goal set Ship feature Y as a v1 steer, then /compact [115.59ms]
+(pass) goal commands > goal-command matrix: > /goal set Ship feature Y as a v1 steer, then /compact and /goal pause [117.16ms]
+
+1 tests failed:
+(fail) goal commands > goal-command matrix: > /goal set Ship feature Y as a v1 steer, then /compact [115.59ms]
+
+ 29 pass
+ 73 filtered out
+ 1 fail
+ 139 expect() calls
+Ran 30 tests across 1 file. [1189.00ms]

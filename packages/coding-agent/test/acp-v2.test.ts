@@ -1816,6 +1816,121 @@ describe("goal commands", () => {
 		expect(session.getGoalModeState()?.goal.status).toBe("paused");
 	});
 
+	describe("goal-command matrix:", () => {
+		// Guards: a later goal command or a Stop took effect for the client, and the objective before it still reaches the
+		// model and is paid for. Every way in, against everything that can follow while the objective is prepared.
+		const ENTRIES = {
+			"a v1 prompt": { protocol: "v1", running: false },
+			"a v1 steer": { protocol: "v1", running: true },
+			"a v2 prompt": { protocol: "v2", running: false },
+			"a v2 prompt during a run": { protocol: "v2", running: true },
+		} as const;
+		const LATER = [
+			{ first: "/goal set Ship feature Y", later: "/goal pause", confirmed: "Goal paused.", reaches: [] },
+			{ first: "/goal set Ship feature Y", later: "/goal drop", confirmed: "Goal dropped.", reaches: [] },
+			{ first: "/goal set Ship feature Y", later: "/goal set Ship feature Z", reaches: ["Ship feature Z"] },
+			// Refused while a goal is set, so it calls nothing off.
+			{
+				first: "/goal set Ship feature Y",
+				later: "/guided-goal faster startup",
+				confirmed: "Goal mode is already active.",
+				reaches: ["Ship feature Y"],
+			},
+			{ first: "/goal set Ship feature Y", later: "a Stop", reaches: [] },
+			{ first: "/guided-goal faster startup", later: "/goal set Ship feature Z", reaches: ["Ship feature Z"] },
+			{ first: "/guided-goal faster startup", later: "a Stop", reaches: [] },
+		];
+
+		for (const [entry, { protocol, running }] of Object.entries(ENTRIES)) {
+			for (const { first, later, confirmed, reaches } of LATER) {
+				it(`${first} as ${entry}, then ${later}`, async () => {
+					const start = protocol === "v1" ? startRealV1 : startReal;
+					const { rig, client, sessionId, session } = await start({ hold: running ? [0] : [] });
+					const send = async (text: string, ...blocks: unknown[]) => {
+						if (protocol === "v1") await steer(client, sessionId, text, ...blocks);
+						else messageIdOf(await request(client, sessionId, text, ...blocks));
+					};
+					const images = holdImages();
+					let opened: Promise<RawAcpResponse>;
+					const opening = first.startsWith("/goal") ? "/goal Ship feature X" : "hi";
+					if (running) {
+						opened = request(client, sessionId, opening);
+						await rig.gate(0).reached.promise;
+						await send(first, IMAGE);
+					} else opened = request(client, sessionId, first, IMAGE);
+					await images.entered;
+
+					if (later === "a Stop") await client.notify("session/cancel", { sessionId });
+					else {
+						await send(later);
+						// It must not wait for the objective it may call off.
+						await client.waitFor(
+							() =>
+								confirmed === undefined
+									? session.queuedMessageCount > 0 || rig.modelCalls > Number(running)
+									: JSON.stringify(client.frames).includes(confirmed),
+							"the later command's effect while the image is prepared",
+							2000,
+						);
+					}
+					images.release();
+					await eventLoopTurns(40);
+					rig.gate(0).release.resolve();
+					if (protocol === "v1") {
+						const stopReason = later === "a Stop" ? "cancelled" : "end_turn";
+						expect(resultOf(await opened)).toMatchObject({ stopReason });
+					} else await waitForIdle(client, sessionId);
+					await eventLoopTurns(40);
+
+					const before = running ? [opening.replace("/goal ", "")] : [];
+					expect(userTexts(session)).toEqual([...before, ...reaches]);
+					expect(session.queuedMessageCount).toBe(0);
+
+					// The session is left usable.
+					const next = await request(client, sessionId, "hello");
+					if (protocol === "v1") expect(resultOf(next)).toMatchObject({ stopReason: "end_turn" });
+					else await waitForIdle(client, sessionId);
+					expect(userTexts(session)).toContain("hello");
+				});
+			}
+		}
+
+		it("/goal set Ship feature Y as a v1 steer, then /compact", async () => {
+			// Guards: the abort a compaction starts with silently loses the objective that is still being prepared.
+			const { rig, client, sessionId, session } = await startRealV1({ hold: [0] });
+			const opened = request(client, sessionId, "/goal Ship feature X");
+			await rig.gate(0).reached.promise;
+			const images = holdImages();
+			await steer(client, sessionId, "/goal set Ship feature Y", IMAGE);
+			await images.entered;
+			await steer(client, sessionId, "/compact");
+			await eventLoopTurns(40);
+			images.release();
+			await eventLoopTurns(40);
+			rig.gate(0).release.resolve();
+			expect(resultOf(await opened)).toMatchObject({ stopReason: "end_turn" });
+			expect(userTexts(session)).toEqual(["Ship feature X", "Ship feature Y"]);
+		});
+
+		it("/goal set Ship feature Y as a v1 steer, then /compact and /goal pause", async () => {
+			// Guards: the pause waits behind the compaction, which waits for the objective the pause calls off.
+			const { rig, client, sessionId, session } = await startRealV1({ hold: [0] });
+			const opened = request(client, sessionId, "/goal Ship feature X");
+			await rig.gate(0).reached.promise;
+			const images = holdImages();
+			await steer(client, sessionId, "/goal set Ship feature Y", IMAGE);
+			await images.entered;
+			await steer(client, sessionId, "/compact");
+			await steer(client, sessionId, "/goal pause");
+			await pauseConfirmed(client);
+			images.release();
+			rig.gate(0).release.resolve();
+			expect(resultOf(await opened)).toMatchObject({ stopReason: "end_turn" });
+			expect(userTexts(session)).toEqual(["Ship feature X"]);
+			expect(session.getGoalModeState()?.goal.status).toBe("paused");
+		});
+	});
+
 	it("goal-command resume: Resume over protocol v2 after a Stop", async () => {
 		const job = backgroundJobTool();
 		const { rig, client, sessionId, session } = await startReal({

@@ -65,6 +65,10 @@ export type ForegroundWork = {
 	builtinSteerLane: Promise<void>;
 	/** Steered builtins admitted into this work that have not finished yet; holds the work open. */
 	pendingBuiltinSteers: number;
+	/** Goal commands sent into this work whose first turn is neither submitted nor dropped yet. */
+	pendingGoalPrompts: number;
+	/** Resolved, and replaced, when a goal command that can withdraw an earlier one's first turn is steered in. */
+	goalPromptOverride: PromiseWithResolvers<void>;
 	/**
 	 * Failure of the work's own command, kept when a steered builtin already
 	 * armed the quiescence waiter: that waiter fails the work with it once
@@ -98,6 +102,8 @@ export function createForegroundWork(origin: ForegroundOrigin, usageBaseline: Us
 		quiescenceWait: undefined,
 		builtinSteerLane: Promise.resolve(),
 		pendingBuiltinSteers: 0,
+		pendingGoalPrompts: 0,
+		goalPromptOverride: Promise.withResolvers(),
 		deferredError: undefined,
 		pendingInteractions: 0,
 		runningTools: new Set(),
@@ -140,8 +146,8 @@ export type AcpQuiescenceHost = {
  * True when nothing can still produce output for the open foreground work: no run is
  * live or admitted, no tracked post-prompt work (queued-message drain, idle
  * yield flush, retry, compaction continuation) is scheduled, no owner-scoped
- * background work can wake the session, and no steer or steered builtin
- * command is still being admitted or run.
+ * background work can wake the session, and no steer, steered builtin
+ * command or goal command's first turn is still being admitted or run.
  *
  * `queuedMessageCount` is deliberately not consulted: it also counts hidden
  * next-turn context (e.g. `/tan`'s dispatch breadcrumb) and interrupt-held
@@ -160,6 +166,7 @@ export function isAcpSessionQuiescent(
 		host.pendingSteers === 0 &&
 		!host.goal.continuationPending &&
 		work.pendingBuiltinSteers === 0 &&
+		work.pendingGoalPrompts === 0 &&
 		!session.isStreaming &&
 		!session.hasAdmittedSubmission &&
 		!session.hasPostPromptWork &&

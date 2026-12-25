@@ -185,6 +185,12 @@ class PromptAdmission implements AcpPromptAdmission {
 /** One `/goal` or `/guided-goal`, from its arrival until its first turn is submitted or it is done. */
 export type AcpGoalCommandAdmission = PromptAdmission;
 
+/** Whether a `/goal` or `/guided-goal` can withdraw the first turn of an earlier goal command, going by its text. */
+export function canWithdrawFirstTurn(command: { name: string; args: string }): boolean {
+	const { sub } = parseGoalSubcommand(command.args);
+	return command.name === "guided-goal" || (sub !== "show" && sub !== "budget" && sub !== "resume");
+}
+
 export class AcpGoalActor {
 	readonly #session: GoalHostSession;
 	readonly #host: GoalHostController;
