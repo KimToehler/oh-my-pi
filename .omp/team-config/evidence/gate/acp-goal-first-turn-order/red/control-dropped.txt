@@ -1,0 +1,27 @@
+Negative control: waiting input is released without keeping the failed prompt open for it
+Tests: goal-first-turn dropped: Preparation fails while a message waits
+HEAD: 837eaea129
+Source change (undone afterwards):
+--- a/packages/coding-agent/src/modes/acp/acp-agent.ts
++++ b/packages/coding-agent/src/modes/acp/acp-agent.ts
+@@ -1769,5 +1769,4 @@ export class AcpAgent implements Agent {
+ 			if (record.inputs.hasWorkInput || promptTurn.work.quiescenceWait) {
+ 				releaseFirstTurn();
+-				void this.#finishPromptWhenQuiescent(record, promptTurn.work, Symbol("acp-goal-command"));
+ 			} else {
+ 				heldUntilEnd = true;
+
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-v2.test.ts -t "goal-first-turn dropped: Preparation fails while a message waits"
+exit code: 1
+
+error: expect(received).not.toEqual(expected)
+Expected: not []
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2415:4)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn dropped: Preparation fails while a message waits (a v1 prompt) [57.29ms]
+(pass) goal commands > goal-first-turn > goal-first-turn dropped: Preparation fails while a message waits (a v1 steer) [20.04ms]
+(pass) goal commands > goal-first-turn > goal-first-turn dropped: Preparation fails while a message waits (a v2 prompt) [179.57ms]
+(pass) goal commands > goal-first-turn > goal-first-turn dropped: Preparation fails while a message waits (a v2 prompt during a run) [16.37ms]
+ 3 pass
+ 1 fail
+Ran 4 tests across 1 file. [626.00ms]

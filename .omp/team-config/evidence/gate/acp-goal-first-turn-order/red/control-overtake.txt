@@ -1,0 +1,63 @@
+Negative control: a goal command waits while a first turn is outstanding
+Tests: goal-first-turn overtake: Pause overtakes a waiting message
+HEAD: 837eaea129
+Source change (undone afterwards):
+--- a/packages/coding-agent/src/modes/acp/acp-foreground.ts
++++ b/packages/coding-agent/src/modes/acp/acp-foreground.ts
+@@ -128,5 +128,5 @@ export class ClientInputQueue {
+ 	async #advance(): Promise<void> {
+ 		if (this.#running) return;
+-		const next = this.#firstTurns.size > 0 ? this.#waiting.findIndex(input => input.goal) : 0;
++		const next = this.#firstTurns.size > 0 ? -1 : 0;
+ 		const [input] = next < 0 ? [] : this.#waiting.splice(next, 1);
+ 		if (!input) return;
+
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-v2.test.ts -t "goal-first-turn overtake: Pause overtakes a waiting message"
+exit code: 1
+
+error: timed out waiting for the pause while the image is prepared
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2203:17)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn overtake: Pause overtakes a waiting message (a v1 prompt) [2051.41ms]
+error: timed out waiting for the pause while the image is prepared
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2203:17)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn overtake: Pause overtakes a waiting message (a v1 steer) [2031.32ms]
+error: timed out waiting for the pause while the image is prepared
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2203:17)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn overtake: Pause overtakes a waiting message (a v2 prompt) [2029.78ms]
+error: timed out waiting for the pause while the image is prepared
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2203:17)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn overtake: Pause overtakes a waiting message (a v2 prompt during a run) [2043.30ms]
+ 0 pass
+ 4 fail
+Ran 4 tests across 1 file. [8.52s]
+----
+Negative control: a goal command sent as a prompt never joins the open prompt
+Tests: goal-first-turn overtake: Goal command sent as a new prompt overtakes a waiting message
+HEAD: 837eaea129
+Source change (undone afterwards):
+--- a/packages/coding-agent/src/modes/acp/acp-surface-v1.ts
++++ b/packages/coding-agent/src/modes/acp/acp-surface-v1.ts
+@@ -166,5 +166,5 @@ export class AcpSurfaceV1 implements AcpSurface<AcpWireV1> {
+ 			const start = async (input: ClientInput): Promise<void> => {
+ 				const open = record.promptTurn;
+-				if (dispatched || !open || open.settled || !record.inputs.firstTurnOutstanding) {
++				if (dispatched || !open || !open.settled || !record.inputs.firstTurnOutstanding) {
+ 					await started.promise;
+ 					return;
+
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-v2.test.ts -t "goal-first-turn overtake: Goal command sent as a new prompt overtakes a waiting message"
+exit code: 1
+
+error: timed out waiting for the later command's effect while the image is prepared
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2242:18)
+(fail) goal commands > goal-first-turn > goal-first-turn overtake: Goal command sent as a new prompt overtakes a waiting message (/goal pause) [2053.57ms]
+error: timed out waiting for the later command's effect while the image is prepared
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2242:18)
+(fail) goal commands > goal-first-turn > goal-first-turn overtake: Goal command sent as a new prompt overtakes a waiting message (/goal set Ship feature Z) [2019.91ms]
+ 0 pass
+ 2 fail
+Ran 2 tests across 1 file. [4.46s]

@@ -1,0 +1,89 @@
+Negative control: a waiting input starts at once although a first turn is outstanding
+Tests: goal-first-turn order: Message after an objective
+HEAD: 837eaea129
+Source change (undone afterwards):
+--- a/packages/coding-agent/src/modes/acp/acp-foreground.ts
++++ b/packages/coding-agent/src/modes/acp/acp-foreground.ts
+@@ -128,5 +128,5 @@ export class ClientInputQueue {
+ 	async #advance(): Promise<void> {
+ 		if (this.#running) return;
+-		const next = this.#firstTurns.size > 0 ? this.#waiting.findIndex(input => input.goal) : 0;
++		const next = 0;
+ 		const [input] = next < 0 ? [] : this.#waiting.splice(next, 1);
+ 		if (!input) return;
+
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-v2.test.ts -t "goal-first-turn order: Message after an objective"
+exit code: 1
+
+(pass) goal commands > goal-first-turn > goal-first-turn order: Message after an objective (a v1 prompt) [64.50ms]
+error: expect(received).toEqual(expected)
+  [
+    "hi",
+-   "Ship feature Y",
+    "guidance",
++   "Ship feature Y",
+  ]
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2110:26)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn order: Message after an objective (a v1 steer) [15.12ms]
+error: expect(received).toEqual(expected)
+  [
+-   "Ship feature Y",
+    "guidance",
++   "Ship feature Y",
+  ]
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2110:26)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn order: Message after an objective (a v2 prompt) [189.86ms]
+error: expect(received).toEqual(expected)
+  [
+    "hi",
+-   "Ship feature Y",
+    "guidance",
++   "Ship feature Y",
+  ]
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2110:26)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn order: Message after an objective (a v2 prompt during a run) [18.38ms]
+ 1 pass
+ 3 fail
+Ran 4 tests across 1 file. [638.00ms]
+----
+Negative control: a message does not wait for an earlier waiting message
+Tests: goal-first-turn order: Message sent while earlier input still waits
+HEAD: 837eaea129
+Source change (undone afterwards):
+--- a/packages/coding-agent/src/modes/acp/acp-foreground.ts
++++ b/packages/coding-agent/src/modes/acp/acp-foreground.ts
+@@ -58,5 +58,5 @@ export class ClientInputQueue {
+ 	/** Whether a steered message sent now has to wait. */
+ 	get messageMustWait(): boolean {
+-		return this.goalPending || this.#running?.message === true || this.#waiting.some(input => input.message);
++		return this.goalPending;
+ 	}
+ 
+
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-v2.test.ts -t "goal-first-turn order: Message sent while earlier input still waits"
+exit code: 1
+
+error: expect(received).toEqual(expected)
+  [
+    "hi",
+    "Ship feature Y",
+-   "guidance",
+    "more",
++   "guidance",
+  ]
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2179:26)
+(fail) goal commands > goal-first-turn > goal-first-turn order: Message sent while earlier input still waits [164.54ms]
+ 0 pass
+ 1 fail
+Ran 1 test across 1 file. [551.00ms]

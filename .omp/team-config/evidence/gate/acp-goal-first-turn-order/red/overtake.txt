@@ -1,0 +1,71 @@
+RED: goal-first-turn overtake, the committed tests of 837eaea129 on the code before the change
+Source under packages/coding-agent/src: equal to 7e3cf6885d (tree 020b115bb6)
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-v2.test.ts -t "goal-first-turn overtake:"
+exit code: 1
+Baseline-pass, guarding behaviour that held before; each fails in control-baseline.txt with the code it guards removed:
+  goal-first-turn overtake: Pause overtakes a waiting message (a v1 prompt)
+  goal-first-turn overtake: Pause overtakes a waiting message (a v1 steer)
+  goal-first-turn overtake: Pause overtakes a waiting message (a v2 prompt)
+  goal-first-turn overtake: Replacement overtakes a waiting message (a v1 prompt)
+
+(pass) goal commands > goal-first-turn > goal-first-turn overtake: Pause overtakes a waiting message (a v1 prompt) [58.21ms]
+(pass) goal commands > goal-first-turn > goal-first-turn overtake: Pause overtakes a waiting message (a v1 steer) [15.12ms]
+(pass) goal commands > goal-first-turn > goal-first-turn overtake: Pause overtakes a waiting message (a v2 prompt) [185.96ms]
+error: timed out waiting for the pause while the image is prepared
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2203:17)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn overtake: Pause overtakes a waiting message (a v2 prompt during a run) [2021.67ms]
+(pass) goal commands > goal-first-turn > goal-first-turn overtake: Replacement overtakes a waiting message (a v1 prompt) [17.26ms]
+error: expect(received).toEqual(expected)
+  [
+    "hi",
+-   "Ship feature Z",
+    "guidance",
++   "Ship feature Z",
+  ]
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2230:26)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn overtake: Replacement overtakes a waiting message (a v1 steer) [13.26ms]
+error: expect(received).toEqual(expected)
+  [
+-   "Ship feature Z",
+    "guidance",
++   "Ship feature Z",
+  ]
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2230:26)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn overtake: Replacement overtakes a waiting message (a v2 prompt) [19.04ms]
+error: timed out waiting for the replacement while the image is prepared
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2220:17)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn overtake: Replacement overtakes a waiting message (a v2 prompt during a run) [2013.95ms]
+error: timed out waiting for the later command's effect while the image is prepared
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2242:18)
+(fail) goal commands > goal-first-turn > goal-first-turn overtake: Goal command sent as a new prompt overtakes a waiting message (/goal pause) [2013.94ms]
+error: timed out waiting for the later command's effect while the image is prepared
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2242:18)
+(fail) goal commands > goal-first-turn > goal-first-turn overtake: Goal command sent as a new prompt overtakes a waiting message (/goal set Ship feature Z) [2018.51ms]
+error: expect(received).toMatchObject(expected)
+-   "objective": "Ship feature Z",
++   "createdAt": 1798199070885,
++   "id": "16028e682955414a",
++   "objective": "Ship feature Y",
+    "status": "paused",
++   "timeUsedSeconds": 0,
++   "tokenBudget": undefined,
++   "tokensUsed": 0,
++   "updatedAt": 1798199070886,
+- Expected  - 1
++ Received  + 7
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2272:45)
+(fail) goal commands > goal-first-turn > goal-first-turn overtake: Steered goal command follows one sent as a new prompt [16.43ms]
+error: timed out waiting for the pause while the image is prepared
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2288:17)
+(fail) goal commands > goal-first-turn > goal-first-turn overtake: Goal command sent as a new prompt while an earlier one still waits [2018.40ms]
+ 4 pass
+ 8 fail
+Ran 12 tests across 1 file. [10.75s]

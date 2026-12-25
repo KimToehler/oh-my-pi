@@ -1,0 +1,79 @@
+RED: goal-first-turn stop, the committed tests of 837eaea129 on the code before the change
+Source under packages/coding-agent/src: equal to 7e3cf6885d (tree 020b115bb6)
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-v2.test.ts -t "goal-first-turn stop:"
+exit code: 1
+Baseline-pass, guarding behaviour that held before; each fails in control-baseline.txt with the code it guards removed:
+  goal-first-turn stop: Stop while a message waits (a v2 prompt during a run)
+  goal-first-turn stop: Session closed while a message waits (a v2 prompt during a run)
+
+error: expect(received).toMatchObject(expected)
+-   "outcome": "failed",
++   "outcome": "injected",
++   "queue": "steering",
+- Expected  - 1
++ Received  + 2
+      at notDelivered (packages/coding-agent/test/acp-v2.test.ts:2048:54)
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2309:4)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn stop: Stop while a message waits (a v1 prompt) [46.71ms]
+error: expect(received).toMatchObject(expected)
+-   "outcome": "failed",
++   "outcome": "injected",
++   "queue": "steering",
+- Expected  - 1
++ Received  + 2
+      at notDelivered (packages/coding-agent/test/acp-v2.test.ts:2048:54)
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2309:4)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn stop: Stop while a message waits (a v1 steer) [24.43ms]
+error: expect(received).toBe(expected)
+Expected: -32800
+Received: undefined
+      at notDelivered (packages/coding-agent/test/acp-v2.test.ts:2049:37)
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2309:4)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn stop: Stop while a message waits (a v2 prompt) [179.38ms]
+(pass) goal commands > goal-first-turn > goal-first-turn stop: Stop while a message waits (a v2 prompt during a run) [31.77ms]
+error: expect(received).toMatchObject(expected)
+-   "outcome": "failed",
++   "outcome": "injected",
++   "queue": "steering",
+- Expected  - 1
++ Received  + 2
+      at notDelivered (packages/coding-agent/test/acp-v2.test.ts:2048:54)
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2337:4)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn stop: Session closed while a message waits (a v1 prompt) [9.97ms]
+error: expect(received).toMatchObject(expected)
+-   "outcome": "failed",
++   "outcome": "injected",
++   "queue": "steering",
+- Expected  - 1
++ Received  + 2
+      at notDelivered (packages/coding-agent/test/acp-v2.test.ts:2048:54)
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2337:4)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn stop: Session closed while a message waits (a v1 steer) [11.88ms]
+error: expect(received).toBe(expected)
+Expected: -32800
+Received: undefined
+      at notDelivered (packages/coding-agent/test/acp-v2.test.ts:2049:37)
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2337:4)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn stop: Session closed while a message waits (a v2 prompt) [17.06ms]
+(pass) goal commands > goal-first-turn > goal-first-turn stop: Session closed while a message waits (a v2 prompt during a run) [11.76ms]
+error: timed out waiting for the message's answer
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1974:15)
+(fail) goal commands > goal-first-turn > goal-first-turn stop: Stop while a message waits for the plan model switch [23008.10ms]
+error: expect(received).toMatchObject(expected)
+-   "outcome": "failed",
++   "outcome": "injected",
++   "queue": "steering",
+- Expected  - 1
++ Received  + 2
+      at notDelivered (packages/coding-agent/test/acp-v2.test.ts:2048:54)
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2376:4)
+(fail) goal commands > goal-first-turn > goal-first-turn stop: New prompt replaces the running turn while a message waits [17.75ms]
+ 2 pass
+ 8 fail
+Ran 10 tests across 1 file. [23.73s]

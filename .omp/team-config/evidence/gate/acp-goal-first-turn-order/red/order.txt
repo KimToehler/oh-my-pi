@@ -1,0 +1,201 @@
+RED: goal-first-turn order, the committed tests of 837eaea129 on the code before the change
+Source under packages/coding-agent/src: equal to 7e3cf6885d (tree 020b115bb6)
+$ env -u NODE_ENV bun test packages/coding-agent/test/acp-v2.test.ts -t "goal-first-turn order:"
+exit code: 1
+Baseline-pass, guarding behaviour that held before; each fails in control-baseline.txt with the code it guards removed:
+  goal-first-turn order: Message after an objective (a v1 prompt)
+  goal-first-turn order: Message after an interview (a v1 prompt)
+  goal-first-turn order: Skill after an objective (a v1 prompt)
+
+(pass) goal commands > goal-first-turn > goal-first-turn order: Message after an objective (a v1 prompt) [59.77ms]
+error: expect(received).toEqual(expected)
+  [
+    "hi",
+-   "Ship feature Y",
+    "guidance",
++   "Ship feature Y",
+  ]
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2110:26)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn order: Message after an objective (a v1 steer) [15.11ms]
+error: expect(received).toEqual(expected)
+  [
+-   "Ship feature Y",
+    "guidance",
++   "Ship feature Y",
+  ]
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2110:26)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn order: Message after an objective (a v2 prompt) [191.52ms]
+error: expect(received).toEqual(expected)
+  [
+    "hi",
+-   "Ship feature Y",
+    "guidance",
++   "Ship feature Y",
+  ]
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2110:26)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn order: Message after an objective (a v2 prompt during a run) [21.57ms]
+(pass) goal commands > goal-first-turn > goal-first-turn order: Message after an interview (a v1 prompt) [11.20ms]
+error: expect(received).toEqual(expected)
+  [
+    "hi",
+-   "interview",
+    "guidance",
++   "interview",
+  ]
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2122:26)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn order: Message after an interview (a v1 steer) [11.21ms]
+error: expect(received).toEqual(expected)
+  [
+-   "interview",
+    "guidance",
++   "interview",
+  ]
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2122:26)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn order: Message after an interview (a v2 prompt) [16.11ms]
+error: expect(received).toEqual(expected)
+  [
+    "hi",
+-   "interview",
+    "guidance",
++   "interview",
+  ]
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2122:26)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn order: Message after an interview (a v2 prompt during a run) [18.14ms]
+(pass) goal commands > goal-first-turn > goal-first-turn order: Skill after an objective (a v1 prompt) [15.08ms]
+error: expect(received).toEqual(expected)
+  [
+    "hi",
+-   "Ship feature Y",
+    "/skill:myskill go",
++   "Ship feature Y",
+  ]
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2133:26)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn order: Skill after an objective (a v1 steer) [16.02ms]
+error: expect(received).toEqual(expected)
+  [
+-   "Ship feature Y",
+    "skill",
++   "Ship feature Y",
+  ]
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2133:26)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn order: Skill after an objective (a v2 prompt) [20.27ms]
+error: expect(received).toEqual(expected)
+  [
+    "hi",
+-   "Ship feature Y",
+    "skill",
++   "Ship feature Y",
+  ]
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2133:26)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn order: Skill after an objective (a v2 prompt during a run) [26.80ms]
+error: expect(received).toEqual(expected)
+  [
+-   true,
++   false,
+  ]
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2148:17)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn order: Extension command after an objective (a v2 prompt) [23.21ms]
+error: expect(received).toEqual(expected)
+  [
+-   true,
++   false,
+  ]
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2148:17)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn order: Extension command after an objective (a v2 prompt during a run) [21.61ms]
+error: expect(received).toEqual(expected)
+  [
+-   true,
++   false,
+  ]
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2164:24)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn order: Compact and a message after an objective (a v1 prompt) [19.96ms]
+error: expect(received).toEqual(expected)
+  [
+    "hi",
+-   "Ship feature Y",
+    "guidance",
++   "Ship feature Y",
+  ]
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2165:26)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn order: Compact and a message after an objective (a v1 steer) [115.99ms]
+error: expect(received).toEqual(expected)
+  [
+-   true,
++   false,
+  ]
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2164:24)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn order: Compact and a message after an objective (a v2 prompt) [15.19ms]
+error: expect(received).toEqual(expected)
+  [
+    "hi",
+-   "Ship feature Y",
+    "guidance",
++   "Ship feature Y",
+  ]
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2165:26)
+      at async <anonymous> (packages/coding-agent/test/acp-v2.test.ts:1968:92)
+(fail) goal commands > goal-first-turn > goal-first-turn order: Compact and a message after an objective (a v2 prompt during a run) [116.01ms]
+error: expect(received).toEqual(expected)
+  [
+    "hi",
+-   "Ship feature Y",
+    "guidance",
++   "Ship feature Y",
+    "more",
+  ]
+- Expected  - 1
++ Received  + 1
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2179:26)
+(fail) goal commands > goal-first-turn > goal-first-turn order: Message sent while earlier input still waits [117.20ms]
+error: expect(received).toBe(expected)
+Expected: 1
+Received: 2
+      at <anonymous> (packages/coding-agent/test/acp-v2.test.ts:2188:27)
+(fail) goal commands > goal-first-turn > goal-first-turn order: Goal command waits for the open prompt to end [11.66ms]
+ 3 pass
+ 17 fail
+Ran 20 tests across 1 file. [1201.00ms]
