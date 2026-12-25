@@ -10,7 +10,7 @@ A goal command's objective is submitted through `session.prompt`, which prepares
 - `#runBuiltin` waits for `goalPromptsSettled()`, which orders builtins sent as v2 prompts.
 - `record.promptQueue` orders v2 prompts until the previous one's outcome. For a goal command the outcome is `command`, reported when the command starts, so the next prompt overtakes the first turn.
 
-An ordinary message, a skill or an extension command passes all three. A prototype of the design below, without the rule for a message behind earlier messages in D1, ran 148 combinations of ways in, follow-ups and failures correctly, and 1902 existing tests with the one amendment under "Preserved behaviour".
+An ordinary message, a skill or an extension command passes all three. A prototype of the design below ran 166 combinations of ways in, follow-ups and failures correctly, and 1902 existing tests with the one amendment under "Preserved behaviour".
 
 ## Goals / Non-Goals
 
@@ -31,12 +31,14 @@ An ordinary message, a skill or an extension command passes all three. A prototy
 
 **D1: One queue per session.** `ClientInputQueue` in `acp-foreground.ts` replaces `SteeredCommandQueue` and hangs on the session record (`record.inputs`), not on a foreground work, because input behind a goal command can arrive before a foreground exists or after it ended. Entries start one at a time in arrival order. While a first turn is outstanding only the first waiting goal command may start; it may have to withdraw that turn. An entry says two things about itself: whether it is a goal command, and whether the open foreground must stay open for it (D4). `goalPending` answers whether a goal command waits, runs, or has an outstanding first turn. A message steered on v1 must wait while `goalPending` holds or while an earlier message still waits or runs in the queue; otherwise a message sent just after the release would overtake one that is still queued behind a `/compact`. Builtins alone in the queue do not make it wait, so a message steered during a plain `/compact` behaves as today.
 
+A `/goal` sent as v1 `session/prompt` needs a third property. When the open prompt is idle and waits for a background job, the new prompt does not stop it but waits for its end, and a steered message would reach the older prompt first. The goal prompt therefore enters the queue on arrival, as an entry that lasts until its command has started and taken its hold. Such an own-prompt entry needs the open work to end, so it keeps its place: it does not overtake earlier input, no later goal command overtakes it, and nothing behind it holds the open work (D4).
+
 Alternative: extend the three places one by one. Rejected, since that is how the earlier review rounds each found one more open input.
 
 **D2: How long a first turn is outstanding.** Every goal command takes a hold (`holdFirstTurn()`) when it starts, before its first await. It is released, idempotently, when
 
 - the text was queued behind a live run (`onPromptQueued`) or stands in the transcript (`onSubmissionOutcome` with `inserted`),
-- the command finished without a first turn, or
+- the command finished without a first turn: before its prompt waits for quiescence, which counts the hold, or
 - the first turn failed or was dropped, in the order D5 gives.
 
 Not at `onPromptAdmitted`: an abort right after admission, as `/compact` makes, still drops the text. The hold that keeps a goal continuation back keeps its own, earlier release there. An outcome `dropped` does not release by itself, because the prompt is not settled yet at that moment. Passing `onSubmissionOutcome` registers the objective with the session as an ordinary v2 prompt is registered.
@@ -45,17 +47,17 @@ Not at `onPromptAdmitted`: an abort right after admission, as `/compact` makes, 
 
 | Input | v1 | v2 |
 |---|---|---|
-| Goal command | as `session/prompt`: starts as today and takes the hold; steered: entry | entry |
+| Goal command | as `session/prompt`: own-prompt entry (D1) beside the existing `promptQueue`; steered: entry | entry |
 | Builtin command | steered: entry, answered `injected` at once as today | entry, answered when it starts |
 | Message, skill, extension command | steered: entry only while D1 says it must wait, answered after it was handed over; otherwise straight into the turn as today | entry |
 | Mode or configuration change, close | never waits | never waits |
 | Stop | D6 | D6 |
 
-A v1 `session/prompt` needs no entry: during a running turn it counts as a Stop, and otherwise it waits for the previous prompt's end. The slot is taken and the command started without an await in between, so no steered input can slip in before the hold. A v1 message that waited looks at the open prompt again when it starts, because that prompt may have ended.
+Any other v1 `session/prompt` needs no entry: while a turn is streaming it counts as a Stop, and otherwise it waits for the previous prompt's end. The own-prompt entry is resolved when the command has been started, or in `finally` when the prompt never gets that far. An input steered on v1 looks for the open prompt when it starts, not when it arrives: behind an own-prompt entry that is the goal command's prompt. Both kinds of steered input are queued when no prompt is open but a goal command is pending.
 
 On v2 the queue takes over the role of the `promptQueue` chain in `admitPrompt`: an entry lasts until its submission has an outcome. For a skill and for a builtin that leaves a text to submit, that outcome is reported before the text is handed over, so input directly behind them can still overtake that text, as it can today without any goal (Non-Goals). v1 keeps `promptQueue` for `session/prompt`. `isGoalCommand(blocks)` is new in the host interface, so the v2 surface can mark an entry without knowing slash commands. The wait for first turns in `#runBuiltin` goes away.
 
-**D4: Which entries keep a foreground open.** Quiescence counts outstanding first turns and entries steered on v1, which belong to the open prompt. The same holds for `#awaitSteeredBuiltins`, which waited for `work.commands.finished()` and now waits for the v1 entries only. Neither counts v2 entries: such an entry can wait for a plan model switch, that switch waits for the foreground's end, and the end would wait for the entry.
+**D4: Which entries keep a foreground open.** Quiescence counts outstanding first turns and the entries steered on v1 that are ahead of any own-prompt entry; those belong to the open prompt. The same holds for `#awaitSteeredBuiltins`, which waited for `work.commands.finished()` and now waits for the v1 entries only. Neither counts v2 entries: a v2 entry lasts until its text has an outcome, and for a text still queued that outcome can come from the foreground's end, which would then wait for the entry.
 
 **D5: A first turn that does not come.** For a prompt that owns its foreground the order matters, since a steered message is only delivered while the prompt is open:
 
@@ -64,14 +66,15 @@ On v2 the queue takes over the role of the `promptQueue` chain in `admitPrompt`:
 
 The second half of the first case is needed: `/goal pause` runs while the first turn is outstanding and starts the waiter, which would wait for the hold while the hold waits for the end. The prototype hit exactly this. A goal command without its own foreground, or steered, releases once its submission has settled; its prompt is ended by the work it joined.
 
-**D6: Stop.** `cancel()` and `#beginCancelCleanup`, which the v1 implicit cancel and close also use, close the queue and give the record a new one. Closing rejects every entry that has not started with the request-cancelled error; the v1 steering handler turns that into `failed`, or lets it through as an error for the IntelliJ request. An entry already running is stopped by the abort as today. This happens ahead of the early returns in both `cancel()` and `#cancelPromptForClose`, because input can wait while no turn is in flight. A builtin steered on v1 was answered `injected` when it was queued and is dropped without a second answer. Replacing the queue instead of clearing it means an entry that hangs cannot block input sent after the Stop. A goal command dropped this way releases its reservation on the goal actor. A v2 prompt that already runs its entry but still waits for the plan model switch checks its cancellation mark after that wait; a goal command leaves that to its own admission, which reports the reason.
+**D6: Stop.** Three events count as a Stop: `cancel()`, closing the session, and a v1 `session/prompt` that replaces a streaming turn. Each closes the queue and gives the record a new one at the moment it arrives, ahead of the early returns in `cancel()` and `#cancelPromptForClose`, because input can wait while no turn is in flight. `#beginCancelCleanup`, which all three use, does not do it: it also runs later, when a prompt that was already cancelled reaches its slot, and would then drop input sent after the Stop. Closing rejects every entry that has not started with the request-cancelled error; the v1 steering handler turns that into `failed`, or lets it through as an error for the IntelliJ request. An entry already running is stopped by the abort as today. A builtin steered on v1 was answered `injected` when it was queued and is dropped without a second answer. Replacing the queue instead of clearing it means an entry that hangs cannot block input sent after the Stop. A goal command dropped this way releases its reservation on the goal actor. A v2 prompt that already runs its entry but still waits for the plan model switch checks its cancellation mark after that wait; a goal command leaves that to its own admission, which reports the reason.
 
 **D7: No wait can close a circle.** What a goal command that holds the queue may wait for, and why that never waits for the queue:
 
 | It waits for | That waits for |
 |---|---|
 | earlier builtins of the same work | their own run; on v1 a steered one was started from the queue before the goal command, or is a goal command itself |
-| the plan model switch, only on v2 without a foreground | the end of a foreground, and there is none; if one exists the entry skips this wait |
+| the plan model switch, only without a foreground | the session to be idle, which does not depend on the queue |
+| the previous prompt's end, for an own-prompt entry | the entries ahead of it, never those behind it (D4) |
 | the goal actor's lane and the end of a stopped turn | the abort, never quiescence |
 | image preparation | nothing; if it hangs, a Stop replaces the queue |
 
@@ -89,7 +92,7 @@ The other direction, a foreground end that waits for the queue, is limited by D4
 
 - Requirement: acp-goal-command / Input sent after a goal command waits for its first turn
   - Level: integration
-  - Proof: `packages/coding-agent/test/acp-v2.test.ts`, the 19 `goal-first-turn order` tests; RED at `.omp/team-config/evidence/gate/acp-goal-first-turn-order/red/order.txt`
+  - Proof: `packages/coding-agent/test/acp-v2.test.ts`, the 20 `goal-first-turn order` tests; RED at `.omp/team-config/evidence/gate/acp-goal-first-turn-order/red/order.txt`
 - Scenario: acp-goal-command / Input sent after a goal command waits for its first turn / Message after an objective
   - Proof: `packages/coding-agent/test/acp-v2.test.ts`, tests `goal-first-turn order: Message after an objective`, one per way in (v1 prompt, v1 steer, v2 prompt, v2 prompt during a run); RED at `.omp/team-config/evidence/gate/acp-goal-first-turn-order/red/order.txt`
 - Scenario: acp-goal-command / Input sent after a goal command waits for its first turn / Message after an interview
@@ -102,6 +105,8 @@ The other direction, a foreground end that waits for the queue, is limited by D4
   - Proof: `packages/coding-agent/test/acp-v2.test.ts`, tests `goal-first-turn order: Compact and a message after an objective`, one per way in (v1 prompt, v1 steer, v2 prompt, v2 prompt during a run); RED at `.omp/team-config/evidence/gate/acp-goal-first-turn-order/red/order.txt`
 - Scenario: acp-goal-command / Input sent after a goal command waits for its first turn / Message sent while earlier input still waits
   - Proof: `packages/coding-agent/test/acp-v2.test.ts`, test `goal-first-turn order: Message sent while earlier input still waits`, which holds the compaction open; RED or baseline-pass at `.omp/team-config/evidence/gate/acp-goal-first-turn-order/red/order.txt`, and one failing run with the rule for earlier messages removed at `.omp/team-config/evidence/gate/acp-goal-first-turn-order/red/control-order.txt`
+- Scenario: acp-goal-command / Input sent after a goal command waits for its first turn / Goal command waits for the open prompt to end
+  - Proof: `packages/coding-agent/test/acp-v2.test.ts`, test `goal-first-turn order: Goal command waits for the open prompt to end`, over v1 with a background job that the test ends after `guidance` was sent; RED at `.omp/team-config/evidence/gate/acp-goal-first-turn-order/red/order.txt`
 - Scenario: acp-goal-command / Input sent after a goal command waits for its first turn / Negative control
   - Proof: `packages/coding-agent/test/acp-v2.test.ts`, tests `goal-first-turn order: Message after an objective`, run once against the finished code with this mutation: start a waiting input at once although a first turn is outstanding; the failing output is kept at `.omp/team-config/evidence/gate/acp-goal-first-turn-order/red/control-order.txt`
 - Requirement: acp-goal-command / A later goal command overtakes waiting input
@@ -115,13 +120,15 @@ The other direction, a foreground end that waits for the queue, is limited by D4
   - Proof: `packages/coding-agent/test/acp-v2.test.ts`, tests `goal-first-turn overtake: Pause overtakes a waiting message`, run once against the finished code with this mutation: let a goal command wait while a first turn is outstanding; the failing output is kept at `.omp/team-config/evidence/gate/acp-goal-first-turn-order/red/control-overtake.txt`
 - Requirement: acp-goal-command / A Stop drops waiting input
   - Level: integration
-  - Proof: `packages/coding-agent/test/acp-v2.test.ts`, the 9 `goal-first-turn stop` tests; RED at `.omp/team-config/evidence/gate/acp-goal-first-turn-order/red/stop.txt`
+  - Proof: `packages/coding-agent/test/acp-v2.test.ts`, the 10 `goal-first-turn stop` tests; RED at `.omp/team-config/evidence/gate/acp-goal-first-turn-order/red/stop.txt`
 - Scenario: acp-goal-command / A Stop drops waiting input / Stop while a message waits
   - Proof: `packages/coding-agent/test/acp-v2.test.ts`, tests `goal-first-turn stop: Stop while a message waits`, one per way in (v1 prompt, v1 steer, v2 prompt, v2 prompt during a run); RED at `.omp/team-config/evidence/gate/acp-goal-first-turn-order/red/stop.txt`
 - Scenario: acp-goal-command / A Stop drops waiting input / Session closed while a message waits
   - Proof: `packages/coding-agent/test/acp-v2.test.ts`, tests `goal-first-turn stop: Session closed while a message waits`, one per way in (v1 prompt, v1 steer, v2 prompt, v2 prompt during a run); RED at `.omp/team-config/evidence/gate/acp-goal-first-turn-order/red/stop.txt`
 - Scenario: acp-goal-command / A Stop drops waiting input / Stop while a message waits for the plan model switch
   - Proof: `packages/coding-agent/test/acp-v2.test.ts`, test `goal-first-turn stop: Stop while a message waits for the plan model switch`; RED at `.omp/team-config/evidence/gate/acp-goal-first-turn-order/red/stop.txt`
+- Scenario: acp-goal-command / A Stop drops waiting input / New prompt replaces the running turn while a message waits
+  - Proof: `packages/coding-agent/test/acp-v2.test.ts`, test `goal-first-turn stop: New prompt replaces the running turn while a message waits`; RED or baseline-pass at `.omp/team-config/evidence/gate/acp-goal-first-turn-order/red/stop.txt`, and one failing run with only the queue closure in the v1 surface's `admitPrompt` removed at `.omp/team-config/evidence/gate/acp-goal-first-turn-order/red/control-stop.txt`
 - Scenario: acp-goal-command / A Stop drops waiting input / Negative control
   - Proof: `packages/coding-agent/test/acp-v2.test.ts`, tests `goal-first-turn stop: Stop while a message waits`, run once against the finished code with this mutation: leave the waiting input in place on a Stop; the failing output is kept at `.omp/team-config/evidence/gate/acp-goal-first-turn-order/red/control-stop.txt`
 - Requirement: acp-goal-command / Waiting input goes on when the first turn does not come

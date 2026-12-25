@@ -26,7 +26,7 @@ None. The requirements of `acp-goal-command` stay valid; this change only adds t
 
 ## Impact
 
-- `packages/coding-agent/src/modes/acp/`: `acp-foreground.ts` (the queue), `acp-agent.ts` (goal commands, steering, Stop), `acp-surface.ts` (host interface) and `acp-surface-v2.ts` (prompt admission). `acp-goal.ts`, `acp-surface-v1.ts`, the session and the goal controller do not change.
+- `packages/coding-agent/src/modes/acp/`: `acp-foreground.ts` (the queue), `acp-agent.ts` (goal commands, steering, Stop), `acp-surface.ts` (host interface), `acp-surface-v1.ts` and `acp-surface-v2.ts` (prompt admission). `acp-goal.ts`, the session and the goal controller do not change.
 - No protocol message changes. Answers to input sent behind a goal command can come later than before, and can be `failed` or the cancellation error after a Stop.
 - Tests in `packages/coding-agent/test/acp-v2.test.ts`. Three existing tests there wait for the reply to `/compact` before they let the image finish, and must stop doing so.
 - `packages/coding-agent/CHANGELOG.md`: the unreleased line about `/goal` over ACP covers it, because the commands are not released yet.

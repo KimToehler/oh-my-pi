@@ -34,6 +34,11 @@ Whatever a client sends into a session after a goal command SHALL take effect on
 - **WHEN** a v1 client steers `/goal set Ship feature Y` with an image, `/compact` and the message `guidance`, and steers the message `more` once the objective has its place but the compaction still runs
 - **THEN** the model receives `guidance` before `more`
 
+#### Scenario: Goal command waits for the open prompt to end
+
+- **WHEN** a v1 client's prompt is still open because it waits for a background job, and the client sends `/goal set Ship feature Y` as a new prompt and then steers the message `guidance`
+- **THEN** the older prompt ends once its job is done and does not receive `guidance`, and the model receives `Ship feature Y` first and `guidance` after it
+
 #### Scenario: Negative control
 
 - **WHEN** a message sent after a goal command starts as soon as it arrives
@@ -76,6 +81,11 @@ Input that has not started when a Stop arrives, or when the session is closed, S
 
 - **WHEN** a v2 client sends the message `guidance` while the session still switches its model for Plan, and then Stop
 - **THEN** `guidance` is answered with the cancellation error and never reaches the model
+
+#### Scenario: New prompt replaces the running turn while a message waits
+
+- **WHEN** a v1 client steers `/goal set Ship feature Y` with an image that is still being prepared into a running turn, then the message `guidance`, and then sends the prompt `what is the state?` without a Stop of its own
+- **THEN** `guidance` is answered `failed`, neither `Ship feature Y` nor `guidance` ever reaches the model, and the new prompt is answered normally
 
 #### Scenario: Negative control
 
