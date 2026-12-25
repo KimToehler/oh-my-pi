@@ -8,6 +8,7 @@
 
 ### Added
 
+- Added `LRUCache.entries()` ([#24267](https://github.com/can1357/oh-my-pi/pull/24267) by [@Xytronix](https://github.com/Xytronix))
 - ACP `responseWritten()` lets a request handler wait until its response frame (single or batched) has been written, and `inBatch()` tells whether it answers a JSON-RPC batch entry
 
 ### Fixed
