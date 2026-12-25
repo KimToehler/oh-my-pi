@@ -2,7 +2,7 @@
 
 Real run: `.omp/team-config/evidence/gate/acp-goal-command/f1/min-happy.md`.
 
-Tests `goal-command objective: <scenario>`, passing run at 319e323ff450c92d3e11abd3d721716a3bc35e1e:
+Tests `goal-command objective: <scenario>`, passing run at 56fa41d0d866e81c1a2622e7703d4dcf051812da:
 
 | Scenario | Run without the code | What it shows | Passing run |
 |---|---|---|---|
