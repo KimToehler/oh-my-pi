@@ -144,6 +144,8 @@ const GENERIC_ABORT_MAX_RETRIES = 2;
 const SIBLING_UNBLOCK_BUFFER_MS = 1_000;
 /** Bounds best-effort usage-limit bookkeeping so a stalled report or sibling probe cannot hold the terminal agent_end event. */
 const USAGE_LIMIT_BOOKKEEPING_TIMEOUT_MS = 3_000;
+/** How long a prompt waits for the agent run that is already going. */
+export const PRIOR_RUN_TIMEOUT_MS = 30_000;
 const NON_WHITESPACE_RE = /\S/;
 const USAGE_PREFLIGHT_BLOCKED_PREFIX = "Usage preflight blocked:";
 const STREAM_STALL_ERROR_RE = /stream stall/i;
@@ -4196,12 +4198,20 @@ export class TurnRecovery {
 		}
 	}
 
+	/** Waits for the agent's current run to end; throws when `deadline` has passed. */
+	async waitForPriorRun(deadline: number): Promise<void> {
+		if (Date.now() >= deadline) {
+			throw new Error("Timed out waiting for prior agent run to finish before prompting.");
+		}
+		await this.#host.agent.waitForIdle();
+	}
+
 	async #promptAgentWithIdleRetry(
 		messages: AgentMessage[],
 		options?: { toolChoice?: ToolChoice },
 		onClaimed?: () => void,
 	): Promise<void> {
-		const deadline = Date.now() + 30_000;
+		const deadline = Date.now() + PRIOR_RUN_TIMEOUT_MS;
 		for (;;) {
 			// A claim whose synchronous prefix throws (busy agent, missing
 			// model) returns an already-rejected promise. Probe for that
@@ -4226,10 +4236,7 @@ export class TurnRecovery {
 				if (!(err instanceof AgentBusyError)) {
 					throw err;
 				}
-				if (Date.now() >= deadline) {
-					throw new Error("Timed out waiting for prior agent run to finish before prompting.");
-				}
-				await this.#host.agent.waitForIdle();
+				await this.waitForPriorRun(deadline);
 			}
 		}
 	}

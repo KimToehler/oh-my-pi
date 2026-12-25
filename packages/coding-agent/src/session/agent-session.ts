@@ -280,7 +280,6 @@ import { agentMesh } from "../irc/mesh";
 import type { JobWidgetEntry } from "../tools/details/job-widget";
 import type { DaemonCompletionEvent } from "../daemon/protocol";
 import { MEMORY_RECALL_CHANGES_MESSAGE_TYPE } from "../memory-backend/recall-entry";
-import type { MemoryPromptPreparation } from "../memory-backend/types";
 import { shutdownMnemopiEmbedClient } from "../mnemopi/embed-client";
 import { getMnemopiSessionState, type MnemopiSessionState, setMnemopiSessionState } from "../mnemopi/state";
 import { MAGIC_KEYWORDS, type MagicKeywordContext, type MagicKeywordId } from "../modes/magic-keywords";
@@ -755,7 +754,7 @@ import {
 import { resolveWebsocketPreference } from "./settings-stream-fn";
 import { ToolChoiceQueue } from "./tool-choice-queue";
 import { planTurnPersistence, sameMessageContent, sessionMessagePersistenceKey } from "./turn-persistence";
-import { type TextOutputSink, TurnRecovery, type TurnRecoveryHost } from "./turn-recovery";
+import { PRIOR_RUN_TIMEOUT_MS, type TextOutputSink, TurnRecovery, type TurnRecoveryHost } from "./turn-recovery";
 import { type IdleDelivery, YieldQueue, yieldQueueStaleMessage } from "./yield-queue";
 
 export * from "./agent-session-events";
@@ -1909,13 +1908,6 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 	#pendingMCPDiscovery: Promise<void> | (() => Promise<void>) | undefined;
 	/** Whether a tool name belongs to an MCP server still in its startup connect (its mount is no change). */
 	#mcpStartupMount: ((toolName: string) => boolean) | undefined;
-	/**
-	 * The memory backend's notice of a turn that was withdrawn after its preparation was committed. The backend
-	 * reports a changed recall once per session, so the next turn carries the notice instead.
-	 */
-	#undeliveredMemoryNotice:
-		| { notice: NonNullable<MemoryPromptPreparation["notice"]>; sessionGeneration: number }
-		| undefined;
 	/**
 	 * Startup-deferred extensions (see `startup-deferral.ts`): the loader binding
 	 * them into this session, then its in-flight run once started. Submissions and
@@ -12849,8 +12841,8 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 	): Promise<
 		QueuedMessagePreparation & {
 			toolCommandDelivery: ToolCommandPromptDelivery;
-			/** The memory backend's notice among the messages `commit` returns. */
-			memoryNotice?: MemoryPromptPreparation["notice"];
+			/** Tells the memory backend that the committed turn never reached the model. */
+			withdraw?: () => void;
 		}
 	> {
 		const sessionGeneration = this.#sessionGeneration;
@@ -12904,16 +12896,12 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 			};
 			if (!overrideIsCurrent()) continue;
 			const messages: AgentMessage[] = [];
-			const undelivered = this.#undeliveredMemoryNotice;
-			const memoryNotice =
-				basePreparation.memoryNotice ??
-				(undelivered?.sessionGeneration === sessionGeneration ? undelivered.notice : undefined);
-			if (memoryNotice) {
+			if (basePreparation.memoryNotice) {
 				messages.push({
 					role: "custom",
 					customType: MEMORY_RECALL_CHANGES_MESSAGE_TYPE,
-					content: memoryNotice.content,
-					details: memoryNotice.details,
+					content: basePreparation.memoryNotice.content,
+					details: basePreparation.memoryNotice.details,
 					display: false,
 					attribution: "agent",
 					timestamp: Date.now(),
@@ -12947,12 +12935,11 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 			logger.debug("Agent start prepared", { origin, attempts: attempt + 1, ...laps.record() });
 			return {
 				toolCommandDelivery: toolCommandPromptDelivery(basePreparation.systemPrompt, result?.systemPrompt),
-				memoryNotice,
+				withdraw: basePreparation.withdraw,
 				commit: () => {
 					// No await may separate ownership validation from publishing memory and policy.
 					if (!isCurrent() || !overrideIsCurrent()) return undefined;
 					if (basePreparation.commit?.() === false) return undefined;
-					if (memoryNotice) this.#undeliveredMemoryNotice = undefined;
 					this.#noteTurnSystemPromptOverride(result?.systemPrompt);
 					if (result?.systemPrompt !== undefined) {
 						this.#tools.setTurnSystemPromptOverride(result.systemPrompt, basePreparation.systemPrompt);
@@ -13218,16 +13205,20 @@ export class AgentSession implements SettingsScope, AgentViewSession {
 			if (this.#promptGeneration !== generation) {
 				return false;
 			}
+			// Another turn may have claimed the agent during the setup. Wait for its end while the caller can still
+			// withdraw the prompt; the dispatch below would wait without asking again.
+			const idleDeadline = Date.now() + PRIOR_RUN_TIMEOUT_MS;
+			while (options?.canSubmit && this.agent.state.isStreaming) {
+				await this.#recovery.waitForPriorRun(idleDeadline);
+				if (this.#promptGeneration !== generation) {
+					return false;
+				}
+			}
 			// Synchronous from here to dispatch: the caller cannot withdraw the prompt after this.
 			if (options?.canSubmit?.() === false) {
 				// Only this prompt is called off; what was to accompany it goes with the next one.
 				this.#pendingNextTurnMessages = [...nextTurnMessages, ...this.#pendingNextTurnMessages];
-				if (preparation.memoryNotice) {
-					this.#undeliveredMemoryNotice = {
-						notice: preparation.memoryNotice,
-						sessionGeneration: this.#sessionGeneration,
-					};
-				}
+				preparation.withdraw?.();
 				return false;
 			}
 			if (autoPrewalk) {

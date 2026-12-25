@@ -279,6 +279,8 @@ export class MnemopiSessionState implements MnemopiSessionStateApi {
 	/** Load of the retained-turn cursor from the retain bank; cleared when the conversation changes. */
 	#retentionCursor: Promise<void> | undefined;
 	#recallGeneration = 0;
+	/** The turn that carried the reused recall's change report was called off; the next prompt reports it. */
+	#changesUndelivered = false;
 	readonly #automaticRecallJudge?: Pick<ChainJudge, "withCandidate">;
 	readonly #automaticRecallTimeoutMs: number;
 
@@ -352,6 +354,7 @@ export class MnemopiSessionState implements MnemopiSessionStateApi {
 		this.lastRetainedTurn = 0;
 		this.#retentionCursor = undefined;
 		this.hasRecalledForFirstTurn = false;
+		this.#changesUndelivered = false;
 		this.lastRecallSnippet = undefined;
 	}
 
@@ -790,7 +793,7 @@ export class MnemopiSessionState implements MnemopiSessionStateApi {
 		signal?: AbortSignal,
 		budget: (block: string) => string = block => this.budgetRecallBlock(block),
 	): Promise<MemoryPromptPreparation | undefined> {
-		if (!this.config.autoRecall || this.hasRecalledForFirstTurn) return undefined;
+		if (!this.config.autoRecall || (this.hasRecalledForFirstTurn && !this.#changesUndelivered)) return undefined;
 		const latestPrompt = promptText.trim();
 		if (!latestPrompt) return undefined;
 		const generation = ++this.#recallGeneration;
@@ -803,12 +806,16 @@ export class MnemopiSessionState implements MnemopiSessionStateApi {
 			// change for the next resume to report.
 			const changes = await this.#recallChanges(persisted.memories, persisted.query);
 			return {
-				context: persisted.text || undefined,
+				// A withdrawn turn left the block in the system prompt; only its report is due.
+				context: this.#changesUndelivered ? undefined : persisted.text || undefined,
 				notice: changes && {
 					content: changes.content,
 					details: { scope, memories: changes.memories } satisfies MemoryRecallChangesDetails,
 				},
 				commit: () => this.#commitRecall(generation, persisted.text, undefined),
+				withdraw: () => {
+					if (changes && this.#recallGeneration === generation) this.#changesUndelivered = true;
+				},
 			};
 		}
 		const truncated = withLoopPhase("mnemopi.recall", () => {
@@ -837,6 +844,7 @@ export class MnemopiSessionState implements MnemopiSessionStateApi {
 	#commitRecall(generation: number, text: string, record: PersistedRecall | undefined): boolean {
 		if (this.#recallGeneration !== generation) return false;
 		this.hasRecalledForFirstTurn = true;
+		this.#changesUndelivered = false;
 		if (text) this.lastRecallSnippet = text;
 		if (record) persistRecall(this.session.sessionManager, getMnemopiRecallScope(this.config), record);
 		return true;

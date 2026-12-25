@@ -2456,7 +2456,11 @@ describe("goal commands", () => {
 		// ---- startup ----
 
 		/** Send the objective to an idle session, then `guidance`, and stop while the objective's turn starts up. */
-		async function beginStartup(entry: Entry, duringFirstRun?: (session: AgentSession) => Promise<unknown>) {
+		async function beginStartup(
+			entry: Entry,
+			options: { duringFirstRun?: (session: AgentSession) => Promise<unknown>; hold?: number[] } = {},
+		) {
+			const { duringFirstRun } = options;
 			const { protocol } = ENTRIES[entry];
 			const entered = Promise.withResolvers<void>();
 			const gate = Promise.withResolvers<void>();
@@ -2464,10 +2468,11 @@ describe("goal commands", () => {
 			let holdStart = !duringFirstRun;
 			const onTurnStart = async () => {
 				if (!holdStart) return;
+				holdStart = false;
 				entered.resolve();
 				await gate.promise;
 			};
-			const hold = duringFirstRun ? [0] : [];
+			const hold = options.hold ?? (duringFirstRun ? [0] : []);
 			const started = await (protocol === "v1" ? startRealV1 : startReal)({ onTurnStart, hold });
 			const { rig, client, sessionId, session } = started;
 			if (duringFirstRun) {
@@ -2502,26 +2507,43 @@ describe("goal commands", () => {
 				await eventLoopTurns(40);
 				return response;
 			};
-			return { ...started, protocol, send, finish };
+			return { ...started, protocol, send, finish, startTurn: gate.resolve };
 		}
 
-		each("startup: Pause while the first turn starts", IDLE_ENTRIES, async entry => {
-			// Only the objective is called off: what was to accompany its turn still reaches the model, once.
-			const NOTE = "a note for the next turn";
-			const MEMORY_CHANGE = "A recalled memory changed.";
-			// A backend reports a changed recall once per session, when the prompt that carries it is committed.
+		const MEMORY_CHANGE = "A recalled memory changed.";
+
+		/** A memory backend with a changed recall to report. It does so once, when the prompt that carries it is committed. */
+		function reportMemoryChange() {
 			let reported = false;
 			vi.spyOn(memoryBackend, "resolveMemoryBackend").mockResolvedValue({
 				...offBackend,
 				async beforeAgentStartPrompt(_session, prompt) {
 					if (reported || prompt === "hi") return undefined;
-					const notice = { content: MEMORY_CHANGE, details: { scope: "test", memories: [] } };
-					return { notice, commit: () => (reported = true) };
+					return {
+						notice: { content: MEMORY_CHANGE, details: { scope: "test", memories: [] } },
+						commit: () => (reported = true),
+						withdraw: () => {
+							reported = false;
+						},
+					};
 				},
 			});
-			const { rig, client, sessionId, session, send, finish } = await beginStartup(entry, running =>
-				running.sendCustomMessage({ customType: "note", content: NOTE, display: false }, { deliverAs: "nextTurn" }),
-			);
+		}
+
+		/** Everything the model was given with its latest call. */
+		const lastContext = (rig: RealSessionRig) => JSON.stringify(rig.mockCalls.flat().at(-1)?.context.messages);
+
+		each("startup: Pause while the first turn starts", IDLE_ENTRIES, async entry => {
+			// Only the objective is called off: what was to accompany its turn still reaches the model, once.
+			const NOTE = "a note for the next turn";
+			reportMemoryChange();
+			const { rig, client, sessionId, session, send, finish } = await beginStartup(entry, {
+				duringFirstRun: running =>
+					running.sendCustomMessage(
+						{ customType: "note", content: NOTE, display: false },
+						{ deliverAs: "nextTurn" },
+					),
+			});
 			void send("/goal pause");
 			await pauseConfirmed(client);
 			const response = await finish();
@@ -2529,10 +2551,11 @@ describe("goal commands", () => {
 			expect(received(rig)).toEqual(["hi", "guidance"]);
 			expect(userTexts(session)).toEqual(["hi", "guidance"]);
 			expect(session.getGoalModeState()?.goal.status).toBe("paused");
+			expect(lastContext(rig)).toContain(MEMORY_CHANGE);
 
 			resultOf(await within(request(client, sessionId, "more"), "the next prompt"));
 			await client.waitFor(() => received(rig).includes("more") && !session.isStreaming, "the next prompt's turn");
-			const delivered = JSON.stringify(rig.mockCalls.flat().at(-1)?.context.messages);
+			const delivered = lastContext(rig);
 			expect(delivered.split(NOTE)).toHaveLength(2);
 			expect(delivered.split(MEMORY_CHANGE)).toHaveLength(2);
 		});
@@ -2568,6 +2591,41 @@ describe("goal commands", () => {
 			expect(response.error).toBeUndefined();
 			expect(received(rig)).toEqual(["guidance"]);
 			expect(session.getGoalModeState()).toMatchObject({ enabled: false, goal: { status: "paused" } });
+		});
+
+		each("withdrawn: Pause while the first turn waits for another turn to end", IDLE_ENTRIES, async entry => {
+			const { rig, client, session, send, startTurn, finish } = await beginStartup(entry, { hold: [0] });
+			// A turn of the agent's own claims the agent while the objective's turn is set up.
+			session.queueDeferredMessage({
+				role: "custom",
+				customType: "background",
+				content: "background work",
+				display: false,
+				attribution: "agent",
+				timestamp: Date.now(),
+			});
+			await within(rig.gate(0).reached.promise, "the other turn");
+			startTurn();
+			await eventLoopTurns(40);
+			void send("/goal pause");
+			await pauseConfirmed(client);
+			rig.gate(0).release.resolve();
+			const response = await finish();
+			expect(response.error).toBeUndefined();
+			expect(received(rig)).toEqual(["guidance"]);
+			expect(userTexts(session)).toEqual(["guidance"]);
+		});
+
+		each("withdrawn: Memory is switched off before the next turn", IDLE_ENTRIES, async entry => {
+			// What one memory store reported does not reach a turn that runs without it.
+			reportMemoryChange();
+			const { rig, client, send, finish } = await beginStartup(entry);
+			void send("/goal pause");
+			await pauseConfirmed(client);
+			vi.spyOn(memoryBackend, "resolveMemoryBackend").mockResolvedValue(offBackend);
+			await finish();
+			expect(received(rig)).toEqual(["guidance"]);
+			expect(lastContext(rig)).not.toContain(MEMORY_CHANGE);
 		});
 
 		// ---- echo ----

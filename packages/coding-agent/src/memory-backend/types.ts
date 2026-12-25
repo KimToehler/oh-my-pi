@@ -104,6 +104,11 @@ export interface MemoryPromptPreparation {
 	notice?: { content: string; details: unknown };
 	/** Commit synchronously after delivery validation; false rejects lost ownership without state writes. */
 	commit(): boolean;
+	/**
+	 * The committed turn was called off before the model saw it. A backend that reports `notice` only once
+	 * prepares it again for the next prompt.
+	 */
+	withdraw?(): void;
 }
 
 export interface MemoryBackend {
