@@ -1,0 +1,25 @@
+head c2d5225d77d1e2ad85d8351fcc30f831558e9e09, script before the fix from edf37b87f5b1e2d2cec1ed29913e91fd3e0ab3e4
+
+$ bun scripts/install-team-config.ts   # an index after a cfg:// path, script before the fix
+  rule: Read `cfg://computer.enabled[0]`.
+exit 0; agent directory exists: yes
+  added (519): AGENTS.md, agents/architecture-oracle.md, agents/auditor.md, agents/blocker-verifier.md, agents/oracle.md, agents/plan-reviewer.md, commands/opsx-apply.md, commands/opsx-archive.md, com
+
+ok: before the fix it installs
+$ bun scripts/install-team-config.ts   # the same rule, script of the head
+  rule: Read `cfg://computer.enabled[0]`.
+exit 1; agent directory exists: no
+error: The team config names omp settings or setting values omp does not accept, so nothing was installed:
+  agent/rules/qa-probe.md:1 cfg://computer.enabled[0]: Unknown setting: computer.enabled[0]
+
+ok: refused, no agent directory
+ok: the whole path is named
+$ bun scripts/install-team-config.ts   # line selectors of read and a Markdown link
+  rule: Read `cfg://computer.enabled:1-5` and `cfg://computer:raw`.
+  rule: See [cfg://computer.enabled](cfg://computer.enabled).
+exit 0; agent directory exists: yes
+  added (519): AGENTS.md, agents/architecture-oracle.md, agents/auditor.md, agents/blocker-verifier.md, agents/oracle.md, agents/plan-reviewer.md, commands/opsx-apply.md, commands/opsx-archive.md, com
+
+ok: installs
+
+verdict: PASS

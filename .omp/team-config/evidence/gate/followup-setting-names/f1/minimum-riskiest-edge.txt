@@ -1,0 +1,27 @@
+head c2d5225d77d1e2ad85d8351fcc30f831558e9e09, script before the fix from edf37b87f5b1e2d2cec1ed29913e91fd3e0ab3e4
+
+$ bun scripts/install-team-config.ts   # first install
+exit 0; agent directory exists: yes
+  added (518): AGENTS.md, agents/architecture-oracle.md, agents/auditor.md, agents/blocker-verifier.md, agents/oracle.md, agents/plan-reviewer.md, commands/opsx-apply.md, commands/opsx-archive.md, com
+
+ok: installs
+$ bun scripts/install-team-config.ts   # an open bracket, an empty index and a bare colon in code spans, over an installed directory
+  rule: Run `omp config get computer.enabled[`.
+  rule: Read `cfg://computer.enabled[]`.
+  rule: Run `omp config set computer.enabled: true`.
+  rule: Run `omp config get computer.enabled:`.
+exit 1; agent directory exists: yes
+error: The team config names omp settings or setting values omp does not accept, so nothing was installed:
+  agent/rules/qa-probe.md:1 omp config get computer.enabled[: unknown setting
+  agent/rules/qa-probe.md:2 cfg://computer.enabled[]: Unknown setting: computer.enabled[]
+  agent/rules/qa-probe.md:3 omp config set computer.enabled: true: unknown setting
+  agent/rules/qa-probe.md:4 omp config get computer.enabled:: unknown setting
+
+ok: exit status is not 0
+ok: installed directory is byte-identical
+ok: named: qa-probe.md:1 omp config get computer.enabled[: unknown setting
+ok: named: qa-probe.md:2 cfg://computer.enabled[]: Unknown setting
+ok: named: qa-probe.md:3 omp config set computer.enabled: true: unknown setting
+ok: named: qa-probe.md:4 omp config get computer.enabled:: unknown setting
+
+verdict: PASS

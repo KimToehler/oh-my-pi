@@ -1,0 +1,77 @@
+row: requirement-unknown-arguments
+head: 7c95053565ed7eb0150ba69583199549d17d5e93
+$ bun scripts/.f1-base-install.ts --dry-run
+exit: 0
+stdout:
+Team config → <home>/.omp/agent
+  added (518): …
+  seeded (1): config.yml
+
+stderr:
+
+ok: base installs with --dry-run
+$ bun scripts/install-team-config.ts --dry-run
+exit: 2
+stdout:
+
+stderr:
+Unknown option '--dry-run'
+Arguments: --dry-run
+
+Usage: bun scripts/install-team-config.ts [--with-profiles | --help]
+
+Installs the team config of this checkout into the active omp agent directory.
+
+  --with-profiles  also update the default agent directory and every profile that already holds the team config
+  -h, --help       print this text and install nothing
+
+ok: refused --dry-run
+$ bun scripts/install-team-config.ts --with-profiles=false
+exit: 2
+stdout:
+
+stderr:
+Option '--with-profiles' does not take an argument
+Arguments: --with-profiles=false
+
+Usage: bun scripts/install-team-config.ts [--with-profiles | --help]
+
+Installs the team config of this checkout into the active omp agent directory.
+
+  --with-profiles  also update the default agent directory and every profile that already holds the team config
+  -h, --help       print this text and install nothing
+
+ok: refused --with-profiles=false
+$ bun scripts/install-team-config.ts some/dir
+exit: 2
+stdout:
+
+stderr:
+Unexpected argument 'some/dir'. This command does not take positional arguments
+Arguments: some/dir
+
+Usage: bun scripts/install-team-config.ts [--with-profiles | --help]
+
+Installs the team config of this checkout into the active omp agent directory.
+
+  --with-profiles  also update the default agent directory and every profile that already holds the team config
+  -h, --help       print this text and install nothing
+
+ok: refused some/dir
+$ bun scripts/install-team-config.ts --help --dry-run
+exit: 2
+stdout:
+
+stderr:
+Unknown option '--dry-run'
+Arguments: --help --dry-run
+
+Usage: bun scripts/install-team-config.ts [--with-profiles | --help]
+
+Installs the team config of this checkout into the active omp agent directory.
+
+  --with-profiles  also update the default agent directory and every profile that already holds the team config
+  -h, --help       print this text and install nothing
+
+ok: refused --help --dry-run
+verdict: PASS

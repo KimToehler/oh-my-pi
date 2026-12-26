@@ -1,0 +1,75 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": ".omp/plans/followup-setting-names.md",
+  "plan_sha256": "de880308c3b5b89245a958ee558eb139b73bfaf8bdbaa1754d390ed5429463cf",
+  "reviewed_sha": "988adb98de49426b67d7040c5f0b9ddb3fd5d70a",
+  "diff_base": "edf37b87f5b1e2d2cec1ed29913e91fd3e0ab3e4",
+  "reviewers_run": [
+    "implementation-audit"
+  ],
+  "decision_reason": "Mandatory class none on the final diff: an installer check on shipped text, no credential, schema, wire contract or shared state; internal-tooling, so standard depth",
+  "mandatory_class": "none",
+  "implementation_models": [
+    "anthropic/claude-opus-5-6"
+  ],
+  "qa": [
+    {
+      "name": "criterion-1-command-key",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-setting-names/f1/criterion-1-command-key.txt",
+      "artifact_sha256": "b6fe38d79b12e57ad82febb87adb3811f091c34e5c3ac5da615c1a24d21472ab"
+    },
+    {
+      "name": "criterion-2-cfg-path",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-setting-names/f1/criterion-2-cfg-path.txt",
+      "artifact_sha256": "53e714cd2c15e65475077dde3e5c6060a933220491230d4466f26454fd87b511"
+    },
+    {
+      "name": "criterion-3-shipped-config",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-setting-names/f1/criterion-3-shipped-config.txt",
+      "artifact_sha256": "5dc20d46ebfc30e98f3899fe85ab7ca9e5de6579467d1ad5fb45ff6c17eea440"
+    },
+    {
+      "name": "minimum-happy-path",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-setting-names/f1/minimum-happy-path.txt",
+      "artifact_sha256": "30533de3f78b4073291c0414083291e1bee98e90c44e8006e57011df0efa45ae"
+    },
+    {
+      "name": "minimum-riskiest-edge",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-setting-names/f1/minimum-riskiest-edge.txt",
+      "artifact_sha256": "81ae1e4be20417bc6149498c5157b8bfaeb1026aacecc40adf399d8ade826062"
+    },
+    {
+      "name": "minimum-regression",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-setting-names/f1/minimum-regression.txt",
+      "artifact_sha256": "476134179f1970c7f66061cca06cdf2bfa34254af72346fb4b8ca0fbee6e36e3"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/followup-setting-names/wave-1/trailer-implementation-audit.txt",
+      "trailer_sha256": "a92e63750562ec0297cb6b0a0a6a16796c2eccc466589c789703a518deb59458",
+      "note": "wave 1; no blockers"
+    }
+  ],
+  "blockers": []
+}

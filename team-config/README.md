@@ -149,7 +149,7 @@ Every profile shares the deployed binary, so the deploy also syncs each `~/.omp/
 a `.team-config-manifest.json`, after `~/.omp/agent`. A profile without one stays untouched; install into it once with
 `env -u OMP_PROFILE -u PI_PROFILE PI_CODING_AGENT_DIR=~/.omp/profiles/<name>/agent bun scripts/install-team-config.ts`
 and later deploys keep it current. An agent dir outside `~/.omp` (a custom `PI_CODING_AGENT_DIR`) needs that command
-after every deploy.
+after every deploy. The installer accepts `--with-profiles` and `--help`; any other argument stops it before any change.
 
 Before it touches any agent dir, the installer checks every model selector in `seed/config.yml` (`modelRoles`,
 `task.agentModelOverrides`, the keys and entries of `retry.fallbackChains`) and in the `model` lines of

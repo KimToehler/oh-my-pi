@@ -46,8 +46,4 @@ Taken by the open change `persona-workshop-existing-design`, whose archive step 
 
 ## Questions to the owner
 
-- `install.md`: maintenance run of 2026-12-24, note 1. `bun scripts/install-team-config.ts --help` installs into the active agent directory, because the script ignores every flag it does not know. Should it stop before any write on an unknown flag, and print a short usage text for `--help`? No requirement says so today, so a yes also means a new requirement in the `team-config-install` spec and the merge gate.
-
 ## Waiting for the owner
-
-- Branch `followup/setting-names`, plan `.omp/plans/followup-setting-names.md`: `install.md`, `followup-install-checks` N1. The setting check of the installer also judges a colon or an index such as `[0]` after a setting name. Fix, test and checks are done; `scripts/team-config-settings.ts` is protected, so the merge gate is left. The item stays in the register until the branch is merged
