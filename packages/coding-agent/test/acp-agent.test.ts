@@ -8,6 +8,7 @@ import { AuthStorage, type Message, type Model, SqliteAuthCredentialStore } from
 import { Settings } from "@oh-my-pi/pi-coding-agent/config/settings";
 import type { MockResponse } from "@oh-my-pi/pi-ai/providers/mock";
 import { cfgExtensions } from "@oh-my-pi/pi-coding-agent/extensibility/settings";
+import { loadExtensions } from "@oh-my-pi/pi-coding-agent/extensibility/extensions/loader";
 import { resolveLocalUrlToPath } from "@oh-my-pi/pi-coding-agent/internal-urls";
 import * as oauthFlowModule from "@oh-my-pi/pi-coding-agent/mcp/oauth-flow";
 import * as statsDashboard from "@oh-my-pi/pi-coding-agent/slash-commands/helpers/stats-dashboard";
@@ -3866,7 +3867,7 @@ describe("ACP agent", () => {
 	});
 
 	it("includes extension-registered commands in available_commands_update and excludes ACP-builtin collisions", async () => {
-		const harness = await createHarness();
+		const harness = await createHarness({ extensionRunners: true });
 		const created = await harness.agent.newSession({ cwd: harness.cwdA, mcpServers: [] });
 		const session = harness.findSession(created.sessionId)!;
 
@@ -3874,28 +3875,26 @@ describe("ACP agent", () => {
 		(session as unknown as { customCommands: unknown[] }).customCommands = [
 			{ command: { name: "my-ext-cmd", description: "Custom TS version" } },
 		];
-		// Extension runner: unique command + one colliding with an ACP builtin
-		// ("fast") + a colon-namespaced one whose prefix is a builtin
-		// ("model:foo" parses as builtin `/model` with args `foo` at dispatch).
-		(session as unknown as { extensionRunner: unknown }).extensionRunner = {
-			getRegisteredCommands(reserved?: Set<string>) {
-				return [
-					{ name: "my-ext-cmd", description: "Extension command", handler: async () => {} },
-					{ name: "fast", description: "Would shadow builtin", handler: async () => {} },
-					{ name: "model:foo", description: "Colon-shadowed by /model", handler: async () => {} },
-				].filter(cmd => !reserved?.has(cmd.name));
-			},
-		};
+		// "fast" collides with an ACP builtin; "model:foo" would dispatch to the `/model` builtin.
+		const file = path.join(harness.cwdA, "commands.ts");
+		const source = (description: string) => `export default pi => {
+			const register = (name, description) => pi.registerCommand(name, { description, handler: async () => {} });
+			register("my-ext-cmd", ${JSON.stringify(description)});
+			register("fast", "Would shadow builtin");
+			register("model:foo", "Colon-shadowed by /model");
+		};`;
+		const load = () => loadExtensions([file], harness.cwdA);
+		const runner = session.extensionRunner!;
+		await Bun.write(file, source("Original extension command"));
+		await runner.addExtensions((await load()).extensions);
+		runner.setExtensionReloader(async () => load);
 
-		// Drive a deterministic re-advertisement instead of sleeping through
-		// the bootstrap timer: under full-suite load the 50ms guard plus the
-		// awaited slash-command scan can outlive the fixed wait, leaving zero
-		// command updates observed (#flake). `/reload keep` awaits the
-		// refresh and emits an advertisement that includes the stubs above.
+		// `/reload` awaits the refresh and emits an advertisement, so no bootstrap timer is involved.
+		await Bun.write(file, source("Extension command"));
 		await harness.agent.prompt({
 			sessionId: created.sessionId,
 			messageId: "00000000-0000-4000-8000-000000000005",
-			prompt: [{ type: "text", text: "/reload keep" }],
+			prompt: [{ type: "text", text: "/reload" }],
 		} as PromptRequest);
 
 		const commandUpdates = harness.updates.filter(

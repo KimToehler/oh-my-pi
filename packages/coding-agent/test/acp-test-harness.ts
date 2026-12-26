@@ -42,6 +42,7 @@ import type {
 	RoleModelCycle,
 	UsageFallbackConfirmation,
 } from "@oh-my-pi/pi-coding-agent/session/agent-session";
+import { AgentSession as LiveAgentSession } from "@oh-my-pi/pi-coding-agent/session/agent-session";
 import type { PromptOptions } from "@oh-my-pi/pi-coding-agent/session/agent-session-types";
 import type { NewSessionOptions } from "@oh-my-pi/pi-coding-agent/session/session-entries";
 import type { CustomMessage } from "@oh-my-pi/pi-coding-agent/session/messages";
@@ -194,6 +195,12 @@ export class FakeAgentSession {
 		return buildSkillPromptMessage(skill, input);
 	}
 	async refreshSkillsAndCommands(): Promise<void> {}
+	readonly effectiveExtensionRoots = undefined;
+	reloadSources = LiveAgentSession.prototype.reloadSources;
+	async reloadAll(reload: () => Promise<unknown>) {
+		await reload();
+		return { head: "unchanged", errors: [] };
+	}
 	subscribeCommandMetadataChanged(_listener: () => void): () => void {
 		return () => {};
 	}
