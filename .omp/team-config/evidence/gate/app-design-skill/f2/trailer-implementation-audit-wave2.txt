@@ -1,0 +1,53 @@
+## 1. Goal and behavioural contract
+
+The delivered skill covers scope, stock-take, directions, blind comparison, written rules, checks and release before app code. It supplies reasons without prescribing an app’s colours, typeface or dimensions.
+
+The supplied diff leaves `mobile-design` and `frontend` unchanged and preserves the adapter’s path and required headings.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Reviewed the complete supplied diff, pinned plan, neighbouring skills, existing specification, installer discovery and session-log types. The skill hand-off and named/unnamed-model paths are consistent. Installation discovers the added skill without configuration changes.
+
+Nonblocking notes:
+
+- **Snapshot deletion blind spot:** `qa/run-session.ts:107–123` overlays existing worktree files onto checkout files. Deleting a checkout-origin file inside the worktree therefore leaves its checkout copy in the snapshot, potentially hiding that deletion from `changed`. Snapshot the active worktree independently, including deletions. This does not block: the supplied observations establish no such deletion.
+- **Documentation drift:** `openspec/changes/app-design-skill/proposal.md:43` says the neighbouring change remains unarchived, whereas the supplied repository context says it is archived and synced. Update that sentence. This is historical documentation, not an implementation failure.
+
+## 3. Security and privacy delta
+
+No substantiated security regression. Delivered changes introduce no authentication, authorisation or credential-storage mechanism. Existing provider authentication used during verification does not change that classification.
+
+The adapter limits log inspection to model, effort and timing fields; existing preview isolation remains intact.
+
+## 4. Verification adequacy
+
+Reviewed the supplied QA matrix, all inline F1/RED reports, harness and selftests. No commands were executed during this read-only audit. No `repairs.md` is present.
+
+The two recorded fix classes are closed in the reviewed implementation:
+
+- Release identification now includes loaded assets and shared-file changes.
+- Stub selftests no longer reference the absent inherited page fixtures; the supplied archive-based run reports success.
+
+Remaining nonblocking limitations:
+
+- **Checksum association:** `qa/release.mjs:32–34` checks an unordered set of hashes, not path/hash pairs. Swapping contents between two released paths can therefore escape checksum-only verification. Validate hashes against their recorded paths. This does not undermine the supplied head release observation, which uses a matching commit.
+- **Cross-model review unexercised:** `f1/req-release.md` explicitly reports that its second reviewer used the builder’s model. That demonstrates another reviewer invocation, not the cross-model check described at `app-design/SKILL.md:80`. This is a disclosed coverage limitation; the required planted-fault outcomes were observed.
+
+## 5. Final verdict
+
+No substantiated blocker meets the supplied threshold.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Fixture snapshots preserve deletions inside the active task worktree instead of substituting unchanged checkout files.
+  positive_witness: Deleting an existing source file in the task worktree appears in that prompt's changed-file facts.
+  negative_control: The deleted source file remains unchanged in the computed snapshot because its checkout copy survives.
+  observable: The filesystem deletion compared with the before-and-after snapshots and emitted changed-file facts.
+  boundary: Task-worktree filesystem to QA snapshot and facts generation.
+END-REVIEW-TRAILER

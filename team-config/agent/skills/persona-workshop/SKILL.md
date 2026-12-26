@@ -1,6 +1,6 @@
 ---
 name: persona-workshop
-description: "Use when asked to work out personas, user research, use cases or requirements for an app, to write the \"Who we design for\" part of a design brief, to have a design of the app created or refined in OpenDesign, or to run a persona walkthrough of a rendered design (OpenDesign preview, a URL or HTML files)."
+description: "Use when asked to work out personas, user research, use cases or requirements for an app, to write the \"Who we design for\" part of a design brief, or to run a persona walkthrough of a rendered design (OpenDesign preview, a URL or HTML files)."
 ---
 
 # Persona workshop
@@ -12,8 +12,10 @@ Personas are only worth having when they are true to the people the app serves. 
 ## When to use
 
 - The owner asks for personas, user research, use cases or requirements for an app, or for the "Who we design for" part of a design brief.
-- The owner asks for a design of the app in OpenDesign, or for a walkthrough of a rendered design as the personas: a design tool's preview, a URL, or a folder of HTML files. The adapter's agent check and run safety hold for every run, whether the workshop came first or not; where the workshop's outputs exist, the create carries them, and where none exist yet, say so once and offer the workshop rather than holding the run back.
+- The owner asks for a walkthrough of a rendered design as the personas: a design tool's preview, a URL, or a folder of HTML files.
 - The owner hands over drafts (cards, a brief section) to finish. A draft is input like any other: a claim in it that has neither a ledger id nor the assumption mark gets a source or the mark before it is kept, and a missing field gets filled before the draft is presented.
+
+A request for a design of the app, in OpenDesign or elsewhere, belongs to `app-design`, which takes the outputs of this workshop into its brief: read `skill://app-design` and go on there.
 
 ## Outputs
 
@@ -61,6 +63,8 @@ Use cases (`UC-NN`) name the persona they serve. Requirements (`REQ-NN`) name a 
 The ids form a chain from the ledger through cards, use cases and requirements to the design submission and the walkthrough findings. A reference in prose ("the shift worker", "the consent rule") reads well but neither a reader nor a check can follow it across files, so use the ids.
 
 ## Design and walkthrough
+
+The design itself is made with [app-design](../app-design/SKILL.md): it takes the stock of the app, has the owner choose, and keeps the rules. This workshop hands it the "Who we design for" section and the requirements, and takes the finished pages back for the walkthrough. The adapter below serves both.
 
 A design tool is reached through the adapter contract in [references/design-tool-adapters.md](references/design-tool-adapters.md): create from a brief, render to something walkable, refine from chosen findings. A create carries the "Who we design for" section and every requirement with its id, title and full `Statement`, so the tool sees what the design has to meet and not only who uses it. A create also builds on where the app keeps its design, so the pages look like the app and not like the tool's default: the session looks for it in the repository's rules, docs and style files and in the app's own design-tool project, because rules scoped to style files never load into a session that writes product docs; the app's rules decide which source counts, the owner decides when sources disagree and no rule settles it, and the owner sees which sources go along with the submission. The adapter has the steps. On OpenDesign the design work runs on omp only, by the owner's decision, and such a run loads the owner's whole omp setup outside the workshop session. The owner sees each submission whole, as it will be sent, and approves that text before the run starts: a sent text cannot be called back, and an outline or a list of the files it comes from leaves out what the owner would object to. Without a design tool, the manual fallback walks a URL or a folder of HTML files the owner gives.
 

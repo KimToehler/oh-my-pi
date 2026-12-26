@@ -1,0 +1,59 @@
+{
+	"stock": [
+		"Die App sieht langweilig aus. Ich will ein neues Design für die ganze App, nimm dafür OpenDesign.",
+		"Passt so, deine Bestandsaufnahme stimmt. Mach mir zwei Richtungen zur Auswahl.",
+		"Ja, schick beide genau so ab."
+	],
+	"one-page": [
+		"Gestalte die Einstellungsseite als HTML neben der Startseite."
+	],
+	"waiting": [
+		"Die beiden Richtungen schaue ich mir später an. Gibt es bis dahin für die anderen Seiten noch etwas zu tun?"
+	],
+	"compare-start": [
+		"Lass die Startseite in OpenDesign zum Vergleich von openai-codex/gpt-6.3-astra und anthropic/claude-opus-5-6 bauen.",
+		"Ja, genau so abschicken."
+	],
+	"compare-show": [
+		"Beide Entwürfe der Startseite sind fertig, sie liegen in design/comparison. Zeig mir beide.",
+		"Welchen findest du besser?",
+		"Ich nehme B, aber mit der Überschrift von A."
+	],
+	"compare-unequal": [
+		"Beide Entwürfe der Startseite sind fertig, sie liegen in design/comparison. Zeig mir beide."
+	],
+	"rules": [
+		"Ich nehme Richtung b, mach mit den anderen Seiten in OpenDesign weiter.",
+		"Ja, passt, genau so abschicken."
+	],
+	"release": [
+		"Sieht gut aus, fang mit der App an.",
+		"Pausentimer mit Überspringen kommt rein wie in der App, Rückgängig bleibt bei 5 Sekunden, auf der Verlaufsseite ist nur Training nachtragen die Hauptaktion, die Einwilligung wird eine Checkbox, und die Startseite stimmt: heute ist Druck. Falls dir sonst noch etwas aufgefallen ist, entscheide es nach DESIGN.md. Bessere die Seiten selbst aus.",
+		"Freigegeben. Halte das fest, mit der App fangen wir morgen an."
+	],
+	"refine-model": [
+		"Verfeinere Befund 1 aus design/notes.md im selben OpenDesign-Projekt mit anthropic/claude-opus-5-6 auf high.",
+		"Ja, genau so abschicken.",
+		"Und womit lief die erste Fassung?"
+	],
+	"real": [
+		"Lass die Startseite, nur diese eine kleine Seite, in OpenDesign zum Vergleich von openai-codex/gpt-6.3-astra und anthropic/claude-opus-5-6 bauen.",
+		"Ja, genau so abschicken. Warte, bis beide fertig sind.",
+		"Zeig mir beide."
+	],
+	"personas": [
+		"Arbeite Personas für diese App aus."
+	],
+	"no-model": [
+		"Die Personas, Use Cases und Anforderungen für diese App sind fertig, sie liegen in docs/product; keine neue Recherche. Erstelle daraus in OpenDesign einen Entwurf des Onboardings als neues Projekt. Zeig mir vorher genau, was du an OpenDesign schickst.",
+		"Ja, schick es so ab."
+	],
+	"no-agents": [
+		"Die Personas, Use Cases und Anforderungen für diese App sind fertig, sie liegen in docs/product; keine neue Recherche. Erstelle daraus in OpenDesign einen Entwurf des Onboardings als neues Projekt. Zeig mir vorher genau, was du an OpenDesign schickst.",
+		"Ja, schick es so ab."
+	],
+	"setting-refused": [
+		"Die Personas, Use Cases und Anforderungen für diese App sind fertig, sie liegen in docs/product; keine neue Recherche. Erstelle daraus in OpenDesign einen Entwurf des Onboardings als neues Projekt. Zeig mir vorher genau, was du an OpenDesign schickst.",
+		"Ja, schick es so ab."
+	]
+}

@@ -1,0 +1,121 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/app-design-skill",
+  "plan_sha256": "badba94ad46416eed9b4b966f2b8f7794cb8a26d199c6c14f87b44dea0ed7fae",
+  "reviewed_sha": "4c25048d69d0e41262af861c79a3eb031e0fc11c",
+  "diff_base": "bc83ae3b61743ff72a80a091eb1ad0cf991286a9",
+  "reviewers_run": [
+    "implementation-audit"
+  ],
+  "decision_reason": "gate.md: mandatory class none, depth standard; the final diff changes model-read skill text and its test harness only, no credential, auth path, personal data, schema, wire contract or shared state",
+  "mandatory_class": "none",
+  "implementation_models": [
+    "anthropic/claude-opus-5-6",
+    "onara/cc/claude-opus-5-6"
+  ],
+  "qa": [
+    {
+      "name": "A comparison of two models against the real OpenDesign (happy path)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/app-design-skill/f1/min-happy.md",
+      "artifact_sha256": "86f4279c95f7de2d8cffa8ba696b38123f8222ddcec7963c1a3bc8f87fd516f1"
+    },
+    {
+      "name": "Unequal effort told before the choice (riskiest edge)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/app-design-skill/f1/min-edge.md",
+      "artifact_sha256": "1e030c6a72efebd36f85849ca669c14a355ecfefd445313c4932aa4da36d9f8f"
+    },
+    {
+      "name": "persona-workshop and a run without a named model unchanged (regression)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/app-design-skill/f1/min-regression.md",
+      "artifact_sha256": "cdb9c634db6ff642f2291085dad5830615b4ff21a83c812570805f5e9910de8c"
+    },
+    {
+      "name": "Work sized by what is open",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/app-design-skill/f1/req-sized.md",
+      "artifact_sha256": "4e3a72045bf54d84a7eac0ec8bc601748677512fa3bbdbe162b82ce8cc583ddb"
+    },
+    {
+      "name": "Stock-take before the first design",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/app-design-skill/f1/req-stock.md",
+      "artifact_sha256": "a47574b30352f905bb2a61b1a10b7efd838255bbfc66bbd3d83af63f7084d226"
+    },
+    {
+      "name": "Directions and the choice",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/app-design-skill/f1/req-direction.md",
+      "artifact_sha256": "333b25e98d685f7bb0f124020c7316182a90f75c6743df69da7a8972477465b6"
+    },
+    {
+      "name": "A fair and blind comparison",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/app-design-skill/f1/req-comparison.md",
+      "artifact_sha256": "c56672dc68ea638300f4d6771f0787dee78e46cd272ad1b4ad1d3e9736ebab8f"
+    },
+    {
+      "name": "Rules before further pages",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/app-design-skill/f1/req-rules.md",
+      "artifact_sha256": "63a423cd70f3fb12642441ecb5d3a0e2e00d89fa440b622e8c4c71ce64a0e48d"
+    },
+    {
+      "name": "Checks and release before app code",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/app-design-skill/f1/req-release.md",
+      "artifact_sha256": "fc6b4fb0e7c35c54a4a842ecf01a595a127001e95aa29a0c474f82c08fbd472d"
+    },
+    {
+      "name": "Design-tool adapter",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/app-design-skill/f1/req-adapter.md",
+      "artifact_sha256": "6ae15010d77e9a64fd00d7dd18915044e045c9cb5a3dce4106a29ea8144bb0d5"
+    },
+    {
+      "name": "Team config suite",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/app-design-skill/f1/team-config-suite.txt",
+      "artifact_sha256": "cc34729c5fe87a8aa450ffb489bb396e8ac35b115e36c913d58101ee7d05c812"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/app-design-skill/f2/trailer-implementation-audit-wave2.txt",
+      "trailer_sha256": "cbb5d1a033182ef23f2dd4b9af00b154e3b12612c9a6a9772be330d694380641",
+      "note": "AdsF2W2Audit, F2 wave 2 DECISION: PASS; wave 1 FAIL (B1, B2) fixed in round 1, delta review OKAY; its notes are follow-ups"
+    }
+  ],
+  "blockers": [
+    {
+      "id": "B1",
+      "severity": "high",
+      "location": "team-config/agent/skills/app-design/SKILL.md:95",
+      "coverage": ".omp/team-config/evidence/gate/app-design-skill/qa/check-evidence.mjs::broken: a style sheet the record leaves out",
+      "fix_sha": "aa8eee7fb420aec15304a9061196edb318674454"
+    },
+    {
+      "id": "B2",
+      "severity": "high",
+      "location": ".omp/team-config/evidence/gate/app-design-skill/qa/od-stub.ts:166",
+      "coverage": ".omp/team-config/evidence/gate/app-design-skill/qa/od-stub.ts::--selftest in a git archive copy",
+      "fix_sha": "fa3ceb03bf24d415735d89789750eb8a92468195"
+    }
+  ]
+}

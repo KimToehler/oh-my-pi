@@ -1,0 +1,49 @@
+## 1. Goal and behavioural contract
+
+The skill covers the requested workflow, keeps visual choices with each app, and preserves the adapter’s path and required headings. The trigger split with `persona-workshop` is consistent. Neither upstream craft skill changes.
+
+Two defects remain: incomplete release identity and a verification command dependent on uncommitted fixtures.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Blocker B1: **Medium — release identity omits rendering dependencies.** `team-config/agent/skills/app-design/SKILL.md:95` permits checksums of only each page and `DESIGN.md`. **Trigger/preconditions:** an ordinary generated page references shared CSS, JavaScript, or images, and the session uses the checksum option. Those dependencies can change while every recorded checksum remains valid, so the record no longer identifies the exact design the owner released. This violates `specs/app-design/spec.md:111,126`; the damage is locally reversible, but the release’s evidentiary value is lost. **Fix:** bind the complete rendering bundle and renew affected releases when a dependency changes. Extend the verification fixture with an external stylesheet and reject a stale stylesheet or missing dependency. **class:** incomplete release dependency closure. **sites:** skill line 95; `.omp/team-config/evidence/gate/app-design-skill/qa/run-session.ts:208–222`, which compares only HTML and `DESIGN.md` and checks checksum coverage only for HTML; `qa/check-evidence.mjs:61–65`, which accepts that incomplete coverage. Searches used `checksum|released|release record|exact version|release.*version` across the skill, change folder and QA directory, plus repository-source searches for the release-checksum wording. All listed sites remain open.
+
+The whole-diff seams otherwise align: named-model settings flow through approval and dispatch; the adapter distinguishes current-action logs from older project logs; and both design skills use the same adapter rather than introducing another implementation.
+
+## 3. Security and privacy delta
+
+The new QA harness reads the owner’s model configuration and projects real provider credential references into temporary agent homes (`qa/agent-dir.sh:17`, `qa/setup.ts:30–63`). Consequently, the harness is not wholly synthetic in its credential use, although its app content is synthetic.
+
+No credential disclosure, authentication weakening, or third-party personal-data exposure was substantiated. The adapter limits transcript inspection to model, effort and timing metadata.
+
+## 4. Verification adequacy
+
+Reviewed the supplied RED/F1 reports, harness, immutable plan snapshot, neighbouring skills and current specification. No commands were executed. The reports exercise meaningful session behaviour rather than relying solely on prose assertions. No `repairs.md` is present.
+
+Blocker B2: **Medium — the planned stub self-test depends on files absent from the reviewed change.** `qa/od-stub.ts:117,169–173,224` reads sibling `app-project/` and `pages/` assets; its self-test selects those scenarios at lines 661 and 1135–1136. **Trigger/preconditions:** run task 1.2’s exact verification command from a fresh checkout. The supplied changed-file list contains none of those HTML/CSS assets, and `.gitignore:59–76` excludes those extensions. The assets exist locally, explaining why a local run can succeed, but they are not supplied by the reviewed change. **Static consequence:** the clean-checkout self-test encounters missing fixture files rather than proving the promised stub behaviour. This breaks task 1.2’s verification contract; it is reversible. **Fix:** make the self-test generate its fixtures from committed, policy-allowed data, or remove unused inherited scenarios and test the retained scenarios self-containedly. **class:** undeclared verification-fixture dependency. **sites:** the new stub’s `runPages` and `copyAppProject` loaders and their self-test callers. Search: `PAGES_ROOT|APP_SOURCE|pages-injected|copyAppProject` across the new QA directory and predecessor fixture. The predecessor has the same dependency but is **PRE-EXISTING / OUT-OF-SCOPE**; this change newly makes its copied self-test a required verification command. The new sites remain open.
+
+Documented coverage limitations—greenfield apps, continued logs, strategy-task follow-ups and genuinely different-model review—remain residual risks, not additional blockers.
+
+## 5. Final
+
+B1 and B2 require correction before this audit can clear the change.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: yes
+verdict: FAIL
+blockers: B1,B2
+adversarial_criteria:
+- invariant: Release identity covers transitive rendering dependencies, not merely entry-page bytes.
+  positive_witness: A shared stylesheet belongs to the release manifest and changing it invalidates every affected page's release.
+  negative_control: Changing a referenced stylesheet leaves all recorded HTML checksums valid and the release is still accepted.
+  observable: Release verification rejects the modified dependency despite unchanged HTML and DESIGN.md.
+  boundary: Rendering-bundle dependency closure at release verification.
+- invariant: The declared stub self-test is self-contained in a fresh checkout.
+  positive_witness: Committed inputs generate every fixture required by the self-test.
+  negative_control: The self-test succeeds only when ignored HTML and CSS files remain from local preparation.
+  observable: The exact task 1.2 command succeeds without pre-existing ignored fixture assets.
+  boundary: Committed checkout to verification-fixture loading.
+END-REVIEW-TRAILER
