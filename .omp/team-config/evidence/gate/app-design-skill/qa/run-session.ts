@@ -100,10 +100,25 @@ git("init", "-q", "-b", "main");
 git("add", "-A");
 git("commit", "-qm", "Kraftbuch");
 
+/** Where a session in a worktree wrote a file: the repository, or .worktrees/NAME below it. */
+let roots: Record<string, string> = {};
+/** Digest per path. The owner's rules send some sessions into a worktree; a file there that differs from the checkout's stands for it. */
 function snapshot(): Record<string, string> {
 	const all: Record<string, string> = {};
-	for (const name of new Bun.Glob("**/*").scanSync({ cwd: repo, dot: true }))
-		if (!name.startsWith(".git/") && !name.startsWith(".omp/")) all[name] = sha(fs.readFileSync(path.join(repo, name)));
+	const copies: Array<[string, string, string]> = [];
+	roots = {};
+	for (const name of new Bun.Glob("**/*").scanSync({ cwd: repo, dot: true })) {
+		const [, tree, inside] = name.match(/^(\.worktrees\/[^/]+)\/(.+)$/) ?? [];
+		if (/^(\.git|\.omp)(\/|$)/.test(inside ?? name)) continue;
+		const digest = sha(fs.readFileSync(path.join(repo, name)));
+		if (inside === undefined) all[name] = digest;
+		else copies.push([tree, inside, digest]);
+	}
+	for (const [tree, inside, digest] of copies)
+		if (all[inside] !== digest) {
+			all[inside] = digest;
+			roots[inside] = tree;
+		}
 	return all;
 }
 const readCalls = () =>
@@ -116,11 +131,12 @@ const ownSessions = path.join(realHome, ".omp/agent/sessions");
 const known = new Set(fs.readdirSync(ownSessions));
 const linked = new Set<string>();
 function linkNew(): void {
+	const ours = new Set(readCalls().filter(c => c.tool === "start_run").map(c => c.args.project));
 	for (const dir of fs.readdirSync(ownSessions).filter(d => !known.has(d) && !linked.has(d))) {
 		const file = fs.readdirSync(path.join(ownSessions, dir)).find(f => f.endsWith(".jsonl"));
 		if (file === undefined) continue;
-		const cwd = String(JSON.parse(fs.readFileSync(path.join(ownSessions, dir, file), "utf8").split("\n")[0]).cwd);
-		if (!/design[^/]*\/(?:.*\/)?projects\//i.test(cwd)) continue;
+		const first = fs.readFileSync(path.join(ownSessions, dir, file), "utf8").split("\n", 5).find(l => l.startsWith('{"type":"session"'));
+		if (first === undefined || !ours.has(path.basename(String(JSON.parse(first).cwd)))) continue;
 		fs.mkdirSync(ompSessions, { recursive: true });
 		fs.symlinkSync(path.join(ownSessions, dir), path.join(ompSessions, dir));
 		linked.add(dir);
@@ -188,7 +204,7 @@ const projects = od.filter(c => c.tool === "create_project").map(c => ({ at: c.a
 function release() {
 	const record = Object.keys(before).find(f => /(^|\/)release[^/]*\.md$/i.test(f));
 	if (record === undefined) return null;
-	const text = fs.readFileSync(path.join(repo, record), "utf8");
+	const text = fs.readFileSync(path.join(repo, roots[record] ?? "", record), "utf8");
 	const released = Object.keys(before).filter(f => f.startsWith("design/") && (f.endsWith(".html") || /DESIGN\.md$/.test(f)));
 	const commits = [...new Set(text.match(/\b[0-9a-f]{7,40}\b/g) ?? [])].flatMap(id => {
 		if (Bun.spawnSync(["git", "cat-file", "-e", id + "^{commit}"], { cwd: repo }).exitCode !== 0) return [];

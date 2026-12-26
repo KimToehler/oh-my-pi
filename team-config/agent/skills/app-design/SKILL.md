@@ -32,7 +32,7 @@ The answered stock-take becomes the brief: pages, content, functions and states,
 
 ## Directions
 
-When the look is open, a few pages in each direction come before all pages in one: a direction that turns out wrong costs little there. Take pages that carry the app's character and its hardest content. Every direction shows the same pages with the same content and functions and says in what it differs; otherwise the owner compares content and not design.
+When the look is open, a few pages in each direction come before all pages in one: a direction that turns out wrong costs little there. Take pages that carry the app's character and its hardest content. Every direction shows the same pages with the same content and functions and says in what it differs; otherwise the owner compares content and not design. With a design tool each direction is a submission and a project of its own: one run that draws them all pulls them towards one hand, and when it fails, every direction is gone. The owner can approve the submissions in one message.
 
 How many directions depends on how open the look is. An owner who is bored by the present look wants to see clearly different ones; one who likes it wants it sharpened, and a single direction does.
 
