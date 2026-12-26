@@ -1,0 +1,12 @@
+# Team config suite
+
+$ env -u NODE_ENV bun run test:team-config
+head 245f6d437b5b9f4fcd241be992f2183c9cd6e050, team-config/agent tree eeb71356b164
+ 1322 pass
+ 0 fail
+Ran 1322 tests across 18 files. [772.88s]
+exit code 0
+
+Third full run. The two before it on this branch had 1321 pass and 1 fail each:
+(fail) build-end: Worker left by a build (app-qa-drivers/scripts/qa.test.mjs:4689), "vm up still ran after 10000 ms".
+The test gives a command 10 seconds. Load averages were about 13 on a machine shared with other sessions. The file equals main; run alone, the test passed three times on main; here it failed once while other sessions ran and passed once.
