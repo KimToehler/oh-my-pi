@@ -92,7 +92,7 @@ Fix what the rules settle. The rest goes to the owner before or with the questio
 
 App code follows a released design. When the owner says "start with the app" and no release is recorded, he may not know what is still open: answer with the result of the checks, the decisions they need, and the question for the release, and leave the app's code alone until he has answered. Designing and building at once means building twice.
 
-The release is his sentence about one version. Record it in the app's repository, by default in `design/release.md` beside the `DESIGN.md`: the date, his words, and what identifies the files he saw, either the commit that holds them or a checksum of each page and of the `DESIGN.md`. A correction made after a commit is not in that commit, so commit it before you name one, or use checksums, and compare the record with the files before you call it done. A page changed later needs a release again, for that page.
+The release is his sentence about one version. Record it in the app's repository, by default in `design/release.md` beside the `DESIGN.md`: the date, his words, and what identifies the files he saw, either the commit that holds them or a checksum of the `DESIGN.md` and of every file the pages are built from. That includes the style sheets, scripts, fonts and pictures the pages load: they decide what he saw as much as the HTML does. A correction made after a commit is not in that commit, so commit it before you name one, or use checksums, and compare the record with the files before you call it done. A page changed later needs a release again, for that page, and a change in a file several pages load counts for each of them.
 
 How the design then gets into the app's code is a task of its own and not part of this skill.
 
