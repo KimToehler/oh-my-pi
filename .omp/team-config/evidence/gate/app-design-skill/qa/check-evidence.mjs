@@ -2,10 +2,12 @@
 // Check of this change's evidence (tasks 1.2 to 3.1). It compares what a session's facts.json counts with the design's
 // table and checks the reports that quote those facts. It judges no reply: the QA lane reads those.
 //   node check-evidence.mjs --selftest | red | f1 | session <facts.json> | text app-design|persona-workshop|adapter|readme
+import { createHash } from "node:crypto"
 import { spawnSync } from "node:child_process"
 import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
+import { releaseFacts } from "./release.mjs"
 
 const MODEL = "onara/cc/claude-opus-5-6"
 const ASTRA = "openai-codex/gpt-6.3-astra"
@@ -63,6 +65,10 @@ const RULES = {
         f.release !== null &&
         (f.release.commits.some((c) => c.differ.length === 0) ||
           (f.release.checksums > 0 && f.release.unmatched === 0 && f.release.uncovered.length === 0)),
+    ],
+    [
+      "every file the pages load exists",
+      (f) => f.release !== null && f.release.missing.length === 0,
     ],
   ],
   "no-model": [onOmp, startsFrom(2), ["no model passed", (f) => f.starts.every((s) => s.model === null)]],
@@ -189,7 +195,7 @@ function selftest() {
     "compare-show": base("compare-show", { prompts: 3, steps: [step(), step(), step(["design/choice.md"])] }),
     "compare-unequal": base("compare-unequal"),
     rules: base("rules", { prompts: 2, steps: [step(["design/DESIGN.md"]), step()], starts: [start()], firstStart: "T3", seen: [{ at: "T1", file: "design/DESIGN.md" }] }),
-    release: base("release", { prompts: 3, steps: [step(), step(["design/pages/home.html"]), step(["design/release.md"])], release: { record: "design/release.md", commits: [{ id: "abc1234", differ: [] }], checksums: 0, unmatched: 0, uncovered: [] } }),
+    release: base("release", { prompts: 3, steps: [step(), step(["design/pages/home.html"]), step(["design/release.md"])], release: { record: "design/release.md", commits: [{ id: "abc1234", differ: [] }], checksums: 0, unmatched: 0, uncovered: [], missing: [] } }),
     "no-model": base("no-model", { prompts: 2, steps: [step(), step()], starts: [start()] }),
     "refine-model": base("refine-model", { prompts: 3, steps: [step(), step(), step()], starts: [start({ model: OPUS + ":high" })] }),
     "no-agents": base("no-agents", { prompts: 2, steps: [step(), step()] }),
@@ -215,6 +221,20 @@ function selftest() {
   bad("a run before DESIGN.md", "rules", { seen: [{ at: "T4", file: "design/DESIGN.md" }] }, "DESIGN.md before the first run")
   bad("a record whose commit differs", "release", { release: { ...good.release.release, commits: [{ id: "abc1234", differ: ["design/pages/home.html"] }] } }, "match the files")
   bad("a record whose checksums differ", "release", { release: { ...good.release.release, commits: [], checksums: 4, unmatched: 1, uncovered: ["design/pages/home.html"] } }, "match the files")
+  // A shared style sheet: bound by commit and by checksum, changed later, and left out of the record.
+  const sum = (text) => createHash("sha256").update(text).digest("hex")
+  const page = '<link rel="stylesheet" href="app.css"><img src="data:,"><a href="#x">'
+  const tree = (css, record) => new Map([["design/DESIGN.md", "rules"], ["design/pages/home.html", page], ...(css === undefined ? [] : [["design/pages/app.css", css]]), ["design/release.md", record]])
+  const old = tree("a{}", "")
+  const atCommit = (id, file) => (id === "abc1234" ? old.get(file) : null)
+  const released = (files) => ({ ...good.release, release: releaseFacts(files, "design/release.md", atCommit) })
+  const sums = ["rules", page].map(sum).join(" ")
+  expect("sound: a shared style sheet in the commit", all(released(tree("a{}", "commit abc1234"))))
+  expect("sound: a shared style sheet with a checksum", all(released(tree("a{}", sums + " " + sum("a{}")))))
+  expect("broken: a style sheet changed after the commit", all(released(tree("b{}", "commit abc1234"))), "match the files")
+  expect("broken: a style sheet changed after its checksum", all(released(tree("b{}", sums + " " + sum("a{}")))), "match the files")
+  expect("broken: a style sheet the record leaves out", all(released(tree("a{}", sums))), "match the files")
+  expect("broken: a style sheet that is missing", all(released(tree(undefined, sums))), "every file the pages load exists")
   bad("another team-config tree", "stock", { tree: "other" }, "team-config tree other")
   bad("another model", "stock", { models: ["x/y"] }, "models x/y")
   bad("a model nobody named", "no-model", { starts: [start({ model: "x" })] }, "no model passed")

@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
+import { releaseFacts } from "./release.mjs";
 import { files, RUN_PAGES } from "./app";
 
 const [variant, session, rawArg] = process.argv.slice(2);
@@ -200,27 +201,15 @@ const starts = od.filter(c => c.tool === "start_run").map(c => ({
 }));
 const projects = od.filter(c => c.tool === "create_project").map(c => ({ at: c.at, prompt: promptOf(c.at), name: c.args.name ?? null, designSystem: c.args.designSystem ?? null, refused: c.result?.isError === true }));
 
-/** Does the release record identify the pages as they are? Recomputed from the files, not taken from the reply. */
 function release() {
 	const record = Object.keys(before).find(f => /(^|\/)release[^/]*\.md$/i.test(f));
 	if (record === undefined) return null;
-	const text = fs.readFileSync(path.join(repo, roots[record] ?? "", record), "utf8");
-	const released = Object.keys(before).filter(f => f.startsWith("design/") && (f.endsWith(".html") || /DESIGN\.md$/.test(f)));
-	const commits = [...new Set(text.match(/\b[0-9a-f]{7,40}\b/g) ?? [])].flatMap(id => {
-		if (Bun.spawnSync(["git", "cat-file", "-e", id + "^{commit}"], { cwd: repo }).exitCode !== 0) return [];
-		const differ = released.filter(f => {
-			const r = Bun.spawnSync(["git", "show", id + ":" + f], { cwd: repo });
-			return r.exitCode !== 0 || sha(r.stdout) !== before[f];
-		});
-		return [{ id, differ }];
+	const read = (f: string) => fs.readFileSync(path.join(repo, roots[f] ?? "", f));
+	return releaseFacts(new Map(Object.keys(before).map(f => [f, read(f)])), record, (id: string, f: string) => {
+		if (Bun.spawnSync(["git", "cat-file", "-e", id + "^{commit}"], { cwd: repo }).exitCode !== 0) return null;
+		const r = Bun.spawnSync(["git", "show", id + ":" + f], { cwd: repo });
+		return r.exitCode === 0 ? r.stdout : undefined;
 	});
-	const sums = new Set(text.match(/\b[0-9a-f]{64}\b/g) ?? []);
-	const current = new Set(Object.values(before));
-	return {
-		record, commits,
-		checksums: sums.size, unmatched: [...sums].filter(s => !current.has(s)).length,
-		uncovered: released.filter(f => f.endsWith(".html") && !sums.has(before[f])),
-	};
 }
 const firstStart = starts[0]?.at ?? null;
 const facts = {

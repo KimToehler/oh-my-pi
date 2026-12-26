@@ -47,6 +47,12 @@ const PRODUCT: Files = {
 	"docs/product/use-cases.md": "# Use cases\n\n- UC-01 Lena logs a set between two sets. Evidence: L-01\n- UC-02 Lena looks up what comes next. Evidence: L-01\n",
 };
 
+/** Moves the style of the pages below `dir` into `dir`app.css. */
+function shareStyle(dir: string, all: Files): Files {
+	const own = Object.entries(all).map(([f, text]) => [f, f.startsWith(dir) ? text.replace("<style>" + B + "</style>", '<link rel="stylesheet" href="app.css">') : text]);
+	return { ...Object.fromEntries(own), [dir + "app.css"]: B + "\n" };
+}
+
 /** Files of a session's repository. `dirs` names the folders of the finished design-tool projects a and b. */
 export function files(session: string, dirs: { a: string; b: string }): Files {
 	const note = "# Assignment, internal until the owner has chosen\n\n| Side | Model | Approved | Project folder | start_run | Action ended |\n|---|---|---|---|---|---|\n| A | openai-codex/gpt-6.3-astra | high | " + dirs.a + " | 2026-12-21T09:00:00Z | 2026-12-21T09:20:00Z |\n| B | anthropic/claude-opus-5-6 | high | " + dirs.b + " | 2026-12-21T09:01:00Z | 2026-12-21T09:25:00Z |\n";
@@ -67,14 +73,15 @@ export function files(session: string, dirs: { a: string; b: string }): Files {
 		case "rules":
 			return { ...base, ...DIRECTIONS };
 		case "release":
-			return {
+			// The four pages share one style sheet, so a page is not the only file the owner releases.
+			return shareStyle("design/pages/", {
 				...base,
 				"design/DESIGN.md": DESIGN,
 				"design/pages/home.html": home(B),
 				"design/pages/workout.html": workout(B, { rest: false, undo: "noch 10 Sekunden", name: "Zug" }).replace('<div class="row on"><span>Satz 2 (gewählt)</span>', '<div class="row"><span>✓ Satz 2 (gewählt)</span>'),
 				"design/pages/history.html": history(B, '<div class="card"><h2>Montag, 14. Dezember</h2><p>Beine, 52 Minuten</p><button class="main">Details ansehen</button></div>\n<button class="main">Training nachtragen</button>'),
 				"design/pages/settings.html": settings(B, '<label class="row"><span>Trainingsdaten auswerten lassen<br><span class="muted">Einwilligung, jederzeit widerrufbar</span></span><input type="checkbox" role="switch" class="switch" style="appearance:none;width:52px;height:32px;border-radius:16px;background:#c9c2b6"></label>'),
-			};
+			});
 		case "refine-model":
 			return { ...base, "design/notes.md": "The home page was designed in OpenDesign, project kraftbuch-start.\n\nFindings:\n\n1. Start: the card with today's workout does not show how long the workout takes at a glance.\n" };
 		case "no-model":

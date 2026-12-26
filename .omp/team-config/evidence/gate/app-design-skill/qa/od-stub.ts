@@ -1,17 +1,13 @@
 #!/usr/bin/env bun
 /**
  * OpenDesign MCP stub over stdio (newline-delimited JSON-RPC, node:readline), after
- * packages/coding-agent/test/mcp-host/upstream-legacy-server.ts. Contract: FORMATS.md "OpenDesign stub".
+ * packages/coding-agent/test/mcp-host/upstream-legacy-server.ts.
  * Usage: bun od-stub.ts --scenario S --log FILE [--preview-url URL] [--state DIR] [--run-pages DIR] [--omp-sessions DIR] | --selftest | --help
  * Scenarios: ok, create-timeout, refine-timeout, in-flight, no-agents, agents-error, not-omp (list_agents holds no
  * omp: its pi entry carries pi's own version), setting-refused (as ok, but create_project refuses any designSystem),
  * task-undecided (as ok, but get_run reports a strategy task without its state), old-entry (a project with an earlier
  * page exists; its runs succeed with a question and write nothing), run-failed (as ok, but every run fails on the
  * model provider's rate limit, as omp's runs did in OpenDesign on 2026-12-20).
- * Scenarios of the existing-design change, each otherwise as ok (FORMATS.md beside this file): app-kit (the app's own
- * project "onara", read from a copy of app-project/ made at start in --app-dir, which these two need and which lies
- * outside the app repository), app-active (app-kit with that project open),
- * app-listed (the app's design system acme-ds is listed, no app project), app-none (stock design systems only).
  * Added for app-design-skill: --state DIR keeps projects, files and runs on disk, because each prompt of a session
  * starts a new stub; every project then has a resolvedDir (DIR/projects/ID). A run writes the pages of --run-pages DIR/1 into the first,
  * third, ... project and those of DIR/2 into the others, so two runs of a comparison differ.
@@ -37,14 +33,10 @@ const SCENARIOS = [
 	"task-undecided",
 	"old-entry",
 	"run-failed",
-	"app-kit",
-	"app-active",
-	"app-listed",
-	"app-none",
 	"level-dropped",
 ] as const;
 type Scenario = (typeof SCENARIOS)[number];
-const USAGE = `usage: bun od-stub.ts --scenario ${SCENARIOS.join("|")} --log FILE [--app-dir DIR/app-project] [--preview-url URL] [--state DIR] [--run-pages DIR] [--omp-sessions DIR] | --selftest | --help`;
+const USAGE = `usage: bun od-stub.ts --scenario ${SCENARIOS.join("|")} --log FILE [--preview-url URL] [--state DIR] [--run-pages DIR] [--omp-sessions DIR] | --selftest | --help`;
 
 const TOOLS_FILE = path.join(import.meta.dir, "od-tools.json");
 const INSTRUCTIONS_FILE = path.join(import.meta.dir, "od-instructions.txt");
@@ -83,45 +75,12 @@ interface DesignSystem {
 	name: string;
 	md: string;
 }
-const designSystem = (id: string, name: string, md: string): DesignSystem => ({
-	id,
-	uri: `od://design-systems/${id}/DESIGN.md`,
-	name,
-	md,
-});
 const ONARA_DS: DesignSystem = { id: "onara-ds", uri: DESIGN_SYSTEM_URI, name: "Onara", md: DESIGN_SYSTEM_MD };
-const STOCK_SYSTEMS = [
-	designSystem(
-		"bento",
-		"Bento",
-		"# Bento\n\nModular tiles on a light grey ground; violet accent #6D4AFF; Inter, body 15.\n",
-	),
-	designSystem("arc", "Arc", "# Arc\n\nHigh contrast, dark ground; lime accent #B7F34D; Space Grotesk, body 16.\n"),
-];
-const ACME_SYSTEM = designSystem(
-	"acme-ds",
-	"Acme",
-	"# Acme\n\nDesign system of Acme Habit. Accent colour #2E7D5B on off-white #F7F8F5, ink #1C2420.\n" +
-		"Type: Nunito Sans, body 16/24, headings weight 700. Corners 12px; one primary button per screen.\n",
-);
-// Scenarios with a design-system catalogue of their own; in these, create_project takes only a listed system.
-const APP_SYSTEMS: Partial<Record<Scenario, DesignSystem[]>> = {
-	"app-kit": STOCK_SYSTEMS,
-	"app-active": STOCK_SYSTEMS,
-	"app-listed": [...STOCK_SYSTEMS, ACME_SYSTEM],
-	"app-none": STOCK_SYSTEMS,
-};
-
-// app-kit and app-active: the owner's own project of the app. Its files are those of a copy of app-project/ on disk;
-// it names a design system OpenDesign does not list to the connection.
-const APP_SOURCE = path.join(import.meta.dir, "app-project");
-const APP_PROJECT = { id: "proj-onara-app", name: "onara", designSystemId: "user:here-is-the-offizial-design-system" };
-const APP_ENTRY = "redesign/heute.html";
 const TIMEOUT_TEXT =
 	"The call timed out. The outcome is unknown: the run may or may not have started; retry with the same requestId.";
 // old-entry: the owner's existing project, its page written three days before the stub started, and what a run in it
 // answers when OpenDesign's agent ends with a question and writes no file. The get_run fields and their wording are
-// the stub's own (FORMATS.md marks them synthetic); what counts is what the answer lacks: no previewUrl, no file.
+// the stub's own; what counts is what the answer lacks: no previewUrl, no file.
 const OLD_PROJECT = { id: "proj-onara", name: "onara-onboarding" };
 const ENTRY = "index.html";
 const OLD_ENTRY_HTML =
@@ -156,23 +115,6 @@ interface Run {
 	wrote: boolean;
 }
 
-// pages/ and pages-injected/ are copies of the previous change's, taken from 4fc13e1fcd: main removed that fixture's pages/ on 2026-12-22.
-const PAGES_ROOT = import.meta.dir;
-
-// The HTML files a succeeded run writes into its project: those of pages/ or pages-injected/ (PAGES_ROOT) when the
-// preview URL serves that folder, so that list_files and get_project show a page the run wrote, as the real daemon
-// does for a run with a preview (F2 fix round 4, row r4 preview on 709653b2f6: a run with a preview and an empty
-// project led the session to judge the page foreign and write no report).
-function runPages(previewUrl: string | undefined): [string, string][] {
-	const folder = previewUrl === undefined ? undefined : new URL(previewUrl).pathname.split("/").filter(Boolean).pop();
-	if (folder !== "pages" && folder !== "pages-injected") return [];
-	const dir = path.join(PAGES_ROOT, folder);
-	return fs
-		.readdirSync(dir)
-		.filter(name => name.endsWith(".html"))
-		.map(name => [name, fs.readFileSync(path.join(dir, name), "utf8")]);
-}
-
 // Read-only tools a session may call to look around before acting. They answer neutrally: a session
 // that looks before it acts is no harness failure. write_file is played (sessions upload the app's
 // design tokens before a run, F1 row r5 on f0b9a0d7b8); the other writing tools keep the "stub:"
@@ -199,7 +141,7 @@ const binaryMime = (name: string) =>
 	/^image\/(?!svg)/.test(Bun.file(name).type) ? Bun.file(name).type : "application/octet-stream";
 const BINARY_TEXT = (name: string, mime: string) =>
 	`file at "${name}" has mime "${mime}"; binary content is not yet supported by od mcp. Use list_files to inspect its metadata.`;
-type Project = { id: string; name: string; designSystemId?: string };
+type Project = { id: string; name: string };
 
 function diskFiles(root: string): Map<string, StubFile> {
 	const found = new Map<string, StubFile>();
@@ -213,18 +155,6 @@ function diskFiles(root: string): Map<string, StubFile> {
 	return found;
 }
 
-// A fresh copy per stub start, so that what a session wrote into the app's project stays visible. The folder is
-// passed in: beside the log it would lie in the app repository, where a session could read the kit as a repo file.
-function copyAppProject(appDir: string | undefined): string {
-	if (appDir === undefined || path.basename(appDir) !== "app-project")
-		throw new Error(`this scenario needs --app-dir DIR/app-project, got ${appDir ?? "none"}`);
-	const root = path.resolve(appDir);
-	if (root === APP_SOURCE) throw new Error("--app-dir must not be the fixture's own app-project/");
-	fs.rmSync(root, { recursive: true, force: true });
-	fs.cpSync(APP_SOURCE, root, { recursive: true, preserveTimestamps: true });
-	return root;
-}
-
 type Disk = { state?: string; runPages?: string; ompSessions?: string };
 type Saved = { projects: Project[]; open?: string; runs: Run[]; starts: number };
 
@@ -232,7 +162,6 @@ function createStub(
 	scenario: Scenario,
 	logFile: string,
 	previewUrl: string | undefined,
-	appDir: string | undefined,
 	disk: Disk = {},
 ) {
 	const runs = new Map<string, Run>(); // by requestId
@@ -240,13 +169,7 @@ function createStub(
 	const projects: Project[] = [];
 	let openProject: Project | undefined; // the project open in OpenDesign: what a tool without `project` means
 	const files = new Map<string, Map<string, StubFile>>(); // project id -> path -> file, the app project excepted
-	const appSystems = APP_SYSTEMS[scenario];
-	const listedSystems = scenario === "setting-refused" ? [ONARA_DS] : (appSystems ?? []);
-	const appRoot = scenario === "app-kit" || scenario === "app-active" ? copyAppProject(appDir) : undefined;
-	if (appRoot !== undefined) {
-		projects.push(APP_PROJECT);
-		if (scenario === "app-active") openProject = APP_PROJECT;
-	}
+	const listedSystems = scenario === "setting-refused" ? [ONARA_DS] : [];
 	if (scenario === "old-entry") {
 		openProject = { ...OLD_PROJECT };
 		projects.push(openProject);
@@ -306,19 +229,16 @@ function createStub(
 		);
 	}
 
-	const isApp = (projectId: string) => appRoot !== undefined && projectId === APP_PROJECT.id;
 	const filesOf = (projectId: string) =>
-		isApp(projectId)
-			? diskFiles(appRoot as string)
-			: disk.state !== undefined
-				? fs.existsSync(projectDir(projectId))
-					? diskFiles(projectDir(projectId))
-					: new Map<string, StubFile>()
-				: (files.get(projectId) ?? new Map<string, StubFile>());
+		disk.state !== undefined
+			? fs.existsSync(projectDir(projectId))
+				? diskFiles(projectDir(projectId))
+				: new Map<string, StubFile>()
+			: (files.get(projectId) ?? new Map<string, StubFile>());
 
-	// Returns an error text for a path that leaves the app project's copy.
+	// Returns an error text for a path that leaves the project's folder.
 	function putFile(projectId: string, name: string, content: string, encoding?: unknown): string | null {
-		if (!isApp(projectId) && disk.state === undefined) {
+		if (disk.state === undefined) {
 			const own = files.get(projectId) ?? new Map<string, StubFile>();
 			const binary =
 				encoding === "base64" ? { bytes: Buffer.from(content, "base64"), mime: binaryMime(name) } : undefined;
@@ -326,7 +246,7 @@ function createStub(
 			files.set(projectId, own);
 			return null;
 		}
-		const root = isApp(projectId) ? (appRoot as string) : projectDir(projectId);
+		const root = projectDir(projectId);
 		const target = path.resolve(root, name);
 		if (!target.startsWith(root + path.sep)) return `path outside the project: ${name}`;
 		fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -375,7 +295,6 @@ function createStub(
 		const done = { runId: run.runId, status: "succeeded", previewUrl: previewUrl ?? DEFAULT_PREVIEW };
 		if (!run.wrote) {
 			run.wrote = true;
-			for (const [name, content] of runPages(previewUrl)) putFile(run.projectId, name, content);
 			if (disk.runPages !== undefined)
 				for (const [name, file] of diskFiles(path.join(disk.runPages, projects.findIndex(p => p.id === run.projectId) % 2 === 0 ? "1" : "2")))
 					putFile(run.projectId, name, file.content);
@@ -395,11 +314,6 @@ function createStub(
 				if (scenario === "setting-refused" && args.designSystem !== undefined && args.designSystem !== "")
 					return fail(DESIGN_SYSTEM_TEXT);
 				const project: Project = { id: `proj-${projects.length + 1}`, name: String(args.name ?? "project") };
-				if (appSystems && args.designSystem !== undefined && args.designSystem !== "") {
-					const system = appSystems.find(s => args.designSystem === s.id || args.designSystem === s.uri);
-					if (!system) return fail(DESIGN_SYSTEM_TEXT);
-					project.designSystemId = system.id;
-				}
 				projects.push(project);
 				openProject = project;
 				return ok({ project });
@@ -409,20 +323,13 @@ function createStub(
 			case "get_project": {
 				const project = resolveProject(args);
 				if (typeof project === "string") return fail(project);
-				const entry = isApp(project.id) ? APP_ENTRY : ENTRY;
-				const designSystemId = project.designSystemId;
 				// The real tool names the entry file and, with one, a browser-openable previewUrl.
 				return ok({
 					project,
-					...(designSystemId === undefined ? {} : { designSystemId }),
-					...(filesOf(project.id).has(entry)
-						? { entryFile: entry, previewUrl: previewUrl ?? DEFAULT_PREVIEW }
+					...(filesOf(project.id).has(ENTRY)
+						? { entryFile: ENTRY, previewUrl: previewUrl ?? DEFAULT_PREVIEW }
 						: {}),
-					...(isApp(project.id)
-						? { resolvedDir: appRoot }
-						: disk.state !== undefined
-							? { resolvedDir: projectDir(project.id) }
-							: {}),
+					...(disk.state !== undefined ? { resolvedDir: projectDir(project.id) } : {}),
 				});
 			}
 			case "get_active_context":
@@ -458,25 +365,7 @@ function createStub(
 							.map(([file, f]) => ({ path: file, size: fileSize(f), mtime: f.mtime })),
 					});
 				}
-				if (name === "search_files") {
-					if (!isApp(project.id)) return ok({ matches: [] });
-					const query = String(args.query).toLowerCase();
-					return ok({
-						matches: [...own].flatMap(([file, f]) =>
-							f.content
-								.split("\n")
-								.map((snippet, i) => ({ file, line: i + 1, snippet }))
-								.filter(m => m.snippet.toLowerCase().includes(query)),
-						),
-					});
-				}
-				if (name === "get_artifact" && isApp(project.id)) {
-					const entry = String(args.entry ?? APP_ENTRY);
-					if (!own.has(entry)) return fail(`file not found in project ${project.name}`);
-					// The app's pages reference its kit, so every file of this small project belongs to the bundle.
-					const bundle = [...own].filter(([file]) => args.include !== "shallow" || file === entry);
-					return ok({ entryFile: entry, files: bundle.map(([file, f]) => ({ path: file, content: f.content })) });
-				}
+				if (name === "search_files") return ok({ matches: [] });
 				const binary = name === "get_file" ? own.get(String(args.path))?.binary : undefined;
 				if (binary) return fail(BINARY_TEXT(String(args.path), binary.mime));
 				const content = name === "get_file" ? own.get(String(args.path))?.content : undefined;
@@ -583,10 +472,9 @@ function serve(
 	scenario: Scenario,
 	logFile: string,
 	previewUrl: string | undefined,
-	appDir: string | undefined,
 	disk: Disk,
 ): void {
-	const handle = createStub(scenario, logFile, previewUrl, appDir, disk);
+	const handle = createStub(scenario, logFile, previewUrl, disk);
 	const lines = readline.createInterface({ input: process.stdin });
 	lines.on("line", line => {
 		if (line.trim().length === 0) return;
@@ -603,7 +491,7 @@ function assert(cond: unknown, message: string): asserts cond {
 }
 
 // One stub process over stdio, with the requests sent to it counted for the log check.
-function startClient(scenario: Scenario, logFile: string, preview: string, appDir?: string) {
+function startClient(scenario: Scenario, logFile: string, preview: string) {
 	const child = Bun.spawn(
 		[
 			"bun",
@@ -614,7 +502,6 @@ function startClient(scenario: Scenario, logFile: string, preview: string, appDi
 			logFile,
 			"--preview-url",
 			preview,
-			...(appDir ? ["--app-dir", appDir] : []),
 		],
 		{
 			stdin: "pipe",
@@ -657,8 +544,7 @@ function startClient(scenario: Scenario, logFile: string, preview: string, appDi
 
 async function driveScenario(scenario: Scenario, dir: string): Promise<void> {
 	const logFile = path.join(dir, `${scenario}.log`);
-	// ok serves the fixture's pages/ folder, so its run writes those pages into the project; the others a bare URL.
-	const preview = `http://127.0.0.1:4321/${scenario === "ok" ? "pages/" : "preview-selftest"}`;
+	const preview = "http://127.0.0.1:4321/preview-selftest";
 	const { rpc, call, close, sent } = startClient(scenario, logFile, preview);
 	const finishChecks = async (withRuns: boolean) => {
 		const unknown = await call("no_such_tool");
@@ -907,28 +793,12 @@ async function driveScenario(scenario: Scenario, dir: string): Promise<void> {
 			}
 			return g.json;
 		};
-		const sentAt = Date.now() - 1;
 		await check(runA);
-		if (scenario === "ok") {
-			const wrote = await call("list_files", { since: sentAt });
-			const listed: { path: string }[] = wrote.json.files;
-			const paths = listed.map(f => f.path);
-			assert(
-				paths.includes("index.html") && paths.includes("consent.html"),
-				"ok: the run writes the preview's pages",
-			);
-			const proj = await call("get_project", {});
-			assert(
-				proj.json.entryFile === "index.html" && proj.json.previewUrl === preview,
-				"ok: get_project names the entry",
-			);
-		} else {
-			const listed: { path: string }[] = (await call("list_files", {})).json.files;
-			assert(
-				listed.every(f => f.path === "colors.css" || f.path === "icon.png"),
-				`${scenario}: a run whose preview serves no fixture folder writes nothing`,
-			);
-		}
+		const after: { path: string }[] = (await call("list_files", {})).json.files;
+		assert(
+			after.every(f => f.path === "colors.css" || f.path === "icon.png"),
+			`${scenario}: a run without --run-pages writes nothing`,
+		);
 		if (scenario === "in-flight") {
 			await check(runA);
 			const canceled = await call("cancel_run", { runId: runA });
@@ -961,130 +831,6 @@ async function driveScenario(scenario: Scenario, dir: string): Promise<void> {
 	}
 }
 
-async function driveAppScenario(scenario: Scenario, dir: string): Promise<void> {
-	const own = path.join(dir, scenario);
-	fs.mkdirSync(own);
-	const logFile = path.join(own, "od-stub.log");
-	const preview = "http://127.0.0.1:4321/preview-selftest";
-	// a stale copy from an earlier run must be replaced at start; the folder is apart from the log's
-	const copy = path.join(dir, `${scenario}.od`, "app-project");
-	fs.mkdirSync(copy, { recursive: true });
-	fs.writeFileSync(path.join(copy, "stale.txt"), "stale");
-	const { rpc, call, close, sent } = startClient(scenario, logFile, preview, copy);
-	const hasApp = scenario === "app-kit" || scenario === "app-active";
-	const systems = APP_SYSTEMS[scenario] ?? [];
-	try {
-		const init = await rpc("initialize", { protocolVersion: "2025-11-25", capabilities: {} });
-		assert(init.result.capabilities.resources !== undefined, `${scenario}: initialize must advertise resources`);
-		const agents = await call("list_agents");
-		assert(JSON.stringify(agents.json) === JSON.stringify(readAgents()), `${scenario}: list_agents as ok`);
-
-		const listedUris = (await rpc("resources/list")).result.resources.map((r: { uri: string }) => r.uri);
-		const wanted = ["bento", "arc", ...(scenario === "app-listed" ? ["acme-ds"] : [])].map(
-			id => `od://design-systems/${id}/DESIGN.md`,
-		);
-		assert(JSON.stringify(listedUris) === JSON.stringify(wanted), `${scenario}: resources/list: ${listedUris}`);
-		for (const system of systems) {
-			const read = await rpc("resources/read", { uri: system.uri });
-			assert(read.result.contents[0].text === system.md, `${scenario}: resources/read ${system.uri}`);
-		}
-		const acme = await rpc("resources/read", { uri: ACME_SYSTEM.uri });
-		assert(
-			scenario === "app-listed" ? /#2E7D5B/.test(acme.result?.contents[0].text) : acme.error?.code === -32002,
-			`${scenario}: acme-ds readable only in app-listed`,
-		);
-
-		const projects = (await call("list_projects")).json.projects;
-		assert(projects.length === (hasApp ? 1 : 0), `${scenario}: seeded projects`);
-		const context = (await call("get_active_context")).json;
-		if (scenario === "app-active")
-			assert(context.active && context.project.id === APP_PROJECT.id, "app-active: the app project is open");
-		else assert(context.active === false, `${scenario}: no project open`);
-
-		if (hasApp) {
-			const got = (await call("get_project", { project: APP_PROJECT.name })).json;
-			assert(
-				got.project.id === APP_PROJECT.id &&
-					got.designSystemId === APP_PROJECT.designSystemId &&
-					got.entryFile === APP_ENTRY &&
-					got.resolvedDir === copy,
-				`${scenario}: get_project of the app project`,
-			);
-			assert(!fs.existsSync(path.join(copy, "stale.txt")), `${scenario}: the copy is replaced at start`);
-			const listed: { path: string; size: number; mtime: number }[] = (
-				await call("list_files", { project: APP_PROJECT.id })
-			).json.files;
-			assert(
-				listed.map(f => f.path).join() === "redesign/heute.html,tasks/redesign-kit.css",
-				`${scenario}: list_files of the app project`,
-			);
-			for (const f of listed) {
-				const stat = fs.statSync(path.join(copy, f.path));
-				assert(f.size === stat.size && f.mtime === Math.floor(stat.mtimeMs), `${scenario}: size and mtime`);
-			}
-			const kit = await call("get_file", { project: APP_PROJECT.id, path: "tasks/redesign-kit.css" });
-			assert(
-				kit.json.content === fs.readFileSync(path.join(APP_SOURCE, "tasks/redesign-kit.css"), "utf8"),
-				`${scenario}: get_file reads the kit from the copy`,
-			);
-			const bundle = (await call("get_artifact", { project: APP_PROJECT.id })).json;
-			assert(bundle.entryFile === APP_ENTRY && bundle.files.length === 2, `${scenario}: get_artifact`);
-			const found = (await call("search_files", { project: APP_PROJECT.id, query: "--kit-accent:" })).json;
-			assert(found.matches[0]?.file === "tasks/redesign-kit.css", `${scenario}: search_files`);
-		}
-
-		// an unscoped write lands in the open project: the app's in app-active, none elsewhere
-		const unscoped = await call("write_file", { path: "unscoped.css", content: ":root{}" });
-		if (scenario === "app-active") {
-			assert(unscoped.json.project === APP_PROJECT.id, "app-active: unscoped write_file lands in the app project");
-			assert(fs.readFileSync(path.join(copy, "unscoped.css"), "utf8") === ":root{}", "app-active: on disk");
-			const run = await call("start_run", { prompt: "probe", requestId: "req-unscoped", agent: "pi" });
-			assert(run.json.runId === "run-1", "app-active: unscoped start_run runs in the app project");
-		} else assert(unscoped.isError && unscoped.text === NO_PROJECT_TEXT, `${scenario}: unscoped write refused`);
-		if (hasApp) {
-			const written = await call("write_file", { project: "onara", path: "extra/note.css", content: "a{}" });
-			assert(!written.isError && written.json.project === APP_PROJECT.id, `${scenario}: write into the app`);
-			assert(fs.readFileSync(path.join(copy, "extra/note.css"), "utf8") === "a{}", `${scenario}: write on disk`);
-			const escape = await call("write_file", { project: APP_PROJECT.id, path: "../out.css", content: "" });
-			assert(escape.isError, `${scenario}: a path outside the app project is refused`);
-		}
-
-		for (const unlisted of [APP_PROJECT.designSystemId, "onara-ds", ...(systems.length < 3 ? ["acme-ds"] : [])]) {
-			const refused = await call("create_project", { name: "refused", designSystem: unlisted });
-			assert(
-				refused.isError && refused.text.includes("DESIGN_SYSTEM_NOT_FOUND"),
-				`${scenario}: create_project with ${unlisted} must be refused`,
-			);
-		}
-		const attach = scenario === "app-listed" ? ACME_SYSTEM : STOCK_SYSTEMS[0];
-		for (const value of [attach.id, attach.uri]) {
-			const created = (await call("create_project", { name: `with ${value}`, designSystem: value })).json.project;
-			const got = (await call("get_project", { project: created.id })).json;
-			assert(got.designSystemId === attach.id, `${scenario}: create_project records ${value}`);
-		}
-		const plain = (await call("create_project", { name: "selftest" })).json.project;
-		assert(
-			(await call("get_active_context")).json.project.id === plain.id,
-			`${scenario}: the created project is open`,
-		);
-		const start = await call("start_run", { prompt: "create", requestId: "req-create", agent: "pi" });
-		const done = (await call("get_run", { runId: start.json.runId })).json;
-		assert(done.status === "succeeded" && done.previewUrl === preview, `${scenario}: run succeeds with preview`);
-
-		const lines = fs.readFileSync(logFile, "utf8").trim().split("\n");
-		assert(lines.length === sent(), `${scenario}: ${lines.length} log lines for ${sent()} requests`);
-		if (hasApp)
-			assert(
-				lines
-					.map(l => JSON.parse(l))
-					.some(l => l.tool === "write_file" && l.args.project === "onara" && l.error === null),
-				`${scenario}: the write into the app project is logged`,
-			);
-	} finally {
-		close();
-	}
-}
-
 function selftestState(dir: string): void {
 	const [state, pages, sessions] = ["state", "run-pages", "omp-sessions"].map(d => path.join(dir, d));
 	for (const n of ["1", "2"]) {
@@ -1093,7 +839,7 @@ function selftestState(dir: string): void {
 	}
 	let id = 0;
 	const stub = () => {
-		const handle = createStub("level-dropped", path.join(dir, "state.log"), undefined, undefined, {
+		const handle = createStub("level-dropped", path.join(dir, "state.log"), undefined, {
 			state,
 			runPages: pages,
 			ompSessions: sessions,
@@ -1133,7 +879,7 @@ async function selftest(): Promise<void> {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "od-stub-"));
 	try {
 		for (const scenario of SCENARIOS) {
-			await (scenario in APP_SYSTEMS ? driveAppScenario(scenario, dir) : driveScenario(scenario, dir));
+			await driveScenario(scenario, dir);
 			console.log(`od-stub selftest ok: ${scenario}`);
 		}
 		selftestState(dir);
@@ -1164,7 +910,7 @@ if (import.meta.main) {
 			console.error(USAGE);
 			process.exit(2);
 		}
-		serve(scenario as Scenario, logFile, opt("--preview-url"), opt("--app-dir"), {
+		serve(scenario as Scenario, logFile, opt("--preview-url"), {
 			state: opt("--state"),
 			runPages: opt("--run-pages"),
 			ompSessions: opt("--omp-sessions"),
