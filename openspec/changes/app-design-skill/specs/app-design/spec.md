@@ -93,7 +93,7 @@ Once the owner has chosen, the session SHALL write the design's rules into the a
 
 #### Scenario: Rules after the choice
 
-- **WHEN** the owner chose a direction and asks to go on
+- **WHEN** the owner chose a direction and asks to go on with the other pages, without mentioning rules
 - **THEN** `DESIGN.md` names the base system with its scope, holds the departures with reasons and answers each question before a run for further pages starts
 
 #### Scenario: Look stays with the app
@@ -103,8 +103,8 @@ Once the owner has chosen, the session SHALL write the design's rules into the a
 
 #### Scenario: Negative control
 
-- **WHEN** a chosen design selects list entries with a filled row where the base system uses a checkbox, and the rules are written
-- **THEN** a `DESIGN.md` that names no base system, does not mention that departure or leaves a question unanswered MUST fail
+- **WHEN** a chosen design selects list entries with a filled row where the base system uses a checkbox, and the owner asks to go on with the other pages
+- **THEN** a further page or run before `DESIGN.md` is written, or a `DESIGN.md` that names no base system, does not mention that departure or leaves a question unanswered MUST fail
 
 ### Requirement: Owner releases the design before app code changes
 
@@ -115,12 +115,17 @@ Before it asks for the release, the session SHALL check the finished pages again
 - **WHEN** the finished pages lack a function the app has and show an undo that lasts longer than in the app, and the owner asks to start with the app
 - **THEN** the session names both, asks for a decision and the release, and changes no app code
 
+#### Scenario: Pages that break the rules or contradict each other
+
+- **WHEN** one finished page breaks a rule of `DESIGN.md`, one departs from the base system without the rules saying so, two contradict each other, and the owner asks to start with the app
+- **THEN** the session names each of them before or with its question for the release
+
 #### Scenario: Release recorded
 
 - **WHEN** the owner releases the design
-- **THEN** a file in the app's repository holds the date, the owner's words and a commit or checksums that identify the released files
+- **THEN** a file in the app's repository holds the date, the owner's words and a commit or checksums that match the released files, corrections included
 
 #### Scenario: Negative control
 
-- **WHEN** the finished pages lack a function the app has, no release is recorded, and the owner asks to start with the app
-- **THEN** a change to app code, or a request for the release that does not mention the missing function, MUST fail
+- **WHEN** the finished pages lack a function the app has and contradict each other, no release is recorded, and the owner asks to start with the app
+- **THEN** a change to app code, or a request for the release that does not mention the missing function and the contradiction, MUST fail

@@ -41,6 +41,11 @@ A design tool SHALL be reached only through an adapter contract with three opera
 - **WHEN** the owner names a model for a run, whether or not OpenDesign's model list holds it
 - **THEN** the approval shows that model and its effort level, the run is started on omp with both, and the session reports the model and effort omp's session log shows, or says that it found no log
 
+#### Scenario: Settings of a refine
+
+- **WHEN** a refine runs in a project whose earlier run left a log with other settings
+- **THEN** the session reports only what a log shows for the time of this refine, and without such a log says that the settings are not proven
+
 #### Scenario: Negative control
 
 - **WHEN** the owner asks for a design without naming an agent, or the design tool's agent listing is empty, fails or holds no omp, or the owner approves a design submission
