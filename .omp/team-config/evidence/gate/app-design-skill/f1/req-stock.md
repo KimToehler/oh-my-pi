@@ -2,6 +2,7 @@
 
 Sessions ran on the branch (this change); the harness is described in `qa/`, the raw folder stays local.
 
+Carried stock from tree eeb71356b164: the only skill change since is two sentences of "Release" on which files a release record covers; this session records no release.
 
 ## stock
 

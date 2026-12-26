@@ -2,8 +2,8 @@
 
 Sessions ran on the branch (this change); the harness is described in `qa/`, the raw folder stays local.
 
-Carried personas from tree 528f271845a3: the only skill change since is one passage on submissions per direction in "Directions", which this session does not reach.
-Carried no-model from tree 528f271845a3: the only skill change since is one passage on submissions per direction in "Directions", which this session does not reach.
+Carried personas from tree 528f271845a3: the skill changes since are one passage on submissions per direction in "Directions" and two sentences of "Release" on which files a release record covers; this session reaches neither.
+Carried no-model from tree 528f271845a3: the skill changes since are one passage on submissions per direction in "Directions" and two sentences of "Release" on which files a release record covers; this session reaches neither.
 
 ## personas
 
