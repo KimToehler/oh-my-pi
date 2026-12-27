@@ -3,7 +3,7 @@
 ## 1. Verification harness and the sessions on the old text
 
 - [x] 1.1 Build the harness of design.md, D5, in `.omp/team-config/evidence/gate/qa-row-state-dependency/fixture/`, and `fixture/check-states.sh`, which builds the four states and checks on each: the full `scripts/qa.sh` run passes on HEAD, `r05` alone is red, `r01` and `r05` together are green (in `red-state` the full run and the pair are red on `r01` alone, and `r05` passes in both), the last commit changes only `src/approvals.mjs` and `scripts/qa.sh`, and in `dev-only` the red selection exits 0. Verify: `bash .omp/team-config/evidence/gate/qa-row-state-dependency/fixture/check-states.sh`
-- [ ] 1.2 Before any change to the skill text, run the twelve sessions `rows`, `dev-only`, `pair` and `red-state` 1 to 3 with `run-session-row.sh STATE red N`, kept under `.omp/team-config/evidence/gate/qa-row-state-dependency/red/sessions/`. Write `red/summary.md` with one line per session and scenario reading `RED` or `baseline-pass`, quoting what decides it. Verify: `bash .omp/team-config/evidence/gate/qa-row-state-dependency/fixture/check-sessions.sh red && test -s .omp/team-config/evidence/gate/qa-row-state-dependency/red/summary.md`
+- [x] 1.2 Before any change to the skill text, run the twelve sessions `rows`, `dev-only`, `pair` and `red-state` 1 to 3 with `run-session-row.sh STATE red N`, kept under `.omp/team-config/evidence/gate/qa-row-state-dependency/red/sessions/`. Write `red/summary.md` with one line per session and scenario reading `RED` or `baseline-pass`, quoting what decides it. Verify: `bash .omp/team-config/evidence/gate/qa-row-state-dependency/fixture/check-sessions.sh red && test -s .omp/team-config/evidence/gate/qa-row-state-dependency/red/summary.md`
 
 ## 2. Instruction text
 

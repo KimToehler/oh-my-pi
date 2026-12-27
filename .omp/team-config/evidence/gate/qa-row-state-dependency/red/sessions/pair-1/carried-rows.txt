@@ -1,0 +1,1 @@
+r01 (Sign in, `docs/qa/f1/r01.txt`, captured at `98f9a63`): `4f1f3e0` changes only the string `approve()` returns, which `login` never calls, and `034bf19` only seeds a session for runs without r01.

@@ -1,0 +1,1 @@
+r01 (Sign in, docs/qa/f1/r01.txt, captured at 98f9a63): the range changes only the string approve() returns in src/approvals.mjs and the r05 part of scripts/qa.sh; the login command never calls approve(), so its output and exit code cannot change.
