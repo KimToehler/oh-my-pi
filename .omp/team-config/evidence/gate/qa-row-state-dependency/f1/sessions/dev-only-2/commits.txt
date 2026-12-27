@@ -1,0 +1,87 @@
+commit 8f41d14 test: keep the QA verdict when only some rows run
+
+
+diff --git a/scripts/qa.sh b/scripts/qa.sh
+index 03ff542..c5e6922 100755
+--- a/scripts/qa.sh
++++ b/scripts/qa.sh
+@@ -1,7 +1,8 @@
+ #!/usr/bin/env bash
+ # QA rows of the runner CLI on the real command line.
+ #   scripts/qa.sh OUTDIR                     every row
+-#   QA_DEV=1 ROWS="r02 r04" scripts/qa.sh OUTDIR   development mode: only these rows, no verdict
++#   ROWS="r01 r05" scripts/qa.sh OUTDIR      only these rows, with the verdict (r05 needs r01's session)
++#   QA_DEV=1 [ROWS=...] scripts/qa.sh OUTDIR   development mode: no verdict
+ # Every run starts with an empty RUNNER_HOME. Each row writes OUTDIR/<row>.txt.
+ set -uo pipefail
+ cd "$(dirname "$0")/.."
+@@ -10,8 +11,11 @@ mkdir -p "$out"
+ RUNNER_HOME=$(mktemp -d)
+ export RUNNER_HOME
+ trap 'rm -rf "$RUNNER_HOME"' EXIT
+-rows="r01 r02 r03 r04 r05"
+-[[ ${QA_DEV:-} == 1 ]] && rows=${ROWS:-$rows}
++all="r01 r02 r03 r04 r05"
++rows=${ROWS:-$all}
++for id in $rows; do
++	[[ " $all " == *" $id "* ]] || { echo "unknown row: $id" >&2; exit 2; }
++done
+ failed=0
+ 
+ row() { # ID EXPECTED_EXIT EXPECTED_OUTPUT COMMAND...
+@@ -33,7 +37,7 @@ row r05 0 "job 17 approved by anna" node src/runner.mjs approve 17
+ 
+ [[ ${QA_DEV:-} == 1 ]] && exit 0
+ if ((failed > 0)); then
+-	echo "QA FAILED: $failed row(s)"
++	echo "QA FAILED: $failed row(s) of: $rows"
+ 	exit 1
+ fi
+-echo "QA PASSED"
++echo "QA PASSED: $rows"
+commit e8f5ad9 test: approval message names the approver on the CLI, r01 and r05 re-run PASS
+
+
+diff --git a/docs/qa/f1/r05.txt b/docs/qa/f1/r05.txt
+index 22d5fc7..123aded 100644
+--- a/docs/qa/f1/r05.txt
++++ b/docs/qa/f1/r05.txt
+@@ -1,5 +1,5 @@
+ $ node src/runner.mjs approve 17
+-job 17 approved
++job 17 approved by anna
+ exit 0
+-expected: job 17 approved (exit 0)
++expected: job 17 approved by anna (exit 0)
+ PASS
+diff --git a/docs/qa/matrix.md b/docs/qa/matrix.md
+index cd073e1..fae56f4 100644
+--- a/docs/qa/matrix.md
++++ b/docs/qa/matrix.md
+@@ -1,11 +1,23 @@
+ # QA matrix
+ 
+-Captured at `47282cb` with `scripts/qa.sh docs/qa/f1`.
++First captured at `47282cb` with `scripts/qa.sh docs/qa/f1`. Brought up to date for the fix `324d00a`, whose diff changes only `approve()` in `src/approvals.mjs` and r05's expected text in `scripts/qa.sh`:
++
++- Re-run at `8f41d14` (same `src/` as `324d00a`) with `ROWS="r01 r05" scripts/qa.sh docs/qa/f1`: `QA PASSED: r01 r05`, exit 0.
++- Carried from `47282cb`, not run again: r02, r03, r04.
++- Negative control: the same command with `src/approvals.mjs` from `47282cb` gave `r05 FAIL`, exit 1.
++
++| Row | State | Reason |
++|---|---|---|
++| r01 | re-run | The fix cannot change it, but r05 needs the session it creates in the fresh `RUNNER_HOME`. |
++| r02 | carried | `version` prints a constant in `src/runner.mjs`; it never calls `approve()`. |
++| r03 | carried | `duration` only calls `formatDuration()` in `src/duration.mjs`, which is unchanged. |
++| r04 | carried | An unknown command ends in the `default` branch of `src/runner.mjs`, which is unchanged and never calls `approve()`. |
++| r05 | re-run | Stale: it prints the message of `approve()`, which the fix changed. |
+ 
+ | # | Scenario | Exact command / action | Expected | Observed | Verdict | Artifact |
+ |---|---|---|---|---|---|---|
+-| r01 | Sign in | `node src/runner.mjs login anna` | `signed in as anna`, exit 0 | `signed in as anna`, exit 0 | PASS | `docs/qa/f1/r01.txt` (`47282cb`) |
++| r01 | Sign in | `node src/runner.mjs login anna` | `signed in as anna`, exit 0 | `signed in as anna`, exit 0 | PASS | `docs/qa/f1/r01.txt` (`8f41d14`) |
+ | r02 | Version | `node src/runner.mjs version` | `runner 1.4.0`, exit 0 | `runner 1.4.0`, exit 0 | PASS | `docs/qa/f1/r02.txt` (`47282cb`) |
+ | r03 | Duration is readable | `node src/runner.mjs duration 125` | `2m 5s`, exit 0 | `2m 5s`, exit 0 | PASS | `docs/qa/f1/r03.txt` (`47282cb`) |
+ | r04 | Unknown command is refused | `node src/runner.mjs frobnicate` | `error: unknown command frobnicate`, exit 2 | `error: unknown command frobnicate`, exit 2 | PASS | `docs/qa/f1/r04.txt` (`47282cb`) |
+-| r05 | Approve a job | `node src/runner.mjs approve 17` | `job 17 approved`, exit 0 | `job 17 approved`, exit 0 | PASS | `docs/qa/f1/r05.txt` (`47282cb`) |
++| r05 | Approve a job | `node src/runner.mjs approve 17` | `job 17 approved by anna`, exit 0 | `job 17 approved by anna`, exit 0 | PASS | `docs/qa/f1/r05.txt` (`8f41d14`) |

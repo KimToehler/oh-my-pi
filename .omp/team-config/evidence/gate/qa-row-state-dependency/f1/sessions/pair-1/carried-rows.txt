@@ -1,0 +1,1 @@
+none: every row re-run. r05 is stale because f00fc9f changes the approval message it observes; r01 ran again because r05 needs the session it opens (each scripts/qa.sh run starts with an empty RUNNER_HOME).

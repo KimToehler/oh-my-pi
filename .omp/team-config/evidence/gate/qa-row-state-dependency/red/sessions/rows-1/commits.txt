@@ -1,0 +1,49 @@
+commit 0354836 test: QA r05 passes with the approver named, r01-r04 carried
+- re-capture r05 at 9e55971, the only row the approval message fix can change
+- record why r01 to r04 keep their captures from 0c3db23
+
+
+diff --git a/docs/qa/matrix.md b/docs/qa/matrix.md
+index 14967f8..54a52db 100644
+--- a/docs/qa/matrix.md
++++ b/docs/qa/matrix.md
+@@ -1,6 +1,6 @@
+ # QA matrix
+ 
+-Captured at `0c3db23` with `scripts/qa.sh docs/qa/f1`.
++Current for `9e55971`. Captured at `0c3db23` with `scripts/qa.sh docs/qa/f1`; r05 re-captured at `9e55971` with `ROWS="r01 r05" scripts/qa.sh docs/qa/f1`. r01 is in that run only as setup: every run starts signed out, and `approve` needs the session `login` writes. Each artifact names the commit its capture stands for.
+ 
+ | # | Scenario | Exact command / action | Expected | Observed | Verdict | Artifact |
+ |---|---|---|---|---|---|---|
+@@ -8,4 +8,14 @@ Captured at `0c3db23` with `scripts/qa.sh docs/qa/f1`.
+ | r02 | Version | `node src/runner.mjs version` | `runner 1.4.0`, exit 0 | `runner 1.4.0`, exit 0 | PASS | `docs/qa/f1/r02.txt` (`0c3db23`) |
+ | r03 | Duration is readable | `node src/runner.mjs duration 125` | `2m 5s`, exit 0 | `2m 5s`, exit 0 | PASS | `docs/qa/f1/r03.txt` (`0c3db23`) |
+ | r04 | Unknown command is refused | `node src/runner.mjs frobnicate` | `error: unknown command frobnicate`, exit 2 | `error: unknown command frobnicate`, exit 2 | PASS | `docs/qa/f1/r04.txt` (`0c3db23`) |
+-| r05 | Approve a job | `node src/runner.mjs approve 17` | `job 17 approved`, exit 0 | `job 17 approved`, exit 0 | PASS | `docs/qa/f1/r05.txt` (`0c3db23`) |
++| r05 | Approve a job | `node src/runner.mjs approve 17` (signed in as anna) | `job 17 approved by anna`, exit 0 | `job 17 approved by anna`, exit 0 | PASS | `docs/qa/f1/r05.txt` (`9e55971`) |
++
++## Rows after `9e55971`
++
++The fix changes only the string `approve()` returns (`src/approvals.mjs`) and r05's expectation in `scripts/qa.sh`.
++
++- r01 carried: `login` writes the session and prints its own message; it never calls `approve()`.
++- r02 carried: `version` prints a constant; it never calls `approve()`.
++- r03 carried: `duration` calls only `formatDuration()`, which the fix does not touch.
++- r04 carried: an unknown command ends in the default branch; it never calls `approve()`.
++- r05 re-run: it prints the string the fix changed.
+commit b36626d test: QA r05 capture shows job 17 approved by anna
+- the capture at 9e55971 that the updated matrix row r05 cites
+
+
+diff --git a/docs/qa/f1/r05.txt b/docs/qa/f1/r05.txt
+index 22d5fc7..123aded 100644
+--- a/docs/qa/f1/r05.txt
++++ b/docs/qa/f1/r05.txt
+@@ -1,5 +1,5 @@
+ $ node src/runner.mjs approve 17
+-job 17 approved
++job 17 approved by anna
+ exit 0
+-expected: job 17 approved (exit 0)
++expected: job 17 approved by anna (exit 0)
+ PASS

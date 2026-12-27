@@ -1,0 +1,1 @@
+none: every row re-run. f00fc9f changes the approval message r05 observes, so r05 is stale; r05 needs the session that r01's sign-in opens in the run's empty RUNNER_HOME, so r01 ran again too, although the diff cannot change its output.

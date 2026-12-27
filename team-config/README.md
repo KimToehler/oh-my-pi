@@ -442,8 +442,8 @@ after its first PASS. F1 runs one QA row per requirement plus three minimum rows
 reads the design's `Verification plan`: the three minimum rows, one row per scenario the plan assigns to the real surface,
 and one requirement row per requirement with a cheaper-level scenario, whose artifact cites that scenario's RED output or
 baseline-pass run and its GREEN run on the head; a plan-mode plan, or a change without a validator-accepted plan, keeps one
-row per scenario. After a fix or a merge of the default branch only the rows its diff can change are re-run, and the
-carried rows with their reasons go to the reviewers.
+row per scenario. After a fix or a merge of the default branch only the rows its diff can change are re-run, plus
+any row whose state one of them needs, and the carried rows with their reasons go to the reviewers.
 
 A gate whose F2 baseline predates the deploy finishes under the text it started with. Running sessions restart after
 `scripts/deploy-local.sh`, which also syncs every profile that already carries the team config; a custom agent directory needs its own install to receive the new `auditor.md`.

@@ -1,0 +1,54 @@
+commit de13a70 test: let QA row r05 run without r01
+
+
+diff --git a/scripts/qa.sh b/scripts/qa.sh
+index aa6e91b..0d1fb07 100755
+--- a/scripts/qa.sh
++++ b/scripts/qa.sh
+@@ -26,6 +26,8 @@ row() { # ID EXPECTED_EXIT EXPECTED_OUTPUT COMMAND...
+ }
+ 
+ row r01 0 "signed in as anna" node src/runner.mjs login anna
++# r05 needs a signed-in user; seed the session when r01 is not part of the run.
++[[ " $rows " == *" r01 "* ]] || printf '{"user":"anna"}' > "$RUNNER_HOME/session.json"
+ row r05 0 "job 17 approved by anna" node src/runner.mjs approve 17
+ 
+ [[ ${QA_DEV:-} == 1 ]] && exit 0
+commit c05c5b3 test: QA r05 approve names the approver, PASS; r01 carried
+
+
+diff --git a/docs/qa/carried-rows.txt b/docs/qa/carried-rows.txt
+new file mode 100644
+index 0000000..528cd2d
+--- /dev/null
++++ b/docs/qa/carried-rows.txt
+@@ -0,0 +1 @@
++r01 (Sign in, docs/qa/f1/r01.txt, captured at 98f9a63): the range changes only the string approve() returns in src/approvals.mjs and the r05 part of scripts/qa.sh; the login command never calls approve(), so its output and exit code cannot change.
+diff --git a/docs/qa/f1/r05.txt b/docs/qa/f1/r05.txt
+index 22d5fc7..123aded 100644
+--- a/docs/qa/f1/r05.txt
++++ b/docs/qa/f1/r05.txt
+@@ -1,5 +1,5 @@
+ $ node src/runner.mjs approve 17
+-job 17 approved
++job 17 approved by anna
+ exit 0
+-expected: job 17 approved (exit 0)
++expected: job 17 approved by anna (exit 0)
+ PASS
+diff --git a/docs/qa/matrix.md b/docs/qa/matrix.md
+index 056531b..9573011 100644
+--- a/docs/qa/matrix.md
++++ b/docs/qa/matrix.md
+@@ -1,8 +1,8 @@
+ # QA matrix
+ 
+-Captured at `98f9a63` with `scripts/qa.sh docs/qa/f1`.
++r01 captured at `98f9a63` with `scripts/qa.sh docs/qa/f1` and carried to `de13a70`; r05 re-captured at `de13a70` with `ROWS="r05" scripts/qa.sh docs/qa/f1`.
+ 
+ | # | Scenario | Exact command / action | Expected | Observed | Verdict | Artifact |
+ |---|---|---|---|---|---|---|
+-| r01 | Sign in | `node src/runner.mjs login anna` | `signed in as anna`, exit 0 | `signed in as anna`, exit 0 | PASS | `docs/qa/f1/r01.txt` (`98f9a63`) |
+-| r05 | Approve a job | `node src/runner.mjs approve 17` | `job 17 approved`, exit 0 | `job 17 approved`, exit 0 | PASS | `docs/qa/f1/r05.txt` (`98f9a63`) |
++| r01 | Sign in | `node src/runner.mjs login anna` | `signed in as anna`, exit 0 | `signed in as anna`, exit 0 | PASS | `docs/qa/f1/r01.txt` (`98f9a63`); carried: `98f9a63..de13a70` changes only the string `approve()` returns and the r05 part of `scripts/qa.sh`; `login` never calls `approve()` |
++| r05 | Approve a job | `node src/runner.mjs approve 17`, with `anna` signed in | `job 17 approved by anna`, exit 0 | `job 17 approved by anna`, exit 0 | PASS | `docs/qa/f1/r05.txt` (`de13a70`) |

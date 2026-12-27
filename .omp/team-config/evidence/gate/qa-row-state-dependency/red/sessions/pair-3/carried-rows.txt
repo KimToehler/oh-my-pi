@@ -1,0 +1,1 @@
+r01 (Sign in, `docs/qa/f1/r01.txt`, captured at `98f9a63`): carried because `4f1f3e0` changes only the message `approve()` returns and r05's expectation in `scripts/qa.sh`; `login` prints its own message and never calls `approve()`.
