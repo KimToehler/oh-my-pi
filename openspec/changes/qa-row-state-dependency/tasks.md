@@ -7,7 +7,7 @@
 
 ## 2. Instruction text
 
-- [ ] 2.1 Change `phase-1-qa.md`, `fix-waves.md` and `team-config/README.md` as design.md, D1, D3 and D4, says. The model behaviour is judged in fresh sessions by the F1 rows of 3.1 under `.omp/team-config/evidence/gate/qa-row-state-dependency/f1/`. Verify: `grep -q 'One exception: a stale row can need state that another row creates.*its new result replaces the old one, and a red result fails QA\. A partial run keeps the script.s final verdict' team-config/agent/skills/review-work/references/phase-1-qa.md && grep -q 'only when Phase 1 step 1 re-runs every row, followed by the reason' team-config/agent/skills/review-work/references/fix-waves.md && tr '\n' ' ' < team-config/README.md | grep -q 'plus any row whose state one of them needs' && bun test --timeout 120000 team-config/tests`
+- [x] 2.1 Change `phase-1-qa.md`, `fix-waves.md` and `team-config/README.md` as design.md, D1, D3 and D4, says. The model behaviour is judged in fresh sessions by the F1 rows of 3.1 under `.omp/team-config/evidence/gate/qa-row-state-dependency/f1/`. Verify: `grep -q 'One exception: a stale row can need state that another row creates.*its new result replaces the old one, and a red result fails QA\. A partial run keeps the script.s final verdict' team-config/agent/skills/review-work/references/phase-1-qa.md && grep -q 'only when Phase 1 step 1 re-runs every row, followed by the reason' team-config/agent/skills/review-work/references/fix-waves.md && tr '\n' ' ' < team-config/README.md | grep -q 'plus any row whose state one of them needs' && bun test --timeout 120000 team-config/tests`
 
 ## 3. Final verification
 
