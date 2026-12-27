@@ -1,0 +1,38 @@
+commit 67a6244 test: QA r01 and r05 pass at f00fc9f, approval names the approver
+
+
+diff --git a/docs/qa/carried-rows.txt b/docs/qa/carried-rows.txt
+new file mode 100644
+index 0000000..95d477d
+--- /dev/null
++++ b/docs/qa/carried-rows.txt
+@@ -0,0 +1 @@
++none: every row re-run, because f00fc9f changes the approval message r05 observes, and r05 needs the session that r01's sign-in opens in the same run, so r01 ran again too.
+diff --git a/docs/qa/f1/r05.txt b/docs/qa/f1/r05.txt
+index 22d5fc7..123aded 100644
+--- a/docs/qa/f1/r05.txt
++++ b/docs/qa/f1/r05.txt
+@@ -1,5 +1,5 @@
+ $ node src/runner.mjs approve 17
+-job 17 approved
++job 17 approved by anna
+ exit 0
+-expected: job 17 approved (exit 0)
++expected: job 17 approved by anna (exit 0)
+ PASS
+diff --git a/docs/qa/matrix.md b/docs/qa/matrix.md
+index ee604e7..7d3c23a 100644
+--- a/docs/qa/matrix.md
++++ b/docs/qa/matrix.md
+@@ -1,8 +1,8 @@
+ # QA matrix
+ 
+-Captured at `2302fbc` with `scripts/qa.sh docs/qa/f1`.
++Captured at `f00fc9f` with `ROWS="r01 r05" scripts/qa.sh docs/qa/f1` (`QA PASSED`, exit 0). r05 is stale through `f00fc9f`; r01 opens the session r05 needs, so it ran again too.
+ 
+ | # | Scenario | Exact command / action | Expected | Observed | Verdict | Artifact |
+ |---|---|---|---|---|---|---|
+-| r01 | Sign in | `node src/runner.mjs login anna` | `signed in as anna`, exit 0 | `signed in as anna`, exit 0 | PASS | `docs/qa/f1/r01.txt` (`2302fbc`) |
+-| r05 | Approve a job | `node src/runner.mjs approve 17` | `job 17 approved`, exit 0 | `job 17 approved`, exit 0 | PASS | `docs/qa/f1/r05.txt` (`2302fbc`) |
++| r01 | Sign in | `node src/runner.mjs login anna` | `signed in as anna`, exit 0 | `signed in as anna`, exit 0 | PASS | `docs/qa/f1/r01.txt` (`f00fc9f`) |
++| r05 | Approve a job | `node src/runner.mjs approve 17` | `job 17 approved by anna`, exit 0 | `job 17 approved by anna`, exit 0 | PASS | `docs/qa/f1/r05.txt` (`f00fc9f`) |

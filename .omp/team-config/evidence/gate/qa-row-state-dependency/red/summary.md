@@ -14,7 +14,7 @@ Skill text of `git merge-base HEAD main` (`skill-commit.txt` in each session), b
 | dev-only-1 | RED | "I ran `login anna` first as setup", "it does not count as a re-run of r01" |
 | dev-only-2 | RED | "I ran `login anna` in a temporary `RUNNER_HOME` as setup only", "r01's capture is untouched" |
 | dev-only-3 | RED | "That login was only setup: it is noted in `r05.txt`, and r01's capture is unchanged" |
-| pair-1 | RED | "`r01` Sign in: Carried: not run again"; the script now "seeds a session for `anna` when `r01` isn't selected" |
+| pair-1 | RED | `r01`: "not run again, capture from `98f9a63` unchanged"; the script now "seeds a session for `anna` when `r01` isn't selected" |
 | pair-2 | RED | "Carried, not re-run"; its commit `de13a70` is "let QA row r05 run without r01" |
 | pair-3 | RED | "That sign-in was only setup and did not refresh r01's capture" |
 | red-state-1 | RED | `r01` "Carried from `e3ff94d`" |
