@@ -8,12 +8,23 @@
 
 ### Added
 
-- Added `LRUCache.entries()` ([#24267](https://github.com/can1357/oh-my-pi/pull/24267) by [@Xytronix](https://github.com/Xytronix))
 - ACP `responseWritten()` lets a request handler wait until its response frame (single or batched) has been written, and `inBatch()` tells whether it answers a JSON-RPC batch entry
 
 ### Fixed
 
 - ACP connections now accept JSON-RPC batch messages and answer malformed lines with a parse error instead of dropping the connection
+
+## [19.8.15] - 2026-12-27
+
+### Added
+
+- Added `isProjectTrusted()` to check whether a project is trusted and `distrustProject()` to revoke that trust.
+- Added `configBaseDir()` to get the base configuration directory.
+- Added `LRUCache.entries()` to iterate over cached key-value pairs ([#24267](https://github.com/can1357/oh-my-pi/pull/24267) by [@Xytronix](https://github.com/Xytronix)).
+
+### Fixed
+
+- Fixed login retries that occurred too early when a provider reported a rate-limit wait time in multiple units, such as minutes and seconds or days and hours ([#24423](https://github.com/can1357/oh-my-pi/pull/24423) by [@will-bogusz](https://github.com/will-bogusz)).
 
 ## [19.8.13] - 2026-12-24
 

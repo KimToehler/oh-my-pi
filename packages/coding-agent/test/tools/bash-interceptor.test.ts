@@ -261,6 +261,7 @@ describe("pre-approval refusal gate", () => {
 			hasHandlers: (event: string) => rewrittenCommand !== undefined && event === "tool_call",
 			emitToolCall: async () => (rewrittenCommand ? { input: { command: rewrittenCommand } } : undefined),
 			consumeToolCallEmitted: () => false,
+			continuesSession: () => true,
 			hasUI: () => hasUI,
 			getUIContext: () => ({ select }),
 			hasSessionApproval: () => false,

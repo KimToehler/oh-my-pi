@@ -375,6 +375,34 @@ describe("acp approve", () => {
 		expect(bashRuns).not.toHaveBeenCalled();
 	});
 
+	it.each(["allow_always", "reject_always"])(
+		"acp approve: a %s answer from the previous session is discarded and the next call asks again",
+		async optionId => {
+			const held = Promise.withResolvers<ClientBridgePermissionOutcome>();
+			const client = acpClient(pick("allow_once"));
+			const opened = Promise.withResolvers<void>();
+			let first = true;
+			const request: AcpPermissionRequester = (...args) => {
+				if (!first) return client.request(...args);
+				first = false;
+				opened.resolve();
+				return held.promise;
+			};
+			const { bash, bashRuns, mode, sessionManager } = acpGate({ ...client, request });
+			const write = mode("write");
+			const pending = bash.execute("p1", { command: "echo one" }, undefined, undefined, write);
+			await opened.promise;
+			await sessionManager.newSession();
+			held.resolve(pick(optionId));
+			await expect(pending).rejects.toThrow("Session or working directory changed before the tool could run");
+			expect(bashRuns).not.toHaveBeenCalled();
+
+			await bash.execute("p2", { command: "echo one" }, undefined, undefined, write);
+			expect(client.requests).toHaveLength(1);
+			expect(bashRuns).toHaveBeenCalledTimes(1);
+		},
+	);
+
 	it("acp approve: an unknown option id fails the call", async () => {
 		const client = acpClient(pick("allow_forever"));
 		const { bash, bashRuns, mode } = acpGate(client);
