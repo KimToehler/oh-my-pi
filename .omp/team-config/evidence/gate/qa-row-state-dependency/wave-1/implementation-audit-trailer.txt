@@ -1,0 +1,48 @@
+## 1. Goal and behavioural contract
+
+The delivered exception covers state-producing rows, replaces their earlier results, and makes a red result fail QA. Independent rows remain carried. The excluded workflow changes were not implemented.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+No blocking implementation defect found. Phase 1, the fix-delta carried-rows input, and README agree.
+
+**Note N1 — specification inconsistency:** `openspec/changes/qa-row-state-dependency/specs/post-implementation-review/spec.md:27` still requires carrying “every other row” after a later merge, without excluding state dependencies. Qualify that sentence consistently with line 7. Nonblocking: the delivered instruction explicitly supplies the exception; no resulting merge-path failure was demonstrated.
+
+No delivered script, record, schema, validator, or wire-contract change was identified.
+
+## 3. Security and privacy delta
+
+No identified security delta in the delivered change. Authentication and certificate data in the disposable fixture are synthetic. The new instruction text contains no private repository names or paths.
+
+## 4. Verification adequacy
+
+Reviewed the supplied diff and plan, all 24 session replies, retained matrices and carried-row inputs, relevant command interactions and commit patches, harness checks, and regression evidence.
+
+The retained evidence supports:
+- Counting the state row as re-run on the new text.
+- Recording failed state-row captures while approval passes.
+- Preserving independent carries.
+- Rejecting development-mode exit status as sufficient evidence.
+
+The Linux suite’s named failure matches the maintenance-policy exception. No `repairs.md` is present. I ran no verification commands.
+
+Residual uncertainty: the accepted single-model sample remains limited, and multi-hop dependencies were not exercised.
+
+## 5. Final verdict
+
+No blockers. One nonblocking specification-consistency note.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Dependency selection reaches prerequisites of newly selected producers, not merely direct prerequisites of the originally affected row.
+  positive_witness: When approval needs project selection and project selection needs login, all three execute in dependency order despite only approval being affected.
+  negative_control: Login remains carried while project selection and approval run, causing missing-state failure or an unrecorded setup bypass.
+  observable: Ordered command interactions, prerequisite-state outputs, and capture provenance for all three rows.
+  boundary: Orchestrator expansion of the QA execution set before invoking the runner.
+END-REVIEW-TRAILER

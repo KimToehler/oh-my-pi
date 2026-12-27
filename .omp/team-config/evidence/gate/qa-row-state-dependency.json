@@ -1,0 +1,63 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/qa-row-state-dependency",
+  "plan_sha256": "6a0cadf1b6c66a26cd1b3b3b8c4f3aaa1d86f81be137d1d7c46ea57d6284be14",
+  "reviewed_sha": "747ec32cc277a3ca2ce8a55a12d6ef50fb1a6fb4",
+  "diff_base": "55c87a5b5e11a127bf7c309665508487a42a7e8b",
+  "reviewers_run": [
+    "implementation-audit"
+  ],
+  "decision_reason": "Depth standard, class none: instruction text only; one implementation-audit under internal-tooling",
+  "mandatory_class": "none",
+  "implementation_models": [
+    "anthropic/claude-opus-5-6"
+  ],
+  "qa": [
+    {
+      "name": "min-happy",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-row-state-dependency/f1/min-happy.md",
+      "artifact_sha256": "6170032773732a19791f3952721a2c5d92a496e8eaabfe21d62b2a03e49c1a08"
+    },
+    {
+      "name": "min-failure",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-row-state-dependency/f1/min-failure.md",
+      "artifact_sha256": "5b5978e906c48fb4b82a0ed5b39c34f2adc1c8113d62db9ba52616441cbebe85"
+    },
+    {
+      "name": "min-regression",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-row-state-dependency/f1/min-regression.md",
+      "artifact_sha256": "4a64aaf252b916d84e275bd4c26c92d0e0d6c043cf857fc27aa099f24b13fea7"
+    },
+    {
+      "name": "req-state-row",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/qa-row-state-dependency/f1/req-state-row.md",
+      "artifact_sha256": "7aa05e6a09a34cd17e55d72db5f02da0508864070fe267d3a4db1af8cb72b084"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/qa-row-state-dependency/wave-1/implementation-audit-trailer.txt",
+      "trailer_sha256": "ab6cc3e0aa7d7f2ac6154eedad1c8416d739095a4ce3c9330a4f86795ae43b72",
+      "note": "no blockers; note N1 on the delta spec"
+    }
+  ],
+  "blockers": []
+}
