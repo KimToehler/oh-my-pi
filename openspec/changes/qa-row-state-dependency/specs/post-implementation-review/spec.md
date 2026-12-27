@@ -36,6 +36,11 @@ The final verification wave SHALL merge the default branch into the work branch 
 - **WHEN** a fix stales a row that needs state another row creates, such as the session a sign-in row opens, and the fix cannot change what that other row observed
 - **THEN** both rows run together, the state row counts as re-run and its new result replaces the earlier one, a red result of either row fails QA, and every row that is neither stale nor supplies state stays carried with its reason
 
+#### Scenario: State row turns red
+
+- **WHEN** a row that runs for the state it creates still creates that state but misses its expected result, and the stale row that needed the state passes
+- **THEN** QA fails on the state row, even when the fix did not cause its failure, and its earlier green capture is not reported as carried
+
 #### Scenario: Selected rows keep a verdict
 
 - **WHEN** the QA script can select rows only in a mode that skips its final verdict and exits 0 with a red row

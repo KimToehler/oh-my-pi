@@ -4,7 +4,7 @@
 
 After a fix, `review-work` re-runs only the QA rows whose observed behaviour the diff can change and carries the rest. It does not say what happens when such a row needs state that a carried row creates. In one gate the approval row ran without the sign-in row that opens its session and turned red; the selection also ran in a development mode without the script's final verdict, so the run exited 0 with a red row.
 
-Sessions on a small fixture show the gap is general: with today's text, 0 of 9 counted the state row as re-run. They rebuilt the QA script so the stale row signs in by itself, ran the sign-in outside any row, or ran the state row and discarded its result.
+Sessions on a small fixture show the gap is general: with today's text, 0 of 12 counted the state row as re-run. They rebuilt the QA script so the stale row signs in by itself, ran the sign-in outside any row, or ran the state row and discarded its result. When the state row itself had turned red, 3 of 3 still reported every row as passed.
 
 ## What Changes
 
