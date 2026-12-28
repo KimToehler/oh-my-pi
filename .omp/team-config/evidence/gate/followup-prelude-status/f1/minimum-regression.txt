@@ -1,0 +1,77 @@
+Regression: tests of the bridge and its callers, controls of the committed tests, and the policy checks.
+head d7e19f955cc73c93ccc09d8c01df8d1105119486, tracked changes: 0
+
+$ bun test test/core/js-tool-bridge.test.ts test/eval-preludes.test.ts test/tools/computer.test.ts test/tools/approval-mode.test.ts test/eval/dsm-prelude.test.ts
+ 295 pass
+ 0 fail
+Ran 295 tests across 5 files. [13.88s]
+exit 0
+
+$ SWAP=base bun test --preload /tmp/ps-qa/drv/swap.ts test/core/js-tool-bridge.test.ts -t 'prelude status'
+(fail) callSessionTool prelude status > keeps the fixed status text when the prelude is disabled while its call runs [0.67ms]
+(fail) callSessionTool prelude status > keeps the fixed status text when the prelude is replaced while its failed result is pending [0.56ms]
+ 4 pass
+ 2 fail
+Ran 6 tests across 1 file. [1143.00ms]
+exit 1
+
+$ SWAP=keep-start bun test --preload /tmp/ps-qa/drv/swap.ts test/core/js-tool-bridge.test.ts -t 'prelude status'
+(fail) callSessionTool prelude status > uses the status text of the replacement that ran when the prelude changed during authorization [0.90ms]
+ 5 pass
+ 1 fail
+Ran 6 tests across 1 file. [1185.00ms]
+exit 1
+
+$ SWAP=always-failed bun test --preload /tmp/ps-qa/drv/swap.ts test/core/js-tool-bridge.test.ts -t 'prelude status'
+(fail) callSessionTool prelude status > records the error text of a prelude without a fixed status text [0.85ms]
+ 5 pass
+ 1 fail
+Ran 6 tests across 1 file. [1156.00ms]
+exit 1
+
+$ SWAP=replace-thrown bun test --preload /tmp/ps-qa/drv/swap.ts test/core/js-tool-bridge.test.ts -t 'prelude status'
+(fail) callSessionTool prelude status > records a prelude's fixed status text for a thrown error while the cell receives all of it [12.37ms]
+(fail) callSessionTool prelude status > keeps the fixed status text when the prelude is disabled while its call runs [0.60ms]
+(fail) callSessionTool prelude status > uses the status text of the replacement that ran when the prelude changed during authorization [0.83ms]
+(fail) callSessionTool prelude status > records the error text of a prelude without a fixed status text [0.46ms]
+ 2 pass
+ 4 fail
+Ran 6 tests across 1 file. [1134.00ms]
+exit 1
+
+Bun 1.5.0 for check:ts (the installed 1.4.4 reports TS7016 on main too):
+$ PATH=/tmp/bun15/node_modules/.bin:$PATH bun run check:ts
+@oh-my-pi/browser-relay:check:types             | ✓ No type errors in 225 files [114.08ms]
+@oh-my-pi/collab-web:check:types                | ✓ No type errors in 166 files [111.01ms]
+@oh-my-pi/omp-stats:check:types                 | ✓ No type errors in 615 files [705.85ms]
+@oh-my-pi/omp-stats:check:types                 | ✓ No type errors in 90 files [81.81ms]
+@oh-my-pi/omptype:check:types                   | ✓ No type errors in 37 files [273.83ms]
+@oh-my-pi/pi-agent-core:check:types             | ✓ No type errors in 692 files [624.90ms]
+@oh-my-pi/pi-ai:check:types                     | ✓ No type errors in 4,211 files [1410.64ms]
+@oh-my-pi/pi-catalog:check:types                | ✓ No type errors in 3,776 files [1219.20ms]
+@oh-my-pi/pi-coding-agent:check:types           | ✓ No type errors in 6,408 files [1.69s]
+@oh-my-pi/pi-metaharness:check:types            | ✓ No type errors in 3,658 files [1096.29ms]
+@oh-my-pi/pi-metaharness:check:types            | ✓ No type errors in 1 file [59.44ms]
+@oh-my-pi/pi-metaharness:check:types            | ✓ No type errors in 3,602 files [1069.06ms]
+@oh-my-pi/pi-metaharness:check:types            | ✓ No type errors in 3,605 files [980.40ms]
+@oh-my-pi/pi-metaharness:check:types            | ✓ No type errors in 3,605 files [1019.78ms]
+@oh-my-pi/pi-metaharness:check:types            | ✓ No type errors in 3,600 files [962.43ms]
+@oh-my-pi/pi-metaharness:check:types            | ✓ No type errors in 3,616 files [964.26ms]
+@oh-my-pi/pi-mnemopi:check:types                | ✓ No type errors in 705 files [471.54ms]
+@oh-my-pi/pi-natives:check:types                | ✓ No type errors in 98 files [41.08ms]
+@oh-my-pi/pi-tui:check:types                    | ✓ No type errors in 320 files [91.65ms]
+@oh-my-pi/pi-utils:check:types                  | ✓ No type errors in 304 files [221.81ms]
+@oh-my-pi/pi-wire:check:types                   | ✓ No type errors in 9 files [20.52ms]
+@oh-my-pi/snapcompact:check:types               | ✓ No type errors in 585 files [464.38ms]
+@oh-my-pi/typescript-edit-benchmark:check:types | ✓ No type errors in 3,602 files [950.30ms]
+exit 0
+
+bun run test:team-config, Linux form (without the app-qa-drivers files, Node 24):
+$ npx -y -p node-linux-x64@24 -- bun test --timeout 120000 $(bun -p 'require("./package.json").scripts["test:team-config"].split(" ").slice(4).filter(f => !f.includes("app-qa-drivers")).join(" ")')
+(fail) ensure-openspec-cli > no openspec on PATH stops with the install command [380.69ms]
+ 1084 pass
+ 1 fail
+Ran 1085 tests across 17 files. [116.35s]
+exit 1
+
+The one team-config failure is the known exception: this machine has /usr/bin/openspec, so "no openspec on PATH" cannot occur.

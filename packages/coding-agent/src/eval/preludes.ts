@@ -39,6 +39,8 @@ export interface EvalPreludeContext {
 	 * I/O), so a call that reads the change journal sees it. Absent when the cell has nothing deferred.
 	 */
 	syncFileChanges?: () => Promise<void>;
+	/** Receives the definition whose handler is about to run, which can differ from the one enabled before approval or after the call. */
+	onExecute?: (definition: EvalPreludeDefinition) => void;
 }
 
 /** One host call of a prelude, as {@link EvalPreludeDefinition.describeCall} names and bounds it. */
@@ -293,5 +295,6 @@ export async function invokeEvalPrelude(
 	if (!definition.invoke) throw new Error(`Eval prelude "${name}" has no host calls.`);
 	// Even a call that fails shows the model has reached for this prelude, so its guide is due.
 	if (hasEvalPreludeGuide(definition)) context.session.noteEvalPreludeCall?.(definition.name);
+	context.onExecute?.(definition);
 	return definition.invoke(parameters, context);
 }

@@ -1,0 +1,12 @@
+Criterion 2, negative control: a bridge that keeps the definition from the start of the call.
+head d7e19f955cc73c93ccc09d8c01df8d1105119486, source under test: head with 'definition = executed' removed at load time
+
+$ SWAP=keep-start ONLY='replaced during' bun --preload f1/swap.ts f1/probe.ts <worktree>
+[js] replaced during authorization, replacement (statusError) runs and fails
+    status: {"op":"probe","error":"no window matches; Xmessage: \"SYNTHETIC-TITLE-7731\""}
+    cell error: no window matches; Xmessage: "SYNTHETIC-TITLE-7731"
+[py] replaced during authorization, replacement (statusError) runs and fails
+    status: {"op":"probe","error":"no window matches; Xmessage: \"SYNTHETIC-TITLE-7731\""}
+    cell error: no window matches; Xmessage: "SYNTHETIC-TITLE-7731"
+exit 0
+

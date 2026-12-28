@@ -1,0 +1,107 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": ".omp/plans/followup-prelude-status.md",
+  "plan_sha256": "0c992b07497750b7b045545f315d23339e96e10210f974f587b6f224371c7ba7",
+  "reviewed_sha": "f813216af2f7bec3fe7b175ab3676ade5619e8a2",
+  "diff_base": "77ded7ea4e5aa70831759a6dedebbed19a45e8b4",
+  "reviewers_run": [
+    "implementation-audit",
+    "strategic-risk-review"
+  ],
+  "decision_reason": "Mandatory class auth-secrets-pii on the final diff: the change decides whether another app's window title reaches the session file; risky depth, both invocations",
+  "mandatory_class": "auth-secrets-pii",
+  "implementation_models": [
+    "anthropic/claude-opus-5-6"
+  ],
+  "qa": [
+    {
+      "name": "minimum-happy-path",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-prelude-status/f1/minimum-happy-path.txt",
+      "artifact_sha256": "805f5c0996a77b9287f235e20d59cdf8b01ee294fdda849b940588eb9cfeefd7"
+    },
+    {
+      "name": "minimum-riskiest-edge",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-prelude-status/f1/minimum-riskiest-edge.txt",
+      "artifact_sha256": "dda4f8467b499d62c51e12af24b493e69f2402f6ccab62a3e038e8e0b5c0caf9"
+    },
+    {
+      "name": "minimum-regression",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-prelude-status/f1/minimum-regression.txt",
+      "artifact_sha256": "3ff329a494eb749227b2cb5fb46fef2882410a246790143dae1ede3e5c367029"
+    },
+    {
+      "name": "criterion-1-positive",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-prelude-status/f1/criterion-1-positive.txt",
+      "artifact_sha256": "9142f9e9cede5f6a5a67a7e013e04cb1914b6223a97aa4a0f07d4c5ef4aaec83"
+    },
+    {
+      "name": "criterion-1-negative-control",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-prelude-status/f1/criterion-1-negative-control.txt",
+      "artifact_sha256": "680201f80b35c7f562acbd0cfe753b7d95b06679cf414bba6f58330f8d1839cc"
+    },
+    {
+      "name": "criterion-2-positive",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-prelude-status/f1/criterion-2-positive.txt",
+      "artifact_sha256": "7f9279af87571ef57ee4ccd4bbbbd66f8b87f653a875c8d1146c96f1ca139998"
+    },
+    {
+      "name": "criterion-2-negative-control",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-prelude-status/f1/criterion-2-negative-control.txt",
+      "artifact_sha256": "0cae6f7255e3cbafd5ea9e48b1e016478cb0b1e84b3f6c4fffdd888370beec62"
+    },
+    {
+      "name": "criterion-3-positive",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-prelude-status/f1/criterion-3-positive.txt",
+      "artifact_sha256": "8b08074d5f9ccf7034dd73862a058aa1107434851ccfbe936b083918368e92d5"
+    },
+    {
+      "name": "criterion-3-negative-control",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-prelude-status/f1/criterion-3-negative-control.txt",
+      "artifact_sha256": "b535a142c657f8f9127f1a99c2dcd1828756de681856ad90159c52bb046e1542"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    },
+    {
+      "invocation": "strategic-risk-review",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/followup-prelude-status/wave-1/trailer-implementation-audit.txt",
+      "trailer_sha256": "85ced7cce10f61a9e10757f77624a101e9d740f3255f9c4f25f8f76ebcebb1d4",
+      "note": "N1: the session driver toggles by a fixed delay"
+    },
+    {
+      "invocation": "strategic-risk-review",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/followup-prelude-status/wave-1/trailer-strategic-risk-review.txt",
+      "trailer_sha256": "964f4332f20136d94e68c62ec37c6b76eadb9bb5b3d4326ee068e5d1af80ff7f",
+      "note": "N1: SWAP_ROOT not shown with the commands; N2: the session driver toggles by a fixed delay"
+    }
+  ],
+  "blockers": []
+}

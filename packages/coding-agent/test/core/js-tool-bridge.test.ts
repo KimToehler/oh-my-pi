@@ -544,6 +544,69 @@ describe("callSessionTool prelude status", () => {
 		expect(errorStatuses(statuses)).toEqual([{ op: "probe", error: "failed" }]);
 	});
 
+	it("keeps the fixed status text when the prelude is disabled while its call runs", async () => {
+		let enabled = true;
+		const running = preludeSession(async () => {
+			enabled = false;
+			throw new Error(windowMiss);
+		}, "failed");
+		const session: ToolSession = { ...running, getEvalPreludes: () => (enabled ? running.getEvalPreludes!() : []) };
+		const statuses: Array<Record<string, unknown>> = [];
+
+		await expect(
+			callSessionTool(
+				"__prelude__",
+				{ name: "probe", parameters: {} },
+				{ session, emitStatus: e => statuses.push(e) },
+			),
+		).rejects.toThrow(windowMiss);
+		expect(errorStatuses(statuses)).toEqual([{ op: "probe", error: "failed" }]);
+	});
+
+	it("keeps the fixed status text when the prelude is replaced while its failed result is pending", async () => {
+		const replacement = preludeSession(async () => text("unused") as AgentToolResult);
+		let current: ToolSession;
+		const running = preludeSession(async () => {
+			current = replacement;
+			return { content: [{ type: "text", text: windowMiss }], isError: true } as AgentToolResult;
+		}, "failed");
+		current = running;
+		const session: ToolSession = { ...running, getEvalPreludes: () => current.getEvalPreludes!() };
+		const statuses: Array<Record<string, unknown>> = [];
+
+		await callSessionTool(
+			"__prelude__",
+			{ name: "probe", parameters: {} },
+			{ session, emitStatus: e => statuses.push(e) },
+		);
+		expect(errorStatuses(statuses)).toEqual([{ op: "probe", error: "failed" }]);
+	});
+
+	it("uses the status text of the replacement that ran when the prelude changed during authorization", async () => {
+		const [replacement] = preludeSession(async () => {
+			throw new Error(windowMiss);
+		}, "failed").getEvalPreludes!();
+		const [first] = preludeSession(async () => text("unused") as AgentToolResult).getEvalPreludes!();
+		let current: EvalPreludeDefinition = {
+			...first,
+			approval: () => {
+				current = replacement;
+				return "read";
+			},
+		};
+		const session: ToolSession = { ...createSession([]), getEvalPreludes: () => [current] };
+		const statuses: Array<Record<string, unknown>> = [];
+
+		await expect(
+			callSessionTool(
+				"__prelude__",
+				{ name: "probe", parameters: {} },
+				{ session, emitStatus: e => statuses.push(e) },
+			),
+		).rejects.toThrow(windowMiss);
+		expect(errorStatuses(statuses)).toEqual([{ op: "probe", error: "failed" }]);
+	});
+
 	it("records the error text of a prelude without a fixed status text", async () => {
 		const session = preludeSession(async () => {
 			throw new Error("navigation timed out");

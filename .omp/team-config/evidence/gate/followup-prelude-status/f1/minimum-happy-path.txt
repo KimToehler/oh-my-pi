@@ -1,0 +1,15 @@
+Happy path: a failing computer call records the fixed text, the cell gets the full error. Real agent session (sdk, eval tool, computer prelude, native X11 backend on a virtual display with one synthetic window, session file); only the model is scripted.
+head d7e19f955cc73c93ccc09d8c01df8d1105119486, source under test: head
+
+$ bun f1/session.ts <head> js none
+cell output: "cell got error, title inside: true"
+recorded computer statuses: [{"op":"computer","error":"failed"}]
+session file lines with TITLE-7731: 0
+exit 0
+
+$ bun f1/session.ts <head> py none
+cell output: "cell got error, title inside: true"
+recorded computer statuses: [{"op":"computer","error":"failed"}]
+session file lines with TITLE-7731: 0
+exit 0
+

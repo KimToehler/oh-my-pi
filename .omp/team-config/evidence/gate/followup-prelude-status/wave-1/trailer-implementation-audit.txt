@@ -1,0 +1,47 @@
+## 1. Goal and behavioural contract
+
+The implementation satisfies the requested binding: status reporting retains the definition whose handler ran, rather than looking it up after completion. Full errors still reach the cell; definitions without `statusError` retain error-text reporting.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Reviewed the complete supplied diff and traced the shared bridge, authorization, JavaScript/Python callers, live settings, and status collection.
+
+- `preludes.ts:298` reports the executing definition after authorization and replacement checks.
+- `js/tool-bridge.ts:306–343` keeps that definition invocation-local and uses it for both thrown errors and failed results.
+- Success summaries consistently follow the same definition.
+- Existing result shapes, error propagation, and authorization checks remain intact.
+
+No substantiated implementation blocker or cross-module inconsistency found.
+
+## 3. Security and privacy delta
+
+The change reduces exposure of potentially private window titles through persisted statuses. It does not broaden host access or bypass authorization. The cell’s intentional access to the full error remains unchanged.
+
+## 4. Verification adequacy
+
+Reviewed the committed assertions and supplied QA evidence, including real JavaScript/Python sessions, caught errors, session-file inspection, and negative controls. The reported controls distinguish the original bug, premature definition capture, blanket sanitization, and replacement of thrown errors. No matching OpenSpec change-folder `repairs.md` was found.
+
+**Note N1:** `f1/session.ts:32–33` schedules disabling using fixed delays rather than a handler-entry signal. Future runs can depend on kernel startup speed. This does not block: the supplied observations and negative controls demonstrate the intended transition in the recorded runs. Prefer an explicit rendezvous for repeatability.
+
+Independent adversarial criterion: overlapping same-name calls must retain separate status policies when they finish out of order. Invocation-local state supports this by inspection; no explicit concurrent runtime witness was supplied.
+
+I ran no tests or commands; execution results above are author-supplied evidence.
+
+## 5. Final verdict
+
+No blockers found. Residual verification limits are identified above.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: yes
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Overlapping calls sharing a prelude name cannot overwrite each other's invocation-local status policy.
+  positive_witness: Call A executes definition A, call B executes replacement B, and reverse-order failures record B's fixed text for B and A's fixed text for A.
+  negative_control: Shared last-executed-definition state causes both failures to record B's fixed text.
+  observable: Separately collected status events for each invocation distinguish the two fixed texts.
+  boundary: Concurrent callSessionTool invocations with separate status sinks.
+END-REVIEW-TRAILER

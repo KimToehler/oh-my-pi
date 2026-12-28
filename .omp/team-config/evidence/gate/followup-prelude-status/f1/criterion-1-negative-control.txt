@@ -1,0 +1,17 @@
+Criterion 1, negative control: the same sessions on the source before the fix. Real agent session (sdk, eval tool, computer prelude, native X11 backend on a virtual display with one synthetic window, session file); only the model is scripted.
+head d7e19f955cc73c93ccc09d8c01df8d1105119486, source under test: 77ded7ea4e (main checkout, clean)
+
+$ bun f1/session.ts <base> js off-during-call
+computer.enabled switched off during the call
+cell output: "cell got error, title inside: true"
+recorded computer statuses: [{"op":"computer","error":"no window matches {\"app\":\"no-such-app\",\"wait\":4000}\nNo open window belongs to an app matching \"no-such-app\".\ncomputer.apps.open(\"no-such-app\") launches it by that exact name or ID.\nOpen windows by app (id \"title\"):\n- Xmessage: 2097188 \"SYNTHETIC-TITLE-7731\""}]
+session file lines with TITLE-7731: 1
+exit 0
+
+$ bun f1/session.ts <base> py off-during-call
+computer.enabled switched off during the call
+cell output: "cell got error, title inside: true"
+recorded computer statuses: [{"op":"computer","error":"no window matches {\"app\":\"no-such-app\",\"wait\":4000}\nNo open window belongs to an app matching \"no-such-app\".\ncomputer.apps.open(\"no-such-app\") launches it by that exact name or ID.\nOpen windows by app (id \"title\"):\n- Xmessage: 2097188 \"SYNTHETIC-TITLE-7731\""}]
+session file lines with TITLE-7731: 1
+exit 0
+

@@ -12,7 +12,12 @@ import { committedTodoPhases } from "../../tools/todo";
 import { parseMCPProgress } from "../../tools/mcp-progress";
 import { ToolError } from "../../tools/tool-errors";
 import { schemaDeclaresIntentField } from "../../utils/tool-schema";
-import { type EvalPreludeCallInfo, findEnabledEvalPrelude, invokeEvalPrelude } from "../preludes";
+import {
+	type EvalPreludeCallInfo,
+	type EvalPreludeDefinition,
+	findEnabledEvalPrelude,
+	invokeEvalPrelude,
+} from "../preludes";
 import { EVAL_AGENT_BRIDGE_NAME, type EvalAgentHandleResult, runEvalAgent } from "../agent-bridge";
 import { EVAL_BUDGET_BRIDGE_NAME, type EvalBudgetResult, runEvalBudget } from "../budget-bridge";
 import { withBridgeTimeoutPause } from "../bridge-timeout";
@@ -171,26 +176,21 @@ const summarizeToolResult: StatusSummarizer = (name, args, result, text, hasErro
 	}
 };
 
-/** The fixed status text a prelude records for its failures instead of the error, if it sets one. */
-function preludeStatusError(session: ToolSession, name: string): string | undefined {
-	return findEnabledEvalPrelude(session, name)?.statusError;
-}
-
 /**
  * Prelude calls (browser, computer) describe themselves: a bare op name with a
  * byte count is noise, so a prelude without a `status` hook records nothing on
  * success. Failures always surface.
  */
-function summarizePreludeResult(session: ToolSession): StatusSummarizer {
+function summarizePreludeResult(definition: EvalPreludeDefinition | undefined): StatusSummarizer {
 	return (name, args, result, text, hasError) => {
 		if (hasError) {
-			const statusError = preludeStatusError(session, name);
+			const statusError = definition?.statusError;
 			if (statusError !== undefined) return { op: name, error: statusError };
 			const details = isRecord(result.details) ? result.details : {};
 			const error = isRecord(details.error) ? details.error : {};
 			return { op: name, error: (typeof error.message === "string" ? error.message : text).slice(0, 500) };
 		}
-		const detail = findEnabledEvalPrelude(session, name)?.status?.(args, result);
+		const detail = definition?.status?.(args, result);
 		return detail === undefined ? undefined : { op: name, detail };
 	};
 }
@@ -302,6 +302,9 @@ async function dispatchSessionTool(name: string, args: unknown, options: ToolBri
 		const request = parsePreludeRequest(args);
 		const toolCallId = `prelude-${request.name}-${crypto.randomUUID()}`;
 		const info = describePreludeCall(options.session, request.name, request.parameters, options.cellTimeoutMs);
+		// The call's status follows the definition that ran: a prelude disabled or replaced meanwhile must not
+		// drop the fixed text that keeps host detail out of the session file.
+		let definition = findEnabledEvalPrelude(options.session, request.name);
 		try {
 			// Browser/computer operations own their deadlines. Charging their host
 			// wait to Eval as well can kill its kernel during a first-use browser
@@ -318,6 +321,9 @@ async function dispatchSessionTool(name: string, args: unknown, options: ToolBri
 						context: options.session.getToolContext?.(),
 						syncFileChanges: options.touchLog?.sync,
 						print: options.onText,
+						onExecute: executed => {
+							definition = executed;
+						},
 					}),
 				),
 			);
@@ -326,14 +332,12 @@ async function dispatchSessionTool(name: string, args: unknown, options: ToolBri
 				request.parameters,
 				result,
 				options.emitStatus,
-				summarizePreludeResult(options.session),
+				summarizePreludeResult(definition),
 			);
 		} catch (error) {
 			options.emitStatus?.({
 				op: request.name,
-				error:
-					preludeStatusError(options.session, request.name) ??
-					(error instanceof Error ? error.message : String(error)),
+				error: definition?.statusError ?? (error instanceof Error ? error.message : String(error)),
 			});
 			throw error;
 		}
