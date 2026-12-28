@@ -32,10 +32,6 @@ Sorted on 2026-12-23 against `797dc243e4` and confirmed by the owner the same da
 
 - `follow-up-batches`, trailer-implementation-audit.txt, N1 ("follow-up-fixes says a commit that changes only the state file needs no new run …"): new since the triage; the sentence still has no condition. In this repository no check reads the state file. Goes to the owner (instruction text)
 
-`general.md`
-
-- `qa-row-state-dependency`, implementation-audit-trailer.txt, N1 ("The scenario "Default branch moves after F1" still requires that every other row is …"): new since the triage. The requirement above the scenario says that a row whose state a stale row needs runs again too; the scenario still carries "every other row". One sentence in `openspec/specs/post-implementation-review/spec.md`. Goes to the owner: the merge permission names no change to the text of a requirement
-
 ## Put off
 
 - `install.md`: `plan-architecture-consultation`, trailer-strategic-risk-review.txt, note 1 ("The README promises an interrupted consultation is never paid for twice …"). `team-config/README.md` still says it at the paragraph on the consultation; text only, a run may merge it. The open worktree `consultation-review-hardening` changes the same file. Look again when that worktree is gone.

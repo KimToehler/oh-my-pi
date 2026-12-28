@@ -239,7 +239,7 @@ The final verification wave SHALL merge the default branch into the work branch 
 #### Scenario: Default branch moves after F1
 
 - **WHEN** the default branch moves after F1 and is merged before the gate's first `GC baseline`
-- **THEN** before any reviewer is dispatched, every row whose behaviour the merged diff can change is re-run, and every other row is carried with its reason in the wave's QA matrix
+- **THEN** before any reviewer is dispatched, every row whose behaviour the merged diff can change is re-run together with the rows that create state it needs, and every other row is carried with its reason in the wave's QA matrix
 
 #### Scenario: Objected carry
 
