@@ -35,6 +35,7 @@
 
 ### Fixed
 
+- Switching `computer` off while one of its calls runs no longer writes that call's full error, which can list other apps' window titles, to the session file
 - Reading several PDF pages at once no longer sometimes times out after 30 seconds when omp falls back to Chromium to render them
 - On Chromium, following a download, `mailto:` or other link that opens no page no longer makes the next browser call take 5 seconds when the current page is still loading ([#24662](https://github.com/can1357/oh-my-pi/pull/24662) by [@will-bogusz](https://github.com/will-bogusz))
 - A failed `computer` call in eval now records only `failed` in the eval status, so a caught missing-window error no longer writes other apps' window titles into the session file
