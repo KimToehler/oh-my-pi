@@ -25,7 +25,7 @@ The spec does not change. The files are upstream's, so the change can conflict i
 
 - [x] 1. Tests first: on the unchanged source the first two failed with the window titles in the recorded status. The third passed there too; it guards against binding the definition too early.
 - [x] 2. Fix the source; the tests of the bridge and of its callers pass.
-- [ ] 3. Policy checks on the finished branch. `bun run check:ts` needs Bun 1.5.0: under 1.4.4 its type check is red on `main` too (`TS7016` on the `./prelude.js` imports).
+- [x] 3. Policy checks at `b7196b416d`: `bun run check:ts` passes with Bun 1.5.0; under 1.4.4 its type check is red on `main` too (`TS7016` on the `./prelude.js` imports). The Linux form of `bun run test:team-config` passes except "no openspec on PATH stops with the install command", the known exception on a machine with `/usr/bin/openspec`.
 
 ## Final verification wave
 - [ ] F1. Manual QA on the real surface, one evidence path per QA row in `.omp/team-config/evidence/gate/followup-prelude-status/f1/`: first merge the default branch into the work branch when it is not an ancestor of the head, and commit; then run QA on the head after the last code commit. Rows: the three minimum rows and one per criterion below. Use a synthetic window title, never a real one, in everything that is kept.
