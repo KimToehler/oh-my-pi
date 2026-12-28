@@ -1,6 +1,6 @@
 # Prelude status: keep the fixed failure text of the prelude that ran
 
-Status: prepared by a `follow-up-fixes` run on 2026-12-28. The merge gate has not run; the owner decides whether it does.
+Status: prepared by a `follow-up-fixes` run on 2026-12-28. The owner decided the same day to run the merge gate.
 
 ## Problem
 
