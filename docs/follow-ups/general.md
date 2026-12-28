@@ -1,2 +1,1 @@
 # Follow-ups: everything else
-- The scenario "Default branch moves after F1" still requires that every other row is carried after a later merge, without the exception for a row whose state a stale row needs, so it contradicts its own requirement text; qualify that sentence. `openspec/specs/post-implementation-review/spec.md:242`. Source: `qa-row-state-dependency` `.omp/team-config/evidence/gate/qa-row-state-dependency/wave-1/implementation-audit-trailer.txt`, N1

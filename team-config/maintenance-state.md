@@ -22,7 +22,6 @@ Sorted on 2026-12-23 against `797dc243e4` and confirmed by the owner the same da
 
 `omp.md`
 
-- `app-qa-computer-use-exception`, implementation-audit-trailer.md, N1 ("The fixed failure status of a prelude is looked up from the enabled prelude registry when …"): the status text is still looked up after the call, so a prelude switched off meanwhile records the full error. Goes to the owner (`packages/`)
 - `goal-run-playbook`, strategic-risk-review-trailer.txt, Residual verification risk ("No evidence shows what an ACP host does when it auto-resumes a paused goal before …"): Owner's decision of 2026-12-23: the owner runs goals in an ACP client, so the item stays. Needs a session that sends Stop to an ACP host with a paused goal; a code change follows only if the goal does not stay paused
 
 `evidence.md`
@@ -33,13 +32,6 @@ Sorted on 2026-12-23 against `797dc243e4` and confirmed by the owner the same da
 
 - `follow-up-batches`, trailer-implementation-audit.txt, N1 ("follow-up-fixes says a commit that changes only the state file needs no new run …"): new since the triage; the sentence still has no condition. In this repository no check reads the state file. Goes to the owner (instruction text)
 
-### Left out
-
-Taken by the open change `persona-workshop-existing-design`, whose archive step removes them:
-
-- `persona-workshop-skill`, trailer-implementation-audit-wave4.txt, N1 ("A design brief sent to OpenDesign carries each requirement's id, title and statement but …")
-- `persona-workshop-skill`, trailer-strategic-risk-review-wave4.txt, Note — instruction weight ("The OpenDesign adapter mixes its operative rules with long verification histories, which …")
-
 ## Put off
 
 - `install.md`: `plan-architecture-consultation`, trailer-strategic-risk-review.txt, note 1 ("The README promises an interrupted consultation is never paid for twice …"). `team-config/README.md` still says it at the paragraph on the consultation; text only, a run may merge it. The open worktree `consultation-review-hardening` changes the same file. Look again when that worktree is gone.
@@ -47,3 +39,5 @@ Taken by the open change `persona-workshop-existing-design`, whose archive step 
 ## Questions to the owner
 
 ## Waiting for the owner
+
+- `followup/prelude-status` (pushed), fixes `app-qa-computer-use-exception`, implementation-audit-trailer.md, N1: switching `computer` off while a call runs wrote the call's full error, which can list other apps' window titles, to the session file. Not merged because it changes `packages/` and concerns what is recorded about other apps, so it needs the merge gate. The plan is `.omp/plans/followup-prelude-status.md` on the branch; tests and checks are done, no review has run. To decide: run the gate, or drop the branch.
