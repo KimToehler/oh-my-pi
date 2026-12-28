@@ -825,7 +825,13 @@ function makeEvalToolSession(): ToolSession {
 
 async function createEvalSession(
 	tools: AgentTool[],
-	options?: { toolCommands?: ToolCommandState; builtInToolNames?: string[] },
+	options?: {
+		toolCommands?: ToolCommandState;
+		builtInToolNames?: string[];
+		settings?: Record<string, unknown>;
+		autoApprove?: boolean;
+		extensionRunner?: ExtensionRunner;
+	},
 ): Promise<AgentSession> {
 	const model = getBundledModel("anthropic", "claude-sonnet-4-5");
 	if (!model) throw new Error("Expected claude-sonnet-4-5 model to exist");
@@ -847,13 +853,25 @@ async function createEvalSession(
 	return new AgentSession({
 		agent,
 		sessionManager: SessionManager.inMemory(root.path()),
-		settings: Settings.isolated({ "compaction.enabled": false }),
+		settings: Settings.isolated({ "compaction.enabled": false, ...options?.settings }),
+		autoApprove: options?.autoApprove,
+		extensionRunner: options?.extensionRunner,
 		modelRegistry: {} as never,
 		toolRegistry,
 		toolCommands: options?.toolCommands,
 		builtInToolNames: options?.builtInToolNames,
 	});
 }
+
+it.each([
+	["write", { "tools.approvalMode": "write" }, false],
+	["yolo", { "tools.approvalMode": "write" }, true],
+] as const)("reports %s to extensions with config %j and autoApprove %p", async (mode, settings, autoApprove) => {
+	const cwd = workspace();
+	const runner = acpRunner(SessionManager.inMemory(cwd), cwd, acpClient().request);
+	evalSession = await createEvalSession([], { settings, autoApprove, extensionRunner: runner });
+	expect(runner.createContext().getApprovalMode()).toBe(mode);
+});
 
 it("eval applies a custom-wire patch exactly once through the canonical tool", async () => {
 	const evalToolSession = makeEvalToolSession();

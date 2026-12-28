@@ -265,6 +265,8 @@ export interface AgentSessionConfig {
 	costGate?: CostGateApi;
 	/** Whether the session spawn policy permits the read-only `scout` subagent. Defaults to true. */
 	scoutAllowedBySpawnPolicy?: boolean;
+	/** Whether the caller explicitly requested yolo/auto-approve behavior for this session. */
+	autoApprove?: boolean;
 	/** User-authorized model agents inherited from the parent session for nested delegation. */
 	inheritedSessionAgents?: readonly AgentDefinition[];
 	/** Models to cycle through with Ctrl+P (from --models flag). */
@@ -768,6 +770,8 @@ export interface RoleModelCycle {
 export interface ContextUsageBreakdown {
 	contextWindow: number;
 	anchored: boolean;
+	/** The reply whose billed usage `usedTokens` rests on, also through an in-flight snapshot; absent for a local count. */
+	anchor?: AssistantMessage;
 	usedTokens: number;
 	systemPromptTokens: number;
 	systemToolsTokens: number;

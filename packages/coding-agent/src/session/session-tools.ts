@@ -94,6 +94,7 @@ import {
 	cfgToolsCommandNotices,
 } from "../tools/settings";
 import type { LocalProtocolOptions } from "../internal-urls";
+import { type ApprovalMode, resolveApprovalFromContext } from "../tools/approval";
 import { SPECIAL_TOOL_NAMES, specialToolApplies } from "../tools/special-tools";
 
 /**
@@ -186,6 +187,7 @@ export const EMPTY_SKILL_VISIBILITY: SkillVisibilitySnapshot = {
 };
 
 interface SessionToolsOptions {
+	autoApprove?: boolean;
 	toolRegistry?: Map<string, AgentTool>;
 	createVibeTools?: () => AgentTool[];
 	/** Creates the private `think` scratchpad tool for runtime setting changes. */
@@ -625,6 +627,7 @@ interface ToolCommandMountNoticeProjection {
  */
 export class SessionTools {
 	readonly #host: SessionToolsHost;
+	#autoApprove: boolean;
 	#toolRegistry: Map<string, AgentTool>;
 	#createVibeTools: (() => AgentTool[]) | undefined;
 	#createThinkTool: SessionToolsOptions["createThinkTool"];
@@ -777,6 +780,7 @@ export class SessionTools {
 
 	constructor(host: SessionToolsHost, options: SessionToolsOptions) {
 		this.#host = host;
+		this.#autoApprove = options.autoApprove === true;
 		this.#toolRegistry = options.toolRegistry ?? new Map();
 		this.#createVibeTools = options.createVibeTools;
 		this.#createThinkTool = options.createThinkTool;
@@ -1498,6 +1502,11 @@ export class SessionTools {
 		// Every connected MCP tool is enabled; presentation (top-level vs tool command) is
 		// decided by loadMode. Return the enabled MCP tools in the current set.
 		return this.getEnabledToolNames().filter(name => isMCPToolName(name) && this.#toolRegistry.has(name));
+	}
+
+	/** The approval mode `ExtensionToolWrapper` enforces for this session's calls. */
+	getApprovalMode(): ApprovalMode {
+		return resolveApprovalFromContext({ settings: this.#host.settings, autoApprove: this.#autoApprove }).approvalMode;
 	}
 
 	/** Applies an enabled tool set and reconciles its tool command partition. */
