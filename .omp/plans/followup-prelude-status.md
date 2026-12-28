@@ -28,8 +28,8 @@ The spec does not change. The files are upstream's, so the change can conflict i
 - [x] 3. Policy checks at `b7196b416d`: `bun run check:ts` passes with Bun 1.5.0; under 1.4.4 its type check is red on `main` too (`TS7016` on the `./prelude.js` imports). The Linux form of `bun run test:team-config` passes except "no openspec on PATH stops with the install command", the known exception on a machine with `/usr/bin/openspec`.
 
 ## Final verification wave
-- [ ] F1. Manual QA on the real surface, one evidence path per QA row in `.omp/team-config/evidence/gate/followup-prelude-status/f1/`: first merge the default branch into the work branch when it is not an ancestor of the head, and commit; then run QA on the head after the last code commit. Rows: the three minimum rows and one per criterion below. Use a synthetic window title, never a real one, in everything that is kept.
-- [ ] F2. Merge gate: `review-work`, SHA-bound team-config.merge-gate/v3 record validated
+- [x] F1. Manual QA on the real surface, one evidence path per QA row in `.omp/team-config/evidence/gate/followup-prelude-status/f1/`: first merge the default branch into the work branch when it is not an ancestor of the head, and commit; then run QA on the head after the last code commit. Rows: the three minimum rows and one per criterion below. Use a synthetic window title, never a real one, in everything that is kept.
+- [x] F2. Merge gate: `review-work`, SHA-bound team-config.merge-gate/v3 record validated
 
 ## Merge gate
 - Author's risk assessment: a wrong binding would record the error text of a `computer` call, which can hold another app's window title, or hide the error text of a prelude that sets no fixed text; the cell's own result does not change.
