@@ -1,0 +1,45 @@
+**No blockers found.**
+
+### 1. Architecture and seams
+
+The change binds status reporting at the correct seam: `invokeEvalPrelude` identifies the handler after authorization and registry revalidation (`packages/coding-agent/src/eval/preludes.ts:285–298`), and the bridge retains that definition for both returned failures and thrown errors (`packages/coding-agent/src/eval/js/tool-bridge.ts:306–342`).
+
+Authorization remains live; only status-policy selection becomes invocation-local. The optional callback preserves existing callers. JavaScript and Python coverage exercises the shared bridge, including persisted session output.
+
+### 2. Consistency and simplification
+
+No significant product-code duplication or unnecessary abstraction found. Removing the late-registry lookup helper avoids two competing sources of status policy. Successful summaries and failure redaction now consistently follow the executed definition.
+
+**Note N1 — evidence reproducibility:** `f1/swap.ts:3,7` requires `SWAP_ROOT`, but the recorded commands do not show its value. Record that prerequisite alongside the commands. Non-blocking: this limits standalone reproduction; it does not contradict the supplied results.
+
+**Note N2 — timing-dependent manual probe:** `f1/session.ts:29–33` schedules disabling relative to tool execution start, rather than confirmed host-call entry. Startup variation could move the toggle outside the intended interval. Non-blocking: the recorded before/after controls distinguish the regression, and deterministic committed tests independently cover it.
+
+### 3. Highest-consequence failure
+
+The worst failure is persisting another application's window title despite the cell catching the exception. Once recorded or streamed, that disclosure cannot reliably be recalled.
+
+The implementation handles the identified registry race for both exception and `isError` paths without replacing the error delivered to the cell. Supplied evidence includes actual session-file checks for both languages, baseline leakage controls, and mutation controls against incorrect policy binding.
+
+### 4. What line-level review could miss
+
+- Correctness depends on **when** the definition is selected: capturing only at entry fails during authorization; looking it up afterward fails during execution.
+- Redacting status is intentionally separate from sanitizing cell-visible results. The latter remains outside scope.
+- Successful calls also change: disabling the prelude no longer suppresses its normal success summary. The plan acknowledges this and supplies a probe.
+- Verification is qualified: the recorded team-config run contains one reported environment-dependent failure. It is not an entirely green policy run, though no causal connection to this fix is demonstrated.
+
+Reviewed the supplied whole diff, plan, QA matrix and artifacts, plus relevant implementation context, tests, and caller references. No commands or verification runs were executed.
+
+REVIEW-TRAILER-v1
+invocation: strategic-risk-review
+sections_covered: 1,2,3,4
+model_id: openai-codex/gpt-6.1-sol
+security_delta: yes
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Overlapping invocations must not overwrite one another's selected status policy.
+  positive_witness: Expected: an older fixed-text invocation records failed while a newer unrestricted invocation records its own error message.
+  negative_control: A shared policy variable makes either invocation inherit the other's policy.
+  observable: Independently observed status events and cell outcomes for both invocations; this concurrency probe was not executed.
+  boundary: Invocation-local state in dispatchSessionTool and emitted eval status events.
+END-REVIEW-TRAILER
