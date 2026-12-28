@@ -210,6 +210,9 @@ export async function collectBundledPiEntries(layout: LegacyPiLayout = DEFAULT_L
 
 		for (const exportKey in exportsField) {
 			if (!exportKey.startsWith("./") || exportKey === "." || exportKey.includes("*")) continue;
+			// A `.wasm` target is an optional build artifact read by path, not a module: importing it
+			// here fails every build that did not run `build:wasm`.
+			if (exportImportTarget(exportsField[exportKey])?.endsWith(".wasm")) continue;
 			const subpath = exportKey.slice(2);
 			const key = `${manifest.name}/${subpath}`;
 			addEntry(key, bindingForSubpath(pkg.identifier, subpath), key);

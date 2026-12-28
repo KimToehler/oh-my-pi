@@ -29,7 +29,13 @@ async function writeInstall(temp: TempDir, nested: boolean, withCodingAgent: boo
 			path.join(dir, "package.json"),
 			JSON.stringify({
 				name: `@oh-my-pi/${npmDir}`,
-				exports: { ".": "./src/index.ts", "./oauth": "./src/oauth.ts", "./sub/*": "./src/sub/*.ts" },
+				exports: {
+					".": "./src/index.ts",
+					"./oauth": "./src/oauth.ts",
+					"./sub/*": "./src/sub/*.ts",
+					// Declared but never written: an optional build artifact must not fail the bundle.
+					"./wasm.wasm": "./native/module.wasm",
+				},
 			}),
 		);
 		// A top-level assignment survives tree shaking.
