@@ -39,5 +39,3 @@ Sorted on 2026-12-23 against `797dc243e4` and confirmed by the owner the same da
 ## Questions to the owner
 
 ## Waiting for the owner
-
-- `followup/prelude-status` (pushed), fixes `app-qa-computer-use-exception`, implementation-audit-trailer.md, N1: switching `computer` off while a call runs wrote the call's full error, which can list other apps' window titles, to the session file. Not merged because it changes `packages/` and concerns what is recorded about other apps, so it needs the merge gate. The plan is `.omp/plans/followup-prelude-status.md` on the branch; tests and checks are done, no review has run. To decide: run the gate, or drop the branch.
