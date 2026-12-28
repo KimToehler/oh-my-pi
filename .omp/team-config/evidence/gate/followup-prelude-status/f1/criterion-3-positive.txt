@@ -1,0 +1,21 @@
+Criterion 3, positive: a prelude without a fixed text records its error text; the cell gets the full error.
+head d7e19f955cc73c93ccc09d8c01df8d1105119486, source under test: head
+
+$ SWAP=none ONLY='no statusError' bun --preload f1/swap.ts f1/probe.ts <worktree>
+[js] no statusError, call fails
+    status: {"op":"probe","error":"navigation timed out"}
+    cell error: navigation timed out
+[py] no statusError, call fails
+    status: {"op":"probe","error":"navigation timed out"}
+    cell error: navigation timed out
+exit 0
+
+$ SWAP=none ONLY='replaced during' bun --preload f1/swap.ts f1/probe.ts <worktree>
+[js] replaced during authorization, replacement (statusError) runs and fails
+    status: {"op":"probe","error":"failed"}
+    cell error: no window matches; Xmessage: "SYNTHETIC-TITLE-7731"
+[py] replaced during authorization, replacement (statusError) runs and fails
+    status: {"op":"probe","error":"failed"}
+    cell error: no window matches; Xmessage: "SYNTHETIC-TITLE-7731"
+exit 0
+

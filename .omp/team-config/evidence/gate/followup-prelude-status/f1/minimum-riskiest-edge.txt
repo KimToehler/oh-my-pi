@@ -1,0 +1,40 @@
+Riskiest edge: the prelude is replaced while its failed result (isError) is pending; and a successful call whose prelude is switched off meanwhile.
+head d7e19f955cc73c93ccc09d8c01df8d1105119486, source under test: head
+
+$ SWAP=none ONLY='failed result' bun --preload f1/swap.ts f1/probe.ts <worktree>
+[js] failed result (isError), replaced while pending
+    status: {"op":"probe","error":"failed"}
+    returned
+[py] failed result (isError), replaced while pending
+    status: {"op":"probe","error":"failed"}
+    returned
+exit 0
+
+$ SWAP=none ONLY='succeeds' bun --preload f1/swap.ts f1/probe.ts <worktree>
+[js] succeeds, switched off during the call
+    status: {"op":"probe","detail":"did it"}
+    returned
+[py] succeeds, switched off during the call
+    status: {"op":"probe","detail":"did it"}
+    returned
+exit 0
+
+Control on the source before the fix (77ded7ea4e):
+$ SWAP=base ONLY='failed result' bun --preload f1/swap.ts f1/probe.ts <worktree>
+[js] failed result (isError), replaced while pending
+    status: {"op":"probe","error":"no window matches; Xmessage: \"SYNTHETIC-TITLE-7731\""}
+    returned
+[py] failed result (isError), replaced while pending
+    status: {"op":"probe","error":"no window matches; Xmessage: \"SYNTHETIC-TITLE-7731\""}
+    returned
+exit 0
+
+$ SWAP=base ONLY='succeeds' bun --preload f1/swap.ts f1/probe.ts <worktree>
+[js] succeeds, switched off during the call
+    status: none
+    returned
+[py] succeeds, switched off during the call
+    status: none
+    returned
+exit 0
+

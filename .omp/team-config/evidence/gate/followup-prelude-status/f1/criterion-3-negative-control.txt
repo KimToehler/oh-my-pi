@@ -1,0 +1,21 @@
+Criterion 3, negative control: a bridge that records 'failed' for every prelude, and one that replaces the thrown error.
+head d7e19f955cc73c93ccc09d8c01df8d1105119486, source under test: head changed at load time
+
+$ SWAP=always-failed ONLY='no statusError' bun --preload f1/swap.ts f1/probe.ts <worktree>
+[js] no statusError, call fails
+    status: {"op":"probe","error":"failed"}
+    cell error: navigation timed out
+[py] no statusError, call fails
+    status: {"op":"probe","error":"failed"}
+    cell error: navigation timed out
+exit 0
+
+$ SWAP=replace-thrown ONLY='no statusError' bun --preload f1/swap.ts f1/probe.ts <worktree>
+[js] no statusError, call fails
+    status: {"op":"probe","error":"navigation timed out"}
+    cell error: failed
+[py] no statusError, call fails
+    status: {"op":"probe","error":"navigation timed out"}
+    cell error: failed
+exit 0
+
