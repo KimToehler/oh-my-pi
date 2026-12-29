@@ -2984,13 +2984,14 @@ function followUpsRepo({ appQa = null, trailer = fuTrailerBody(), report = fuRep
 const fuAppQa = (extra = {}) => ({ schema: "app-qa/1", name: "widget", scan: { sentinels: [followUpsSentinel] }, ...extra })
 
 // The two lines Node prints for --allow-child-process, once per process; nothing else may differ between the runs.
+// Node 24 and 26 put the code `[PERM0002]` before the warning, Node 22 and 25.9 do not.
 function withoutPermissionWarning(stderr) {
   const lines = stderr.split("\n")
   const drop = (pattern) => {
     const at = lines.findIndex((line) => pattern.test(line))
     if (at >= 0) lines.splice(at, 1)
   }
-  drop(/\[PERM0002\] SecurityWarning: The flag --allow-child-process must be used with extreme caution/)
+  drop(/^\(node:\d+\) (\[PERM0002\] )?SecurityWarning: The flag --allow-child-process must be used with extreme caution/)
   drop(/^\(Use `node --trace-warnings \.\.\.` to show where the warning was created\)$/)
   return lines.join("\n")
 }
