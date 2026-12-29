@@ -32,7 +32,7 @@
 - Changed the selected shell visualization row marker to a trailing ◀ and muted effect glyphs while another leaf runs
 - Large pastes are never saved to a `local://` file without asking. Pastes over `paste.autoFileThreshold` lines (2000 by default) now open the large-paste menu with “Attach as local file” first and selected.
 - Questions in Tern rise out of the composer like approvals and secret prompts, with the answer count beside Cancel and Submit, instead of a card at the end of the chat.
-- The built-in `plan-reviewer` agent now runs on `openai-codex/gpt-6.1-sol:high` instead of your `advisor` role; set `task.agentModelOverrides.plan-reviewer` to use another model or role
+- The built-in `plan-reviewer` agent now runs on `openai-codex/gpt-6.2-sol:high` instead of your `advisor` role; set `task.agentModelOverrides.plan-reviewer` to use another model or role
 - The plan reviewer reports every finding below its blocking threshold as a note, without the five-note cap
 - ACP plan approval no longer asks the judge model to recommend an implementation model; the dialog opens immediately with the `default` role preselected, like the terminal approval slider
 - Deleting or moving files through `edit` now asks for approval every time outside `yolo` mode, in the TUI and in ACP
