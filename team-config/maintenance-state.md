@@ -8,10 +8,6 @@ Sorted on 2026-12-23 against `797dc243e4` and confirmed by the owner the same da
 
 ### Fix
 
-`review-work.md`
-
-- `goal-run-repeating-answers`, implementation-audit-trailer.txt, N1 and strategic-risk-review-trailer.txt, note 1 ("`gate-convergence.mjs` rejects `--help` and prints no usage …"): new since the triage; both report the same gap, and the script still has no help option (checked on 2026-12-25). Task 2.1 of the archived change promised the text, no spec requires it. Goes to the owner (review-work)
-
 `app-qa.md`
 
 - `app-qa-shared-driver`, implementation-audit-trailer.md, N1 ("qa.mjs scan prints the credentials file's path before the configured scan sentinels join …"): `cmdScan` still prints the credentials path before it adds the sentinels to the redaction. Goes to the owner (`qa.mjs`)
@@ -28,14 +24,12 @@ Sorted on 2026-12-23 against `797dc243e4` and confirmed by the owner the same da
 
 - `app-qa-takeover-setting`, implementation-audit-trailer.md, N3 ("With Screen Recording denied, the ws-missing capture could not show that an unfiltered …"): Owner's decision of 2026-12-23: the owner grants Screen Recording for one session, which repeats the window-list check. Needs the owner at the machine; the old evidence file stays as it is
 
-`openspec-commands.md`
-
-- `follow-up-batches`, trailer-implementation-audit.txt, N1 ("follow-up-fixes says a commit that changes only the state file needs no new run …"): new since the triage; the sentence still has no condition. In this repository no check reads the state file. Goes to the owner (instruction text)
-
 ## Put off
 
 - `install.md`: `plan-architecture-consultation`, trailer-strategic-risk-review.txt, note 1 ("The README promises an interrupted consultation is never paid for twice …"). `team-config/README.md` still says it at the paragraph on the consultation; text only, a run may merge it. The open worktree `consultation-review-hardening` changes the same file. Look again when that worktree is gone.
 
 ## Questions to the owner
+
+- `review-work.md`: `goal-run-repeating-answers`, implementation-audit-trailer.txt, N1 and strategic-risk-review-trailer.txt, note 1. `gate-convergence.mjs`, the script that records the review rounds of the merge gate, answers `--help` with an error. Its options stand only in the workflow texts and in its refusal messages. Should it print a short usage text for `--help`? No spec asks for it, only a task of the archived change did. A yes means a new requirement in a spec and the merge gate; a no closes both items.
 
 ## Waiting for the owner
