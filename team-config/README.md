@@ -66,10 +66,10 @@ unless a new measurement changed it; `scripts/install-team-config.test.ts` check
 `plan`. The specs name no model version, so they need no change.
 
 The pin checks of the plan review, the architecture consultation and the F2 gate compare model names, not providers:
-`router/cx/gpt-6.1-sol` and `openai-codex/gpt-6.1-sol` are the same model. A member who reaches the pinned models
+`router/cx/gpt-6.2-sol` and `openai-codex/gpt-6.2-sol` are the same model. A member who reaches the pinned models
 through another provider sets `task.agentModelOverrides` in `~/.omp/agent/config.yml` to that provider with the pinned
-model and effort, for example `plan-reviewer: <provider>/gpt-6.1-sol:high`. Prefer this provider-prefixed form: a bare
-override such as `gpt-6.1-sol:high` resolves to any authenticated provider carrying that exact id, API-key providers
+model and effort, for example `plan-reviewer: <provider>/gpt-6.2-sol:high`. Prefer this provider-prefixed form: a bare
+override such as `gpt-6.2-sol:high` resolves to any authenticated provider carrying that exact id, API-key providers
 from the environment included, at that provider's price and without a configured fallback chain.
 
 ### Choose your own review models
@@ -80,7 +80,7 @@ moves every agent on that role at once, or one model with its effort:
 
 ```yaml
 modelRoles:
-  review: openai-codex/gpt-6.1-sol:xhigh
+  review: openai-codex/gpt-6.2-sol:xhigh
 task:
   agentModelOverrides:
     plan-reviewer: "@review"
@@ -353,9 +353,9 @@ round dispatches one `plan-reviewer` over the whole change folder with every sco
 one batch, scope A (correctness, architecture, security, the mechanical checks) and scope B (verification and tests).
 Each runs on your own pin for `plan-reviewer`: your `task.agentModelOverrides.plan-reviewer`, else the `model` of the
 agent's definition in your agent directory, with an `@role` value resolved through your `modelRoles`
-(`review-work/scripts/reviewer-pin.mjs` resolves it; the team definition says `openai-codex/gpt-6.1-sol:high`). The planner
+(`review-work/scripts/reviewer-pin.mjs` resolves it; the team definition says `openai-codex/gpt-6.2-sol:high`). The planner
 adds no focus of its own to the fixed brief. Every finding the round returns then goes, verbatim and numbered, to one
-read-only `blocker-verifier` on your pin for that agent (the team definition says `openai-codex/gpt-6.1-sol:medium`),
+read-only `blocker-verifier` on your pin for that agent (the team definition says `openai-codex/gpt-6.2-sol:medium`),
 which checks each against the repository and returns `confirmed`, `refuted` or
 `undecided` with a reason. Confirmed blocking findings are fixed; a finding that is refuted, below the threshold or
 left undecided without a blocking consequence is recorded under `## Residuals` with the verifier's reason and never
@@ -426,7 +426,7 @@ derives it from its class alone; the orchestrator reclassifies on the final diff
 lacks, the class then sets the depth, and the depth is never lowered). A `standard` gate dispatches one `implementation-audit` at F2; a `risky` gate dispatches it and
 `strategic-risk-review` together in one batch. Both lanes run on `auditor`, on your pin for it: your
 `task.agentModelOverrides.auditor`, else the model of `auditor.md` (the team definition says
-`openai-codex/gpt-6.1-sol:high`), with an `@role` value resolved through your `modelRoles`. The gate resolves that pin before
+`openai-codex/gpt-6.2-sol:high`), with an `@role` value resolved through your `modelRoles`. The gate resolves that pin before
 dispatch and stops naming the setting to add when there is none, then checks each session file after the dispatch; a
 dispatch that ran on another model, or on another effort when the pin names one, does not count: it gets one fresh retry
 and is then recorded INCONCLUSIVE. An invocation on the diff author's model or vendor still counts and is listed under the
