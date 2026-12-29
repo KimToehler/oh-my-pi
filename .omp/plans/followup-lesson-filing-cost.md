@@ -1,6 +1,6 @@
 # Lesson filing: say what each destination costs
 
-Status: prepared by a `follow-up-fixes` run on 2026-12-29. The fix is done; no review has run. The owner decides whether to run the merge gate or to drop the branch.
+Status: prepared by a `follow-up-fixes` run on 2026-12-29. The owner decided on 2026-12-29 to run the merge gate.
 
 ## Problem
 
@@ -10,7 +10,7 @@ Follow-up: `lesson-pipeline`, `wave-1/trailer-implementation-audit.md`, N2.
 
 ## Change
 
-- `team-config/agent/rules/lesson-filing.md`: the sentence now says what each destination costs. A test or a comment costs context where it is read, a loaded `AGENTS.md` its whole text in every request of its repository, a rule its description in every request wherever it is installed.
+- `team-config/agent/rules/lesson-filing.md`: the sentence now says what each destination costs. A test or a comment costs context where it is read, an `AGENTS.md` its whole text in every request of the sessions that load it, a rule its description in every request wherever it is installed.
 
 The order of the destinations and the spec `lesson-filing` do not change.
 
@@ -30,18 +30,19 @@ So the contradiction is real, but it led to no wrong filing in these cases. That
 
 - [x] 1. Ask the questions above on the unchanged text.
 - [x] 2. Change the sentence and ask again.
-- [x] 3. Policy checks on the branch: the Linux form of `bun run test:team-config` passes except "no openspec on PATH stops with the install command", the known exception on a machine with `/usr/bin/openspec`.
+- [x] 3. First sessions of F1: two of three noted that "every request of its repository" is wrong for an `AGENTS.md` in a package directory. The sentence now says "of the sessions that load it"; every F1 session on the head runs on that text.
+- [x] 4. Policy checks on the branch: the Linux form of `bun run test:team-config` passes except "no openspec on PATH stops with the install command", the known exception on a machine with `/usr/bin/openspec`.
 
 ## Final verification wave
-- [ ] F1. Manual QA on the real surface, one evidence path per QA row in `.omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/`: first merge the default branch into the work branch when it is not an ancestor of the head, and commit; then run QA on the head after the last code commit. Rows: the three minimum rows and one per criterion below, with fresh sessions on a disposable fixture repository and the team config installed into a temporary agent directory.
-- [ ] F2. Merge gate: `review-work`, SHA-bound team-config.merge-gate/v3 record validated
+- [x] F1. Manual QA on the real surface, one evidence path per QA row in `.omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/`: first merge the default branch into the work branch when it is not an ancestor of the head, and commit; then run QA on the head after the last code commit. Rows: the three minimum rows and one per criterion below, with fresh sessions on a disposable fixture repository and the team config installed into a temporary agent directory.
+- [x] F2. Merge gate: `review-work`, SHA-bound team-config.merge-gate/v3 record validated
 
 ## Merge gate
 - Author's risk assessment: a sentence that makes one destination look cheaper or dearer than it is could send lessons to the wrong place, in every repository that uses the team config; a lesson filed wrongly is visible in its diff and can be moved.
 - Mandatory class: none
 - Risk tier: internal-tooling
 - Whole-diff review: not needed (whole-diff surface reviewed in F2)
-- Accepted residual risks: the answers above come from one model without tools, so they show how the text is read, not how a whole session files a lesson; a rule with a stream trigger is not listed in every request, which the sentence leaves out
+- Accepted residual risks: the answers above and the F1 sessions come from one model; a rule with a stream trigger is not listed in every request, which the sentence leaves out
 - Out of scope for blocking: the order of the destinations, the other rules, and lessons already filed
 - Feature-specific criteria:
   - Invariant: the rule text gives one consistent answer to which destinations cost context in every request
