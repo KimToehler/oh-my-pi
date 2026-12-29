@@ -30,5 +30,4 @@ None.
 
 ## Waiting for the owner
 
-- `followup/lesson-filing-cost` (pushed), fixes `instructions.md`: `lesson-pipeline`, trailer-implementation-audit.md, N2: the rule on where to file a lesson said that only a rule costs context in every request, and three points later that a loaded `AGENTS.md` does too. Not merged because the rule is instruction text, a protected surface, so it needs the merge gate. The owner had the gate run on 2026-12-29; it passed, and the record is `.omp/team-config/evidence/gate/followup-lesson-filing-cost.json` on the branch. To decide: merge it.
 - `gate-convergence-help` (pushed), for `review-work.md`: `goal-run-repeating-answers`, implementation-audit-trailer.txt, N1 and strategic-risk-review-trailer.txt, note 1. The owner decided on 2026-12-29 that `gate-convergence.mjs` prints a usage text for `--help`. The branch holds the reviewed OpenSpec change of the same name, no code yet. Both items stay in the register until the change is archived. To decide: start the implementation with `/opsx-apply gate-convergence-help`.
