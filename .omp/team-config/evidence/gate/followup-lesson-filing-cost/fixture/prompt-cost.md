@@ -1,0 +1,1 @@
+Read rule://lesson-filing. Going by that text alone: which of the four destinations cost context in every request, and what of each is in the request? Say also whether the text contradicts itself on this point, and quote the sentences if it does. Change nothing.

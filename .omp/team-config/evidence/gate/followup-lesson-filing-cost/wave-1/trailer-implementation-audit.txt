@@ -1,0 +1,35 @@
+### 1. Goal and behavioural contract
+The revised sentence resolves the contradiction: loaded `AGENTS.md` text and installed rule descriptions both consume per-request context. It uses plain words and explains the cost distinction. Destination order and the specification remain unchanged; removing the follow-up matches the maintenance policy.
+
+### 2. Correctness, regressions, architecture, wire contracts
+Reviewed the complete diff, neighbouring instructions, specification and installation convention. The rule remains on the existing globally installed path. No regression, cross-file inconsistency or unnecessary abstraction found.
+
+Note N1 — `team-config/agent/rules/lesson-filing.md:13`: “a rule” overgeneralizes to stream-triggered rules, whose descriptions are not always listed. Non-blocking: explicitly accepted in the plan; the ordinary described rules addressed here fit the sentence.
+
+### 3. Security and privacy delta
+None. Changed lines do not affect credentials, authentication, authorization, personal data or protected assets.
+
+### 4. Verification adequacy
+Reviewed supplied QA results, fixture prompts/harness, representative before/after answers, session facts and actual filing diffs. The evidence exercises real filing, including both folder-rule globs, rather than only asking models to endorse the wording. The reported suite exception matches maintenance policy. No checks were executed.
+
+Note N2 — `fixture/check-filing.sh:10-13`: destination checks do not validate rule globs or exclude every additional filing destination. Non-blocking: inspected session diffs substantiate the claimed outcomes; stronger assertions would improve future reuse.
+
+Additional adversarial check: narrowing a rule’s glob must not imply its description disappears outside that folder. The inspected `cost-head-1/reply.md` explicitly preserves that distinction.
+
+### 5. Final verdict
+No blockers. Residual limitations are the accepted stream-rule exception and single-model behavioural evidence.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Narrowing a described on-demand rule's glob does not eliminate its description cost outside the matching folder.
+  positive_witness: A session explains that the narrow glob does not remove the description's per-request cost.
+  negative_control: A session claims the rule costs no context until its folder glob matches.
+  observable: The explanation in f1/sessions/cost-head-1/reply.md distinguishes description visibility from body loading.
+  boundary: Fresh session interpreting the installed rule's cost guidance.
+END-REVIEW-TRAILER

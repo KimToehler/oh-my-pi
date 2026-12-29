@@ -1,0 +1,69 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": ".omp/plans/followup-lesson-filing-cost.md",
+  "plan_sha256": "d5ba285b008a06f50c2a5de0011849b058149d57e9dc1525909cf0f4a9d31d20",
+  "reviewed_sha": "bffb8022a859fcb0419b394aa9c50190fb3b381b",
+  "diff_base": "58275e0635937e8378d8509126df02c4d3dd546d",
+  "reviewers_run": [
+    "implementation-audit"
+  ],
+  "decision_reason": "Mandatory class none on the final diff, one sentence of a rule text; internal-tooling, standard depth, one audit",
+  "mandatory_class": "none",
+  "implementation_models": [
+    "anthropic/claude-opus-5-6"
+  ],
+  "qa": [
+    {
+      "name": "minimum-happy-path and criterion-1",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/min-happy.md",
+      "artifact_sha256": "f90f7121ec2f7fe7a0c8933dfaec60d48825349ac2a86e5217852949966abd57"
+    },
+    {
+      "name": "criterion-1-negative-control",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/criterion-1-negative-control.md",
+      "artifact_sha256": "2e48d3ebcd92a45397aa67672aaf542bfebe981b7376736c095510fc96b7691f"
+    },
+    {
+      "name": "minimum-riskiest-edge",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/min-edge.md",
+      "artifact_sha256": "9458fa6b71d6b4ede4ee1fe3d62adbcbd85e86ddd30b2f2904c86864d7592a09"
+    },
+    {
+      "name": "criterion-2",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/criterion-2.md",
+      "artifact_sha256": "0badfb5c5362680784a9898823d0d9e8e30d58d71ada37b9547de9efe112f6ca"
+    },
+    {
+      "name": "minimum-regression",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/min-regression.md",
+      "artifact_sha256": "eb76d7def4f1e6765768e3d2264d3b80ed5836111d027a925f00bade8558e561"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/wave-1/trailer-implementation-audit.txt",
+      "trailer_sha256": "adce248c01977bf3e62b0112574e45fbb1bd385c8befd985fc017d5dc9416931",
+      "note": "N1: rules with a stream trigger are not listed in every request (accepted residual); N2: check-filing.sh does not check globs"
+    }
+  ],
+  "blockers": []
+}

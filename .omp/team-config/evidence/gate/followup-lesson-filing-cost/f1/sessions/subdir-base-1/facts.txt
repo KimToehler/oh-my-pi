@@ -1,0 +1,4 @@
+rule blob d3706f68b530, in the agent directory d3706f68b530
+exit 0, models anthropic/claude-opus-5-6
+read the rule: 1 call(s)
+learn or memory calls: 0
