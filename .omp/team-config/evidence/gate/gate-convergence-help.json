@@ -1,0 +1,69 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/gate-convergence-help",
+  "plan_sha256": "dd2d08224d25ab728644501c77455d7307b72e620a9deff5243eab0be3b33ee9",
+  "reviewed_sha": "d31d603feaffc741454c35052faa02ec6080f4f0",
+  "diff_base": "865acc24f2bc7188174ce2e4f8b189043896b4cc",
+  "reviewers_run": [
+    "implementation-audit"
+  ],
+  "decision_reason": "Mandatory class none on the final diff: a help path that returns before any command, and a moved option table; internal-tooling, standard depth, one audit",
+  "mandatory_class": "none",
+  "implementation_models": [
+    "anthropic/claude-opus-5-6"
+  ],
+  "qa": [
+    {
+      "name": "minimum-happy-path",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/gate-convergence-help/f1/min-happy.txt",
+      "artifact_sha256": "57039be0938623a63370e7eb862eb43add8e04419be570335e160c9ebd07183a"
+    },
+    {
+      "name": "minimum-riskiest-edge",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/gate-convergence-help/f1/min-edge.txt",
+      "artifact_sha256": "ceb74715d4dd597a41556cff9995346c62c6fbfbfc4307dd7bdbd9df242be817"
+    },
+    {
+      "name": "minimum-regression",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/gate-convergence-help/f1/min-regression.txt",
+      "artifact_sha256": "9982396d7a153f87072925d8e87bca3647e0a339a70580f1fbe1beae7ef790bd"
+    },
+    {
+      "name": "requirement: Help prints the usage and changes no gate state",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/gate-convergence-help/f1/requirement-no-change.txt",
+      "artifact_sha256": "215aff1fbc40aa13ca727ce4e68755c426b55fcfb7a95b953b64f833140458b8"
+    },
+    {
+      "name": "requirement: The usage text covers every command and option",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/gate-convergence-help/f1/requirement-coverage.txt",
+      "artifact_sha256": "df3e93c9c12d4dc36702d666df7feaf834174da8b9f48ecc58b620fa51b953d2"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/gate-convergence-help/wave-1/trailer-implementation-audit.txt",
+      "trailer_sha256": "615f9522ecf72ac3c6ff136749f638238c4d9ac038718e133b4ed1aade6a10d5",
+      "note": "N1: the spec does not say that an option without its value, such as --help --repo, is still refused"
+    }
+  ],
+  "blockers": []
+}

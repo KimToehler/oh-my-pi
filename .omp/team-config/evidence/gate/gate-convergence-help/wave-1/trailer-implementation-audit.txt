@@ -1,0 +1,50 @@
+## 1. Goal and behavioural contract
+
+Help returns immediately after strict argument parsing, before command lookup, repository resolution, plan reads or ledger access. Both aliases share the same output. Unknown options still fail.
+
+Note N1: `specs/gate-convergence-usage/spec.md:6` overstates help acceptance: incomplete known options such as `--help --repo` fail parsing. Nonblocking: this wording ambiguity was explicitly retained for the owner in the brief.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Reviewed the entire supplied diff, all command implementations, test sandbox, relevant imports, workflow callers and installer context.
+
+The moved option table preserves existing types and repeatability. Command execution, parsed output tokens and ledger serialization are unchanged. Usage entries match the options each command consumes, including conditional F2 trailer/mechanism requirements.
+
+The separate expected-options table provides an independent assertion, rather than deriving test expectations from production metadata. Future synchronization remains the documented maintenance risk.
+
+No substantiated correctness blocker found.
+
+## 3. Security and privacy delta
+
+No credential, authentication, authorization or third-party personal-data change. The help branch introduces no gate-state access or mutation. Imported modules do not dispatch gate operations during help.
+
+No security finding.
+
+## 4. Verification adequacy
+
+Reviewed all five F1 captures, the runner, both new integration tests and supplied RED records. These exercise real subprocesses and disposable Git repositories—not mocked parser behavior—including preserved repeated outcomes and before/after repository-file hashes.
+
+**Repair 2.1:** `f1.mjs:169–175` checks every expected row, its terminal success result, and script/runner digests. This strengthens the original nonempty-file check without reducing promised coverage. The cited `red/repair-2.1-without-work.txt` records rejection of unfixed-script captures. Baseline omission uses a fresh ledger-free fixture as required.
+
+Original adversarial criterion: an argument after the `--` delimiter must remain positional even when spelled `--help`. Static inspection supports refusal through the extra-positional check; this particular case has no supplied runtime capture.
+
+I ran no commands or tests; execution results above are supplied evidence, not independent reruns.
+
+## 5. Final assessment
+
+No blockers. Residual risks are the acknowledged wording ambiguity, future metadata synchronization, and the unexecuted delimiter criterion below.
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.1-sol
+security_delta: no
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: The end-of-options delimiter preserves subsequent tokens as positionals even when a token spells a registered help alias.
+  positive_witness: A complete baseline invocation followed by -- --help exits 1 for an extra positional argument rather than printing usage.
+  negative_control: Scanning raw argv for help causes that invocation to exit zero and print usage.
+  observable: Subprocess exit status, stdout lacking Usage, and stderr reporting the command refusal; assessed statically here, not executed.
+  boundary: CLI tokenization through positional validation before command dispatch.
+END-REVIEW-TRAILER
