@@ -30,4 +30,4 @@ None.
 
 ## Waiting for the owner
 
-- `gate-convergence-help` (pushed), for `review-work.md`: `goal-run-repeating-answers`, implementation-audit-trailer.txt, N1 and strategic-risk-review-trailer.txt, note 1. The owner decided on 2026-12-29 that `gate-convergence.mjs` prints a usage text for `--help`. The branch holds the reviewed OpenSpec change of the same name, no code yet. Both items stay in the register until the change is archived. To decide: start the implementation with `/opsx-apply gate-convergence-help`.
+- `gate-convergence-help` (pushed), for `review-work.md`: `goal-run-repeating-answers`, implementation-audit-trailer.txt, N1 and strategic-risk-review-trailer.txt, note 1. The owner decided on 2026-12-29 that `gate-convergence.mjs` prints a usage text for `--help`. The branch holds the implementation; the merge gate passed, and the record is `.omp/team-config/evidence/gate/gate-convergence-help.json` on the branch. Both items stay in the register until the change is archived after the merge. To decide: merge it.
