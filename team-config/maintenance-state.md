@@ -26,8 +26,9 @@ Sorted on 2026-12-23 against `797dc243e4` and confirmed by the owner the same da
 
 ## Questions to the owner
 
-- `review-work.md`: `goal-run-repeating-answers`, implementation-audit-trailer.txt, N1 and strategic-risk-review-trailer.txt, note 1. `gate-convergence.mjs`, the script that records the review rounds of the merge gate, answers `--help` with an error. Its options stand only in the workflow texts and in its refusal messages. Should it print a short usage text for `--help`? No spec asks for it, only a task of the archived change did. A yes means a new requirement in a spec and the merge gate; a no closes both items.
+None.
 
 ## Waiting for the owner
 
-- `followup/lesson-filing-cost` (pushed), fixes `instructions.md`: `lesson-pipeline`, trailer-implementation-audit.md, N2: the rule on where to file a lesson said that only a rule costs context in every request, and three points later that a loaded `AGENTS.md` does too. Not merged because the rule is instruction text, a protected surface, so it needs the merge gate. The plan is `.omp/plans/followup-lesson-filing-cost.md` on the branch; the checks are done, no review has run. In the run's questions to a model the contradiction led to no wrong filing. To decide: run the gate, or drop the branch and close the item.
+- `followup/lesson-filing-cost` (pushed), fixes `instructions.md`: `lesson-pipeline`, trailer-implementation-audit.md, N2: the rule on where to file a lesson said that only a rule costs context in every request, and three points later that a loaded `AGENTS.md` does too. Not merged because the rule is instruction text, a protected surface, so it needs the merge gate. The owner had the gate run on 2026-12-29; it passed, and the record is `.omp/team-config/evidence/gate/followup-lesson-filing-cost.json` on the branch. To decide: merge it.
+- `gate-convergence-help` (pushed), for `review-work.md`: `goal-run-repeating-answers`, implementation-audit-trailer.txt, N1 and strategic-risk-review-trailer.txt, note 1. The owner decided on 2026-12-29 that `gate-convergence.mjs` prints a usage text for `--help`. The branch holds the reviewed OpenSpec change of the same name, no code yet. Both items stay in the register until the change is archived. To decide: start the implementation with `/opsx-apply gate-convergence-help`.
