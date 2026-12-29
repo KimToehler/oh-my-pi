@@ -1,0 +1,115 @@
+row: requirement-coverage
+head: 1619db44d4087d2a49f34f40ea0d47c1fa8be674
+script sha256: e6486eddf9a20c5487934daf4dfadc8115366f6ff316b0dc008abcb9f1c1bd77
+runner sha256: cdfd77b88aff57376d773434a0c81303559355990010e22483d0cbfa23661f3b
+node: v22.23.4
+
+$ gate-convergence.mjs --help
+exit 0
+stdout:
+Usage: gate-convergence.mjs <command> [options]
+
+Commands (an option in brackets is optional; one followed by ... may be repeated):
+  baseline --repo <path> --plan <path> --sha <commit>
+      record the commit the gate starts from
+  ready --repo <path> --plan <path> --lane <F2|F3>
+      say whether the next wave may start, and what is missing
+  snapshot --repo <path> --plan <path> --lane <F2|F3>
+      pin HEAD and the plan for the next wave of reviewers
+  patch --repo <path> --base <commit> --head <commit> --out <dir>
+      write the commits from --base to --head as a delta to review
+  delta --repo <path> --plan <path> --lane <F2|F3> --dir <dir> --row <id>...
+      record the verdict on a delta
+  accept --repo <path> --plan <path> --lane <F2|F3> --dir <dir> --by <name> --reason <text>
+      record that the owner accepts a rejected delta
+  exempt --repo <path> --plan <path> --sha <commit> --reason <text>
+      record that a commit needs no delta review
+  wave --repo <path> --plan <path> --lane <F2|F3> --snapshot <file> --outcome <name>=<PASS|FAIL|INCONCLUSIVE>... [--trailer <reviewer>=<file>...] [--blocker <id>[@fix][=<file>:<line>,...]...] [--mechanism <blocker id>=[new:]<name>...]
+      record the outcomes of a wave and print the decision
+  decide --repo <path> --plan <path> --lane <F2|F3> --choice <freeze|replan|continue> --by <name> --reason <text>
+      record the decision after a STOP
+  retier --repo <path> --plan <path> --by <name> --reason <text>
+      record that the gate moves from internal-tooling to product
+
+Options:
+  -h, --help                                 print this text and do nothing else
+  --repo <path>                              the checkout under review; other paths may be relative to it
+  --plan <path>                              the plan file, or the OpenSpec change folder
+  --lane <F2|F3>                             F2 is review-work, F3 is integration-review
+  --sha <commit>                             the commit to record
+  --base <commit>                            the commit before the first fix
+  --head <commit>                            the last fix commit
+  --out <dir>                                the delta directory to create
+  --dir <dir>                                a delta directory with its verdict.json
+  --snapshot <file>                          the file whose path the snapshot command printed for this wave
+  --row <id>                                 a finding the fix answers
+  --by <name>                                who decided
+  --reason <text>                            why
+  --outcome <name>=<PASS|FAIL|INCONCLUSIVE>  F2: qa, implementation-audit, strategic-risk-review; F3: f3, verification
+  --blocker <id>[@fix][=<file>:<line>,...]   needed when an outcome is FAIL; @fix marks a blocker that a fix caused
+  --mechanism <blocker id>=[new:]<name>      F2 only, needed for every --blocker: the part of the design it hit; new: for a name no earlier wave used
+  --choice <freeze|replan|continue>          how to go on after a STOP
+  --trailer <reviewer>=<file>                F2 only, needed for a reviewer whose outcome is PASS or FAIL: its stored reply
+
+Exit codes:
+  0  done
+  1  refused, or not ready
+  3  recorded, and the owner has to decide how to go on
+stderr:
+(empty)
+
+baseline with exactly --repo --plan --sha: exit 0, BASELINE 80a528b8f99e recorded
+  without --repo: exit 1, gate-convergence: --repo is required
+  without --plan: exit 1, gate-convergence: --plan is required
+  without --sha: exit 1, gate-convergence: a commit reference is required
+ready with exactly --repo --plan --lane: exit 0, READY
+  without --repo: exit 1, gate-convergence: --repo is required
+  without --plan: exit 1, gate-convergence: --plan is required
+  without --lane: exit 1, gate-convergence: --lane must be F2 or F3
+snapshot with exactly --repo --plan --lane: exit 0, <tmp>/gc-f1-wl2VFv/.omp/team-config/gate-deltas/F3-b216e7fd56b0-wave-1.snapshot.json
+  without --repo: exit 1, gate-convergence: --repo is required
+  without --plan: exit 1, gate-convergence: --plan is required
+  without --lane: exit 1, gate-convergence: --lane must be F2 or F3
+patch with exactly --repo --base --head --out: exit 0, <tmp>/gc-f1-TsaJ2P/.omp/team-config/gate-deltas/d1/manifest.json
+  without --repo: exit 1, gate-convergence: --repo is required
+  without --base: exit 1, gate-convergence: a commit reference is required
+  without --head: exit 1, gate-convergence: a commit reference is required
+  without --out: exit 1, gate-convergence: --out is required
+delta with exactly --repo --plan --lane --dir --row: exit 0, RECORDED fix_delta_review rows=R1 round=1 verdict=OKAY
+  without --repo: exit 1, gate-convergence: --repo is required
+  without --plan: exit 1, gate-convergence: --plan is required
+  without --lane: exit 1, gate-convergence: --lane must be F2 or F3
+  without --dir: exit 1, gate-convergence: patch artifacts changed since dispatch: manifest.json is missing or unreadable in
+  without --row: exit 1, gate-convergence: at least one --row is required
+accept with exactly --repo --plan --lane --dir --by --reason: exit 0, RECORDED fix_delta_review verdict=accepted-risk
+  without --repo: exit 1, gate-convergence: --repo is required
+  without --plan: exit 1, gate-convergence: --plan is required
+  without --lane: exit 1, gate-convergence: --lane must be F2 or F3
+  without --dir: exit 1, gate-convergence: patch artifacts changed since dispatch: manifest.json is missing or unreadable in
+  without --by: exit 1, gate-convergence: accept needs --by and --reason
+  without --reason: exit 1, gate-convergence: accept needs --by and --reason
+exempt with exactly --repo --plan --sha --reason: exit 0, RECORDED delta_exemption 8213c5ccae71
+  without --repo: exit 1, gate-convergence: --repo is required
+  without --plan: exit 1, gate-convergence: --plan is required
+  without --sha: exit 1, gate-convergence: a commit reference is required
+  without --reason: exit 1, gate-convergence: exempt needs --reason
+wave with exactly --repo --plan --lane --snapshot --outcome: exit 0, DECISION: PASS
+  without --repo: exit 1, gate-convergence: --repo is required
+  without --plan: exit 1, gate-convergence: --plan is required
+  without --lane: exit 1, gate-convergence: --lane must be F2 or F3
+  without --snapshot: exit 1, gate-convergence: state changed since the wave was dispatched: snapshot file is missing or unreadable
+  without --outcome: exit 1, gate-convergence: missing required outcome f3
+decide with exactly --repo --plan --lane --choice --by --reason: exit 0, RECORDED convergence_decision lane=F3 wave=2 choice=continue
+  without --repo: exit 1, gate-convergence: --repo is required
+  without --plan: exit 1, gate-convergence: --plan is required
+  without --lane: exit 1, gate-convergence: --lane must be F2 or F3
+  without --choice: exit 1, gate-convergence: --choice must be freeze, replan or continue
+  without --by: exit 1, gate-convergence: decide needs --by and --reason
+  without --reason: exit 1, gate-convergence: decide needs --by and --reason
+retier with exactly --repo --plan --by --reason: exit 0, RECORDED risk_tier_change internal-tooling -> product
+  without --repo: exit 1, gate-convergence: --repo is required
+  without --plan: exit 1, gate-convergence: --plan is required
+  without --by: exit 1, gate-convergence: retier needs --by and --reason
+  without --reason: exit 1, gate-convergence: retier needs --by and --reason
+
+RESULT: PASS

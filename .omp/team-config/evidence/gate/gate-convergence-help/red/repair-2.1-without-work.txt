@@ -1,0 +1,14 @@
+The rows and the repaired Verify command of task 2.1 on the script as main has it, without the change.
+
+$ node f1.mjs run <the script as main has it, without the change>
+min-happy: FAIL Expected values to be strictly deep-equal:
+min-edge: FAIL The input did not match the regular expression /--unknown/. Input:
+min-regression: PASS
+requirement-no-change: FAIL gate-convergence: Unknown option '--help'. To specify a positional argument starting with a '-', place it at the end of the command after '--', as in '-- "--help"
+requirement-coverage: FAIL gate-convergence: Unknown option '--help'. To specify a positional argument starting with a '-', place it at the end of the command after '--', as in '-- "--help"
+exit 1
+
+$ node .omp/team-config/evidence/gate/gate-convergence-help/f1.mjs check   (on the captures of that run)
+AssertionError [ERR_ASSERTION]: min-happy
+  code: 'ERR_ASSERTION',
+exit 1

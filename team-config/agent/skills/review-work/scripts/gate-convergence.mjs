@@ -777,30 +777,61 @@ const commands = {
   },
 }
 
-function main() {
-  const { values, positionals } = parseArgs({
-    allowPositionals: true,
-    strict: true,
-    options: {
-      repo: { type: "string" },
-      plan: { type: "string" },
-      lane: { type: "string" },
-      sha: { type: "string" },
-      base: { type: "string" },
-      head: { type: "string" },
-      out: { type: "string" },
-      dir: { type: "string" },
-      snapshot: { type: "string" },
-      row: { type: "string", multiple: true },
-      by: { type: "string" },
-      reason: { type: "string" },
-      outcome: { type: "string", multiple: true },
-      blocker: { type: "string", multiple: true },
-      mechanism: { type: "string", multiple: true },
-      choice: { type: "string" },
-      trailer: { type: "string", multiple: true },
-    },
+// What parseArgs accepts. It ignores `value` and `meaning`; the usage text prints them.
+const OPTIONS = {
+  help: { type: "boolean", short: "h", meaning: "print this text and do nothing else" },
+  repo: { type: "string", value: "<path>", meaning: "the checkout under review; other paths may be relative to it" },
+  plan: { type: "string", value: "<path>", meaning: "the plan file, or the OpenSpec change folder" },
+  lane: { type: "string", value: "<F2|F3>", meaning: "F2 is review-work, F3 is integration-review" },
+  sha: { type: "string", value: "<commit>", meaning: "the commit to record" },
+  base: { type: "string", value: "<commit>", meaning: "the commit before the first fix" },
+  head: { type: "string", value: "<commit>", meaning: "the last fix commit" },
+  out: { type: "string", value: "<dir>", meaning: "the delta directory to create" },
+  dir: { type: "string", value: "<dir>", meaning: "a delta directory with its verdict.json" },
+  snapshot: { type: "string", value: "<file>", meaning: "the file whose path the snapshot command printed for this wave" },
+  row: { type: "string", multiple: true, value: "<id>", meaning: "a finding the fix answers" },
+  by: { type: "string", value: "<name>", meaning: "who decided" },
+  reason: { type: "string", value: "<text>", meaning: "why" },
+  outcome: { type: "string", multiple: true, value: "<name>=<PASS|FAIL|INCONCLUSIVE>", meaning: "F2: qa, implementation-audit, strategic-risk-review; F3: f3, verification" },
+  blocker: { type: "string", multiple: true, value: "<id>[@fix][=<file>:<line>,...]", meaning: "needed when an outcome is FAIL; @fix marks a blocker that a fix caused" },
+  mechanism: { type: "string", multiple: true, value: "<blocker id>=[new:]<name>", meaning: "F2 only, needed for every --blocker: the part of the design it hit; new: for a name no earlier wave used" },
+  choice: { type: "string", value: "<freeze|replan|continue>", meaning: "how to go on after a STOP" },
+  trailer: { type: "string", multiple: true, value: "<reviewer>=<file>", meaning: "F2 only, needed for a reviewer whose outcome is PASS or FAIL: its stored reply" },
+}
+
+// The options each command reads; the usage text needs an entry for every command.
+const COMMAND_USAGE = {
+  baseline: { does: "record the commit the gate starts from", required: ["repo", "plan", "sha"] },
+  ready: { does: "say whether the next wave may start, and what is missing", required: ["repo", "plan", "lane"] },
+  snapshot: { does: "pin HEAD and the plan for the next wave of reviewers", required: ["repo", "plan", "lane"] },
+  patch: { does: "write the commits from --base to --head as a delta to review", required: ["repo", "base", "head", "out"] },
+  delta: { does: "record the verdict on a delta", required: ["repo", "plan", "lane", "dir", "row"] },
+  accept: { does: "record that the owner accepts a rejected delta", required: ["repo", "plan", "lane", "dir", "by", "reason"] },
+  exempt: { does: "record that a commit needs no delta review", required: ["repo", "plan", "sha", "reason"] },
+  wave: { does: "record the outcomes of a wave and print the decision", required: ["repo", "plan", "lane", "snapshot", "outcome"], optional: ["trailer", "blocker", "mechanism"] },
+  decide: { does: "record the decision after a STOP", required: ["repo", "plan", "lane", "choice", "by", "reason"] },
+  retier: { does: "record that the gate moves from internal-tooling to product", required: ["repo", "plan", "by", "reason"] },
+}
+
+function usageText() {
+  const flag = (name) => `--${name} ${OPTIONS[name].value}${OPTIONS[name].multiple ? "..." : ""}`
+  const commandLines = Object.keys(commands).flatMap((name) => {
+    const { does, required, optional = [] } = COMMAND_USAGE[name]
+    return [`  ${[name, ...required.map(flag), ...optional.map((option) => `[${flag(option)}]`)].join(" ")}`, `      ${does}`]
   })
+  const optionLines = Object.entries(OPTIONS).map(([name, { short, value, meaning }]) => [`  ${short ? `-${short}, ` : ""}--${name}${value ? ` ${value}` : ""}`, meaning])
+  const width = Math.max(...optionLines.map(([form]) => form.length)) + 2
+  return [
+    "Usage: gate-convergence.mjs <command> [options]",
+    ["Commands (an option in brackets is optional; one followed by ... may be repeated):", ...commandLines].join("\n"),
+    ["Options:", ...optionLines.map(([form, meaning]) => `${form.padEnd(width)}${meaning}`)].join("\n"),
+    ["Exit codes:", "  0  done", "  1  refused, or not ready", "  3  recorded, and the owner has to decide how to go on"].join("\n"),
+  ].join("\n\n")
+}
+
+function main() {
+  const { values, positionals } = parseArgs({ allowPositionals: true, strict: true, options: OPTIONS })
+  if (values.help) return console.log(usageText())
   const [command, ...rest] = positionals
   if (!Object.hasOwn(commands, command ?? "") || rest.length > 0) fail(`unknown command ${command ?? "(none)"}`)
   if (!isString(values.repo)) fail("--repo is required")
