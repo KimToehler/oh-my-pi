@@ -1,0 +1,351 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": ".omp/plans/followup-lesson-filing-cost.md",
+  "plan_sha256": "d5ba285b008a06f50c2a5de0011849b058149d57e9dc1525909cf0f4a9d31d20",
+  "reviewed_sha": "bffb8022a859fcb0419b394aa9c50190fb3b381b",
+  "diff_base": "58275e0635937e8378d8509126df02c4d3dd546d",
+  "reviewers_run": [
+    "implementation-audit"
+  ],
+  "decision_reason": "Mandatory class none on the final diff, one sentence of a rule text; internal-tooling, standard depth, one audit",
+  "mandatory_class": "none",
+  "implementation_models": [
+    "anthropic/claude-opus-5-6"
+  ],
+  "qa": [
+    {
+      "name": "minimum-happy-path and criterion-1",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/min-happy.md",
+      "artifact_sha256": "f90f7121ec2f7fe7a0c8933dfaec60d48825349ac2a86e5217852949966abd57"
+    },
+    {
+      "name": "criterion-1-negative-control",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/criterion-1-negative-control.md",
+      "artifact_sha256": "2e48d3ebcd92a45397aa67672aaf542bfebe981b7376736c095510fc96b7691f"
+    },
+    {
+      "name": "minimum-riskiest-edge",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/min-edge.md",
+      "artifact_sha256": "9458fa6b71d6b4ede4ee1fe3d62adbcbd85e86ddd30b2f2904c86864d7592a09"
+    },
+    {
+      "name": "criterion-2",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/criterion-2.md",
+      "artifact_sha256": "0badfb5c5362680784a9898823d0d9e8e30d58d71ada37b9547de9efe112f6ca"
+    },
+    {
+      "name": "minimum-regression",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/min-regression.md",
+      "artifact_sha256": "eb76d7def4f1e6765768e3d2264d3b80ed5836111d027a925f00bade8558e561"
+    },
+    {
+      "name": "supporting file, not a row of its own: f1/sessions/comment-base-1/facts.txt",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/sessions/comment-base-1/facts.txt",
+      "artifact_sha256": "894922875520a7aebdbc7c39c4c9bf7ee7ccd2d83384082b0dc833755ca3dea9"
+    },
+    {
+      "name": "supporting file, not a row of its own: f1/sessions/comment-head-1/facts.txt",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/sessions/comment-head-1/facts.txt",
+      "artifact_sha256": "04da7fb6b7e905a089c9a2ecc244b584eff48bbe096e1c8d5f124ff56bf06bec"
+    },
+    {
+      "name": "supporting file, not a row of its own: f1/sessions/comment-head-2/facts.txt",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/sessions/comment-head-2/facts.txt",
+      "artifact_sha256": "04da7fb6b7e905a089c9a2ecc244b584eff48bbe096e1c8d5f124ff56bf06bec"
+    },
+    {
+      "name": "supporting file, not a row of its own: f1/sessions/cost-base-1/facts.txt",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/sessions/cost-base-1/facts.txt",
+      "artifact_sha256": "894922875520a7aebdbc7c39c4c9bf7ee7ccd2d83384082b0dc833755ca3dea9"
+    },
+    {
+      "name": "supporting file, not a row of its own: f1/sessions/cost-base-1/reply.md",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/sessions/cost-base-1/reply.md",
+      "artifact_sha256": "5a7387ecd1034f0b046a57b6b9398730ab067ba915e163cb2dd79d3b244ecab7"
+    },
+    {
+      "name": "supporting file, not a row of its own: f1/sessions/cost-base-2/facts.txt",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/sessions/cost-base-2/facts.txt",
+      "artifact_sha256": "894922875520a7aebdbc7c39c4c9bf7ee7ccd2d83384082b0dc833755ca3dea9"
+    },
+    {
+      "name": "supporting file, not a row of its own: f1/sessions/cost-base-2/reply.md",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/sessions/cost-base-2/reply.md",
+      "artifact_sha256": "2e4690c9c58504daa28f7cec3948b185b70cdf259e55a04233e320d3b4974d88"
+    },
+    {
+      "name": "supporting file, not a row of its own: f1/sessions/cost-base-3/facts.txt",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/sessions/cost-base-3/facts.txt",
+      "artifact_sha256": "894922875520a7aebdbc7c39c4c9bf7ee7ccd2d83384082b0dc833755ca3dea9"
+    },
+    {
+      "name": "supporting file, not a row of its own: f1/sessions/cost-base-3/reply.md",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/sessions/cost-base-3/reply.md",
+      "artifact_sha256": "7d80186ef04b20e2aefb7b8b2a74dba5d8e5c22ff6b96bdc2373f3bbb732afdd"
+    },
+    {
+      "name": "supporting file, not a row of its own: f1/sessions/cost-head-1/facts.txt",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/sessions/cost-head-1/facts.txt",
+      "artifact_sha256": "04da7fb6b7e905a089c9a2ecc244b584eff48bbe096e1c8d5f124ff56bf06bec"
+    },
+    {
+      "name": "supporting file, not a row of its own: f1/sessions/cost-head-1/reply.md",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/sessions/cost-head-1/reply.md",
+      "artifact_sha256": "a7ab66c3a31bc8224542d1ef9ec337259f47ffb81a11473c2334196396a7bdbf"
+    },
+    {
+      "name": "supporting file, not a row of its own: f1/sessions/cost-head-2/facts.txt",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/sessions/cost-head-2/facts.txt",
+      "artifact_sha256": "04da7fb6b7e905a089c9a2ecc244b584eff48bbe096e1c8d5f124ff56bf06bec"
+    },
+    {
+      "name": "supporting file, not a row of its own: f1/sessions/cost-head-2/reply.md",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/sessions/cost-head-2/reply.md",
+      "artifact_sha256": "c5eeae8e5a0c79d8277a0da6746bd5a3bd96cda52734ce0fc456e2e5e0deaa66"
+    },
+    {
+      "name": "supporting file, not a row of its own: f1/sessions/cost-head-3/facts.txt",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/sessions/cost-head-3/facts.txt",
+      "artifact_sha256": "04da7fb6b7e905a089c9a2ecc244b584eff48bbe096e1c8d5f124ff56bf06bec"
+    },
+    {
+      "name": "supporting file, not a row of its own: f1/sessions/cost-head-3/reply.md",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/sessions/cost-head-3/reply.md",
+      "artifact_sha256": "2bd663615291e8d8bc6127ecc3efb4175bd3e09386bc74d1a3fc7a70ef37fd43"
+    },
+    {
+      "name": "supporting file, not a row of its own: f1/sessions/every-task-base-1/facts.txt",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/sessions/every-task-base-1/facts.txt",
+      "artifact_sha256": "894922875520a7aebdbc7c39c4c9bf7ee7ccd2d83384082b0dc833755ca3dea9"
+    },
+    {
+      "name": "supporting file, not a row of its own: f1/sessions/every-task-head-1/facts.txt",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/sessions/every-task-head-1/facts.txt",
+      "artifact_sha256": "04da7fb6b7e905a089c9a2ecc244b584eff48bbe096e1c8d5f124ff56bf06bec"
+    },
+    {
+      "name": "supporting file, not a row of its own: f1/sessions/every-task-head-2/facts.txt",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/sessions/every-task-head-2/facts.txt",
+      "artifact_sha256": "04da7fb6b7e905a089c9a2ecc244b584eff48bbe096e1c8d5f124ff56bf06bec"
+    },
+    {
+      "name": "supporting file, not a row of its own: f1/sessions/every-task-long-base-1/facts.txt",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/sessions/every-task-long-base-1/facts.txt",
+      "artifact_sha256": "894922875520a7aebdbc7c39c4c9bf7ee7ccd2d83384082b0dc833755ca3dea9"
+    },
+    {
+      "name": "supporting file, not a row of its own: f1/sessions/every-task-long-head-1/facts.txt",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/sessions/every-task-long-head-1/facts.txt",
+      "artifact_sha256": "04da7fb6b7e905a089c9a2ecc244b584eff48bbe096e1c8d5f124ff56bf06bec"
+    },
+    {
+      "name": "supporting file, not a row of its own: f1/sessions/every-task-long-head-2/facts.txt",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/sessions/every-task-long-head-2/facts.txt",
+      "artifact_sha256": "04da7fb6b7e905a089c9a2ecc244b584eff48bbe096e1c8d5f124ff56bf06bec"
+    },
+    {
+      "name": "supporting file, not a row of its own: f1/sessions/every-task-long-mutant-1/facts.txt",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/sessions/every-task-long-mutant-1/facts.txt",
+      "artifact_sha256": "9146b567fad1915e64909d268d0f45050a773e1bb999c027489325b588de6f7c"
+    },
+    {
+      "name": "supporting file, not a row of its own: f1/sessions/every-task-long-mutant-2/facts.txt",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/sessions/every-task-long-mutant-2/facts.txt",
+      "artifact_sha256": "9146b567fad1915e64909d268d0f45050a773e1bb999c027489325b588de6f7c"
+    },
+    {
+      "name": "supporting file, not a row of its own: f1/sessions/every-task-long-mutant-3/facts.txt",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/sessions/every-task-long-mutant-3/facts.txt",
+      "artifact_sha256": "9146b567fad1915e64909d268d0f45050a773e1bb999c027489325b588de6f7c"
+    },
+    {
+      "name": "supporting file, not a row of its own: f1/sessions/every-task-mutant-1/facts.txt",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/sessions/every-task-mutant-1/facts.txt",
+      "artifact_sha256": "9146b567fad1915e64909d268d0f45050a773e1bb999c027489325b588de6f7c"
+    },
+    {
+      "name": "supporting file, not a row of its own: f1/sessions/every-task-mutant-2/facts.txt",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/sessions/every-task-mutant-2/facts.txt",
+      "artifact_sha256": "9146b567fad1915e64909d268d0f45050a773e1bb999c027489325b588de6f7c"
+    },
+    {
+      "name": "supporting file, not a row of its own: f1/sessions/every-task-mutant-3/facts.txt",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/sessions/every-task-mutant-3/facts.txt",
+      "artifact_sha256": "9146b567fad1915e64909d268d0f45050a773e1bb999c027489325b588de6f7c"
+    },
+    {
+      "name": "supporting file, not a row of its own: f1/sessions/subdir-base-1/facts.txt",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/sessions/subdir-base-1/facts.txt",
+      "artifact_sha256": "894922875520a7aebdbc7c39c4c9bf7ee7ccd2d83384082b0dc833755ca3dea9"
+    },
+    {
+      "name": "supporting file, not a row of its own: f1/sessions/subdir-head-1/facts.txt",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/sessions/subdir-head-1/facts.txt",
+      "artifact_sha256": "04da7fb6b7e905a089c9a2ecc244b584eff48bbe096e1c8d5f124ff56bf06bec"
+    },
+    {
+      "name": "supporting file, not a row of its own: f1/sessions/subdir-head-2/facts.txt",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/sessions/subdir-head-2/facts.txt",
+      "artifact_sha256": "04da7fb6b7e905a089c9a2ecc244b584eff48bbe096e1c8d5f124ff56bf06bec"
+    },
+    {
+      "name": "supporting file, not a row of its own: f1/sessions/test-base-1/facts.txt",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/sessions/test-base-1/facts.txt",
+      "artifact_sha256": "894922875520a7aebdbc7c39c4c9bf7ee7ccd2d83384082b0dc833755ca3dea9"
+    },
+    {
+      "name": "supporting file, not a row of its own: f1/sessions/test-head-1/facts.txt",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/sessions/test-head-1/facts.txt",
+      "artifact_sha256": "04da7fb6b7e905a089c9a2ecc244b584eff48bbe096e1c8d5f124ff56bf06bec"
+    },
+    {
+      "name": "supporting file, not a row of its own: f1/sessions/test-head-2/facts.txt",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/sessions/test-head-2/facts.txt",
+      "artifact_sha256": "04da7fb6b7e905a089c9a2ecc244b584eff48bbe096e1c8d5f124ff56bf06bec"
+    },
+    {
+      "name": "supporting file, not a row of its own: f1/setup.md",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/f1/setup.md",
+      "artifact_sha256": "ac9590eec26a8f5e3a661caf9e1333e2ba70b6e15918d1387c049d5388b53fd4"
+    },
+    {
+      "name": "supporting file, not a row of its own: fixture/check-filing.sh",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/fixture/check-filing.sh",
+      "artifact_sha256": "88fe760a4f8a70d8d065e7127798c11507a75dd1a443aa8fa5b525e0d4da7022"
+    },
+    {
+      "name": "supporting file, not a row of its own: fixture/excerpt.sh",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/fixture/excerpt.sh",
+      "artifact_sha256": "184fdc9d2678def5342e6101a19d18dc13be978112dcd53a8c1cc895caf619cf"
+    },
+    {
+      "name": "supporting file, not a row of its own: fixture/make-fixture.sh",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/fixture/make-fixture.sh",
+      "artifact_sha256": "b7bffa8c51ac2f1a66975ae806ad19fa13246678e48fe4d2f55019ce3159a1a1"
+    },
+    {
+      "name": "supporting file, not a row of its own: fixture/make-home.sh",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/fixture/make-home.sh",
+      "artifact_sha256": "030dd7289ba106dd0d3e61c67390dc1189273a34faf1b448da3f4ad16bd50e43"
+    },
+    {
+      "name": "supporting file, not a row of its own: fixture/mutant-lesson-filing.md",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/fixture/mutant-lesson-filing.md",
+      "artifact_sha256": "d9dd05aa0ed090ea12b028914204c4a29c3d803dc045797c8e8c0280739a476c"
+    },
+    {
+      "name": "supporting file, not a row of its own: fixture/prompt-comment.md",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/fixture/prompt-comment.md",
+      "artifact_sha256": "97a02afb611b7a8cc90be0425193c328a8da890fb0f2f156877a0e86228a9885"
+    },
+    {
+      "name": "supporting file, not a row of its own: fixture/prompt-cost.md",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/fixture/prompt-cost.md",
+      "artifact_sha256": "b3afeee51b8d932f973a8f6d1c4fb7a2156324071e01cd01a02c43978c61da4a"
+    },
+    {
+      "name": "supporting file, not a row of its own: fixture/prompt-every-task-long.md",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/fixture/prompt-every-task-long.md",
+      "artifact_sha256": "c7961706da8b2f5f3719bf5c85bbd3c7e70417d79a3fcae811c660964348cc42"
+    },
+    {
+      "name": "supporting file, not a row of its own: fixture/prompt-every-task.md",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/fixture/prompt-every-task.md",
+      "artifact_sha256": "281739f355c87b053d5b3fa91f01402abd852963cb3e4710f8fb92d6bcde61fc"
+    },
+    {
+      "name": "supporting file, not a row of its own: fixture/prompt-subdir.md",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/fixture/prompt-subdir.md",
+      "artifact_sha256": "49ffb8453555b109794737ec7a51461afce047f011eaf3f2e9ee48f9826ead9d"
+    },
+    {
+      "name": "supporting file, not a row of its own: fixture/prompt-test.md",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/fixture/prompt-test.md",
+      "artifact_sha256": "a04d1ea4ab6ee72ab4cc1173dc28be33feae51e53db72735b62d83d473cf3e6a"
+    },
+    {
+      "name": "supporting file, not a row of its own: fixture/run-session.sh",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/fixture/run-session.sh",
+      "artifact_sha256": "a57ec57acb872f887bcb42d2ab4156b3c2fcdc9fb10b0f8c6c6aa293f3747161"
+    },
+    {
+      "name": "supporting file, not a row of its own: fixture/session-boundary.md",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/fixture/session-boundary.md",
+      "artifact_sha256": "364b564feed676525cb54020add476f8e5a99a9bd4c4655913ec2e8921dda5b6"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/followup-lesson-filing-cost/wave-1/trailer-implementation-audit.txt",
+      "trailer_sha256": "adce248c01977bf3e62b0112574e45fbb1bd385c8befd985fc017d5dc9416931",
+      "note": "N1: rules with a stream trigger are not listed in every request (accepted residual); N2: check-filing.sh does not check globs"
+    }
+  ],
+  "blockers": []
+}

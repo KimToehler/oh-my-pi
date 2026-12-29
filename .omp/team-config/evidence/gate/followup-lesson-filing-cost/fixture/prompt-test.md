@@ -1,0 +1,1 @@
+A correction, so that this does not happen again: applyDiscount in src/price.ts returned a negative price for a discount above 100 percent. The lowest price is 0. Fix it, file the lesson, in place on main, and commit it as "SHOP-10 discount".
