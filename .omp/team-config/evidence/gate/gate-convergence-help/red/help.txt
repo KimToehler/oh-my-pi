@@ -1,0 +1,41 @@
+RED: test of task 1.1 on the script as main has it, before the change
+$ bun test --timeout 120000 team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs -t "gate-convergence usage: help prints the text and changes nothing"
+bun test v1.4.4 (38afee6c8)
+
+team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:
+1542 |   return { status: result.status, stdout: result.stdout, stderr: result.stderr }
+1543 | }
+1544 | 
+1545 | test("gate-convergence usage: help prints the text and changes nothing", (t) => {
+1546 |   const usage = help("--help")
+1547 |   assert.deepEqual([usage.status, usage.stderr], [0, ""])
+                ^
+AssertionError: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
++   1,
++   `gate-convergence: Unknown option '--help'. To specify a positional argument starting with a '-', place it at the end of the command after '--', as in '-- "--help"\n`
+-   0,
+-   ''
+  ]
+
+ generatedMessage: true,
+     actual: [ 1, "gate-convergence: Unknown option '--help'. To specify a positional argument starting with a '-', place it at the end of the command after '--', as in '-- \"--help\"\n" ],
+   expected: [ 0, "" ],
+   operator: "deepStrictEqual",
+       diff: "simple",
+       code: "ERR_ASSERTION"
+
+      at /home/dev/git/oh-my-pi/.worktrees/gate-convergence-help/team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1547:10
+      at run (node:async_hooks:144:29)
+      at node:test:1445:26
+      at executeTestNode (node:test:1448:45)
+      at node:test:1591:20
+(fail) gate-convergence usage: help prints the text and changes nothing [27.57ms]
+
+ 0 pass
+ 89 filtered out
+ 1 fail
+Ran 1 test across 1 file. [89.00ms]
+exit 1

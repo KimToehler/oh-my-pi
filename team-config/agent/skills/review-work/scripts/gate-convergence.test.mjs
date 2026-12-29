@@ -1522,3 +1522,77 @@ test("standing answer: owner STOP, freeze, replan, F3 and another reason are ref
   assert.equal(s.wave("F3", "--outcome", "f3=FAIL", "--blocker", "C2@fix").status, 3)
   s.refused(/lane F2/, () => s.standing({ lane: "F3" }))
 })
+
+// The options each command reads, as its code uses them. The usage text is compared with this table.
+const COMMAND_OPTIONS = {
+  baseline: { required: ["repo", "plan", "sha"], optional: [] },
+  ready: { required: ["repo", "plan", "lane"], optional: [] },
+  snapshot: { required: ["repo", "plan", "lane"], optional: [] },
+  patch: { required: ["repo", "base", "head", "out"], optional: [] },
+  delta: { required: ["repo", "plan", "lane", "dir", "row"], optional: [] },
+  accept: { required: ["repo", "plan", "lane", "dir", "by", "reason"], optional: [] },
+  exempt: { required: ["repo", "plan", "sha", "reason"], optional: [] },
+  wave: { required: ["repo", "plan", "lane", "snapshot", "outcome"], optional: ["trailer", "blocker", "mechanism"] },
+  decide: { required: ["repo", "plan", "lane", "choice", "by", "reason"], optional: [] },
+  retier: { required: ["repo", "plan", "by", "reason"], optional: [] },
+}
+
+function help(...args) {
+  const result = spawnSync(process.execPath, [script, ...args], { encoding: "utf8" })
+  return { status: result.status, stdout: result.stdout, stderr: result.stderr }
+}
+
+test("gate-convergence usage: help prints the text and changes nothing", (t) => {
+  const usage = help("--help")
+  assert.deepEqual([usage.status, usage.stderr], [0, ""])
+  assert.match(usage.stdout, /^Usage: /)
+  assert.deepEqual(help("-h"), usage)
+
+  const s = sandbox(t)
+  assert.deepEqual(s.gc("baseline", "--sha", "HEAD", "--help"), usage)
+  assert.equal(existsSync(path.dirname(s.ledgerPath)), false)
+
+  assert.equal(s.gc("baseline", "--sha", "HEAD").status, 0)
+  s.commit("src/a.ts", "generated\n", "generated file")
+  const files = () =>
+    readdirSync(s.repo, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => path.join(entry.parentPath, entry.name))
+      .sort()
+      .map((file) => [file, createHash("sha256").update(readFileSync(file)).digest("hex")])
+  const before = files()
+  assert.deepEqual(s.gc("exempt", "--sha", "HEAD", "--reason", "generated", "--help"), usage)
+  assert.deepEqual(files(), before)
+
+  const refused = help("--help", "--unknown")
+  assert.notEqual(refused.status, 0)
+  assert.match(refused.stderr, /--unknown/)
+  assert.equal(refused.stdout, "")
+})
+
+test("gate-convergence usage: every command lists the options it reads", () => {
+  const { stdout } = help("--help")
+  assert.doesNotMatch(stdout, /undefined/)
+  const section = (title) => stdout.trimEnd().split("\n\n").find((part) => part.startsWith(title))?.split("\n").slice(1) ?? []
+
+  const entries = Object.fromEntries(
+    section("Commands")
+      .filter((line) => /^ {2}\S/.test(line))
+      .map((line) => {
+        const names = [...line.matchAll(/(\[)?--([a-z]+)/g)]
+        const pick = (optional) => names.filter((m) => (m[1] !== undefined) === optional).map((m) => m[2]).sort()
+        return [line.trim().split(" ")[0], { required: pick(false), optional: pick(true) }]
+      }),
+  )
+  assert.deepEqual(Object.keys(entries).sort(), Object.keys(COMMAND_OPTIONS).sort())
+  for (const [command, { required, optional }] of Object.entries(COMMAND_OPTIONS)) {
+    assert.deepEqual(entries[command], { required: [...required].sort(), optional: [...optional].sort() }, `options of ${command}`)
+  }
+
+  const options = Object.fromEntries(section("Options").map((line) => [/--([a-z]+)/.exec(line)?.[1], line]))
+  const used = new Set(Object.values(COMMAND_OPTIONS).flatMap(({ required, optional }) => [...required, ...optional]))
+  assert.deepEqual(Object.keys(options).sort(), [...used, "help"].sort())
+  for (const name of used) assert.match(options[name], /^ {2}--[a-z]+ <\S.*? {2,}\S/, `value form and meaning of --${name}`)
+
+  assert.deepEqual(section("Exit codes").map((line) => line.trim().split(" ")[0]), ["0", "1", "3"])
+})

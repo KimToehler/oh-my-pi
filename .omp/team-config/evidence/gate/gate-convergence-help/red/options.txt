@@ -1,0 +1,50 @@
+RED: test of task 1.2 on the script as task 1.1 left it, the entries of wave and ready missing
+$ bun test --timeout 120000 team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs -t "gate-convergence usage: every command lists the options it reads"
+bun test v1.4.4 (38afee6c8)
+
+team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:
+1584 |         return [line.trim().split(" ")[0], { required: pick(false), optional: pick(true) }]
+1585 |       }),
+1586 |   )
+1587 |   assert.deepEqual(Object.keys(entries).sort(), Object.keys(COMMAND_OPTIONS).sort())
+1588 |   for (const [command, { required, optional }] of Object.entries(COMMAND_OPTIONS)) {
+1589 |     assert.deepEqual(entries[command], { required: [...required].sort(), optional: [...optional].sort() }, `options of ${command}`)
+                  ^
+AssertionError: options of ready
++ actual - expected
+
+  {
+    optional: [],
++   required: []
+-   required: [
+-     'lane',
+-     'plan',
+-     'repo'
+-   ]
+  }
+
+ generatedMessage: false,
+     actual: {
+  required: [],
+  optional: [],
+},
+   expected: {
+  required: [Array ...],
+  optional: [],
+},
+   operator: "deepStrictEqual",
+       diff: "simple",
+       code: "ERR_ASSERTION"
+
+      at /home/dev/git/oh-my-pi/.worktrees/gate-convergence-help/team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1589:12
+      at run (node:async_hooks:144:29)
+      at node:test:1445:26
+      at executeTestNode (node:test:1448:45)
+      at node:test:1591:20
+(fail) gate-convergence usage: every command lists the options it reads [27.89ms]
+
+ 0 pass
+ 89 filtered out
+ 1 fail
+Ran 1 test across 1 file. [83.00ms]
+exit 1
