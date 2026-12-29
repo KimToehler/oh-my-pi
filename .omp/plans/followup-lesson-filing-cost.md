@@ -24,7 +24,7 @@ No test of the repository can judge this sentence. The run asked the default mod
 | Where does a convention for every task of a repository go? | tier 3 in 6 of 6 | tier 3 in 6 of 6 |
 | Where does a convention for a folder no session starts in go? | tier 4 in 6 of 6 | tier 4 in 6 of 6 |
 
-So the contradiction is real, but it led to no wrong filing in these cases. That speaks for a small gain, which the owner can weigh against the cost of the gate.
+So the contradiction is real, but it led to no wrong filing in these cases. F1 also tried a text that calls a rule the cheapest destination: all six sessions still filed the convention for every task in `AGENTS.md`. The tiers decide the destination, not the cost sentence. That speaks for a small gain, which the owner can weigh against the cost of the gate.
 
 ## TODOs
 
@@ -52,6 +52,6 @@ So the contradiction is real, but it led to no wrong filing in these cases. That
     Boundary: a session on the installed team config that reads `rule://lesson-filing`
   - Invariant: the filing order stays as the spec `lesson-filing` requires it
     Positive witness: a session started at the root of the fixture repository files a convention for every task in its `AGENTS.md`, and one for a folder no session starts in as a rule with a glob on that folder
-    Negative control: a text that makes a rule look cheaper than a loaded `AGENTS.md` for the first case sends that convention to a rule, which fails the check
+    Negative control: a session that files the first case as a rule, or the second in the root `AGENTS.md`, fails `fixture/check-filing.sh`
     Observable: the files the session changed
     Boundary: a session on the installed team config in a disposable fixture repository
