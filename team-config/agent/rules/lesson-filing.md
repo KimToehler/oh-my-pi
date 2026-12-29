@@ -10,7 +10,7 @@ globs:
 
 # Lesson Filing
 
-A lesson goes to the first destination that can carry it. Only the last one costs context in every request.
+A lesson goes to the first destination that can carry it. A test or a comment costs context only where it is read. A loaded `AGENTS.md` puts its whole text into every request of its repository, and a rule puts its description into every request wherever it is installed.
 
 1. **Test** when a test, lint or validator in the repository that owns the code can check it. Write it failing first (`rule://evidence-discipline`); the test is the lesson, nothing else is filed.
 2. **Comment** at the code it concerns when it is bound to one place but no test can observe it: why an order, a guard or a branch exists.
