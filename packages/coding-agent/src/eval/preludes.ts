@@ -229,10 +229,15 @@ async function approvePreludeInvocation(
 	// Through the session's broker the approval is reported like a tool's (events and journal) and an extension
 	// may answer it; a context without one (no extension runner) shows the dialog alone.
 	const broker = context.context?.approvalBroker;
-	const { answer, by } = await untilAborted(context.signal, () =>
-		requestApproval(ui, subject, parameters, {
-			reason: resolved.reason,
-			call: { toolCallId: renderedCallId, toolName: definition.name, args: parameters, tier: resolved.tier },
+	// The prompt, extensions and the journal get the redacted parameters; the prelude runs with the originals.
+	const secrets = context.context?.toolSecrets;
+	const input = secrets ? secrets.sanitizeArguments({ parameters }, definition.name).parameters : parameters;
+	const requestReason = resolved.reason && (secrets?.sanitizeText(resolved.reason) ?? resolved.reason);
+	const { answer, by, reason } = await untilAborted(context.signal, () =>
+		requestApproval(ui, subject, input, {
+			reason: requestReason,
+			call: { toolCallId: renderedCallId, toolName: definition.name, args: input, tier: resolved.tier },
+			sanitizeText: secrets?.sanitizeText,
 			signal: context.signal,
 			broker: broker
 				? {
@@ -243,8 +248,11 @@ async function approvePreludeInvocation(
 							toolCallId: context.toolCallId,
 							...(context.parentToolCallId !== undefined && { parentToolCallId: context.parentToolCallId }),
 							toolName: definition.name,
-							...(resolved.reason ? { reason: resolved.reason } : {}),
+							...(requestReason ? { reason: requestReason } : {}),
 							approvalMode: mode,
+							source: resolved.source,
+							input,
+							masked: input !== parameters,
 							safetyChecks: false,
 						},
 						answerable: extensionAnswerable(resolved, { hasUI: ui !== undefined, safetyChecks: false }),
@@ -260,7 +268,9 @@ async function approvePreludeInvocation(
 	}
 	// No session scope or grant is offered here, so only "once" approves; anything else denies.
 	if (answer !== "once") {
-		throw new Error(`Eval prelude call denied by ${by === "extension" ? "extension" : "user"}: ${definition.name}`);
+		throw new Error(
+			`Eval prelude call denied by ${by === "extension" ? "extension" : "user"}: ${definition.name}${reason ? `\nReason: ${reason}` : ""}`,
+		);
 	}
 }
 

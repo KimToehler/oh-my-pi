@@ -33,8 +33,8 @@ async function writeInstall(temp: TempDir, nested: boolean, withCodingAgent: boo
 					".": "./src/index.ts",
 					"./oauth": "./src/oauth.ts",
 					"./sub/*": "./src/sub/*.ts",
-					// Declared but never written: an optional build artifact must not fail the bundle.
-					"./wasm.wasm": "./native/module.wasm",
+					// Never written, like the natives `.wasm` in a checkout that did not build it.
+					"./addon.wasm": "./native/addon.wasm",
 				},
 			}),
 		);

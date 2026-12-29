@@ -359,6 +359,7 @@ function serveLifecycle(bridge: MainSessionBridge): RpcServe<AgentLifecycleManag
 		ensureLive: (lifecycle, id, admitted) =>
 			lifecycle.ensureLive(id, admitted ? { admission: { agentId: id, [Symbol.dispose]: () => {} } } : undefined),
 		release: (lifecycle, id, expected, options) => lifecycle.release(id, expected, options),
+		releaseDescendants: (lifecycle, rootId) => lifecycle.releaseDescendants(rootId),
 	};
 }
 

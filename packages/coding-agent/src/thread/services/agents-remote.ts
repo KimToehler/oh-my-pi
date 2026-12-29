@@ -194,6 +194,7 @@ export class RemoteAgentLifecycle
 		isParking: "callSync",
 		park: "call",
 		release: "call",
+		releaseDescendants: "call",
 	})
 	implements AgentLifecycleApi
 {
