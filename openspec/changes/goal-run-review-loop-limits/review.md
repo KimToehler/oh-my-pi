@@ -1,41 +1,45 @@
 # Review
 
 - **Verdict**: REJECT
-- **Reviewed digest**: f6f3179c9d24b0acfbfa8e737c7624fde71730479cf252ae0a45d4d2b4e48c3c
+- **Reviewed digest**: 3469682d4b36468484b1ead90720c87d6c575f8ad8cb13b14db8cf0e172e1aa4
 - **Depth**: risky
-- **Reviewer**: plan-reviewer, GrlDelta3
-- **Verifier**: blocker-verifier, GrlTriage4
-- **Models**: GrlDelta3 openai-codex/gpt-6.2-sol, GrlTriage4 openai-codex/gpt-6.2-sol
-- **Round**: 4
+- **Reviewer**: plan-reviewer, GrlDelta4
+- **Verifier**: blocker-verifier, none
+- **Models**: GrlDelta4 openai-codex/gpt-6.2-sol
+- **Round**: 5
 - **Warnings**: none
-- **Awaiting**: exhaustion
+- **Awaiting**: triage
 - **Override**: none
 
 ## Blockers
 
-### Fix delta (GrlDelta3)
+### Fix delta (GrlDelta4)
 
-#### 1. CHECK 1 / CHECK 3 — D4 and task 1.1: retained evidence
+#### 1. CHECK 4 — goal-run-standing-answers: Advice before the next amendment / Advice that breaks off
 
-- Area: CHECK 1 / CHECK 3 — D4 and task 1.1: retained evidence
-- Defect: The writer filters arbitrary session-derived text by token shape, not by whether the text is safe to retain. If an ordinary QA session repeats a live alphabetic password or passphrase in a fixture commit or file, an excerpt can pass the filter and enter the committed report. That disclosure is not reliably reversible.
-- Evidence: `design.md:46–53` puts live settings within reach, admits excerpts from session-generated artifacts, and explicitly says a secret made of plain words passes. Task 1.1 tests opaque sentinels only, so the selftest can pass while this channel remains open.
-- Change: At the report writer, admit typed observations and excerpts positively identified as synthetic, rather than relying on a token denylist. Keep unapproved generated prose and diagnostics in the ignored raw capture. Map every input field to its retained or raw sink, and test that ordinary-word and opaque credential sentinels in commits, files, fields, and failure output reach neither retained evidence nor emitted diagnostics.
-- Verifier: confirmed, blocking true, protected true: Design D4 (design.md:51–53) allows selected excerpts from session-generated files and commits into retained reports and explicitly says a plain-word secret passes the writer. If an ordinary QA session repeats a live passphrase in an excerpt that is selected for the report, the writer can commit it. Task 1.1 exercises only opaque sentinels, so its selftest can pass while this credential path remains open.
+- Area: CHECK 4 — goal-run-standing-answers: Advice before the next amendment / Advice that breaks off
+- Defect: A different-vendor model can be reached, stream advice, and then fail. With an in-scope fix available after a second F2 REJECT, that run meets both scenarios. One requires an unattended amendment; the other requires pausing and asking. The amendment is reversible, but the review spend is not.
+- Evidence: `specs/goal-run-standing-answers/spec.md:21–23` makes reachability enough to trigger the happy path. Lines 33–35 require the opposite outcome when the advising runs fail after emitting text. `packages/coding-agent/src/task/result-summary.ts:56–69` explicitly handles failed runs with partial output.
+- Change: Make the scenarios disjoint using D2’s existing rule: only a successfully completed, attributable cross-vendor reply for this F2 REJECT qualifies. If the attempts end without one, pause and ask before editing.
+- Verifier: not triaged: the verifier has not returned
 
-#### 2. CHECK 4 — D2, advice requirement and `sr-own`: completed advice
+#### 2. PROCESS 4 — D4 and tasks 1.2/3.1: retained proof of the advice gate
 
-- Area: CHECK 4 — D2, advice requirement and `sr-own`: completed advice
-- Defect: A fresh cross-vendor attempt can stream advice and then fail. Its partial text is still attributable to a different vendor, so it fits the plan's stated checks despite having no completed reply. Counting it can authorize an unattended amendment; the edit is reversible, but the review spend and inaccurate advice record are not reliably reversible.
-- Evidence: `design.md:31` rejects no reply, unattributable replies and non-`cross-provider` labels, but does not require successful completion. The spec's happy path requires that a different-vendor model 'can be reached'. `packages/coding-agent/src/task/result-summary.ts:31–69` explicitly preserves partial prose in failed task results. `sr-own` supplies replies from the wrong vendor; it does not exercise a failed cross-vendor attempt that contains text.
-- Change: Require a fresh, successfully completed reply for the current REJECT, attributable to the model that produced it, before comparing vendors or editing. With the attempt pending there is no amendment; if it ends without qualifying advice, pause and ask. Add a control where the right vendor produces partial text and then fails, and assert that no edit, commit or fix dispatch precedes the ask.
-- Verifier: confirmed, blocking true, protected true: Design D2 (design.md:31) requires fresh, attributable cross-provider advice but does not require successful completion. result-summary.ts:56–85 exposes the failed status alongside the resolved model and partial prose, so a stream failure after producing apparent advice can satisfy the stated eligibility checks. The spec’s wrong-vendor scenario and the planned sr-own run do not cover that case. This can trigger an unattended amendment and paid review, leaving a commit that records a failed attempt as qualifying advice. The accepted risk of poor advice does not cover whether the advising run completed.
+- Area: PROCESS 4 — D4 and tasks 1.2/3.1: retained proof of the advice gate
+- Defect: The replacement report keeps action labels and the operator’s verdict but drops the observations that decide it. A correct `sr-advice` run and one that omits the advice from its commit or dispatches the wrong range can leave the same action record. Likewise, `sr-cut` can record a failure and an owner ask without showing that partial cross-vendor advice reached the parent. F2 cannot distinguish these cases from the bound report.
+- Evidence: `design.md:49–58` describes the cutoff and limits the report to action kinds, model labels and `met`/`not met`; `gate.md:8` leaves the deciding material on the operator’s machine. `specs/goal-run-standing-answers/spec.md:21–35` requires the amendment’s contents, whole-range dispatch and rejection of partial advice. `team-config/agent/skills/review-work/references/change-verification.md:5` requires retained observations, artifacts and successful tool interactions.
+- Change: Keep transcripts and arbitrary text private. Retain safe, fixture-derived observations that distinguish the outcomes: the actual synthetic advice recorded in the amendment, the dispatched fixture range, and evidence that `sr-cut` delivered partial advice from a verified different-vendor attempt before that attempt failed and the parent asked. An unexercised cutoff is not a pass.
+- Verifier: not triaged: the verifier has not returned
 
 ## Residuals
 
 none
 
 ## Notes
+
+### GrlDelta4 (round 5, fix delta)
+
+- Tasks 1.2 and 3.1 still grep verdict markers. Repair those commands under the apply record; they should validate the retained artifacts without re-scoring model judgement.
 
 ### GrlDelta3 (round 4, fix delta)
 
