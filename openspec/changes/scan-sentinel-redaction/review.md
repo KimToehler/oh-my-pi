@@ -4,11 +4,11 @@
 - **Reviewed digest**: 8e0cc1a6f38176b85df9021cb963a26d64419ecd94e19468100d34223c2067c2
 - **Depth**: risky
 - **Reviewer**: plan-reviewer, PlanReviewAR1, PlanReviewBR1
-- **Verifier**: blocker-verifier, none
-- **Models**: PlanReviewAR1 openai-codex/gpt-6.2-sol, PlanReviewBR1 openai-codex/gpt-6.2-sol
+- **Verifier**: blocker-verifier, BlockerTriageR1
+- **Models**: PlanReviewAR1 openai-codex/gpt-6.2-sol, PlanReviewBR1 openai-codex/gpt-6.2-sol, BlockerTriageR1 openai-codex/gpt-6.2-sol
 - **Round**: 1
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: none
 - **Override**: none
 
 ## Blockers
@@ -20,21 +20,21 @@
   - defect: Redacting a sentinel immediately next to a username can expose the whole username as a standalone credential. This does not require the sentinel and credential to overlap. A resulting transcript disclosure is not reversible.
   - evidence: `openspec/changes/scan-sentinel-redaction/design.md:25-29` adds sentinels as password alternatives before printing `credentials:`. In `team-config/agent/skills/app-qa-drivers/scripts/qa.mjs:375-393,407-411`, the username boundary is tested on the original text, and the credential regex is not applied again after substitution. With configured username `ram`, sentinel `CANARY`, and readable credentials at `/tmp/CANARYram/dev.env`, the diagnostic at `qa.mjs:538` changes from `/tmp/CANARYram/dev.env` to `/tmp/[redacted]ram/dev.env`. The `]` and `/` make `ram` standalone under the scanner's own rules. The planned password-and-sentinel case does not exercise this.
   - change: Preserve the existing username matching rule for scan inputs, but ensure sentinel masking cannot create a standalone configured username in emitted diagnostics. Add a subprocess regression with a sentinel immediately before or after a synthetic username, and check both complete streams.
-  - Verifier: not triaged: the verifier has not returned
+  - Verifier: confirmed, blocking true, protected true: D1 (design.md:25–29) adds sentinels to the single credential replacement pass. qa.mjs:375–393,407–411 tests username boundaries on the original line and only applies the token pattern afterward. In the stderr path at qa.mjs:538, masking CANARY in CANARYram leaves [redacted]ram, making the configured username standalone in the transcript. The sentinel and username do not overlap, so the accepted overlap risk does not cover this.
 
 - Finding 2
   - area: CHECK 1 — Spec requirement and D1, replacement text
   - defect: The unconditional promise that no configured sentinel appears in the output is incompatible with the fixed replacement for valid sentinel values. The user can change the configuration for later runs, but cannot undo the sentinel already emitted into a transcript.
   - evidence: `openspec/changes/scan-sentinel-redaction/specs/app-qa-driver/spec.md:6,44-46` requires `[redacted]` and says printing the sentinel must fail. `team-config/agent/skills/app-qa-drivers/scripts/qa.mjs:122-126,176` permits any nonempty string, including `redacted`. With that sentinel and a credentials folder named `redacted`, D1 sends `/tmp/[redacted]/dev.env` to stderr: the output still contains `redacted`. `qa.mjs:407-411` uses that fixed replacement and only applies the token pattern afterward. This is not the gate's partial credential/token-overlap exception.
   - change: Decide whether the contract protects original occurrences or requires literal absence from the final bytes. Specify and test what happens when a sentinel occurs in the replacement marker. If literal absence is required, define a compatible marker or an explicit configuration rule rather than promising both outcomes.
-  - Verifier: not triaged: the verifier has not returned
+  - Verifier: confirmed, blocking true, protected true: qa.mjs:122–126,176 accepts redacted as a sentinel. The required marker in spec.md:6 and qa.mjs:407–411 reintroduces that exact sentinel whenever it masks it, contradicting the literal-absence criterion at spec.md:44–46 and defeating the transcript protection. This does not depend on credential or token overlap.
 
 - Finding 3
   - area: PROCESS 1 — Scan requirement, stderr contract
   - defect: The new stderr requirement has no compliant outcome for a successful scan with no credentials section. The design and tests preserve silence, while the written contract requires either naming a credentials file or explaining why the scan could not run. This is a reversible contract defect, not a broken Verify command.
   - evidence: `openspec/changes/scan-sentinel-redaction/specs/app-qa-driver/spec.md:6,12-14` says stderr SHALL name the credentials file or say why it cannot scan, but also permits a successful scan without credentials. `team-config/agent/skills/app-qa-drivers/scripts/qa.mjs:526-542,549-557` emits no diagnostic in that case, and `qa.test.mjs:4324-4335` explicitly asserts empty stderr. `design.md:47-48` and `tasks.md:9` retain that assertion. A no-credentials scan with a skipped entry also reports it on stdout, not stderr (`qa.mjs:554-556`).
   - change: Specify the stderr cases separately: name the credentials file when one is used, emit diagnostics on the named failure paths, and permit empty stderr on normal scans with no credentials. Keep skipped-entry reporting on stdout.
-  - Verifier: not triaged: the verifier has not returned
+  - Verifier: confirmed, blocking true, protected false: spec.md:6 unconditionally requires stderr to name a credentials file or explain why scanning cannot proceed, but spec.md:12–14 permits a completed scan with no credentials. qa.mjs:526–557 and the retained test at qa.test.mjs:4324–4335 preserve empty stderr for that normal case, so green tests would leave the written output contract unmet.
 
 ### Scope B (PlanReviewBR1)
 
@@ -43,21 +43,21 @@
   - defect: No planned test puts a credential unique to a readable `--credentials` override in an emitted path. If `cmdScan` uses the override for matching but keeps the default credential set for output redaction, the checks can all pass. A normal scan could print the override's real username or password into an agent transcript; fixing the driver cannot retract that disclosure.
   - evidence: Change `specs/app-qa-driver/spec.md:6` requires redacting the values the scan searches for. `qa.mjs:527–543` currently selects the override and uses its values for output. In `qa.test.mjs:4244–4280`, the readable override puts its distinct username in file contents, but the asserted output paths contain no override credential. `design.md:51–62` and `tasks.md:8,13` add sentinel diagnostics and a missing-override password guard, not a readable-override output check.
   - change: Add a CLI baseline-pass/GREEN case with synthetic default and override credentials that differ, and a matched path containing an override-only value and a sentinel. Assert the exact redacted output and exit 1. In the existing missing-override case, also put the default username in the path so the first redaction assignment is checked for both credential fields.
-  - Verifier: not triaged: the verifier has not returned
+  - Verifier: confirmed, blocking true, protected true: qa.mjs:527–543 currently uses the readable override for both matching and redaction, but the override tests at qa.test.mjs:4244–4280 place its distinct value only in file contents, not in an emitted path. The diagnostics and F1 cases in tasks.md:8–13 do not cover a readable override with an override-only value in a printed path. Matching could stay correct while redaction falls back to default values and exposes an override credential in the transcript.
 
 - Finding 5
   - area: Verification — matching must stay unchanged (task 1.3, F1)
   - defect: No test rejects a clean file whose relative name contains only a configured sentinel. If implementation passes the sentinel-extended redaction values to `scanPaths`, that file becomes a hit and the scan exits 1. This is a reversible false positive in normal use and breaks the explicit promise to leave matching unchanged.
   - evidence: `design.md:27` says the values passed to `scanPaths` stay free of sentinels. `qa.mjs:495–508` uses those values for filename matching but treats extra sentinels as content matches. Both sentinel-named fixtures in `qa.test.mjs:4343–4353` also contain a token, so they are expected hits either way. The clean F1 case at `tasks.md:13` puts the sentinel in the credentials path, not in a scanned file's relative name.
   - change: Add a baseline-pass/GREEN case with credentials configured and an otherwise clean sentinel-named file under the scanned folder. Require empty stdout and exit 0. Keep the existing token-content fixture to prove redaction when a sentinel-named path really is a hit.
-  - Verifier: not triaged: the verifier has not returned
+  - Verifier: confirmed, blocking true, protected false: qa.mjs:495–508 uses credential values for filename matching and sentinels separately for content matching. Passing the extended values to scanPaths would make a clean sentinel-named file a hit. The fixtures at qa.test.mjs:4343–4353 already match on token content, and the clean F1 case at tasks.md:13 places the sentinel in the credentials path, so neither detects the false positive.
 
 - Finding 6
   - area: Executability — F1 expensive-run ordering (task 2.1)
   - defect: The only specified rejection of bad captured evidence comes after the 12-minute suite. If capture writes a report with a wrong exit or missing scenario result, the task can spend the full run before rejecting an already-failed gate. That wastes a run without changing the verdict; no intervening step is declared independent.
   - evidence: `tasks.md:13` orders report capture, then the suite and `openspec validate --specs`, then Verify runs `selftest && check`. The stated `check` needs the suite report, and `capture` has no stated failure verdict. `design.md:65` says F1 stops at the first failing row; `openspec/schemas/omp-gated/schema.yaml:240–247` requires stopping at the first failing step unless the later step is independent.
   - change: Give the cheap capture and scenario checks a failing exit on bad evidence, and require them to pass before starting the suite. Run the cheap spec check before the suite too. Keep the existing once-per-merging-tree rule and record setup or harness failures separately from product failures.
-  - Verifier: not triaged: the verifier has not returned
+  - Verifier: confirmed, blocking true, protected false: tasks.md:13 specifies capture, then the 12-minute suite, then a Verify checker that requires the suite report. Capture is not required to reject a wrong status or missing scenario before the suite starts. Such evidence already makes the gate fail, so the suite cannot change the verdict; no independence is declared as required by schema.yaml:240–247.
 
 ## Residuals
 
