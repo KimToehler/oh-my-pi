@@ -68,8 +68,8 @@ unless a new measurement changed it; `scripts/install-team-config.test.ts` check
 The pin checks of the plan review, the architecture consultation and the F2 gate compare model names, not providers:
 `router/cx/gpt-6.2-sol` and `openai-codex/gpt-6.2-sol` are the same model. A member who reaches the pinned models
 through another provider sets `task.agentModelOverrides` in `~/.omp/agent/config.yml` to that provider with the pinned
-model and effort, for example `plan-reviewer: <provider>/gpt-6.2-sol:high`. Prefer this provider-prefixed form: a bare
-override such as `gpt-6.2-sol:high` resolves to any authenticated provider carrying that exact id, API-key providers
+model and effort, for example `plan-reviewer: <provider>/gpt-6.3-astra:high`. Prefer this provider-prefixed form: a bare
+override such as `gpt-6.3-astra:high` resolves to any authenticated provider carrying that exact id, API-key providers
 from the environment included, at that provider's price and without a configured fallback chain.
 
 ### Choose your own review models
@@ -353,7 +353,7 @@ round dispatches one `plan-reviewer` over the whole change folder with every sco
 one batch, scope A (correctness, architecture, security, the mechanical checks) and scope B (verification and tests).
 Each runs on your own pin for `plan-reviewer`: your `task.agentModelOverrides.plan-reviewer`, else the `model` of the
 agent's definition in your agent directory, with an `@role` value resolved through your `modelRoles`
-(`review-work/scripts/reviewer-pin.mjs` resolves it; the team definition says `openai-codex/gpt-6.2-sol:high`). The planner
+(`review-work/scripts/reviewer-pin.mjs` resolves it; the team definition says `openai-codex/gpt-6.3-astra:high`). The planner
 adds no focus of its own to the fixed brief. Every finding the round returns then goes, verbatim and numbered, to one
 read-only `blocker-verifier` on your pin for that agent (the team definition says `openai-codex/gpt-6.2-sol:medium`),
 which checks each against the repository and returns `confirmed`, `refuted` or
