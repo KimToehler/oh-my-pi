@@ -13,7 +13,7 @@
   - `scan: --credentials needs a credentials section in <configuration path>`
   - the usage line, whose text is fixed and shows a sentinel only when the sentinel is part of that text
 - The sentinels are redacted also when no credentials file can be read.
-- A username directly beside a sentinel is redacted with it, also in the paths of matches, because redacting the sentinel alone would leave the username readable on its own.
+- A username directly beside a sentinel is redacted with it, also in the paths of matches, because redacting the sentinel alone would leave the username readable on its own. Values that overlap in a line are replaced together.
 - The spec says what `scan` prints on standard error: the credentials file in use, or why the scan could not run. So far it does not mention these lines.
 - Unchanged: exit codes, which files match, everything the scan redacts today, and `flow`, whose sweep and redaction leave sentinels alone on purpose.
 
@@ -29,8 +29,8 @@ none
 
 ## Impact
 
-- `team-config/agent/skills/app-qa-drivers/scripts/qa.mjs`, functions `cmdScan` and `credentialPattern`, and its test file `qa.test.mjs`. `qa.mjs` is a protected surface of `team-config/maintenance-policy.md`, so the owner decides the merge.
-- `SKILL.md` stays as it is: its sentence on the scan describes the matches and remains true.
+- `team-config/agent/skills/app-qa-drivers/scripts/qa.mjs`, functions `cmdScan` and `redact` with the pattern code they share, and its test file `qa.test.mjs`. `qa.mjs` is a protected surface of `team-config/maintenance-policy.md`, so the owner decides the merge.
+- `SKILL.md` stays as it is: this change does not alter which files match.
 - Installed into the agent directories by `bun scripts/install-team-config.ts --with-profiles` after the merge.
 
 ## Follow-ups taken

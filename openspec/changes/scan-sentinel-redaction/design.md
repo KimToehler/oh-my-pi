@@ -19,31 +19,36 @@ A run on 2026-12-30 with a synthetic configuration showed the sentinel literally
 **Non-Goals:**
 - Sentinels in the output of other commands, including `flow`.
 - Errors printed before a configuration is loaded: without one there are no configured sentinels.
-- A second redaction algorithm or a different order of the alternatives.
+- A change of `redact` for the other commands.
 
 ## Decisions
 
-### D1: the redaction values get their own list of sentinels, set as the first step of `cmdScan`
+### D1: the redaction values get their own list of sentinels, set as the first step of `cmdScan`, and overlapping occurrences are merged
 
-The values object that `credentialPattern` and `redact` take gets an optional third list, `sentinels`, empty by default. Sentinels match anywhere, as passwords do, in the same forms and in the same longest-first alternation. In addition a username counts as standing alone when its neighbour is a sentinel. The check is part of the pattern and reads the original line, so one pass is enough and the replacement text is never matched again.
+The values object that `redact` takes gets an optional third list, `sentinels`. Only `cmdScan` sets it, also when it is empty. Without the list `redact` works exactly as today, so no other command changes. With it, `redact` works on the original line:
 
-Without this a folder `<sentinel><username>` would print as `[redacted]<username>`: as a sentinel's replacement ends in a bracket, a username that was part of a longer word would become readable on its own. Joining the sentinels to `passwords`, as the code does today for matching paths, has this gap.
+1. It collects the position of every occurrence, also overlapping ones, of each sentinel and each password anywhere, each username that stands alone, and each token. The forms (raw, JSON-escaped, XML-escaped) and the username boundary come from the code that builds `credentialPattern`, shared and not copied.
+2. It cuts the line at the sentinels and searches each remaining piece for usernames that stand alone in it. The ends of a piece count as boundaries, so this finds exactly the usernames that would become readable on their own once the sentinels are replaced; on the other side of the username the normal boundary holds.
+3. It merges positions that overlap, keeps those that only touch apart, and writes one `[redacted]` for each. The replacement text is never searched.
 
-`cmdScan` reads the sentinels first and sets them twice on `redactValues`: at its start on the values that `loadRedaction` left, and again on the credential values once they are loaded. The later assignment after the credentials block goes away. `values`, which `scanPaths` receives, has no `sentinels`, so matching does not change, and no other command sets the list, so their patterns stay the same.
+Step 2 is needed because a folder `<sentinel><username>` would otherwise print as `[redacted]<username>`. Step 3 is needed because in one left-to-right alternation, as today, such a username could take the first character of a password that overlaps it and leave the rest of the password readable.
 
-A scratch copy with this change passed the existing `scan:` tests and the `flow:` sweep and credentials tests (35 of 35) on 2026-12-30.
+`cmdScan` reads the sentinels first and sets them twice on `redactValues`: at its start on the values that `loadRedaction` left, and again on the credential values once they are loaded. The later assignment after the credentials block goes away. `values`, which `scanPaths` receives, has no `sentinels`, and `credentialPattern` builds the same patterns as today, so matching does not change.
+
+A scratch copy with this change passed the existing `scan:` tests and the `flow:` sweep and credentials tests (35 of 35) on 2026-12-30. On 200,000 random lines with one short username, password and sentinel each it never left more characters readable than the present code.
 
 Starting from `NO_VALUES` instead of the current `redactValues` would print a configured password in the path of an unreadable `--credentials` file, which is redacted today. The scenario "Credentials in the path of an unreadable credentials file" guards this.
 
 Alternatives:
 - Add the sentinels in `loadRedaction`: rejected. It runs for every command, so `preflight` and `desktop` would hide them too, and `flow` would hide them until it sets its own values. The existing test `flow: sweep ignores a scan sentinel` passes its values directly to `sweepRoot` and would not notice.
 - Redact the four paths where they are printed: rejected. The next new line would have the same gap.
-- A second redaction pass: rejected. It would match inside the replacement text, for example with the sentinel `redacted`, and would change how matching paths print where a sentinel contains a credential value.
+- A second redaction pass: rejected. It would match inside the replacement text, for example with the sentinel `redacted`.
+- Keep one alternation and let a username also stand alone beside a sentinel: rejected. It can print part of a password that is hidden today (step 3).
 - Refuse a configuration whose sentinel is part of `[redacted]`: rejected. The marker appears whatever was replaced, so it tells nothing about the text, and a refusal would break configurations that are valid today.
 
 ### D2: tests run the driver as a process and compare the whole line
 
-The new tests use `layout` and `runQa` with the synthetic fixtures, compare standard output, standard error and the exit code exactly, and are named after their scenario: `scan: diagnostics: ` for the eight that fail today, `scan: kept: ` for the three that guard present behaviour. Each guard except the one for paths that are not scanned has a broken copy of the driver that it must reject (task 1.2). The whole line matters: a test that only looks for the absence of the sentinel would also pass when the line is missing.
+The new tests use `layout` and `runQa` with the synthetic fixtures, compare standard output, standard error and the exit code exactly, and are named after their scenario: `scan: diagnostics: ` for the ten that fail today, `scan: kept: ` for the four that guard present behaviour. Each guard except the one for paths that are not scanned has a broken copy of the driver that it must reject (task 1.2). The whole line matters: a test that only looks for the absence of the sentinel would also pass when the line is missing.
 
 ## Verification plan
 
@@ -55,7 +60,7 @@ The new tests use `layout` and `runQa` with the synthetic fixtures, compare stan
 - Scenario: app-qa-driver / The evidence scan reports leaking files by name only / No credentials configured
   - Proof: `team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs`, test `scan: without a credentials section only tokens and sentinels are hits`; baseline-pass at `.omp/team-config/evidence/gate/scan-sentinel-redaction/red/baseline.txt`, and GREEN on the head
 - Scenario: app-qa-driver / The evidence scan reports leaking files by name only / Short value in a binary file
-  - Proof: `team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs`, test `scan: a short value alone in a binary file is not a hit, a password in one is`; it uses account 1's password, which the driver treats like account 2's; baseline-pass at `.omp/team-config/evidence/gate/scan-sentinel-redaction/red/baseline.txt`, and GREEN on the head
+  - Proof: `team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs`, test `scan: kept: Short value in a binary file`, with both accounts configured, one binary file that holds only the short username and one that holds only account 2's password; baseline-pass at `.omp/team-config/evidence/gate/scan-sentinel-redaction/red/baseline.txt`, GREEN on the head, and a failing run against the broken copy `first-account-binary` at `.omp/team-config/evidence/gate/scan-sentinel-redaction/red/broken-copies.txt`
 - Scenario: app-qa-driver / The evidence scan reports leaking files by name only / Credentials file below a sentinel folder
   - Proof: `team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs`, test `scan: diagnostics: Credentials file below a sentinel folder`; RED at `.omp/team-config/evidence/gate/scan-sentinel-redaction/red/diagnostics.txt`
 - Scenario: app-qa-driver / The evidence scan reports leaking files by name only / Unreadable credentials file below a sentinel folder
@@ -70,6 +75,10 @@ The new tests use `layout` and `runQa` with the synthetic fixtures, compare stan
   - Proof: `team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs`, test `scan: diagnostics: Credentials in the path of an unreadable credentials file`; RED for the sentinel at `.omp/team-config/evidence/gate/scan-sentinel-redaction/red/diagnostics.txt`, and for the credentials a failing run against the broken copy `no-values` at `.omp/team-config/evidence/gate/scan-sentinel-redaction/red/broken-copies.txt`
 - Scenario: app-qa-driver / The evidence scan reports leaking files by name only / Username beside a sentinel
   - Proof: `team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs`, test `scan: diagnostics: Username beside a sentinel`; RED at `.omp/team-config/evidence/gate/scan-sentinel-redaction/red/diagnostics.txt`, and a failing run against the broken copy `sentinels-as-passwords` at `.omp/team-config/evidence/gate/scan-sentinel-redaction/red/broken-copies.txt`
+- Scenario: app-qa-driver / The evidence scan reports leaking files by name only / Username beside a sentinel in a reported path
+  - Proof: `team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs`, test `scan: diagnostics: Username beside a sentinel in a reported path`; RED at `.omp/team-config/evidence/gate/scan-sentinel-redaction/red/diagnostics.txt`, and a failing run against the broken copy `late-assignment` at `.omp/team-config/evidence/gate/scan-sentinel-redaction/red/broken-copies.txt`
+- Scenario: app-qa-driver / The evidence scan reports leaking files by name only / Overlapping values in a reported path
+  - Proof: `team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs`, test `scan: diagnostics: Overlapping values in a reported path`; RED at `.omp/team-config/evidence/gate/scan-sentinel-redaction/red/diagnostics.txt`, and a failing run against the broken copy `drop-overlaps` at `.omp/team-config/evidence/gate/scan-sentinel-redaction/red/broken-copies.txt`
 - Scenario: app-qa-driver / The evidence scan reports leaking files by name only / Sentinel that is part of the replacement
   - Proof: `team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs`, test `scan: diagnostics: Sentinel that is part of the replacement`; RED at `.omp/team-config/evidence/gate/scan-sentinel-redaction/red/diagnostics.txt`
 - Scenario: app-qa-driver / The evidence scan reports leaking files by name only / Credential of another credentials file in a matching path
@@ -84,7 +93,8 @@ The new tests use `layout` and `runQa` with the synthetic fixtures, compare stan
 
 ## Risks / Trade-offs
 
-- [A sentinel that overlaps a credential value or token without containing it] → the pattern replaces the match that starts first, or the longer one at the same start, so the rest of the other can stay readable. Matching paths have this today; the diagnostic lines now share it. Accepted: the owner picks sentinels as artificial words.
+- [A username directly beside a password or token, without a sentinel, stays readable after the replacement] → as in every command today; the owner asked for sentinels only. Accepted in gate.md.
+- [More code on the redaction path of the scan] → only `cmdScan` reaches it, and the tests compare whole lines.
 - [A short or common sentinel hides parts of a diagnostic, such as its fixed words] → accepted: the request is every line, and the exit code still tells the result.
 
 ## Migration Plan
