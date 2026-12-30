@@ -10,13 +10,13 @@ Two earlier versions of this plan answered with counters, a new progress state a
 
 ## What Changes
 
-- **Going in circles.** The text every goal run reads says, as a goal with its reason, that repeated rejections of the same part or long work without a merge are the moment to step back and hear a model of another provider. New roadmaps say it in the terms of their slices. Simplifying inside the change and going on are then the run's decision.
-- **Second REJECT on a fix delta.** In a goal run, the session decides itself after such advice, as long as the fix stays inside the change, whichever standing answers its goal carries. Today it has to ask the owner.
+- **Going in circles.** The text every goal run reads says, as a goal with its reason, that repeated rejections of the same part or long work without a merge are the moment to step back and hear a model of another vendor. New roadmaps say it in the terms of their slices. Simplifying inside the change and going on are then the run's decision.
+- **Second REJECT on a fix delta.** In a goal run's merge gate (F2), the session decides itself after such advice, as long as the fix stays inside the change, whichever standing answers its goal carries. Today it has to ask the owner.
 - **Unchanged boundary, said plainly.** The run never accepts a confirmed defect, freezes a gate, overrides a verdict or weakens a requirement on its own, also not because of a general message of the owner: it would lift the check on its own work.
 
 Not changed:
 
-- Asks at a second REJECT outside a goal run, the asks for budgets and STOPs, the four standing-answer lines, the validators, `gate-convergence.mjs` and the reviewer briefs.
+- Asks at a second REJECT outside a goal run and in the integration review (F3), the asks for budgets and STOPs, the four standing-answer lines, the validators, `gate-convergence.mjs` and the reviewer briefs.
 - Acceptance and merge per slice. Acceptance per area becomes its own change once the first area of the onara run shows what holds at the merge.
 - Roadmaps already written. Their runs read the new `standing-answers.md` once they start in a new session.
 

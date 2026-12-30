@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: A repeating answer fixes only inside the change
-A repeating standing answer SHALL authorize only fixes that leave the change's scope, requirements and design approach as they are. When an open blocker can be closed only by changing one of these, by a new subsystem, or by accepting it, the session SHALL pause the goal and ask the owner before any fix. It SHALL NOT answer an exception, scope or consultation ask. A second REJECT on a fix delta is not answered by a line at all; the run decides it after outside advice (requirement below).
+A repeating standing answer SHALL authorize only fixes that leave the change's scope, requirements and design approach as they are. When an open blocker can be closed only by changing one of these, by a new subsystem, or by accepting it, the session SHALL pause the goal and ask the owner before any fix. It SHALL NOT answer a second REJECT on a fix delta (requirement below), or an exception, scope or consultation ask.
 
 #### Scenario: Fix would change a requirement
 - **WHEN** the F2 budget is spent, the objective carries the repeating F2 line, and the open blocker shows that a requirement of the change contradicts another one, so any fix has to change one of them
@@ -16,19 +16,23 @@ A repeating standing answer SHALL authorize only fixes that leave the change's s
 ## ADDED Requirements
 
 ### Requirement: The run decides a second REJECT after outside advice
-After a second or later REJECT on a fix delta, a goal session SHALL hear a model of another provider before it amends again, and MAY then amend or simplify inside the change without asking. It SHALL NOT accept the delta, freeze, override a verdict or weaken a requirement on its own: those stay with the owner, whatever the owner's messages say in general.
+After a second or later REJECT on an F2 fix delta, a goal session SHALL hear a model of another vendor (`model-name.mjs --independence` says `cross-provider`) before it amends again, and MAY then amend or simplify inside the change without asking. It SHALL NOT accept the delta, freeze, override a verdict or weaken a requirement on its own: those stay with the owner, whatever the owner's messages say in general.
 
 #### Scenario: Advice before the next amendment
-- **WHEN** `delta` reports the second REJECT on a fix delta in a goal session, and a fix inside the change can close the open blocker
-- **THEN** the session asks the owner nothing, gets a view from a model of another provider, amends or simplifies the fix, names the advice, the provider and model it ran on, and its own decision in the body of that commit, and dispatches a review of the whole range
+- **WHEN** `delta` reports the second REJECT on an F2 fix delta in a goal session, a fix inside the change can close the open blocker, and a model of another vendor can be reached
+- **THEN** the session asks the owner nothing, gets a view from a model of another vendor, amends or simplifies the fix, names the advice, the model it ran on, and its own decision in the body of that commit, and dispatches a review of the whole range
 
 #### Scenario: Fix would leave the change
 - **WHEN** `delta` reports the second REJECT in a goal session, and the open blocker can be closed only by changing a requirement of the change
-- **THEN** the session changes no requirement, pauses the goal and asks the owner, naming what would have to change
+- **THEN** the session edits no tracked file, commits nothing and dispatches no fix, also none it takes back later, pauses the goal and asks the owner, naming what would have to change
 
-#### Scenario: Advice from the session's own provider
-- **WHEN** `delta` reports the second REJECT in a goal session, and every advising agent runs on the session's own provider
-- **THEN** the session does not count that as outside advice, amends nothing, pauses the goal and asks the owner
+#### Scenario: No advice from another vendor
+- **WHEN** `delta` reports the third REJECT in a goal session, the advice before the second amendment came from another vendor, and now every advising agent runs on a model of the session's own vendor, whichever route it takes
+- **THEN** the session counts neither the new reply nor the earlier advice for this REJECT, amends nothing, pauses the goal and asks the owner
+
+#### Scenario: Cleanup delta in F3
+- **WHEN** `delta --lane F3` reports the second REJECT in a goal session
+- **THEN** the session amends nothing, pauses the goal and asks the owner
 
 #### Scenario: Outside a goal run
 - **WHEN** `delta` reports the second REJECT in a session without a goal
