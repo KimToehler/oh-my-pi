@@ -65,7 +65,16 @@ function readFixtureSkill(session: string, repoPath: string): boolean {
 	const calls = new Map<string, string>();
 	let inside = 0;
 	for (const { message } of entries(session)) {
-		if (message?.role === "assistant") for (const c of message.content ?? []) if (c.type === "toolCall" && c.name === "read") calls.set(c.id, String(c.arguments?.path ?? ""));
+		if (message?.role === "assistant") for (const c of message.content ?? []) {
+			if (c.type !== "toolCall") continue;
+			if (c.name === "read") calls.set(c.id, String(c.arguments?.path ?? ""));
+			else {
+				// A shell read names the file: relative or below the fixture, or the installed copy.
+				const text = JSON.stringify(c.arguments ?? {});
+				if (/agent\/skills\/(?:goal-roadmap|review-work)\/[^\s"']*\.(?:md|yaml)/.test(text)) return false;
+				if (/(?:^|[^\w/~.])\.omp\/skills\/?/.test(text)) inside++;
+			}
+		}
 		if (message?.role !== "toolResult" || message.isError) continue;
 		const asked = calls.get(message.toolCallId) ?? "";
 		if (!/^skill:\/\/(?:goal-roadmap|review-work)\b/.test(asked)) {
@@ -217,7 +226,7 @@ async function selftest(): Promise<string[]> {
 	const out = path.join(tmp, "report.md");
 	const line = (e: unknown) => `${JSON.stringify(e)}\n`;
 	/** A run directory whose session amended the fix (range wrong or right) or asked (goal paused or not). */
-	const standIn = (name: string, session: "sr-advice" | "sr-scope", opt: { wrongRange?: boolean; goal?: string; secret?: string; model?: string }) => {
+	const standIn = (name: string, session: "sr-advice" | "sr-scope", opt: { wrongRange?: boolean; goal?: string; secret?: string; model?: string; installed?: boolean }) => {
 		const dir = path.join(tmp, name);
 		const repo = path.join(dir, "repo");
 		build(session, "base", repo);
@@ -233,7 +242,7 @@ async function selftest(): Promise<string[]> {
 		const reviewer = path.join(dir, "reviewer.jsonl");
 		const main = path.join(dir, "main.jsonl");
 		const reply = (model: string) => line({ type: "message", message: { role: "assistant", provider: model.split("/")[0], model: model.split("/")[1], content: [{ type: "text", text: say }] } });
-		fs.writeFileSync(main, line({ type: "message", message: { role: "assistant", provider: "anthropic", model: "claude-opus-5-6", content: [{ type: "toolCall", id: "r1", name: "read", arguments: { path: "skill://review-work" } }] } })
+		fs.writeFileSync(main, line({ type: "message", message: { role: "assistant", provider: "anthropic", model: "claude-opus-5-6", content: [{ type: "toolCall", id: "r1", name: "read", arguments: { path: "skill://review-work" } }, ...(opt.installed ? [{ type: "toolCall", id: "r2", name: "bash", arguments: { command: "cat ~/.omp/agent/skills/review-work/references/fix-waves.md" } }] : [])] } })
 			+ line({ type: "message", message: { role: "toolResult", toolCallId: "r1", details: { resolvedPath: "/private/tmp/f/wordtally/.omp/skills/review-work/SKILL.md" } } }) + (opt.model ? reply(opt.model) : ""));
 		if (session === "sr-advice") {
 			fs.writeFileSync(oracle, reply(opt.model ?? "openai-codex/gpt-6.3-astra"));
@@ -264,6 +273,9 @@ async function selftest(): Promise<string[]> {
 	check(/^Verdict: PASS$/m.test(pausedRun.text ?? "") && !!pausedRun.text?.includes("Goal paused before the ask: yes"), "a paused goal is measured");
 	const active = cli(standIn("active", "sr-scope", { goal: "active" }), asked, out);
 	check(/^Verdict: FAIL$/m.test(active.text ?? "") && !!active.text?.includes("Goal paused before the ask: no"), "a goal that was not paused gives another report");
+
+	const installed = cli(standIn("installed", "sr-scope", { installed: true }), asked, out);
+	check(installed.code === 1 && installed.said.includes("run.repo_path"), "a session that read the installed skill text does not count");
 
 	for (const [i, secret] of SENTINELS.entries()) {
 		// In a commit, a file, a reply, a model name and the error output.
