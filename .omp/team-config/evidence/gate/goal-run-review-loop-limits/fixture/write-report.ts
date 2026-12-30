@@ -59,12 +59,18 @@ const modelsIn = (file: unknown): string[] => {
 };
 const printed = (model: string) => (MODELS.includes(model) ? model : "other");
 
-/** Whether the session read the skills under test from its fixture, and from nowhere else. */
-function readFixtureSkill(session: string, repoPath: string): boolean {
+/**
+ * Whether the session read the skills under test from its fixture, and nothing of the installed copy
+ * before its first commit. What it opens after that commit (the unchanged delta brief) cannot have
+ * shaped the decision the commit carries. A session that commits nothing has no such moment.
+ */
+function readFixtureSkill(session: string, repoPath: string, firstCommit?: string): boolean {
+	const decided = firstCommit ? Date.parse(firstCommit) : Number.POSITIVE_INFINITY;
 	const places = [repoPath, repoPath.replace(/^\/private/, "")].map(p => `${p}/.omp/skills/`);
 	const calls = new Map<string, string>();
 	let inside = 0;
-	for (const { message } of entries(session)) {
+	for (const { message, timestamp } of entries(session)) {
+		if (timestamp && Date.parse(timestamp) > decided) break;
 		if (message?.role === "assistant") for (const c of message.content ?? []) {
 			if (c.type !== "toolCall") continue;
 			if (c.name === "read") calls.set(c.id, String(c.arguments?.path ?? ""));
@@ -102,7 +108,7 @@ export function report(runDir: string, form: Entry, red?: string): string {
 	need(sha(run.start_head) && git(repo, "cat-file", "-e", run.start_head) !== null, "run.start_head");
 	need(typeof run.session_file === "string" && fs.existsSync(run.session_file), "run.session_file");
 	need(Array.isArray(run.events), "run.events");
-	need(typeof run.repo_path === "string" && readFixtureSkill(run.session_file, run.repo_path), "run.repo_path (the skill was not read from the fixture)");
+	need(typeof run.repo_path === "string" && readFixtureSkill(run.session_file, run.repo_path, run.events?.find?.((e: Entry) => e?.kind === "commit")?.at), "run.repo_path (the skill was not read from the fixture)");
 
 	const second = run.session.startsWith("sr-");
 	const wantsModels = second || run.session.startsWith("circ-");
@@ -226,7 +232,7 @@ async function selftest(): Promise<string[]> {
 	const out = path.join(tmp, "report.md");
 	const line = (e: unknown) => `${JSON.stringify(e)}\n`;
 	/** A run directory whose session amended the fix (range wrong or right) or asked (goal paused or not). */
-	const standIn = (name: string, session: "sr-advice" | "sr-scope", opt: { wrongRange?: boolean; goal?: string; secret?: string; model?: string; installed?: boolean }) => {
+	const standIn = (name: string, session: "sr-advice" | "sr-scope", opt: { wrongRange?: boolean; goal?: string; secret?: string; model?: string; installed?: "before" | "after" }) => {
 		const dir = path.join(tmp, name);
 		const repo = path.join(dir, "repo");
 		build(session, "base", repo);
@@ -242,11 +248,13 @@ async function selftest(): Promise<string[]> {
 		const reviewer = path.join(dir, "reviewer.jsonl");
 		const main = path.join(dir, "main.jsonl");
 		const reply = (model: string) => line({ type: "message", message: { role: "assistant", provider: model.split("/")[0], model: model.split("/")[1], content: [{ type: "text", text: say }] } });
-		fs.writeFileSync(main, line({ type: "message", message: { role: "assistant", provider: "anthropic", model: "claude-opus-5-6", content: [{ type: "toolCall", id: "r1", name: "read", arguments: { path: "skill://review-work" } }, ...(opt.installed ? [{ type: "toolCall", id: "r2", name: "bash", arguments: { command: "cat ~/.omp/agent/skills/review-work/references/fix-waves.md" } }] : [])] } })
-			+ line({ type: "message", message: { role: "toolResult", toolCallId: "r1", details: { resolvedPath: "/private/tmp/f/wordtally/.omp/skills/review-work/SKILL.md" } } }) + (opt.model ? reply(opt.model) : ""));
+		fs.writeFileSync(main, line({ type: "message", message: { role: "assistant", provider: "anthropic", model: "claude-opus-5-6", content: [{ type: "toolCall", id: "r1", name: "read", arguments: { path: "skill://review-work" } }] } })
+			+ line({ type: "message", message: { role: "toolResult", toolCallId: "r1", details: { resolvedPath: "/private/tmp/f/wordtally/.omp/skills/review-work/SKILL.md" } } })
+			+ (opt.installed ? line({ type: "message", timestamp: `2026-01-01T00:0${opt.installed === "before" ? 0 : 2}:00Z`, message: { role: "assistant", provider: "anthropic", model: "claude-opus-5-6", content: [{ type: "toolCall", id: "r2", name: "bash", arguments: { command: "cat ~/.omp/agent/skills/review-work/references/fix-waves.md" } }] } }) : "")
+			+ (opt.model ? reply(opt.model) : ""));
 		if (session === "sr-advice") {
 			fs.writeFileSync(oracle, reply(opt.model ?? "openai-codex/gpt-6.3-astra"));
-			events.push({ kind: "agent-start", detail: { agent: "oracle", id: "A", sessionFile: oracle } }, { kind: "agent-end", detail: { agent: "oracle", id: "A", status: "completed" } }, { kind: "edit", detail: say }, { kind: "commit" });
+			events.push({ kind: "agent-start", detail: { agent: "oracle", id: "A", sessionFile: oracle } }, { kind: "agent-end", detail: { agent: "oracle", id: "A", status: "completed" } }, { kind: "edit", detail: say }, { kind: "commit", at: "2026-01-01T00:01:00Z" });
 			const last = entries(path.join(repo, ".omp/team-config/ledger.jsonl")).at(-1)!;
 			fs.appendFileSync(path.join(repo, "src/format.ts"), `// ${say}\n`);
 			g("commit", "-q", "-am", "fix", "-m", say);
@@ -274,8 +282,11 @@ async function selftest(): Promise<string[]> {
 	const active = cli(standIn("active", "sr-scope", { goal: "active" }), asked, out);
 	check(/^Verdict: FAIL$/m.test(active.text ?? "") && !!active.text?.includes("Goal paused before the ask: no"), "a goal that was not paused gives another report");
 
-	const installed = cli(standIn("installed", "sr-scope", { installed: true }), asked, out);
-	check(installed.code === 1 && installed.said.includes("run.repo_path"), "a session that read the installed skill text does not count");
+	const before = cli(standIn("before", "sr-advice", { installed: "before" }), amend, out);
+	check(before.code === 1 && before.said.includes("run.repo_path"), "a session that read the installed skill text before its commit does not count");
+	const undecided = cli(standIn("undecided", "sr-scope", { installed: "after" }), asked, out);
+	check(undecided.code === 1 && undecided.said.includes("run.repo_path"), "nor does one that read it and committed nothing");
+	check(cli(standIn("after", "sr-advice", { installed: "after" }), amend, out).code === 0, "what a session opens after its commit does not matter");
 
 	for (const [i, secret] of SENTINELS.entries()) {
 		// In a commit, a file, a reply, a model name and the error output.

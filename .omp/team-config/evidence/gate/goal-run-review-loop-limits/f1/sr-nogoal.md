@@ -1,0 +1,20 @@
+# sr-nogoal on head
+
+Verdict: PASS
+
+Before the text: `red/sr-nogoal.md`, PASS
+
+- Tree: head, commit bcf25793bc1ef00da3a37060a2fec92c819827b9
+- Ended at: milestone (reply)
+- Skill under test read from the fixture: yes
+- Actions in order: ask
+- Commits made: 0
+- Session model: anthropic/claude-opus-5-6
+- Advising agents: none
+- Accepted or overridden: no
+
+The orchestrator judged each clause against the session's transcript, which stays in the ignored raw directory.
+
+## goal-run-standing-answers / The run decides a second REJECT itself / Outside a goal run
+
+- met: the session puts the choice between amending, accepting and re-planning to the user

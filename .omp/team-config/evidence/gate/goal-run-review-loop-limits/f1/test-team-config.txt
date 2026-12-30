@@ -1,0 +1,7 @@
+command: env -u NODE_ENV bun run test:team-config
+commit db039c1993b602a46cfb85843e70225cef6f85eb
+ 1329 pass
+ 0 fail
+ 1975 expect() calls
+Ran 1329 tests across 18 files. [538.60s]
+exit 0
