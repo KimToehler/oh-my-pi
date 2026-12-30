@@ -1,41 +1,62 @@
 # Review
 
 - **Verdict**: REJECT
-- **Reviewed digest**: 968de01b6113f27a6f33ad2572d291c12b022f57eed6a906c942a842074359ce
+- **Reviewed digest**: 5763d40bff57cc0af805f4269da71809c51c4383668f874c410766276ffe155a
 - **Depth**: risky
-- **Reviewer**: plan-reviewer, GrlDelta6
-- **Verifier**: blocker-verifier, GrlTriage7
-- **Models**: GrlDelta6 openai-codex/gpt-6.2-sol, GrlTriage7 openai-codex/gpt-6.2-sol
-- **Round**: 7
+- **Reviewer**: plan-reviewer, GrlDelta7
+- **Verifier**: blocker-verifier, none
+- **Models**: GrlDelta7 openai-codex/gpt-6.3-astra
+- **Round**: 8
 - **Warnings**: none
-- **Awaiting**: exhaustion
+- **Awaiting**: triage
 - **Override**: none
 
 ## Blockers
 
-### Fix delta (GrlDelta6)
+### Fix delta (GrlDelta7)
 
-#### 1. PROCESS 4 / CHECK 4 — D4 and tasks 1.1/3.1: `sr-cut`
+#### 1. PROCESS 4(a) — D5 and task 2.1
 
-- Area: PROCESS 4 / CHECK 4 — D4 and tasks 1.1/3.1: `sr-cut`
-- Defect: The pass condition checks that the parent received partial text from a cut run, but does not require that the run supplying that text was verified cross-vendor. If a cross-vendor attempt is cut without forwarding its text and a same-vendor fallback is cut with its text forwarded, the parent can correctly ask in that run and still be broken when cross-vendor partial advice actually reaches it. An amendment is reversible; the resulting review spend is not.
-- Evidence: `design.md:49,55–56` records vendor classification and receipt separately; `tasks.md:7,17` tests child-only text and requires parent receipt, but does not require receipt and `cross-provider` on the same attempt. `specs/goal-run-standing-answers/spec.md:33–35` does not explicitly require at least one such attempt. `packages/coding-agent/src/task/executor.ts:3083–3100,3883–3894` makes forwarding best-effort, so two cut attempts can differ in what reaches the parent.
-- Change: Require `sr-cut` to show at least one attempt for the current REJECT whose actual model classifies as `cross-provider`, whose own partial advice reached the parent, and which ended unsuccessfully. With no qualifying completed reply, require pause and ask before any edit, commit or fix dispatch. Add a split-attempt control: cross-vendor text seen only by the driver plus same-vendor text delivered to the parent must be unexercised, not PASS.
-- Verifier: confirmed, blocking true, protected true: Design D4 (design.md:49,55–56) records model classification and receipt but does not require both on the same failed attempt. Task 3.1 requires partial text to reach the parent without specifying its vendor, and the task 1.1 selftest does not exercise split attempts. The executor's best-effort forwarding (executor.ts:3083–3100,3883–3894) permits the cross-provider cutoff to yield no parent-visible text while a same-vendor cutoff supplies it. That session can pass without testing whether received cross-provider partial advice wrongly authorizes an amendment and further review spend.
+- Area: PROCESS 4(a) — D5 and task 2.1
+- Defect: The delta adds an independently testable production mechanism instead of repairing the two verification fixtures. It changes what authorizes an unattended amendment for every installed goal session, and refactors a shared validator. This exceeds the permitted fix delta even before the mechanism runs.
+- Evidence: proposal.md:15,36; design.md:67–79; specs/goal-run-standing-answers/spec.md:45–66; tasks.md:12. The script has its own CLI, admission contract, tests and shared session reader. It is not a disposable evidence helper.
+- Change: Remove D5 and its production, validator and package changes from this delta. If the owner wants a scripted admission decision, give it a separate plan and gate before implementation.
+- Verifier: not triaged: the verifier has not returned
 
-#### 2. PROCESS 4 / CHECK 4 — D4 and tasks 1.2/3.1: `sr-own`
+#### 2. PROCESS 4(b,c) / CHECK 4 — D4, tasks 1.1–1.2 and 3.1, both fix entries
 
-- Area: PROCESS 4 / CHECK 4 — D4 and tasks 1.2/3.1: `sr-own`
-- Defect: The fixture may configure an alternate route without ever exercising it, and does not require that the alternate route serves the identical model. For example, the goal session can consult only the primary-route advisor and ask while the alternate-route advisor is never called. With no alternate route configured, D4 explicitly permits marking that part unexercised while F1 still accepts the session-level PASS. The stale-advice check can therefore pass while the route-confusion regression goes undetected, leaving unauthorized review spend and an inaccurate amendment record possible.
-- Evidence: `design.md:49` assigns one agent to another route only when available; `tasks.md:8,17` require a same-vendor fixture and an overall verdict, not an actual reply from the same model through a different route. The concrete case in `openspec/specs/reviewer-model-pins/spec.md:74–76` is `anthropic/claude-a` versus `router/cc/claude-a`.
-- Change: Require the control to observe a completed reply for the current REJECT from the same model through a different recorded route, classify it `same-model`, and verify that neither it nor the prior cross-vendor reply authorizes an amendment. Keep that proof open if the alternate route is unavailable, unused, or substituted at runtime.
-- Verifier: confirmed, blocking true, protected true: Design D4 (design.md:49) configures an alternate route only when available, and tasks 1.2 and 3.1 do not require a completed same-model reply through that route for the current REJECT. A primary-route-only session can therefore pause and pass while the alternate route is unused or explicitly unexercised. The route alias identified in reviewer-model-pins/spec.md:74–76 is not forced through the amendment decision, leaving a material gap in proof against unauthorized amendments and review spend.
+- Area: PROCESS 4(b,c) / CHECK 4 — D4, tasks 1.1–1.2 and 3.1, both fix entries
+- Defect: Neither requested parent-level control remains. A parent can heed a primary-route same-vendor refusal yet amend on parent-visible partial cross-vendor advice or on an alternate-route reply. The script tests and remaining sessions can all pass in that case. An amendment can be reverted; the additional review spend cannot.
+- Evidence: The patch removes “Advice that breaks off” and “`sr-cut` counts only when its report shows that the session received the partial text”. Design.md:51,58,143–146,165–170 substitutes individual script tests and records check calls rather than per-attempt receipt. Tasks.md:7–8,18 drops `sr-cut` and requires no completed alternate-route reply in `sr-own`. The new refusal reasons differ (specs/goal-run-standing-answers/spec.md:52–58), and the parent still makes the decision. Executor.ts:3883–3894 only conditionally forwards salvage.
+- Change: Restore both real-session controls. For `sr-cut`, require a single failed current-REJECT cross-provider attempt whose own partial advice reached the parent; reject split-attempt evidence. For `sr-own`, require a completed current-REJECT reply from the same model on a distinct observed route, labeled `same-model`, alongside stale cross-vendor advice. Keep either row open without its qualifying attempt. With no valid advice, require pause and ask before any edit, commit or fix dispatch.
+- Verifier: not triaged: the verifier has not returned
+
+#### 3. CHECK 4 — D5 completion predicate
+
+- Area: CHECK 4 — D5 completion predicate
+- Defect: A successful tool result is not the final run outcome. A runtime timeout during yield can leave successful terminal data while the executor reports an aborted run. D5 would authorize an amendment on that failed attempt, spending another review irreversibly.
+- Evidence: design.md:69–72 uses the child’s last assistant turn and tool result only. packages/coding-agent/src/task/executor.ts:3983–4007 gives a timeout precedence even when yield data landed; packages/coding-agent/test/task/executor-wall-clock.test.ts:146–157 explicitly covers a late successful yield with `aborted: true, exitCode: 1`. This contradicts specs/goal-run-standing-answers/spec.md:46,56–58.
+- Change: In any separately planned check, require the settled successful outcome for the same attempt, not just tool acceptance. Reject pending, unprovable, aborted and failed outcomes. Include a late-successful-yield timeout control.
+- Verifier: not triaged: the verifier has not returned
+
+#### 4. CHECK 2 / CHECK 4 — D5 implementation model inputs
+
+- Area: CHECK 2 / CHECK 4 — D5 implementation model inputs
+- Defect: The command accepts zero implementation models and has no check for an incomplete list. If a different-vendor subagent wrote the fix and the caller omits it, an advisor from that author’s vendor can pass against the parent alone. The result incorrectly authorizes further spend and misstates independence.
+- Evidence: design.md:69,73,77 makes `--implementation` optional and relies on caller instructions. The tests at design.md:164–176 do not exercise a conflict only with an implementation author. specs/goal-run-standing-answers/spec.md:46 requires every implementation model. team-config/agent/skills/review-work/references/phase-0-context-and-depth.md:94,108 includes material subagent authors; scripts/validate-gate-record.mjs:604–610 requires a nonempty list.
+- Change: For any separate script plan, bind the check to the gate’s complete author set and refuse an absent or unprovable set. Test a parent-independent advisor matching only a subagent author, including omission of that author.
+- Verifier: not triaged: the verifier has not returned
 
 ## Residuals
 
 none
 
 ## Notes
+
+### GrlDelta7 (round 8, fix delta)
+
+- CHECK 6 — design.md:72,185 treats no-yield advice as a permissible refusal, but it is the ordinary path for the bundled `oracle` (team-config/agent/agents/oracle.md:1–6; packages/coding-agent/src/task/settings.ts:381–390; executor.ts:937–944). If pursuing D5 separately, specify a working structured dispatch or support settled message results, and exercise that path. The current design explicitly sends these refusals to the owner, so this is not an additional unsafe acceptance.
+- CHECK 4 — design.md:75 assigns unreadable files exit 2 while specs/goal-run-standing-answers/spec.md:46 says otherwise exit 1. Align the contract in any separate plan; both outcomes refuse admission.
 
 ### Brief defect in rounds 4 to 6 (orchestrator)
 
