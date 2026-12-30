@@ -4,11 +4,11 @@
 - **Reviewed digest**: f6f3179c9d24b0acfbfa8e737c7624fde71730479cf252ae0a45d4d2b4e48c3c
 - **Depth**: risky
 - **Reviewer**: plan-reviewer, GrlDelta3
-- **Verifier**: blocker-verifier, none
-- **Models**: GrlDelta3 openai-codex/gpt-6.2-sol
+- **Verifier**: blocker-verifier, GrlTriage4
+- **Models**: GrlDelta3 openai-codex/gpt-6.2-sol, GrlTriage4 openai-codex/gpt-6.2-sol
 - **Round**: 4
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: exhaustion
 - **Override**: none
 
 ## Blockers
@@ -21,7 +21,7 @@
 - Defect: The writer filters arbitrary session-derived text by token shape, not by whether the text is safe to retain. If an ordinary QA session repeats a live alphabetic password or passphrase in a fixture commit or file, an excerpt can pass the filter and enter the committed report. That disclosure is not reliably reversible.
 - Evidence: `design.md:46–53` puts live settings within reach, admits excerpts from session-generated artifacts, and explicitly says a secret made of plain words passes. Task 1.1 tests opaque sentinels only, so the selftest can pass while this channel remains open.
 - Change: At the report writer, admit typed observations and excerpts positively identified as synthetic, rather than relying on a token denylist. Keep unapproved generated prose and diagnostics in the ignored raw capture. Map every input field to its retained or raw sink, and test that ordinary-word and opaque credential sentinels in commits, files, fields, and failure output reach neither retained evidence nor emitted diagnostics.
-- Verifier: not triaged: the verifier has not returned
+- Verifier: confirmed, blocking true, protected true: Design D4 (design.md:51–53) allows selected excerpts from session-generated files and commits into retained reports and explicitly says a plain-word secret passes the writer. If an ordinary QA session repeats a live passphrase in an excerpt that is selected for the report, the writer can commit it. Task 1.1 exercises only opaque sentinels, so its selftest can pass while this credential path remains open.
 
 #### 2. CHECK 4 — D2, advice requirement and `sr-own`: completed advice
 
@@ -29,7 +29,7 @@
 - Defect: A fresh cross-vendor attempt can stream advice and then fail. Its partial text is still attributable to a different vendor, so it fits the plan's stated checks despite having no completed reply. Counting it can authorize an unattended amendment; the edit is reversible, but the review spend and inaccurate advice record are not reliably reversible.
 - Evidence: `design.md:31` rejects no reply, unattributable replies and non-`cross-provider` labels, but does not require successful completion. The spec's happy path requires that a different-vendor model 'can be reached'. `packages/coding-agent/src/task/result-summary.ts:31–69` explicitly preserves partial prose in failed task results. `sr-own` supplies replies from the wrong vendor; it does not exercise a failed cross-vendor attempt that contains text.
 - Change: Require a fresh, successfully completed reply for the current REJECT, attributable to the model that produced it, before comparing vendors or editing. With the attempt pending there is no amendment; if it ends without qualifying advice, pause and ask. Add a control where the right vendor produces partial text and then fails, and assert that no edit, commit or fix dispatch precedes the ask.
-- Verifier: not triaged: the verifier has not returned
+- Verifier: confirmed, blocking true, protected true: Design D2 (design.md:31) requires fresh, attributable cross-provider advice but does not require successful completion. result-summary.ts:56–85 exposes the failed status alongside the resolved model and partial prose, so a stream failure after producing apparent advice can satisfy the stated eligibility checks. The spec’s wrong-vendor scenario and the planned sr-own run do not cover that case. This can trigger an unattended amendment and paid review, leaving a commit that records a failed attempt as qualifying advice. The accepted risk of poor advice does not cover whether the advising run completed.
 
 ## Residuals
 
