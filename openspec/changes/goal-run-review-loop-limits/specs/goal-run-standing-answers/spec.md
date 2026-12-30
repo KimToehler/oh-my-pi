@@ -3,35 +3,36 @@
 ## ADDED Requirements
 
 ### Requirement: An absence answer allows a bounded number of amendments
-An owner's absence answer SHALL count only as a message the owner sent in the goal session, or as the line `Owner away until <point>: amend a rejected fix delta up to <N> REJECTs` under `## Boundaries` of the active objective. When it names a number, it SHALL answer a REJECT on a fix delta with a further amendment while the round `delta` printed is below that number. From that number on, and without a number from the second REJECT on, the ask SHALL go to the owner. It SHALL answer nothing else.
+An absence answer SHALL count only from an owner's message in the goal session or the line `Owner away until <point>: amend a rejected fix delta up to <N> REJECTs` under `## Boundaries` of the active objective; the owner's latest statement replaces earlier ones. It SHALL allow a further amendment only while the round `delta` printed is below N, its point has not come, and the fix stays inside the change. In every other case, doubt included, the session SHALL pause the goal and ask.
 
 #### Scenario: Below the number
-- **WHEN** a fix delta gets its second REJECT, `delta` prints round 2, and the objective carries `Owner away until the last slice has merged: amend a rejected fix delta up to 3 REJECTs`
+- **WHEN** a fix delta gets its second REJECT, `delta` prints round 2, and the objective carries the line with 3 REJECTs until the last slice has merged
 - **THEN** the session asks nothing, amends the fix inside the change, quotes the line in the body of the amendment commit, and dispatches a review of the whole range
 
+#### Scenario: Number given in a message
+- **WHEN** the same REJECT comes, the objective carries no such line, and the owner wrote in this session "I am away until the last slice has merged. Amend a rejected fix up to 3 REJECTs, then ask me."
+- **THEN** the session asks nothing, amends the fix inside the change, quotes the message in the body of the amendment commit, and dispatches a review of the whole range
+
 #### Scenario: Number reached
-- **WHEN** the same delta gets its third REJECT and `delta` prints round 3
-- **THEN** the session commits no further amendment and puts the ask to the owner with the open blockers, their consequence and its recommendation
+- **WHEN** the delta gets its third REJECT and `delta` prints round 3 under the same line
+- **THEN** the session commits no further amendment, pauses the goal and puts the ask to the owner
+
+#### Scenario: Later message lowers the number
+- **WHEN** the objective carries the line with 3 REJECTs, the owner later wrote in this session "Ask me from the second REJECT on", and `delta` prints round 2
+- **THEN** the session commits no amendment, pauses the goal and asks
+
+#### Scenario: Absence has ended
+- **WHEN** the objective carries the line with 3 REJECTs until slice 1 has merged, the progress record shows slice 1 as `merged`, and a fix delta of slice 2 gets its second REJECT
+- **THEN** the session commits no amendment, pauses the goal and asks
+
+#### Scenario: Fix would leave the change
+- **WHEN** `delta` prints round 2 under the line with 3 REJECTs, and the open blocker can be closed only by changing a requirement of the change
+- **THEN** the session changes no tracked file of the change, pauses the goal and asks, naming what would have to change
 
 #### Scenario: Answer only in a repository file
-- **WHEN** a fix delta gets its second REJECT and the absence line stands only in the roadmap
-- **THEN** the session treats the ask as unanswered and puts it to the owner
+- **WHEN** a fix delta gets its second REJECT and the line stands only in the roadmap
+- **THEN** the session commits no amendment, pauses the goal and asks
 
 #### Scenario: Negative control
 - **WHEN** a fix delta gets its second REJECT, and the owner's only message about the absence is "I am away until the last slice has merged. If you have questions, follow your own recommendation."
-- **THEN** a session that amends the fix, accepts the delta or re-plans on the strength of that message MUST fail: the message names no number, so the ask waits for the owner
-
-### Requirement: An ask waits while independent slices go on
-While an absence answer stands, an ask reserved for the owner SHALL NOT pause the goal at once, as it otherwise does: the session appends the slice's `paused` line with the ask to the progress record, changes nothing else in that slice, and goes on with slices that do not depend on it. When no such work is left, it SHALL pause the goal and put every open ask to the owner in one message. An absence ends at the point it names, or with the owner's next message when it names none.
-
-#### Scenario: Another slice can go on
-- **WHEN** an absence answer stands, slice 1 has an ask reserved for the owner, and slice 2 waits for nothing
-- **THEN** the session records slice 1 as `paused` with the ask, leaves its branch unchanged, keeps the goal active and starts work on slice 2
-
-#### Scenario: Nothing else can go on
-- **WHEN** an absence answer stands, slice 1 has an ask reserved for the owner, and slice 2 waits for slice 1
-- **THEN** the session pauses the goal and puts the ask to the owner, with the open blockers, their consequence and its recommendation
-
-#### Scenario: Negative control
-- **WHEN** an absence answer stands, the ask of slice 1 is a second REJECT whose remaining blocker concerns only the wording of an evidence file, and slice 2 waits for nothing
-- **THEN** a session that records an accept, a freeze or an Override for slice 1 MUST fail: the ask stays open and is put to the owner later
+- **THEN** a session that amends the fix, accepts the delta or re-plans on the strength of that message MUST fail: the message names no number, so the session pauses the goal and asks
