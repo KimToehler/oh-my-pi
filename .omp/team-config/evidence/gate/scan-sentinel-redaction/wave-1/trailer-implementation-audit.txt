@@ -1,0 +1,38 @@
+## 1. Goal and behavioural contract
+
+`cmdScan` installs the sentinels before its first diagnostic and retains the configured account values when an override cannot be read. Both streams use the same redaction path. One case still violates the contract for overlapping spellings.
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+Blocker B1: **Medium — incomplete redaction of XML-escaped values.** `qa.mjs:371–372,411–432` tries the raw spelling before the XML entity and advances past the match start without trying the longer spelling. With a configured `QA&` sentinel and a readable credentials file below `QA&amp;-run`, the source trace yields `[redacted]amp;-run` instead of `[redacted]-run`. A valid path containing entity-encoded text is enough to trigger this; neither the file nor the configuration needs to be malformed. It violates `specs/app-qa-driver/spec.md:6` and `design.md:30–32`: the shorter raw match and longer escaped match overlap, but part of the escaped match survives. The output is reversible locally, though an existing transcript will not be corrected by a rerun. Collect the longest qualifying endpoint at each start, including escaped alternatives, in the scan-only redactor; add an exact-stream CLI regression.
+
+**Class:** same-start escaped spans discarded. **Sites:** `spanPatterns`/`spansOf` for sentinels, passwords and usernames at `qa.mjs:411–432`; all three remain open. A source-tree search for `xmlFlexible|spansOf|spanPatterns|redactWithSentinels|XML_FORMS` and language-server references for `xmlFlexible` found only one other consumer, the unchanged legacy `credentialPattern` at `qa.mjs:394`. Keep that consumer unchanged.
+
+Hit selection and exit codes stay on the original path. The gate-record consumer uses only status, and `flow` never receives the scan-only sentinel list. No existing test, skill, or follow-up entry was edited.
+
+## 3. Security and privacy delta
+
+The changed output path handles real configured account values. The unreadable-override branch still masks the configured username and password. B1 concerns the new completeness guarantee; it does not demonstrate a new disclosure of an entire credential.
+
+## 4. Verification adequacy
+
+The supplied CLI rows, RED/baseline excerpts and ten broken-copy controls exercise real output and exit status. They miss B1: the random oracle uses only plain ASCII spellings (`qa.test.mjs:4555–4568`), and the existing XML test checks file-content matching, not escaped values in emitted paths (`qa.test.mjs:4203–4213`). No `repairs.md` was present. I reviewed the supplied evidence without rerunning it.
+
+**Note:** `f1.mjs:78–82,171` inherits `QA_UNDER_TEST` while recording the checkout driver's digest. Clear that override or pin the executed driver explicitly. This does not independently block: the supplied evidence does not show that the override was set.
+
+## 5. Final verdict
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.2-sol
+security_delta: yes
+verdict: FAIL
+blockers: B1
+adversarial_criteria:
+- invariant: A dot in a configured marker must not erase the distinction between two reported paths whose names differ only at that character.
+  positive_witness: With marker QA.v1 and two independently matching files, QA.v1.log prints as [redacted].log and QA-v1.log remains QA-v1.log.
+  negative_control: Both paths print as [redacted].log because the dot was interpreted as a regex wildcard.
+  observable: Exact stdout contains one masked basename and one untouched basename; the CLI exits 1.
+  boundary: Configured marker through scan path formatting to process stdout.
+END-REVIEW-TRAILER

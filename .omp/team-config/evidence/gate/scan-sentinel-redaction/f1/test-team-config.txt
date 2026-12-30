@@ -1,14 +1,13 @@
 {
-  "head": "d0a5d7239bbab4173da4a65655c501b4460f037c",
-  "teamConfigTree": "c995371258c5838ba1870c79dccf5bd5131f60ca",
+  "head": "0951008c141837048c411d5eba8dd0f31a652ed9",
   "command": "env -u NODE_ENV npx -y -p node@24 -- bun run test:team-config",
   "node": "v24.24.0",
   "exit": 0,
   "minutes": 7.3,
   "summary": [
-    " 1347 pass",
+    " 1348 pass",
     " 0 fail",
-    "Ran 1347 tests across 18 files. [436.02s]"
+    "Ran 1348 tests across 18 files. [435.97s]"
   ],
   "failed": []
 }
