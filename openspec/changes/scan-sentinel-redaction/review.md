@@ -4,11 +4,11 @@
 - **Reviewed digest**: a33f96b99cd4e949ffd72e95c57030cf848d579738fa23315428dae354570fb2
 - **Depth**: risky
 - **Reviewer**: plan-reviewer, PlanReviewAR2, PlanReviewBR2
-- **Verifier**: blocker-verifier, none
-- **Models**: PlanReviewAR2 openai-codex/gpt-6.2-sol, PlanReviewBR2 openai-codex/gpt-6.2-sol
+- **Verifier**: blocker-verifier, BlockerTriageR2
+- **Models**: PlanReviewAR2 openai-codex/gpt-6.2-sol, PlanReviewBR2 openai-codex/gpt-6.2-sol, BlockerTriageR2 openai-codex/gpt-6.2-sol
 - **Round**: 2
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: exhaustion
 - **Override**: none
 
 ## Blockers
@@ -20,14 +20,14 @@
   - defect: Making an adjacent username eligible in the existing leftmost-first alternation can suppress a password match that starts inside that username, even when the sentinel does not overlap either credential. An evidence filename can then put a previously masked password suffix into the transcript. A subsequent fix cannot remove it from that transcript.
   - evidence: design.md:17,28–32 promises to preserve existing redaction while adding the username exception to the same alternation. team-config/agent/skills/app-qa-drivers/scripts/qa.mjs:388–411 sorts alternatives by length but replaces non-overlapping matches left to right; :543–555 applies that redaction to reported paths. With synthetic sentinel `CANARY`, username `alice@example.test`, password `t-G5bP9!`, and a matching filename `CANARYalice@example.test-G5bP9!.log`, the current scan masks `t-G5bP9!`. D1 makes the earlier username match consume the initial `t`, leaving `-G5bP9!` visible. The sentinel ends before the username starts, so this is not the sentinel-overlap case in gate.md:8.
   - change: For scan output, find credential, token and sentinel spans against the original text so a newly eligible username cannot discard an already protected span. Merge intersecting spans before rendering; keep adjacent markers and do not rescan replacement text. Add a synthetic overlapping-credential regression. Keep file matching and other commands unchanged.
-  - Verifier: not triaged: the verifier has not returned
+  - Verifier: confirmed, blocking true, protected true: Design D1 (design.md:28–32) enables the adjacent username in the same alternation that qa.mjs:388–411 replaces left to right. In the cited path, the newly eligible username consumes the first character of a password the current scan masks in full, leaving the suffix in the stdout path (qa.mjs:554). The sentinel touches but does not overlap the username or password, so gate.md:8 does not accept this regression.
 
 - Finding 2
   - area: CHECK 6 — matching-path stdout proof
   - defect: The only new username-adjacency test exercises the credentials-file diagnostic on stderr and only with the sentinel on the left. An implementation that fixes that diagnostic but retains the existing output redaction for matching paths would pass the planned checks and still print a configured username on stdout. That disclosure would persist in the transcript.
   - evidence: proposal.md:16 explicitly promises protection in matching paths. specs/app-qa-driver/spec.md:44–46 and design.md:71–72 cover a credentials-file folder containing sentinel then username; tasks.md:8 rejects the sentinels-as-passwords variant with just that test. The matching-path guard in design.md:75–76 uses a password, not a username. The current CLI emits the credentials diagnostic at team-config/agent/skills/app-qa-drivers/scripts/qa.mjs:538, then reassigns redaction at :545 before stdout hits at :554.
   - change: Add a CLI case that produces an actual hit whose path contains a username directly beside a sentinel. Assert exact stdout, stderr and exit status; exercise both adjacency directions and reject a broken copy that restores the late redaction assignment only for result paths.
-  - Verifier: not triaged: the verifier has not returned
+  - Verifier: confirmed, blocking true, protected true: The only planned adjacency witness is the credentials diagnostic (design.md:71–72; tasks.md:8). Restoring the old scan-output redaction after that diagnostic (qa.mjs:538–555) would still hide the password and sentinel in the planned matching-path case (design.md:75–76), while exposing an adjacent username in a reported path. F1 adds no matching-path username witness.
 
 ### Scope B (PlanReviewBR2)
 
@@ -36,14 +36,14 @@
   - defect: All planned checks can pass if the new boundary rule masks a username only when it follows the sentinel, or only on stderr. A matching file named with a username immediately before the sentinel could still expose the username on stdout in the agent transcript. That disclosure is not reversible.
   - evidence: `openspec/changes/scan-sentinel-redaction/specs/app-qa-driver/spec.md:6,44–46` applies the rule to both streams, but the only named test uses sentinel-then-username in the credentials diagnostic (`design.md:71–72`). The distinct stdout branches are `team-config/agent/skills/app-qa-drivers/scripts/qa.mjs:554–555`; their planned witnesses have a sentinel alone or a password plus a sentinel (`design.md:75–80`). The existing username path witness has no adjacent sentinel (`team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4308–4321`). F1 adds no such case (`tasks.md:13`).
   - change: Extend task 1.1 with exact-output cases for both adjacency orders in the diagnostic and a token-bearing matching path; exercise the not-scanned path as well. Include the same joined name on a clean file to show the new boundary does not change matching. Update the mutation expectations in 1.2 and cite the results in F1.
-  - Verifier: not triaged: the verifier has not returned
+  - Verifier: confirmed, blocking true, protected true: The requirement covers both streams without restricting adjacency order (spec.md:6), but the named check covers only sentinel-then-username on stderr (design.md:71–72). A rule that works only in that order would pass the planned checks and expose username-then-sentinel in a matching stdout path: the existing username-path test has no adjacent sentinel (qa.test.mjs:4308–4321), and F1 supplies no reverse-order case.
 
 - Finding 4
   - area: Quality / verification — Short value in a binary file
   - defect: The planned proof can stay green if binary matching handles only the first configured account. An ordinary binary artifact containing account 2’s password could then be reported clean, contrary to the explicit scenario. A wrong clean verdict is rerunnable, but any downstream disclosure cannot be undone.
   - evidence: `openspec/changes/scan-sentinel-redaction/specs/app-qa-driver/spec.md:16–18` requires an account 2 password hit, while `design.md:57–58` substitutes a test that writes only account 1’s keys to the override file and scans for its password (`team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4244–4247,4272–4280`). The account 2 witness at `qa.test.mjs:4175–4185` scans text; binary matching builds a separate pattern at `team-config/agent/skills/app-qa-drivers/scripts/qa.mjs:453–459`. F1 only cites the same scenario result (`tasks.md:13`).
   - change: Add a baseline-pass integration test with two configured accounts, a binary file containing only the short username and a second binary file containing only account 2’s password. Assert the exact hit list and exit 1, rerun on the head, and cite both results in the F1 requirement row.
-  - Verifier: not triaged: the verifier has not returned
+  - Verifier: confirmed, blocking true, protected true: The selected binary test loads an override with only account 1's keys and embeds its password (qa.test.mjs:4244–4247,4272–4280); the account 2 witness scans text (qa.test.mjs:4175–4185). A first-account-only regression in the separate binary pattern (qa.mjs:453–459) could therefore report an artifact containing only account 2's password as clean without failing either test. F1 reuses those results rather than exercising the missing case (tasks.md:13).
 
 ## Residuals
 
