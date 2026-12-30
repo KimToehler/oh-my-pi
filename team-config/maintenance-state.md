@@ -27,8 +27,8 @@ Sorted on 2026-12-23 against `797dc243e4` and confirmed by the owner the same da
 
 ## Questions to the owner
 
-- `general.md`: `gate-convergence-help`, trailer-implementation-audit.txt, N1. The spec `gate-convergence-usage` says that `gate-convergence.mjs --help` always prints the usage text unless an unknown option stands next to it. In fact `--help --repo`, with the path after `--repo` forgotten, ends with "argument missing" and exit code 1 (tried on 2026-12-30). Which one should change? (a) The spec: it names the missing value as a second exception and the script stays as it is; that takes a small OpenSpec change. (b) The script: it prints the usage text in that case too; that changes a script of the merge gate, so it needs the merge gate. Recommended: (a), because the error message already names the missing value.
+None.
 
 ## Waiting for the owner
 
-None.
+- `gate-convergence-help-values` (pushed), for `general.md`: `gate-convergence-help`, trailer-implementation-audit.txt, N1. The owner decided on 2026-12-30 that the spec `gate-convergence-usage` changes and the script stays as it is. The branch holds the reviewed OpenSpec change of the same name, no test yet. The item stays in the register until the change is archived. To decide: start the implementation with `/opsx-apply gate-convergence-help-values`.
