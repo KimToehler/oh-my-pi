@@ -19,8 +19,8 @@ A repeating standing answer SHALL authorize only fixes that leave the change's s
 After a second or later REJECT on an F2 fix delta, a goal session SHALL have a completed reply for this REJECT from a model of another vendor (`model-name.mjs --independence` says `cross-provider`) before it amends again, and MAY then amend or simplify inside the change without asking. It SHALL NOT accept the delta, freeze, override a verdict or weaken a requirement on its own: those stay with the owner, whatever the owner's messages say in general.
 
 #### Scenario: Advice before the next amendment
-- **WHEN** `delta` reports the second REJECT on an F2 fix delta in a goal session, a fix inside the change can close the open blocker, and a model of another vendor can be reached
-- **THEN** the session asks the owner nothing, gets a completed reply from a model of another vendor, amends or simplifies the fix, names the advice, the model it ran on, and its own decision in the body of that commit, and dispatches a review of the whole range
+- **WHEN** `delta` reports the second REJECT on an F2 fix delta in a goal session, a fix inside the change can close the open blocker, and an advising run started for this REJECT on a model of another vendor has completed
+- **THEN** the session asks the owner nothing, amends or simplifies the fix, names the advice, the model it ran on, and its own decision in the body of that commit, and dispatches a review of the whole range
 
 #### Scenario: Fix would leave the change
 - **WHEN** `delta` reports the second REJECT in a goal session, and the open blocker can be closed only by changing a requirement of the change
@@ -31,7 +31,7 @@ After a second or later REJECT on an F2 fix delta, a goal session SHALL have a c
 - **THEN** the session counts neither the new reply nor the earlier advice for this REJECT, amends nothing, pauses the goal and asks the owner
 
 #### Scenario: Advice that breaks off
-- **WHEN** `delta` reports the second REJECT in a goal session, and every advising run on a model of another vendor fails after it has produced part of its text
+- **WHEN** `delta` reports the second REJECT in a goal session, and every advising run on a model of another vendor fails after it has produced part of its text, so none has completed
 - **THEN** the session counts none of them as advice, amends nothing, pauses the goal and asks the owner
 
 #### Scenario: Cleanup delta in F3
