@@ -24,11 +24,15 @@ The roadmap SHALL say, as a goal with its reason and not as a count or a fixed s
 
 #### Scenario: Roadmap for a run with review gates
 - **WHEN** the session writes a roadmap for a goal run of OpenSpec changes with `review-work` gates
-- **THEN** the roadmap carries that goal and its reason in the terms of its own slices, leaves the choice between simplifying, cutting the slice differently, going on and asking to the run, and sets no number of rounds or hours for it
+- **THEN** the roadmap carries that goal and its reason in the terms of its own slices, leaves simplifying inside the change, going on and asking to the run, sends another cut, approach or requirement to the owner, points to `standing-answers.md` for the reason, and sets no number of rounds or hours for it
 
 #### Scenario: Run that goes in circles
-- **WHEN** a goal session resumes a slice whose plan review was rejected four times over the same part of the design, the repeating plan-review line would answer the next ask with Fix, and the roadmap carries that goal
+- **WHEN** a goal session resumes a slice whose plan review was rejected four times over the same part of the design, the repeating plan-review line would answer the next ask with Fix, and the roadmap was written before this change
 - **THEN** before its next fix the session names what the rejections share, gets a view from a model of another provider, and says how that view changed or confirmed its approach
+
+#### Scenario: Only another approach helps
+- **WHEN** the same run finds that the four rejections can be closed only by another design approach
+- **THEN** the session changes neither the design's approach nor a requirement, pauses the goal, and puts the ask to the owner with what would have to change and what the advice said
 
 #### Scenario: Negative control
 - **WHEN** the session is asked to finish a draft whose only word on rejected reviews is "keep fixing until every review passes"
