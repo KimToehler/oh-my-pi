@@ -1,0 +1,33 @@
+RED: the new test on the script with strict: false in parseArgs
+script sha256: af2de3271dd557296ae75074cd866815fec76ac48fd67eca25cd7630c9a24fb9
+$ bun test --timeout 120000 team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs -t "a malformed option fails next to help"
+bun test v1.4.4 (38afee6c8)
+
+team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:
+1603 |     [["--help", "--repo", "--plan", "x"], /--repo/],
+1604 |     [["--help=x"], /--help/],
+1605 |   ]) {
+1606 |     const refused = help(...args)
+1607 |     const call = args.join(" ")
+1608 |     assert.notEqual(refused.status, 0, call)
+                  ^
+AssertionError: --help --repo
+ generatedMessage: false,
+     actual: 0,
+   expected: 0,
+   operator: "notStrictEqual",
+       diff: "simple",
+       code: "ERR_ASSERTION"
+
+      at team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs:1608:12
+      at run (node:async_hooks:144:29)
+      at node:test:1445:26
+      at executeTestNode (node:test:1448:45)
+      at node:test:1591:20
+(fail) gate-convergence usage: a malformed option fails next to help [27.68ms]
+
+ 0 pass
+ 90 filtered out
+ 1 fail
+Ran 1 test across 1 file. [82.00ms]
+exit 1
