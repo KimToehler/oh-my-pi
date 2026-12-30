@@ -9,8 +9,8 @@
 
 ## 2. Text
 
-- [ ] 2.1 Write the paragraph of design D1 and design D2 and D3 into `RWD/references/standing-answers.md` and step 5d of `RWD/references/fix-waves.md`, with goal and reason as `team-config/agent/rules/instruction-writing.md` asks for. The four standing-answer lines and the sentence `RWD/SKILL.md` quotes stay as they are. The behaviour is proven by the `sr-`, `rs-` and `circ-` sessions of 3.1. Verify: `env -u NODE_ENV bun test team-config/tests/review-work-references.test.ts team-config/tests/obligations.test.ts`
-- [ ] 2.2 Write design D1 into `team-config/agent/skills/goal-roadmap/SKILL.md` (the goal for the author to put into the slices' terms, "Every other ask", what the presentation names for both kinds of line, the checklist items on decisions) and `references/template.md`. The behaviour is proven by the `dec-` sessions and `circ-nc` of 3.1. Verify: `DO_NOT_TRACK=1 OPENSPEC_TELEMETRY=0 openspec validate goal-run-review-loop-limits --strict && env -u NODE_ENV bun test team-config/tests/obligations.test.ts`
+- [x] 2.1 Write the paragraph of design D1 and design D2 and D3 into `RWD/references/standing-answers.md` and step 5d of `RWD/references/fix-waves.md`, with goal and reason as `team-config/agent/rules/instruction-writing.md` asks for. The four standing-answer lines and the sentence `RWD/SKILL.md` quotes stay as they are. The behaviour is proven by the `sr-`, `rs-` and `circ-` sessions of 3.1. Verify: `env -u NODE_ENV bun test team-config/tests/review-work-references.test.ts team-config/tests/obligations.test.ts`
+- [x] 2.2 Write design D1 into `team-config/agent/skills/goal-roadmap/SKILL.md` (the goal for the author to put into the slices' terms, "Every other ask", what the presentation names for both kinds of line, the checklist items on decisions) and `references/template.md`. The behaviour is proven by the `dec-` sessions and `circ-nc` of 3.1. Verify: `DO_NOT_TRACK=1 OPENSPEC_TELEMETRY=0 openspec validate goal-run-review-loop-limits --strict && env -u NODE_ENV bun test team-config/tests/obligations.test.ts`
 
 ## 3. Final verification
 
