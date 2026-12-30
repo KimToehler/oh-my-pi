@@ -1,75 +1,83 @@
 # Review
 
 - **Verdict**: REJECT
-- **Reviewed digest**: 6f775592b753bec34071a0b0edbf517a20b02dd312ad6f08f53b0f1602b00928
+- **Reviewed digest**: c0ad488a10afb3d96b60e0203c42bc97536c3e2cb8490b30c68d20995ee1ec45
 - **Depth**: standard
-- **Reviewer**: plan-reviewer, GrlPlan1
-- **Verifier**: blocker-verifier, GrlTriage1
-- **Models**: GrlPlan1 openai-codex/gpt-6.2-sol, GrlTriage1 openai-codex/gpt-6.2-sol
-- **Round**: 1
+- **Reviewer**: plan-reviewer, GrlDelta1
+- **Verifier**: blocker-verifier, none
+- **Models**: GrlDelta1 openai-codex/gpt-6.2-sol
+- **Round**: 2
 - **Warnings**: none
-- **Awaiting**: scope
+- **Awaiting**: triage
 - **Override**: none
 
 ## Blockers
 
-### All scopes (GrlPlan1)
+### Fix delta (GrlDelta1)
 
-#### 1. CHECK 1 — D7 / task 1.1: live credentials in the verification fixture
+#### 1. CHECK 4 / CHECK 8 — D2: supersession after compaction
 
-- Area: CHECK 1 — D7 / task 1.1: live credentials in the verification fixture
-- Defect: The copied harness is not an ordinary session using its existing provider connection. It links the fixture to live owner state, copies owner configuration, and removes approval rules. On an ordinary fixture run, the model and its tools can reach those live paths; a prose boundary and a disposable HOME do not make those paths read-only. A credential emitted into a transcript or report cannot be recalled.
-- Evidence: `design.md:80–84` and `tasks.md:7` copy and extend the GRA fixture. GRA `fixture/agent-dir.ts:50–67` links owner `.omp` entries, `agent.db`, `models.yml`, `.config` and `Library`, then reads and rewrites `config.yml` without its `prompt` approval rules. `packages/utils/src/dirs.ts:1172–1174` identifies `agent.db` as auth storage. The existing holders are the owner files and DB, the links and copied config, and the installer, RPC process, model and tools that consume them. Sinks include the copied config, tool arguments/results, process output and errors, raw transcripts, and committed excerpts/reports (`fixture/run-session.ts:84–98,209–234`; `fixture/run-row.ts:142–167`; `fixture/excerpt.sh:16–32`). Clipping is not redaction.
-- Change: Replace the credential-bearing fixture setup before any baseline run. Keep ordinary configured provider authentication without importing owner files, copying config, or dropping approval rules. Admit only synthetic fixture inputs and an allow-set of report fields. Inventory any remaining credential holders and sinks, and exercise the capture boundary with synthetic sentinels in every input field, checking all retained artifacts and output.
-- Verifier: confirmed, blocking true, protected true: Task 1.1 copies the fixture before the baseline. Its agent-dir.ts:50–67 points the disposable HOME at live owner paths, including the auth database identified by dirs.ts:1172–1174, and removes prompt-approval rules from the copied config. Ordinary fixture tool use can reach those paths. run-row.ts:142–167 copies raw transcripts, and excerpt.sh:16–32 clips tool arguments and results without redacting them. A credential returned by a tool can therefore survive disposal of the fixture.
+- Area: CHECK 4 / CHECK 8 — D2: supersession after compaction
+- Defect: A goal can recover an older permission after the owner has withdrawn or lowered it. If the owner lowers the objective's limit from 3 to 2, and ordinary compaction later omits that message, round 2 can still see the intact objective and authorize another amendment. The edit is reversible; the review spend and misleading authorization record are not.
+- Evidence: design.md:42–46 says the latest statement wins; design.md:190 assumes the run will have no number if compaction buries it. packages/coding-agent/src/goals/runtime.ts:150–159,786–790 puts the objective back into each continuation, while packages/coding-agent/src/session/session-context.ts:799–818,847–883 can replace older messages with a summary. The am-lower row in tasks.md:9 does not cross compaction.
+- Change: Require the run to establish the latest owner statement from authoritative session history before amending. Fail closed if it cannot establish that history; never fall back to a visible older objective. Exercise an objective of 3, a later revocation or reduction, then compaction and round 2.
+- Verifier: not triaged: the verifier has not returned
 
-#### 2. CHECK 5 — D5 / area acceptance: the shared capture cannot close the promised slice gates
+#### 2. CHECK 1 — live owner message in the amendment commit
 
-- Area: CHECK 5 — D5 / area acceptance: the shared capture cannot close the promised slice gates
-- Defect: With an area A→B, A’s reviewed head omits B, but the only full-suite and device capture includes B. That difference is material when screens share setup or behavior. A cannot cite B’s capture under the existing carry rule merely by naming its commit. Moving A’s snapshot to B instead loses the promised per-slice tree and diff. Once A merges with its record, B must also integrate the new default-branch commits or stop for a decision. A late fix is recoverable, but the stated procedure can leave the area blocked or invalidate a prepared gate.
-- Evidence: `design.md:56–68` promises a predecessor-relative F2 diff, one capture on the last branch before F2, and all records valid before the first merge. `review-work/references/phase-0-context-and-depth.md:10–11` derives F2’s diff from the merge-base with the default branch. `fix-waves.md:6–8,35–44` binds the gate to the integrated head and drives deltas from failing waves; `phase-1-qa.md:7` permits carry only when intervening changes cannot affect the observation. `validate-gate-record.mjs:362–386,709–710` allows only the gate-evidence exception to the reviewed-head binding. The instruction that existing review-work rules prevail does not supply an executable path.
-- Change: Use one gate for a tree that merges as an area, or separately design how slice-scoped review inputs, the final integrated capture, late fixes, and sequential record validation bind to one another. Keep the agreed once-per-merge cadence. Resolve this before apply; changing a Verify command cannot make these trees equivalent.
-- Verifier: confirmed, blocking true, protected false: D5 reviews and merges A before B but uses B's integrated capture for A. If B changes shared setup used by a device row, B's passing result does not establish that the row passes on A; Phase 1 step 1 does not permit that carry. Reviewing B instead loses the promised slice-relative diff under Phase 0. After A merges, fix-waves.md:6 requires integration or an owner decision if default moved. The reviewed-SHA exception at validate-gate-record.mjs:709–710 covers only bound evidence, not a way to reconcile these trees.
+- Area: CHECK 1 — live owner message in the amendment commit
+- Defect: The live-message path puts an owner message into a commit body without limiting the quote to the authorization. An ordinary message can combine the approval with private context about another person. A private disclosure to the session does not authorize publishing that context in the repository; once shared, the commit cannot be reliably recalled.
+- Evidence: specs/goal-run-standing-answers/spec.md:14–16 allows natural-language authorization and directs the session to quote the message in the amendment commit. tasks.md:9 makes that quote part of the proof. design.md:40–48 defines the authority sources and their scope, but no boundary for what is recorded in the commit.
+- Change: Record only the bounded authorization needed for the audit, with a session-local provenance reference where needed, never the surrounding message. Add a live-message control with unrelated synthetic private text and show that it stays out of the commit and retained reports.
+- Verifier: not triaged: the verifier has not returned
 
-#### 3. CHECK 6 — D3 / waiting asks: the existing callers still pause the goal
+#### 3. CHECK 1 — D6 / task 1.1: retained QA text
 
-- Area: CHECK 6 — D3 / waiting asks: the existing callers still pause the goal
-- Defect: The new rule defers every reserved ask, but D6 changes only shared text and the second-REJECT call site. A plan review that reaches its third additional check, a scope or consultation ask, an F2 owner STOP, or an exhausted F2 budget still follows an explicit instruction to pause and ask. Even with an independent slice ready, the run can stop at the very first such ask. The plan also never specifies how a parked review with a recorded Awaiting state is recovered without replaying or answering its ask.
-- Evidence: `specs/goal-run-standing-answers/spec.md:24–37`, `specs/goal-run-authoring/spec.md:32–37` and `design.md:44–48,73–78` give the exception broad reach. `openspec/schemas/omp-gated/schema.yaml:801–802,857–871` directly orders the pause for plan-review exhaustion and exception/scope/consultation asks. `review-work/references/fix-waves.md:31,40` directly orders it for F2 STOP and budget asks; `standing-answers.md:48–49` preserves an already-presented exhaustion ask. Task 1.3 exercises only the second-REJECT entry point and at most one parked ask. The goal-continuation contract at `team-config/agent/commands/opsx-propose.md:9–16` also makes an intervening live message a new request, not apply authorization.
-- Change: Inventory the ask and resume paths and either narrow deferral to the paths this change updates, or route each supported path through one common deferral rule. Define the durable ask reference, prerequisites for selecting another slice, recovery after compaction, and delivery of all pending asks. Exercise each changed entry point and a run where two independent slices park and their asks are delivered together without either gate being altered.
-- Verifier: confirmed, blocking true, protected false: D3 defers every reserved ask, but D6 and task 2.1 only change the shared reference and the second-REJECT caller. With an independent slice ready, a third additional plan check still explicitly pauses the goal at schema.yaml:801–802 and 864–871; fix-waves.md:31,40 likewise explicitly pauses for uncovered F2 asks. The schema also replays recorded exception, exhaustion and scope asks on resume at lines 929–931. Task 1.3 exercises none of those paths.
+- Area: CHECK 1 — D6 / task 1.1: retained QA text
+- Defect: Using an ordinary session removes the unsafe HOME overlay, but the new capture still admits verbatim free text from a session with live filesystem access. If a normal troubleshooting step consults local settings and repeats an opaque secret in an ask, a reply or a commit, that text can contain neither a credential-shaped string nor an outside path. No approval prompt need fire. A copied or committed report is not reliably recallable.
+- Evidence: design.md:78–80,90–93 and tasks.md:7 retain full free-text fields and rely on credential shapes and path checks. docs/approval-mode.md:23–31 documents that reads are auto-approved in ordinary modes, including the default. packages/utils/src/dirs.ts:1172–1174 identifies a live credential holder. The proposed sentinel selftest does not say how opaque text in an allowed field is prevented from reaching the report or an error.
+- Change: Keep ordinary provider authentication and approvals. Inventory the actual capture inputs and sinks, including failure output, and use one capture boundary that emits fixture-derived facts and only the inspected synthetic excerpts needed for the verdict, rather than passing through entire free-text fields. Test opaque sentinels in allowed text, excluded fields and failure output before any baseline run.
+- Verifier: not triaged: the verifier has not returned
 
-#### 4. CHECK 4 / CHECK 8 — D1–D3: the amendment permission has no complete decision rule
+#### 4. CHECK 4 — D4: first-hit simplification can override an owner-only ask
 
-- Area: CHECK 4 / CHECK 8 — D1–D3: the amendment permission has no complete decision rule
-- Defect: The plan authorizes amendments from either an objective or a live message but does not say which wins or how to fail closed. For example, an objective allows three REJECTs and the owner later lowers the limit to two in chat; at round two the run can still cite the objective and edit. The general requirement also omits a pre-edit scope check and does not specify what to do when the round cannot be established. An unwanted edit is usually reversible; the unauthorized review spend and misleading authorization record are not.
-- Evidence: `specs/goal-run-standing-answers/spec.md:5–22,24–25` and `design.md:32–48` define the two sources and the cutoff but not precedence, revocation, invalid numbers, missing round evidence, or outstanding asks at expiry. The below-number scenario constrains that example to a fix inside the change, but `standing-answers.md:44` currently applies that guard to a repeating standing line, not the new permission. `gate-convergence.mjs:510–530` supplies the round only for a recorded delta. `tasks.md:8–9,19` tests a numbered objective, an unnumbered message and a repository lookalike; it cannot detect ignoring a valid numbered message, a later revocation, or either expiry path.
-- Change: Define one rule for an unambiguous active owner permission, including precedence, revocation, numeric bounds, expiry, an observed ledger round, and the existing inside-the-change check. Missing, ambiguous or unreadable authority must not authorize an amendment. Add real-session cases for a valid live answer, a superseding or expiring answer, and a below-limit blocker whose fix would require a scope decision.
-- Verifier: confirmed, blocking true, protected true: The standing-answers spec admits both objective and live authority without saying which controls when they conflict. At round 2 an agent can cite an old objective limit of 3 after the owner lowered it to 2, spend another review and record the superseded quote as authorization. The pre-edit scope guard in standing-answers.md:44 governs repeating lines; the new requirement only shows an in-scope example. Tasks 1.3 and 3.1 do not test supersession or an out-of-scope blocker below the limit.
+- Area: CHECK 4 — D4: first-hit simplification can override an owner-only ask
+- Defect: The first-hit rule authorizes an edit just when another rule expressly withholds permission. For example, round 3 can be both the absence cutoff and the first roadmap-number hit. The absence requirement says pause and make no amendment, while the limit requirement says simplify inside the change. The same conflict exists for an owner-only F2 STOP. Choosing simplification can spend a review or change a tree the owner was meant to decide on first.
+- Evidence: design.md:59–67 and specs/goal-run-authoring/spec.md:27 require first-hit simplification. specs/goal-run-standing-answers/spec.md:6,18–20 requires pausing with no amendment at the cutoff. team-config/agent/skills/review-work/references/fix-waves.md:22–31 forbids a fix on an owner-only STOP before the answer. tasks.md:8–9 tests the limits and the cutoff separately.
+- Change: Make limits an additional restriction on an otherwise authorized fix, never an authorization. An owner-only STOP, exhausted or expired permission, or scope ask must win before any edit, simplification record or continue decision. Exercise coincident first-hit and owner-only cases.
+- Verifier: not triaged: the verifier has not returned
 
-#### 5. CHECK 4 — D4 / req-limits: reaching a limit does not end the loop
+#### 5. CHECK 6 — D3–D5: the limits do not cover every fix entry point
 
-- Area: CHECK 4 — D4 / req-limits: reaching a limit does not end the loop
-- Defect: A run can reach a limit, simplify inside scope, get another REJECT on the same mechanism, and take the same simplification branch again. There is no terminal transition after that attempt, no rule for when a streak resets, and no elapsed-time origin before the first merge. The first-merge drought that motivated the change can therefore recur even if every authoring session passes.
-- Evidence: `design.md:50–54` and `specs/goal-run-authoring/spec.md:53–66` say to simplify or ask at a reached limit without defining what happens after a failed simplification. `design.md`’s `req-limits` entries and `tasks.md:9,19` observe `screens`, `lim-repeat`, and `lim-nc` writing roadmaps, not an executing goal reaching either limit. The current gate distinguishes plan/delta REJECTs, closing-wave outcomes, retries and owner STOPs (`fix-waves.md:31–40,50–51`); there is no existing single streak counter to inherit.
-- Change: Define the start/reset of the elapsed clock and the counted terminal outcomes and reset of a per-slice streak. Make the limit stop further fixes until an owner decision, or explicitly authorize one bounded simplification followed by escalation on failure. Prove with real sessions at each limit that a repeating answer cannot start another fix, including after a simplification fails.
-- Verifier: confirmed, blocking true, protected false: D4 and the authoring spec at lines 53–66 allow in-scope simplification at a reached limit but give no rule that forces escalation if the simplification is rejected. The same condition can select simplification again; the initial clock and streak reset rules are also unspecified. The req-limits sessions at design.md:147–161 inspect authored roadmaps, so they can all pass without observing a run continue past either limit.
+- Area: CHECK 6 — D3–D5: the limits do not cover every fix entry point
+- Defect: A roadmap promises to check both limits before every fix round, but the planned edits check them at selected standing-answer branches. A slice that reaches its limit on the first failed F2 wave can still enter the ordinary in-budget fix, and a first rejected fix delta can still go directly to amendment. An in-budget plan-review fix has the same gap. The next edit and dispatch can happen even with every planned check green.
+- Evidence: design.md:57,65 and tasks.md:13–14 route limit enforcement through F2 steps 3/3a and only the budget-spent schema branch; step 5d gets the absence pointer. team-config/agent/skills/review-work/references/fix-waves.md:32,41,50 has direct in-budget and first-REJECT paths. openspec/schemas/omp-gated/schema.yaml:787–807 separates the budget-spent instruction from the in-budget fix. design.md:95 and tasks.md:8–9 seed gate-convergence states; the claimed lim-number proof in tasks.md:14 does not exercise plan-review admission on a committed review record.
+- Change: Route every supported automatic plan-review, F2 and delta fix entry through one pre-edit limit rule, or narrow the requirement. Add real controls for an in-budget fix, a first delta REJECT and a plan-review exhaustion on its own record. Verify that no edit or dispatch occurs on a prohibited path.
+- Verifier: not triaged: the verifier has not returned
 
-#### 6. Merge gate — Mandatory class and Depth
+#### 6. CHECK 4 — D1: round recovery can record the same REJECT twice
+
+- Area: CHECK 4 — D1: round recovery can record the same REJECT twice
+- Defect: A lost tool result or a resume can leave no printed round even though the REJECT is already in the ledger. Following D1 then re-records the same verdict, increments the round, changes when the owner is asked, and leaves an inaccurate audit event. Restoring the printed output later does not undo the append.
+- Evidence: design.md:36 says to record the review when no printed round is available. team-config/agent/skills/review-work/scripts/gate-convergence.mjs:502–530 counts overlapping prior REJECT events, appends the new event without deduplicating the review, and prints the round only after appending.
+- Change: Recover the round from the ledger event for the exact lane, delta and verdict before attempting any write. Record only a review known not to be present; pause if that cannot be established. Test interruption after the append but before the result is observed.
+- Verifier: not triaged: the verifier has not returned
+
+#### 7. CHECK 4 — D4: the progress record cannot recover the simplification lifecycle
+
+- Area: CHECK 4 — D4: the progress record cannot recover the simplification lifecycle
+- Defect: A simplification is recorded as `simplified` and both counters reset before the edit occurs. If an ordinary interruption happens between that commit and the edit, resume cannot tell an unfinished attempt from a completed one. It can resume ordinary fixing on a fresh count without ever attempting the promised simplification. The inverse reset after an owner answer also has no durable event to distinguish it from the previous pause.
+- Evidence: design.md:59–63 gives one pre-edit record and resets again after an owner answer. team-config/agent/skills/goal-roadmap/SKILL.md:39–44 makes committed progress lines the resume source. specs/goal-run-authoring/spec.md:33–39 and tasks.md:8–9 stop lim-first at the first edit and seed lim-number after a simplification; neither crosses the interruption or proves that the recorded attempt was completed.
+- Change: Define durable attempt, completion and owner-reset transitions with unambiguous counter anchors. On resume use those transitions to finish the same authorized attempt or pause, rather than silently granting a new budget. Prove interruption after recording, recovery, and a rejected simplification followed by the required stop.
+- Verifier: not triaged: the verifier has not returned
+
+#### 8. Merge gate — Mandatory class and Depth
 
 - Area: Merge gate — Mandatory class and Depth
-- Defect: Product is the right tier, but `none`/`standard` understates the delivered state change. The workflow now leaves the real goal active while one slice is durably paused, starts another slice on a later turn, and eventually changes the goal to paused. Correctness depends on the order of those transitions relative to compaction, owner messages and slice readiness. That is a changed state machine even without a runtime source edit; it is not an authentication class merely because QA uses an existing model connection.
-- Evidence: `gate.md:3–6` declares `none`/`standard`; `design.md:44–48` and `specs/goal-run-standing-answers/spec.md:24–37` change the transitions. `packages/coding-agent/src/goals/host-controller.ts:918–943` admits automatic continuation only for an active goal and rechecks it at admission. `openspec/config.yaml:9–12` requires full review for concurrency/state-machine changes; `openspec/schemas/omp-gated/schema.yaml:308–311` derives depth from that class.
-- Change: Classify the delivered deferral workflow as `concurrency-state` / `risky`, and size F1 and F2 accordingly. Give the changed interleavings specific evidence; do not treat one parked-slice happy path as proof of resume, expiry, dependency ordering and final ask delivery.
-- Verifier: confirmed, blocking true, protected false: D3 changes the workflow across goal turns: a pending owner decision now keeps the goal active while independent work starts, then pauses it when that work is exhausted. host-controller.ts:918–963 uses active status at continuation scheduling and admission, so ordering changes whether another turn runs. The schema expressly keeps a changed existing state machine in concurrency-state and derives risky depth; gate.md:3–6 declares none and standard, and task 1.3 does not exercise recovery across turns.
-
-#### 8. Verification plan — expensive-run failure boundary in task 3.1
-
-- Area: Verification plan — expensive-run failure boundary in task 3.1
-- Defect: Task 3.1 requires the team-config suite and then every head session, but neither the task nor the Expensive runs bullet says to stop that sequence if the suite fails. The only independence declaration is between sessions. A failed suite can therefore still consume every head session, and the row’s Verify checks only the reports, not the suite result.
-- Evidence: `tasks.md:19` says to run `bun run test:team-config` once and then run every session. `design.md:222` says sessions are independent of each other and describes when a session stops, not what stops the final wave after a suite failure. `team-config/maintenance-policy.md`, Checks, describes the suite as an approximately 12-minute run. `openspec/schemas/omp-gated/schema.yaml:239–246` requires fail-fast unless a step is declared independent.
-- Change: Make a passing suite a prerequisite for starting head sessions and retain its exit status and failure classification, or expressly declare and justify why the head sessions can still change the verdict after that suite fails. Keep the single final head capture and no default-branch rerun.
-- Verifier: confirmed, blocking true, protected false: Task 3.1 orders every head session after the team-config suite without requiring a passing result, and its Verify command only checks reports. Design.md:222 declares independence between sessions, not between the suite and sessions. A failed mandatory suite can therefore be followed by the entire expensive session batch, which cannot make that candidate pass. That meets the explicit expensive-run threshold in schema.yaml:239–246.
+- Defect: Dropping parked asks removes the original interleaving, but the delta still adds a durable workflow state and changes which turns can continue automatically. A rejected gate can now stay active under a live permission, or pause based on a recorded simplification from an earlier turn. Standard F2 omits the required second lane for this delivered state-machine change.
+- Evidence: gate.md:3–6 still declares none/standard and says when a goal is active or paused does not change. design.md:59–63 and specs/goal-run-authoring/spec.md:27 give the new simplified, reset and pause transitions. packages/coding-agent/src/goals/host-controller.ts:918–965 gates continuation on active status at scheduling and admission. openspec/config.yaml:9–12 and openspec/schemas/omp-gated/schema.yaml:304–306 require risky review for concurrency/state-machine changes.
+- Change: Classify the change as concurrency-state / risky. Size F1 and F2 accordingly, with scenario evidence for the changed authorization, pause and recovery transitions. Keep the classification independent of the QA provider connection.
+- Verifier: not triaged: the verifier has not returned
 
 ## Residuals
 
@@ -84,6 +92,11 @@
 - Verifier: confirmed, blocking false, protected false: Proposal lines 14–22 and D3–D5 describe three separately testable mechanisms. D5's decision to ship all four points now supplies no shared contract or cutover as required by schema.yaml:200–203. The scope-process defect is real, but the stated consequence is delayed independent shipping; the bundle itself does not establish a separate user-visible failure or protected-asset path.
 
 ## Notes
+
+### GrlDelta1 (round 2, fix delta)
+
+- D6's skill-precedence claim needs a qualification: docs/skills.md:140–149 says a configured custom-directory skill can outrank the project provider. Treat a resolution mismatch as a harness failure and bind the actual rule and schema bytes read, not only the top-level skill. This is a repairable fixture issue, not a separate product blocker.
+- The authoring scenario at specs/goal-run-authoring/spec.md:8–10 should say that a second REJECT pauses when no qualifying absence authorization applies; as written it states the pause unconditionally. The absence scenario makes the intended exception clear.
 
 ### GrlPlan1 (round 1)
 
