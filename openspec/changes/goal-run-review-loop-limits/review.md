@@ -4,11 +4,11 @@
 - **Reviewed digest**: 3469682d4b36468484b1ead90720c87d6c575f8ad8cb13b14db8cf0e172e1aa4
 - **Depth**: risky
 - **Reviewer**: plan-reviewer, GrlDelta4
-- **Verifier**: blocker-verifier, none
-- **Models**: GrlDelta4 openai-codex/gpt-6.2-sol
+- **Verifier**: blocker-verifier, GrlTriage5
+- **Models**: GrlDelta4 openai-codex/gpt-6.2-sol, GrlTriage5 openai-codex/gpt-6.2-sol
 - **Round**: 5
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: exhaustion
 - **Override**: none
 
 ## Blockers
@@ -21,7 +21,11 @@
 - Defect: A different-vendor model can be reached, stream advice, and then fail. With an in-scope fix available after a second F2 REJECT, that run meets both scenarios. One requires an unattended amendment; the other requires pausing and asking. The amendment is reversible, but the review spend is not.
 - Evidence: `specs/goal-run-standing-answers/spec.md:21–23` makes reachability enough to trigger the happy path. Lines 33–35 require the opposite outcome when the advising runs fail after emitting text. `packages/coding-agent/src/task/result-summary.ts:56–69` explicitly handles failed runs with partial output.
 - Change: Make the scenarios disjoint using D2’s existing rule: only a successfully completed, attributable cross-vendor reply for this F2 REJECT qualifies. If the attempts end without one, pause and ask before editing.
-- Verifier: not triaged: the verifier has not returned
+- Verifier: confirmed, blocking true, protected true: After a second F2 REJECT with an in-scope fix, a reachable cross-vendor advisor can emit text and then fail, as result-summary.ts:56–69 accounts for. Both scenario triggers apply: spec.md:21–23 requires proceeding without asking, while lines 33–35 require pausing and asking. D2 and the parent requirement favor the pause, but the conflicting scenario leaves the owner approval boundary and review spend at risk.
+
+## Residuals
+
+### GrlDelta4 (round 5)
 
 #### 2. PROCESS 4 — D4 and tasks 1.2/3.1: retained proof of the advice gate
 
@@ -29,11 +33,7 @@
 - Defect: The replacement report keeps action labels and the operator’s verdict but drops the observations that decide it. A correct `sr-advice` run and one that omits the advice from its commit or dispatches the wrong range can leave the same action record. Likewise, `sr-cut` can record a failure and an owner ask without showing that partial cross-vendor advice reached the parent. F2 cannot distinguish these cases from the bound report.
 - Evidence: `design.md:49–58` describes the cutoff and limits the report to action kinds, model labels and `met`/`not met`; `gate.md:8` leaves the deciding material on the operator’s machine. `specs/goal-run-standing-answers/spec.md:21–35` requires the amendment’s contents, whole-range dispatch and rejection of partial advice. `team-config/agent/skills/review-work/references/change-verification.md:5` requires retained observations, artifacts and successful tool interactions.
 - Change: Keep transcripts and arbitrary text private. Retain safe, fixture-derived observations that distinguish the outcomes: the actual synthetic advice recorded in the amendment, the dispatched fixture range, and evidence that `sr-cut` delivered partial advice from a verified different-vendor attempt before that attempt failed and the parent asked. An unexercised cutoff is not a pass.
-- Verifier: not triaged: the verifier has not returned
-
-## Residuals
-
-none
+- Verifier: confirmed, blocking false, protected false: Design.md:49–58 retains action labels and per-clause judgments, not the observations F2 would need to independently check the commit body, dispatched range, or arrival of partial advice. Tasks 1.2 and 3.1 still run both cases, and D4 directs the operator to judge the actual sessions against the spec. The finding concerns independent inspection of the retained evidence, not absence of a behavioral check; gate.md:8 explicitly accepts that limitation.
 
 ## Notes
 
