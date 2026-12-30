@@ -371,6 +371,13 @@ const XML_FORMS = {
 const xmlFlexible = (form) =>
   [...form].map((c) => (XML_FORMS[c] ? `(?:${[c, ...XML_FORMS[c]].map(escapeRegExp).join('|')})` : escapeRegExp(c))).join('');
 
+/** The spellings of a value that are searched, each also XML-escaped by `xmlFlexible`: raw and JSON-escaped. */
+const formsOf = (value) => [...new Set([value, JSON.stringify(value).slice(1, -1)])].filter(Boolean);
+
+/** A username stands alone where neither neighbour is an ASCII letter or digit. */
+const WORD_START = '(?<![A-Za-z0-9])';
+const WORD_END = '(?![A-Za-z0-9])';
+
 /**
  * One pattern for every value raw and JSON-escaped, each also XML-escaped, longest first so a value containing another
  * is replaced whole. A password matches anywhere; a username only where neither neighbour is an ASCII letter or digit,
@@ -380,15 +387,11 @@ const xmlFlexible = (form) =>
 export function credentialPattern({ users, passwords }, encode = (s) => s) {
   const forms = [];
   for (const [values, word] of [[passwords, false], [users, true]]) {
-    for (const v of values) {
-      for (const form of new Set([v, JSON.stringify(v).slice(1, -1)])) if (form) forms.push({ form: encode(form), word });
-    }
+    for (const v of values) for (const form of formsOf(v)) forms.push({ form: encode(form), word });
   }
   if (forms.length === 0) return null;
   forms.sort((a, b) => b.form.length - a.form.length);
-  const alternatives = forms.map(({ form, word }) =>
-    word ? `(?<![A-Za-z0-9])${xmlFlexible(form)}(?![A-Za-z0-9])` : xmlFlexible(form),
-  );
+  const alternatives = forms.map(({ form, word }) => (word ? `${WORD_START}${xmlFlexible(form)}${WORD_END}` : xmlFlexible(form)));
   return new RegExp(alternatives.join('|'), 'g');
 }
 
@@ -404,7 +407,67 @@ const BINARY_TOKEN = /eyJ[A-Za-z0-9_-]{10,}/g;
 /** Compiled once per values object: `say` and the console sink redact every driver line. */
 const patterns = new WeakMap();
 
+/** The start and end of every match, also of matches that overlap each other. */
+function spansOf(pattern, text) {
+  const spans = [];
+  pattern.lastIndex = 0;
+  for (let m = pattern.exec(text); m; m = pattern.exec(text)) {
+    spans.push([m.index, m.index + m[0].length]);
+    pattern.lastIndex = m.index + 1;
+  }
+  return spans;
+}
+
+/** The patterns `redactWithSentinels` needs. A username has one per combination of ends with and without the word boundary. */
+function spanPatterns({ users, passwords, sentinels }) {
+  const sources = (vs) => vs.flatMap(formsOf).map(xmlFlexible);
+  const anywhere = (vs) => sources(vs).map((source) => new RegExp(source, 'g'));
+  return {
+    sentinels: anywhere(sentinels),
+    passwords: anywhere(passwords),
+    users: sources(users).flatMap((source) =>
+      [WORD_START, ''].flatMap((start) =>
+        [WORD_END, ''].map((end) => ({ pattern: new RegExp(start + source + end, 'g'), openStart: !start, openEnd: !end })),
+      ),
+    ),
+  };
+}
+
+/**
+ * Redaction for the scan, which hides its configured sentinels too. Every value is found in the original text and
+ * overlapping finds are replaced together, so no replacement leaves a part of another value readable. A username also
+ * stands alone beside a character of a sentinel: with only the sentinel replaced it would be readable on its own.
+ */
+function redactWithSentinels(text, values) {
+  if (!patterns.has(values)) patterns.set(values, spanPatterns(values));
+  const { sentinels, passwords, users } = patterns.get(values);
+  const hidden = sentinels.flatMap((p) => spansOf(p, text));
+  const inSentinel = (i) => hidden.some(([from, to]) => from <= i && i < to);
+  const spans = [...hidden, ...passwords.flatMap((p) => spansOf(p, text)), ...spansOf(TOKEN, text)];
+  for (const { pattern, openStart, openEnd } of users) {
+    for (const [from, to] of spansOf(pattern, text)) {
+      if ((!openStart || inSentinel(from - 1)) && (!openEnd || inSentinel(to))) spans.push([from, to]);
+    }
+  }
+  spans.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+  const merged = [];
+  for (const [from, to] of spans) {
+    const last = merged.at(-1);
+    if (last && from < last[1]) last[1] = Math.max(last[1], to);
+    else merged.push([from, to]);
+  }
+  let out = '';
+  let end = 0;
+  for (const [from, to] of merged) {
+    out += `${text.slice(end, from)}[redacted]`;
+    end = to;
+  }
+  return out + text.slice(end);
+}
+
+/** Replaces every credential value and token by `[redacted]`; with a `sentinels` list, which only the scan sets, those too. */
 export function redact(text, values) {
+  if (values.sentinels) return redactWithSentinels(text, values);
   if (!patterns.has(values)) patterns.set(values, credentialPattern(values));
   const pattern = patterns.get(values);
   const out = pattern ? text.replace(pattern, '[redacted]') : text;
@@ -520,6 +583,10 @@ function neutralize(file, values) {
 }
 
 function cmdScan(ctx, args) {
+  const sentinels = ctx.config.scan?.sentinels ?? [];
+  // Before the first output, on the values `loadRedaction` left: an unreadable --credentials path can hold those too.
+  // Only the scan hides the sentinels; the flow's sweep and redaction keep the credential values alone.
+  redactValues = { ...redactValues, sentinels };
   const [target] = args.positional;
   if (!target || args.positional.length !== 1) return usage('scan PATH [--credentials FILE]');
   let values = NO_VALUES;
@@ -530,7 +597,7 @@ function cmdScan(ctx, args) {
       return 2;
     }
     values = credentialValues(ctx.config, creds.parsed);
-    redactValues = values;
+    redactValues = { ...values, sentinels };
     if (values.users.length + values.passwords.length === 0) {
       complain(`scan: no configured credential value in ${creds.path}`);
       return 2;
@@ -540,9 +607,6 @@ function cmdScan(ctx, args) {
     complain(`scan: --credentials needs a credentials section in ${ctx.path}`);
     return 2;
   }
-  const sentinels = ctx.config.scan?.sentinels ?? [];
-  // Printed paths hide the sentinels as well; the flow's sweep and redaction keep the credential values alone.
-  redactValues = { users: values.users, passwords: [...values.passwords, ...sentinels] };
   const notScanned = [];
   let hits;
   try {
