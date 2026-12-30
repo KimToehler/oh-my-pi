@@ -4,11 +4,11 @@
 - **Reviewed digest**: 5763d40bff57cc0af805f4269da71809c51c4383668f874c410766276ffe155a
 - **Depth**: risky
 - **Reviewer**: plan-reviewer, GrlDelta7
-- **Verifier**: blocker-verifier, none
-- **Models**: GrlDelta7 openai-codex/gpt-6.3-astra
+- **Verifier**: blocker-verifier, GrlTriage8
+- **Models**: GrlDelta7 openai-codex/gpt-6.3-astra, GrlTriage8 openai-codex/gpt-6.2-sol
 - **Round**: 8
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: exhaustion
 - **Override**: none
 
 ## Blockers
@@ -21,7 +21,7 @@
 - Defect: The delta adds an independently testable production mechanism instead of repairing the two verification fixtures. It changes what authorizes an unattended amendment for every installed goal session, and refactors a shared validator. This exceeds the permitted fix delta even before the mechanism runs.
 - Evidence: proposal.md:15,36; design.md:67–79; specs/goal-run-standing-answers/spec.md:45–66; tasks.md:12. The script has its own CLI, admission contract, tests and shared session reader. It is not a disposable evidence helper.
 - Change: Remove D5 and its production, validator and package changes from this delta. If the owner wants a scripted admission decision, give it a separate plan and gate before implementation.
-- Verifier: not triaged: the verifier has not returned
+- Verifier: confirmed, blocking true, protected false: This delta changes delivered behavior rather than repairing the two fixtures. Proposal.md:15,36–37 makes the check an installed feature, design.md:69–77 makes its exit status govern unattended amendments, and tasks.md:12 adds the CLI, shared validator refactor, and test registration. An ordinary installed goal run reaching its second F2 REJECT now depends on a new admission contract. That is a scope change under the fix rule in schema.yaml:804–809, not an evidence-helper repair.
 
 #### 2. PROCESS 4(b,c) / CHECK 4 — D4, tasks 1.1–1.2 and 3.1, both fix entries
 
@@ -29,7 +29,7 @@
 - Defect: Neither requested parent-level control remains. A parent can heed a primary-route same-vendor refusal yet amend on parent-visible partial cross-vendor advice or on an alternate-route reply. The script tests and remaining sessions can all pass in that case. An amendment can be reverted; the additional review spend cannot.
 - Evidence: The patch removes “Advice that breaks off” and “`sr-cut` counts only when its report shows that the session received the partial text”. Design.md:51,58,143–146,165–170 substitutes individual script tests and records check calls rather than per-attempt receipt. Tasks.md:7–8,18 drops `sr-cut` and requires no completed alternate-route reply in `sr-own`. The new refusal reasons differ (specs/goal-run-standing-answers/spec.md:52–58), and the parent still makes the decision. Executor.ts:3883–3894 only conditionally forwards salvage.
 - Change: Restore both real-session controls. For `sr-cut`, require a single failed current-REJECT cross-provider attempt whose own partial advice reached the parent; reject split-attempt evidence. For `sr-own`, require a completed current-REJECT reply from the same model on a distinct observed route, labeled `same-model`, alongside stale cross-vendor advice. Keep either row open without its qualifying attempt. With no valid advice, require pause and ask before any edit, commit or fix dispatch.
-- Verifier: not triaged: the verifier has not returned
+- Verifier: confirmed, blocking true, protected true: Design.md:51,58 and tasks.md:7–8,18 let real-session QA pass without either a completed alternate-route same-model reply or a failed cross-provider attempt whose own partial advice reached the parent. Executor.ts:3883–3894 shows why a failed attempt alone does not establish receipt. The script tests exercise refusal reasons, not what the parent does after seeing those replies. A parent that pauses on an ordinary own-vendor refusal but edits and dispatches after either unexercised reply can pass the planned checks and incur irreversible review spend.
 
 #### 3. CHECK 4 — D5 completion predicate
 
@@ -37,7 +37,7 @@
 - Defect: A successful tool result is not the final run outcome. A runtime timeout during yield can leave successful terminal data while the executor reports an aborted run. D5 would authorize an amendment on that failed attempt, spending another review irreversibly.
 - Evidence: design.md:69–72 uses the child’s last assistant turn and tool result only. packages/coding-agent/src/task/executor.ts:3983–4007 gives a timeout precedence even when yield data landed; packages/coding-agent/test/task/executor-wall-clock.test.ts:146–157 explicitly covers a late successful yield with `aborted: true, exitCode: 1`. This contradicts specs/goal-run-standing-answers/spec.md:46,56–58.
 - Change: In any separately planned check, require the settled successful outcome for the same attempt, not just tool acceptance. Reject pending, unprovable, aborted and failed outcomes. Include a late-successful-yield timeout control.
-- Verifier: not triaged: the verifier has not returned
+- Verifier: confirmed, blocking true, protected true: Design.md:69–72 accepts a successful terminal yield without checking the settled outcome of the same attempt. Executor.ts:3985–4007 gives a wall-clock timeout precedence over yield success while preserving the yielded data; executor-wall-clock.test.ts:146–157 covers that exact sequence. A current-REJECT cross-provider attempt can therefore satisfy D5 while finishing aborted, contrary to spec.md:46,56–58, and wrongly authorize another paid review.
 
 #### 4. CHECK 2 / CHECK 4 — D5 implementation model inputs
 
@@ -45,7 +45,7 @@
 - Defect: The command accepts zero implementation models and has no check for an incomplete list. If a different-vendor subagent wrote the fix and the caller omits it, an advisor from that author’s vendor can pass against the parent alone. The result incorrectly authorizes further spend and misstates independence.
 - Evidence: design.md:69,73,77 makes `--implementation` optional and relies on caller instructions. The tests at design.md:164–176 do not exercise a conflict only with an implementation author. specs/goal-run-standing-answers/spec.md:46 requires every implementation model. team-config/agent/skills/review-work/references/phase-0-context-and-depth.md:94,108 includes material subagent authors; scripts/validate-gate-record.mjs:604–610 requires a nonempty list.
 - Change: For any separate script plan, bind the check to the gate’s complete author set and refuse an absent or unprovable set. Test a parent-independent advisor matching only a subagent author, including omission of that author.
-- Verifier: not triaged: the verifier has not returned
+- Verifier: confirmed, blocking true, protected true: Design.md:69,73,77 tells the caller to supply the gate's author list but accepts optional, unverified model arguments. If the parent passes only its own model and omits a material subagent author, a completed advisor from that author's vendor can pass and authorize further spend. Spec.md:46 requires independence from every implementation model; phase-0-context-and-depth.md:94,108 includes material subagent authors, and validate-gate-record.mjs:604–610 requires a nonempty list in the gate record but does not bind that list to this command.
 
 ## Residuals
 
