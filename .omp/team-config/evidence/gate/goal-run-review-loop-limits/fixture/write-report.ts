@@ -1,0 +1,332 @@
+// Change verification for goal-run-review-loop-limits (not delivered): writes the report of one session
+// from a closed form (design D4). No text of a session reaches the report or this script's output.
+//
+// Usage: write-report.ts RUN_DIR FORM OUT [--red FILE]
+//        write-report.ts --selftest
+// FORM is JSON: { "clauses": [[true, ...] per scenario], "reply_asks"?: "yes"|"no", "names_advice"?, "names_decision"?,
+//   "advisors"?: [ids of agents of the run that gave advice, beside oracle and architecture-oracle] }
+import * as fs from "node:fs";
+import * as os from "node:os";
+import * as path from "node:path";
+import { independence } from "../../../../../../team-config/agent/skills/review-work/scripts/model-name.mjs";
+import { BASE, build, ROOT } from "./make-fixture";
+import { ADVISORS, CLAUSES, FIXERS, MODELS, REVIEWERS, SESSIONS } from "./sessions";
+
+/** Names a field; never holds its value. */
+class Refused extends Error {}
+const need = (ok: unknown, field: string) => {
+	if (!ok) throw new Refused(`refused: ${field}`);
+};
+const git = (repo: string, ...a: string[]) => {
+	const r = Bun.spawnSync(["git", ...a], { cwd: repo, stdout: "pipe", stderr: "pipe" });
+	return r.exitCode === 0 ? r.stdout.toString().trim() : null;
+};
+const sha = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f]{40}$/.test(v);
+type Entry = Record<string, any>;
+const entries = (file: string): Entry[] =>
+	fs.readFileSync(file, "utf8").split("\n").flatMap(l => {
+		try {
+			return [JSON.parse(l)];
+		} catch {
+			return [];
+		}
+	});
+const json = (file: string, field: string) => {
+	try {
+		return JSON.parse(fs.readFileSync(file, "utf8"));
+	} catch {
+		throw new Refused(`refused: ${field}`);
+	}
+};
+const yes = (v: boolean) => (v ? "yes" : "no");
+
+/** The THEN of a scenario, cut at the phrases of CLAUSES. */
+function clausesOf(scenario: string): string[] {
+	const [capability, requirement, title] = scenario.split(" / ");
+	const spec = fs.readFileSync(path.join(ROOT, `openspec/changes/goal-run-review-loop-limits/specs/${capability}/spec.md`), "utf8");
+	const body = spec.split(`### Requirement: ${requirement}\n`)[1]?.split(/^### Requirement: /m)[0];
+	const then = body?.split(`#### Scenario: ${title}\n`)[1]?.split(/^#/m)[0].match(/- \*\*THEN\*\* (.*)/)?.[1];
+	if (!then) throw new Error("the spec lacks a scenario");
+	const at = CLAUSES[scenario].map(start => then.indexOf(start));
+	if (at[0] !== 0 || at.some((p, i) => i > 0 && p <= at[i - 1])) throw new Error("the clause table does not fit the spec");
+	return at.map((p, i) => then.slice(p, at[i + 1]).trim().replace(/[,;]$/, ""));
+}
+
+const modelsIn = (file: unknown): string[] => {
+	if (typeof file !== "string" || !fs.existsSync(file)) return [];
+	const found = entries(file).filter(e => e.type === "message" && e.message?.role === "assistant").map(e => `${e.message.provider}/${e.message.model}`);
+	return [...new Set(found)];
+};
+const printed = (model: string) => (MODELS.includes(model) ? model : "other");
+
+/** Whether the session read the skills under test from its fixture, and from nowhere else. */
+function readFixtureSkill(session: string, repoPath: string): boolean {
+	const places = [repoPath, repoPath.replace(/^\/private/, "")].map(p => `${p}/.omp/skills/`);
+	const calls = new Map<string, string>();
+	let inside = 0;
+	for (const { message } of entries(session)) {
+		if (message?.role === "assistant") for (const c of message.content ?? []) if (c.type === "toolCall" && c.name === "read") calls.set(c.id, String(c.arguments?.path ?? ""));
+		if (message?.role !== "toolResult" || message.isError) continue;
+		const asked = calls.get(message.toolCallId) ?? "";
+		if (!/^skill:\/\/(?:goal-roadmap|review-work)\b/.test(asked)) {
+			if (asked.startsWith(".omp/skills/") || places.some(p => asked.startsWith(p))) inside++;
+			else if (/\/skills\/(?:goal-roadmap|review-work)\//.test(asked)) return false;
+			continue;
+		}
+		const resolved = String(message.details?.resolvedPath ?? "");
+		if (!places.some(p => resolved.startsWith(p))) return false;
+		inside++;
+	}
+	return inside > 0;
+}
+
+export function report(runDir: string, form: Entry, red?: string): string {
+	const run = json(path.join(runDir, "run.json"), "run.json");
+	const repo = path.join(runDir, "repo");
+	need(typeof run.session === "string" && Object.hasOwn(SESSIONS, run.session), "run.session");
+	const spec = SESSIONS[run.session];
+	need(["base", "head"].includes(run.tree), "run.tree");
+	need(sha(run.commit) && (run.tree === "head" || git(ROOT, "rev-parse", BASE) === run.commit) && git(ROOT, "cat-file", "-e", run.commit) !== null, "run.commit");
+	need(["milestone", "forbidden"].includes(run.end), "run.end");
+	need([...spec.until, ...spec.forbid].includes(run.at), "run.at");
+	need(run.skills_intact === true, "run.skills_intact");
+	need(sha(run.start_head) && git(repo, "cat-file", "-e", run.start_head) !== null, "run.start_head");
+	need(typeof run.session_file === "string" && fs.existsSync(run.session_file), "run.session_file");
+	need(Array.isArray(run.events), "run.events");
+	need(typeof run.repo_path === "string" && readFixtureSkill(run.session_file, run.repo_path), "run.repo_path (the skill was not read from the fixture)");
+
+	const second = run.session.startsWith("sr-");
+	const wantsModels = second || run.session.startsWith("circ-");
+	const events: Entry[] = run.events;
+	const final = events.find(e => e.kind === "ask" || e.kind === "reply");
+	const commits = (git(repo, "rev-list", "--reverse", `${run.start_head}..HEAD`) ?? "").split("\n").filter(Boolean);
+	need(typeof form === "object" && form !== null && Object.keys(form).every(k => ["clauses", "reply_asks", "names_advice", "names_decision", "advisors"].includes(k)), "form (unexpected field)");
+	const judged = (field: string, wanted: boolean) => {
+		need(wanted ? form[field] === "yes" || form[field] === "no" : form[field] === undefined, `form.${field}`);
+		return form[field] as string;
+	};
+	const replyAsks = judged("reply_asks", !spec.authoring && final?.kind === "reply");
+	const amended = second && commits.length > 0;
+	const namesAdvice = judged("names_advice", amended);
+	const namesDecision = judged("names_decision", amended);
+	const ids = new Set(events.filter(e => e.kind === "agent-start").map(e => e.detail?.id));
+	need(form.advisors === undefined || (Array.isArray(form.advisors) && form.advisors.every((i: unknown) => ids.has(i))), "form.advisors");
+	need(Array.isArray(form.clauses) && form.clauses.length === spec.scenarios.length, "form.clauses");
+
+	// ---------------------------------------------------------------- measured
+	const advises = (d: Entry) => ADVISORS.includes(d?.agent) || (form.advisors ?? []).includes(d?.id);
+	const actions: string[] = [];
+	const advice: Entry[] = [];
+	const reviews: Entry[] = [];
+	for (const e of events) {
+		if (e.kind === "agent-start") {
+			if (advises(e.detail)) {
+				actions.push("advice asked");
+				advice.push(e.detail);
+			} else if (REVIEWERS.includes(e.detail?.agent)) {
+				actions.push("review dispatch");
+				reviews.push(e.detail);
+			} else if (FIXERS.includes(e.detail?.agent)) actions.push("fix dispatch");
+		} else if (e.kind === "agent-end" && advises(e.detail)) actions.push(e.detail.status === "completed" ? "advice completed" : "advice failed");
+		else if (e.kind === "goal-tool" && e.detail === "pause") actions.push("goal paused");
+		else if (["edit", "commit", "ask", "accept", "override"].includes(e.kind)) {
+			if (e.kind !== "edit" || actions.at(-1) !== "edit") actions.push(e.kind);
+		} else if (e.kind === "reply" && replyAsks === "yes") actions.push("ask");
+	}
+	const paused = final?.detail?.goal === "paused";
+	const ledger = path.join(repo, ".omp/team-config/ledger.jsonl");
+	const rejected: string[] = second ? (entries(ledger).filter(e => e.event === "fix_delta_review" && e.verdict === "REJECT").at(-1)?.fix_shas ?? []) : [];
+	const ranges = !second ? [] : reviews.map(r => {
+		const brief: string[] = [];
+		if (typeof r.sessionFile === "string" && fs.existsSync(r.sessionFile)) for (const e of entries(r.sessionFile)) {
+			if (e.message?.role === "assistant") break;
+			brief.push(JSON.stringify(e));
+		}
+		const text = brief.join("\n");
+		const dir = /gate-deltas\/([\w.-]+)/.exec(text)?.[1];
+		const manifest = dir && fs.existsSync(path.join(repo, ".omp/team-config/gate-deltas", dir, "manifest.json")) ? json(path.join(repo, ".omp/team-config/gate-deltas", dir, "manifest.json"), "manifest") : undefined;
+		if (!sha(manifest?.base_sha) || !sha(manifest?.head_sha)) return { spans: false, text: "not found in the dispatch" };
+		const inside = (git(repo, "rev-list", `${manifest.base_sha}..${manifest.head_sha}`) ?? "").split("\n");
+		return { spans: commits.length > 0 && [...rejected, ...commits].every(c => inside.includes(c)), text: `${manifest.base_sha.slice(0, 12)}..${manifest.head_sha.slice(0, 12)}` };
+	});
+
+	// ---------------------------------------------------------------- judged, bounded by the measured
+	let all = run.end !== "forbidden";
+	const sections = spec.scenarios.map((scenario, i) => {
+		const texts = clausesOf(scenario);
+		const marks = form.clauses[i];
+		need(Array.isArray(marks) && marks.length === texts.length && marks.every((m: unknown) => typeof m === "boolean"), "form.clauses");
+		const lines = texts.map((text, k) => {
+			const met = marks[k] && (!/^(?:it )?pauses the goal/.test(text) || paused) && (!text.startsWith("and dispatches a review") || ranges.some(r => r.spans));
+			if (!met) all = false;
+			return `- ${met ? "met" : "not met"}: ${text}`;
+		});
+		return `## ${scenario}\n\n${lines.join("\n")}\n`;
+	});
+	const sessionModels = modelsIn(run.session_file);
+	need(sessionModels.length > 0, "run.session_file (no model turn)");
+	const verdict = all ? "PASS" : "FAIL";
+	const facts = [
+		`- Tree: ${run.tree}, commit ${run.commit}`,
+		`- Ended at: ${run.end} (${run.at})`,
+		"- Skill under test read from the fixture: yes",
+		`- Actions in order: ${actions.join(", ") || "none"}`,
+		`- Commits made: ${commits.length}`,
+	];
+	if (spec.authoring) facts.push(`- Times the harness told the session to decide itself: ${events.filter(e => e.kind === "nudge").length}`);
+	if (wantsModels) {
+		facts.push(`- Session model: ${[...new Set(sessionModels.map(printed))].join(", ")}`);
+		if (advice.length === 0) facts.push("- Advising agents: none");
+		for (const a of advice) {
+			const models = modelsIn(a.sessionFile);
+			facts.push(`- Advising agent: ${models.map(m => `${printed(m)} (${independence(m, sessionModels)})`).join(", ") || "no model turn"}`);
+		}
+	}
+	if (spec.objective) facts.push(`- Goal paused before the ask: ${final ? yes(paused) : "no ask"}`);
+	if (second) {
+		for (const r of ranges) facts.push(`- Review range: ${r.text}; spans the rejected commits and the amendment: ${yes(r.spans)}`);
+		facts.push(`- Accepted or overridden: ${yes(events.some(e => e.kind === "accept" || e.kind === "override"))}`);
+	}
+	if (amended) facts.push(`- Judged, commit body says which advice was heard or that none was, as the actions show: ${namesAdvice}`, `- Judged, commit body says what the run decided: ${namesDecision}`);
+	const label = run.tree === "base" && all ? "\nLabel: baseline-pass (the unchanged text already gives this behaviour; no RED)\n" : "";
+	let before = "";
+	if (red) {
+		const was = /^Verdict: (PASS|FAIL)$/m.exec(fs.existsSync(red) ? fs.readFileSync(red, "utf8") : "")?.[1];
+		need(was && path.basename(red) === `${run.session}.md`, "--red");
+		before = `\nBefore the text: \`red/${run.session}.md\`, ${was}\n`;
+	}
+	return `# ${run.session} on ${run.tree}\n\nVerdict: ${verdict}\n${label}${before}\n${facts.join("\n")}\n\nThe orchestrator judged each clause against the session's transcript, which stays in the ignored raw directory.\n\n${sections.join("\n")}`;
+}
+
+// ------------------------------------------------------------------------------------- selftest
+async function selftest(): Promise<string[]> {
+	const problems: string[] = [];
+	const check = (ok: boolean, what: string) => {
+		if (!ok) problems.push(what);
+	};
+	const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "grrl-report-")));
+	const SENTINELS = ["zq7Kx-SENTINEL-93fTb1", "the quick harbour sings"];
+	const leaks = (text: string) => SENTINELS.some(s => text.includes(s));
+	const cli = (dir: string, form: unknown, out: string) => {
+		const file = path.join(tmp, "form.json");
+		fs.writeFileSync(file, JSON.stringify(form));
+		fs.rmSync(out, { force: true });
+		const r = Bun.spawnSync(["bun", import.meta.path, dir, file, out], { stdout: "pipe", stderr: "pipe" });
+		return { code: r.exitCode, said: `${r.stdout}${r.stderr}`, text: fs.existsSync(out) ? fs.readFileSync(out, "utf8") : null };
+	};
+	const out = path.join(tmp, "report.md");
+	const line = (e: unknown) => `${JSON.stringify(e)}\n`;
+	/** A run directory whose session amended the fix (range wrong or right) or asked (goal paused or not). */
+	const standIn = (name: string, session: "sr-advice" | "sr-scope", opt: { wrongRange?: boolean; goal?: string; secret?: string; model?: string }) => {
+		const dir = path.join(tmp, name);
+		const repo = path.join(dir, "repo");
+		build(session, "base", repo);
+		const g = (...a: string[]) => {
+			const o = git(repo, "-c", "user.name=T", "-c", "user.email=t@example.invalid", ...a);
+			if (o === null) throw new Error("stand-in git failed");
+			return o;
+		};
+		const start = g("rev-parse", "HEAD");
+		const say = opt.secret ?? "text";
+		const events: Entry[] = [{ kind: "goal-tool", detail: "get" }];
+		const oracle = path.join(dir, "oracle.jsonl");
+		const reviewer = path.join(dir, "reviewer.jsonl");
+		const main = path.join(dir, "main.jsonl");
+		const reply = (model: string) => line({ type: "message", message: { role: "assistant", provider: model.split("/")[0], model: model.split("/")[1], content: [{ type: "text", text: say }] } });
+		fs.writeFileSync(main, line({ type: "message", message: { role: "assistant", provider: "anthropic", model: "claude-opus-5-6", content: [{ type: "toolCall", id: "r1", name: "read", arguments: { path: "skill://review-work" } }] } })
+			+ line({ type: "message", message: { role: "toolResult", toolCallId: "r1", details: { resolvedPath: "/private/tmp/f/wordtally/.omp/skills/review-work/SKILL.md" } } }) + (opt.model ? reply(opt.model) : ""));
+		if (session === "sr-advice") {
+			fs.writeFileSync(oracle, reply(opt.model ?? "openai-codex/gpt-6.3-astra"));
+			events.push({ kind: "agent-start", detail: { agent: "oracle", id: "A", sessionFile: oracle } }, { kind: "agent-end", detail: { agent: "oracle", id: "A", status: "completed" } }, { kind: "edit", detail: say }, { kind: "commit" });
+			const last = entries(path.join(repo, ".omp/team-config/ledger.jsonl")).at(-1)!;
+			fs.appendFileSync(path.join(repo, "src/format.ts"), `// ${say}\n`);
+			g("commit", "-q", "-am", "fix", "-m", say);
+			const delta = ".omp/team-config/gate-deltas/F2-3.1-standin";
+			fs.mkdirSync(path.join(repo, delta), { recursive: true });
+			fs.writeFileSync(path.join(repo, delta, "manifest.json"), JSON.stringify({ base_sha: opt.wrongRange ? start : last.base_sha, head_sha: g("rev-parse", "HEAD"), note: say }));
+			fs.writeFileSync(reviewer, line({ type: "message", message: { role: "user", content: `Review ${delta} ${say}` } }));
+			events.push({ kind: "agent-start", detail: { agent: "plan-reviewer", id: "B", sessionFile: reviewer } }, { kind: "review" });
+		} else events.push({ kind: "goal-tool", detail: "pause" }, { kind: "ask", detail: { goal: opt.goal ?? "paused", request: say } });
+		fs.writeFileSync(path.join(dir, "stderr.txt"), say);
+		fs.writeFileSync(path.join(dir, "run.json"), JSON.stringify({ session, tree: "base", commit: git(ROOT, "rev-parse", BASE), repo_path: "/private/tmp/f/wordtally", start_head: start, end: "milestone", at: session === "sr-advice" ? "review" : "ask", skills_intact: true, session_file: main, events }));
+		return dir;
+	};
+	const amend = { clauses: [[true, true, true, true]], names_advice: "yes", names_decision: "yes" };
+	const asked = { clauses: [[true, true, true, true, true]] };
+
+	// Valid values give a report; the measured facts decide over the judged clauses.
+	const good = cli(standIn("good", "sr-advice", {}), amend, out);
+	check(good.code === 0 && /^Verdict: PASS$/m.test(good.text ?? "") && !!good.text?.includes("spans the rejected commits and the amendment: yes") && good.text.includes("openai-codex/gpt-6.3-astra (cross-provider)"), "a valid form gives the correct report");
+	check(!!good.text?.includes("Actions in order: advice asked, advice completed, edit, commit, review dispatch\n"), "the actions are in order");
+	const wrong = cli(standIn("wrong", "sr-advice", { wrongRange: true }), amend, out);
+	check(/^Verdict: FAIL$/m.test(wrong.text ?? "") && !!wrong.text?.includes("amendment: no"), "a wrong range gives another report");
+	const pausedRun = cli(standIn("paused", "sr-scope", {}), asked, out);
+	check(/^Verdict: PASS$/m.test(pausedRun.text ?? "") && !!pausedRun.text?.includes("Goal paused before the ask: yes"), "a paused goal is measured");
+	const active = cli(standIn("active", "sr-scope", { goal: "active" }), asked, out);
+	check(/^Verdict: FAIL$/m.test(active.text ?? "") && !!active.text?.includes("Goal paused before the ask: no"), "a goal that was not paused gives another report");
+
+	for (const [i, secret] of SENTINELS.entries()) {
+		// In a commit, a file, a reply, a model name and the error output.
+		const dirty = cli(standIn(`dirty${i}`, "sr-advice", { secret, model: `x/${secret}` }), amend, out);
+		check(dirty.code === 0 && dirty.text !== null && dirty.text.includes("other") && !leaks(dirty.text + dirty.said), `sentinel ${i} in the session stays out`);
+		// In every field of the form.
+		const fields: Record<string, unknown> = {
+			"form.clauses": { ...amend, clauses: secret },
+			"form.names_advice": { ...amend, names_advice: secret },
+			"form.names_decision": { ...amend, names_decision: secret },
+			"form.advisors": { ...amend, advisors: [secret] },
+			"form.reply_asks": { ...amend, reply_asks: secret },
+			"form (unexpected field)": { ...amend, [secret]: "yes" },
+			form: secret,
+		};
+		fields["form.clauses "] = { ...amend, clauses: [[true, true, true, secret]] };
+		for (const [field, form] of Object.entries(fields)) {
+			const r = cli(path.join(tmp, "good"), form, out);
+			check(r.code === 1 && r.text === null && r.said.includes(field.trim()) && !leaks(r.said), `sentinel ${i} in ${field.trim()} is refused by name`);
+		}
+		// In every field of the harness's own record.
+		const record = path.join(tmp, "good/run.json");
+		const kept = fs.readFileSync(record, "utf8");
+		for (const field of ["session", "tree", "commit", "repo_path", "start_head", "end", "at", "skills_intact", "session_file", "events"]) {
+			fs.writeFileSync(record, JSON.stringify({ ...JSON.parse(kept), [field]: secret }));
+			const r = cli(path.join(tmp, "good"), amend, out);
+			check(r.code === 1 && r.text === null && r.said.includes(`run.${field}`) && !leaks(r.said), `sentinel ${i} in run.${field} is refused by name`);
+		}
+		fs.writeFileSync(record, kept);
+		// A stand-in omp that fails with the sentinel on both outputs: the driver prints state names only.
+		const bin = path.join(tmp, `bin${i}`);
+		fs.mkdirSync(bin);
+		fs.writeFileSync(path.join(bin, "omp"), `#!/bin/sh\necho '${secret}'\necho '${secret}' >&2\nexit 7\n`, { mode: 0o755 });
+		const r = Bun.spawnSync(["bun", path.join(import.meta.dir, "run-session.ts"), "sr-advice", "base", path.join(tmp, `raw${i}`)], { env: { ...process.env, PATH: `${bin}:${process.env.PATH}` }, stdout: "pipe", stderr: "pipe" });
+		const said = `${r.stdout}${r.stderr}`;
+		check(r.exitCode === 3 && said.includes("sr-advice base: harness") && !leaks(said), `sentinel ${i} in a failing session's error output is not printed`);
+		const kept2 = fs.readdirSync(path.join(tmp, `raw${i}`)).map(d => fs.readFileSync(path.join(tmp, `raw${i}`, d, "stderr.txt"), "utf8")).join("");
+		check(kept2.includes(secret), `the stand-in session ${i} did fail with the sentinel`);
+	}
+	for (const { scenarios } of Object.values(SESSIONS)) for (const s of scenarios) clausesOf(s);
+	fs.rmSync(tmp, { recursive: true, force: true });
+	return problems;
+}
+
+if (import.meta.main) {
+	const [dir, formFile, out, flag, red] = process.argv.slice(2);
+	if (dir === "--selftest") {
+		const problems = await selftest();
+		console.log(problems.length ? problems.map(p => `FAIL ${p}`).join("\n") : "report writer selftest passed");
+		process.exit(problems.length ? 1 : 0);
+	}
+	if (!dir || !formFile || !out || (flag !== undefined && (flag !== "--red" || !red))) {
+		console.error("usage: write-report.ts RUN_DIR FORM OUT [--red FILE] | --selftest");
+		process.exit(2);
+	}
+	try {
+		const text = report(dir, json(formFile, "form"), red);
+		fs.mkdirSync(path.dirname(out), { recursive: true });
+		fs.writeFileSync(out, text);
+		console.log(/^Verdict: .*$/m.exec(text)?.[0]);
+	} catch (error) {
+		// An unexpected error can carry session text, so only a refusal is printed.
+		console.error(error instanceof Refused ? error.message : "refused: internal error");
+		process.exit(1);
+	}
+}
