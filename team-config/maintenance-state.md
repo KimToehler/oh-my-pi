@@ -23,10 +23,11 @@ Sorted on 2026-12-23 against `797dc243e4` and confirmed by the owner the same da
 ## Put off
 
 - `install.md`: `plan-architecture-consultation`, trailer-strategic-risk-review.txt, note 1 ("The README promises an interrupted consultation is never paid for twice …"). `team-config/README.md` still says it at the paragraph on the consultation; text only, a run may merge it. The open worktree `consultation-review-hardening` changes the same file. Look again when that worktree is gone.
+- `app-qa.md`: `app-qa-shared-driver`, implementation-audit-trailer.md, N1 (`cmdScan`, see "Fix" above). The fix changes a file of the app QA driver, whose tests run only on macOS. Look again in a run on macOS, which prepares it for the owner.
 
 ## Questions to the owner
 
-None.
+- `general.md`: `gate-convergence-help`, trailer-implementation-audit.txt, N1. The spec `gate-convergence-usage` says that `gate-convergence.mjs --help` always prints the usage text unless an unknown option stands next to it. In fact `--help --repo`, with the path after `--repo` forgotten, ends with "argument missing" and exit code 1 (tried on 2026-12-30). Which one should change? (a) The spec: it names the missing value as a second exception and the script stays as it is; that takes a small OpenSpec change. (b) The script: it prints the usage text in that case too; that changes a script of the merge gate, so it needs the merge gate. Recommended: (a), because the error message already names the missing value.
 
 ## Waiting for the owner
 
