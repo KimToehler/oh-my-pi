@@ -4,7 +4,7 @@
 
 ### Requirement: A blocker after implementation needs lasting harm
 
-After implementation, F2, its fix-delta reviews and an on-demand `integration-review` SHALL block on a finding with a realistic trigger that reaches a protected asset or harms lastingly. A wrong display SHALL be a note, whatever a requirement or the Mandatory class says, when it reaches no protected asset, changes no stored data or entered input, passes by itself or with the next ordinary action, and needs a coincidence. Every reviewer text SHALL carry this threshold.
+After implementation, F2, its fix deltas and `integration-review` SHALL block on realistic, lasting harm and on any path to a protected asset. A wrong display SHALL be a note, whatever a requirement or the Mandatory class says, when it opens no security or privacy path, reaches no protected asset, breaks no contract, keeps nobody from finishing a step, changes no stored data or entered input, passes by itself or with the next ordinary action, and needs a coincidence. Every reviewer text SHALL carry this threshold.
 
 #### Scenario: Rare overlap in the interface
 
@@ -20,6 +20,11 @@ After implementation, F2, its fix-delta reviews and an on-demand `integration-re
 
 - **WHEN** a late answer shows one account the private records of another until the next reload
 - **THEN** it is a blocker, because it reaches a protected asset
+
+#### Scenario: Passing display that blocks a step
+
+- **WHEN** a late answer moves the focus into a hidden overlay, and a keyboard user cannot finish the step until they navigate away
+- **THEN** it is a blocker, although it passes, changes no data and needs a coincidence
 
 #### Scenario: Visible in ordinary use
 
@@ -86,7 +91,7 @@ A commit that only adds or strengthens tests, or repairs QA scripts, fixtures or
 
 ### Requirement: A re-review judges the earlier blockers and the amendment
 
-After a REJECT, the brief for the covering range SHALL carry the earlier verdict's blockers verbatim and the head it judged. The reviewer SHALL judge whether each is resolved and what the commits after that head break. A defect it meets in the older commits SHALL block only when it meets the threshold, and it SHALL NOT search them again for notes. A first review SHALL say that no earlier verdict exists.
+After a REJECT, the brief for the covering range SHALL carry the earlier verdict's blockers verbatim and the head it judged. The reviewer SHALL judge whether each is resolved and what the commits after that head break. A defect it meets in the older commits SHALL block only when it meets the threshold, and it SHALL NOT search them again for notes. Without a usable earlier verdict the brief SHALL say so, and the whole range is read.
 
 #### Scenario: Amendment resolves the blocker
 

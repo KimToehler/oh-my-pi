@@ -25,7 +25,7 @@ The `omp-gated` spec instruction SHALL ask that a requirement about a user inter
 
 ### Requirement: Plan review blocks on a path to harm
 
-When the brief says apply repairs proof commands under a record, a plan-review blocker SHALL need a realistic trigger leading to wrong behaviour for users or API consumers, a broken contract or consumer, a missed goal, a security or privacy path or protected asset, a material behaviour no planned check can fail on, or a redundant full-stack run. A repairable defect in how the plan runs a proof it states, a plan record, task order or wording SHALL be a note. So SHALL a wrong display that reaches no protected asset, changes no stored data or entered input, passes by itself or with the next ordinary action, and needs a coincidence. Reviewer and verifier SHALL agree.
+When the brief says apply repairs proof commands under a record, a plan-review blocker SHALL need a realistic trigger leading to wrong behaviour for users or API consumers, a broken contract or consumer, a missed goal, a security or privacy path or protected asset, a material behaviour no planned check can fail on, or a redundant full-stack run. A repairable defect in how the plan runs a proof it states, a plan record, task order or wording SHALL be a note. So SHALL a wrong display that opens no security or privacy path, reaches no protected asset, breaks no consumer or contract, keeps nobody from finishing a step, changes no stored data or entered input, passes by itself or with the next ordinary action, and needs a coincidence. Reviewer and verifier SHALL agree.
 
 #### Scenario: Verify command that would not run
 
