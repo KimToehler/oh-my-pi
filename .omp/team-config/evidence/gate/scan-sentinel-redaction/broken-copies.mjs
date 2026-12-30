@@ -1,4 +1,4 @@
-// Runs the eighteen tests of this change against broken copies of the driver. Each copy must fail exactly the named
+// Runs the nineteen tests of this change against broken copies of the driver. Each copy must fail exactly the named
 // tests, each on its assertion. Run from the repository root; the output is kept at red/broken-copies.txt.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -16,17 +16,13 @@ const INSIDE = 'diagnostics: Sentinels beside and inside a username in a reporte
 const EDGE = 'diagnostics: Sentinel across the edge of a username in a reported path';
 const TOKEN = 'diagnostics: Token that begins with a sentinel in a reported path';
 const RANDOM = 'diagnostics: random lines';
+const ESCAPED = 'escaped: Escaped spellings in a printed path';
 
 const FIRST = '  redactValues = { ...redactValues, sentinels };\n';
 const LOADED = '    redactValues = { ...values, sentinels };\n';
 const NOT_SCANNED = '  const notScanned = [];\n  let hits;\n';
 const OLD = '{ users: values.users, passwords: [...values.passwords, ...sentinels] }';
-const USERS = `  for (const { pattern, openStart, openEnd } of users) {
-    for (const [from, to] of spansOf(pattern, text)) {
-      if ((!openStart || inSentinel(from - 1)) && (!openEnd || inSentinel(to))) spans.push([from, to]);
-    }
-  }
-`;
+const USERS = '  for (const [from, to] of occurrences(values.users)) if (apart(from - 1) && apart(to)) spans.push([from, to]);\n';
 const PIECES = `  const cuts = [...hidden].sort((a, b) => a[0] - b[0]);
   const pieces = [[0, text]];
   let start = 0;
@@ -34,10 +30,12 @@ const PIECES = `  const cuts = [...hidden].sort((a, b) => a[0] - b[0]);
     if (from > start) pieces.push([start, text.slice(start, from)]);
     start = Math.max(start, to);
   }
-  for (const { pattern, openStart, openEnd } of users) {
-    if (openStart || openEnd) continue;
+  const word = (piece, i) => WORD_CHAR.test(piece.charAt(i));
+  for (const form of values.users.flatMap(formsOf)) {
     for (const [offset, piece] of pieces) {
-      for (const [from, to] of spansOf(pattern, piece)) spans.push([offset + from, offset + to]);
+      for (const [from, to] of spansOf(spellingsOf(form), piece)) {
+        if (!word(piece, from - 1) && !word(piece, to)) spans.push([offset + from, offset + to]);
+      }
     }
   }
 `;
@@ -55,21 +53,23 @@ const COPIES = {
       [FIRST, '  redactValues = { ...redactValues, passwords: [...redactValues.passwords, ...sentinels] };\n'],
       [LOADED, `    redactValues = ${OLD};\n`],
     ],
-    [BESIDE, BESIDE_PATH, OVERLAP, INSIDE, EDGE, TOKEN],
+    [BESIDE, BESIDE_PATH, OVERLAP, INSIDE, EDGE, TOKEN, ESCAPED],
   ],
-  'late-assignment': [[[NOT_SCANNED, `  redactValues = ${OLD};\n${NOT_SCANNED}`]], [BESIDE_PATH, OVERLAP, INSIDE, EDGE, TOKEN]],
+  'late-assignment': [[[NOT_SCANNED, `  redactValues = ${OLD};\n${NOT_SCANNED}`]], [BESIDE_PATH, OVERLAP, INSIDE, EDGE, TOKEN, ESCAPED]],
   'drop-overlaps': [[['last[1] = Math.max(last[1], to);', 'continue;']], [OVERLAP, EDGE, RANDOM]],
   'cut-at-sentinels': [[[USERS, PIECES]], [INSIDE, EDGE, RANDOM]],
   'abutting-only': [
     [
-      ['inSentinel(from - 1)', 'hidden.some((s) => s[1] === from)'],
-      ['inSentinel(to)', 'hidden.some((s) => s[0] === to)'],
+      ['if (apart(from - 1) && apart(to)) spans', 'if (apart(from - 1, 1, from) && apart(to, 0, to)) spans'],
+      ['const apart = (i) =>', 'const apart = (i, side, edge) =>'],
+      ['|| inSentinel(i);', '|| hidden.some((s) => s[side] === edge);'],
     ],
     [EDGE, RANDOM],
   ],
+  'first-spelling': [[['for (const to of ends) spans.push([from, to]);', 'if (ends.length) spans.push([from, ends[0]]);']], [ESCAPED, RANDOM]],
   'tokens-last': [
     [
-      [', ...spansOf(TOKEN, text)];', '];'],
+      ['  for (const m of text.matchAll(TOKEN)) spans.push([m.index, m.index + m[0].length]);\n', ''],
       ['return out + text.slice(end);', "return (out + text.slice(end)).replace(TOKEN, '[redacted]');"],
     ],
     [TOKEN, RANDOM],
@@ -97,7 +97,7 @@ const env = { ...process.env };
 delete env.NODE_ENV;
 /** The names of the passed tests and, for the failed ones, whether they failed on an assertion. */
 function runTests(driver) {
-  const args = ['--test', '--test-reporter', 'tap', '--test-name-pattern', '^scan: (diagnostics|kept): ', join(SCRIPTS, 'qa.test.mjs')];
+  const args = ['--test', '--test-reporter', 'tap', '--test-name-pattern', '^scan: (diagnostics|kept|escaped): ', join(SCRIPTS, 'qa.test.mjs')];
   const { stdout } = spawnSync(process.execPath, args, { encoding: 'utf8', env: { ...env, QA_UNDER_TEST: driver }, maxBuffer: 1 << 28 });
   const passed = [];
   const failed = new Map();
@@ -111,7 +111,7 @@ function runTests(driver) {
 
 let bad = 0;
 const clean = runTests(join(process.cwd(), SCRIPTS, 'qa.mjs'));
-if (clean.passed.length !== 18 || clean.failed.size > 0) bad += 1;
+if (clean.passed.length !== 19 || clean.failed.size > 0) bad += 1;
 log(`unchanged driver: ${clean.passed.length} pass, ${clean.failed.size} fail`);
 
 for (const [name, [edits, expected]] of Object.entries(COPIES)) {
@@ -125,7 +125,7 @@ for (const [name, [edits, expected]] of Object.entries(COPIES)) {
     }
     writeFileSync(join(dir, 'qa.mjs'), text);
     const { passed, failed } = runTests(join(dir, 'qa.mjs'));
-    const same = failed.size === expected.length && expected.every((t) => failed.get(t) === true) && passed.length === 18 - expected.length;
+    const same = failed.size === expected.length && expected.every((t) => failed.get(t) === true) && passed.length === 19 - expected.length;
     if (!same) bad += 1;
     log(`${same ? 'ok' : 'WRONG'} ${name}: ${passed.length} pass, ${failed.size} fail`);
     for (const [test, assertion] of failed) log(`    rejected by ${test}${assertion ? '' : ' (NOT on an assertion)'}`);

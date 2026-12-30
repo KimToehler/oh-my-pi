@@ -32,7 +32,7 @@ const CONFIG = {
   scan: { sentinels: [SENTINEL] },
 };
 
-/** Each scenario of the spec delta (and the random lines) with the committed tests that prove it. */
+/** Each scenario of the spec delta (and the escaped spellings and random lines) with the committed tests that prove it. */
 const SCENARIOS = {
   'One leaking file': ["a file with the account 2 password is a hit and the value is never printed", 'the foreign accounts and sentinel are hits, a value no account names is not'],
   'No credentials configured': ['without a credentials section only tokens and sentinels are hits'],
@@ -66,6 +66,7 @@ const SCENARIOS = {
     "a sentinel in a matching file's name or folder is redacted (foreign)",
     'a symbolic link is not followed but reported as not scanned',
   ],
+  'escaped spellings': ['escaped: Escaped spellings in a printed path'],
   'random lines': ['diagnostics: random lines'],
 };
 
@@ -78,6 +79,7 @@ const git = (...args) => {
 const cleanEnv = () => {
   const env = { ...process.env };
   delete env.NODE_ENV;
+  delete env.QA_UNDER_TEST;
   return env;
 };
 const save = (name, report) => {
@@ -162,7 +164,7 @@ function capture() {
     save('min-regression.txt', { ...provenance, mainDriver: main, runs });
 
     const before = {};
-    for (const [kind, file] of [['RED', 'diagnostics.txt'], ['baseline', 'baseline.txt']]) {
+    for (const [kind, file] of [['RED', 'diagnostics.txt'], ['RED', 'escaped.txt'], ['baseline', 'baseline.txt']]) {
       const text = readFileSync(join(HERE, 'red', file), 'utf8');
       const [, commit, driver] = /^# tests: commit (\w+); driver sha256 (\w+)/m.exec(text);
       if (sha(git('show', `${commit}:${Q}`)) !== driver) throw new Error(`red/${file} is not from the driver of ${commit}`);
@@ -217,7 +219,7 @@ function rows(dir) {
       const listed = scan.scenarios?.[scenario] ?? [];
       if (!isDeepStrictEqual(listed.map((t) => t.test), tests.map((t) => `scan: ${t}`))) problems.push(`req-scan.txt: ${scenario}: not the expected tests`);
       for (const { test, before, head } of listed) {
-        const wanted = test.startsWith('scan: diagnostics: ') ? ['RED', 'fail'] : ['baseline', 'pass'];
+        const wanted = /^scan: (diagnostics|escaped): /.test(test) ? ['RED', 'fail'] : ['baseline', 'pass'];
         if (before?.kind !== wanted[0] || before?.result !== wanted[1]) problems.push(`req-scan.txt: ${test}: no ${wanted[0]} result`);
         if (head !== 'pass') problems.push(`req-scan.txt: ${test}: not green on the head`);
       }
@@ -228,8 +230,17 @@ function rows(dir) {
 
 /** The content a report was captured on, as Git trees, so a later change to it makes the report stale. */
 const treeOf = (path) => git('rev-parse', `HEAD:${path}`).trim();
-const teamConfigTree = () => treeOf('team-config');
 const specTrees = () => ({ specs: treeOf('openspec/specs'), change: treeOf('openspec/changes/scan-sentinel-redaction') });
+
+/**
+ * The tracked files that differ from a commit, committed or not. The suite runs tests and code from several folders, so
+ * its report holds only while nothing but this change's own evidence and change folder has changed.
+ */
+const OWN = ['.omp/team-config/evidence/gate/scan-sentinel-redaction', '.omp/team-config/evidence/gate/scan-sentinel-redaction.json', 'openspec/changes/scan-sentinel-redaction'];
+const suiteInputsSince = (commit) =>
+  git('diff', '--name-only', commit, '--', '.', ...OWN.map((path) => `:!${path}`))
+    .split('\n')
+    .filter(Boolean);
 
 function openspec() {
   if (git('status', '--porcelain', '--', 'openspec')) throw new Error('uncommitted changes below openspec');
@@ -242,6 +253,8 @@ function openspec() {
 }
 
 function suite() {
+  const head = git('rev-parse', 'HEAD').trim();
+  if (suiteInputsSince(head).length) throw new Error('uncommitted changes to the inputs of the suite');
   const node = ['-y', '-p', 'node@24', '--'];
   const version = spawnSync('npx', [...node, 'node', '--version'], { encoding: 'utf8', env: cleanEnv() }).stdout.trim();
   const started = Date.now();
@@ -249,8 +262,7 @@ function suite() {
   const output = `${r.stdout}\n${r.stderr}`;
   writeFileSync(join(tmpdir(), 'ssr-suite.log'), output);
   save('test-team-config.txt', {
-    head: git('rev-parse', 'HEAD').trim(),
-    teamConfigTree: teamConfigTree(),
+    head,
     command: 'env -u NODE_ENV npx -y -p node@24 -- bun run test:team-config',
     node: version,
     exit: r.status,
@@ -280,7 +292,7 @@ function check(dir) {
     if (tests.exit !== 0) problems.push('test-team-config.txt: the suite is red');
     if (!tests.node.startsWith('v24.')) problems.push('test-team-config.txt: not Node 24');
     if (!tests.summary.length) problems.push('test-team-config.txt: no summary');
-    if (tests.teamConfigTree !== teamConfigTree()) problems.push('test-team-config.txt: the team config changed since');
+    for (const file of suiteInputsSince(tests.head)) problems.push(`test-team-config.txt: ${file} changed since`);
   }
   return problems;
 }
@@ -318,7 +330,9 @@ const BREAKS = [
   ['suite missing', check, 'test-team-config.txt', null, 'test-team-config.txt: missing'],
   ['suite red', check, 'test-team-config.txt', (r) => (r.exit = 1), 'the suite is red'],
   ['suite on another Node', check, 'test-team-config.txt', (r) => (r.node = 'v25.9.0'), 'not Node 24'],
-  ['suite on another tree', check, 'test-team-config.txt', (r) => (r.teamConfigTree = '0'), 'the team config changed since'],
+  // 7c95053565, the child of 8262d09ab4, changed a script that the suite tests; 7a55f1aa11 is older than the present driver.
+  ['suite from before a change below scripts/', check, 'test-team-config.txt', (r) => (r.head = '8262d09ab4'), 'scripts/install-team-config.ts changed since'],
+  ['suite from before a change of the driver', check, 'test-team-config.txt', (r) => (r.head = '7a55f1aa11'), `${Q} changed since`],
 ];
 
 function selftest() {
