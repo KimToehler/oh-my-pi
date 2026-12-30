@@ -4,7 +4,7 @@
 
 ### Requirement: A blocker after implementation needs lasting harm
 
-After implementation, F2, its fix-delta reviews and an on-demand `integration-review` SHALL block on a finding with a realistic trigger that reaches a protected asset or harms lastingly. A wrong display SHALL be a note when it changes no stored data or entered input, passes by itself or with the next ordinary action, and needs a coincidence, whatever a requirement's wording or the Mandatory class says. Every reviewer text SHALL carry the same threshold.
+After implementation, F2, its fix-delta reviews and an on-demand `integration-review` SHALL block on a finding with a realistic trigger that reaches a protected asset or harms lastingly. A wrong display SHALL be a note, whatever a requirement or the Mandatory class says, when it reaches no protected asset, changes no stored data or entered input, passes by itself or with the next ordinary action, and needs a coincidence. Every reviewer text SHALL carry this threshold.
 
 #### Scenario: Rare overlap in the interface
 
@@ -15,6 +15,11 @@ After implementation, F2, its fix-delta reviews and an on-demand `integration-re
 
 - **WHEN** a reviewer finds that the same overlap stores the older value, books an entry twice, or discards what the user typed
 - **THEN** it is a blocker, however rare the overlap is in ordinary operation
+
+#### Scenario: Passing display of another account's data
+
+- **WHEN** a late answer shows one account the private records of another until the next reload
+- **THEN** it is a blocker, because it reaches a protected asset
 
 #### Scenario: Visible in ordinary use
 
@@ -40,6 +45,11 @@ After implementation a missing test, a test that cannot fail, or a defect in a Q
 - **WHEN** an evidence checker could accept a stale report, and the reports it accepted belong to the reviewed tree
 - **THEN** it is a note
 
+#### Scenario: Unproven guard
+
+- **WHEN** no test would fail when one account reads another account's records, and the guard's code is correct
+- **THEN** it is a blocker, also for a standalone `auditor` whose brief carries no threshold
+
 #### Scenario: Cleanup that reaches other data
 
 - **WHEN** a QA walk's cleanup deletes recipes by title in a database other accounts use
@@ -52,7 +62,7 @@ After implementation a missing test, a test that cannot fail, or a defect in a Q
 
 ### Requirement: A proof repair needs no review round
 
-A commit that only adds or strengthens tests, or repairs QA scripts, fixtures or evidence, SHALL be exempt from delta review once the repaired check ran green on it and its output is kept. It SHALL remove or loosen no check, touch no shipped file and reach no data but its own fixtures. When the added test fails on the code, the session SHALL treat that as a code finding. A QA row that failed only through its own script SHALL be repaired and rerun before the wave is recorded.
+A commit that only adds or strengthens tests, or repairs QA scripts, fixtures or evidence, SHALL be exempt from delta review once the check ran green on it with kept output. It SHALL remove or loosen no check, touch no shipped file and reach no data but its own fixtures. An added test that fails SHALL count as a code finding. A QA row that failed only through its own script SHALL be repaired and rerun before the wave is recorded; a tracked repair needs a new snapshot.
 
 #### Scenario: Test added after an OKAY
 
@@ -67,7 +77,7 @@ A commit that only adds or strengthens tests, or repairs QA scripts, fixtures or
 #### Scenario: Broken QA script
 
 - **WHEN** a QA row fails because its script waits for a selector that was renamed, and the app behaves as required
-- **THEN** the script is repaired, the row runs again, and its new result counts without a failing wave
+- **THEN** the tracked script is repaired in an exempted commit, the unrecorded snapshot is replaced by one on that commit, the row runs again there, and the wave is recorded with the new result
 
 #### Scenario: Negative control
 
@@ -132,6 +142,11 @@ After `DECISION: PASS` in lane F2 the gate SHALL go to the verdict. It SHALL NOT
 
 - **WHEN** F2 passes with a note that names a missing test
 - **THEN** the reviewed branch gets no commit, and after the merge the session adds the test in the task worktree and merges it by the light path once the checks are green
+
+#### Scenario: The late test shows a defect
+
+- **WHEN** that test fails on the merged code
+- **THEN** the session reports a proven finding and fixes the code, and never weakens the test to merge it
 
 #### Scenario: Copied fix-everything line
 
