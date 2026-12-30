@@ -4,11 +4,11 @@
 - **Reviewed digest**: 5fe7bf0bb12872a02477f1678d3f04c126479b95cd590412e88724476035227e
 - **Depth**: risky
 - **Reviewer**: plan-reviewer, PlanReviewDeltaR4
-- **Verifier**: blocker-verifier, none
-- **Models**: PlanReviewDeltaR4 openai-codex/gpt-6.2-sol
+- **Verifier**: blocker-verifier, BlockerTriageR4
+- **Models**: PlanReviewDeltaR4 openai-codex/gpt-6.2-sol, BlockerTriageR4 openai-codex/gpt-6.2-sol
 - **Round**: 4
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: exhaustion
 - **Override**: none
 
 ## Blockers
@@ -20,7 +20,7 @@
   - defect: D1 now counts a username boundary when the neighbouring character is anywhere inside a sentinel span. All planned username tests can pass with a narrower check that accepts only a sentinel abutting the username. That implementation can print part of a real username into the transcript, where the disclosure cannot be undone.
   - evidence: `design.md:31–32` and `specs/app-qa-driver/spec.md:6` require neighbour containment. The witnesses at `specs/app-qa-driver/spec.md:44–58` and the `cut-at-sentinels` control at `tasks.md:8` require abutting or interior sentinels, but none requires a sentinel to straddle the username boundary. With sentinel `CANARYa`, username `alice@example.test` and token-bearing file `CANARYalice@example.test.log`, the file contents make it a hit (`team-config/agent/skills/app-qa-drivers/scripts/qa.mjs:465–475,508`), and the abutment-only implementation prints `[redacted]lice@example.test.log`. The residual risk at `gate.md:8` does not cover this sentinel overlap.
   - change: Keep the existing two-marker regression. Add an exact-output CLI case for a sentinel crossing a username boundary, preferably in both directions. Require one marker for each merged span and show that a copy which accepts only abutting sentinels fails the new case.
-  - Verifier: not triaged: the verifier has not returned
+  - Verifier: confirmed, blocking true, protected true: Design D1 and spec.md:6 require neighbour containment, but the executed witnesses in tasks.md:7–8,13 cover abutting or interior sentinels, not one crossing a username boundary. The cut-at-sentinels control tests a different failure. A token in CANARYalice@example.test.log makes the file a hit (qa.mjs:465–475,508), and scan prints its path (qa.mjs:554). With sentinel CANARYa, abutment-only redaction would print [redacted]lice@example.test.log instead of [redacted].log while the planned checks could still pass. This leaves a material privacy behaviour unproved and is outside gate.md:8's accepted residual risks.
 
 ## Residuals
 
