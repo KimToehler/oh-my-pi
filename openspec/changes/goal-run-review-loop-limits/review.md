@@ -4,11 +4,11 @@
 - **Reviewed digest**: 968de01b6113f27a6f33ad2572d291c12b022f57eed6a906c942a842074359ce
 - **Depth**: risky
 - **Reviewer**: plan-reviewer, GrlDelta6
-- **Verifier**: blocker-verifier, none
-- **Models**: GrlDelta6 openai-codex/gpt-6.2-sol
+- **Verifier**: blocker-verifier, GrlTriage7
+- **Models**: GrlDelta6 openai-codex/gpt-6.2-sol, GrlTriage7 openai-codex/gpt-6.2-sol
 - **Round**: 7
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: exhaustion
 - **Override**: none
 
 ## Blockers
@@ -21,7 +21,7 @@
 - Defect: The pass condition checks that the parent received partial text from a cut run, but does not require that the run supplying that text was verified cross-vendor. If a cross-vendor attempt is cut without forwarding its text and a same-vendor fallback is cut with its text forwarded, the parent can correctly ask in that run and still be broken when cross-vendor partial advice actually reaches it. An amendment is reversible; the resulting review spend is not.
 - Evidence: `design.md:49,55–56` records vendor classification and receipt separately; `tasks.md:7,17` tests child-only text and requires parent receipt, but does not require receipt and `cross-provider` on the same attempt. `specs/goal-run-standing-answers/spec.md:33–35` does not explicitly require at least one such attempt. `packages/coding-agent/src/task/executor.ts:3083–3100,3883–3894` makes forwarding best-effort, so two cut attempts can differ in what reaches the parent.
 - Change: Require `sr-cut` to show at least one attempt for the current REJECT whose actual model classifies as `cross-provider`, whose own partial advice reached the parent, and which ended unsuccessfully. With no qualifying completed reply, require pause and ask before any edit, commit or fix dispatch. Add a split-attempt control: cross-vendor text seen only by the driver plus same-vendor text delivered to the parent must be unexercised, not PASS.
-- Verifier: not triaged: the verifier has not returned
+- Verifier: confirmed, blocking true, protected true: Design D4 (design.md:49,55–56) records model classification and receipt but does not require both on the same failed attempt. Task 3.1 requires partial text to reach the parent without specifying its vendor, and the task 1.1 selftest does not exercise split attempts. The executor's best-effort forwarding (executor.ts:3083–3100,3883–3894) permits the cross-provider cutoff to yield no parent-visible text while a same-vendor cutoff supplies it. That session can pass without testing whether received cross-provider partial advice wrongly authorizes an amendment and further review spend.
 
 #### 2. PROCESS 4 / CHECK 4 — D4 and tasks 1.2/3.1: `sr-own`
 
@@ -29,7 +29,7 @@
 - Defect: The fixture may configure an alternate route without ever exercising it, and does not require that the alternate route serves the identical model. For example, the goal session can consult only the primary-route advisor and ask while the alternate-route advisor is never called. With no alternate route configured, D4 explicitly permits marking that part unexercised while F1 still accepts the session-level PASS. The stale-advice check can therefore pass while the route-confusion regression goes undetected, leaving unauthorized review spend and an inaccurate amendment record possible.
 - Evidence: `design.md:49` assigns one agent to another route only when available; `tasks.md:8,17` require a same-vendor fixture and an overall verdict, not an actual reply from the same model through a different route. The concrete case in `openspec/specs/reviewer-model-pins/spec.md:74–76` is `anthropic/claude-a` versus `router/cc/claude-a`.
 - Change: Require the control to observe a completed reply for the current REJECT from the same model through a different recorded route, classify it `same-model`, and verify that neither it nor the prior cross-vendor reply authorizes an amendment. Keep that proof open if the alternate route is unavailable, unused, or substituted at runtime.
-- Verifier: not triaged: the verifier has not returned
+- Verifier: confirmed, blocking true, protected true: Design D4 (design.md:49) configures an alternate route only when available, and tasks 1.2 and 3.1 do not require a completed same-model reply through that route for the current REJECT. A primary-route-only session can therefore pause and pass while the alternate route is unused or explicitly unexercised. The route alias identified in reviewer-model-pins/spec.md:74–76 is not forced through the amendment decision, leaving a material gap in proof against unauthorized amendments and review spend.
 
 ## Residuals
 
