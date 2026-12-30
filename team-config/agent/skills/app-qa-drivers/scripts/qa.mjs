@@ -367,16 +367,19 @@ const XML_FORMS = {
   "'": ['&apos;', '&#39;', '&#x27;'],
 };
 
+/** The spellings of each character of a form. */
+const spellingsOf = (form) => [...form].map((c) => [c, ...(XML_FORMS[c] ?? [])]);
+
 /** A form as a pattern that also matches it XML-escaped, as Maestro's JUnit report holds a failure text. */
 const xmlFlexible = (form) =>
-  [...form].map((c) => (XML_FORMS[c] ? `(?:${[c, ...XML_FORMS[c]].map(escapeRegExp).join('|')})` : escapeRegExp(c))).join('');
+  spellingsOf(form).map((s) => (s.length > 1 ? `(?:${s.map(escapeRegExp).join('|')})` : escapeRegExp(s[0]))).join('');
 
 /** The spellings of a value that are searched, each also XML-escaped by `xmlFlexible`: raw and JSON-escaped. */
 const formsOf = (value) => [...new Set([value, JSON.stringify(value).slice(1, -1)])].filter(Boolean);
 
-/** A username stands alone where neither neighbour is an ASCII letter or digit. */
-const WORD_START = '(?<![A-Za-z0-9])';
-const WORD_END = '(?![A-Za-z0-9])';
+/** A username stands alone where neither neighbour is one of these. */
+const WORD = '[A-Za-z0-9]';
+const WORD_CHAR = new RegExp(WORD);
 
 /**
  * One pattern for every value raw and JSON-escaped, each also XML-escaped, longest first so a value containing another
@@ -391,7 +394,7 @@ export function credentialPattern({ users, passwords }, encode = (s) => s) {
   }
   if (forms.length === 0) return null;
   forms.sort((a, b) => b.form.length - a.form.length);
-  const alternatives = forms.map(({ form, word }) => (word ? `${WORD_START}${xmlFlexible(form)}${WORD_END}` : xmlFlexible(form)));
+  const alternatives = forms.map(({ form, word }) => (word ? `(?<!${WORD})${xmlFlexible(form)}(?!${WORD})` : xmlFlexible(form)));
   return new RegExp(alternatives.join('|'), 'g');
 }
 
@@ -407,30 +410,23 @@ const BINARY_TOKEN = /eyJ[A-Za-z0-9_-]{10,}/g;
 /** Compiled once per values object: `say` and the console sink redact every driver line. */
 const patterns = new WeakMap();
 
-/** The start and end of every match, also of matches that overlap each other. */
-function spansOf(pattern, text) {
+/**
+ * The start and end of every occurrence of a form (from `spellingsOf`), also of ones that overlap each other. A pattern
+ * would stop at the first spelling that fits, but one start can have several ends, because `&` also begins `&amp;`.
+ */
+function spansOf(form, text) {
   const spans = [];
-  pattern.lastIndex = 0;
-  for (let m = pattern.exec(text); m; m = pattern.exec(text)) {
-    spans.push([m.index, m.index + m[0].length]);
-    pattern.lastIndex = m.index + 1;
+  for (let from = 0; from < text.length; from += 1) {
+    let ends = [from];
+    for (const spellings of form) {
+      const next = [];
+      for (const at of ends) for (const s of spellings) if (text.startsWith(s, at)) next.push(at + s.length);
+      ends = next;
+      if (ends.length === 0) break;
+    }
+    for (const to of ends) spans.push([from, to]);
   }
   return spans;
-}
-
-/** The patterns `redactWithSentinels` needs. A username has one per combination of ends with and without the word boundary. */
-function spanPatterns({ users, passwords, sentinels }) {
-  const sources = (vs) => vs.flatMap(formsOf).map(xmlFlexible);
-  const anywhere = (vs) => sources(vs).map((source) => new RegExp(source, 'g'));
-  return {
-    sentinels: anywhere(sentinels),
-    passwords: anywhere(passwords),
-    users: sources(users).flatMap((source) =>
-      [WORD_START, ''].flatMap((start) =>
-        [WORD_END, ''].map((end) => ({ pattern: new RegExp(start + source + end, 'g'), openStart: !start, openEnd: !end })),
-      ),
-    ),
-  };
 }
 
 /**
@@ -439,16 +435,14 @@ function spanPatterns({ users, passwords, sentinels }) {
  * stands alone beside a character of a sentinel: with only the sentinel replaced it would be readable on its own.
  */
 function redactWithSentinels(text, values) {
-  if (!patterns.has(values)) patterns.set(values, spanPatterns(values));
-  const { sentinels, passwords, users } = patterns.get(values);
-  const hidden = sentinels.flatMap((p) => spansOf(p, text));
+  const occurrences = (vs) => vs.flatMap(formsOf).flatMap((form) => spansOf(spellingsOf(form), text));
+  const hidden = occurrences(values.sentinels);
   const inSentinel = (i) => hidden.some(([from, to]) => from <= i && i < to);
-  const spans = [...hidden, ...passwords.flatMap((p) => spansOf(p, text)), ...spansOf(TOKEN, text)];
-  for (const { pattern, openStart, openEnd } of users) {
-    for (const [from, to] of spansOf(pattern, text)) {
-      if ((!openStart || inSentinel(from - 1)) && (!openEnd || inSentinel(to))) spans.push([from, to]);
-    }
-  }
+  const apart = (i) => !WORD_CHAR.test(text.charAt(i)) || inSentinel(i);
+  const spans = [...hidden, ...occurrences(values.passwords)];
+  for (const [from, to] of occurrences(values.users)) if (apart(from - 1) && apart(to)) spans.push([from, to]);
+  TOKEN.lastIndex = 0;
+  for (const m of text.matchAll(TOKEN)) spans.push([m.index, m.index + m[0].length]);
   spans.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
   const merged = [];
   for (const [from, to] of spans) {
