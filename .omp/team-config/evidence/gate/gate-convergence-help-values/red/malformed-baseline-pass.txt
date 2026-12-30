@@ -1,0 +1,10 @@
+baseline-pass: the new test on the unchanged script
+script sha256: e6486eddf9a20c5487934daf4dfadc8115366f6ff316b0dc008abcb9f1c1bd77
+$ bun test --timeout 120000 team-config/agent/skills/review-work/scripts/gate-convergence.test.mjs -t "a malformed option fails next to help"
+bun test v1.4.4 (38afee6c8)
+
+ 1 pass
+ 90 filtered out
+ 0 fail
+Ran 1 test across 1 file. [125.00ms]
+exit 0

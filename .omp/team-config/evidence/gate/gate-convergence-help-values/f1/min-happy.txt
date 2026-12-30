@@ -1,0 +1,114 @@
+row: min-happy
+script sha256: e6486eddf9a20c5487934daf4dfadc8115366f6ff316b0dc008abcb9f1c1bd77
+runner sha256: afa285a22181c14a143001fe21d6af3f9ead9bb5680064f2a25760759f562287
+node: v22.23.4
+
+$ gate-convergence.mjs --help
+exit 0
+stdout:
+Usage: gate-convergence.mjs <command> [options]
+
+Commands (an option in brackets is optional; one followed by ... may be repeated):
+  baseline --repo <path> --plan <path> --sha <commit>
+      record the commit the gate starts from
+  ready --repo <path> --plan <path> --lane <F2|F3>
+      say whether the next wave may start, and what is missing
+  snapshot --repo <path> --plan <path> --lane <F2|F3>
+      pin HEAD and the plan for the next wave of reviewers
+  patch --repo <path> --base <commit> --head <commit> --out <dir>
+      write the commits from --base to --head as a delta to review
+  delta --repo <path> --plan <path> --lane <F2|F3> --dir <dir> --row <id>...
+      record the verdict on a delta
+  accept --repo <path> --plan <path> --lane <F2|F3> --dir <dir> --by <name> --reason <text>
+      record that the owner accepts a rejected delta
+  exempt --repo <path> --plan <path> --sha <commit> --reason <text>
+      record that a commit needs no delta review
+  wave --repo <path> --plan <path> --lane <F2|F3> --snapshot <file> --outcome <name>=<PASS|FAIL|INCONCLUSIVE>... [--trailer <reviewer>=<file>...] [--blocker <id>[@fix][=<file>:<line>,...]...] [--mechanism <blocker id>=[new:]<name>...]
+      record the outcomes of a wave and print the decision
+  decide --repo <path> --plan <path> --lane <F2|F3> --choice <freeze|replan|continue> --by <name> --reason <text>
+      record the decision after a STOP
+  retier --repo <path> --plan <path> --by <name> --reason <text>
+      record that the gate moves from internal-tooling to product
+
+Options:
+  -h, --help                                 print this text and do nothing else
+  --repo <path>                              the checkout under review; other paths may be relative to it
+  --plan <path>                              the plan file, or the OpenSpec change folder
+  --lane <F2|F3>                             F2 is review-work, F3 is integration-review
+  --sha <commit>                             the commit to record
+  --base <commit>                            the commit before the first fix
+  --head <commit>                            the last fix commit
+  --out <dir>                                the delta directory to create
+  --dir <dir>                                a delta directory with its verdict.json
+  --snapshot <file>                          the file whose path the snapshot command printed for this wave
+  --row <id>                                 a finding the fix answers
+  --by <name>                                who decided
+  --reason <text>                            why
+  --outcome <name>=<PASS|FAIL|INCONCLUSIVE>  F2: qa, implementation-audit, strategic-risk-review; F3: f3, verification
+  --blocker <id>[@fix][=<file>:<line>,...]   needed when an outcome is FAIL; @fix marks a blocker that a fix caused
+  --mechanism <blocker id>=[new:]<name>      F2 only, needed for every --blocker: the part of the design it hit; new: for a name no earlier wave used
+  --choice <freeze|replan|continue>          how to go on after a STOP
+  --trailer <reviewer>=<file>                F2 only, needed for a reviewer whose outcome is PASS or FAIL: its stored reply
+
+Exit codes:
+  0  done
+  1  refused, or not ready
+  3  recorded, and the owner has to decide how to go on
+stderr:
+(empty)
+
+$ gate-convergence.mjs -h
+exit 0
+stdout:
+Usage: gate-convergence.mjs <command> [options]
+
+Commands (an option in brackets is optional; one followed by ... may be repeated):
+  baseline --repo <path> --plan <path> --sha <commit>
+      record the commit the gate starts from
+  ready --repo <path> --plan <path> --lane <F2|F3>
+      say whether the next wave may start, and what is missing
+  snapshot --repo <path> --plan <path> --lane <F2|F3>
+      pin HEAD and the plan for the next wave of reviewers
+  patch --repo <path> --base <commit> --head <commit> --out <dir>
+      write the commits from --base to --head as a delta to review
+  delta --repo <path> --plan <path> --lane <F2|F3> --dir <dir> --row <id>...
+      record the verdict on a delta
+  accept --repo <path> --plan <path> --lane <F2|F3> --dir <dir> --by <name> --reason <text>
+      record that the owner accepts a rejected delta
+  exempt --repo <path> --plan <path> --sha <commit> --reason <text>
+      record that a commit needs no delta review
+  wave --repo <path> --plan <path> --lane <F2|F3> --snapshot <file> --outcome <name>=<PASS|FAIL|INCONCLUSIVE>... [--trailer <reviewer>=<file>...] [--blocker <id>[@fix][=<file>:<line>,...]...] [--mechanism <blocker id>=[new:]<name>...]
+      record the outcomes of a wave and print the decision
+  decide --repo <path> --plan <path> --lane <F2|F3> --choice <freeze|replan|continue> --by <name> --reason <text>
+      record the decision after a STOP
+  retier --repo <path> --plan <path> --by <name> --reason <text>
+      record that the gate moves from internal-tooling to product
+
+Options:
+  -h, --help                                 print this text and do nothing else
+  --repo <path>                              the checkout under review; other paths may be relative to it
+  --plan <path>                              the plan file, or the OpenSpec change folder
+  --lane <F2|F3>                             F2 is review-work, F3 is integration-review
+  --sha <commit>                             the commit to record
+  --base <commit>                            the commit before the first fix
+  --head <commit>                            the last fix commit
+  --out <dir>                                the delta directory to create
+  --dir <dir>                                a delta directory with its verdict.json
+  --snapshot <file>                          the file whose path the snapshot command printed for this wave
+  --row <id>                                 a finding the fix answers
+  --by <name>                                who decided
+  --reason <text>                            why
+  --outcome <name>=<PASS|FAIL|INCONCLUSIVE>  F2: qa, implementation-audit, strategic-risk-review; F3: f3, verification
+  --blocker <id>[@fix][=<file>:<line>,...]   needed when an outcome is FAIL; @fix marks a blocker that a fix caused
+  --mechanism <blocker id>=[new:]<name>      F2 only, needed for every --blocker: the part of the design it hit; new: for a name no earlier wave used
+  --choice <freeze|replan|continue>          how to go on after a STOP
+  --trailer <reviewer>=<file>                F2 only, needed for a reviewer whose outcome is PASS or FAIL: its stored reply
+
+Exit codes:
+  0  done
+  1  refused, or not ready
+  3  recorded, and the owner has to decide how to go on
+stderr:
+(empty)
+
+RESULT: PASS

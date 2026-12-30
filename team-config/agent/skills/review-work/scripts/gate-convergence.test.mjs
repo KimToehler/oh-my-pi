@@ -1596,3 +1596,17 @@ test("gate-convergence usage: every command lists the options it reads", () => {
 
   assert.deepEqual(section("Exit codes").map((line) => line.trim().split(" ")[0]), ["0", "1", "3"])
 })
+
+test("gate-convergence usage: a malformed option fails next to help", () => {
+  for (const [args, option] of [
+    [["--help", "--repo"], /--repo/],
+    [["--help", "--repo", "--plan", "x"], /--repo/],
+    [["--help=x"], /--help/],
+  ]) {
+    const refused = help(...args)
+    const call = args.join(" ")
+    assert.notEqual(refused.status, 0, call)
+    assert.match(refused.stderr, option, call)
+    assert.equal(refused.stdout, "", call)
+  }
+})

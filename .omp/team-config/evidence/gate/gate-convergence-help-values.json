@@ -1,0 +1,63 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/gate-convergence-help-values",
+  "plan_sha256": "e37e01c9864fe595b7f0de5fee0a1a2571f95c32f28907e449351bd65f2a7442",
+  "reviewed_sha": "6e28fc263161d9891c41b2223198bea2a6022f5a",
+  "diff_base": "bb18a485fbe615ee20e623cca74aac9fc37f62d6",
+  "reviewers_run": [
+    "implementation-audit"
+  ],
+  "decision_reason": "Mandatory class none on the final diff: one requirement text and one test, the script unchanged; internal-tooling, standard depth, one audit",
+  "mandatory_class": "none",
+  "implementation_models": [
+    "anthropic/claude-opus-5-6"
+  ],
+  "qa": [
+    {
+      "name": "minimum-happy-path",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/gate-convergence-help-values/f1/min-happy.txt",
+      "artifact_sha256": "85d468e93a7d64285985d9281885060f0546bb912814a8c4ac70b76ecd716c20"
+    },
+    {
+      "name": "minimum-riskiest-edge",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/gate-convergence-help-values/f1/min-edge.txt",
+      "artifact_sha256": "aa72f21b606310f46d1066e204b80795db1d2f3883e94bdb2cc4da801bb53076"
+    },
+    {
+      "name": "minimum-regression",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/gate-convergence-help-values/f1/min-regression.txt",
+      "artifact_sha256": "2ffba69982e91fb5ed2b969f7eebc5ed9962a6c8c454da88ceb4c81c4d0131e7"
+    },
+    {
+      "name": "requirement: Help prints the usage and changes no gate state",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/gate-convergence-help-values/f1/requirement-help.txt",
+      "artifact_sha256": "76df6ee966d90e30f25dd77c55d9c55a95b30a50afe957f596e2fe81f7790300"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.1-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/gate-convergence-help-values/wave-1/trailer-implementation-audit.txt",
+      "trailer_sha256": "2d0cc6086559a427c7da16b26c298e0d93a49e7f519339a9dc74cb1684d0c257",
+      "note": "N1: f1.mjs leaves its temporary repositories behind"
+    }
+  ],
+  "blockers": []
+}
