@@ -5336,7 +5336,6 @@ describe("ACP agent", () => {
 				update: {
 					sessionUpdate: "session_info_update",
 					title: "Rename cancellation isolation",
-					updatedAt: expect.any(String),
 				},
 			});
 		} finally {

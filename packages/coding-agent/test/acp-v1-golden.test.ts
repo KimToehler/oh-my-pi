@@ -149,10 +149,10 @@ async function awaitBootstrap(harness: WireHarness, sessionId: string): Promise<
 		return (
 			record.method === "session/update" &&
 			record.params?.sessionId === sessionId &&
-			record.params.update?.sessionUpdate === "session_info_update"
+			record.params.update?.sessionUpdate === "available_commands_update"
 		);
 	});
-	// Anything the bootstrap emits after session_info_update (usage) is already queued behind it.
+	// Anything the bootstrap emits after the commands (title, usage) is already queued behind them.
 	await eventLoopTurns(3);
 }
 

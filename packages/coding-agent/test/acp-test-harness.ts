@@ -273,8 +273,8 @@ export class FakeAgentSession {
 		});
 	}
 
-	get sessionName(): string {
-		return this.sessionManager.getHeader()?.title ?? `Session ${this.sessionId}`;
+	get sessionName(): string | undefined {
+		return this.sessionManager.getSessionName();
 	}
 
 	get modelRegistry(): {

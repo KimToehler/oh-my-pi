@@ -115,6 +115,7 @@ export class AcpSurfaceV1 implements AcpSurface<AcpWireV1> {
 					fork: {},
 					resume: {},
 					close: {},
+					title: {},
 				},
 			},
 			_meta: {

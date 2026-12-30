@@ -81,7 +81,6 @@ export type AgentLifecycleProtocol = {
 	/** `admitted`: the worker caller holds an admission ticket for `id` (see `RemoteRelocationAdmission`). */
 	ensureLive: RpcMethod<[id: string, admitted?: boolean], AgentSessionHandle>;
 	release: RpcMethod<[id: string, expected?: AgentRefExpectation, options?: AgentReleaseOptions], boolean>;
-	releaseDescendants: RpcMethod<[rootId: string], void>;
 };
 
 /** `IrcBusApi` over the link. */

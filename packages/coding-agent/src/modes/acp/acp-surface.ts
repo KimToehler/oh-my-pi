@@ -135,6 +135,8 @@ export type ManagedSessionRecord = {
 	// Captured at registration, independently of prompt turns; released in `#disposeSessionRecord`.
 	// Delivery opens after the bootstrap guard or a client prompt proves the session is known.
 	lifetimeUnsubscribe: (() => void) | undefined;
+	/** The title this client was last sent: `undefined` while it has none from us, `null` once it must be sent again. */
+	publishedTitle: string | null | undefined;
 	commandMetadataUnsubscribe: (() => void) | undefined;
 	lifetimeUpdatesReady: boolean;
 	pendingLifetimeNotifications: AcpLifetimeNotification[] | undefined;

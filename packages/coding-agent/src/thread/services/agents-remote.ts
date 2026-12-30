@@ -194,7 +194,6 @@ export class RemoteAgentLifecycle
 		isParking: "callSync",
 		park: "call",
 		release: "call",
-		releaseDescendants: "call",
 	})
 	implements AgentLifecycleApi
 {
@@ -226,6 +225,10 @@ export class RemoteAgentLifecycle
 		_beforePrompt?: (session: AgentSessionHandle) => boolean,
 	): Promise<void> {
 		return Promise.reject(new Error("Prompting a live agent under admission runs on the main thread"));
+	}
+
+	releaseOwned(_ownerKey: string): Promise<void> {
+		return Promise.reject(new Error("Top-level sessions, which own agents, end on the main thread"));
 	}
 
 	dispose(_deadlineAt?: number): Promise<void> {

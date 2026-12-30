@@ -396,19 +396,19 @@ function waitForIdle(client: RawAcpClient, sessionId: string, afterIndex = -1, c
 }
 
 /**
- * The session bootstrap (commands, session info, usage) goes out behind `ACP_BOOTSTRAP_RACE_GUARD_MS`;
+ * The session bootstrap (commands, title of a named session, usage) goes out behind `ACP_BOOTSTRAP_RACE_GUARD_MS`;
  * a test that counts frames across an idle background delivery (held for the idle delivery window)
  * must let it land first, or the bootstrap frames show up inside the counted span.
  */
 function waitForBootstrap(client: RawAcpClient, sessionId: string): Promise<void> {
 	return client.waitFor(c => {
 		const updates = c.updates(sessionId);
-		const info = updates.find(entry => kindOf(entry.update) === "session_info_update");
+		const commands = updates.find(entry => kindOf(entry.update) === "available_commands_update");
 		return (
-			info !== undefined &&
-			updates.some(entry => entry.index > info.index && kindOf(entry.update) === "usage_update")
+			commands !== undefined &&
+			updates.some(entry => entry.index > commands.index && kindOf(entry.update) === "usage_update")
 		);
-	}, "bootstrap session_info_update and usage_update");
+	}, "bootstrap available_commands_update and usage_update");
 }
 
 function stateNames(client: RawAcpClient, sessionId: string): string[] {
