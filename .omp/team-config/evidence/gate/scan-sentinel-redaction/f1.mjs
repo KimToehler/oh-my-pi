@@ -174,7 +174,7 @@ function capture() {
     const after = results(green.stdout);
     save('req-scan.txt', {
       ...provenance,
-      command: `env -u NODE_ENV node ${TESTS.join(' ')}`,
+      command: `env -u NODE_ENV -u QA_UNDER_TEST node ${TESTS.join(' ')}`,
       exit: green.status,
       scenarios: Object.fromEntries(
         Object.entries(SCENARIOS).map(([scenario, tests]) => [scenario, tests.map((test) => ({ test: `scan: ${test}`, before: before[test], head: after[test] }))]),
@@ -233,14 +233,22 @@ const treeOf = (path) => git('rev-parse', `HEAD:${path}`).trim();
 const specTrees = () => ({ specs: treeOf('openspec/specs'), change: treeOf('openspec/changes/scan-sentinel-redaction') });
 
 /**
- * The tracked files that differ from a commit, committed or not. The suite runs tests and code from several folders, so
- * its report holds only while nothing but this change's own evidence and change folder has changed.
+ * The files by which a checkout differs from a commit: committed since, changed but not committed, or untracked. The
+ * suite runs tests and code from several folders, so its report holds only while nothing but this change's own evidence
+ * and change folder differs. Committed and local changes are compared apart, so one cannot hide the other. Ignored files
+ * count below the folders of the suite's tests; elsewhere they are dependencies and build outputs.
  */
 const OWN = ['.omp/team-config/evidence/gate/scan-sentinel-redaction', '.omp/team-config/evidence/gate/scan-sentinel-redaction.json', 'openspec/changes/scan-sentinel-redaction'];
-const suiteInputsSince = (commit) =>
-  git('diff', '--name-only', commit, '--', '.', ...OWN.map((path) => `:!${path}`))
-    .split('\n')
-    .filter(Boolean);
+const suiteInputsSince = (commit, repo = '.') => {
+  const own = OWN.map((path) => `:!${path}`);
+  const names = [
+    ['diff', '--name-only', commit, 'HEAD', '--', '.'],
+    ['diff', '--name-only', 'HEAD', '--', '.'],
+    ['ls-files', '--others', '--exclude-standard', '--', '.'],
+    ['ls-files', '--others', '--', 'team-config', 'scripts'],
+  ].flatMap((args) => git('-C', repo, ...args, ...own).split('\n'));
+  return [...new Set(names)].filter(Boolean);
+};
 
 function openspec() {
   if (git('status', '--porcelain', '--', 'openspec')) throw new Error('uncommitted changes below openspec');
@@ -254,16 +262,21 @@ function openspec() {
 
 function suite() {
   const head = git('rev-parse', 'HEAD').trim();
-  if (suiteInputsSince(head).length) throw new Error('uncommitted changes to the inputs of the suite');
+  const refuseLocal = () => {
+    const files = suiteInputsSince(head);
+    if (files.length) throw new Error(`the checkout is not the commit ${head}: ${files.join(', ')}`);
+  };
+  refuseLocal();
   const node = ['-y', '-p', 'node@24', '--'];
   const version = spawnSync('npx', [...node, 'node', '--version'], { encoding: 'utf8', env: cleanEnv() }).stdout.trim();
   const started = Date.now();
   const r = spawnSync('npx', [...node, 'bun', 'run', 'test:team-config'], { encoding: 'utf8', env: cleanEnv(), maxBuffer: 1 << 28, timeout: 30 * 60_000 });
+  refuseLocal();
   const output = `${r.stdout}\n${r.stderr}`;
   writeFileSync(join(tmpdir(), 'ssr-suite.log'), output);
   save('test-team-config.txt', {
     head,
-    command: 'env -u NODE_ENV npx -y -p node@24 -- bun run test:team-config',
+    command: 'env -u NODE_ENV -u QA_UNDER_TEST npx -y -p node@24 -- bun run test:team-config',
     node: version,
     exit: r.status,
     minutes: Math.round((Date.now() - started) / 6000) / 10,
@@ -335,8 +348,47 @@ const BREAKS = [
   ['suite from before a change of the driver', check, 'test-team-config.txt', (r) => (r.head = '7a55f1aa11'), `${Q} changed since`],
 ];
 
+/** What `suiteInputsSince` names in a small repository after each kind of difference from the commit of the report. */
+function inputDifferences() {
+  const file = 'scripts/tool.ts';
+  const cases = [
+    ['nothing changed', () => {}, []],
+    ['own evidence only', (put) => put(`${OWN[0]}/f1/new.txt`, 'x'), []],
+    ['untracked import', (put) => put('scripts/helper.ts', 'x'), ['scripts/helper.ts']],
+    ['ignored import', (put) => put('scripts/helper.log', 'x'), ['scripts/helper.log']],
+    ['local change', (put) => put(file, 'local'), [file]],
+    ['local change that masks a committed one', (put, commit) => (put(file, 'committed'), commit(), put(file, 'tested')), [file]],
+  ];
+  return cases.map(([label, change, expected]) => {
+    const repo = mkdtempSync(join(tmpdir(), 'qa-f1-repo-'));
+    try {
+      const put = (path, text) => {
+        mkdirSync(join(repo, path, '..'), { recursive: true });
+        writeFileSync(join(repo, path), text);
+      };
+      const commit = () => {
+        git('-C', repo, 'add', '-A');
+        git('-C', repo, '-c', 'user.name=f1', '-c', 'user.email=f1@example.test', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'f1');
+        return git('-C', repo, 'rev-parse', 'HEAD').trim();
+      };
+      git('init', '-q', repo);
+      put('.gitignore', '*.log\n');
+      put(file, 'tested');
+      const tested = commit();
+      change(put, commit);
+      return [label, isDeepStrictEqual(suiteInputsSince(tested, repo), expected)];
+    } finally {
+      rmSync(repo, { recursive: true, force: true });
+    }
+  });
+}
+
 function selftest() {
   let bad = 0;
+  for (const [label, ok] of inputDifferences()) {
+    if (!ok) bad += 1;
+    console.log(`${ok ? 'ok' : 'WRONG'} suite inputs: ${label}`);
+  }
   for (const [label, verify, name, edit, problem] of BREAKS) {
     const dir = mkdtempSync(join(tmpdir(), 'qa-f1-self-'));
     try {
