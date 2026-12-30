@@ -4,11 +4,11 @@
 - **Reviewed digest**: 627b6083d76d3b5a4dfc843e02c9b11f4dd19188e5cffab4c587626e721ad334
 - **Depth**: risky
 - **Reviewer**: plan-reviewer, PlanReviewDeltaR3
-- **Verifier**: blocker-verifier, none
-- **Models**: PlanReviewDeltaR3 openai-codex/gpt-6.2-sol
+- **Verifier**: blocker-verifier, BlockerTriageR3
+- **Models**: PlanReviewDeltaR3 openai-codex/gpt-6.2-sol, BlockerTriageR3 openai-codex/gpt-6.2-sol
 - **Round**: 3
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: exhaustion
 - **Override**: none
 
 ## Blockers
@@ -20,14 +20,14 @@
   - defect: Splitting the line at sentinels before finding newly eligible usernames can discard the very span the merge needs. When a username touches one configured sentinel and contains another, a reported path can still expose parts of the username. Once printed into a transcript, that disclosure cannot be undone.
   - evidence: `design.md:30–32` checks ordinary username boundaries on the original line, then checks sentinel boundaries only inside the pieces left after cutting. With synthetic sentinels `CANARY` and `example`, username `alice@example.test`, and a token-bearing file `CANARYalice@example.test.log`, the ordinary check rejects the username because its left neighbour is `Y`. Neither piece left after cutting at `example` contains the whole username. The reported name becomes `[redacted]alice@[redacted].test.log`, contrary to `specs/app-qa-driver/spec.md:6`. The configuration permits both sentinels (`team-config/agent/skills/app-qa-drivers/scripts/qa.mjs:122–126,176`), and `gate.md:8` no longer accepts partial overlap disclosure.
   - change: Find complete username candidates on the original line. At each end, accept either the normal boundary or a sentinel span touching that end, then merge eligible spans. Add an exact-output CLI regression in which one sentinel touches the username and another overlaps it.
-  - Verifier: not triaged: the verifier has not returned
+  - Verifier: confirmed, blocking true, protected true: Design.md:30–32 rejects the intact username at the alphanumeric Y boundary, then cuts at both sentinels. The cut at example leaves no piece containing the full username, so the merge prints [redacted]alice@[redacted].test.log. Both sentinels are valid under qa.mjs:122–126,176. This exposes part of a configured credential in a reported path, contrary to spec.md:6 and outside gate.md:8's accepted risks.
 
 - Finding 2
   - area: Quality and verification — Token overlap has no output witness
   - defect: The planned checks can all pass if the scan merges credential and sentinel spans but still runs token redaction after rendering those spans. If a sentinel covers a token's prefix, the token pass will miss the remaining payload and signature. That disclosure would persist in the transcript.
   - evidence: `specs/app-qa-driver/spec.md:6` now requires tokens to be included in overlap redaction, but the overlap witness at `:52–54` and the `drop-overlaps` control at `tasks.md:8` exercise only a username and password. The new stdout adjacency files contain tokens in their contents, not their names (`spec.md:48–50`); the existing token tests do the same (`team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4163–4173,4215–4224`). Keeping the current last-pass token replacement (`qa.mjs:399–411`) would leave `synthetic.payload.sig` visible in a reported path named `eyJsynthetic.payload.sig` when `eyJ` is configured as a sentinel.
   - change: Add an exact-output hit-path case with a synthetic token whose prefix overlaps a sentinel. Require the complete span to render as one marker, and verify that a broken copy which restores token redaction after rendering fails that case.
-  - Verifier: not triaged: the verifier has not returned
+  - Verifier: confirmed, blocking true, protected true: No planned check puts a token in the printed text where a sentinel overlaps it. Spec.md:48–54 puts tokens in file contents and tests output overlap only for a username and password. Tasks.md:8,13 add no token-overlap fixture, and qa.test.mjs:3447–3450 tests redaction without sentinels. The checks can therefore pass if sentinel rendering removes eyJ before the token pass at qa.mjs:399–411, leaving synthetic.payload.sig visible in the reported path.
 
 ## Residuals
 
