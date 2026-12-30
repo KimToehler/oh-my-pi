@@ -2,7 +2,7 @@
 name: plan-reviewer
 description: "Read-only plan content reviewer: checks a proposed plan or a fix delta (fix entry plus diff) for claims, design, verification and security against the repo and returns an OKAY or REJECT verdict"
 tools: read, grep, glob
-model: openai-codex/gpt-6.2-sol:high
+model: openai-codex/gpt-6.3-astra:high
 structured: true
 output:
   properties:

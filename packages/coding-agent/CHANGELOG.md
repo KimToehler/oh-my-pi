@@ -27,7 +27,7 @@
 ### Changed
 
 - Fuzzy search in large lists like the model picker is faster as you type, with the same result order ([#24820](https://github.com/can1357/oh-my-pi/pull/24820) by [@wraithen0](https://github.com/wraithen0)).
-- The built-in `plan-reviewer` agent now runs on `openai-codex/gpt-6.2-sol:high` instead of your `advisor` role; set `task.agentModelOverrides.plan-reviewer` to use another model or role
+- The built-in `plan-reviewer` agent now runs on `openai-codex/gpt-6.3-astra:high` instead of your `advisor` role; set `task.agentModelOverrides.plan-reviewer` to use another model or role
 - The plan reviewer reports every finding below its blocking threshold as a note, without the five-note cap
 - ACP plan approval no longer asks the judge model to recommend an implementation model; the dialog opens immediately with the `default` role preselected, like the terminal approval slider
 - Deleting or moving files through `edit` now asks for approval every time outside `yolo` mode, in the TUI and in ACP
