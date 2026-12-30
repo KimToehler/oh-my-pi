@@ -1,0 +1,30 @@
+{
+  "head": "cea1bafd8dc8688839e924c39e9f0f7600a7c112",
+  "runs": [
+    {
+      "command": "openspec validate scan-sentinel-redaction",
+      "exit": 0,
+      "output": [
+        "Change 'scan-sentinel-redaction' is valid"
+      ]
+    },
+    {
+      "command": "openspec validate --specs",
+      "exit": 0,
+      "output": [
+        "✓ spec/review-trailer",
+        "✓ spec/review-work-skill-layout",
+        "✓ spec/reviewer-model-pins",
+        "✓ spec/session-relocation",
+        "✓ spec/session-resume-location",
+        "✓ spec/session-store-deletion",
+        "✓ spec/subagent-lane-checks",
+        "✓ spec/team-config-install",
+        "✓ spec/team-instruction-text",
+        "✓ spec/tool-approval",
+        "✓ spec/verification-plan",
+        "Totals: 43 passed, 0 failed (43 items)"
+      ]
+    }
+  ]
+}

@@ -232,7 +232,7 @@ const teamConfigTree = () => git('rev-parse', 'HEAD:team-config').trim();
 function openspec() {
   const runs = [['validate', 'scan-sentinel-redaction'], ['validate', '--specs']].map((args) => {
     const r = spawnSync('openspec', args, { encoding: 'utf8', env: cleanEnv() });
-    return { command: `openspec ${args.join(' ')}`, exit: r.status, output: `${r.stdout}${r.stderr}`.trim().split('\n').slice(-12) };
+    return { command: `openspec ${args.join(' ')}`, exit: r.status, output: `${r.stdout}${r.stderr}`.trim().split('\n').filter((l) => !l.includes('[WARNING]')).slice(-12) };
   });
   save('openspec.txt', { head: git('rev-parse', 'HEAD').trim(), runs });
   return runs.every((r) => r.exit === 0) ? 0 : 1;

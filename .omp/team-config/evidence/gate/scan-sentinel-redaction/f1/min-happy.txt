@@ -1,0 +1,16 @@
+{
+  "head": "cea1bafd8dc8688839e924c39e9f0f7600a7c112",
+  "main": "d3fef134096fc78ce954b456b0ab3003331f88b5",
+  "node": "v25.9.0",
+  "driver": "e05bce535b8c93b3dda4cb0062cfa569aaf852ddb38291cdeefbfeae9e599cc8",
+  "tests": "d28d306b779d22c5147ffce51af2fd6fdf26383d32eb11777db7bad63e6147fd",
+  "runs": {
+    "head clean": {
+      "driver": "e05bce535b8c93b3dda4cb0062cfa569aaf852ddb38291cdeefbfeae9e599cc8",
+      "command": "node ROOT/head.mjs scan ROOT/clean --credentials ROOT/CANARY-run/accounts.env",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "credentials: ROOT/[redacted]-run/accounts.env\n"
+    }
+  }
+}
