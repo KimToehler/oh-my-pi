@@ -4,11 +4,11 @@
 - **Reviewed digest**: 356baf336cb820e66820ca95c4f2fbfcabe1dc0ec4e8f7550458b2b874e3e854
 - **Depth**: standard
 - **Reviewer**: plan-reviewer, RctPlanDelta1
-- **Verifier**: blocker-verifier, none
-- **Models**: RctPlanDelta1 openai-codex/gpt-6.3-astra
+- **Verifier**: blocker-verifier, RctVerify2
+- **Models**: RctPlanDelta1 openai-codex/gpt-6.3-astra, RctVerify2 openai-codex/gpt-6.2-sol
 - **Round**: 2
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: exhaustion
 - **Override**: none
 
 ## Blockers
@@ -25,7 +25,7 @@
 
 - **Change**: Make the exception subordinate to actual security/privacy harm, broken existing consumer or external contracts, and inability to complete a step, in the reviewer, verifier, fallback and normative specs. Exercise a transient focus/display failure that prevents completing a step alongside the harmless stale-label case.
 
-Verifier: not triaged: the verifier has not returned
+Verifier: confirmed, blocking: true, protected: false. A late response can trap keyboard focus until navigation resets it, preventing completion while meeting all four exception conditions in design.md:33,37,93. The mandatory note in specs/post-implementation-review/spec.md:7 conflicts with its own negative control at lines 29–32. The plan-review rule at specs/openspec-plan-review/spec.md:28 likewise gives a broken contract no precedence over the display exception.
 
 #### 2
 
@@ -37,7 +37,7 @@ Verifier: not triaged: the verifier has not returned
 
 - **Change**: Require complete final-version coverage of every arm/model/item used in an acceptance predicate after any shared text change, including F1/F2 edits. Keep earlier versions separate. Resolve or explicitly fail/hold undecided judgments that can change any acceptance predicate, and define how repeated-item judgments contribute to the expected-note comparison.
 
-Verifier: not triaged: the verifier has not returned
+Verifier: confirmed, blocking: true, protected: false. design.md:114–121 requires no harm demotion on any model but reruns only the pinned model after an F1/F2 edit, leaving twelve non-pinned cells on superseded text. The digest check in tasks.md:23,27 cannot supply those missing results. An undecided match also need not count as a demotion or an expected-note blocker, so the rules can pass without establishing either predicate.
 
 #### 3
 
@@ -49,7 +49,7 @@ Verifier: not triaged: the verifier has not returned
 
 - **Change**: Bind each scored trial to its actual input version, frozen target and match-rule corpus, and local raw-result digest; retain a safe finding-to-target identifier and snapshot evidence. Exclude and repeat wrong-effort and incomplete attempts as well as wrong-model and failed ones, retaining their cost separately. Make the offline report expose the comparison's actual sampling and execution axes and reject mismatched inputs.
 
-Verifier: not triaged: the verifier has not returned
+Verifier: confirmed, blocking: true, protected: false. design.md:112,114,125 sets high effort and records actual effort but excludes only failed or wrong-model runs. A completed correct-model run at another effort can contaminate the comparison. tasks.md:22 freezes targets locally, but D6's published manifest does not bind the target and matching corpus or identify local raw inputs by digest, so reproducing the table does not prove it scored the frozen comparison. This conflicts with openspec/specs/plan-review-measurement/spec.md:10–18,32–34,126–131.
 
 ## Residuals
 
