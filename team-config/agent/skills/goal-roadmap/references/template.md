@@ -65,7 +65,7 @@ state is `planned`, `applied`, `merged`, `paused` or `stopped`. Lines are never 
   <once-only lines: The goal prompt's lines answer an exhausted plan-review budget and an exhausted F2 budget, each once per review or gate.>
   <repeating lines: The goal prompt's lines answer every exhausted budget and every ordinary convergence STOP, until a plan review has run three checks beyond its budget or a STOP is marked as the owner's.>
 - [With review-work gates] A second REJECT on an F2 fix delta: the run decides itself, inside the change. It looks for a view from a model of another vendor first and goes on without one when none can be had; what no fix inside the change closes is an ask.
-- Every other ask (<once-only: a second exhaustion, a convergence STOP | repeating: the third further plan-review check, a STOP marked as the owner's, a fix that changes scope, requirements or approach>, an exception, scope or consultation ask, an Override or freeze): append `paused`, pause the goal, ask the owner; resume after any answer but Stop.
+- Every other ask (<once-only: a second exhaustion, a convergence STOP | repeating: the third further plan-review check, a STOP marked as the owner's, a fix that changes scope, requirements or approach>, an exception, scope or consultation ask, an Override or freeze): append `paused`, pause the goal, ask the owner; resume after any answer but Stop. [With OpenSpec changes the run applies] An answer the owner sends as a message to a plan-review ask says whether the run applies the change.
 - Stop rules (append `stopped`, pause, report):
   - <a credential or paid service is needed>
   - <the default branch fails its own checks>
