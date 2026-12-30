@@ -4545,6 +4545,21 @@ test('scan: diagnostics: Sentinel that is part of the replacement', async () => 
   });
 });
 
+test('scan: escaped: Escaped spellings in a printed path', async () => {
+  // The raw `&` also begins `&amp;`: a search that takes the first spelling that fits stops inside the escaped one.
+  const L = scanLayout({ sentinels: ['CANARY', 'QA&'], account: accountLines('qa-team&', 'Pw-7f3a&') });
+  L.put('1-qa-team&amp;CANARY.log');
+  L.put('2-CANARYqa-team&amp;.log');
+  L.put('3-Pw-7f3a&amp;x.log');
+  const file = L.fileIn('QA&amp;-run', accountLines('qa-team&', 'Pw-7f3a&'));
+  const at = (name) => join(L.folder, name);
+  assert.deepEqual(await L.scan(L.folder, '--credentials', file), {
+    status: 1,
+    stdout: `${at('1-[redacted][redacted].log')}\n${at('2-[redacted][redacted].log')}\n${at('3-[redacted]x.log')}\n`,
+    stderr: `credentials: ${join(L.root, '[redacted]-run', 'dev.env')}\n`,
+  });
+});
+
 test('scan: diagnostics: random lines', () => {
   const SEED = 20261230;
   let state = SEED;
@@ -4552,20 +4567,26 @@ test('scan: diagnostics: random lines', () => {
     state = (Math.imul(state, 1103515245) + 12345) >>> 0;
     return (state >>> 16) % n;
   };
-  const word = (max) => Array.from({ length: 1 + below(max) }, () => ['a', 'b', 'C', '-', '.', ' ', 'eyJ'][below(7)]).join('');
+  const word = (max) => Array.from({ length: 1 + below(max) }, () => ['a', 'b', 'C', '-', '.', ' ', '&', 'eyJ'][below(8)]).join('');
   const isWord = (c) => c !== undefined && ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'));
-  const seen = { crossing: 0, inside: 0, token: 0 };
+  const seen = { crossing: 0, inside: 0, token: 0, escaped: 0 };
+  /** The value with each `&` raw or as `&amp;`, the only spellings the lines hold. */
+  const spellings = (value) => {
+    const [first, ...rest] = value.split('&');
+    return rest.reduce((done, part) => done.flatMap((s) => [`${s}&${part}`, `${s}&amp;${part}`]), [first]);
+  };
 
   /** The readable text, computed without the driver: every hidden character is marked, a run of marks prints as one `|`. */
   function expected(line, { users, passwords, sentinels }) {
     const hidden = new Array(line.length).fill(false);
     const inSentinel = new Array(line.length).fill(false);
     const at = (value) => Array.from(line, (_, i) => i).filter((i) => line.startsWith(value, i));
+    const spotsOf = (value) => spellings(value).flatMap((s) => at(s).map((i) => [i, i + s.length]));
     const mark = (marks, from, to) => marks.fill(true, from, to);
-    const spots = sentinels.flatMap((v) => at(v).map((i) => [i, i + v.length]));
+    const spots = sentinels.flatMap(spotsOf);
     for (const [from, to] of spots) mark(inSentinel, from, to);
     for (const [from, to] of spots) mark(hidden, from, to);
-    for (const v of passwords) for (const i of at(v)) mark(hidden, i, i + v.length);
+    for (const [from, to] of passwords.flatMap(spotsOf)) mark(hidden, from, to);
     for (const i of at('eyJ')) {
       let end = i;
       while (end < line.length && (isWord(line[end]) || '_.-'.includes(line[end]))) end += 1;
@@ -4573,12 +4594,13 @@ test('scan: diagnostics: random lines', () => {
       if (spots.some(([from, to]) => from < end && to > i)) seen.token += 1;
     }
     for (const v of users) {
-      for (const i of at(v)) {
-        const end = i + v.length;
+      const found = spotsOf(v);
+      for (const [i, end] of found) {
         if ((isWord(line[i - 1]) && !inSentinel[i - 1]) || (isWord(line[end]) && !inSentinel[end])) continue;
         mark(hidden, i, end);
         if (spots.some(([from, to]) => (from < i && to > i) || (from < end && to > end))) seen.crossing += 1;
         if (spots.some(([from, to]) => from > i && to < end)) seen.inside += 1;
+        if (found.some(([from, to]) => from === i && to < end)) seen.escaped += 1;
       }
     }
     return [...line].map((c, i) => (hidden[i] ? '|' : c)).join('').replace(/\|+/g, '|');
@@ -4586,7 +4608,8 @@ test('scan: diagnostics: random lines', () => {
 
   for (let n = 0; n < 20000; n += 1) {
     const values = { users: [word(4), word(4)], passwords: [word(3)], sentinels: [word(3), word(3)] };
-    const line = Array.from({ length: 4 }, () => [word(3), ...values.users, ...values.sentinels, ...values.passwords][below(6)]).join('');
+    const pick = () => [word(3), ...values.users, ...values.sentinels, ...values.passwords][below(6)];
+    const line = Array.from({ length: 4 }, () => (below(2) ? pick() : pick().replaceAll('&', '&amp;'))).join('');
     const printed = qa.redact(line, values).replace(/(\[redacted\])+/g, '|');
     assert.equal(printed, expected(line, values), `seed ${SEED}, line ${n} ${JSON.stringify(line)}, values ${JSON.stringify(values)}`);
   }
