@@ -1,0 +1,20 @@
+row: min-regression
+script sha256: e6486eddf9a20c5487934daf4dfadc8115366f6ff316b0dc008abcb9f1c1bd77
+runner sha256: afa285a22181c14a143001fe21d6af3f9ead9bb5680064f2a25760759f562287
+node: v22.23.4
+
+$ gate-convergence.mjs baseline --repo <repo> --plan .omp/plans/demo.md --sha HEAD
+exit 0
+stdout:
+BASELINE aed3f496e7f9 recorded
+stderr:
+(empty)
+
+$ gate-convergence.mjs baseline --repo
+exit 1
+stdout:
+(empty)
+stderr:
+gate-convergence: Option '--repo <value>' argument missing
+
+RESULT: PASS
