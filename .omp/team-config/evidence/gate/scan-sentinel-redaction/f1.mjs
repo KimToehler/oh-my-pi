@@ -226,15 +226,18 @@ function rows(dir) {
   return problems;
 }
 
-/** The content of the tracked team config, so a later change to it makes the suite report stale. */
-const teamConfigTree = () => git('rev-parse', 'HEAD:team-config').trim();
+/** The content a report was captured on, as Git trees, so a later change to it makes the report stale. */
+const treeOf = (path) => git('rev-parse', `HEAD:${path}`).trim();
+const teamConfigTree = () => treeOf('team-config');
+const specTrees = () => ({ specs: treeOf('openspec/specs'), change: treeOf('openspec/changes/scan-sentinel-redaction') });
 
 function openspec() {
+  if (git('status', '--porcelain', '--', 'openspec')) throw new Error('uncommitted changes below openspec');
   const runs = [['validate', 'scan-sentinel-redaction'], ['validate', '--specs']].map((args) => {
     const r = spawnSync('openspec', args, { encoding: 'utf8', env: cleanEnv() });
     return { command: `openspec ${args.join(' ')}`, exit: r.status, output: `${r.stdout}${r.stderr}`.trim().split('\n').filter((l) => !l.includes('[WARNING]')).slice(-12) };
   });
-  save('openspec.txt', { head: git('rev-parse', 'HEAD').trim(), runs });
+  save('openspec.txt', { head: git('rev-parse', 'HEAD').trim(), trees: specTrees(), runs });
   return runs.every((r) => r.exit === 0) ? 0 : 1;
 }
 
@@ -270,6 +273,7 @@ function check(dir) {
     const wanted = ['openspec validate scan-sentinel-redaction', 'openspec validate --specs'];
     if (!isDeepStrictEqual(spec.runs.map((r) => r.command), wanted)) problems.push('openspec.txt: not both validations');
     if (spec.runs.some((r) => r.exit !== 0)) problems.push('openspec.txt: a validation is red');
+    if (!isDeepStrictEqual(spec.trees, specTrees())) problems.push('openspec.txt: the specs or the change differ from the validated ones');
   }
   const tests = get('test-team-config.txt');
   if (tests) {
@@ -303,6 +307,14 @@ const BREAKS = [
   ['spec validation missing', check, 'openspec.txt', null, 'openspec.txt: missing'],
   ['spec validation red', check, 'openspec.txt', (r) => (r.runs[1].exit = 1), 'a validation is red'],
   ['one spec validation', check, 'openspec.txt', (r) => r.runs.pop(), 'not both validations'],
+  // The report of 7a55f1aa11 predates the merge of the default branch, which changed a spec; the other reports are current.
+  [
+    'spec validation from before the merge', check, 'openspec.txt',
+    (r) => (r.trees.specs = git('rev-parse', '7a55f1aa11:openspec/specs').trim()),
+    'the specs or the change differ from the validated ones',
+  ],
+  ['spec validation of another change folder', check, 'openspec.txt', (r) => (r.trees.change = '0'), 'the specs or the change differ from the validated ones'],
+  ['spec validation without its inputs', check, 'openspec.txt', (r) => delete r.trees, 'the specs or the change differ from the validated ones'],
   ['suite missing', check, 'test-team-config.txt', null, 'test-team-config.txt: missing'],
   ['suite red', check, 'test-team-config.txt', (r) => (r.exit = 1), 'the suite is red'],
   ['suite on another Node', check, 'test-team-config.txt', (r) => (r.node = 'v25.9.0'), 'not Node 24'],

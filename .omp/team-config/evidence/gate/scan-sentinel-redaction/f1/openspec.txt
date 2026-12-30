@@ -1,5 +1,9 @@
 {
-  "head": "d0a5d7239bbab4173da4a65655c501b4460f037c",
+  "head": "3aa56da6fa6e85acae5ddf38634b8bae119c1df6",
+  "trees": {
+    "specs": "d78ed6d13fa19a546e0a318ec455349c9e43ba5e",
+    "change": "bf47115f862e279c01137b4a491b53459e13bcaf"
+  },
   "runs": [
     {
       "command": "openspec validate scan-sentinel-redaction",
