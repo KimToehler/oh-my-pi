@@ -57,6 +57,10 @@ The scan command SHALL search a file or folder for the JWT prefix `eyJ` (in a bi
 - **WHEN** a matching file's name holds one configured sentinel, directly followed by account 1's username, and a second configured sentinel is part of that username
 - **THEN** the scan prints the name with `[redacted][redacted]` in place of the first sentinel and the whole username and exits 1
 
+#### Scenario: Sentinel across the edge of a username in a reported path
+- **WHEN** the names of two matching files hold account 1's username, in one a configured sentinel begins before the username and ends inside it, in the other a configured sentinel begins inside the username and ends after it
+- **THEN** the scan prints each name with one `[redacted]` in place of the username and the sentinel together and exits 1
+
 #### Scenario: Token that begins with a sentinel in a reported path
 - **WHEN** the sentinel `eyJ` is configured and a matching file's name is a token
 - **THEN** the scan prints one `[redacted]` in place of the whole token and exits 1

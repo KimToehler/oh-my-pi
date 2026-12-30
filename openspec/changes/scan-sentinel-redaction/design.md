@@ -49,13 +49,15 @@ Alternatives:
 
 ### D2: tests run the driver as a process and compare the whole line
 
-The new tests use `layout` and `runQa` with the synthetic fixtures, compare standard output, standard error and the exit code exactly, and are named after their scenario: `scan: diagnostics: ` for the twelve that fail today, `scan: kept: ` for the four that guard present behaviour. Each guard except the one for paths that are not scanned has a broken copy of the driver that it must reject (task 1.2). The whole line matters: a test that only looks for the absence of the sentinel would also pass when the line is missing.
+The new tests use `layout` and `runQa` with the synthetic fixtures, compare standard output, standard error and the exit code exactly, and are named after their scenario: `scan: diagnostics: ` for the fourteen that fail today, `scan: kept: ` for the four that guard present behaviour. Each guard except the one for paths that are not scanned has a broken copy of the driver that it must reject (task 1.2). The whole line matters: a test that only looks for the absence of the sentinel would also pass when the line is missing.
+
+One of the fourteen, `scan: diagnostics: random lines`, belongs to no scenario. It calls the exported `redact` with the `sentinels` list on 20,000 lines from a fixed seed. Lines and values (two usernames, one password, two sentinels) come from a few letters, `-`, `.` and the piece `eyJ`, short enough that values touch, overlap and contain each other in most lines. The expected result comes from a separate calculation in the test that marks each character by comparing plain substrings according to steps 1 and 2 of D1, without a regular expression and without code of the driver. The test compares the readable text, with neighbouring markers counted as one, and prints seed, line and values on a failure. It also counts the lines in which a sentinel crosses the edge of a username, lies inside one, or overlaps a token, and fails when one of the counts is zero.
 
 ## Verification plan
 
 - Requirement: app-qa-driver / The evidence scan reports leaking files by name only
   - Level: integration
-  - Proof: `team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs`, the `scan:` tests; per scenario below
+  - Proof: `team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs`, the `scan:` tests; per scenario below, and for the combinations no scenario names the test `scan: diagnostics: random lines` (D2), RED at `.omp/team-config/evidence/gate/scan-sentinel-redaction/red/diagnostics.txt`
 - Scenario: app-qa-driver / The evidence scan reports leaking files by name only / One leaking file
   - Proof: `team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs`, test `scan: a file with the account 2 password is a hit and the value is never printed`; it uses the other account, which the driver treats alike because it searches one list of all accounts' values; baseline-pass at `.omp/team-config/evidence/gate/scan-sentinel-redaction/red/baseline.txt`, and GREEN on the head
 - Scenario: app-qa-driver / The evidence scan reports leaking files by name only / No credentials configured
@@ -82,6 +84,8 @@ The new tests use `layout` and `runQa` with the synthetic fixtures, compare stan
   - Proof: `team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs`, test `scan: diagnostics: Overlapping values in a reported path`; RED at `.omp/team-config/evidence/gate/scan-sentinel-redaction/red/diagnostics.txt`, and a failing run against the broken copy `drop-overlaps` at `.omp/team-config/evidence/gate/scan-sentinel-redaction/red/broken-copies.txt`
 - Scenario: app-qa-driver / The evidence scan reports leaking files by name only / Sentinels beside and inside a username in a reported path
   - Proof: `team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs`, test `scan: diagnostics: Sentinels beside and inside a username in a reported path`; RED at `.omp/team-config/evidence/gate/scan-sentinel-redaction/red/diagnostics.txt`, and a failing run against the broken copy `cut-at-sentinels` at `.omp/team-config/evidence/gate/scan-sentinel-redaction/red/broken-copies.txt`
+- Scenario: app-qa-driver / The evidence scan reports leaking files by name only / Sentinel across the edge of a username in a reported path
+  - Proof: `team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs`, test `scan: diagnostics: Sentinel across the edge of a username in a reported path`; RED at `.omp/team-config/evidence/gate/scan-sentinel-redaction/red/diagnostics.txt`, and a failing run against the broken copy `abutting-only` at `.omp/team-config/evidence/gate/scan-sentinel-redaction/red/broken-copies.txt`
 - Scenario: app-qa-driver / The evidence scan reports leaking files by name only / Token that begins with a sentinel in a reported path
   - Proof: `team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs`, test `scan: diagnostics: Token that begins with a sentinel in a reported path`; RED at `.omp/team-config/evidence/gate/scan-sentinel-redaction/red/diagnostics.txt`, and a failing run against the broken copy `tokens-last` at `.omp/team-config/evidence/gate/scan-sentinel-redaction/red/broken-copies.txt`
 - Scenario: app-qa-driver / The evidence scan reports leaking files by name only / Sentinel that is part of the replacement
