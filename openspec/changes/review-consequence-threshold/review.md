@@ -4,11 +4,11 @@
 - **Reviewed digest**: daefce62db75283cb99e840837e5f15720751fd4a636058c1b9ba297d7486da5
 - **Depth**: standard
 - **Reviewer**: plan-reviewer, RctPlanReview1
-- **Verifier**: blocker-verifier, none
-- **Models**: RctPlanReview1 openai-codex/gpt-6.3-astra
+- **Verifier**: blocker-verifier, RctVerify1
+- **Models**: RctPlanReview1 openai-codex/gpt-6.3-astra, RctVerify1 openai-codex/gpt-6.2-sol
 - **Round**: 1
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: none
 - **Override**: none
 
 ## Blockers
@@ -25,7 +25,7 @@
 
 - **Change**: Scope the existing full-proof instructions explicitly to the appropriate pre-implementation/native paths, update the change-verification contract and agent-loaded rule, and make the post-implementation disposition use the qualified threshold throughout. Exercise a fix delta with the actual rules loaded and retain a native-plan regression control.
 
-Verifier: not triaged: the verifier has not returned
+Verifier: confirmed, blocking: true, protected: false. An ordinary fix-delta assignment lacks the apply-repair statement (fix-waves.md:56–65), so plan-reviewer.md:92 still applies limb (a) in full after D1 removes only the explicit fix-delta clause. The unchanged agent rule expressly covers fix deltas and still blocks missing material proof and malformed evidence; the change-verification contract repeats the missing-proof rule. D2 also leaves the unqualified eligibility sentence in blocker-disposition.md:5. These conflicts preserve the rejection loop the change is meant to remove. Task 4.1 already includes a native-plan regression control, but that does not resolve the conflicting post-implementation rules.
 
 #### 2
 
@@ -37,7 +37,7 @@ Verifier: not triaged: the verifier has not returned
 
 - **Change**: State that protected-asset/security harm, broken external contracts and unusable steps take precedence over a display-only exception, in reviewer and verifier alike. Give the fallback the same four proof exceptions. Exercise a transient cross-account display and a missing guard test over otherwise correct code alongside the harmless controls.
 
-Verifier: not triaged: the verifier has not returned
+Verifier: confirmed, blocking: true, protected: true. A late response can briefly show another account's private records, change no stored data or entered input, and clear on reload. That satisfies the unconditional note rule in design.md:31 and the spec at lines 5–7 while already disclosing protected data. The verifier addition at design.md:83 likewise supplies no protected-asset precedence. The auditor fallback at design.md:35 separately downgrades proof gaps over correct code without preserving the protected-guard exception specified at lines 29–31 of the spec.
 
 #### 3
 
@@ -49,7 +49,7 @@ Verifier: not triaged: the verifier has not returned
 
 - **Change**: Distinguish disposable harness fixes from tracked fixes. For a tracked repair, specify how to abandon the unrecorded snapshot, commit and exempt the eligible repair with kept green output, re-establish readiness and snapshot the repaired tree before counting QA or dispatching reviewers. Run the selector-failure scenario through a successful GC wave, retaining the ledger and snapshot outcome.
 
-Verifier: not triaged: the verifier has not returned
+Verifier: confirmed, blocking: true, protected: false. For the renamed-selector case in the spec at lines 67–70, D3 directs an in-place repair and rerun before recording the wave. Phase 1 starts after the F2 snapshot, and fix-waves.md:9–11 forbids tracked edits until recording. gate-convergence.mjs:590–605 rejects both the dirty repair and a repair committed after the snapshot; lines 441–463 reject silently replacing that snapshot. The existing restart procedure makes recovery possible, but D3 does not connect it to the tracked-repair path, so the delivered instructions cannot complete the promised wave as written.
 
 #### 4
 
@@ -61,7 +61,7 @@ Verifier: not triaged: the verifier has not returned
 
 - **Change**: Require positive blocking evidence on the final candidate for each known harm on the release pin, independently of old-arm misses. Define the outcome of ties, repeat misses and incomplete adjudication. After a shared threshold edit refresh all affected new-arm cells, retaining unchanged old-arm results separately; never pool different candidate versions as one pass.
 
-Verifier: not triaged: the verifier has not returned
+Verifier: confirmed, blocking: true, protected: true. The proposal makes known harm blocking a rollout condition. Under design.md:102–111, if both pinned arms omit the open-network relay, rule 1 sees no demotion and rule 2 sees no old-arm hit to preserve; rule 3 can still pass. The F1 rows at lines 143–147 do not independently require that relay to block. Task 3.2 also reruns only failed items after editing the shared threshold, so a previously green item can count without ever being tested on the text that ships.
 
 #### 5
 
@@ -73,7 +73,7 @@ Verifier: not triaged: the verifier has not returned
 
 - **Change**: Specify the safe per-trial and per-target publication, version and execution bindings, historical confounders and excluded attempts, and an offline reconstruction of the published counts from those judgments. Keep source and raw sessions private. This requires no automatic re-judging of model behaviour.
 
-Verifier: not triaged: the verifier has not returned
+Verifier: confirmed, blocking: true, protected: false. Tasks 3.1–3.2 deliver item and target IDs, brief hashes and aggregate counts, but not the per-trial bindings or snapshot-evidenced finding-to-target judgments needed to reconstruct them. The five historical verdicts substitute for fresh cells without a required accounting of changed execution or input axes. That breaks the publication contract in plan-review-measurement/spec.md:8–22,32–34,124–138: a reader without runs/ cannot reproduce the comparison even if the planned checks pass.
 
 #### 6
 
@@ -85,7 +85,7 @@ Verifier: not triaged: the verifier has not returned
 
 - **Change**: Drive the real orchestrator through a fixture REJECT, amendment and covering dispatch; retain the sent brief and successful reads showing the prior head/blockers, new-patch coverage and selective handling of older material, including harm encountered there. Carry the passed-wave fixture through an authorized disposable merge and light-path test commit, verify the resulting tree and green run, and exercise a newly failing test taking the code-fix path.
 
-Verifier: not triaged: the verifier has not returned
+Verifier: confirmed, blocking: true, protected: false. The planned re-review row (design.md:155) checks OKAY and REJECT, which the old full-range brief can also produce; it does not observe the covering dispatch, its prior head and blockers, or its selective reads. The after-pass row (line 163) stops at naming a future light merge. Task 4.1's happy path adds and exempts a test before GC ready, not after a passed F2 wave and merge. The planned runs therefore leave both material behaviours unproven.
 
 ## Residuals
 
