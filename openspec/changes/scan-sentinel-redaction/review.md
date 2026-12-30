@@ -1,33 +1,26 @@
 # Review
 
 - **Verdict**: REJECT
-- **Reviewed digest**: 627b6083d76d3b5a4dfc843e02c9b11f4dd19188e5cffab4c587626e721ad334
+- **Reviewed digest**: 5fe7bf0bb12872a02477f1678d3f04c126479b95cd590412e88724476035227e
 - **Depth**: risky
-- **Reviewer**: plan-reviewer, PlanReviewDeltaR3
-- **Verifier**: blocker-verifier, BlockerTriageR3
-- **Models**: PlanReviewDeltaR3 openai-codex/gpt-6.2-sol, BlockerTriageR3 openai-codex/gpt-6.2-sol
-- **Round**: 3
+- **Reviewer**: plan-reviewer, PlanReviewDeltaR4
+- **Verifier**: blocker-verifier, none
+- **Models**: PlanReviewDeltaR4 openai-codex/gpt-6.2-sol
+- **Round**: 4
 - **Warnings**: none
-- **Awaiting**: exhaustion
+- **Awaiting**: triage
 - **Override**: none
 
 ## Blockers
 
-### Fix delta (PlanReviewDeltaR3)
+### Fix delta (PlanReviewDeltaR4)
 
 - Finding 1
-  - area: PROCESS 4 — D1 drops usernames that cross a sentinel cut
-  - defect: Splitting the line at sentinels before finding newly eligible usernames can discard the very span the merge needs. When a username touches one configured sentinel and contains another, a reported path can still expose parts of the username. Once printed into a transcript, that disclosure cannot be undone.
-  - evidence: `design.md:30–32` checks ordinary username boundaries on the original line, then checks sentinel boundaries only inside the pieces left after cutting. With synthetic sentinels `CANARY` and `example`, username `alice@example.test`, and a token-bearing file `CANARYalice@example.test.log`, the ordinary check rejects the username because its left neighbour is `Y`. Neither piece left after cutting at `example` contains the whole username. The reported name becomes `[redacted]alice@[redacted].test.log`, contrary to `specs/app-qa-driver/spec.md:6`. The configuration permits both sentinels (`team-config/agent/skills/app-qa-drivers/scripts/qa.mjs:122–126,176`), and `gate.md:8` no longer accepts partial overlap disclosure.
-  - change: Find complete username candidates on the original line. At each end, accept either the normal boundary or a sentinel span touching that end, then merge eligible spans. Add an exact-output CLI regression in which one sentinel touches the username and another overlaps it.
-  - Verifier: confirmed, blocking true, protected true: Design.md:30–32 rejects the intact username at the alphanumeric Y boundary, then cuts at both sentinels. The cut at example leaves no piece containing the full username, so the merge prints [redacted]alice@[redacted].test.log. Both sentinels are valid under qa.mjs:122–126,176. This exposes part of a configured credential in a reported path, contrary to spec.md:6 and outside gate.md:8's accepted risks.
-
-- Finding 2
-  - area: Quality and verification — Token overlap has no output witness
-  - defect: The planned checks can all pass if the scan merges credential and sentinel spans but still runs token redaction after rendering those spans. If a sentinel covers a token's prefix, the token pass will miss the remaining payload and signature. That disclosure would persist in the transcript.
-  - evidence: `specs/app-qa-driver/spec.md:6` now requires tokens to be included in overlap redaction, but the overlap witness at `:52–54` and the `drop-overlaps` control at `tasks.md:8` exercise only a username and password. The new stdout adjacency files contain tokens in their contents, not their names (`spec.md:48–50`); the existing token tests do the same (`team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs:4163–4173,4215–4224`). Keeping the current last-pass token replacement (`qa.mjs:399–411`) would leave `synthetic.payload.sig` visible in a reported path named `eyJsynthetic.payload.sig` when `eyJ` is configured as a sentinel.
-  - change: Add an exact-output hit-path case with a synthetic token whose prefix overlaps a sentinel. Require the complete span to render as one marker, and verify that a broken copy which restores token redaction after rendering fails that case.
-  - Verifier: confirmed, blocking true, protected true: No planned check puts a token in the printed text where a sentinel overlaps it. Spec.md:48–54 puts tokens in file contents and tests output overlap only for a username and password. Tasks.md:8,13 add no token-overlap fixture, and qa.test.mjs:3447–3450 tests redaction without sentinels. The checks can therefore pass if sentinel rendering removes eyJ before the token pass at qa.mjs:399–411, leaving synthetic.payload.sig visible in the reported path.
+  - area: PROCESS 4 — No output witness for a sentinel crossing a username boundary
+  - defect: D1 now counts a username boundary when the neighbouring character is anywhere inside a sentinel span. All planned username tests can pass with a narrower check that accepts only a sentinel abutting the username. That implementation can print part of a real username into the transcript, where the disclosure cannot be undone.
+  - evidence: `design.md:31–32` and `specs/app-qa-driver/spec.md:6` require neighbour containment. The witnesses at `specs/app-qa-driver/spec.md:44–58` and the `cut-at-sentinels` control at `tasks.md:8` require abutting or interior sentinels, but none requires a sentinel to straddle the username boundary. With sentinel `CANARYa`, username `alice@example.test` and token-bearing file `CANARYalice@example.test.log`, the file contents make it a hit (`team-config/agent/skills/app-qa-drivers/scripts/qa.mjs:465–475,508`), and the abutment-only implementation prints `[redacted]lice@example.test.log`. The residual risk at `gate.md:8` does not cover this sentinel overlap.
+  - change: Keep the existing two-marker regression. Add an exact-output CLI case for a sentinel crossing a username boundary, preferably in both directions. Require one marker for each merged span and show that a copy which accepts only abutting sentinels fails the new case.
+  - Verifier: not triaged: the verifier has not returned
 
 ## Residuals
 
@@ -85,3 +78,7 @@ none
 ### PlanReviewDeltaR3 (round 3)
 
 - The unreadable-override fixture still puts the username and sentinel in separate folders (`specs/app-qa-driver/spec.md:40–42`). Consider adding joined names there to exercise D1's initial redaction seed as well as the post-load assignment; this is a pre-existing proof gap.
+
+### PlanReviewDeltaR4 (round 4)
+
+- When implementing token span collection, start from offset zero independently of scan matching. `qa.mjs:399,473–475` uses the same global token pattern for text-file matching, while the new `eyJ` sentinel fixture can short-circuit that matcher at `qa.mjs:465`. A token-bearing file with a token in its name and no configured sentinel would exercise that interaction.
