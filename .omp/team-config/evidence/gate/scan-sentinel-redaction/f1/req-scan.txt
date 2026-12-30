@@ -1,10 +1,10 @@
 {
-  "head": "0951008c141837048c411d5eba8dd0f31a652ed9",
+  "head": "20b1aff209431865b7f8568e20e26481167660ef",
   "main": "d3fef134096fc78ce954b456b0ab3003331f88b5",
   "node": "v25.9.0",
   "driver": "f306d597bd5c9b0a3b9f9da7732b815f03d1ee376add2d6facceddfc4a8c1de2",
   "tests": "911e44c35880117e541a8afb214b329c2e31b492dafa3e3cb04f607da143a5c8",
-  "command": "env -u NODE_ENV node --test --test-reporter tap --test-name-pattern ^scan:  team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs",
+  "command": "env -u NODE_ENV -u QA_UNDER_TEST node --test --test-reporter tap --test-name-pattern ^scan:  team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs",
   "exit": 0,
   "scenarios": {
     "One leaking file": [
