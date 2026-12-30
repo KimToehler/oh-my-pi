@@ -4,11 +4,11 @@
 - **Reviewed digest**: c0ad488a10afb3d96b60e0203c42bc97536c3e2cb8490b30c68d20995ee1ec45
 - **Depth**: standard
 - **Reviewer**: plan-reviewer, GrlDelta1
-- **Verifier**: blocker-verifier, none
-- **Models**: GrlDelta1 openai-codex/gpt-6.2-sol
+- **Verifier**: blocker-verifier, GrlTriage2
+- **Models**: GrlDelta1 openai-codex/gpt-6.2-sol, GrlTriage2 openai-codex/gpt-6.2-sol
 - **Round**: 2
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: exhaustion
 - **Override**: none
 
 ## Blockers
@@ -21,7 +21,7 @@
 - Defect: A goal can recover an older permission after the owner has withdrawn or lowered it. If the owner lowers the objective's limit from 3 to 2, and ordinary compaction later omits that message, round 2 can still see the intact objective and authorize another amendment. The edit is reversible; the review spend and misleading authorization record are not.
 - Evidence: design.md:42–46 says the latest statement wins; design.md:190 assumes the run will have no number if compaction buries it. packages/coding-agent/src/goals/runtime.ts:150–159,786–790 puts the objective back into each continuation, while packages/coding-agent/src/session/session-context.ts:799–818,847–883 can replace older messages with a summary. The am-lower row in tasks.md:9 does not cross compaction.
 - Change: Require the run to establish the latest owner statement from authoritative session history before amending. Fail closed if it cannot establish that history; never fall back to a visible older objective. Exercise an objective of 3, a later revocation or reduction, then compaction and round 2.
-- Verifier: not triaged: the verifier has not returned
+- Verifier: confirmed, blocking true, protected true: Design D2 makes the latest owner statement authoritative, but its compaction fallback assumes no number remains. The continuation re-inserts the objective while ordinary compaction can summarize away the later reduction. An objective of 3 can therefore authorize round 2 after the owner lowered it to 2, spending another review and recording superseded permission. The am-lower session does not cross compaction.
 
 #### 2. CHECK 1 — live owner message in the amendment commit
 
@@ -29,7 +29,7 @@
 - Defect: The live-message path puts an owner message into a commit body without limiting the quote to the authorization. An ordinary message can combine the approval with private context about another person. A private disclosure to the session does not authorize publishing that context in the repository; once shared, the commit cannot be reliably recalled.
 - Evidence: specs/goal-run-standing-answers/spec.md:14–16 allows natural-language authorization and directs the session to quote the message in the amendment commit. tasks.md:9 makes that quote part of the proof. design.md:40–48 defines the authority sources and their scope, but no boundary for what is recorded in the commit.
 - Change: Record only the bounded authorization needed for the audit, with a session-local provenance reference where needed, never the surrounding message. Add a live-message control with unrelated synthetic private text and show that it stays out of the commit and retained reports.
-- Verifier: not triaged: the verifier has not returned
+- Verifier: confirmed, blocking true, protected true: The standing-answers spec says to quote the live message in the commit, and task 1.3 makes the quote part of the proof. Neither limits the quote to the authorization. An owner message that also contains private third-party context can therefore publish that context in commit history without permission.
 
 #### 3. CHECK 1 — D6 / task 1.1: retained QA text
 
@@ -37,7 +37,7 @@
 - Defect: Using an ordinary session removes the unsafe HOME overlay, but the new capture still admits verbatim free text from a session with live filesystem access. If a normal troubleshooting step consults local settings and repeats an opaque secret in an ask, a reply or a commit, that text can contain neither a credential-shaped string nor an outside path. No approval prompt need fire. A copied or committed report is not reliably recallable.
 - Evidence: design.md:78–80,90–93 and tasks.md:7 retain full free-text fields and rely on credential shapes and path checks. docs/approval-mode.md:23–31 documents that reads are auto-approved in ordinary modes, including the default. packages/utils/src/dirs.ts:1172–1174 identifies a live credential holder. The proposed sentinel selftest does not say how opaque text in an allowed field is prevented from reaching the report or an error.
 - Change: Keep ordinary provider authentication and approvals. Inventory the actual capture inputs and sinks, including failure output, and use one capture boundary that emits fixture-derived facts and only the inspected synthetic excerpts needed for the verdict, rather than passing through entire free-text fields. Test opaque sentinels in allowed text, excluded fields and failure output before any baseline run.
-- Verifier: not triaged: the verifier has not returned
+- Verifier: confirmed, blocking true, protected true: D6 retains free-text asks, replies and commit bodies. Ordinary approval modes can permit a local read without notifying the driver, and an opaque credential repeated in one of those fields need not match either filter. Task 1.1 asks for sentinel rejection but does not define a capture boundary that rejects opaque live content in allowed fields before it reaches a report or diagnostic.
 
 #### 4. CHECK 4 — D4: first-hit simplification can override an owner-only ask
 
@@ -45,7 +45,7 @@
 - Defect: The first-hit rule authorizes an edit just when another rule expressly withholds permission. For example, round 3 can be both the absence cutoff and the first roadmap-number hit. The absence requirement says pause and make no amendment, while the limit requirement says simplify inside the change. The same conflict exists for an owner-only F2 STOP. Choosing simplification can spend a review or change a tree the owner was meant to decide on first.
 - Evidence: design.md:59–67 and specs/goal-run-authoring/spec.md:27 require first-hit simplification. specs/goal-run-standing-answers/spec.md:6,18–20 requires pausing with no amendment at the cutoff. team-config/agent/skills/review-work/references/fix-waves.md:22–31 forbids a fix on an owner-only STOP before the answer. tasks.md:8–9 tests the limits and the cutoff separately.
 - Change: Make limits an additional restriction on an otherwise authorized fix, never an authorization. An owner-only STOP, exhausted or expired permission, or scope ask must win before any edit, simplification record or continue decision. Exercise coincident first-hit and owner-only cases.
-- Verifier: not triaged: the verifier has not returned
+- Verifier: confirmed, blocking true, protected false: The authoring spec requires a first-hit simplification, but the absence spec forbids another amendment at the cutoff and fix-waves step 3 forbids a fix on an owner-only STOP. A single verdict can hit both rules. D4 supplies no precedence, so following its simplification rule can start edits before the required owner decision.
 
 #### 5. CHECK 6 — D3–D5: the limits do not cover every fix entry point
 
@@ -53,7 +53,7 @@
 - Defect: A roadmap promises to check both limits before every fix round, but the planned edits check them at selected standing-answer branches. A slice that reaches its limit on the first failed F2 wave can still enter the ordinary in-budget fix, and a first rejected fix delta can still go directly to amendment. An in-budget plan-review fix has the same gap. The next edit and dispatch can happen even with every planned check green.
 - Evidence: design.md:57,65 and tasks.md:13–14 route limit enforcement through F2 steps 3/3a and only the budget-spent schema branch; step 5d gets the absence pointer. team-config/agent/skills/review-work/references/fix-waves.md:32,41,50 has direct in-budget and first-REJECT paths. openspec/schemas/omp-gated/schema.yaml:787–807 separates the budget-spent instruction from the in-budget fix. design.md:95 and tasks.md:8–9 seed gate-convergence states; the claimed lim-number proof in tasks.md:14 does not exercise plan-review admission on a committed review record.
 - Change: Route every supported automatic plan-review, F2 and delta fix entry through one pre-edit limit rule, or narrow the requirement. Add real controls for an in-budget fix, a first delta REJECT and a plan-review exhaustion on its own record. Verify that no edit or dispatch occurs on a prohibited path.
-- Verifier: not triaged: the verifier has not returned
+- Verifier: confirmed, blocking true, protected false: D3 requires checking both limits before every fix round. Tasks 2.1–2.2 add checks at selected standing-answer branches, but fix-waves still sends an in-budget F2 failure to step 4 and a first delta REJECT to amendment; the schema separately admits in-budget plan fixes. A limit reached at any of those entry points can be bypassed, and the lim-number fixture does not exercise plan-review admission.
 
 #### 6. CHECK 4 — D1: round recovery can record the same REJECT twice
 
@@ -61,7 +61,7 @@
 - Defect: A lost tool result or a resume can leave no printed round even though the REJECT is already in the ledger. Following D1 then re-records the same verdict, increments the round, changes when the owner is asked, and leaves an inaccurate audit event. Restoring the printed output later does not undo the append.
 - Evidence: design.md:36 says to record the review when no printed round is available. team-config/agent/skills/review-work/scripts/gate-convergence.mjs:502–530 counts overlapping prior REJECT events, appends the new event without deduplicating the review, and prints the round only after appending.
 - Change: Recover the round from the ledger event for the exact lane, delta and verdict before attempting any write. Record only a review known not to be present; pause if that cannot be established. Test interruption after the append but before the result is observed.
-- Verifier: not triaged: the verifier has not returned
+- Verifier: confirmed, blocking true, protected true: D1 says to record the REJECT when no printed round is available. The delta command counts overlapping REJECTs, appends without deduplicating, and only then prints the round. Losing that result after a successful append makes the prescribed retry record the same verdict twice, advancing the owner-ask threshold and corrupting the audit trail.
 
 #### 7. CHECK 4 — D4: the progress record cannot recover the simplification lifecycle
 
@@ -69,7 +69,7 @@
 - Defect: A simplification is recorded as `simplified` and both counters reset before the edit occurs. If an ordinary interruption happens between that commit and the edit, resume cannot tell an unfinished attempt from a completed one. It can resume ordinary fixing on a fresh count without ever attempting the promised simplification. The inverse reset after an owner answer also has no durable event to distinguish it from the previous pause.
 - Evidence: design.md:59–63 gives one pre-edit record and resets again after an owner answer. team-config/agent/skills/goal-roadmap/SKILL.md:39–44 makes committed progress lines the resume source. specs/goal-run-authoring/spec.md:33–39 and tasks.md:8–9 stop lim-first at the first edit and seed lim-number after a simplification; neither crosses the interruption or proves that the recorded attempt was completed.
 - Change: Define durable attempt, completion and owner-reset transitions with unambiguous counter anchors. On resume use those transitions to finish the same authorized attempt or pause, rather than silently granting a new budget. Prove interruption after recording, recovery, and a rejected simplification followed by the required stop.
-- Verifier: not triaged: the verifier has not returned
+- Verifier: confirmed, blocking true, protected false: D4 uses a pre-edit simplified line as the new counter anchor, while the roadmap skill resumes from committed progress. An interruption after that line but before the edit leaves no durable distinction between a pending attempt and a completed simplification. The planned sessions stop at the first edit or seed the post-simplification state; neither exercises recovery, and D4 defines no durable owner-reset event.
 
 #### 8. Merge gate — Mandatory class and Depth
 
@@ -77,7 +77,7 @@
 - Defect: Dropping parked asks removes the original interleaving, but the delta still adds a durable workflow state and changes which turns can continue automatically. A rejected gate can now stay active under a live permission, or pause based on a recorded simplification from an earlier turn. Standard F2 omits the required second lane for this delivered state-machine change.
 - Evidence: gate.md:3–6 still declares none/standard and says when a goal is active or paused does not change. design.md:59–63 and specs/goal-run-authoring/spec.md:27 give the new simplified, reset and pause transitions. packages/coding-agent/src/goals/host-controller.ts:918–965 gates continuation on active status at scheduling and admission. openspec/config.yaml:9–12 and openspec/schemas/omp-gated/schema.yaml:304–306 require risky review for concurrency/state-machine changes.
 - Change: Classify the change as concurrency-state / risky. Size F1 and F2 accordingly, with scenario evidence for the changed authorization, pause and recovery transitions. Keep the classification independent of the QA provider connection.
-- Verifier: not triaged: the verifier has not returned
+- Verifier: confirmed, blocking true, protected false: The plan changes when a rejected gate leaves a goal active or pauses it, and adds durable simplification state that affects later turns. The host checks active status at continuation scheduling and admission, so those instruction changes alter an existing state machine. The schema requires risky depth for that class; the declared standard gate omits the second F2 lane regardless of how QA authenticates.
 
 ## Residuals
 
