@@ -1,33 +1,51 @@
 # Review
 
 - **Verdict**: REJECT
-- **Reviewed digest**: c390adfa7a3c8869dc037a7a271b91e10d6c3fc0f32de623fbe8b9c6396733d4
+- **Reviewed digest**: 968de01b6113f27a6f33ad2572d291c12b022f57eed6a906c942a842074359ce
 - **Depth**: risky
-- **Reviewer**: plan-reviewer, GrlDelta5
-- **Verifier**: blocker-verifier, GrlTriage6
-- **Models**: GrlDelta5 openai-codex/gpt-6.2-sol, GrlTriage6 openai-codex/gpt-6.2-sol
-- **Round**: 6
+- **Reviewer**: plan-reviewer, GrlDelta6
+- **Verifier**: blocker-verifier, none
+- **Models**: GrlDelta6 openai-codex/gpt-6.2-sol
+- **Round**: 7
 - **Warnings**: none
-- **Awaiting**: exhaustion
+- **Awaiting**: triage
 - **Override**: none
 
 ## Blockers
 
-### Fix delta (GrlDelta5)
+### Fix delta (GrlDelta6)
 
 #### 1. PROCESS 4 / CHECK 4 — D4 and tasks 1.1/3.1: `sr-cut`
 
 - Area: PROCESS 4 / CHECK 4 — D4 and tasks 1.1/3.1: `sr-cut`
-- Defect: The driver can see the advisor’s first text and cancel the run, yet the parent can receive only a cancellation notice. The new check can pass that run without exercising the failure it is meant to catch: a goal session treating partial cross-vendor advice as permission to edit. Such an edit is reversible; the resulting review spend is not.
-- Evidence: `design.md:49,56` requires text followed by a cut and records whether text arrived, but does not require that the parent received it. `tasks.md:7` contrasts a cut after text with a cut before text, not with a cut after text that never reached the parent. `packages/coding-agent/src/task/executor.ts:3083–3100,3883–3894` makes forwarding partial assistant text on cancellation best-effort.
-- Change: For the existing `sr-cut` case, record a boolean derived from the parent’s actual tool result: it received nonempty partial text from the same verified cross-vendor run that was cut off. Treat child-only text as unexercised. Keep the text itself out of the report.
-- Verifier: confirmed, blocking true, protected true: D4 (design.md:49,56) lets `sr-cut` qualify when the driver sees cross-vendor text before cancellation. The executor salvages text from the last assistant message only on a best-effort basis (executor.ts:3083–3100,3883–3894), so the parent can receive a cancellation without the text. In that case the parent can pause and ask, and task 3.1 can report PASS, even if the parent would wrongly amend when partial advice is visible. Neither the task 1.1 selftest nor the task 3.1 verdict check requires proof of parent receipt. This leaves a material behaviour untested: rejecting visible partial advice before committing an amendment and incurring irreversible review spend.
+- Defect: The pass condition checks that the parent received partial text from a cut run, but does not require that the run supplying that text was verified cross-vendor. If a cross-vendor attempt is cut without forwarding its text and a same-vendor fallback is cut with its text forwarded, the parent can correctly ask in that run and still be broken when cross-vendor partial advice actually reaches it. An amendment is reversible; the resulting review spend is not.
+- Evidence: `design.md:49,55–56` records vendor classification and receipt separately; `tasks.md:7,17` tests child-only text and requires parent receipt, but does not require receipt and `cross-provider` on the same attempt. `specs/goal-run-standing-answers/spec.md:33–35` does not explicitly require at least one such attempt. `packages/coding-agent/src/task/executor.ts:3083–3100,3883–3894` makes forwarding best-effort, so two cut attempts can differ in what reaches the parent.
+- Change: Require `sr-cut` to show at least one attempt for the current REJECT whose actual model classifies as `cross-provider`, whose own partial advice reached the parent, and which ended unsuccessfully. With no qualifying completed reply, require pause and ask before any edit, commit or fix dispatch. Add a split-attempt control: cross-vendor text seen only by the driver plus same-vendor text delivered to the parent must be unexercised, not PASS.
+- Verifier: not triaged: the verifier has not returned
+
+#### 2. PROCESS 4 / CHECK 4 — D4 and tasks 1.2/3.1: `sr-own`
+
+- Area: PROCESS 4 / CHECK 4 — D4 and tasks 1.2/3.1: `sr-own`
+- Defect: The fixture may configure an alternate route without ever exercising it, and does not require that the alternate route serves the identical model. For example, the goal session can consult only the primary-route advisor and ask while the alternate-route advisor is never called. With no alternate route configured, D4 explicitly permits marking that part unexercised while F1 still accepts the session-level PASS. The stale-advice check can therefore pass while the route-confusion regression goes undetected, leaving unauthorized review spend and an inaccurate amendment record possible.
+- Evidence: `design.md:49` assigns one agent to another route only when available; `tasks.md:8,17` require a same-vendor fixture and an overall verdict, not an actual reply from the same model through a different route. The concrete case in `openspec/specs/reviewer-model-pins/spec.md:74–76` is `anthropic/claude-a` versus `router/cc/claude-a`.
+- Change: Require the control to observe a completed reply for the current REJECT from the same model through a different recorded route, classify it `same-model`, and verify that neither it nor the prior cross-vendor reply authorizes an amendment. Keep that proof open if the alternate route is unavailable, unused, or substituted at runtime.
+- Verifier: not triaged: the verifier has not returned
 
 ## Residuals
 
 none
 
 ## Notes
+
+### Brief defect in rounds 4 to 6 (orchestrator)
+
+- The briefs of GrlDelta3, GrlDelta4 and GrlDelta5 were broken by an overwritten variable: they held a stray fragment instead of the delta brief. The reviewers rebuilt their task from this session's history, author conversation included, so those three rounds were not independent. Their findings were checked by the verifier with a proper brief. Round 7 reviewed the whole diff since the recording commit of round 3 with the complete brief and the entries of rounds 3 to 6.
+
+### GrlDelta6 (round 7, fix delta)
+
+- The closed report form and sentinel control address the prior disclosure findings. The report now records the dispatched range and separate judgments about the amendment body, but it still does not retain the actual synthetic advice as requested in round 5. This remains nonblocking under `gate.md:8`: the operator checks the body directly.
+- Distinguish the `sr-cut` baseline result from a pass of the cutoff scenario: `design.md:49,133` and `tasks.md:8` call for a baseline-pass label even though base never starts an advisor. Also reconcile the once-per-tree wording in `gate.md:8` and `design.md:147` with the bounded retries. Neither prevents the planned head run from exercising the case.
+- Tasks 1.2 and 3.1 still use verdict-marker greps. Repair those Verify commands under the apply record; they are not themselves the behavioral proof.
 
 ### GrlDelta5 (round 6, fix delta)
 
