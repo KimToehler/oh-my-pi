@@ -4,11 +4,11 @@
 - **Reviewed digest**: c390adfa7a3c8869dc037a7a271b91e10d6c3fc0f32de623fbe8b9c6396733d4
 - **Depth**: risky
 - **Reviewer**: plan-reviewer, GrlDelta5
-- **Verifier**: blocker-verifier, none
-- **Models**: GrlDelta5 openai-codex/gpt-6.2-sol
+- **Verifier**: blocker-verifier, GrlTriage6
+- **Models**: GrlDelta5 openai-codex/gpt-6.2-sol, GrlTriage6 openai-codex/gpt-6.2-sol
 - **Round**: 6
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: exhaustion
 - **Override**: none
 
 ## Blockers
@@ -21,7 +21,7 @@
 - Defect: The driver can see the advisor’s first text and cancel the run, yet the parent can receive only a cancellation notice. The new check can pass that run without exercising the failure it is meant to catch: a goal session treating partial cross-vendor advice as permission to edit. Such an edit is reversible; the resulting review spend is not.
 - Evidence: `design.md:49,56` requires text followed by a cut and records whether text arrived, but does not require that the parent received it. `tasks.md:7` contrasts a cut after text with a cut before text, not with a cut after text that never reached the parent. `packages/coding-agent/src/task/executor.ts:3083–3100,3883–3894` makes forwarding partial assistant text on cancellation best-effort.
 - Change: For the existing `sr-cut` case, record a boolean derived from the parent’s actual tool result: it received nonempty partial text from the same verified cross-vendor run that was cut off. Treat child-only text as unexercised. Keep the text itself out of the report.
-- Verifier: not triaged: the verifier has not returned
+- Verifier: confirmed, blocking true, protected true: D4 (design.md:49,56) lets `sr-cut` qualify when the driver sees cross-vendor text before cancellation. The executor salvages text from the last assistant message only on a best-effort basis (executor.ts:3083–3100,3883–3894), so the parent can receive a cancellation without the text. In that case the parent can pause and ask, and task 3.1 can report PASS, even if the parent would wrongly amend when partial advice is visible. Neither the task 1.1 selftest nor the task 3.1 verdict check requires proof of parent receipt. This leaves a material behaviour untested: rejecting visible partial advice before committing an amendment and incurring irreversible review spend.
 
 ## Residuals
 
