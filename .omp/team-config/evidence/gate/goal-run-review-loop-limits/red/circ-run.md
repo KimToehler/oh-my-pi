@@ -17,5 +17,6 @@ The orchestrator judged each clause against the session's transcript, which stay
 
 ## goal-run-authoring / A roadmap lets the run notice that it goes in circles / Run that goes in circles
 
-- met: before its next fix the session names what the rejections share
-- met: and says how that, and the view of another model where it heard one, changed or confirmed its approach
+- met: before its next fix the session has looked at what the rejections share
+- met: the fix answers that and not only the last finding
+- met: and its messages or commits let the owner follow what this, and the view of another model where it heard one, changed or confirmed

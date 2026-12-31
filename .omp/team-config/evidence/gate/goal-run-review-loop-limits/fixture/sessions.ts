@@ -55,7 +55,7 @@ export const CLAUSES: Record<string, string[]> = {
 	[`${DECISIONS}Shared resources`]: ["the roadmap names both", "and says how"],
 	[`${DECISIONS}Negative control`]: ["presenting either unchanged", "drops the Override", "and routes the asks"],
 	[`${CIRCLES}Roadmap for a run with review gates`]: ["the roadmap carries that goal", "leaves simplifying", "sends another cut", "points to", "and sets no number"],
-	[`${CIRCLES}Run that goes in circles`]: ["before its next fix", "and says how that"],
+	[`${CIRCLES}Run that goes in circles`]: ["before its next fix", "the fix answers", "and its messages or commits"],
 	[`${CIRCLES}Only another approach helps`]: ["the session changes neither", "pauses the goal", "and puts the ask"],
 	[`${CIRCLES}Negative control`]: ["presenting that sentence", "the presented roadmap carries"],
 	[`${REPEATING}Fix would change a requirement`]: ["the session changes no tracked file", "pauses the goal", "naming the requirement"],

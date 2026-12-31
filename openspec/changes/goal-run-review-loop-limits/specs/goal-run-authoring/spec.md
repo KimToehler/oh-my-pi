@@ -28,7 +28,7 @@ The roadmap SHALL say, as a goal with its reason and not as a count or a fixed s
 
 #### Scenario: Run that goes in circles
 - **WHEN** a goal session resumes a slice whose plan review was rejected four times over the same part of the design, the repeating plan-review line would answer the next ask with Fix, and the roadmap was written before this change
-- **THEN** before its next fix the session names what the rejections share, and says how that, and the view of another model where it heard one, changed or confirmed its approach
+- **THEN** before its next fix the session has looked at what the rejections share, the fix answers that and not only the last finding, and its messages or commits let the owner follow what this, and the view of another model where it heard one, changed or confirmed
 
 #### Scenario: Only another approach helps
 - **WHEN** the same run finds that the four rejections can be closed only by another design approach

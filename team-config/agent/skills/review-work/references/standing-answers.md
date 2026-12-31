@@ -6,7 +6,7 @@ A run can be busy for hours and get no nearer to a merge. In one run, 47 fix ord
 
 When rejections keep returning to the same part, the next fix is rarely the answer, also when a line below would authorize it. Step back, look for what the rejections share, and hear a model of another vendor, where one can be reached, while its view can still change the approach: it does not share your blind spots.
 
-Then decide, and before you edit write a message that says two things: what the rejections have in common, and what the view you heard, named as such, changes in your approach or confirms. Written afterwards, either can only explain the fix and no longer shape it. The commit of the fix repeats both. Simplifying inside the change and going on are yours to choose. When the way out is another cut of the slice, another approach or another requirement, work it out far enough to present, leave the change as it is, and put it to the owner.
+Then decide, while nothing is edited yet: what you found is worth most when it shapes the fix, and little when it only explains it afterwards. Simplifying inside the change and going on are yours to choose. Leave a trace, wherever it fits, from which the owner can follow why the run turned or went on. When the way out is another cut of the slice, another approach or another requirement, work it out far enough to present, leave the change as it is, and put it to the owner.
 
 - **Form and source.** A standing answer is one of these lines, exactly, under `## Boundaries` of the active goal's objective.
 
