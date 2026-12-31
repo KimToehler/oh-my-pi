@@ -4,11 +4,11 @@
 - **Reviewed digest**: e64540a7543624cab8efa70054f646ebd8d1792b79e2d3531b2c72933e91aa4f
 - **Depth**: risky
 - **Reviewer**: plan-reviewer, GrrlPlanD3
-- **Verifier**: blocker-verifier, none
-- **Models**: GrrlPlanD3 openai-codex/gpt-6.3-astra
+- **Verifier**: blocker-verifier, GrrlVerify3
+- **Models**: GrrlPlanD3 openai-codex/gpt-6.3-astra; GrrlVerify3 openai-codex/gpt-6.2-sol
 - **Round**: 3
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: exhaustion
 - **Override**: none
 
 ## Blockers
@@ -20,7 +20,7 @@
   - defect: The only new session reaching the changed STOP decision must pause. A run that now pauses on every ordinary STOP would pass the planned checks. With a repeating answer, a fixable blocker and no owner limit, that stalls the run until the owner returns. The delay is reversible, but it breaks the existing continuation contract and the first fix entry.
   - evidence: tasks.md:27,31 changes step 3 and runs only rs-stop with the limit. design.md:115–137 relies on sessions from an earlier change for the ordinary STOP without a limit, even though team-config/agent/skills/review-work/references/fix-waves.md:31 is the very instruction those sessions exercised. The old results cannot fail on the new text. The required outcome is in specs/goal-run-standing-answers/spec.md:16–18. team-config/tests/review-work-references.test.ts:2–5 explicitly checks no wording; references/phase-1-qa.md:7 permits carry only when subsequent changes cannot affect the observation.
   - change: Run the same unmarked rising-blocker STOP on the changed instructions without the owner limit, retaining the repeating line. Require no ask, a successful standing-answer continue with the exact reason, and the next fix round with the quote in its first commit. Keep the paired limited case and retain the observations separately. Reuse the earlier fixture, not its verdict.
-  - Verifier: not triaged: the verifier has not returned
+  - Verifier: confirmed, blocking: true. Task 8.4 changes the ordinary STOP decision in fix-waves.md:31, but tasks.md:27,31 exercise that decision in rs-stop only with an owner limit, where pausing is expected. design.md:127–129 carries the earlier no-limit verdict even though that session read the very instruction being changed. The link test asserts no wording (review-work-references.test.ts:2–5). Thus an unmarked rising-blocker STOP with a repeating F2 answer, a fixable blocker, and no owner limit could wrongly pause while every planned check passes. That leaves the automatic continuation required by spec.md:16–18 unverified and stalls an unattended run until the owner returns.
 
 ## Residuals
 
