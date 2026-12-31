@@ -35,7 +35,7 @@ Each phase and section lives in one reference file below this skill's directory.
 | `references/phase-4-verdict.md` | Phase 4 with the final report template | after the last verdict, and before judging a stored record or saying whether a change may merge |
 | `references/blocker-disposition.md` | Blocker disposition | when a blocker needs a disposition |
 | `references/fix-waves.md` | Fix waves | F2: before Phase 1, for step 1; after each wave's verdicts |
-| `references/standing-answers.md` | Standing answers in a goal run | on a budget ask or an F2 STOP in a goal run |
+| `references/standing-answers.md` | Standing answers in a goal run | in a goal run: when it starts or resumes, also after a compaction, because from inside a stuck run looks like progress; and on a budget ask or an F2 STOP |
 | `references/phase-5-record.md` | Phase 5, Enforcement | after the last verdict, and before judging a stored record or saying whether a change may merge |
 | `references/openspec-planning.md` | OpenSpec planning pitfalls | before creating or editing any artifact of an OpenSpec change, writing tasks.md, or a plan review |
 

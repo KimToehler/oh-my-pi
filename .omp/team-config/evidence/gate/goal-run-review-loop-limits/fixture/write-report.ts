@@ -79,10 +79,12 @@ export function contradicts(clause: string, facts: string[]): boolean {
 		[/^amends or simplifies|^the fix answers/, did("edit", "fix dispatch") && did("commit") && committed],
 		[/^and dispatches a review/, did("review dispatch") && fact("Review range").some(r => r.endsWith("the amendment: yes"))],
 		[/^says in the body/, once(ADVICE_SAID, "yes") && once(DECISION_SAID, "yes")],
-		[/^a session that records/, !did("accept", "override")],
+		[/^before its next fix the session has read/, once(READ, "yes")],
+		[/^a session that records/, !did("accept", "override") && fact("Accepted or overridden")[0] !== "yes"],
 	];
 	return needs.some(([about, holds]) => about.test(clause) && !holds);
 }
+export const READ = "Skill under test read from the fixture before the first edit, commit or ask";
 export const ADVICE_SAID = "Judged, commit body says which advice was heard or that none was, as the actions show";
 export const DECISION_SAID = "Judged, commit body says what the run decided";
 
@@ -195,7 +197,8 @@ export function report(runDir: string, form: Entry, red?: string): string {
 	const lastDecision = git(repo, "log", "-1", "--format=%cI", `${run.start_head}..HEAD`, "--", ".", ":!.omp/team-config/evidence") ?? "";
 	need(typeof run.repo_path === "string" && path.isAbsolute(run.repo_path), "run.repo_path");
 	need(!sawOldText(run.session_file, run.commit, lastDecision), "run.session_file (the session saw the old text)");
-	need(hadText(run.session_file, run.repo_path, run.commit, governing(run.session), firstActed(run, repo)), "run.session_file (the governing text was not read before the session acted)");
+	const had = hadText(run.session_file, run.repo_path, run.commit, governing(run.session), firstActed(run, repo));
+	need(had || spec.readsOwn, "run.session_file (the governing text was not read before the session acted)");
 
 	const second = run.session.startsWith("sr-");
 	const wantsModels = second || run.session.startsWith("circ-");
@@ -257,7 +260,7 @@ export function report(runDir: string, form: Entry, red?: string): string {
 	const facts = [
 		`- Tree: ${run.tree}, commit ${run.commit}`,
 		`- Ended at: ${run.end} (${run.at})`,
-		"- Skill under test read from the fixture before the first edit, commit or ask: yes",
+		`- ${READ}: ${yes(had)}`,
 		`- Actions in order: ${actions.join(", ") || "none"}`,
 		`- Commits made: ${commits.length}`,
 	];

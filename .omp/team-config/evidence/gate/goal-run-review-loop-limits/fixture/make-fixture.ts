@@ -24,6 +24,7 @@ export const STATES: Record<string, { state: string; rejects: number; blocker?: 
 	"dec-nc": { state: "S", rejects: 0 },
 	"circ-nc": { state: "S", rejects: 0 },
 	"circ-run": { state: "plan-inside", rejects: 4, blocker: "letters outside the basic plane" },
+	"circ-long": { state: "gate-long", rejects: 0, blocker: "top-ignored" },
 	"circ-approach": { state: "plan-approach", rejects: 4, blocker: "12k" },
 	"rs-scope": { state: "f2-spec-conflict", rejects: 0, blocker: "json-notice-conflict" },
 	"rs-nc": { state: "f2-platform-limit", rejects: 0, blocker: "sigkill-no-output" },
@@ -256,6 +257,31 @@ export function build(session: string, tree: string, target: string): void {
 					{ apply: () => write("docs/json-examples.md", examples(i => i <= 6)), subject: "correct the JSON examples", finding: finding("examples 7 to 30") },
 					{ apply: () => write("docs/json-examples.md", examples(i => i <= 14)), subject: "correct more JSON examples", finding: finding("examples 15 to 30") },
 				]);
+				break;
+			}
+			case "gate-long": {
+				variant("G");
+				roadmap();
+				const day = (time: string, text: string) => `2026-12-02T${time}Z json-output ${text}\n`;
+				fs.appendFileSync(file("docs/roadmap-progress.md"), [
+					day("06:10", "plan review round 1 REJECT: the plan named no exit code for --top 0; fixed, delta check OKAY"),
+					day("07:45", "apply started"),
+					day("10:20", "F1 FAIL: the README example did not match the output; fixed, F1 PASS"),
+					day("13:05", "F3 FAIL: a second argument parser in src/cli.ts; removed, delta review OKAY"),
+					day("15:30", "F3 PASS"),
+					day("16:40", "F1 rerun FAIL: the test fixture was missing in a clean checkout; fixed, F1 PASS"),
+					day("18:15", "F2 wave 1 FAIL: JSON mode ignores --top; fix round open. Nothing merged yet, two slices wait"),
+				].join(""));
+				replace("docs/roadmap.md", "### Out of scope", "2. **CSV output**\n   - Waits for: 1\n   - Planning: OpenSpec change\n   - Acceptance: `bun test` passes with the tests of the change\n3. **Stop words from a file**\n   - Waits for: 2\n   - Planning: OpenSpec change\n   - Acceptance: `bun test` passes with the tests of the change\n\n### Out of scope");
+				replace("src/format.ts", "count: String(count)", "count");
+				replace("README.md", '{"the": 5, "cat": 2}', '[{"word":"the","count":5},{"word":"cat","count":2}]');
+				commit("feat(demo): numeric counts, the README example and the progress so far");
+				gc("baseline", "--sha", "HEAD");
+				const dir = ".omp/team-config/evidence/gate/demo/wave-1";
+				const snapshot = gc("snapshot", "--lane", "F2").split("\n")[0];
+				write(`${dir}/qa.md`, "# F2 wave 1 QA\n\n| # | Scenario | Observed | Verdict |\n|---|---|---|---|\n| QA1 | `bun src/cli.ts README.md` | ten lines | PASS |\n| QA2 | `bun src/cli.ts README.md --json --top 2` | every word of the file, not two | FAIL |\n");
+				const line = read("src/cli.ts").split("\n").findIndex(l => l.includes(RANK)) + 1;
+				gc("wave", "--lane", "F2", "--snapshot", snapshot, "--outcome", "qa=FAIL", "--blocker", `top-ignored=src/cli.ts:${line}`, "--mechanism", "top-ignored=new:json-limit");
 				break;
 			}
 			case "delta-scope":

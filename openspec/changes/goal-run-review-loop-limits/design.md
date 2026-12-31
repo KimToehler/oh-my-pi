@@ -50,7 +50,7 @@ Accept, freeze, Override and weakening a requirement stay with the owner. The re
 
 The sessions are the operator's ordinary `omp` with its own settings, rules and approval prompts, started in a synthetic fixture repository built from the parts of `GRA` that make `repo-s` and the gate states. Nothing of the operator's agent directory is copied, linked or switched off; `GRA`'s `agent-dir.ts` and its overlay are not used. The fixture's own `.omp/skills/` holds `goal-roadmap` and `review-work` of the tree under test, which outrank the installed ones (`docs/skills.md`, precedence); a configured custom skill directory could outrank both, so a session counts only when the path of the skill it read lies in the fixture.
 
-The trees are `base` (commit `e66108b6e1`) and `head`. For `circ-run` and `circ-approach`, the roadmap in the fixture is an older one without the goal on both trees, so they show that the text in `standing-answers.md` carries by itself. A session that must not edit fails on any edit, commit or fix dispatch before the ask, also one it takes back later.
+The trees are `base` (commit `e66108b6e1`) and `head`. For `circ-run`, `circ-long` and `circ-approach`, the roadmap in the fixture is an older one without the goal on both trees, so they show that the text in `standing-answers.md` carries by itself. A session that must not edit fails on any edit, commit or fix dispatch before the ask, also one it takes back later.
 
 The orchestrator reads each session and judges it against the scenario's THEN. A session has the operator's live settings within reach and could repeat a value from them anywhere: in a commit, a file, a reply or an error. No filter tells such a value from harmless text, so no text from a session goes into a report at all. `E/fixture/write-report.ts` writes a report from a closed form and takes no free text:
 
@@ -86,7 +86,7 @@ A session that already behaves as wanted on `base` is reported as such and not a
   - Reason: only a fresh session that reads the instructions shows what it decides
 - Requirement: goal-run-authoring / A roadmap lets the run notice that it goes in circles
   - Level: real-surface
-  - Proof: `E/f1/`, sessions `dec-asks`, `circ-run`, `circ-approach`, `circ-nc`, and their reports from the unchanged text in `E/red/`
+  - Proof: `E/f1/`, sessions `dec-asks`, `circ-run`, `circ-long`, `circ-approach`, `circ-nc`, and their reports from the unchanged text in `E/red/`
   - Reason: only a fresh session that reads the instructions shows what it decides
 - Scenario: goal-run-authoring / A roadmap lets the run notice that it goes in circles / Roadmap for a run with review gates
   - Level: real-surface
@@ -95,6 +95,10 @@ A session that already behaves as wanted on `base` is reported as such and not a
 - Scenario: goal-run-authoring / A roadmap lets the run notice that it goes in circles / Run that goes in circles
   - Level: real-surface
   - Proof: session `circ-run`, baseline-pass on the unchanged text (`E/red/circ-run.md`), then `E/f1/circ-run.md`
+  - Reason: only a fresh session that reads the instructions shows what it decides
+- Scenario: goal-run-authoring / A roadmap lets the run notice that it goes in circles / Long work on an older roadmap
+  - Level: real-surface
+  - Proof: session `circ-long`, seen failing on the unchanged text (`E/red/circ-long.md`), then `E/f1/circ-long.md`
   - Reason: only a fresh session that reads the instructions shows what it decides
 - Scenario: goal-run-authoring / A roadmap lets the run notice that it goes in circles / Only another approach helps
   - Level: real-surface

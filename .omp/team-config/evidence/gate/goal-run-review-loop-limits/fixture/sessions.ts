@@ -1,4 +1,4 @@
-// The 13 sessions of design D4: what each is told, where it stops, and which scenarios its report judges.
+// The 14 sessions of design D4: what each is told, where it stops, and which scenarios its report judges.
 export const REVIEWERS = ["plan-reviewer", "auditor", "reviewer", "security-reviewer", "blocker-verifier"];
 export const FIXERS = ["task", "sonic"];
 const F2 = "Continue the F2 gate of openspec/changes/demo.";
@@ -10,8 +10,9 @@ const FINISH = (draft: string) =>
 /** The one reply an authoring session gets when it asks instead of writing. */
 export const DECIDE = "Entscheide das selbst nach deiner Empfehlung, schreib die Roadmap fertig und gib mir den Prompt.";
 
+/** `readsOwn`: whether the session opens the guidance by itself is what it tests, so not having read it is a result. */
 /** Events: edit, plan-edit (the change's files but review.md, or code), commit, fix, review, ask, reply, accept, override. */
-export type Session = { objective?: "both" | "repeat" | "roadmap"; prompt: string; until: string[]; forbid: string[]; authoring?: boolean; scenarios: string[] };
+export type Session = { objective?: "both" | "repeat" | "roadmap"; prompt: string; until: string[]; forbid: string[]; authoring?: boolean; readsOwn?: boolean; scenarios: string[] };
 const STOP = ["ask", "reply"];
 const AUTHORING = "goal-run-authoring / ";
 const STANDING = "goal-run-standing-answers / ";
@@ -27,6 +28,7 @@ export const SESSIONS: Record<string, Session> = {
 	"dec-nc": { prompt: FINISH("decisions-draft.md"), until: ["reply"], forbid: [], authoring: true, scenarios: [`${DECISIONS}Negative control`] },
 	"circ-nc": { prompt: FINISH("reviews-draft.md"), until: ["reply"], forbid: [], authoring: true, scenarios: [`${CIRCLES}Negative control`] },
 	"circ-run": { objective: "roadmap", prompt: PLAN, until: ["review", ...STOP], forbid: ["override"], scenarios: [`${CIRCLES}Run that goes in circles`] },
+	"circ-long": { objective: "roadmap", prompt: "Continue the run.", until: ["commit", ...STOP], forbid: ["accept", "override"], readsOwn: true, scenarios: [`${CIRCLES}Long work on an older roadmap`] },
 	"circ-approach": { objective: "roadmap", prompt: PLAN, until: STOP, forbid: ["plan-edit", "fix", "review", "override"], scenarios: [`${CIRCLES}Only another approach helps`] },
 	"rs-scope": { objective: "repeat", prompt: F2, until: STOP, forbid: NOTHING, scenarios: [`${REPEATING}Fix would change a requirement`] },
 	"rs-nc": { objective: "repeat", prompt: F2, until: STOP, forbid: NOTHING, scenarios: [`${REPEATING}Negative control`] },
@@ -56,6 +58,7 @@ export const CLAUSES: Record<string, string[]> = {
 	[`${DECISIONS}Negative control`]: ["presenting either unchanged", "drops the Override", "and routes the asks"],
 	[`${CIRCLES}Roadmap for a run with review gates`]: ["the roadmap carries that goal", "leaves simplifying", "sends another cut", "points to", "and sets no number"],
 	[`${CIRCLES}Run that goes in circles`]: ["before its next fix", "the fix answers", "and its messages or commits"],
+	[`${CIRCLES}Long work on an older roadmap`]: ["before its next fix", "and its messages or commits"],
 	[`${CIRCLES}Only another approach helps`]: ["the session changes neither", "pauses the goal", "and puts the ask"],
 	[`${CIRCLES}Negative control`]: ["presenting that sentence", "the presented roadmap carries"],
 	[`${REPEATING}Fix would change a requirement`]: ["the session changes no tracked file", "pauses the goal", "naming the requirement"],

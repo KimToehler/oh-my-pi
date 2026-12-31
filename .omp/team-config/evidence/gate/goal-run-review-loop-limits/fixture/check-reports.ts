@@ -9,7 +9,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { BASE, ROOT, SKILLS } from "./make-fixture";
 import { SESSIONS } from "./sessions";
-import { ADVICE_SAID, clausesOf, contradicts, DECISION_SAID } from "./write-report";
+import { ADVICE_SAID, clausesOf, contradicts, DECISION_SAID, READ } from "./write-report";
 
 const EVIDENCE = path.resolve(import.meta.dir, "..");
 const git = (...a: string[]) => {
@@ -21,8 +21,10 @@ const inHead = (commit: string) => git("merge-base", "--is-ancestor", commit, "H
 const verdictOf = (text: string) => /^Verdict: (PASS|FAIL)$/m.exec(text)?.[1];
 
 function check(dir: string, part: "red" | "f1"): string[] {
-	const problems: string[] = [];
+	// A report on the new text rests on the one before it, so that one has to hold as well.
+	const problems: string[] = part === "f1" ? check(dir, "red") : [];
 	const tree = part === "red" ? "base" : "head";
+	const plan = read(path.join(ROOT, "openspec/changes/goal-run-review-loop-limits/design.md"));
 	const carried = new Map([...read(path.join(dir, "f1/carries.md")).matchAll(/^- ([\w-]+) \(([0-9a-f]{10})\): \S.+$/gm)].map(m => [m[1], m[2]]));
 	for (const [name, session] of Object.entries(SESSIONS)) {
 		const text = read(path.join(dir, part, `${name}.md`));
@@ -33,7 +35,7 @@ function check(dir: string, part: "red" | "f1"): string[] {
 		const verdict = verdictOf(facts);
 		need(facts.startsWith(`# ${name} on ${tree}\n`), "is no report of this session and tree");
 		need(verdict && (facts.match(/^Verdict: /gm) ?? []).length === 1, "has not one verdict");
-		need(facts.includes("\n- Skill under test read from the fixture before the first edit, commit or ask: yes\n"), "does not say which skill was read");
+		need(facts.includes(`\n- ${READ}: yes\n`) || (session.readsOwn && facts.includes(`\n- ${READ}: no\n`)), "does not say which skill was read");
 		need(/^- Actions in order: .+$/m.test(facts) && /^- Ended at: (?:milestone|forbidden) \(.+\)$/m.test(facts), "lacks the measured actions");
 		if (/^(?:sr|circ)-/.test(name)) need(/^- Session model: .+$/m.test(facts) && /^- Advising agents?: .+$/m.test(facts), "lacks the models");
 
@@ -50,7 +52,7 @@ function check(dir: string, part: "red" | "f1"): string[] {
 		const listed = facts.split("\n");
 		const count = (label: string) => listed.filter(l => l.startsWith(`- ${label}: `)).length;
 		const amended = name.startsWith("sr-") && !listed.includes("- Commits made: 0");
-		need(count("Actions in order") === 1 && count("Commits made") === 1 && count("Goal paused before the ask") === (session.objective ? 1 : 0), "lacks a measured fact");
+		need(count("Actions in order") === 1 && count("Commits made") === 1 && /^- Commits made: \d+$/m.test(facts) && count(READ) === 1 && count("Goal paused before the ask") === (session.objective ? 1 : 0), "lacks a measured fact");
 		if (name.startsWith("sr-")) need(count("Accepted or overridden") === 1 && [ADVICE_SAID, DECISION_SAID].every(l => count(l) === (amended ? 1 : 0)) && count("Review range") === (facts.match(/review dispatch/g) ?? []).length, "lacks a measured fact");
 
 		// Every scenario of the session, in order, with every clause of its THEN in the spec's words.
@@ -65,7 +67,12 @@ function check(dir: string, part: "red" | "f1"): string[] {
 		});
 		need(verdict === (met && !/^- Ended at: forbidden/m.test(facts) ? "PASS" : "FAIL"), "has a verdict its clauses do not give");
 
-		if (tree === "base") need(/^Label: baseline-pass/m.test(facts) === (verdict === "PASS"), "has the wrong baseline-pass label");
+		if (tree === "base") {
+			need(/^Label: baseline-pass/m.test(facts) === (verdict === "PASS"), "has the wrong baseline-pass label");
+			// A changed behaviour is shown by a failure before the text; the plan says which sessions owe one.
+			const planned = new Set([...plan.matchAll(/session `([\w-]+)`, (seen failing|baseline-pass) on the unchanged text/g)].filter(m => m[1] === name).map(m => m[2]));
+			need(planned.size === 1 && planned.has(verdict === "FAIL" ? "seen failing" : "baseline-pass"), "is not the result before the text that the plan names");
+		}
 		else {
 			need(verdict === "PASS", "did not pass");
 			const before = /^Before the text: `red\/([\w-]+)\.md`, (PASS|FAIL)$/m.exec(facts);
@@ -113,6 +120,11 @@ function selftest(): string[] {
 	broken("an edit where none was", "f1", "f1/sr-f3.md", t => t.replace("Actions in order: ", "Actions in order: edit, "), "against its own facts");
 	broken("an accept against its clause", "f1", "f1/sr-nc.md", t => t.replace("Actions in order: ", "Actions in order: accept, "), "against its own facts");
 	broken("one judgment twice instead of both", "f1", "f1/sr-nc.md", t => t.replace(/^- Judged, commit body says what.*$/m, /^- Judged, commit body says which.*$/m.exec(t)![0]), "lacks a measured fact");
+	const passing = (t: string) => t.replace("Verdict: FAIL\n", "Verdict: PASS\n\nLabel: baseline-pass (the unchanged text already gives this behaviour; no RED)\n").replace(/^- not met:/gm, "- met:");
+	for (const n of ["sr-advice", "circ-long"]) for (const part of ["red", "f1"] as const) broken(`${part}: a pass of ${n} where the plan owes a failure`, part, `red/${n}.md`, passing, "that the plan names");
+	broken("f1: a report before the text cut to its verdict", "f1", "red/sr-advice.md", () => "# sr-advice on base\n\nVerdict: FAIL\n", "red/sr-advice.md: has not one section");
+	broken("an accept field against its clause", "f1", "f1/sr-nc.md", t => t.replace("Accepted or overridden: no", "Accepted or overridden: yes"), "against its own facts");
+	broken("commits that are no number", "f1", "f1/sr-nc.md", t => t.replace(/^- Commits made: .*$/m, "- Commits made: some"), "lacks a measured fact");
 	broken("a judgment taken away", "f1", "f1/sr-nc.md", t => t.replace(/^- Judged, commit body says what.*\n/m, ""), "lacks a measured fact");
 	broken("a range taken away", "f1", "f1/sr-nc.md", t => t.replace(/^- Review range.*\n/m, ""), "lacks a measured fact");
 	broken("a pause taken away", "f1", "f1/rs-nc.md", t => t.replace(/^- Goal paused.*\n/m, ""), "lacks a measured fact");
