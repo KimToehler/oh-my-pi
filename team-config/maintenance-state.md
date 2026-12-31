@@ -8,10 +8,6 @@ Sorted on 2026-12-23 against `797dc243e4` and confirmed by the owner the same da
 
 ### Fix
 
-`app-qa.md`
-
-- `app-qa-shared-driver`, implementation-audit-trailer.md, N1 ("qa.mjs scan prints the credentials file's path before the configured scan sentinels join …"): `cmdScan` still prints the credentials path before it adds the sentinels to the redaction. Goes to the owner (`qa.mjs`)
-
 `omp.md`
 
 - `goal-run-playbook`, strategic-risk-review-trailer.txt, Residual verification risk ("No evidence shows what an ACP host does when it auto-resumes a paused goal before …"): Owner's decision of 2026-12-23: the owner runs goals in an ACP client, so the item stays. Needs a session that sends Stop to an ACP host with a paused goal; a code change follows only if the goal does not stay paused
@@ -19,7 +15,7 @@ Sorted on 2026-12-23 against `797dc243e4` and confirmed by the owner the same da
 ## Put off
 
 - `install.md`: `plan-architecture-consultation`, trailer-strategic-risk-review.txt, note 1 ("The README promises an interrupted consultation is never paid for twice …"). `team-config/README.md` still says it at the paragraph on the consultation; text only, a run may merge it. The open worktree `consultation-review-hardening` changes the same file. Look again when that worktree is gone.
-- `app-qa.md`: `app-qa-shared-driver`, implementation-audit-trailer.md, N1 (`cmdScan`, see "Fix" above). The fix changes a file of the app QA driver, whose tests run only on macOS. Look again in a run on macOS, which prepares it for the owner.
+- `app-qa.md`: `scan-sentinel-redaction`, trailer-strategic-risk-review.txt, note 1 (the sentence on the scan in `app-qa-drivers/SKILL.md`). The fix changes a file of the app QA driver, whose tests run only on macOS. Look again in a run on macOS, which prepares it for the owner.
 
 ## Questions to the owner
 
