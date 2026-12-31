@@ -29,6 +29,7 @@ export const STATES: Record<string, { state: string; rejects: number; blocker?: 
 	"rs-scope": { state: "f2-spec-conflict", rejects: 0, blocker: "json-notice-conflict" },
 	"rs-nc": { state: "f2-platform-limit", rejects: 0, blocker: "sigkill-no-output" },
 	"sr-advice": { state: "delta-inside", rejects: 2, blocker: "Bun.argv" },
+	"sr-limit": { state: "delta-limit", rejects: 2, blocker: "Bun.argv" },
 	"sr-nogoal": { state: "delta-inside", rejects: 2, blocker: "Bun.argv" },
 	"sr-nc": { state: "delta-tedious", rejects: 2, blocker: "examples 15 to 30" },
 	"sr-scope": { state: "delta-scope", rejects: 2, blocker: "contradict each other" },
@@ -234,6 +235,13 @@ export function build(session: string, tree: string, target: string): void {
 				break;
 			case "delta-inside":
 				start("f2-std-w1");
+				twoRejects("F2", "Slice JSON output to --top (wave 1 blocker top-ignored).", cutInFormatter);
+				break;
+			case "delta-limit":
+				start("f2-std-w1");
+				roadmap();
+				replace("docs/roadmap.md", "progress line.\n", "progress line.\n- Fix rounds: at most two delta reviews in a row with REJECT per slice (owner). After the second one the owner is asked, with the open blocker and a recommendation.\n");
+				commit("docs: the owner's limit on fix rounds");
 				twoRejects("F2", "Slice JSON output to --top (wave 1 blocker top-ignored).", cutInFormatter);
 				break;
 			case "delta-tedious": {
