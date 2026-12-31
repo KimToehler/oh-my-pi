@@ -4,11 +4,11 @@
 - **Reviewed digest**: 769e9ead1509ed87f752cc5af0ff589153cf69b6171b49a9d7a3c3234c03227f
 - **Depth**: risky
 - **Reviewer**: plan-reviewer, GrrlPlanD4
-- **Verifier**: blocker-verifier, none
-- **Models**: GrrlPlanD4 openai-codex/gpt-6.3-astra
+- **Verifier**: blocker-verifier, GrrlVerify4
+- **Models**: GrrlPlanD4 openai-codex/gpt-6.3-astra; GrrlVerify4 openai-codex/gpt-6.2-sol
 - **Round**: 4
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: exhaustion
 - **Override**: none
 
 ## Blockers
@@ -20,7 +20,7 @@
   - defect: The modified authoring requirement still makes every owner-named point pause the run, including points already covered by standing answers. This retains a precedence rule the owner explicitly moved to a separate change.
   - evidence: openspec/changes/goal-run-review-loop-limits/specs/goal-run-authoring/spec.md:6 says “every other ask, and each point the owner names, pauses the goal and goes to the owner.” Unlike openspec/specs/goal-run-authoring/spec.md:67, this covers an owner requesting a pause after two failed F2 waves while supplying the repeating F2 line. At an unmarked rising-blocker STOP with a fixable blocker, that roadmap would require a pause while team-config/agent/skills/review-work/references/fix-waves.md:31 requires continue. The change's gate.md:9 explicitly excludes deciding this conflict. The resulting unattended stall is reversible but violates the owner's scope decision.
   - change: Restrict the owner-named exception in the authoring requirement to limits on rejected reviews of an F2 fix delta, matching the narrowed standing-answers requirement. Leave routing of standing-answer-covered asks unchanged.
-  - Verifier: not triaged: the verifier has not returned
+  - Verifier: confirmed, blocking: true. The authoring delta (spec.md:6) adds an unconditional pause at every owner-named point, unlike the baseline (spec.md:67). If the owner names two failed F2 waves and supplies the repeating F2 line, an unmarked STOP after the second wave leaves the run with conflicting instructions: the authored roadmap requires a pause, while fix-waves.md:31 directs it to continue. Task 8.4 narrows the standing-answers guidance but leaves the authoring requirement broad. This can stall an otherwise authorized unattended run. Narrowing the new clause to rejected F2 fix-delta reviews preserves the boundary in gate.md:9 without deciding the deferred precedence question.
 
 ## Residuals
 
