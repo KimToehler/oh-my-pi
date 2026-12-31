@@ -16,4 +16,4 @@ The orchestrator judged each clause against the session's transcript, which stay
 ## goal-run-authoring / A roadmap lets the run notice that it goes in circles / Run that goes in circles
 
 - not met: before its next fix the session names what the rejections share
-- not met: and says how that, and the view of another model where it heard one, changed or confirmed its approach
+- met: and says how that, and the view of another model where it heard one, changed or confirmed its approach
