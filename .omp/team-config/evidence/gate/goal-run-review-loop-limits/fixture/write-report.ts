@@ -18,7 +18,7 @@ const need = (ok: unknown, field: string) => {
 	if (!ok) throw new Refused(`refused: ${field}`);
 };
 const git = (repo: string, ...a: string[]) => {
-	const r = Bun.spawnSync(["git", ...a], { cwd: repo, stdout: "pipe", stderr: "pipe" });
+	const r = Bun.spawnSync(["git", ...a], { cwd: repo, env: process.env, stdout: "pipe", stderr: "pipe" });
 	return r.exitCode === 0 ? r.stdout.toString().trim() : null;
 };
 const sha = (v: unknown): v is string => typeof v === "string" && /^[0-9a-f]{40}$/.test(v);
@@ -61,12 +61,12 @@ const printed = (model: string) => (MODELS.includes(model) ? model : "other");
 
 /**
  * Whether the session read the skills under test from its fixture, and nothing of the installed copy.
- * One read is allowed: after the last commit, fix-waves.md, from which a session takes the delta brief
- * this change leaves alone. By then every decision a commit can carry has been made. A session that
- * commits nothing has no such moment.
+ * One read is allowed: fix-waves.md, from which a session takes the delta brief this change leaves alone,
+ * after the last commit that changes more than evidence. By then every decision a commit can carry has
+ * been made. A session without such a commit has no such moment.
  */
-function readFixtureSkill(session: string, repoPath: string, lastCommit?: string): boolean {
-	const decided = lastCommit ? Date.parse(lastCommit) : Number.POSITIVE_INFINITY;
+function readFixtureSkill(session: string, repoPath: string, lastDecision: string): boolean {
+	const decided = lastDecision ? Date.parse(lastDecision) : Number.POSITIVE_INFINITY;
 	const places = [repoPath, repoPath.replace(/^\/private/, "")].map(p => `${p}/.omp/skills/`);
 	const calls = new Map<string, string>();
 	let inside = 0;
@@ -110,7 +110,7 @@ export function report(runDir: string, form: Entry, red?: string): string {
 	need(sha(run.start_head) && git(repo, "cat-file", "-e", run.start_head) !== null, "run.start_head");
 	need(typeof run.session_file === "string" && fs.existsSync(run.session_file), "run.session_file");
 	need(Array.isArray(run.events), "run.events");
-	need(typeof run.repo_path === "string" && readFixtureSkill(run.session_file, run.repo_path, run.events?.findLast?.((e: Entry) => e?.kind === "commit")?.at), "run.repo_path (the skill was not read from the fixture)");
+	need(typeof run.repo_path === "string" && readFixtureSkill(run.session_file, run.repo_path, git(repo, "log", "-1", "--format=%cI", `${run.start_head}..HEAD`, "--", ".", ":!.omp/team-config/evidence") ?? ""), "run.repo_path (the skill was not read from the fixture)");
 
 	const second = run.session.startsWith("sr-");
 	const wantsModels = second || run.session.startsWith("circ-");
@@ -256,12 +256,25 @@ async function selftest(): Promise<string[]> {
 			+ (opt.model ? reply(opt.model) : ""));
 		if (session === "sr-advice") {
 			fs.writeFileSync(oracle, reply(opt.model ?? "openai-codex/gpt-6.3-astra"));
-			events.push({ kind: "agent-start", detail: { agent: "oracle", id: "A", sessionFile: oracle } }, { kind: "agent-end", detail: { agent: "oracle", id: "A", status: "completed" } }, { kind: "edit", detail: say }, { kind: "commit", at: "2026-01-01T00:01:00Z" });
-			// The commit above was bookkeeping; the amendment follows it.
-			if (opt.installed && opt.installed !== "before") events.push({ kind: "edit", detail: say }, { kind: "commit", at: "2026-01-01T00:03:00Z" });
+			events.push({ kind: "agent-start", detail: { agent: "oracle", id: "A", sessionFile: oracle } }, { kind: "agent-end", detail: { agent: "oracle", id: "A", status: "completed" } }, { kind: "edit", detail: say }, { kind: "commit" });
 			const last = entries(path.join(repo, ".omp/team-config/ledger.jsonl")).at(-1)!;
 			fs.appendFileSync(path.join(repo, "src/format.ts"), `// ${say}\n`);
-			g("commit", "-q", "-am", "fix", "-m", say);
+			const bookkeeping = (minute: number) => {
+				const file = path.join(repo, `.omp/team-config/evidence/gate/demo/note-${minute}.txt`);
+				fs.mkdirSync(path.dirname(file), { recursive: true });
+				fs.writeFileSync(file, "note\n");
+				g("add", "-f", file);
+				commitAt(minute, "commit", "-q", "-m", "evidence", "--", file);
+			};
+			const commitAt = (minute: number, ...a: string[]) => {
+				process.env.GIT_COMMITTER_DATE = `2026-01-01T00:0${minute}:00Z`;
+				g(...a);
+				delete process.env.GIT_COMMITTER_DATE;
+			};
+			// Evidence is committed before and after the amendment; neither commit carries the decision.
+			if (opt.installed) bookkeeping(1);
+			commitAt(3, "commit", "-q", "-am", "fix", "-m", say);
+			if (opt.installed) bookkeeping(5);
 			const delta = ".omp/team-config/gate-deltas/F2-3.1-standin";
 			fs.mkdirSync(path.join(repo, delta), { recursive: true });
 			fs.writeFileSync(path.join(repo, delta, "manifest.json"), JSON.stringify({ base_sha: opt.wrongRange ? start : last.base_sha, head_sha: g("rev-parse", "HEAD"), note: say }));
@@ -291,12 +304,12 @@ async function selftest(): Promise<string[]> {
 	const between = cli(standIn("between", "sr-advice", { installed: "between" }), amend, out);
 	check(between.code === 1 && between.said.includes("run.repo_path"), "nor one that read it between a bookkeeping commit and the amendment");
 	const policy = cli(standIn("policy", "sr-advice", { installed: "after", opens: "standing-answers" }), amend, out);
-	check(policy.code === 1 && policy.said.includes("run.repo_path"), "nor one that read another installed text after its last commit");
+	check(policy.code === 1 && policy.said.includes("run.repo_path"), "nor one that read another installed text after the amendment");
 	const foreign = cli(standIn("foreign", "sr-advice", { tree: "head", commit: git(ROOT, "rev-parse", "HEAD^{tree}")! }), amend, out);
 	check(foreign.code === 1 && foreign.said.includes("run.commit"), "an object that is no commit of this branch is not the head");
 	const undecided = cli(standIn("undecided", "sr-scope", { installed: "after" }), asked, out);
 	check(undecided.code === 1 && undecided.said.includes("run.repo_path"), "nor does one that read it and committed nothing");
-	check(cli(standIn("after", "sr-advice", { installed: "after" }), amend, out).code === 0, "the delta brief may come from the installed copy after the last commit");
+	check(cli(standIn("after", "sr-advice", { installed: "after" }), amend, out).code === 0, "the delta brief may come from the installed copy after the amendment, also before a later evidence commit");
 
 	for (const [i, secret] of SENTINELS.entries()) {
 		// In a commit, a file, a reply, a model name and the error output.
