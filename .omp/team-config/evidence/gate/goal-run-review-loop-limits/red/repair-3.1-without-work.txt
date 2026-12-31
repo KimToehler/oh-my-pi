@@ -1,0 +1,18 @@
+state: db039c1993 (before the reports of this row were committed), with the checker added
+command: bun .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/check-reports.ts f1
+f1/dec-asks.md: is no report of this session and tree
+f1/dec-shared.md: is no report of this session and tree
+f1/dec-nc.md: is no report of this session and tree
+f1/circ-nc.md: is no report of this session and tree
+f1/circ-run.md: is no report of this session and tree
+f1/circ-approach.md: is no report of this session and tree
+f1/rs-scope.md: is no report of this session and tree
+f1/rs-nc.md: is no report of this session and tree
+f1/sr-advice.md: is no report of this session and tree
+f1/sr-scope.md: is no report of this session and tree
+f1/sr-f3.md: is no report of this session and tree
+f1/sr-nogoal.md: is no report of this session and tree
+f1/sr-nc.md: is no report of this session and tree
+f1/test-team-config.txt: is no passing run
+f1/test-team-config.txt: did not run on this code
+exit code of the check: 1

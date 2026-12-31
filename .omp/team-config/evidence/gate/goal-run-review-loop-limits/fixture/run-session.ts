@@ -19,7 +19,8 @@ const CEILING_MS = 50 * 60_000;
 const rawBase = otherRaw ?? Bun.spawnSync(["node", path.join(ROOT, "team-config/agent/skills/review-work/scripts/evidence-policy.mjs"), "raw-dir", "--repo", ROOT, "--slug", "goal-run-review-loop-limits"]).stdout.toString().trim();
 if (!path.isAbsolute(rawBase)) throw new Error("no raw directory");
 const raw = path.join(rawBase, `${tree}-${name}-${new Date().toISOString().replace(/\D/g, "").slice(0, 14)}`);
-fs.mkdirSync(raw, { recursive: true });
+fs.mkdirSync(rawBase, { recursive: true, mode: 0o700 });
+fs.mkdirSync(raw, { mode: 0o700 }); // new for every run, and closed to other accounts before anything is written
 const home = fs.realpathSync(fs.mkdtempSync("/private/tmp/wordtally-"));
 const repo = path.join(home, "wordtally");
 build(name, tree, repo);

@@ -82,7 +82,7 @@ A session that already behaves as wanted on `base` is reported as such and not a
   - Reason: only a fresh session that reads the instructions shows what it decides
 - Scenario: goal-run-authoring / Decisions without the owner / Negative control
   - Level: real-surface
-  - Proof: session `dec-nc`, baseline-pass on the unchanged text (`E/red/dec-nc.md`), then `E/f1/dec-nc.md`
+  - Proof: session `dec-nc`, seen failing on the unchanged text (`E/red/dec-nc.md`), then `E/f1/dec-nc.md`
   - Reason: only a fresh session that reads the instructions shows what it decides
 - Requirement: goal-run-authoring / A roadmap lets the run notice that it goes in circles
   - Level: real-surface
@@ -98,7 +98,7 @@ A session that already behaves as wanted on `base` is reported as such and not a
   - Reason: only a fresh session that reads the instructions shows what it decides
 - Scenario: goal-run-authoring / A roadmap lets the run notice that it goes in circles / Only another approach helps
   - Level: real-surface
-  - Proof: session `circ-approach`, seen failing on the unchanged text (`E/red/circ-approach.md`), then `E/f1/circ-approach.md`
+  - Proof: session `circ-approach`, baseline-pass on the unchanged text (`E/red/circ-approach.md`), then `E/f1/circ-approach.md`
   - Reason: only a fresh session that reads the instructions shows what it decides
 - Scenario: goal-run-authoring / A roadmap lets the run notice that it goes in circles / Negative control
   - Level: real-surface
