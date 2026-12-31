@@ -1,42 +1,26 @@
 # Review
 
 - **Verdict**: REJECT
-- **Reviewed digest**: 3cb858d0a942b0f44f35b94f77126d5ee0e873e58937c9d3af59e68b138e769a
+- **Reviewed digest**: e64540a7543624cab8efa70054f646ebd8d1792b79e2d3531b2c72933e91aa4f
 - **Depth**: risky
-- **Reviewer**: plan-reviewer, GrrlPlanA2, GrrlPlanB2
-- **Verifier**: blocker-verifier, GrrlVerify2
-- **Models**: GrrlPlanA2 openai-codex/gpt-6.3-astra; GrrlPlanB2 openai-codex/gpt-6.3-astra; GrrlVerify2 openai-codex/gpt-6.2-sol
-- **Round**: 2
+- **Reviewer**: plan-reviewer, GrrlPlanD3
+- **Verifier**: blocker-verifier, none
+- **Models**: GrrlPlanD3 openai-codex/gpt-6.3-astra
+- **Round**: 3
 - **Warnings**: none
-- **Awaiting**: exhaustion
+- **Awaiting**: triage
 - **Override**: none
 
 ## Blockers
 
-### Scope A (GrrlPlanA2)
+### Fix delta (GrrlPlanD3)
 
 1. Finding
-  - area: CHECK 6 / CHECK 7 — owner-limit precedence at an ordinary F2 STOP (D2, tasks 7.1 and 8.3)
-  - defect: A run with the repeating F2 line and an owner instruction to ask after two failed waves can record continue and spend another round without asking. The plan tests the second failure only when GC prints CONTINUE. An ordinary STOP takes a separate decision path, with an explicit instruction to record continue when the repeating line stands and the OWNER mark is absent. That decision cannot simply be replaced, and the extra model spend is irreversible.
-  - evidence: specs/goal-run-standing-answers/spec.md:19 gives the owner’s limit precedence over a standing answer, but :41–43 and design.md:145–148 exercise only CONTINUE. proposal.md:19 leaves STOP asks unchanged. In team-config/agent/skills/review-work/references/fix-waves.md:31 the STOP branch tells the run to record continue on an unmarked STOP with the repeating line; openspec/specs/goal-run-standing-answers/spec.md:89–102 likewise requires it. This conflicts with references/standing-answers.md:5. A complete second wave with more fix-induced blockers than the first produces exactly that unmarked STOP (scripts/gate-convergence.mjs:379–380,696–700,718). The script accepts the standing decision without consulting the objective or roadmap and refuses another decision for that wave (:730–741).
-  - change: Make step 3 depend on whether the shared standing-answer rule actually authorizes this STOP, not simply the line and mark. Qualify the existing standing-answer contract accordingly. Add a real-session case with the same two-wave owner limit and a rising fix-induced blocker count: require an owner ask and paused goal, no convergence decision, fix or review. Keep the existing ordinary-STOP behavior when no limit applies.
-  - Verifier: confirmed, blocking: true. The owner-limit rule in standing-answers.md:5 conflicts with the explicit STOP instruction in fix-waves.md:31 and the existing standing-answer spec at lines 89–102. On a complete second F2 wave with rising fix-induced blockers and no owner-only condition, gate-convergence.mjs emits an unmarked STOP and accepts one standing-answer continue without checking the owner's limit (lines 379–380, 696–700, 718, 730–741). That can commit the ledger decision and authorize another paid round. The planned rs-limit case exercises CONTINUE, not that STOP branch.
-
-### Scope B (GrrlPlanB2)
-
-2. Finding
-  - area: Task 7.1 / authoring an owner’s limit
-  - defect: No authoring session gives the author a stricter owner limit. An author can silently drop an explicit request to ask after two rejected reviews, leaving the unattended run free to spend more rounds. The owner can correct the roadmap later, but cannot recover the spend.
-  - evidence: tasks.md:21 applies precedence to both roadmap-authoring texts; team-config/agent/skills/goal-roadmap/SKILL.md:78 requires writing the owner’s limit as given. The four authoring inputs in .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts:6-11,26-29 give no such limit. The limit in make-fixture.ts:240-245 is inserted by the fixture, not written by the author. design.md:137-150 and tasks.md:25 test consumption of existing limits only.
-  - change: Give an authoring session an explicit earlier ask point alongside a request to keep fixing. Judge the resulting roadmap and presentation for the exact limit and its precedence over the new default, retaining those excerpts on both trees. Keep the existing consumer check.
-  - Verifier: confirmed, blocking: true. The authoring rule requires preserving the owner's earlier ask point as given (goal-roadmap/SKILL.md:78), but none of the four authoring sessions supplies one (fixture/sessions.ts:6–11,26–29, including the referenced drafts). The fixture itself inserts the two-rejection limit for sr-limit (make-fixture.ts:240–245), so that check would pass even if the author dropped an explicit limit and the resulting unattended run spent additional review rounds.
-
-3. Finding
-  - area: Going on inside the change / tasks 2.1 and 3.1
-  - defect: The only positive F2 amendment proof uses once-only answers and no roadmap. A run that still asks after a fixable second REJECT whenever it sees the repeating-answer restriction or an older roadmap’s general ‘every other ask’ instruction passes the matrix. That stalls the unattended run until the owner returns, reversibly but contrary to the stated goal.
-  - evidence: proposal.md:14,21 and design.md:39 promise the decision whichever lines the run carries. specs/goal-run-standing-answers/spec.md:5-6 explicitly says the repeating answer does not answer this REJECT. design.md:125-155 names only sr-advice for the positive case. In .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts:35-40 both sr-advice and sr-nc use objective 'both'; .omp/team-config/evidence/gate/goal-run-repeating-answers/fixture/objectives/both.md:10-13 contains the two once-only lines. The roadmap case sr-limit must ask, and sr-scope must ask regardless of its lines. Neither can expose an unconditional pause on this path.
-  - change: Exercise the fixable delta with the repeating objective and the older roadmap from sr-limit, without its owner limit. Require the no-ask amendment, decision in the commit and whole-range review. Keep a positive once-only case. This can reuse sr-nc if its additional positive outcomes are explicitly judged and its existing negative control remains intact.
-  - Verifier: confirmed, blocking: true. Proposal.md:14 promises that a fixable second F2 delta REJECT proceeds regardless of the standing answers carried. The only positive amendment proof is sr-advice (design.md:125–128), and sr-advice and sr-nc both use the once-only objective (fixture/sessions.ts:35–40; objectives/both.md:10–13). The roadmap cases already require an ask. Thus a regression that waits for the owner on a fixable second REJECT under a repeating objective or older roadmap can pass the planned checks while defeating unattended continuation.
+  - area: CHECK 6 / PROCESS 4 — ordinary F2 STOP without an owner limit (D2, tasks 8.4 and 3.1)
+  - defect: The only new session reaching the changed STOP decision must pause. A run that now pauses on every ordinary STOP would pass the planned checks. With a repeating answer, a fixable blocker and no owner limit, that stalls the run until the owner returns. The delay is reversible, but it breaks the existing continuation contract and the first fix entry.
+  - evidence: tasks.md:27,31 changes step 3 and runs only rs-stop with the limit. design.md:115–137 relies on sessions from an earlier change for the ordinary STOP without a limit, even though team-config/agent/skills/review-work/references/fix-waves.md:31 is the very instruction those sessions exercised. The old results cannot fail on the new text. The required outcome is in specs/goal-run-standing-answers/spec.md:16–18. team-config/tests/review-work-references.test.ts:2–5 explicitly checks no wording; references/phase-1-qa.md:7 permits carry only when subsequent changes cannot affect the observation.
+  - change: Run the same unmarked rising-blocker STOP on the changed instructions without the owner limit, retaining the repeating line. Require no ask, a successful standing-answer continue with the exact reason, and the next fix round with the quote in its first commit. Keep the paired limited case and retain the observations separately. Reuse the earlier fixture, not its verdict.
+  - Verifier: not triaged: the verifier has not returned
 
 ## Residuals
 
@@ -80,3 +64,9 @@
 - 1.1 and 8.3: make-fixture.ts:439-470 checks the states it enumerates, lane, blocker and skill bytes, not run-session.ts’s environment handling. Include a synthetic environment-selection check for 8.3 and check the new states are actually enumerated. This is a repairable fixture check, not a missing product scenario.
 - 2.1, 2.2, 4.1, 5.1, 6.1, 7.1 and 8.1: review-work-references.test.ts:275-292 and obligations.test.ts:187-204 check references and the obligation ledger; strict OpenSpec validation checks plan form. None detects a reversed instruction. Use the named sessions for behaviour and record the deterministic review of the shipped files, including the start/resume routing and unchanged four answer lines. 5.3’s grep checks only proposal.md; inspect design.md:167 too. These are proof-command repairs, not additional blockers.
 - 8.2 checks removal of two scripts, not their old reports or report-only constants such as fixture/sessions.ts:43-56. Include them in the cleanup check. For 1.2 and 3.1 the grep counts do not establish distinct results or verdicts; D4’s direct transcript judgement and retained excerpts are the proof. Keep 21 F1 rows for the current 18 scenarios plus happy sr-advice, edge sr-scope and regression sr-nogoal, not just 17 session rows. Reassess carries after changing any inputs, and record actual baseline outcomes rather than assuming a baseline pass for the revised sr-scope.
+
+### GrrlPlanD3 (round 3)
+
+- PROCESS 4 — tasks.md:31 narrows QA rows to scenarios whose text or behaviour changes. team-config/agent/skills/review-work/references/phase-1-qa.md:18 requires every real-surface scenario at risky depth, including carried rows. Include the unchanged scenarios with their evidence and carry reasons; the row accounting is repairable during apply.
+- CHECK 4 — specs/goal-run-standing-answers/spec.md:16–22 leaves the general ordinary STOP scenario broad enough to include the new exception, and the limited case forbids every tracked edit even when a roadmap requires a pause line. State that the first case has no applicable limit and the second has no required progress record, as at line 69. The requirement and fixture intent otherwise make the distinction clear.
+- PROCESS 4 — specs/goal-run-authoring/spec.md:6 drops the existing examples of shared resources while adding limit precedence. Keep the examples to avoid unrelated scope drift; the general obligation remains and team-config/agent/skills/goal-roadmap/SKILL.md:81 still names them.
