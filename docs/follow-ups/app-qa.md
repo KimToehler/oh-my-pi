@@ -1,3 +1,3 @@
 # Follow-ups: app QA
 
-- `qa.mjs scan` prints the credentials file's path before the configured scan sentinels join output redaction, so a sentinel inside that path prints literally while later hit paths are redacted. `team-config/agent/skills/app-qa-drivers/scripts/qa.mjs:538`. Source: `app-qa-shared-driver` `.omp/team-config/evidence/gate/app-qa-shared-driver/wave-1/implementation-audit-trailer.md`, N1
+- The skill's sentence on the scan implies that a sentinel alone in a filename triggers a hit and omits the standard-error diagnostics; it needs the distinction between detection and masking. `team-config/agent/skills/app-qa-drivers/SKILL.md:42`. Source: `scan-sentinel-redaction` `.omp/team-config/evidence/gate/scan-sentinel-redaction/wave-2/trailer-strategic-risk-review.txt`, note 1
