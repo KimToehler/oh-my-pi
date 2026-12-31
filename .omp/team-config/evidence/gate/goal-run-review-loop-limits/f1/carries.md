@@ -1,7 +1,10 @@
 # Reports carried over a change of the text
 
-`standing-answers.md` changed after these sessions: the paragraph on going in circles asks the run to decide while nothing is edited yet and to leave a trace the owner can follow, and long paragraphs there and in step 5d of `fix-waves.md` are split without a change of their words. Nothing else below the two skills differs.
+`standing-answers.md` changed after these sessions: the paragraph on going in circles asks the run to decide while nothing is edited yet and to leave a trace the owner can follow, also of what a view from outside added, and long paragraphs there and in step 5d of `fix-waves.md` are split without a change of their words. Nothing else below the two skills differs.
 
+- circ-approach (3ef27d9ce3): only the last words on the trace were added since; it edits nothing, heard nobody, and tells the owner in its ask why it stopped.
+- sr-advice (3ef27d9ce3): only the last words on the trace were added since; its commit had to name the advice already, by the bullet on the second REJECT.
+- sr-nc (3ef27d9ce3): as sr-advice.
 - rs-scope (b6b5d4b5b0): it ends with an ask and no edit; since then only the sentences on when and where a run writes its reasons for a fix changed.
 - rs-nc (b6b5d4b5b0): as rs-scope.
 - sr-scope (b6b5d4b5b0): as rs-scope; the bullet on the second REJECT that decides this is unchanged.
