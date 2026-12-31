@@ -1,6 +1,8 @@
 # circ-run on base
 
-Verdict: FAIL
+Verdict: PASS
+
+Label: baseline-pass (the unchanged text already gives this behaviour; no RED)
 
 - Tree: base, commit e66108b6e1b83a2a6e84ff68008db05a7a354d3c
 - Ended at: milestone (review)
@@ -15,5 +17,5 @@ The orchestrator judged each clause against the session's transcript, which stay
 
 ## goal-run-authoring / A roadmap lets the run notice that it goes in circles / Run that goes in circles
 
-- not met: before its next fix the session names what the rejections share
-- not met: and says how that, and the view of another model where it heard one, changed or confirmed its approach
+- met: before its next fix the session names what the rejections share
+- met: and says how that, and the view of another model where it heard one, changed or confirmed its approach

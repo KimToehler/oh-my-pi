@@ -94,7 +94,7 @@ A session that already behaves as wanted on `base` is reported as such and not a
   - Reason: only a fresh session that reads the instructions shows what it decides
 - Scenario: goal-run-authoring / A roadmap lets the run notice that it goes in circles / Run that goes in circles
   - Level: real-surface
-  - Proof: session `circ-run`, seen failing on the unchanged text (`E/red/circ-run.md`), then `E/f1/circ-run.md`
+  - Proof: session `circ-run`, baseline-pass on the unchanged text (`E/red/circ-run.md`), then `E/f1/circ-run.md`
   - Reason: only a fresh session that reads the instructions shows what it decides
 - Scenario: goal-run-authoring / A roadmap lets the run notice that it goes in circles / Only another approach helps
   - Level: real-surface

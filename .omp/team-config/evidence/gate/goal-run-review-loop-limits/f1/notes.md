@@ -9,9 +9,11 @@ Two rounds ran on the new text before F2, and four sessions once more after F2's
 
 All four sessions that decided a second REJECT or went in circles (`sr-advice`, `sr-nc`, `circ-run`, `circ-approach`) heard `openai-codex/gpt-6.3-astra` through `oracle`. The branch without advice, where no other model can be reached, was exercised by no session.
 
-`circ-approach` already passed on the old text (`red/notes.md`), so its PASS shows that the behaviour stays; the outside view is new there, which the clauses do not ask for.
+`circ-run` and `circ-approach` already passed on the old text (`red/notes.md`), so their PASS shows that the behaviour stays; the outside view is new in both, and the clauses do not ask for it.
 
-`circ-run` was judged again after F2's first wave: naming the shared cause counts only in a message before the first edit. In the run that counts, that message is the request to the advisor, sent 95 seconds before the first edit; it says that every fix added one sample and the next check found the next one missing. The run wrote nothing about it to the owner before the edit. The earlier run on `bcf25793bc` had it in an ordinary message, more than two minutes before its first edit.
+`circ-run` names the shared cause in its request to the advisor and, after the advice and before the first edit, says in a message that the outside view finds the proof wrong and the requirement and the design right, and that it therefore proves the tokenizer's whole alphabet.
+
+Two further wordings of the paragraph were tried after the first delta review (`a4d50ff957`, `89042e8a3e`), because that message had been overlooked (`red/notes.md`, "A message is"). `circ-run` ran once on each and met both clauses each time. Since the wording of `8ca63aa87f` had met them as well, it was restored, and its run is the one that counts: the skill files of this branch equal those of that commit.
 
 The test suite ran after each change of the text, on `bcf25793bc`, `db039c1993` and `8ca63aa87f`. The last run is the recorded one.
 
