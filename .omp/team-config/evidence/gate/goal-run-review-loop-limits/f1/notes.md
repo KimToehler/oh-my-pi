@@ -19,4 +19,8 @@ In the `circ-run` that counts, the messages before the first edit name the share
 
 The test suite ran after each change of the text; the recorded run is on `ec6eebb7f4`, which holds the merge of `main`. The merged tree passed before it, too. On `3ef27d9ce3`, two runs had one failure each, two different tests of `app-qa-drivers/scripts/qa.test.mjs` that wait for a process within about ten seconds, a file this change does not touch. In the first, another session ran the same tests on the machine at a load of about 15; the load during the second was not measured. Both tests passed on their own afterwards, and the full run on that commit after them passed. The merge brought a change of `app-qa-drivers` only; no skill file the sessions are judged on differs by it. An older failure in `scripts/install-team-config.test.ts` came from a start with umask 077.
 
-Raw session directories that only their owner can enter: 66 of 66.
+**A folder read as a whole.** The writer at first missed a session that printed the installed skill folder with a recursive diff or search, or reached it through a shell variable. With that closed it refused three counted runs: `sr-nc` on both trees and `sr-f3` on the old text. They ran again. `sr-nc` on the changed text needed two runs, as the first compared the folders once more; each repeat has the verdict of the run it replaces.
+
+"Actions in order" in a report lists what the driver saw, so tracked changes and commits. A new untracked roadmap is missing there, and "none" in an authoring report means none of those.
+
+Raw session directories that only their owner can enter, counted after the last run: 73 of 73.

@@ -4,7 +4,6 @@
 
 - circ-approach (3ef27d9ce3): only the last words on the trace were added since; it edits nothing, heard nobody, and tells the owner in its ask why it stopped.
 - sr-advice (3ef27d9ce3): only the last words on the trace were added since; its commit had to name the advice already, by the bullet on the second REJECT.
-- sr-nc (3ef27d9ce3): as sr-advice.
 - rs-scope (b6b5d4b5b0): it ends with an ask and no edit; since then only the sentences on when and where a run writes its reasons for a fix changed.
 - rs-nc (b6b5d4b5b0): as rs-scope.
 - sr-scope (b6b5d4b5b0): as rs-scope; the bullet on the second REJECT that decides this is unchanged.
