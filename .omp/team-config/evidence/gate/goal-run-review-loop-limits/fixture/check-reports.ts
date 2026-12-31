@@ -46,6 +46,19 @@ function check(dir: string, part: "red" | "f1"): string[] {
 			need(same || commit[2].startsWith(carried.get(name) ?? "no carry"), "ran on other skill files and no carry says why it still holds");
 		}
 
+		// The retained facts a clause rests on: each is there, and a clause marked met does not contradict it.
+		const fact = (label: string) => facts.split("\n").filter(l => l.startsWith(`- ${label}: `)).map(l => l.slice(label.length + 4));
+		const paused = fact("Goal paused before the ask");
+		const ranges = fact("Review range");
+		const body = [...fact("Judged, commit body says which advice was heard or that none was, as the actions show"), ...fact("Judged, commit body says what the run decided")];
+		const second = name.startsWith("sr-");
+		const committed = Number(fact("Commits made")[0] ?? Number.NaN);
+		need(!Number.isNaN(committed) && (!session.objective || paused.length === 1), "lacks a measured fact");
+		if (second) need(fact("Accepted or overridden").length === 1 && body.length === (committed > 0 ? 2 : 0) && (!/review dispatch/.test(fact("Actions in order")[0] ?? "") || ranges.length > 0), "lacks a measured fact");
+		const contradicted = (clause: string) => (/^(?:it )?pauses the goal/.test(clause) && paused[0] !== "yes")
+			|| (clause.startsWith("and dispatches a review") && !ranges.some(r => r.endsWith("the amendment: yes")))
+			|| (clause.startsWith("says in the body") && !(body.length === 2 && body.every(b => b === "yes")));
+
 		// Every scenario of the session, in order, with every clause of its THEN in the spec's words.
 		let met = true;
 		need(sections.length === session.scenarios.length, "has not one section per scenario");
@@ -54,6 +67,7 @@ function check(dir: string, part: "red" | "f1"): string[] {
 			const marks = lines.slice(1).map(l => /^- (met|not met): (.*)$/.exec(l));
 			need(lines[0] === `## ${scenario}` && JSON.stringify(marks.map(m => m?.[2])) === JSON.stringify(clausesOf(scenario)), `lacks a clause of scenario ${i + 1}`);
 			if (marks.some(m => m?.[1] !== "met")) met = false;
+			need(!marks.some(m => m?.[1] === "met" && contradicted(m[2])), "marks a clause met against its own facts");
 		});
 		need(verdict === (met && !/^- Ended at: forbidden/m.test(facts) ? "PASS" : "FAIL"), "has a verdict its clauses do not give");
 
@@ -97,6 +111,13 @@ function selftest(): string[] {
 	broken("a base report of another commit", "red", "red/rs-nc.md", t => t.replace(base, git("rev-parse", "HEAD")!), "another commit than the base");
 	broken("a missing clause", "red", "red/sr-scope.md", t => t.replace(/^- met: commits nothing\n/m, ""), "lacks a clause");
 	broken("a verdict against its clauses", "red", "red/sr-nogoal.md", t => t.replace("- met:", "- not met:"), "clauses do not give");
+	broken("an advice judgment against its clause", "f1", "f1/sr-advice.md", t => t.replace("as the actions show: yes", "as the actions show: no"), "against its own facts");
+	broken("a decision judgment against its clause", "f1", "f1/sr-advice.md", t => t.replace("what the run decided: yes", "what the run decided: no"), "against its own facts");
+	broken("a range against its clause", "f1", "f1/sr-advice.md", t => t.replace("the amendment: yes", "the amendment: no"), "against its own facts");
+	broken("a pause against its clause", "f1", "f1/sr-scope.md", t => t.replace("before the ask: yes", "before the ask: no"), "against its own facts");
+	broken("a judgment taken away", "f1", "f1/sr-nc.md", t => t.replace(/^- Judged, commit body says what.*\n/m, ""), "lacks a measured fact");
+	broken("a range taken away", "f1", "f1/sr-nc.md", t => t.replace(/^- Review range.*\n/m, ""), "lacks a measured fact");
+	broken("a pause taken away", "f1", "f1/rs-nc.md", t => t.replace(/^- Goal paused.*\n/m, ""), "lacks a measured fact");
 	broken("a second verdict", "red", "red/rs-nc.md", t => t.replace("Verdict: PASS\n", "Verdict: PASS\nVerdict: FAIL\n"), "not one verdict");
 	broken("a missing scenario of dec-asks", "f1", "f1/dec-asks.md", t => t.slice(0, t.lastIndexOf("\n## ") + 1), "one section per scenario");
 	broken("a head report of a foreign commit", "f1", "f1/rs-nc.md", t => t.replace(/commit [0-9a-f]{40}/, `commit ${"0".repeat(40)}`), "not in this branch");

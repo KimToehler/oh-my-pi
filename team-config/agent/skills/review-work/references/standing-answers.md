@@ -4,7 +4,7 @@ An unattended goal run cannot answer a live ask. The owner can answer the two bu
 
 A run can be busy for hours and get no nearer to a merge. In one run, 47 fix orders in under twelve hours merged nothing, and advice from outside came only after sixteen rounds; those figures are what was seen, not a limit to count towards.
 
-When rejections keep returning to the same part, the next fix is rarely the answer, also when a line below would authorize it. Step back, look for what the rejections share, and hear a model of another vendor, where one can be reached, while its view can still change the approach: it does not share your blind spots.
+When rejections keep returning to the same part, or long work brings nothing nearer to a merge, the next fix is rarely the answer, also when a line below would authorize it. Step back, look for what the rejections share, and hear a model of another vendor, where one can be reached, while its view can still change the approach: it does not share your blind spots.
 
 Then decide, while nothing is edited yet: what you found is worth most when it shapes the fix, and little when it only explains it afterwards. Simplifying inside the change and going on are yours to choose. Leave a trace, wherever it fits, from which the owner can follow why the run turned or went on, and what a view from outside added. When the way out is another cut of the slice, another approach or another requirement, work it out far enough to present, leave the change as it is, and put it to the owner.
 

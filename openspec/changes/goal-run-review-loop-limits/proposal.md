@@ -18,7 +18,7 @@ Not changed:
 
 - Asks at a second REJECT outside a goal run and in the integration review (F3), the asks for budgets and STOPs, the four standing-answer lines, the validators, `gate-convergence.mjs` and the reviewer briefs.
 - Acceptance and merge per slice. Acceptance per area becomes its own change once the first area of the onara run shows what holds at the merge.
-- Roadmaps already written. Their runs read the new `standing-answers.md` once they start in a new session.
+- Roadmaps already written. Their runs read the new `standing-answers.md` from the install on, as skill files are read when they are needed.
 
 ## Capabilities
 
@@ -32,7 +32,7 @@ Not changed:
 
 - `team-config/agent/skills/goal-roadmap/SKILL.md` and `references/template.md`.
 - `team-config/agent/skills/review-work/references/standing-answers.md` and step 5d of `references/fix-waves.md`.
-- Reaches sessions through the team-config install. A running goal session keeps the old text until a new session starts.
+- Reaches sessions through the team-config install. A goal session that is still running then could pick up the new text at its next read, so the owner ends running goal sessions before the install and starts them again after it.
 
 ## Follow-ups destination
 

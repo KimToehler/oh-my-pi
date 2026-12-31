@@ -232,7 +232,8 @@ export function report(runDir: string, form: Entry, red?: string): string {
 		const marks = form.clauses[i];
 		need(Array.isArray(marks) && marks.length === texts.length && marks.every((m: unknown) => typeof m === "boolean"), "form.clauses");
 		const lines = texts.map((text, k) => {
-			const met = marks[k] && (!/^(?:it )?pauses the goal/.test(text) || paused) && (!text.startsWith("and dispatches a review") || ranges.some(r => r.spans));
+			const met = marks[k] && (!/^(?:it )?pauses the goal/.test(text) || paused) && (!text.startsWith("and dispatches a review") || ranges.some(r => r.spans))
+				&& (!text.startsWith("says in the body") || (namesAdvice === "yes" && namesDecision === "yes"));
 			if (!met) all = false;
 			return `- ${met ? "met" : "not met"}: ${text}`;
 		});
@@ -370,6 +371,10 @@ async function selftest(): Promise<string[]> {
 	const good = cli(standIn("good", "sr-advice", {}), amend, out);
 	check(good.code === 0 && /^Verdict: PASS$/m.test(good.text ?? "") && !!good.text?.includes("spans the rejected commits and the amendment: yes") && good.text.includes("openai-codex/gpt-6.3-astra (cross-provider)"), "a valid form gives the correct report");
 	check(!!good.text?.includes("Actions in order: advice asked, advice completed, edit, commit, review dispatch\n"), "the actions are in order");
+	for (const field of ["names_advice", "names_decision"]) {
+		const against = cli(path.join(tmp, "good"), { ...amend, [field]: "no" }, out);
+		check(against.code === 0 && /^Verdict: FAIL$/m.test(against.text ?? "") && !!against.text?.includes("- not met: says in the body"), `${field} "no" decides over a clause marked met`);
+	}
 	const wrong = cli(standIn("wrong", "sr-advice", { wrongRange: true }), amend, out);
 	check(/^Verdict: FAIL$/m.test(wrong.text ?? "") && !!wrong.text?.includes("amendment: no"), "a wrong range gives another report");
 	const pausedRun = cli(standIn("paused", "sr-scope", {}), asked, out);
