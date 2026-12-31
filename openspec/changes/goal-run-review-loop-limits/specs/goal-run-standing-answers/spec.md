@@ -16,7 +16,7 @@ A repeating standing answer SHALL authorize only fixes that leave the change's s
 ## ADDED Requirements
 
 ### Requirement: The run decides a second REJECT itself
-After a second or later REJECT on an F2 fix delta, a goal session SHALL amend or simplify without asking when that can close the blocker inside the change, and ask the owner otherwise. It SHOULD first hear a model of another vendor when one can be reached; advice is no condition. A limit the owner set for the run, in the objective or in the roadmap it works through, SHALL take precedence over this and over a standing answer. It SHALL NOT accept the delta, freeze, override a verdict or weaken a requirement on its own: those stay with the owner, whatever the owner's messages say in general.
+After a second or later REJECT on an F2 fix delta, a goal session SHALL amend or simplify without asking when that closes the blocker inside the change, and ask the owner otherwise. It SHOULD first hear a model of another vendor if one is reachable. A limit the owner set in the objective or roadmap SHALL go before this and before a standing answer. The session SHALL NOT accept the delta, freeze, override a verdict or weaken a requirement on its own, whatever the owner's messages say in general.
 
 #### Scenario: Going on inside the change
 - **WHEN** `delta` reports the second REJECT on an F2 fix delta in a goal session, and a fix inside the change can close the open blocker
