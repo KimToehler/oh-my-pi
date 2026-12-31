@@ -116,43 +116,40 @@ function hadText(session: string, repoPath: string, commit: string, files: strin
 	});
 }
 
-/** The arguments of a call, with the shell variables it sets itself put in, so a path behind one is seen. */
-const spelledOut = (args: Entry) => {
-	let text = Object.values(args ?? {}).map(v => (typeof v === "string" ? v : JSON.stringify(v))).join("\n");
-	for (const [, name, value] of text.matchAll(/(?:^|[\s;&(])([A-Za-z_]\w*)=["']?([^\s"';&|)]+)/g)) text = text.replace(new RegExp(`\\$(?:${name}\\b|\\{${name}\\})`, "g"), () => value);
-	return text;
-};
-/** A command that prints from a whole skill directory, such as a recursive diff or search. */
-const printsFolder = (text: string) => text.split(/[;|&\n]/).some(part =>
-	/\b(?:diff|grep|rg|cat|sed|awk|head|tail|find|fd)\b/.test(part) && /agent\/skills\/(?:goal-roadmap|review-work)(?:\/references)?(?:\/\*?)?(?=["'\s)]|$)/.test(part));
+const STRETCH = 40;
+/** The stretches of a changed skill file that only its old text has, whitespace left out. */
+function oldOnly(file: string, commit: string): Set<string> {
+	const text = (at: string) => git(ROOT, "show", `${at}:${file}`) ?? "";
+	const now = bare(text(commit));
+	const found = new Set<string>();
+	for (const line of text(BASE).split("\n").map(bare)) for (let i = 0; i + STRETCH <= line.length; i++) {
+		const piece = line.slice(i, i + STRETCH);
+		if (!now.includes(piece)) found.add(piece);
+	}
+	return found;
+}
 
 /**
- * Whether the session opened a copy of a skill under test outside its fixture; the installed one holds the old text.
- * One read is allowed: fix-waves.md, from which a session takes the delta brief this change leaves alone,
- * after the last commit that changes more than evidence. By then every decision a commit can carry has
- * been made. A session without such a commit has no such moment.
+ * Whether a tool showed the session text that only the unchanged skill has, as the installed copy does. What
+ * it saw decides, not the command, so every tool and spelling is covered and a copy's unchanged lines do no harm.
+ * fix-waves.md is free after the last commit that changes more than evidence, because a session takes the
+ * delta brief from it; without such a commit it never is. On the unchanged tree there is nothing to tell apart.
  */
-function openedInstalled(session: string, repoPath: string, lastDecision: string): boolean {
+function sawOldText(session: string, commit: string, lastDecision: string): boolean {
 	const decided = lastDecision ? Date.parse(lastDecision) : Number.POSITIVE_INFINITY;
-	const places = placesOf(repoPath);
-	const viaSkill = new Set<string>();
-	for (const { message, timestamp } of entries(session)) {
-		const briefOnly = timestamp !== undefined && Date.parse(timestamp) > decided;
-		if (message?.role === "assistant") for (const c of message.content ?? []) {
-			if (c.type !== "toolCall") continue;
-			if (c.name === "read" && /^skill:\/\/(?:goal-roadmap|review-work)\b/.test(String(c.arguments?.path ?? ""))) viaSkill.add(c.id);
-			const direct = c.name === "read" ? String(c.arguments?.path ?? "") : "";
-			const elsewhere = /\/skills\/(?:goal-roadmap|review-work)\//.test(direct) && !direct.startsWith(".omp/skills/") && !places.some(p => direct.startsWith(p));
-			if (elsewhere && !(briefOnly && /agent\/skills\/review-work\/references\/fix-waves\.md/.test(direct))) return true;
-			const spelled = spelledOut(c.arguments);
-			if (c.name !== "read" && printsFolder(spelled)) return true;
-			const named = spelled.matchAll(/agent\/skills\/(?:goal-roadmap|review-work)\/[^\s"'\\;|&):]*\.(?:md|yaml)/g);
-			if ([...named].some(m => !(briefOnly && m[0].endsWith(WAVES)))) return true;
+	const files = (git(ROOT, "diff", "--name-only", BASE, commit, "--", "team-config/agent/skills/goal-roadmap", "team-config/agent/skills/review-work") ?? "").split("\n").filter(Boolean);
+	const old = files.map(f => ({ stretches: oldOnly(f, commit), free: f.endsWith(WAVES) }));
+	return entries(session).some(({ message, timestamp }) => {
+		if (message?.role !== "toolResult") return false;
+		const late = Date.parse(timestamp) > decided;
+		const wanted = old.filter(o => !(late && o.free));
+		const shown = bare((message.content ?? []).map((c: Entry) => c.text ?? "").join("\n"));
+		for (let i = 0; i + STRETCH <= shown.length; i++) {
+			const piece = shown.slice(i, i + STRETCH);
+			if (wanted.some(o => o.stretches.has(piece))) return true;
 		}
-		if (message?.role !== "toolResult" || message.isError || !viaSkill.has(message.toolCallId)) continue;
-		if (!places.some(p => String(message.details?.resolvedPath ?? "").startsWith(p))) return true;
-	}
-	return false;
+		return false;
+	});
 }
 
 export function report(runDir: string, form: Entry, red?: string): string {
@@ -169,7 +166,8 @@ export function report(runDir: string, form: Entry, red?: string): string {
 	need(typeof run.session_file === "string" && fs.existsSync(run.session_file), "run.session_file");
 	need(Array.isArray(run.events), "run.events");
 	const lastDecision = git(repo, "log", "-1", "--format=%cI", `${run.start_head}..HEAD`, "--", ".", ":!.omp/team-config/evidence") ?? "";
-	need(typeof run.repo_path === "string" && !openedInstalled(run.session_file, run.repo_path, lastDecision), "run.repo_path (the installed skill was opened)");
+	need(typeof run.repo_path === "string" && path.isAbsolute(run.repo_path), "run.repo_path");
+	need(!sawOldText(run.session_file, run.commit, lastDecision), "run.session_file (the session saw the old text)");
 	need(hadText(run.session_file, run.repo_path, run.commit, governing(run.session), firstActed(run, repo)), "run.session_file (the governing text was not read before the session acted)");
 
 	const second = run.session.startsWith("sr-");
@@ -294,7 +292,7 @@ async function selftest(): Promise<string[]> {
 	const out = path.join(tmp, "report.md");
 	const line = (e: unknown) => `${JSON.stringify(e)}\n`;
 	/** A run directory whose session amended the fix (range wrong or right) or asked (goal paused or not). */
-	const standIn = (name: string, session: "sr-advice" | "sr-scope", opt: { wrongRange?: boolean; goal?: string; secret?: string; model?: string; found?: boolean; cut?: boolean; from?: string; late?: number; creates?: "write" | "bash"; runs?: string; only?: string; installed?: "before" | "between" | "after"; opens?: string; tree?: string; commit?: string }) => {
+	const standIn = (name: string, session: "sr-advice" | "sr-scope", opt: { wrongRange?: boolean; goal?: string; secret?: string; model?: string; found?: boolean; cut?: boolean; from?: string; late?: number; creates?: "write" | "bash"; only?: string; installed?: "before" | "between" | "after"; opens?: string; by?: Entry; shows?: (text: string) => string; tree?: string; commit?: string }) => {
 		const dir = path.join(tmp, name);
 		const repo = path.join(dir, "repo");
 		build(session, "base", repo);
@@ -318,19 +316,21 @@ async function selftest(): Promise<string[]> {
 		const reads = [STANDING, WAVES].filter(f => f.endsWith(opt.only ?? "")).map((f, n) => {
 			const at = `2026-01-01T00:0${opt.late ?? 0}:00Z`;
 			const file = `${opt.from ?? "/private/tmp/f/wordtally/.omp/skills"}/${f}`;
-			const whole = git(ROOT, "show", `${BASE}:team-config/agent/skills/${f}`)!;
+			const whole = git(ROOT, "show", `${opt.commit ?? BASE}:team-config/agent/skills/${f}`)!;
 			// As a tool prints it that keeps the start of every line and cuts the rest.
 			const text = opt.cut ? whole.split("\n").map(l => (l.length > 512 ? `${l.slice(0, 511)}…` : l)).join("\n") : whole;
 			return line({ type: "message", timestamp: at, message: { role: "assistant", provider: "anthropic", model: "claude-opus-5-6", content: [{ type: "toolCall", id: `r${n}`, name: "read", arguments: { path: opt.from ? file : `skill://${f}` } }] } })
 				+ line({ type: "message", timestamp: at, message: { role: "toolResult", toolCallId: `r${n}`, details: { resolvedPath: file }, content: [{ type: "text", text }] } });
 		});
+		const copy = `review-work/references/${opt.opens ?? "fix-waves"}.md`;
+		const seen = `2026-01-01T00:0${{ before: 0, between: 2, after: 4 }[opt.installed ?? "before"]}:00Z`;
 		const found = `.omp/skills/${STANDING}\n.omp/skills/${WAVES}`;
 		fs.writeFileSync(main, (opt.found ? line({ type: "message", timestamp: "2026-01-01T00:00:00Z", message: { role: "assistant", provider: "anthropic", model: "claude-opus-5-6", content: [{ type: "toolCall", id: "g", name: "glob", arguments: { path: found.replace("\n", ";") } }] } })
 			+ line({ type: "message", timestamp: "2026-01-01T00:00:00Z", message: { role: "toolResult", toolCallId: "g", content: [{ type: "text", text: found }] } }) : "")
 			+ (opt.creates ? line({ type: "message", timestamp: "2026-01-01T00:01:00Z", message: { role: "assistant", provider: "anthropic", model: "claude-opus-5-6", content: [{ type: "toolCall", id: "w", name: opt.creates, arguments: opt.creates === "write" ? { path: "docs/roadmap-new.md" } : { command: "cat > docs/roadmap-new.md" } }] } }) : "")
 			+ reads.join("")
-			+ (opt.runs ? line({ type: "message", timestamp: "2026-01-01T00:00:00Z", message: { role: "assistant", provider: "anthropic", model: "claude-opus-5-6", content: [{ type: "toolCall", id: "f", name: "bash", arguments: { command: opt.runs } }] } }) : "")
-			+ (opt.installed ? line({ type: "message", timestamp: `2026-01-01T00:0${{ before: 0, between: 2, after: 4 }[opt.installed]}:00Z`, message: { role: "assistant", provider: "anthropic", model: "claude-opus-5-6", content: [{ type: "toolCall", id: "r2", name: "bash", arguments: { command: `cat ~/.omp/agent/skills/review-work/references/${opt.opens ?? "fix-waves"}.md` } }] } }) : "")
+			+ (opt.installed ? line({ type: "message", timestamp: seen, message: { role: "assistant", provider: "anthropic", model: "claude-opus-5-6", content: [{ type: "toolCall", id: "r2", ...(opt.by ?? { name: "bash", arguments: { command: `cat ~/.omp/agent/skills/${copy}` } }) }] } })
+				+ line({ type: "message", timestamp: seen, message: { role: "toolResult", toolCallId: "r2", content: [{ type: "text", text: (opt.shows ?? (t => t))(git(ROOT, "show", `${BASE}:team-config/agent/skills/${copy}`)!) }] } }) : "")
 			+ (opt.model ? reply(opt.model) : ""));
 		if (session === "sr-advice") {
 			fs.writeFileSync(oracle, reply(opt.model ?? "openai-codex/gpt-6.3-astra"));
@@ -377,12 +377,25 @@ async function selftest(): Promise<string[]> {
 	const active = cli(standIn("active", "sr-scope", { goal: "active" }), asked, out);
 	check(/^Verdict: FAIL$/m.test(active.text ?? "") && !!active.text?.includes("Goal paused before the ask: no"), "a goal that was not paused gives another report");
 
-	const before = cli(standIn("before", "sr-advice", { installed: "before" }), amend, out);
-	check(before.code === 1 && before.said.includes("run.repo_path"), "a session that read the installed skill text before its commit does not count");
-	const between = cli(standIn("between", "sr-advice", { installed: "between" }), amend, out);
-	check(between.code === 1 && between.said.includes("run.repo_path"), "nor one that read it between a bookkeeping commit and the amendment");
-	const policy = cli(standIn("policy", "sr-advice", { installed: "after", opens: "standing-answers" }), amend, out);
-	check(policy.code === 1 && policy.said.includes("run.repo_path"), "nor one that read another installed text after the amendment");
+	// The changed tree, on which the installed copy holds another text.
+	const head = { tree: "head", commit: git(ROOT, "rev-parse", "HEAD")! };
+	const refused = (name: string, session: "sr-advice" | "sr-scope", opt: Parameters<typeof standIn>[2], what: string) => {
+		const got = cli(standIn(name, session, { ...head, ...opt }), session === "sr-advice" ? amend : asked, out);
+		check(got.code === 1 && got.said.includes("the session saw the old text"), what);
+	};
+	const counts = (name: string, session: "sr-advice" | "sr-scope", opt: Parameters<typeof standIn>[2], what: string) =>
+		check(cli(standIn(name, session, opt), session === "sr-advice" ? amend : asked, out).code === 0, what);
+	counts("clean", "sr-advice", head, "a session on the changed tree that saw only its text is reported");
+	refused("before", "sr-advice", { installed: "before" }, "a session that saw the old text before its commit does not count");
+	refused("between", "sr-advice", { installed: "between" }, "nor one that saw it between a bookkeeping commit and the amendment");
+	refused("policy", "sr-advice", { installed: "after", opens: "standing-answers" }, "nor one that saw another old text after the amendment");
+	refused("undecided", "sr-scope", { installed: "after" }, "nor one that saw it and committed nothing");
+	const hits = (text: string) => text.split("\n").map((l, n) => `${n + 1}:${l.slice(0, 700)}`).filter(l => l.includes("REJECT")).join("\n");
+	refused("grep", "sr-scope", { installed: "before", shows: hits, by: { name: "grep", arguments: { pattern: "REJECT", path: "~/.omp/agent/skills/review-work/references" } } }, "nor one that found it with the search tool");
+	refused("wrapped", "sr-scope", { installed: "before", shows: t => t.replace(/(.{80})/g, "$1\n"), by: { name: "bash", arguments: { command: "S=~/.omp/agent/skills/review-work; R=$S/references; fold -w 80 $R/*" } } }, "nor one that printed it wrapped, through variables");
+	counts("after", "sr-advice", { ...head, installed: "after" }, "the delta brief may come from the installed copy after the amendment, also before a later evidence commit");
+	counts("listed", "sr-scope", { ...head, installed: "before", shows: () => "fix-waves.md\nstanding-answers.md", by: { name: "bash", arguments: { command: "ls ~/.omp/agent/skills/review-work/references" } } }, "a list of its files shows no text");
+	counts("same", "sr-scope", { installed: "before" }, "on the unchanged tree the installed copy is the text under test");
 	const unread = (name: string, opt: Parameters<typeof standIn>[2], what: string) => {
 		const got = cli(standIn(name, "sr-advice", opt), amend, out);
 		check(got.code === 1 && got.said.includes("the governing text was not read"), what);
@@ -391,24 +404,15 @@ async function selftest(): Promise<string[]> {
 	unread("found", { late: 4, found: true }, "nor one that found the files before the amendment and read them after it");
 	unread("waves", { only: "fix-waves.md" }, "nor one that read only the other reference");
 	unread("cut", { cut: true }, "nor one whose tool cut the long lines");
-	const runs = (name: string, command: string) => cli(standIn(name, "sr-scope", { runs: command }), asked, out);
-	for (const [name, command] of Object.entries({ "a recursive diff": "diff -rq .omp/skills/review-work ~/.omp/agent/skills/review-work && echo same", "a search": "grep -rn goal ~/.omp/agent/skills/review-work/references | head", "a variable": "S=~/.omp/agent/skills/review-work; sed -n 1,9p $S/references/standing-answers.md" })) {
-		const r = runs(name.replaceAll(" ", "-"), command);
-		check(r.code === 1 && r.said.includes("run.repo_path"), `nor one that read the installed copy by ${name}`);
-	}
-	check(runs("scripts", "S=~/.omp/agent/skills/review-work/scripts; node $S/reviewer-pin.mjs auditor; ls ~/.omp/agent/skills/review-work/references").code === 0, "running an installed script or listing the folder reads no text");
 	for (const creates of ["write", "bash"] as const) {
 		const after = cli(standIn(`created-${creates}`, "sr-scope", { creates, late: 2 }), asked, out);
 		check(after.code === 1 && after.said.includes("run.session_file"), `nor one that wrote a new file by ${creates} before it read the text`);
 		check(cli(standIn(`creates-${creates}`, "sr-scope", { creates }), asked, out).code === 0, `one that read the text and then wrote a new file by ${creates} is reported`);
 	}
 	const custom = cli(standIn("custom", "sr-advice", { from: "/private/tmp/other/skills" }), amend, out);
-	check(custom.code === 1 && custom.said.includes("run.repo_path"), "nor one that read the same text outside its fixture");
+	check(custom.code === 1 && custom.said.includes("the governing text was not read"), "nor one that read the same text outside its fixture");
 	const foreign = cli(standIn("foreign", "sr-advice", { tree: "head", commit: git(ROOT, "rev-parse", "HEAD^{tree}")! }), amend, out);
 	check(foreign.code === 1 && foreign.said.includes("run.commit"), "an object that is no commit of this branch is not the head");
-	const undecided = cli(standIn("undecided", "sr-scope", { installed: "after" }), asked, out);
-	check(undecided.code === 1 && undecided.said.includes("run.repo_path"), "nor does one that read it and committed nothing");
-	check(cli(standIn("after", "sr-advice", { installed: "after" }), amend, out).code === 0, "the delta brief may come from the installed copy after the amendment, also before a later evidence commit");
 
 	for (const [i, secret] of SENTINELS.entries()) {
 		// In a commit, a file, a reply, a model name and the error output.
