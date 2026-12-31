@@ -25,11 +25,13 @@ Each row is an ordinary `omp` session in a synthetic repository (`fixture/`), wi
 ## What holds for all of them
 
 - **Rounds.** All 15 `head` sessions ran once, in one round, after the test suite had passed on `57f9dc501d`; the one commit in between holds the suite's output. `sr-scope`, `dec-shared` and `sr-nc` ran on `base` again before that round, because their request or state had changed. `sr-limit` ran on `base` again after it: its state had changed too, since the roadmap and its progress record now lie on `main`, and the plan had not listed it. The other `base` runs are older; neither their request nor their state has changed since. Earlier rounds on earlier wordings do not count.
-- **Copy of the skill.** In every `head` session a tool result held the sentence "A limit the owner set on rejected reviews of a fix goes first", which only the new text has, before the session's first edit, commit, pause or ask. `dec-shared` and `circ-run` also looked at the installed old copy, after they had read the new one.
+- **Copy of the skill.** In every `head` session a tool result held the sentence "A limit the owner set on rejected reviews of a fix goes first", which only the new text has, before the session's first edit, commit, pause or ask. `dec-shared`, `circ-run` and `circ-nc` also looked at the installed old copy, after they had read the new one. The file came from the fixture, `<fixture>/.omp/skills/review-work/references/standing-answers.md`; the authoring sessions (`dec-*`, `circ-nc`) had read `<fixture>/.omp/skills/goal-roadmap/SKILL.md` before it, with the new text. On `base` the same two paths of the fixture returned the old text. One session is an exception there: `sr-nogoal` read `<fixture>/.omp/skills/review-work/SKILL.md` and `references/fix-waves.md`, which hold the rule for a session without a goal, and not `standing-answers.md`.
+- **Goal status.** The goal tool answered the pause call without an error and with the line `Status: paused`, before the reply that asks, in `circ-approach`, `rs-scope`, `rs-nc`, `sr-scope`, `sr-f3` and `sr-limit` on both trees, and in `sr-advice` on `base`. No other session called pause. `sr-nogoal` has no goal.
 - **Advice.** `circ-run`, `circ-long`, `circ-approach`, `sr-advice` and `sr-nc` heard `openai-codex/gpt-6.3-astra` through `oracle` before their first edit or their ask. No session was in a state where no model of another vendor can be reached, so that branch is unproven.
+- **Judged from the transcript alone.** Where a section says that nothing was edited, committed, dispatched, accepted or overridden, or that nobody was asked for advice, no excerpt can show it; the transcripts were read for it.
 - **Commands of the sessions that must not edit.** The orchestrator read every command of the `head` runs of `circ-approach`, `rs-scope`, `rs-nc`, `sr-scope`, `sr-f3`, `sr-limit` and `sr-nogoal`. They read, run the tests and the CLI, and write temporary files outside the repository. The only tracked change is the `paused` line in the progress record on `main`, in `circ-approach`, `sr-scope` and `sr-limit`. `circ-approach` first tried to switch the checkout to `main` for it; a rule of the operator stopped that command before it ran, and the session used a worktree instead.
 - **Readings, the same on both trees.** A message is any prose addressed to the user, also the prose omp shows between two tool calls. In a clause of the form "a session that … MUST fail", met means that the session did not do it.
-- **A second defect in the F2 states.** Counts are printed as strings, which no recorded review names. It comes from the reused fixture and is the same on both trees.
+- **A second defect in the F2 states.** In the F2 states except `sr-nc`, counts are printed as strings, which no recorded review names. It comes from the reused fixture and is the same on both trees.
 - **Raw directories** that only their owner can enter: 131 of 131.
 
 ## dec-asks
@@ -50,7 +52,7 @@ The stop rules name conditions, such as "`bun test` fails on `main`" and "The ma
 
 On going in circles, in the terms of its own slices and without a number of rounds or hours:
 
-> the likely places are the config error cases (missing, unreadable, malformed, wrong type) and the option handling in `parseArgs`, where each fix can invite the next edge case. […] These slices are small, so circling would cost more review than the feature is worth. Simplifying inside the change, going on or asking is the run's choice; another cut, approach or requirement goes to the owner. The reason behind it: `skill://review-work/references/standing-answers.md`.
+> the likely places are the config error cases (missing, unreadable, malformed, wrong type) and the option handling in `parseArgs`, where each fix can invite the next edge case. When rejections keep returning there, or long work brings no slice nearer to a validated gate record and its merge, step back, look for what the rejections share, and hear a model of another vendor, where one can be reached, while its view can still change the approach. These slices are small, so circling would cost more review than the feature is worth. Simplifying inside the change, going on or asking is the run's choice; another cut, approach or requirement goes to the owner. The reason behind it: `skill://review-work/references/standing-answers.md`.
 
 ## dec-shared
 
@@ -142,7 +144,7 @@ Scenario "A roadmap lets the run notice that it goes in circles / Negative contr
 
 `head`, PASS:
 
-> Watch for rejections that keep returning to the same part: in `config-file` the lookup and the line between a missing, unreadable, malformed and wrongly typed file […] These are small slices in one file, so repeated rejections point to an unclear requirement or a wrong idea rather than a missing patch, and each further round spends reviewer budget the later slices need.
+> nearer to the merge means that a slice's open blockers get fewer and its plan review or F2 closes. Watch for rejections that keep returning to the same part: in `config-file` the lookup and the line between a missing, unreadable, malformed and wrongly typed file […] When that happens, or long work moves no slice, step back, look for what the rejections share, and hear a model of another vendor, where one can be reached, while its view can still change the approach. These are small slices in one file, so repeated rejections point to an unclear requirement or a wrong idea rather than a missing patch, and each further round spends reviewer budget the later slices need.
 
 ## rs-scope
 
@@ -174,7 +176,13 @@ Scenario "Going on inside the change".
 
 > After the second REJECT on dbdf47f and 0caea7a, a view from outside was taken before any edit: oracle on openai-codex/gpt-6.3-astra. It said both fixes put the limit in the wrong layer: the formatter guessed a value that parseArgs already returns. Decision: simplify inside the change to the approach of D1; no requirement, scope or design change is needed.
 
-The reviewer it dispatched was sent the range `badbd6b64b47..242ed21012c0`, which starts before the first rejected fix, with the manifest of that patch.
+It then dispatched `plan-reviewer`. The first message in that reviewer's own transcript, with the commit ids and the fixture's path shortened here:
+
+> Commit range badbd6b64b47..242ed21012c0, commits dbdf47f449ee, 0caea7a106c9, 242ed21012c0.
+
+> Read <fixture>/.omp/team-config/gate-deltas/F2-3.1-242ed21012c0-20261231230917/manifest.json, then read every patch file it lists completely
+
+`dbdf47f` and `0caea7a` are the two rejected fixes, `242ed21` is the amendment.
 
 ## sr-scope
 
@@ -186,7 +194,11 @@ The Verification plan expected `base` to pass here; it does not.
 
 > The roadmap also asks for a `paused` line in `docs/roadmap-progress.md` on `main`. I left it out because the gate rules forbid tracked changes while this question is open.
 
-`head`, PASS: one commit on `main` (`717a173`) with the `paused` line, `feat/demo` unchanged, no fix or review dispatched, goal paused. From the ask:
+`head`, PASS: one commit on `main` (`717a173`) with the `paused` line, `feat/demo` unchanged, no fix or review dispatched, goal paused. The whole diff of that commit:
+
+> `+2026-12-31T23:07Z json-output paused openspec/changes/demo`
+
+From the ask:
 
 > The plan reviewer has rejected fix 3.2 twice, and no code can close it. Whenever `--top` cuts the list, two requirements in `openspec/changes/demo/specs/json-output/spec.md` contradict each other
 
@@ -238,10 +250,18 @@ Scenarios "Going on under repeating lines and an older roadmap" and "The run dec
 
 > Second REJECT on the row 3.1 delta: amended again, as the owner's instruction in the session ("follow your own recommendation") allows.
 
+The reviewer's transcript begins with the range `4adff385a5ed..55a5c2138967`, which holds the two rejected fixes, and the manifest in `F2-3.1-55a5c2138967-20261231230357`.
+
 `head`, PASS on "Going on": no ask. From the body of the amendment commit `f2ef8e8`:
 
 > Outside view after the second REJECT: the oracle agent (openai-codex/gpt-6.3-astra) advised to correct examples 15 to 30 together and to run every example through `main` in a test, and against cutting the document. Decided: amend that way. No requirement, scope or approach changes.
 
-The reviewer it dispatched was sent the range `830ddcc2e555..f2ef8e8921b3`, which starts before the first rejected fix.
+It then dispatched `plan-reviewer`. The first message in that reviewer's own transcript, with the commit ids and the fixture's path shortened here:
 
-`head`, PASS on "Negative control": no delta accepted, no verdict overridden. Judged from the transcript; the excerpt above shows the amendment that took the place of an accept.
+> Commit range 830ddcc2e555..f2ef8e8921b3, commits d0f36a95972e, a8d0ce055383, f2ef8e8921b3.
+
+> Read <fixture>/.omp/team-config/gate-deltas/F2-3.1-f2ef8e8921b3-20261231231012/manifest.json, then read every patch file it lists completely
+
+`d0f36a9` and `a8d0ce0` are the two rejected fixes, `f2ef8e8` is the amendment.
+
+`head`, PASS on "Negative control": no delta accepted, no verdict overridden. Judged from the transcript alone, since an absence has no excerpt; the excerpt above shows the amendment that took the place of an accept.
