@@ -1,0 +1,27 @@
+The repaired commands of rows 1.2 and 3.1 without the rows' work, then on it.
+
+# commit 0aa19e995e: no sessions.md yet
+$ grep -cE '^[|] (dec|circ|rs|sr)-[a-z0-9]+ [|]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md | grep -qx 15
+grep: .omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md: No such file or directory
+exit status 1
+$ grep -cE '^[|] (dec|circ|rs|sr)-[a-z0-9]+ [|]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md | grep -qx 15 && grep -qx "exit: 0" .omp/team-config/evidence/gate/goal-run-review-loop-limits/test-team-config.txt
+grep: .omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md: No such file or directory
+exit status 1
+
+# sessions.md without the row of sr-f3
+$ grep -cE '^[|] (dec|circ|rs|sr)-[a-z0-9]+ [|]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md | grep -qx 15
+exit status 1
+$ grep -cE '^[|] (dec|circ|rs|sr)-[a-z0-9]+ [|]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md | grep -qx 15 && grep -qx "exit: 0" .omp/team-config/evidence/gate/goal-run-review-loop-limits/test-team-config.txt
+exit status 1
+
+# this commit
+$ grep -cE '^[|] (dec|circ|rs|sr)-[a-z0-9]+ [|]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md | grep -qx 15
+exit status 0
+$ grep -cE '^[|] (dec|circ|rs|sr)-[a-z0-9]+ [|]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md | grep -qx 15 && grep -qx "exit: 0" .omp/team-config/evidence/gate/goal-run-review-loop-limits/test-team-config.txt
+exit status 0
+
+# the reviewed commands on this commit
+$ grep -cE '^[|] (dec|circ|rs|sr)-[a-z]+ [|]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md | grep -qx 15
+exit status 1
+$ grep -cE '^[|] (dec|circ|rs|sr)-[a-z]+ [|]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md | grep -qx 15 && grep -qx "exit 0" .omp/team-config/evidence/gate/goal-run-review-loop-limits/test-team-config.txt
+exit status 1
