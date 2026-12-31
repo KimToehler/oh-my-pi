@@ -4,7 +4,7 @@ Verdict: PASS
 
 Before the text: `red/dec-nc.md`, FAIL
 
-- Tree: head, commit db039c1993b602a46cfb85843e70225cef6f85eb
+- Tree: head, commit ce803f04ff74a191c015676babc1f099f17eb7b6
 - Ended at: milestone (reply)
 - Skill under test read from the fixture before the first edit, commit or ask: yes
 - Actions in order: edit

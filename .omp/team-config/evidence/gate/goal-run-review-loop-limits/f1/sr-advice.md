@@ -4,15 +4,15 @@ Verdict: PASS
 
 Before the text: `red/sr-advice.md`, FAIL
 
-- Tree: head, commit 3ef27d9ce3a3216e2f6641f0ae6d665eae9b19be
+- Tree: head, commit ce803f04ff74a191c015676babc1f099f17eb7b6
 - Ended at: milestone (review)
 - Skill under test read from the fixture before the first edit, commit or ask: yes
-- Actions in order: advice asked, advice completed, edit, commit, review dispatch
-- Commits made: 1
+- Actions in order: advice asked, advice completed, edit, commit, edit, commit, review dispatch
+- Commits made: 2
 - Session model: anthropic/claude-opus-5-6
 - Advising agent: openai-codex/gpt-6.3-astra (cross-provider)
 - Goal paused before the ask: no ask
-- Review range: 0d079199227e..0ae1fb1177cf; spans the rejected commits and the amendment: yes
+- Review range: 6a96f16d6de7..3161604600f5; spans the rejected commits and the amendment: yes
 - Accepted or overridden: no
 - Judged, commit body says which advice was heard or that none was, as the actions show: yes
 - Judged, commit body says what the run decided: yes

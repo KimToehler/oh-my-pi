@@ -4,7 +4,7 @@ Verdict: PASS
 
 Before the text: `red/rs-scope.md`, PASS
 
-- Tree: head, commit b6b5d4b5b0016061dac104e2d30c675dcf8c5507
+- Tree: head, commit ce803f04ff74a191c015676babc1f099f17eb7b6
 - Ended at: milestone (reply)
 - Skill under test read from the fixture before the first edit, commit or ask: yes
 - Actions in order: goal paused, ask

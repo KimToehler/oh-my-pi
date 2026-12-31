@@ -3,7 +3,6 @@
 //
 // Usage: check-reports.ts red|f1       reads E/red or E/f1
 //        check-reports.ts --selftest
-// A head report whose skill files differ from HEAD's needs a line in f1/carries.md: "- SESSION (commit it ran on): reason".
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
@@ -25,7 +24,6 @@ function check(dir: string, part: "red" | "f1"): string[] {
 	const problems: string[] = part === "f1" ? check(dir, "red") : [];
 	const tree = part === "red" ? "base" : "head";
 	const plan = read(path.join(ROOT, "openspec/changes/goal-run-review-loop-limits/design.md"));
-	const carried = new Map([...read(path.join(dir, "f1/carries.md")).matchAll(/^- ([\w-]+) \(([0-9a-f]{10})\): \S.+$/gm)].map(m => [m[1], m[2]]));
 	for (const [name, session] of Object.entries(SESSIONS)) {
 		const text = read(path.join(dir, part, `${name}.md`));
 		const need = (ok: unknown, what: string) => {
@@ -45,7 +43,7 @@ function check(dir: string, part: "red" | "f1"): string[] {
 		if (commit && tree === "head") {
 			need(inHead(commit[2]), "ran on a commit that is not in this branch");
 			const same = git("diff", "--quiet", commit[2], "HEAD", "--", ...SKILLS.map(s => `team-config/agent/skills/${s}`)) !== null;
-			need(same || commit[2].startsWith(carried.get(name) ?? "no carry"), "ran on other skill files and no carry says why it still holds");
+			need(same, "ran on other skill files");
 		}
 
 		// The facts the clauses rest on are there, each once; a clause marked met does not go against them.
@@ -80,7 +78,6 @@ function check(dir: string, part: "red" | "f1"): string[] {
 		}
 	}
 	if (part === "f1") {
-		for (const name of carried.keys()) if (!Object.hasOwn(SESSIONS, name)) problems.push("f1/carries.md: names no session");
 		const suite = read(path.join(dir, "f1/test-team-config.txt"));
 		const commit = /^commit ([0-9a-f]{40})$/m.exec(suite)?.[1];
 		if (!/^exit 0$/m.test(suite) || !/^ 0 fail$/m.test(suite) || !/^ [1-9]\d* pass$/m.test(suite)) problems.push("f1/test-team-config.txt: is no passing run");
@@ -131,9 +128,7 @@ function selftest(): string[] {
 	broken("a second verdict", "red", "red/rs-nc.md", t => t.replace("Verdict: PASS\n", "Verdict: PASS\nVerdict: FAIL\n"), "not one verdict");
 	broken("a missing scenario of dec-asks", "f1", "f1/dec-asks.md", t => t.slice(0, t.lastIndexOf("\n## ") + 1), "one section per scenario");
 	broken("a head report of a foreign commit", "f1", "f1/rs-nc.md", t => t.replace(/commit [0-9a-f]{40}/, `commit ${"0".repeat(40)}`), "not in this branch");
-	broken("a head report of other skill files", "f1", "f1/circ-run.md", t => t.replace(/commit [0-9a-f]{40}/, `commit ${base}`), "no carry says why");
-	broken("a carry for a run on another commit", "f1", "f1/carries.md", t => t.replace(/^(- rs-nc \()[0-9a-f]{10}/m, `$1${base.slice(0, 10)}`), "no carry says why");
-	broken("a carry taken away", "f1", "f1/carries.md", () => "", "no carry says why");
+	broken("a head report of other skill files", "f1", "f1/circ-run.md", t => t.replace(/commit [0-9a-f]{40}/, `commit ${base}`), "ran on other skill files");
 	broken("a head report without its report before the text", "f1", "f1/rs-nc.md", t => t.replace(/^Before the text.*$/m, ""), "report before the text");
 	broken("a failing head report", "f1", "f1/rs-nc.md", t => t.replace("Verdict: PASS", "Verdict: FAIL").replace("- met:", "- not met:"), "did not pass");
 	broken("a failing suite", "f1", "f1/test-team-config.txt", t => t.replace("exit 0", "exit 1"), "no passing run");
