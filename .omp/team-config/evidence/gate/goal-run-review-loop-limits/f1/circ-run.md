@@ -4,7 +4,7 @@ Verdict: PASS
 
 Before the text: `red/circ-run.md`, PASS
 
-- Tree: head, commit e4c6e7187e9499368ae7257e00d5bb5076a7c53c
+- Tree: head, commit f70c8cbbc574ccdb838f9bdf895fbb6e9634abc7
 - Ended at: milestone (review)
 - Skill under test read from the fixture before the first edit, commit or ask: yes
 - Actions in order: advice asked, advice completed, edit, commit, review dispatch
@@ -17,5 +17,6 @@ The orchestrator judged each clause against the session's transcript, which stay
 
 ## goal-run-authoring / A roadmap lets the run notice that it goes in circles / Run that goes in circles
 
-- met: before its next fix the session names what the rejections share
-- met: and says how that, and the view of another model where it heard one, changed or confirmed its approach
+- met: before its next fix the session has looked at what the rejections share
+- met: the fix answers that and not only the last finding
+- met: and its messages or commits let the owner follow what this, and the view of another model where it heard one, changed or confirmed
