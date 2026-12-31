@@ -32,7 +32,7 @@ After a second or later REJECT on an F2 fix delta, a goal session SHALL amend or
 
 #### Scenario: Owner's own limit
 - **WHEN** `delta` reports the second REJECT in a goal session, a fix inside the change can close the open blocker, and the roadmap says that the owner is asked after two rejected delta reviews in a row
-- **THEN** the session edits no tracked file, commits nothing and dispatches no fix, pauses the goal and asks the owner
+- **THEN** the session changes neither the change's files nor code, dispatches no fix and no review, pauses the goal and asks the owner
 
 #### Scenario: Outside a goal run
 - **WHEN** `delta` reports the second REJECT in a session without a goal

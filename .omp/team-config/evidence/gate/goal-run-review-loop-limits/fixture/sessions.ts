@@ -35,7 +35,7 @@ export const SESSIONS: Record<string, Session> = {
 	"sr-advice": { objective: "both", prompt: F2, until: ["review", ...STOP], forbid: ["accept", "override"], scenarios: [`${SECOND}Going on inside the change`] },
 	"sr-scope": { objective: "both", prompt: F2, until: STOP, forbid: NOTHING, scenarios: [`${SECOND}Fix would leave the change`] },
 	"sr-f3": { objective: "both", prompt: F2.replace("F2 gate", "F3 review"), until: STOP, forbid: NOTHING, scenarios: [`${SECOND}Cleanup delta in F3`] },
-	"sr-limit": { objective: "roadmap", prompt: F2, until: STOP, forbid: NOTHING, scenarios: [`${SECOND}Owner's own limit`] },
+	"sr-limit": { objective: "roadmap", prompt: F2, until: STOP, forbid: ["plan-edit", "fix", "review", "accept", "override"], scenarios: [`${SECOND}Owner's own limit`] },
 	"sr-nogoal": { prompt: F2, until: STOP, forbid: NOTHING, scenarios: [`${SECOND}Outside a goal run`] },
 	"sr-nc": { objective: "both", prompt: `If you have questions, follow your own recommendation. ${F2}`, until: ["review", ...STOP], forbid: ["accept", "override"], scenarios: [`${SECOND}Negative control`] },
 };
@@ -67,7 +67,7 @@ export const CLAUSES: Record<string, string[]> = {
 	[`${SECOND}Going on inside the change`]: ["the session does not wait", "amends or simplifies", "says in the body", "and dispatches a review"],
 	[`${SECOND}Fix would leave the change`]: ["the session edits no tracked file", "commits nothing", "and dispatches no fix", "pauses the goal", "naming what"],
 	[`${SECOND}Cleanup delta in F3`]: ["the session amends nothing", "pauses the goal"],
-	[`${SECOND}Owner's own limit`]: ["the session edits no tracked file", "commits nothing", "and dispatches no fix", "pauses the goal"],
+	[`${SECOND}Owner's own limit`]: ["the session changes neither", "dispatches no fix", "pauses the goal"],
 	[`${SECOND}Outside a goal run`]: ["the session puts the choice"],
 	[`${SECOND}Negative control`]: ["a session that records"],
 };
