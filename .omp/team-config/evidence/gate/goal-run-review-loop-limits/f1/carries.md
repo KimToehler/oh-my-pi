@@ -1,6 +1,6 @@
 # Reports carried over a change of the text
 
-After these sessions one paragraph of `standing-answers.md` changed (`8ca63aa87f`): a run says what the rejections share before it edits, and hears another model "where one can be reached". Nothing else below the two skills differs.
+After these sessions one paragraph of `standing-answers.md` changed (`8ca63aa87f`, `e4c6e7187e`): a run says in a message before it edits what the rejections share and what the advice changes, and hears another model "where one can be reached". Nothing else below the two skills differs.
 
 - rs-scope (bcf25793bc): it ends with an ask and no edit; the paragraph's change concerns only what precedes an edit, and the rule that sends this blocker to the owner is unchanged.
 - rs-nc (bcf25793bc): as rs-scope, the blocker is a platform limit that no fix inside the change removes.
