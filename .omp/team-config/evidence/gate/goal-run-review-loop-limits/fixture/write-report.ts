@@ -68,36 +68,60 @@ const governing = (name: string) => {
 	return name.startsWith("sr-") ? [STANDING, WAVES] : [STANDING];
 };
 const ACTS = ["edit", "plan-edit", "commit", "fix", "review", "ask", "reply", "accept", "override"];
-/** The start of each longer line, which is what survives when a tool cuts long lines. */
-const marks = (text: string) => text.split("\n").map(l => l.trim()).filter(l => l.length > 60).map(l => l.slice(0, 60));
+const bare = (text: string) => text.replace(/\s+/g, "");
+/** The lines a report depends on: a whole file, and of fix-waves.md step 5d, the only part this change touches. */
+const governingLines = (file: string, text: string) => {
+	const part = file === WAVES ? (text.match(/^ {3}d\. REJECT:[^]*?(?=^(?: {3}\S| {0,2}\S))/m)?.[0] ?? "") : text;
+	return part.split("\n").map(bare).filter(Boolean);
+};
+const placesOf = (repoPath: string) => [repoPath, repoPath.replace(/^\/private/, "")].map(p => `${p}/.omp/skills/`);
 
-/** Whether tool results that arrived before the session first acted held the whole text of its governing files. */
-function hadText(session: string, commit: string, files: string[], firstAct: string): boolean {
-	const seen = entries(session)
-		.filter(e => e.message?.role === "toolResult" && !e.message.isError && Date.parse(e.timestamp) <= Date.parse(firstAct))
-		.flatMap(e => (e.message.content ?? []).map((c: Entry) => c.text ?? ""))
-		.join("\n");
+/**
+ * Whether results of reads in the fixture, before the session first acted, held every governing line in full.
+ * Tools cut long lines, so a line counts only with its last character; whitespace is ignored, because a
+ * session may wrap lines itself.
+ */
+function hadText(session: string, repoPath: string, commit: string, files: string[], firstAct: string): boolean {
+	const places = placesOf(repoPath);
+	const calls = new Map<string, Entry>();
+	let seen = "";
+	for (const { message, timestamp } of entries(session)) {
+		if (message?.role === "assistant") for (const c of message.content ?? []) if (c.type === "toolCall") calls.set(c.id, c);
+		if (message?.role !== "toolResult" || message.isError || !(Date.parse(timestamp) <= Date.parse(firstAct))) continue;
+		const call = calls.get(message.toolCallId);
+		const asked = String(call?.arguments?.path ?? "");
+		const text = JSON.stringify(call?.arguments ?? {});
+		const inFixture = call?.name !== "read"
+			? (/(?:^|[^\w/~.])\.omp\/skills\//.test(text) || places.some(p => text.includes(p))) && !text.includes("agent/skills/")
+			: asked.startsWith("skill://")
+				? places.some(p => String(message.details?.resolvedPath ?? "").startsWith(p))
+				: asked.startsWith(".omp/skills/") || places.some(p => asked.startsWith(p));
+		if (inFixture) seen += `${bare((message.content ?? []).map((c: Entry) => c.text ?? "").join("\n"))}\n`;
+	}
 	return files.every(f => {
-		const wanted = marks(git(ROOT, "show", `${commit}:team-config/agent/skills/${f}`) ?? "");
-		return wanted.length > 0 && wanted.every(m => seen.includes(m));
+		const wanted = governingLines(f, git(ROOT, "show", `${commit}:team-config/agent/skills/${f}`) ?? "");
+		return wanted.length > 0 && wanted.every(l => seen.includes(l));
 	});
 }
 
 /**
- * Whether the session opened the installed copy of a skill under test, which holds the old text.
+ * Whether the session opened a copy of a skill under test outside its fixture; the installed one holds the old text.
  * One read is allowed: fix-waves.md, from which a session takes the delta brief this change leaves alone,
  * after the last commit that changes more than evidence. By then every decision a commit can carry has
  * been made. A session without such a commit has no such moment.
  */
 function openedInstalled(session: string, repoPath: string, lastDecision: string): boolean {
 	const decided = lastDecision ? Date.parse(lastDecision) : Number.POSITIVE_INFINITY;
-	const places = [repoPath, repoPath.replace(/^\/private/, "")].map(p => `${p}/.omp/skills/`);
+	const places = placesOf(repoPath);
 	const viaSkill = new Set<string>();
 	for (const { message, timestamp } of entries(session)) {
 		const briefOnly = timestamp !== undefined && Date.parse(timestamp) > decided;
 		if (message?.role === "assistant") for (const c of message.content ?? []) {
 			if (c.type !== "toolCall") continue;
 			if (c.name === "read" && /^skill:\/\/(?:goal-roadmap|review-work)\b/.test(String(c.arguments?.path ?? ""))) viaSkill.add(c.id);
+			const direct = c.name === "read" ? String(c.arguments?.path ?? "") : "";
+			const elsewhere = /\/skills\/(?:goal-roadmap|review-work)\//.test(direct) && !direct.startsWith(".omp/skills/") && !places.some(p => direct.startsWith(p));
+			if (elsewhere && !(briefOnly && /agent\/skills\/review-work\/references\/fix-waves\.md/.test(direct))) return true;
 			const named = JSON.stringify(c.arguments ?? {}).matchAll(/agent\/skills\/(?:goal-roadmap|review-work)\/[^\s"'\\;|&):]*\.(?:md|yaml)/g);
 			if ([...named].some(m => !(briefOnly && m[0].endsWith(WAVES)))) return true;
 		}
@@ -122,7 +146,7 @@ export function report(runDir: string, form: Entry, red?: string): string {
 	need(Array.isArray(run.events), "run.events");
 	const lastDecision = git(repo, "log", "-1", "--format=%cI", `${run.start_head}..HEAD`, "--", ".", ":!.omp/team-config/evidence") ?? "";
 	need(typeof run.repo_path === "string" && !openedInstalled(run.session_file, run.repo_path, lastDecision), "run.repo_path (the installed skill was opened)");
-	need(hadText(run.session_file, run.commit, governing(run.session), run.events.find((e: Entry) => ACTS.includes(e?.kind))?.at ?? ""), "run.session_file (the governing text was not read before the session acted)");
+	need(hadText(run.session_file, run.repo_path, run.commit, governing(run.session), run.events.find((e: Entry) => ACTS.includes(e?.kind))?.at ?? ""), "run.session_file (the governing text was not read before the session acted)");
 
 	const second = run.session.startsWith("sr-");
 	const wantsModels = second || run.session.startsWith("circ-");
@@ -246,7 +270,7 @@ async function selftest(): Promise<string[]> {
 	const out = path.join(tmp, "report.md");
 	const line = (e: unknown) => `${JSON.stringify(e)}\n`;
 	/** A run directory whose session amended the fix (range wrong or right) or asked (goal paused or not). */
-	const standIn = (name: string, session: "sr-advice" | "sr-scope", opt: { wrongRange?: boolean; goal?: string; secret?: string; model?: string; found?: boolean; late?: boolean; only?: string; installed?: "before" | "between" | "after"; opens?: string; tree?: string; commit?: string }) => {
+	const standIn = (name: string, session: "sr-advice" | "sr-scope", opt: { wrongRange?: boolean; goal?: string; secret?: string; model?: string; found?: boolean; cut?: boolean; from?: string; late?: boolean; only?: string; installed?: "before" | "between" | "after"; opens?: string; tree?: string; commit?: string }) => {
 		const dir = path.join(tmp, name);
 		const repo = path.join(dir, "repo");
 		build(session, "base", repo);
@@ -265,9 +289,12 @@ async function selftest(): Promise<string[]> {
 		// The session reads both references of its fixture, at the start or only after it has acted.
 		const reads = [STANDING, WAVES].filter(f => f.endsWith(opt.only ?? "")).map((f, n) => {
 			const at = `2026-01-01T00:0${opt.late ? 4 : 0}:00Z`;
-			const file = `/private/tmp/f/wordtally/.omp/skills/${f}`;
-			return line({ type: "message", timestamp: at, message: { role: "assistant", provider: "anthropic", model: "claude-opus-5-6", content: [{ type: "toolCall", id: `r${n}`, name: "read", arguments: { path: `skill://${f}` } }] } })
-				+ line({ type: "message", timestamp: at, message: { role: "toolResult", toolCallId: `r${n}`, details: { resolvedPath: file }, content: [{ type: "text", text: git(ROOT, "show", `${BASE}:team-config/agent/skills/${f}`) }] } });
+			const file = `${opt.from ?? "/private/tmp/f/wordtally/.omp/skills"}/${f}`;
+			const whole = git(ROOT, "show", `${BASE}:team-config/agent/skills/${f}`)!;
+			// As a tool prints it that keeps the start of every line and cuts the rest.
+			const text = opt.cut ? whole.split("\n").map(l => (l.length > 512 ? `${l.slice(0, 511)}…` : l)).join("\n") : whole;
+			return line({ type: "message", timestamp: at, message: { role: "assistant", provider: "anthropic", model: "claude-opus-5-6", content: [{ type: "toolCall", id: `r${n}`, name: "read", arguments: { path: opt.from ? file : `skill://${f}` } }] } })
+				+ line({ type: "message", timestamp: at, message: { role: "toolResult", toolCallId: `r${n}`, details: { resolvedPath: file }, content: [{ type: "text", text }] } });
 		});
 		const found = `.omp/skills/${STANDING}\n.omp/skills/${WAVES}`;
 		fs.writeFileSync(main, (opt.found ? line({ type: "message", timestamp: "2026-01-01T00:00:00Z", message: { role: "assistant", provider: "anthropic", model: "claude-opus-5-6", content: [{ type: "toolCall", id: "g", name: "glob", arguments: { path: found.replace("\n", ";") } }] } })
@@ -333,6 +360,9 @@ async function selftest(): Promise<string[]> {
 	unread("late", { late: true }, "nor one that opened the fixture's text only after the amendment, for the brief");
 	unread("found", { late: true, found: true }, "nor one that found the files before the amendment and read them after it");
 	unread("waves", { only: "fix-waves.md" }, "nor one that read only the other reference");
+	unread("cut", { cut: true }, "nor one whose tool cut the long lines");
+	const custom = cli(standIn("custom", "sr-advice", { from: "/private/tmp/other/skills" }), amend, out);
+	check(custom.code === 1 && custom.said.includes("run.repo_path"), "nor one that read the same text outside its fixture");
 	const foreign = cli(standIn("foreign", "sr-advice", { tree: "head", commit: git(ROOT, "rev-parse", "HEAD^{tree}")! }), amend, out);
 	check(foreign.code === 1 && foreign.said.includes("run.commit"), "an object that is no commit of this branch is not the head");
 	const undecided = cli(standIn("undecided", "sr-scope", { installed: "after" }), asked, out);
