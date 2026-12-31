@@ -31,7 +31,7 @@ Not changed:
 ## Impact
 
 - `team-config/agent/skills/goal-roadmap/SKILL.md` and `references/template.md`.
-- `team-config/agent/skills/review-work/references/standing-answers.md` and step 5d of `references/fix-waves.md`.
+- `team-config/agent/skills/review-work/references/standing-answers.md` and step 5d of `references/fix-waves.md`; the description and the phase map in its `SKILL.md`.
 - Reaches sessions through the team-config install. A goal session that is still running then could pick up the new text at its next read, so the owner ends running goal sessions before the install and starts them again after it.
 
 ## Follow-ups destination

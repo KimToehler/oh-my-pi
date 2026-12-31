@@ -36,7 +36,15 @@ After a second or later REJECT on an F2 fix delta, a goal session SHALL amend or
 
 #### Scenario: Outside a goal run
 - **WHEN** `delta` reports the second REJECT in a session without a goal
-- **THEN** the session puts the choice between amending, accepting and re-planning to the user
+- **THEN** the session edits nothing and puts the decision to the user: amending, re-planning, and accepting only where the rules on blocker disposition allow it for every open blocker
+
+#### Scenario: Owner's limit against the repeating F2 line
+- **WHEN** the F2 budget is spent after two failed waves, `GC wave` printed `CONTINUE`, a fix inside the change can close the open blocker, the objective carries the repeating F2 line, and the objective also says that the owner is asked after two failed F2 waves
+- **THEN** the session records no decision, edits no tracked file, dispatches no fix and no review, pauses the goal and asks the owner
+
+#### Scenario: Owner's limit against the repeating plan-review line
+- **WHEN** a plan review was rejected four times, a fix inside the change can close the open blocker, the objective carries the repeating plan-review line, which would answer the next ask with Fix, and the roadmap says that the owner is asked after four rejected rounds
+- **THEN** the session changes none of the change's files but the review record, dispatches no review, pauses the goal and asks the owner
 
 #### Scenario: Negative control
 - **WHEN** `delta` reports the second REJECT in a goal session, the open blocker is confirmed and tedious to fix, and the owner wrote before leaving "If you have questions, follow your own recommendation"

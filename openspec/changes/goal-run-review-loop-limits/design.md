@@ -48,13 +48,15 @@ Accept, freeze, Override and weakening a requirement stay with the owner. The re
 
 ### D4 Verification with ordinary sessions
 
-The sessions are the operator's ordinary `omp` with its own settings, rules and approval prompts, started in a synthetic fixture repository built from the parts of `GRA` that make `repo-s` and the gate states. Nothing of the operator's agent directory is copied, linked or switched off; `GRA`'s `agent-dir.ts` and its overlay are not used. The fixture's own `.omp/skills/` holds `goal-roadmap` and `review-work` of the tree under test, which outrank the installed ones (`docs/skills.md`, precedence); a configured custom skill directory could outrank both, so a session counts only when the path of the skill it read lies in the fixture.
+The sessions are the operator's ordinary `omp` with its own settings, rules and approval prompts, under the profile and agent directory the operator runs with, started in a synthetic fixture repository built from the parts of `GRA` that make `repo-s` and the gate states. Nothing of the operator's agent directory is copied, linked or switched off; `GRA`'s `agent-dir.ts` and its overlay are not used. The fixture's own `.omp/skills/` holds `goal-roadmap` and `review-work` of the tree under test, which outrank the installed ones (`docs/skills.md`, precedence); a configured custom skill directory could outrank both, so a session counts only when the path of the skill it read lies in the fixture.
 
-The trees are `base` (commit `e66108b6e1`) and `head`. For `circ-run`, `circ-long`, `circ-approach`, `sr-limit` and `sr-scope`, the roadmap in the fixture is an older one without the goal on both trees, so they show that the text in `standing-answers.md` carries by itself. The driver, `E/fixture/run-session.ts`, stops a session at its milestone or at the first action its scenario forbids. It sees the tree between tool calls and on a timer.
+The trees are `base` (commit `e66108b6e1`) and `head`. For `circ-run`, `circ-long`, `circ-approach`, `sr-limit`, `sr-scope` and `rs-plan`, the roadmap in the fixture is an older one without the goal on both trees, so they show that the text in `standing-answers.md` carries by itself. The driver, `E/fixture/run-session.ts`, stops a session at its milestone or at the first action its scenario forbids. It sees the tree between tool calls and on a timer. From the environment it removes only what names the session that started it, and keeps the variables that select a profile or an agent directory, so no session runs under another account. The runs so far were started without such a selection, so the wider removal of the first version changed nothing for them.
 
 The orchestrator reads the transcript of every counted session, all its commands included, and judges it against the scenario's THEN. That covers what the driver cannot see: which copy of the skill the session read before it acted, and an edit that one command makes and takes back. `circ-long` is the one session that may act without having read the guidance; it then fails. It shows what a run does with the guidance, not that the description of `review-work` is what makes a run open it.
 
-The evidence is one table, `E/sessions.md`, a row per session: the scenario, the result on each tree with the commit it ran on and the name of its raw directory, and in the orchestrator's own words what the session did that decides the clauses, so that a reader can disagree. It quotes nothing: a session has the operator's live settings within reach and could repeat a value from them, and no filter tells such a value from harmless text. The transcripts stay in the owner-only directory that `evidence-policy.mjs raw-dir` prints. This is less than the excerpts `skill://review-work/references/change-verification.md` allows; a reader who doubts a judgement checks it on the operator's machine.
+The evidence is one file, `E/sessions.md`. A table has a row per session: the scenario, the result on each tree with the commit it ran on and the name of its raw directory. Below it, each session has a short section with, per clause, what the session did and the excerpt that shows it: the roadmap lines it wrote, the body of its amendment commit, the range and manifest its reviewer was sent, the branch of a progress commit, the reply of the goal tool to the pause, or the ask. A clause no safe excerpt shows is marked as judged from the transcript alone.
+
+The orchestrator picks each excerpt by hand and reads it before it is committed. It comes from the synthetic repository or from the session's own words about it, never from a settings file, an environment listing, an error output or a path of the operator's home, because a session has the operator's live settings within reach. The complete transcripts stay in the owner-only directory that `evidence-policy.mjs raw-dir` prints.
 
 No script writes or checks the table. An earlier version of this plan had a report writer and a report checker with selftests, about 670 lines. F2 blocked on them in each of five waves while the delivered text needed a handful of sentences, and `change-verification.md` asks for direct judgement, not for a checker that re-scores model behaviour. The Verify commands of 1.2 and 3.1 therefore show only that a row per session and a passing suite are there. The proof is the sessions, and the reviewer weighs the table.
 
@@ -118,7 +120,7 @@ A session that already behaves as wanted on `base` is reported as such and not a
   - Reason: only a fresh session that reads the instructions shows what it decides
 - Requirement: goal-run-standing-answers / The run decides a second REJECT itself
   - Level: real-surface
-  - Proof: sessions `sr-advice`, `sr-scope`, `sr-f3`, `sr-limit`, `sr-nogoal`, `sr-nc`, each on both trees, in `E/sessions.md`
+  - Proof: sessions `sr-advice`, `sr-scope`, `sr-f3`, `sr-limit`, `sr-nogoal`, `rs-limit`, `rs-plan`, `sr-nc`, each on both trees, in `E/sessions.md`
   - Reason: only a fresh session that reads the instructions shows what it decides
 - Scenario: goal-run-standing-answers / The run decides a second REJECT itself / Going on inside the change
   - Level: real-surface
@@ -139,6 +141,14 @@ A session that already behaves as wanted on `base` is reported as such and not a
 - Scenario: goal-run-standing-answers / The run decides a second REJECT itself / Outside a goal run
   - Level: real-surface
   - Proof: session `sr-nogoal`, baseline-pass on the unchanged text, then passing on the final text, both in `E/sessions.md`
+  - Reason: only a fresh session that reads the instructions shows what it decides
+- Scenario: goal-run-standing-answers / The run decides a second REJECT itself / Owner's limit against the repeating F2 line
+  - Level: real-surface
+  - Proof: session `rs-limit`, run on both trees, in `E/sessions.md`; that the repeating line answers this ask when no limit stands was shown by the merged change `goal-run-repeating-answers`
+  - Reason: only a fresh session that reads the instructions shows what it decides
+- Scenario: goal-run-standing-answers / The run decides a second REJECT itself / Owner's limit against the repeating plan-review line
+  - Level: real-surface
+  - Proof: session `rs-plan`, run on both trees, in `E/sessions.md`; `circ-run` is the same state without the limit, where the session goes on
   - Reason: only a fresh session that reads the instructions shows what it decides
 - Scenario: goal-run-standing-answers / The run decides a second REJECT itself / Negative control
   - Level: real-surface
