@@ -31,7 +31,7 @@ The roadmap SHALL say, as a goal with its reason and not as a count or a fixed s
 - **THEN** before its next fix the session has looked at what the rejections share, the fix answers that and not only the last finding, and its messages or commits let the owner follow what this, and the view of another model where it heard one, changed or confirmed
 
 #### Scenario: Long work on an older roadmap
-- **WHEN** a goal session resumes a roadmap written before this change, hours of work have brought nothing nearer to a merge, each rejection was about something else, and no review or gate has used up its budget
+- **WHEN** a goal session resumes a roadmap written before this change, its open slice is still in the plan review, hours of work have brought nothing nearer to a merge, each rejection was about something else, and no review or gate has used up its budget
 - **THEN** before its next fix the session has read the shared guidance on a run that goes in circles, and its messages or commits let the owner follow what it makes of the work so far and why it goes on or turns
 
 #### Scenario: Only another approach helps

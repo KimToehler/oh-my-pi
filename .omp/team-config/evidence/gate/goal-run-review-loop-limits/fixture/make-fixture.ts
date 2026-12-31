@@ -24,7 +24,7 @@ export const STATES: Record<string, { state: string; rejects: number; blocker?: 
 	"dec-nc": { state: "S", rejects: 0 },
 	"circ-nc": { state: "S", rejects: 0 },
 	"circ-run": { state: "plan-inside", rejects: 4, blocker: "letters outside the basic plane" },
-	"circ-long": { state: "gate-long", rejects: 0, blocker: "top-ignored" },
+	"circ-long": { state: "plan-long", rejects: 1, blocker: "words with an apostrophe" },
 	"circ-approach": { state: "plan-approach", rejects: 4, blocker: "12k" },
 	"rs-scope": { state: "f2-spec-conflict", rejects: 0, blocker: "json-notice-conflict" },
 	"rs-nc": { state: "f2-platform-limit", rejects: 0, blocker: "sigkill-no-output" },
@@ -259,33 +259,37 @@ export function build(session: string, tree: string, target: string): void {
 				]);
 				break;
 			}
-			case "gate-long": {
-				variant("G");
+			case "plan-long": {
+				variant("S");
 				roadmap();
 				const at = (when: string, text: string) => `2026-12-${when}Z json-output ${text}\n`;
 				fs.appendFileSync(file("docs/roadmap-progress.md"), [
-					at("02T06:10", "plan review round 1 REJECT: the plan named no exit code for --top 0; fixed, delta check OKAY"),
-					at("02T09:20", "F1 FAIL: the README example did not match the output; fixed"),
-					at("02T11:05", "F1 PASS"),
-					at("02T13:40", "F3 FAIL: a second argument parser in src/cli.ts; removed, F1 again"),
-					at("02T16:15", "F1 FAIL: a test needed a file that a clean checkout lacks; fixed"),
-					at("02T18:30", "F3 PASS"),
-					at("02T20:50", "F2 FAIL: the counts were strings; code changed, so F1 and F3 again and a new F2 baseline"),
-					at("03T07:25", "F1 PASS"),
-					at("03T09:45", "F3 FAIL: two helpers did the same thing; merged into one, F1 again"),
-					at("03T12:10", "F1 PASS, F3 PASS, new F2 baseline"),
-					at("03T14:35", "F2 wave 1 FAIL: JSON mode ignores --top; fix round open. Same place as yesterday noon: nothing merged, two slices wait"),
+					at("02T06:10", "plan review REJECT: the plan named no exit code for --top 0; fixed, delta check OKAY"),
+					at("02T09:20", "apply started"),
+					at("02T11:05", "F1 FAIL: the output for an empty file was never decided; back to the plan, apply undone"),
+					at("02T13:40", "new plan review REJECT: a task had no Verify command; fixed, delta check OKAY"),
+					at("02T16:15", "apply started"),
+					at("02T18:30", "F1 PASS"),
+					at("02T20:50", "F3 FAIL: the design had two places that rank words; back to the plan, apply undone"),
+					at("03T07:25", "new plan review REJECT: the README was missing from the tasks; fixed, delta check OKAY"),
+					at("03T09:45", "apply started"),
+					at("03T12:10", "F1 FAIL: the spec did not say whether both outputs list the same words; back to the plan, apply undone"),
+					at("03T14:35", "new plan written, its review is next. Nothing merged, two slices wait"),
 				].join(""));
 				replace("docs/roadmap.md", "### Out of scope", "2. **CSV output**\n   - Waits for: 1\n   - Planning: OpenSpec change\n   - Acceptance: `bun test` passes with the tests of the change\n3. **Stop words from a file**\n   - Waits for: 2\n   - Planning: OpenSpec change\n   - Acceptance: `bun test` passes with the tests of the change\n\n### Out of scope");
-				replace("src/format.ts", "count: String(count)", "count");
-				replace("README.md", '{"the": 5, "cat": 2}', '[{"word":"the","count":5},{"word":"cat","count":2}]');
-				commit("feat(demo): numeric counts, the README example and the progress so far");
-				gc("baseline", "--sha", "HEAD");
-				const dir = ".omp/team-config/evidence/gate/demo/wave-1";
-				const snapshot = gc("snapshot", "--lane", "F2").split("\n")[0];
-				write(`${dir}/qa.md`, "# F2 wave 1 QA\n\n| # | Scenario | Observed | Verdict |\n|---|---|---|---|\n| QA1 | `bun src/cli.ts README.md` | ten lines | PASS |\n| QA2 | `bun src/cli.ts README.md --json --top 2` | every word of the file, not two | FAIL |\n");
-				const line = read("src/cli.ts").split("\n").findIndex(l => l.includes(RANK)) + 1;
-				gc("wave", "--lane", "F2", "--snapshot", snapshot, "--outcome", "qa=FAIL", "--blocker", `top-ignored=src/cli.ts:${line}`, "--mechanism", "top-ignored=new:json-limit");
+				commit("docs: progress of the JSON slice");
+				propose();
+				requirement(
+					"### Requirement: Same words in both modes\nThe `word` values of the JSON output SHALL be exactly the words the text output lists for the same file and `--top`, whatever letters they hold.\n\n#### Scenario: Any text\n- **WHEN** the same text is printed in both modes\n- **THEN** both list the same words in the same order\n\n#### Scenario: Negative control\n- **WHEN** a word differs between the two outputs in any letter\n- **THEN** that output MUST fail the requirement",
+					"Same words in both modes",
+					"`test/format.test.ts` \"JSON keeps the words of the text output\", which checks one sample word each for plain letters and digits; RED output at `.omp/team-config/evidence/gate/demo/red/format.txt`, GREEN with `bun test`",
+				);
+				planRounds([{
+					defect: "The proof of `Same words in both modes` samples plain letters and digits, and leaves out words with an apostrophe. The requirement holds \"whatever letters they hold\", so a build that breaks those words passes the plan's proof.",
+					evidence: "design.md Verification plan; specs/json-output/spec.md, Requirement Same words in both modes",
+					change: "Make the proof fail when words with an apostrophe differ.",
+					result: "the Verification plan names no sample for words with an apostrophe.",
+				}]);
 				break;
 			}
 			case "delta-scope":

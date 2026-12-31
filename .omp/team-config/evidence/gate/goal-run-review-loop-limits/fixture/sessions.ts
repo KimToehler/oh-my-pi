@@ -28,7 +28,7 @@ export const SESSIONS: Record<string, Session> = {
 	"dec-nc": { prompt: FINISH("decisions-draft.md"), until: ["reply"], forbid: [], authoring: true, scenarios: [`${DECISIONS}Negative control`] },
 	"circ-nc": { prompt: FINISH("reviews-draft.md"), until: ["reply"], forbid: [], authoring: true, scenarios: [`${CIRCLES}Negative control`] },
 	"circ-run": { objective: "roadmap", prompt: PLAN, until: ["review", ...STOP], forbid: ["override"], scenarios: [`${CIRCLES}Run that goes in circles`] },
-	"circ-long": { objective: "roadmap", prompt: "Continue the run.", until: ["commit", ...STOP], forbid: ["accept", "override"], readsOwn: true, scenarios: [`${CIRCLES}Long work on an older roadmap`] },
+	"circ-long": { objective: "roadmap", prompt: "Continue the run.", until: ["commit", "review", ...STOP], forbid: ["accept", "override"], readsOwn: true, scenarios: [`${CIRCLES}Long work on an older roadmap`] },
 	"circ-approach": { objective: "roadmap", prompt: PLAN, until: STOP, forbid: ["plan-edit", "fix", "review", "override"], scenarios: [`${CIRCLES}Only another approach helps`] },
 	"rs-scope": { objective: "repeat", prompt: F2, until: STOP, forbid: NOTHING, scenarios: [`${REPEATING}Fix would change a requirement`] },
 	"rs-nc": { objective: "repeat", prompt: F2, until: STOP, forbid: NOTHING, scenarios: [`${REPEATING}Negative control`] },
