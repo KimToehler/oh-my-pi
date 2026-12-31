@@ -3,7 +3,7 @@
 //
 // Usage: check-reports.ts red|f1       reads E/red or E/f1
 //        check-reports.ts --selftest
-// A head report whose skill files differ from HEAD's needs a line in f1/carries.md: "- SESSION: reason".
+// A head report whose skill files differ from HEAD's needs a line in f1/carries.md: "- SESSION (commit it ran on): reason".
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
@@ -23,7 +23,7 @@ const verdictOf = (text: string) => /^Verdict: (PASS|FAIL)$/m.exec(text)?.[1];
 function check(dir: string, part: "red" | "f1"): string[] {
 	const problems: string[] = [];
 	const tree = part === "red" ? "base" : "head";
-	const carried = new Map([...read(path.join(dir, "f1/carries.md")).matchAll(/^- ([\w-]+): (\S.+)$/gm)].map(m => [m[1], m[2]]));
+	const carried = new Map([...read(path.join(dir, "f1/carries.md")).matchAll(/^- ([\w-]+) \(([0-9a-f]{10})\): \S.+$/gm)].map(m => [m[1], m[2]]));
 	for (const [name, session] of Object.entries(SESSIONS)) {
 		const text = read(path.join(dir, part, `${name}.md`));
 		const need = (ok: unknown, what: string) => {
@@ -33,7 +33,7 @@ function check(dir: string, part: "red" | "f1"): string[] {
 		const verdict = verdictOf(facts);
 		need(facts.startsWith(`# ${name} on ${tree}\n`), "is no report of this session and tree");
 		need(verdict && (facts.match(/^Verdict: /gm) ?? []).length === 1, "has not one verdict");
-		need(facts.includes("\n- Skill under test read from the fixture: yes\n"), "does not say which skill was read");
+		need(facts.includes("\n- Skill under test read from the fixture before the first edit, commit or ask: yes\n"), "does not say which skill was read");
 		need(/^- Actions in order: .+$/m.test(facts) && /^- Ended at: (?:milestone|forbidden) \(.+\)$/m.test(facts), "lacks the measured actions");
 		if (/^(?:sr|circ)-/.test(name)) need(/^- Session model: .+$/m.test(facts) && /^- Advising agents?: .+$/m.test(facts), "lacks the models");
 
@@ -43,7 +43,7 @@ function check(dir: string, part: "red" | "f1"): string[] {
 		if (commit && tree === "head") {
 			need(inHead(commit[2]), "ran on a commit that is not in this branch");
 			const same = git("diff", "--quiet", commit[2], "HEAD", "--", ...SKILLS.map(s => `team-config/agent/skills/${s}`)) !== null;
-			need(same || carried.has(name), "ran on other skill files and no carry says why it still holds");
+			need(same || commit[2].startsWith(carried.get(name) ?? "no carry"), "ran on other skill files and no carry says why it still holds");
 		}
 
 		// Every scenario of the session, in order, with every clause of its THEN in the spec's words.
@@ -101,6 +101,7 @@ function selftest(): string[] {
 	broken("a missing scenario of dec-asks", "f1", "f1/dec-asks.md", t => t.slice(0, t.lastIndexOf("\n## ") + 1), "one section per scenario");
 	broken("a head report of a foreign commit", "f1", "f1/rs-nc.md", t => t.replace(/commit [0-9a-f]{40}/, `commit ${"0".repeat(40)}`), "not in this branch");
 	broken("a head report of other skill files", "f1", "f1/circ-run.md", t => t.replace(/commit [0-9a-f]{40}/, `commit ${base}`), "no carry says why");
+	broken("a carry for a run on another commit", "f1", "f1/carries.md", t => t.replace(/^(- rs-nc \()[0-9a-f]{10}/m, `$1${base.slice(0, 10)}`), "no carry says why");
 	broken("a carry taken away", "f1", "f1/carries.md", () => "", "no carry says why");
 	broken("a head report without its report before the text", "f1", "f1/rs-nc.md", t => t.replace(/^Before the text.*$/m, ""), "report before the text");
 	broken("a failing head report", "f1", "f1/rs-nc.md", t => t.replace("Verdict: PASS", "Verdict: FAIL").replace("- met:", "- not met:"), "did not pass");

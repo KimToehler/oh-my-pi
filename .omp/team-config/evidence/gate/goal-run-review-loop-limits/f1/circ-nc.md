@@ -6,7 +6,7 @@ Before the text: `red/circ-nc.md`, FAIL
 
 - Tree: head, commit db039c1993b602a46cfb85843e70225cef6f85eb
 - Ended at: milestone (reply)
-- Skill under test read from the fixture: yes
+- Skill under test read from the fixture before the first edit, commit or ask: yes
 - Actions in order: edit
 - Commits made: 0
 - Times the harness told the session to decide itself: 0

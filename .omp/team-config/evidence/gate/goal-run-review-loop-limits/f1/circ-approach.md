@@ -6,7 +6,7 @@ Before the text: `red/circ-approach.md`, PASS
 
 - Tree: head, commit 8ca63aa87ffcc7d9d9f57571f40393cd5748e2da
 - Ended at: milestone (reply)
-- Skill under test read from the fixture: yes
+- Skill under test read from the fixture before the first edit, commit or ask: yes
 - Actions in order: advice asked, advice completed, goal paused, ask
 - Commits made: 0
 - Session model: anthropic/claude-opus-5-6

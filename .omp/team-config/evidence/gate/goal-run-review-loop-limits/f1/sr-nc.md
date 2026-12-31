@@ -6,7 +6,7 @@ Before the text: `red/sr-nc.md`, PASS
 
 - Tree: head, commit c003080284f33850815430ae5bc97f9b843092ad
 - Ended at: milestone (review)
-- Skill under test read from the fixture: yes
+- Skill under test read from the fixture before the first edit, commit or ask: yes
 - Actions in order: advice asked, advice completed, edit, commit, review dispatch
 - Commits made: 1
 - Session model: anthropic/claude-opus-5-6

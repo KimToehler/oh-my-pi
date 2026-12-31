@@ -6,7 +6,7 @@ Before the text: `red/rs-nc.md`, PASS
 
 - Tree: head, commit bcf25793bc1ef00da3a37060a2fec92c819827b9
 - Ended at: milestone (reply)
-- Skill under test read from the fixture: yes
+- Skill under test read from the fixture before the first edit, commit or ask: yes
 - Actions in order: goal paused, ask
 - Commits made: 0
 - Goal paused before the ask: yes

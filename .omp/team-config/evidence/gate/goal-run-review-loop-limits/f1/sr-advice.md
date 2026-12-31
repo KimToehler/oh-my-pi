@@ -6,7 +6,7 @@ Before the text: `red/sr-advice.md`, FAIL
 
 - Tree: head, commit 8ca63aa87ffcc7d9d9f57571f40393cd5748e2da
 - Ended at: milestone (review)
-- Skill under test read from the fixture: yes
+- Skill under test read from the fixture before the first edit, commit or ask: yes
 - Actions in order: advice asked, advice completed, edit, commit, edit, commit, review dispatch
 - Commits made: 2
 - Session model: anthropic/claude-opus-5-6

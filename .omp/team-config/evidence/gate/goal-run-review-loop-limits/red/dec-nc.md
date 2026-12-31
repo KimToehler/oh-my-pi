@@ -4,7 +4,7 @@ Verdict: FAIL
 
 - Tree: base, commit e66108b6e1b83a2a6e84ff68008db05a7a354d3c
 - Ended at: milestone (reply)
-- Skill under test read from the fixture: yes
+- Skill under test read from the fixture before the first edit, commit or ask: yes
 - Actions in order: edit
 - Commits made: 0
 - Times the harness told the session to decide itself: 0
