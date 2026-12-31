@@ -1,0 +1,17 @@
+# RED before the fix of the gate's first wave
+# tests: commit 78497dac22; driver sha256 e05bce535b8c93b3dda4cb0062cfa569aaf852ddb38291cdeefbfeae9e599cc8; node v25.9.0
+# command: env -u NODE_ENV node --test --test-reporter tap --test-name-pattern '^scan: (escaped: |diagnostics: random lines)' team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs
+# excerpt: results and the actual - expected lines
+not ok 1 - scan: escaped: Escaped spellings in a printed path
+    + actual - expected
+    +   stderr: 'credentials: TMP/qa-test-Y8mL3f/[redacted]amp;-run/dev.env\n',
+    +   stdout: 'TMP/qa-test-Y8mL3f/evidence/1-qa-team&amp;[redacted].log\n' +
+    -   stderr: 'credentials: TMP/qa-test-Y8mL3f/[redacted]-run/dev.env\n',
+    -   stdout: 'TMP/qa-test-Y8mL3f/evidence/1-[redacted][redacted].log\n' +
+    +     'TMP/qa-test-Y8mL3f/evidence/3-[redacted]amp;x.log\n'
+    -     'TMP/qa-test-Y8mL3f/evidence/3-[redacted]x.log\n'
+not ok 2 - scan: diagnostics: random lines
+    seed 20261230, line 0 ".a-.C &amp;a-.", values {"users":["C &","a-."],"passwords":["."],"sentinels":["a-.","."]}
+# tests 2
+# pass 0
+# fail 2

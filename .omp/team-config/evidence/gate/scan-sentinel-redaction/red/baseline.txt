@@ -1,0 +1,29 @@
+# baseline-pass on the unchanged driver
+# tests: commit 13a8b8094e; driver sha256 f6b066262d80a7faac9ef961b78e94a82ce1688230962dc3bf0bc393341e7a29; node v25.9.0
+# command: env -u NODE_ENV node --test --test-reporter tap --test-name-pattern '^scan: (?!diagnostics: )' team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs
+# excerpt: results and the actual - expected lines
+ok 1 - scan: a password with a quote and a backslash is found inside a JSON file
+ok 2 - scan: a token without a credential is a hit
+ok 3 - scan: a file with the account 2 password is a hit and the value is never printed
+ok 4 - scan: a clean folder exits 0, an unreadable path or credentials file exits 2
+ok 5 - scan: an XML-escaped password is a hit
+ok 6 - scan: the bare token prefix in a text file is a hit, three chance bytes in a binary file are not
+ok 7 - scan: a configured sentinel without a credential is a hit
+ok 8 - scan: a username inside a longer word is not a hit
+ok 9 - scan: a username between a slash and a space is a hit
+ok 10 - scan: a short value alone in a binary file is not a hit, a password in one is
+ok 11 - scan: redaction keeps a username inside a longer word
+ok 12 - scan: the foreign accounts and sentinel are hits, a value no account names is not
+ok 13 - scan: a clean file whose name holds a password is a hit, printed with the value redacted
+ok 14 - scan: without a credentials section only tokens and sentinels are hits
+ok 15 - scan: a sentinel in a matching file's name or folder is redacted (foreign)
+ok 16 - scan: a sentinel in a matching file's name or folder is redacted (minimal)
+ok 17 - scan: a symbolic link is not followed but reported as not scanned
+ok 18 - scan: a FIFO is reported as not scanned without being opened
+ok 19 - scan: kept: Short value in a binary file
+ok 20 - scan: kept: Credential of another credentials file in a matching path
+ok 21 - scan: kept: Sentinel only in a file's name
+ok 22 - scan: kept: Sentinel in a path that is not scanned
+# tests 22
+# pass 22
+# fail 0
