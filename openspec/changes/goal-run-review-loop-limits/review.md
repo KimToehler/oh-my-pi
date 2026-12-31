@@ -1,26 +1,26 @@
 # Review
 
 - **Verdict**: REJECT
-- **Reviewed digest**: e64540a7543624cab8efa70054f646ebd8d1792b79e2d3531b2c72933e91aa4f
+- **Reviewed digest**: 769e9ead1509ed87f752cc5af0ff589153cf69b6171b49a9d7a3c3234c03227f
 - **Depth**: risky
-- **Reviewer**: plan-reviewer, GrrlPlanD3
-- **Verifier**: blocker-verifier, GrrlVerify3
-- **Models**: GrrlPlanD3 openai-codex/gpt-6.3-astra; GrrlVerify3 openai-codex/gpt-6.2-sol
-- **Round**: 3
+- **Reviewer**: plan-reviewer, GrrlPlanD4
+- **Verifier**: blocker-verifier, none
+- **Models**: GrrlPlanD4 openai-codex/gpt-6.3-astra
+- **Round**: 4
 - **Warnings**: none
-- **Awaiting**: exhaustion
+- **Awaiting**: triage
 - **Override**: none
 
 ## Blockers
 
-### Fix delta (GrrlPlanD3)
+### Fix delta (GrrlPlanD4)
 
 1. Finding
-  - area: CHECK 6 / PROCESS 4 — ordinary F2 STOP without an owner limit (D2, tasks 8.4 and 3.1)
-  - defect: The only new session reaching the changed STOP decision must pause. A run that now pauses on every ordinary STOP would pass the planned checks. With a repeating answer, a fixable blocker and no owner limit, that stalls the run until the owner returns. The delay is reversible, but it breaks the existing continuation contract and the first fix entry.
-  - evidence: tasks.md:27,31 changes step 3 and runs only rs-stop with the limit. design.md:115–137 relies on sessions from an earlier change for the ordinary STOP without a limit, even though team-config/agent/skills/review-work/references/fix-waves.md:31 is the very instruction those sessions exercised. The old results cannot fail on the new text. The required outcome is in specs/goal-run-standing-answers/spec.md:16–18. team-config/tests/review-work-references.test.ts:2–5 explicitly checks no wording; references/phase-1-qa.md:7 permits carry only when subsequent changes cannot affect the observation.
-  - change: Run the same unmarked rising-blocker STOP on the changed instructions without the owner limit, retaining the repeating line. Require no ask, a successful standing-answer continue with the exact reason, and the next fix round with the quote in its first commit. Keep the paired limited case and retain the observations separately. Reuse the earlier fixture, not its verdict.
-  - Verifier: confirmed, blocking: true. Task 8.4 changes the ordinary STOP decision in fix-waves.md:31, but tasks.md:27,31 exercise that decision in rs-stop only with an owner limit, where pausing is expected. design.md:127–129 carries the earlier no-limit verdict even though that session read the very instruction being changed. The link test asserts no wording (review-work-references.test.ts:2–5). Thus an unmarked rising-blocker STOP with a repeating F2 answer, a fixable blocker, and no owner limit could wrongly pause while every planned check passes. That leaves the automatic continuation required by spec.md:16–18 unverified and stalls an unattended run until the owner returns.
+  - area: PROCESS 4 — scope of owner limits in roadmap authoring
+  - defect: The modified authoring requirement still makes every owner-named point pause the run, including points already covered by standing answers. This retains a precedence rule the owner explicitly moved to a separate change.
+  - evidence: openspec/changes/goal-run-review-loop-limits/specs/goal-run-authoring/spec.md:6 says “every other ask, and each point the owner names, pauses the goal and goes to the owner.” Unlike openspec/specs/goal-run-authoring/spec.md:67, this covers an owner requesting a pause after two failed F2 waves while supplying the repeating F2 line. At an unmarked rising-blocker STOP with a fixable blocker, that roadmap would require a pause while team-config/agent/skills/review-work/references/fix-waves.md:31 requires continue. The change's gate.md:9 explicitly excludes deciding this conflict. The resulting unattended stall is reversible but violates the owner's scope decision.
+  - change: Restrict the owner-named exception in the authoring requirement to limits on rejected reviews of an F2 fix delta, matching the narrowed standing-answers requirement. Leave routing of standing-answer-covered asks unchanged.
+  - Verifier: not triaged: the verifier has not returned
 
 ## Residuals
 
@@ -70,3 +70,7 @@
 - PROCESS 4 — tasks.md:31 narrows QA rows to scenarios whose text or behaviour changes. team-config/agent/skills/review-work/references/phase-1-qa.md:18 requires every real-surface scenario at risky depth, including carried rows. Include the unchanged scenarios with their evidence and carry reasons; the row accounting is repairable during apply.
 - CHECK 4 — specs/goal-run-standing-answers/spec.md:16–22 leaves the general ordinary STOP scenario broad enough to include the new exception, and the limited case forbids every tracked edit even when a roadmap requires a pause line. State that the first case has no applicable limit and the second has no required progress record, as at line 69. The requirement and fixture intent otherwise make the distinction clear.
 - PROCESS 4 — specs/goal-run-authoring/spec.md:6 drops the existing examples of shared resources while adding limit precedence. Keep the examples to avoid unrelated scope drift; the general obligation remains and team-config/agent/skills/goal-roadmap/SKILL.md:81 still names them.
+
+### GrrlPlanD4 (round 4)
+
+- The new shared-resources parenthetical in specs/goal-run-authoring/spec.md:6 omits hosts and shortens “the model account” to “the account” compared with openspec/specs/goal-run-authoring/spec.md:67. Preserve the existing examples to avoid unrelated spec drift; this is nonblocking because the general obligation to name shared resources remains.
