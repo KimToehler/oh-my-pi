@@ -1,0 +1,44 @@
+driver sha256 f306d597bd5c9b0a3b9f9da7732b815f03d1ee376add2d6facceddfc4a8c1de2, node v25.9.0
+unchanged driver: 19 pass, 0 fail
+ok no-values: 18 pass, 1 fail
+    rejected by diagnostics: Credentials in the path of an unreadable credentials file
+ok default-values: 18 pass, 1 fail
+    rejected by kept: Credential of another credentials file in a matching path
+ok match-sentinels: 17 pass, 2 fail
+    rejected by diagnostics: Username beside a sentinel in a reported path
+    rejected by kept: Sentinel only in a file's name
+ok sentinels-as-passwords: 12 pass, 7 fail
+    rejected by diagnostics: Username beside a sentinel
+    rejected by diagnostics: Username beside a sentinel in a reported path
+    rejected by diagnostics: Overlapping values in a reported path
+    rejected by diagnostics: Sentinels beside and inside a username in a reported path
+    rejected by diagnostics: Sentinel across the edge of a username in a reported path
+    rejected by diagnostics: Token that begins with a sentinel in a reported path
+    rejected by escaped: Escaped spellings in a printed path
+ok late-assignment: 13 pass, 6 fail
+    rejected by diagnostics: Username beside a sentinel in a reported path
+    rejected by diagnostics: Overlapping values in a reported path
+    rejected by diagnostics: Sentinels beside and inside a username in a reported path
+    rejected by diagnostics: Sentinel across the edge of a username in a reported path
+    rejected by diagnostics: Token that begins with a sentinel in a reported path
+    rejected by escaped: Escaped spellings in a printed path
+ok drop-overlaps: 16 pass, 3 fail
+    rejected by diagnostics: Overlapping values in a reported path
+    rejected by diagnostics: Sentinel across the edge of a username in a reported path
+    rejected by diagnostics: random lines
+ok cut-at-sentinels: 16 pass, 3 fail
+    rejected by diagnostics: Sentinels beside and inside a username in a reported path
+    rejected by diagnostics: Sentinel across the edge of a username in a reported path
+    rejected by diagnostics: random lines
+ok abutting-only: 17 pass, 2 fail
+    rejected by diagnostics: Sentinel across the edge of a username in a reported path
+    rejected by diagnostics: random lines
+ok first-spelling: 17 pass, 2 fail
+    rejected by escaped: Escaped spellings in a printed path
+    rejected by diagnostics: random lines
+ok tokens-last: 17 pass, 2 fail
+    rejected by diagnostics: Token that begins with a sentinel in a reported path
+    rejected by diagnostics: random lines
+ok first-account-binary: 18 pass, 1 fail
+    rejected by kept: Short value in a binary file
+all 11 copies rejected by exactly the named tests

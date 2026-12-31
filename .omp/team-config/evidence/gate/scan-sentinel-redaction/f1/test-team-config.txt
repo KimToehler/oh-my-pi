@@ -1,0 +1,13 @@
+{
+  "head": "20b1aff209431865b7f8568e20e26481167660ef",
+  "command": "env -u NODE_ENV -u QA_UNDER_TEST npx -y -p node@24 -- bun run test:team-config",
+  "node": "v24.24.0",
+  "exit": 0,
+  "minutes": 6.9,
+  "summary": [
+    " 1348 pass",
+    " 0 fail",
+    "Ran 1348 tests across 18 files. [413.74s]"
+  ],
+  "failed": []
+}

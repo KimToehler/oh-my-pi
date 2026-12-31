@@ -4385,6 +4385,276 @@ test('scan: a FIFO is reported as not scanned without being opened', { timeout: 
   assert.deepEqual(r.lines, [`scan: not scanned: ${join(folder, 'pipe')}`]);
 });
 
+// Every line the scan prints hides the configured sentinels (openspec change scan-sentinel-redaction). `diagnostics`
+// tests cover what it did not hide before that change, `kept` tests what must stay as it was.
+
+const NAME = 'alice@example.test';
+const PASS = 't-G5bP9!'; // starts with the last character of NAME
+const accountLines = (user, password) => `QA_ALPHA_LOGIN=${user}\nQA_ALPHA_SECRET=${password}\n`;
+
+/** A layout with these sentinels, account alpha as NAME and PASS in the configured credentials file, and a clean folder. */
+function scanLayout({ sentinels = ['CANARY'], account = accountLines(NAME, PASS) } = {}) {
+  const L = layout({ fixture: 'foreign', config: { ...CONFIGS.foreign, scan: { sentinels } }, fakes: [] });
+  L.accounts = join(L.repo, 'secrets', 'qa-accounts.env');
+  writeFileSync(L.accounts, account);
+  L.folder = join(L.root, 'evidence');
+  mkdirSync(L.folder);
+  writeFileSync(join(L.folder, 'clean.log'), 'nothing to see\n');
+  L.put = (name, content = `access ${TOKEN}\n`) => writeFileSync(join(L.folder, name), content);
+  /** Writes a file into a new folder `name` below the root and returns its path. */
+  L.fileIn = (name, content) => {
+    mkdirSync(join(L.root, name), { recursive: true });
+    writeFileSync(join(L.root, name, 'dev.env'), content);
+    return join(L.root, name, 'dev.env');
+  };
+  L.scan = async (...args) => {
+    const { status, stdout, stderr } = await runQa(L, ['scan', ...args]);
+    return { status, stdout, stderr };
+  };
+  L.used = `credentials: ${L.accounts}\n`;
+  return L;
+}
+
+test('scan: diagnostics: Credentials file below a sentinel folder', async () => {
+  const L = scanLayout();
+  const file = L.fileIn('CANARY-run', accountLines(NAME, PASS));
+  assert.deepEqual(await L.scan(L.folder, '--credentials', file), {
+    status: 0,
+    stdout: '',
+    stderr: `credentials: ${join(L.root, '[redacted]-run', 'dev.env')}\n`,
+  });
+});
+
+test('scan: diagnostics: Unreadable credentials file below a sentinel folder', async () => {
+  const L = scanLayout();
+  rmSync(L.accounts);
+  assert.deepEqual(await L.scan(L.folder, '--credentials', join(L.root, 'CANARY-run', 'none.env')), {
+    status: 2,
+    stdout: '',
+    stderr: `scan: cannot read credentials file ${join(L.root, '[redacted]-run', 'none.env')}\n`,
+  });
+});
+
+test('scan: diagnostics: Credentials file without a configured value below a sentinel folder', async () => {
+  const L = scanLayout();
+  const file = L.fileIn('CANARY-run', 'OTHER=x\n');
+  assert.deepEqual(await L.scan(L.folder, '--credentials', file), {
+    status: 2,
+    stdout: '',
+    stderr: `scan: no configured credential value in ${join(L.root, '[redacted]-run', 'dev.env')}\n`,
+  });
+});
+
+test('scan: diagnostics: Configuration without a credentials section below a sentinel folder', async () => {
+  const L = scanLayout();
+  mkdirSync(join(L.root, 'CANARY-run'));
+  const config = join(L.root, 'CANARY-run', 'app-qa.json');
+  writeFileSync(config, JSON.stringify({ ...CONFIGS.minimal, scan: { sentinels: ['CANARY'] } }));
+  assert.deepEqual(await L.scan(L.folder, '--config', config, '--credentials', join(L.root, 'any.env')), {
+    status: 2,
+    stdout: '',
+    stderr: `scan: --credentials needs a credentials section in ${join(L.root, '[redacted]-run', 'app-qa.json')}\n`,
+  });
+});
+
+test('scan: diagnostics: Usage line', async () => {
+  const L = scanLayout({ sentinels: ['PATH'] });
+  assert.deepEqual(await L.scan(), {
+    status: 2,
+    stdout: '',
+    stderr: 'usage: node ~/.omp/agent/skills/app-qa-drivers/scripts/qa.mjs scan [redacted] [--credentials FILE]\n',
+  });
+});
+
+test('scan: diagnostics: Credentials in the path of an unreadable credentials file', async () => {
+  const L = scanLayout();
+  assert.deepEqual(await L.scan(L.folder, '--credentials', join(L.root, 'CANARY', NAME, PASS, 'none.env')), {
+    status: 2,
+    stdout: '',
+    stderr: `scan: cannot read credentials file ${join(L.root, '[redacted]', '[redacted]', '[redacted]', 'none.env')}\n`,
+  });
+});
+
+test('scan: diagnostics: Username beside a sentinel', async () => {
+  const L = scanLayout();
+  for (const name of [`CANARY${NAME}`, `${NAME}CANARY`]) {
+    const file = L.fileIn(name, accountLines(NAME, PASS));
+    assert.deepEqual(await L.scan(L.folder, '--credentials', file), {
+      status: 0,
+      stdout: '',
+      stderr: `credentials: ${join(L.root, '[redacted][redacted]', 'dev.env')}\n`,
+    });
+  }
+});
+
+test('scan: diagnostics: Username beside a sentinel in a reported path', async () => {
+  const L = scanLayout();
+  L.put(`1-CANARY${NAME}.log`);
+  L.put(`2-${NAME}CANARY.log`);
+  symlinkSync(join(L.root, 'nowhere'), join(L.folder, `3-CANARY${NAME}.link`));
+  symlinkSync(join(L.root, 'nowhere'), join(L.folder, `4-${NAME}CANARY.link`));
+  // The boundary only counts for the output: this username is part of a longer word, so the clean file is no hit.
+  L.put(`5CANARY${NAME}CANARY.log`, 'nothing to see\n');
+  const at = (n, ext) => join(L.folder, `${n}-[redacted][redacted].${ext}`);
+  assert.deepEqual(await L.scan(L.folder), {
+    status: 2,
+    stdout: `${at(1, 'log')}\n${at(2, 'log')}\nscan: not scanned: ${at(3, 'link')}\nscan: not scanned: ${at(4, 'link')}\n`,
+    stderr: L.used,
+  });
+});
+
+test('scan: diagnostics: Overlapping values in a reported path', async () => {
+  const L = scanLayout();
+  L.put(`CANARY${NAME}${PASS.slice(1)}.log`);
+  assert.deepEqual(await L.scan(L.folder), { status: 1, stdout: `${join(L.folder, '[redacted][redacted].log')}\n`, stderr: L.used });
+});
+
+test('scan: diagnostics: Sentinels beside and inside a username in a reported path', async () => {
+  const L = scanLayout({ sentinels: ['CANARY', 'example'] });
+  L.put(`CANARY${NAME}.log`);
+  assert.deepEqual(await L.scan(L.folder), { status: 1, stdout: `${join(L.folder, '[redacted][redacted].log')}\n`, stderr: L.used });
+});
+
+test('scan: diagnostics: Sentinel across the edge of a username in a reported path', async () => {
+  const L = scanLayout({ sentinels: ['CANARYa', 'tCANARY'] });
+  L.put(`1-CANARY${NAME}.log`);
+  L.put(`2-${NAME}CANARY.log`);
+  assert.deepEqual(await L.scan(L.folder), {
+    status: 1,
+    stdout: `${join(L.folder, '1-[redacted].log')}\n${join(L.folder, '2-[redacted].log')}\n`,
+    stderr: L.used,
+  });
+});
+
+test('scan: diagnostics: Token that begins with a sentinel in a reported path', async () => {
+  // Without the sentinel the token pattern itself finds the hit, so its search state must not reach the output.
+  for (const sentinels of [['eyJ'], ['CANARY']]) {
+    const L = scanLayout({ sentinels });
+    L.put('eyJsynthetic.payload.sig');
+    assert.deepEqual(await L.scan(L.folder), { status: 1, stdout: `${join(L.folder, '[redacted]')}\n`, stderr: L.used });
+  }
+});
+
+test('scan: diagnostics: Sentinel that is part of the replacement', async () => {
+  const L = scanLayout({ sentinels: ['redacted'] });
+  const file = L.fileIn('redacted', accountLines(NAME, PASS));
+  assert.deepEqual(await L.scan(L.folder, '--credentials', file), {
+    status: 0,
+    stdout: '',
+    stderr: `credentials: ${join(L.root, '[redacted]', 'dev.env')}\n`,
+  });
+});
+
+test('scan: escaped: Escaped spellings in a printed path', async () => {
+  // The raw `&` also begins `&amp;`: a search that takes the first spelling that fits stops inside the escaped one.
+  const L = scanLayout({ sentinels: ['CANARY', 'QA&'], account: accountLines('qa-team&', 'Pw-7f3a&') });
+  L.put('1-qa-team&amp;CANARY.log');
+  L.put('2-CANARYqa-team&amp;.log');
+  L.put('3-Pw-7f3a&amp;x.log');
+  const file = L.fileIn('QA&amp;-run', accountLines('qa-team&', 'Pw-7f3a&'));
+  const at = (name) => join(L.folder, name);
+  assert.deepEqual(await L.scan(L.folder, '--credentials', file), {
+    status: 1,
+    stdout: `${at('1-[redacted][redacted].log')}\n${at('2-[redacted][redacted].log')}\n${at('3-[redacted]x.log')}\n`,
+    stderr: `credentials: ${join(L.root, '[redacted]-run', 'dev.env')}\n`,
+  });
+});
+
+test('scan: diagnostics: random lines', () => {
+  const SEED = 20261230;
+  let state = SEED;
+  const below = (n) => {
+    state = (Math.imul(state, 1103515245) + 12345) >>> 0;
+    return (state >>> 16) % n;
+  };
+  const word = (max) => Array.from({ length: 1 + below(max) }, () => ['a', 'b', 'C', '-', '.', ' ', '&', 'eyJ'][below(8)]).join('');
+  const isWord = (c) => c !== undefined && ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'));
+  const seen = { crossing: 0, inside: 0, token: 0, escaped: 0 };
+  /** The value with each `&` raw or as `&amp;`, the only spellings the lines hold. */
+  const spellings = (value) => {
+    const [first, ...rest] = value.split('&');
+    return rest.reduce((done, part) => done.flatMap((s) => [`${s}&${part}`, `${s}&amp;${part}`]), [first]);
+  };
+
+  /** The readable text, computed without the driver: every hidden character is marked, a run of marks prints as one `|`. */
+  function expected(line, { users, passwords, sentinels }) {
+    const hidden = new Array(line.length).fill(false);
+    const inSentinel = new Array(line.length).fill(false);
+    const at = (value) => Array.from(line, (_, i) => i).filter((i) => line.startsWith(value, i));
+    const spotsOf = (value) => spellings(value).flatMap((s) => at(s).map((i) => [i, i + s.length]));
+    const mark = (marks, from, to) => marks.fill(true, from, to);
+    const spots = sentinels.flatMap(spotsOf);
+    for (const [from, to] of spots) mark(inSentinel, from, to);
+    for (const [from, to] of spots) mark(hidden, from, to);
+    for (const [from, to] of passwords.flatMap(spotsOf)) mark(hidden, from, to);
+    for (const i of at('eyJ')) {
+      let end = i;
+      while (end < line.length && (isWord(line[end]) || '_.-'.includes(line[end]))) end += 1;
+      mark(hidden, i, end);
+      if (spots.some(([from, to]) => from < end && to > i)) seen.token += 1;
+    }
+    for (const v of users) {
+      const found = spotsOf(v);
+      for (const [i, end] of found) {
+        if ((isWord(line[i - 1]) && !inSentinel[i - 1]) || (isWord(line[end]) && !inSentinel[end])) continue;
+        mark(hidden, i, end);
+        if (spots.some(([from, to]) => (from < i && to > i) || (from < end && to > end))) seen.crossing += 1;
+        if (spots.some(([from, to]) => from > i && to < end)) seen.inside += 1;
+        if (found.some(([from, to]) => from === i && to < end)) seen.escaped += 1;
+      }
+    }
+    return [...line].map((c, i) => (hidden[i] ? '|' : c)).join('').replace(/\|+/g, '|');
+  }
+
+  for (let n = 0; n < 20000; n += 1) {
+    const values = { users: [word(4), word(4)], passwords: [word(3)], sentinels: [word(3), word(3)] };
+    const pick = () => [word(3), ...values.users, ...values.sentinels, ...values.passwords][below(6)];
+    const line = Array.from({ length: 4 }, () => (below(2) ? pick() : pick().replaceAll('&', '&amp;'))).join('');
+    const printed = qa.redact(line, values).replace(/(\[redacted\])+/g, '|');
+    assert.equal(printed, expected(line, values), `seed ${SEED}, line ${n} ${JSON.stringify(line)}, values ${JSON.stringify(values)}`);
+  }
+  for (const [kind, count] of Object.entries(seen)) assert.ok(count > 0, `no line with a sentinel: ${kind}`);
+});
+
+test('scan: kept: Short value in a binary file', async () => {
+  const L = scanLayout({ account: `${accountLines(SHORT_USER, PW1)}QA_BETA_LOGIN=${NAME}\nQA_BETA_SECRET=${PASS}\n` });
+  L.put('password.png', Buffer.concat([PNG, Buffer.from([0]), Buffer.from(PASS), Buffer.from([0])]));
+  L.put('short.png', Buffer.concat([PNG, Buffer.from([0]), Buffer.from(SHORT_USER), Buffer.from([0])]));
+  assert.deepEqual(await L.scan(L.folder), { status: 1, stdout: `${join(L.folder, 'password.png')}\n`, stderr: L.used });
+});
+
+test('scan: kept: Credential of another credentials file in a matching path', async () => {
+  const L = scanLayout();
+  const other = L.fileIn('other', accountLines(USER1, PW1));
+  L.put(`CANARY-${PW1}.log`);
+  assert.deepEqual(await L.scan(L.folder, '--credentials', other), {
+    status: 1,
+    stdout: `${join(L.folder, '[redacted]-[redacted].log')}\n`,
+    stderr: `credentials: ${other}\n`,
+  });
+});
+
+test("scan: kept: Sentinel only in a file's name", async () => {
+  const L = scanLayout();
+  L.put('CANARY.log', 'nothing to see\n');
+  assert.deepEqual(await L.scan(L.folder), { status: 0, stdout: '', stderr: L.used });
+});
+
+test('scan: kept: Sentinel in a path that is not scanned', async () => {
+  const L = scanLayout();
+  assert.deepEqual(await L.scan(join(L.root, 'CANARY-none')), {
+    status: 2,
+    stdout: '',
+    stderr: `${L.used}scan: cannot read ${join(L.root, '[redacted]-none')}\n`,
+  });
+  symlinkSync(join(L.root, 'nowhere'), join(L.folder, 'CANARY.link'));
+  assert.deepEqual(await L.scan(L.folder), {
+    status: 2,
+    stdout: `scan: not scanned: ${join(L.folder, '[redacted].link')}\n`,
+    stderr: L.used,
+  });
+});
+
 // ---------- CLI ----------
 
 test('config: usage lines name the deployed driver', async () => {

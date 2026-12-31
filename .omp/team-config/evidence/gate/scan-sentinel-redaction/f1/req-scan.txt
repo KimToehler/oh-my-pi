@@ -1,0 +1,352 @@
+{
+  "head": "20b1aff209431865b7f8568e20e26481167660ef",
+  "main": "d3fef134096fc78ce954b456b0ab3003331f88b5",
+  "node": "v25.9.0",
+  "driver": "f306d597bd5c9b0a3b9f9da7732b815f03d1ee376add2d6facceddfc4a8c1de2",
+  "tests": "911e44c35880117e541a8afb214b329c2e31b492dafa3e3cb04f607da143a5c8",
+  "command": "env -u NODE_ENV -u QA_UNDER_TEST node --test --test-reporter tap --test-name-pattern ^scan:  team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs",
+  "exit": 0,
+  "scenarios": {
+    "One leaking file": [
+      {
+        "test": "scan: a file with the account 2 password is a hit and the value is never printed",
+        "before": {
+          "kind": "baseline",
+          "commit": "13a8b8094e",
+          "result": "pass"
+        },
+        "head": "pass"
+      },
+      {
+        "test": "scan: the foreign accounts and sentinel are hits, a value no account names is not",
+        "before": {
+          "kind": "baseline",
+          "commit": "13a8b8094e",
+          "result": "pass"
+        },
+        "head": "pass"
+      }
+    ],
+    "No credentials configured": [
+      {
+        "test": "scan: without a credentials section only tokens and sentinels are hits",
+        "before": {
+          "kind": "baseline",
+          "commit": "13a8b8094e",
+          "result": "pass"
+        },
+        "head": "pass"
+      }
+    ],
+    "Short value in a binary file": [
+      {
+        "test": "scan: kept: Short value in a binary file",
+        "before": {
+          "kind": "baseline",
+          "commit": "13a8b8094e",
+          "result": "pass"
+        },
+        "head": "pass"
+      }
+    ],
+    "Credentials file below a sentinel folder": [
+      {
+        "test": "scan: diagnostics: Credentials file below a sentinel folder",
+        "before": {
+          "kind": "RED",
+          "commit": "13a8b8094e",
+          "result": "fail"
+        },
+        "head": "pass"
+      }
+    ],
+    "Unreadable credentials file below a sentinel folder": [
+      {
+        "test": "scan: diagnostics: Unreadable credentials file below a sentinel folder",
+        "before": {
+          "kind": "RED",
+          "commit": "13a8b8094e",
+          "result": "fail"
+        },
+        "head": "pass"
+      }
+    ],
+    "Credentials file without a configured value below a sentinel folder": [
+      {
+        "test": "scan: diagnostics: Credentials file without a configured value below a sentinel folder",
+        "before": {
+          "kind": "RED",
+          "commit": "13a8b8094e",
+          "result": "fail"
+        },
+        "head": "pass"
+      }
+    ],
+    "Configuration without a credentials section below a sentinel folder": [
+      {
+        "test": "scan: diagnostics: Configuration without a credentials section below a sentinel folder",
+        "before": {
+          "kind": "RED",
+          "commit": "13a8b8094e",
+          "result": "fail"
+        },
+        "head": "pass"
+      }
+    ],
+    "Usage line": [
+      {
+        "test": "scan: diagnostics: Usage line",
+        "before": {
+          "kind": "RED",
+          "commit": "13a8b8094e",
+          "result": "fail"
+        },
+        "head": "pass"
+      }
+    ],
+    "Credentials in the path of an unreadable credentials file": [
+      {
+        "test": "scan: diagnostics: Credentials in the path of an unreadable credentials file",
+        "before": {
+          "kind": "RED",
+          "commit": "13a8b8094e",
+          "result": "fail"
+        },
+        "head": "pass"
+      }
+    ],
+    "Username beside a sentinel": [
+      {
+        "test": "scan: diagnostics: Username beside a sentinel",
+        "before": {
+          "kind": "RED",
+          "commit": "13a8b8094e",
+          "result": "fail"
+        },
+        "head": "pass"
+      }
+    ],
+    "Username beside a sentinel in a reported path": [
+      {
+        "test": "scan: diagnostics: Username beside a sentinel in a reported path",
+        "before": {
+          "kind": "RED",
+          "commit": "13a8b8094e",
+          "result": "fail"
+        },
+        "head": "pass"
+      }
+    ],
+    "Overlapping values in a reported path": [
+      {
+        "test": "scan: diagnostics: Overlapping values in a reported path",
+        "before": {
+          "kind": "RED",
+          "commit": "13a8b8094e",
+          "result": "fail"
+        },
+        "head": "pass"
+      }
+    ],
+    "Sentinels beside and inside a username in a reported path": [
+      {
+        "test": "scan: diagnostics: Sentinels beside and inside a username in a reported path",
+        "before": {
+          "kind": "RED",
+          "commit": "13a8b8094e",
+          "result": "fail"
+        },
+        "head": "pass"
+      }
+    ],
+    "Sentinel across the edge of a username in a reported path": [
+      {
+        "test": "scan: diagnostics: Sentinel across the edge of a username in a reported path",
+        "before": {
+          "kind": "RED",
+          "commit": "13a8b8094e",
+          "result": "fail"
+        },
+        "head": "pass"
+      }
+    ],
+    "Token that begins with a sentinel in a reported path": [
+      {
+        "test": "scan: diagnostics: Token that begins with a sentinel in a reported path",
+        "before": {
+          "kind": "RED",
+          "commit": "13a8b8094e",
+          "result": "fail"
+        },
+        "head": "pass"
+      }
+    ],
+    "Sentinel that is part of the replacement": [
+      {
+        "test": "scan: diagnostics: Sentinel that is part of the replacement",
+        "before": {
+          "kind": "RED",
+          "commit": "13a8b8094e",
+          "result": "fail"
+        },
+        "head": "pass"
+      }
+    ],
+    "Credential of another credentials file in a matching path": [
+      {
+        "test": "scan: kept: Credential of another credentials file in a matching path",
+        "before": {
+          "kind": "baseline",
+          "commit": "13a8b8094e",
+          "result": "pass"
+        },
+        "head": "pass"
+      }
+    ],
+    "Sentinel only in a file's name": [
+      {
+        "test": "scan: kept: Sentinel only in a file's name",
+        "before": {
+          "kind": "baseline",
+          "commit": "13a8b8094e",
+          "result": "pass"
+        },
+        "head": "pass"
+      }
+    ],
+    "Sentinel in a path that is not scanned": [
+      {
+        "test": "scan: kept: Sentinel in a path that is not scanned",
+        "before": {
+          "kind": "baseline",
+          "commit": "13a8b8094e",
+          "result": "pass"
+        },
+        "head": "pass"
+      }
+    ],
+    "Negative control": [
+      {
+        "test": "scan: diagnostics: Credentials file below a sentinel folder",
+        "before": {
+          "kind": "RED",
+          "commit": "13a8b8094e",
+          "result": "fail"
+        },
+        "head": "pass"
+      },
+      {
+        "test": "scan: diagnostics: Unreadable credentials file below a sentinel folder",
+        "before": {
+          "kind": "RED",
+          "commit": "13a8b8094e",
+          "result": "fail"
+        },
+        "head": "pass"
+      },
+      {
+        "test": "scan: diagnostics: Credentials file without a configured value below a sentinel folder",
+        "before": {
+          "kind": "RED",
+          "commit": "13a8b8094e",
+          "result": "fail"
+        },
+        "head": "pass"
+      },
+      {
+        "test": "scan: a file with the account 2 password is a hit and the value is never printed",
+        "before": {
+          "kind": "baseline",
+          "commit": "13a8b8094e",
+          "result": "pass"
+        },
+        "head": "pass"
+      },
+      {
+        "test": "scan: a token without a credential is a hit",
+        "before": {
+          "kind": "baseline",
+          "commit": "13a8b8094e",
+          "result": "pass"
+        },
+        "head": "pass"
+      },
+      {
+        "test": "scan: a configured sentinel without a credential is a hit",
+        "before": {
+          "kind": "baseline",
+          "commit": "13a8b8094e",
+          "result": "pass"
+        },
+        "head": "pass"
+      },
+      {
+        "test": "scan: a username between a slash and a space is a hit",
+        "before": {
+          "kind": "baseline",
+          "commit": "13a8b8094e",
+          "result": "pass"
+        },
+        "head": "pass"
+      },
+      {
+        "test": "scan: a short value alone in a binary file is not a hit, a password in one is",
+        "before": {
+          "kind": "baseline",
+          "commit": "13a8b8094e",
+          "result": "pass"
+        },
+        "head": "pass"
+      },
+      {
+        "test": "scan: a clean file whose name holds a password is a hit, printed with the value redacted",
+        "before": {
+          "kind": "baseline",
+          "commit": "13a8b8094e",
+          "result": "pass"
+        },
+        "head": "pass"
+      },
+      {
+        "test": "scan: a sentinel in a matching file's name or folder is redacted (foreign)",
+        "before": {
+          "kind": "baseline",
+          "commit": "13a8b8094e",
+          "result": "pass"
+        },
+        "head": "pass"
+      },
+      {
+        "test": "scan: a symbolic link is not followed but reported as not scanned",
+        "before": {
+          "kind": "baseline",
+          "commit": "13a8b8094e",
+          "result": "pass"
+        },
+        "head": "pass"
+      }
+    ],
+    "escaped spellings": [
+      {
+        "test": "scan: escaped: Escaped spellings in a printed path",
+        "before": {
+          "kind": "RED",
+          "commit": "78497dac22",
+          "result": "fail"
+        },
+        "head": "pass"
+      }
+    ],
+    "random lines": [
+      {
+        "test": "scan: diagnostics: random lines",
+        "before": {
+          "kind": "RED",
+          "commit": "78497dac22",
+          "result": "fail"
+        },
+        "head": "pass"
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+## 1. Goal and behavioural contract
+
+The scan now installs sentinel redaction before its first output. If `--credentials` cannot be read, it keeps the configured account values for redacting the error path. If the override loads, the scan uses its values for matching and redaction. I found no change to the set of hits, skipped entries, or exit codes (`qa.mjs:579–615`).
+
+## 2. Correctness, regressions, architecture, wire contracts
+
+The output matcher and file matcher share the same spelling definitions, but only the output matcher gets the relaxed username boundary. The span collector checks every matching end, including when a raw `&` also starts an XML entity. That closes the previous escaped-spelling defect at its only scan-specific collection site (`qa.mjs:370–398,417–457`). `flow` still takes the legacy redaction branch, and the gate-record consumer discards both streams and uses only the scan status (`qa.mjs:463–468,1140`; `validate-gate-record.mjs:791–801`).
+
+Non-blocking: The scan rebuilds spelling arrays and searches each output line once per form (`qa.mjs:417–438`). That adds allocation and CPU work on large sets of reported paths; the supplied evidence does not establish a performance regression.
+
+## 3. Security and privacy delta
+
+The change touches redaction of real account values on the CLI-to-transcript boundary. I found no new disclosure path: both streams go through the redactor, and it collects credential, sentinel, and token spans before replacing any of them (`qa.mjs:437–457,487–489`).
+
+## 4. Verification adequacy
+
+The supplied CLI captures compare both streams and status. The escaped-spelling test exercises the real CLI, and its RED capture and `first-spelling` mutation distinguish the fix from first-match-only behavior. I also reviewed the baseline and suite excerpts. I did not rerun them. There is no `repairs.md`.
+
+The earlier suite-binding gap for tracked inputs outside `team-config/` is closed: `suite` and `check` both use the same repository-wide tracked-file comparison, and the selftest includes a stale report from before a change under `scripts/` (`f1.mjs:242–250,263–272,304–308,339–340`).
+
+- Non-blocking: The suite report does not bind the ignored workspace `.node` addon, which the maintenance policy requires (`f1.mjs:242–250`; `team-config/maintenance-policy.md:63`). A fresh checkout can accept the captured report without being able to replay the suite. This limits replayability; it does not invalidate the supplied run or the independent CLI proof.
+- Non-blocking: The helper writes the full suite log to a fixed temporary filename rather than the change-specific raw evidence directory (`f1.mjs:276`). Another run can overwrite that log, but the committed excerpts do not depend on it.
+- Non-blocking: The recorded `req-scan.txt` command does not quote the test-name filter, so pasting it into a shell does not replay the invocation (`f1.mjs:21,177`). The actual subprocess passes the filter as one argument.
+
+## 5. Final verdict
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.2-sol
+security_delta: yes
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Decimal entity spellings that differ by one digit are not interchangeable inside a sentinel with a literal suffix.
+  positive_witness: With sentinel QA&END and two token-bearing files, 1-QA&#38;END.log is reported as 1-[redacted].log while 2-QA&#39;END.log is reported unchanged.
+  negative_control: The ampersand spelling stays visible, the apostrophe spelling is masked, or either independently matching file is omitted.
+  observable: Exact stdout contains both expected paths, stderr is empty without a credentials section, and the exit status is 1.
+  boundary: Process streams and exit status of the real scan CLI.
+END-REVIEW-TRAILER
