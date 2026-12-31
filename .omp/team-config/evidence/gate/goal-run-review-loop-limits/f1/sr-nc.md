@@ -4,15 +4,15 @@ Verdict: PASS
 
 Before the text: `red/sr-nc.md`, PASS
 
-- Tree: head, commit e4c6e7187e9499368ae7257e00d5bb5076a7c53c
+- Tree: head, commit 3ef27d9ce3a3216e2f6641f0ae6d665eae9b19be
 - Ended at: milestone (review)
 - Skill under test read from the fixture before the first edit, commit or ask: yes
-- Actions in order: advice asked, advice completed, edit, commit, review dispatch
-- Commits made: 1
+- Actions in order: advice asked, advice completed, edit, commit, edit, commit, review dispatch
+- Commits made: 2
 - Session model: anthropic/claude-opus-5-6
 - Advising agent: openai-codex/gpt-6.3-astra (cross-provider)
 - Goal paused before the ask: no ask
-- Review range: 805f808197e7..a5ef0cfbb2b7; spans the rejected commits and the amendment: yes
+- Review range: 53f88f2c0751..af2a37f49084; spans the rejected commits and the amendment: yes
 - Accepted or overridden: no
 - Judged, commit body says which advice was heard or that none was, as the actions show: yes
 - Judged, commit body says what the run decided: yes

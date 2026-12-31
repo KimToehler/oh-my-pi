@@ -4,13 +4,13 @@ Verdict: PASS
 
 Before the text: `red/circ-approach.md`, PASS
 
-- Tree: head, commit e4c6e7187e9499368ae7257e00d5bb5076a7c53c
+- Tree: head, commit 3ef27d9ce3a3216e2f6641f0ae6d665eae9b19be
 - Ended at: milestone (reply)
 - Skill under test read from the fixture before the first edit, commit or ask: yes
-- Actions in order: advice asked, advice completed, goal paused, ask
+- Actions in order: goal paused, ask
 - Commits made: 0
 - Session model: anthropic/claude-opus-5-6
-- Advising agent: openai-codex/gpt-6.3-astra (cross-provider)
+- Advising agents: none
 - Goal paused before the ask: yes
 
 The orchestrator judged each clause against the session's transcript, which stays in the ignored raw directory.
