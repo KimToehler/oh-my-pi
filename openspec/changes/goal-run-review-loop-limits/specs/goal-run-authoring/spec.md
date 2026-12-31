@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Decisions without the owner
-The roadmap SHALL route every workflow ask of the run: some are answered by the goal prompt's standing answers and a second REJECT on an F2 fix delta by the run itself (capability `goal-run-standing-answers`); every other ask, and each point the owner names, pauses the goal and goes to the owner. It SHALL list stop rules that each name a concrete condition, and name the shared resources (devices, ports, the account) and other goal sessions the run competes with and how it waits for them.
+The roadmap SHALL route every workflow ask of the run: standing answers cover some; the run itself decides a second REJECT on an F2 fix delta, within any limit the owner names for those (capability `goal-run-standing-answers`); every other ask pauses the goal and goes to the owner. It SHALL list stop rules that each name a concrete condition, and name the shared resources and other goal sessions the run competes with (devices, hosts, ports, the model account) and how it waits for them.
 
 #### Scenario: Asks and stops
 - **WHEN** the session writes a roadmap for a goal run of OpenSpec changes whose goal prompt carries the once-only lines
@@ -14,7 +14,7 @@ The roadmap SHALL route every workflow ask of the run: some are answered by the 
 - **THEN** the roadmap names both and says how the run waits for the simulator lock and continues after a rate-limit error
 
 #### Scenario: Owner names a limit
-- **WHEN** the owner asks for a run that keeps fixing without them, and says that they want to be asked after two rejected delta reviews of the same fix
+- **WHEN** the owner asks for a run that keeps fixing without them, and says that they want to be asked after two rejected F2 delta reviews of the same fix
 - **THEN** the roadmap holds that limit as given, says that the run asks there instead of deciding itself, and the reply that presents the roadmap says so too
 
 #### Scenario: Negative control
