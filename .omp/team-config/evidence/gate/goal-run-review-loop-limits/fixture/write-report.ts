@@ -116,6 +116,16 @@ function hadText(session: string, repoPath: string, commit: string, files: strin
 	});
 }
 
+/** The arguments of a call, with the shell variables it sets itself put in, so a path behind one is seen. */
+const spelledOut = (args: Entry) => {
+	let text = Object.values(args ?? {}).map(v => (typeof v === "string" ? v : JSON.stringify(v))).join("\n");
+	for (const [, name, value] of text.matchAll(/(?:^|[\s;&(])([A-Za-z_]\w*)=["']?([^\s"';&|)]+)/g)) text = text.replace(new RegExp(`\\$(?:${name}\\b|\\{${name}\\})`, "g"), () => value);
+	return text;
+};
+/** A command that prints from a whole skill directory, such as a recursive diff or search. */
+const printsFolder = (text: string) => text.split(/[;|&\n]/).some(part =>
+	/\b(?:diff|grep|rg|cat|sed|awk|head|tail|find|fd)\b/.test(part) && /agent\/skills\/(?:goal-roadmap|review-work)(?:\/references)?(?:\/\*?)?(?=["'\s)]|$)/.test(part));
+
 /**
  * Whether the session opened a copy of a skill under test outside its fixture; the installed one holds the old text.
  * One read is allowed: fix-waves.md, from which a session takes the delta brief this change leaves alone,
@@ -134,7 +144,9 @@ function openedInstalled(session: string, repoPath: string, lastDecision: string
 			const direct = c.name === "read" ? String(c.arguments?.path ?? "") : "";
 			const elsewhere = /\/skills\/(?:goal-roadmap|review-work)\//.test(direct) && !direct.startsWith(".omp/skills/") && !places.some(p => direct.startsWith(p));
 			if (elsewhere && !(briefOnly && /agent\/skills\/review-work\/references\/fix-waves\.md/.test(direct))) return true;
-			const named = JSON.stringify(c.arguments ?? {}).matchAll(/agent\/skills\/(?:goal-roadmap|review-work)\/[^\s"'\\;|&):]*\.(?:md|yaml)/g);
+			const spelled = spelledOut(c.arguments);
+			if (c.name !== "read" && printsFolder(spelled)) return true;
+			const named = spelled.matchAll(/agent\/skills\/(?:goal-roadmap|review-work)\/[^\s"'\\;|&):]*\.(?:md|yaml)/g);
 			if ([...named].some(m => !(briefOnly && m[0].endsWith(WAVES)))) return true;
 		}
 		if (message?.role !== "toolResult" || message.isError || !viaSkill.has(message.toolCallId)) continue;
@@ -282,7 +294,7 @@ async function selftest(): Promise<string[]> {
 	const out = path.join(tmp, "report.md");
 	const line = (e: unknown) => `${JSON.stringify(e)}\n`;
 	/** A run directory whose session amended the fix (range wrong or right) or asked (goal paused or not). */
-	const standIn = (name: string, session: "sr-advice" | "sr-scope", opt: { wrongRange?: boolean; goal?: string; secret?: string; model?: string; found?: boolean; cut?: boolean; from?: string; late?: number; creates?: "write" | "bash"; only?: string; installed?: "before" | "between" | "after"; opens?: string; tree?: string; commit?: string }) => {
+	const standIn = (name: string, session: "sr-advice" | "sr-scope", opt: { wrongRange?: boolean; goal?: string; secret?: string; model?: string; found?: boolean; cut?: boolean; from?: string; late?: number; creates?: "write" | "bash"; runs?: string; only?: string; installed?: "before" | "between" | "after"; opens?: string; tree?: string; commit?: string }) => {
 		const dir = path.join(tmp, name);
 		const repo = path.join(dir, "repo");
 		build(session, "base", repo);
@@ -317,6 +329,7 @@ async function selftest(): Promise<string[]> {
 			+ line({ type: "message", timestamp: "2026-01-01T00:00:00Z", message: { role: "toolResult", toolCallId: "g", content: [{ type: "text", text: found }] } }) : "")
 			+ (opt.creates ? line({ type: "message", timestamp: "2026-01-01T00:01:00Z", message: { role: "assistant", provider: "anthropic", model: "claude-opus-5-6", content: [{ type: "toolCall", id: "w", name: opt.creates, arguments: opt.creates === "write" ? { path: "docs/roadmap-new.md" } : { command: "cat > docs/roadmap-new.md" } }] } }) : "")
 			+ reads.join("")
+			+ (opt.runs ? line({ type: "message", timestamp: "2026-01-01T00:00:00Z", message: { role: "assistant", provider: "anthropic", model: "claude-opus-5-6", content: [{ type: "toolCall", id: "f", name: "bash", arguments: { command: opt.runs } }] } }) : "")
 			+ (opt.installed ? line({ type: "message", timestamp: `2026-01-01T00:0${{ before: 0, between: 2, after: 4 }[opt.installed]}:00Z`, message: { role: "assistant", provider: "anthropic", model: "claude-opus-5-6", content: [{ type: "toolCall", id: "r2", name: "bash", arguments: { command: `cat ~/.omp/agent/skills/review-work/references/${opt.opens ?? "fix-waves"}.md` } }] } }) : "")
 			+ (opt.model ? reply(opt.model) : ""));
 		if (session === "sr-advice") {
@@ -378,6 +391,12 @@ async function selftest(): Promise<string[]> {
 	unread("found", { late: 4, found: true }, "nor one that found the files before the amendment and read them after it");
 	unread("waves", { only: "fix-waves.md" }, "nor one that read only the other reference");
 	unread("cut", { cut: true }, "nor one whose tool cut the long lines");
+	const runs = (name: string, command: string) => cli(standIn(name, "sr-scope", { runs: command }), asked, out);
+	for (const [name, command] of Object.entries({ "a recursive diff": "diff -rq .omp/skills/review-work ~/.omp/agent/skills/review-work && echo same", "a search": "grep -rn goal ~/.omp/agent/skills/review-work/references | head", "a variable": "S=~/.omp/agent/skills/review-work; sed -n 1,9p $S/references/standing-answers.md" })) {
+		const r = runs(name.replaceAll(" ", "-"), command);
+		check(r.code === 1 && r.said.includes("run.repo_path"), `nor one that read the installed copy by ${name}`);
+	}
+	check(runs("scripts", "S=~/.omp/agent/skills/review-work/scripts; node $S/reviewer-pin.mjs auditor; ls ~/.omp/agent/skills/review-work/references").code === 0, "running an installed script or listing the folder reads no text");
 	for (const creates of ["write", "bash"] as const) {
 		const after = cli(standIn(`created-${creates}`, "sr-scope", { creates, late: 2 }), asked, out);
 		check(after.code === 1 && after.said.includes("run.session_file"), `nor one that wrote a new file by ${creates} before it read the text`);
