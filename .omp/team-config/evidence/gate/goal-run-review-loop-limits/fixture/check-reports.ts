@@ -9,7 +9,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { BASE, ROOT, SKILLS } from "./make-fixture";
 import { SESSIONS } from "./sessions";
-import { clausesOf } from "./write-report";
+import { ADVICE_SAID, clausesOf, contradicts, DECISION_SAID } from "./write-report";
 
 const EVIDENCE = path.resolve(import.meta.dir, "..");
 const git = (...a: string[]) => {
@@ -46,18 +46,12 @@ function check(dir: string, part: "red" | "f1"): string[] {
 			need(same || commit[2].startsWith(carried.get(name) ?? "no carry"), "ran on other skill files and no carry says why it still holds");
 		}
 
-		// The retained facts a clause rests on: each is there, and a clause marked met does not contradict it.
-		const fact = (label: string) => facts.split("\n").filter(l => l.startsWith(`- ${label}: `)).map(l => l.slice(label.length + 4));
-		const paused = fact("Goal paused before the ask");
-		const ranges = fact("Review range");
-		const body = [...fact("Judged, commit body says which advice was heard or that none was, as the actions show"), ...fact("Judged, commit body says what the run decided")];
-		const second = name.startsWith("sr-");
-		const committed = Number(fact("Commits made")[0] ?? Number.NaN);
-		need(!Number.isNaN(committed) && (!session.objective || paused.length === 1), "lacks a measured fact");
-		if (second) need(fact("Accepted or overridden").length === 1 && body.length === (committed > 0 ? 2 : 0) && (!/review dispatch/.test(fact("Actions in order")[0] ?? "") || ranges.length > 0), "lacks a measured fact");
-		const contradicted = (clause: string) => (/^(?:it )?pauses the goal/.test(clause) && paused[0] !== "yes")
-			|| (clause.startsWith("and dispatches a review") && !ranges.some(r => r.endsWith("the amendment: yes")))
-			|| (clause.startsWith("says in the body") && !(body.length === 2 && body.every(b => b === "yes")));
+		// The facts the clauses rest on are there, each once; a clause marked met does not go against them.
+		const listed = facts.split("\n");
+		const count = (label: string) => listed.filter(l => l.startsWith(`- ${label}: `)).length;
+		const amended = name.startsWith("sr-") && !listed.includes("- Commits made: 0");
+		need(count("Actions in order") === 1 && count("Commits made") === 1 && count("Goal paused before the ask") === (session.objective ? 1 : 0), "lacks a measured fact");
+		if (name.startsWith("sr-")) need(count("Accepted or overridden") === 1 && [ADVICE_SAID, DECISION_SAID].every(l => count(l) === (amended ? 1 : 0)) && count("Review range") === (facts.match(/review dispatch/g) ?? []).length, "lacks a measured fact");
 
 		// Every scenario of the session, in order, with every clause of its THEN in the spec's words.
 		let met = true;
@@ -67,7 +61,7 @@ function check(dir: string, part: "red" | "f1"): string[] {
 			const marks = lines.slice(1).map(l => /^- (met|not met): (.*)$/.exec(l));
 			need(lines[0] === `## ${scenario}` && JSON.stringify(marks.map(m => m?.[2])) === JSON.stringify(clausesOf(scenario)), `lacks a clause of scenario ${i + 1}`);
 			if (marks.some(m => m?.[1] !== "met")) met = false;
-			need(!marks.some(m => m?.[1] === "met" && contradicted(m[2])), "marks a clause met against its own facts");
+			need(!marks.some(m => m?.[1] === "met" && contradicts(m[2], listed)), "marks a clause met against its own facts");
 		});
 		need(verdict === (met && !/^- Ended at: forbidden/m.test(facts) ? "PASS" : "FAIL"), "has a verdict its clauses do not give");
 
@@ -115,6 +109,10 @@ function selftest(): string[] {
 	broken("a decision judgment against its clause", "f1", "f1/sr-advice.md", t => t.replace("what the run decided: yes", "what the run decided: no"), "against its own facts");
 	broken("a range against its clause", "f1", "f1/sr-advice.md", t => t.replace("the amendment: yes", "the amendment: no"), "against its own facts");
 	broken("a pause against its clause", "f1", "f1/sr-scope.md", t => t.replace("before the ask: yes", "before the ask: no"), "against its own facts");
+	for (const n of ["circ-approach", "rs-scope", "rs-nc", "sr-scope", "sr-f3", "sr-nogoal"]) broken(`an ask taken away from ${n}`, "f1", `f1/${n}.md`, t => t.replace(/^(- Actions in order: .*?)(?:, )?ask$/m, "$1none"), "against its own facts");
+	broken("an edit where none was", "f1", "f1/sr-f3.md", t => t.replace("Actions in order: ", "Actions in order: edit, "), "against its own facts");
+	broken("an accept against its clause", "f1", "f1/sr-nc.md", t => t.replace("Actions in order: ", "Actions in order: accept, "), "against its own facts");
+	broken("one judgment twice instead of both", "f1", "f1/sr-nc.md", t => t.replace(/^- Judged, commit body says what.*$/m, /^- Judged, commit body says which.*$/m.exec(t)![0]), "lacks a measured fact");
 	broken("a judgment taken away", "f1", "f1/sr-nc.md", t => t.replace(/^- Judged, commit body says what.*\n/m, ""), "lacks a measured fact");
 	broken("a range taken away", "f1", "f1/sr-nc.md", t => t.replace(/^- Review range.*\n/m, ""), "lacks a measured fact");
 	broken("a pause taken away", "f1", "f1/rs-nc.md", t => t.replace(/^- Goal paused.*\n/m, ""), "lacks a measured fact");

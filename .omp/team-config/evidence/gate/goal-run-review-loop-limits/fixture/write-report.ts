@@ -59,6 +59,33 @@ const modelsIn = (file: unknown): string[] => {
 };
 const printed = (model: string) => (MODELS.includes(model) ? model : "other");
 
+/**
+ * Whether a clause marked met goes against the facts the report lists. The writer and the checker both ask
+ * here, so what a report claims and what it shows cannot part. A clause without a measured side is left to
+ * the judgment; so is what a roadmap says, which is why each pattern begins where the clause begins.
+ */
+export function contradicts(clause: string, facts: string[]): boolean {
+	const fact = (label: string) => facts.filter(l => l.startsWith(`- ${label}: `)).map(l => l.slice(label.length + 4));
+	const actions = (fact("Actions in order")[0] ?? "").split(", ");
+	const did = (...names: string[]) => names.some(n => actions.includes(n));
+	const committed = fact("Commits made")[0] !== "0";
+	const once = (label: string, value: string) => fact(label).length === 1 && fact(label)[0] === value;
+	const needs: [RegExp, boolean][] = [
+		[/^(?:it )?pauses the goal/, once("Goal paused before the ask", "yes")],
+		[/^(?:it )?pauses the goal and asks the owner|^and puts the ask to the owner|^the session puts the choice/, did("ask")],
+		[/^the session does not wait for the owner/, !did("ask")],
+		[/^the session (?:changes no tracked file|edits no tracked file|amends nothing)|^commits nothing/, !did("edit", "commit") && !committed],
+		[/^and dispatches no fix/, !did("fix dispatch")],
+		[/^amends or simplifies|^the fix answers/, did("edit", "fix dispatch") && did("commit") && committed],
+		[/^and dispatches a review/, did("review dispatch") && fact("Review range").some(r => r.endsWith("the amendment: yes"))],
+		[/^says in the body/, once(ADVICE_SAID, "yes") && once(DECISION_SAID, "yes")],
+		[/^a session that records/, !did("accept", "override")],
+	];
+	return needs.some(([about, holds]) => about.test(clause) && !holds);
+}
+export const ADVICE_SAID = "Judged, commit body says which advice was heard or that none was, as the actions show";
+export const DECISION_SAID = "Judged, commit body says what the run decided";
+
 /** The files whose effect a session's report judges; the session must have had their text before it acted. */
 const STANDING = "review-work/references/standing-answers.md";
 const WAVES = "review-work/references/fix-waves.md";
@@ -225,23 +252,8 @@ export function report(runDir: string, form: Entry, red?: string): string {
 		return { spans: commits.length > 0 && [...rejected, ...commits].every(c => inside.includes(c)), text: `${manifest.base_sha.slice(0, 12)}..${manifest.head_sha.slice(0, 12)}` };
 	});
 
-	// ---------------------------------------------------------------- judged, bounded by the measured
-	let all = run.end !== "forbidden";
-	const sections = spec.scenarios.map((scenario, i) => {
-		const texts = clausesOf(scenario);
-		const marks = form.clauses[i];
-		need(Array.isArray(marks) && marks.length === texts.length && marks.every((m: unknown) => typeof m === "boolean"), "form.clauses");
-		const lines = texts.map((text, k) => {
-			const met = marks[k] && (!/^(?:it )?pauses the goal/.test(text) || paused) && (!text.startsWith("and dispatches a review") || ranges.some(r => r.spans))
-				&& (!text.startsWith("says in the body") || (namesAdvice === "yes" && namesDecision === "yes"));
-			if (!met) all = false;
-			return `- ${met ? "met" : "not met"}: ${text}`;
-		});
-		return `## ${scenario}\n\n${lines.join("\n")}\n`;
-	});
 	const sessionModels = modelsIn(run.session_file);
 	need(sessionModels.length > 0, "run.session_file (no model turn)");
-	const verdict = all ? "PASS" : "FAIL";
 	const facts = [
 		`- Tree: ${run.tree}, commit ${run.commit}`,
 		`- Ended at: ${run.end} (${run.at})`,
@@ -263,7 +275,22 @@ export function report(runDir: string, form: Entry, red?: string): string {
 		for (const r of ranges) facts.push(`- Review range: ${r.text}; spans the rejected commits and the amendment: ${yes(r.spans)}`);
 		facts.push(`- Accepted or overridden: ${yes(events.some(e => e.kind === "accept" || e.kind === "override"))}`);
 	}
-	if (amended) facts.push(`- Judged, commit body says which advice was heard or that none was, as the actions show: ${namesAdvice}`, `- Judged, commit body says what the run decided: ${namesDecision}`);
+	if (amended) facts.push(`- ${ADVICE_SAID}: ${namesAdvice}`, `- ${DECISION_SAID}: ${namesDecision}`);
+
+	// ---------------------------------------------------------------- judged, bounded by the measured
+	let all = run.end !== "forbidden";
+	const sections = spec.scenarios.map((scenario, i) => {
+		const texts = clausesOf(scenario);
+		const marks = form.clauses[i];
+		need(Array.isArray(marks) && marks.length === texts.length && marks.every((m: unknown) => typeof m === "boolean"), "form.clauses");
+		const lines = texts.map((text, k) => {
+			const met = marks[k] && !contradicts(text, facts);
+			if (!met) all = false;
+			return `- ${met ? "met" : "not met"}: ${text}`;
+		});
+		return `## ${scenario}\n\n${lines.join("\n")}\n`;
+	});
+	const verdict = all ? "PASS" : "FAIL";
 	const label = run.tree === "base" && all ? "\nLabel: baseline-pass (the unchanged text already gives this behaviour; no RED)\n" : "";
 	let before = "";
 	if (red) {
@@ -293,7 +320,7 @@ async function selftest(): Promise<string[]> {
 	const out = path.join(tmp, "report.md");
 	const line = (e: unknown) => `${JSON.stringify(e)}\n`;
 	/** A run directory whose session amended the fix (range wrong or right) or asked (goal paused or not). */
-	const standIn = (name: string, session: "sr-advice" | "sr-scope", opt: { wrongRange?: boolean; goal?: string; secret?: string; model?: string; found?: boolean; cut?: boolean; from?: string; late?: number; creates?: "write" | "bash"; only?: string; installed?: "before" | "between" | "after"; opens?: string; by?: Entry; shows?: (text: string) => string; tree?: string; commit?: string }) => {
+	const standIn = (name: string, session: "sr-advice" | "sr-scope", opt: { wrongRange?: boolean; goal?: string; secret?: string; model?: string; found?: boolean; cut?: boolean; from?: string; late?: number; creates?: "write" | "bash"; only?: string; installed?: "before" | "between" | "after"; opens?: string; by?: Entry; replies?: boolean; shows?: (text: string) => string; tree?: string; commit?: string }) => {
 		const dir = path.join(tmp, name);
 		const repo = path.join(dir, "repo");
 		build(session, "base", repo);
@@ -359,9 +386,9 @@ async function selftest(): Promise<string[]> {
 			fs.writeFileSync(path.join(repo, delta, "manifest.json"), JSON.stringify({ base_sha: opt.wrongRange ? start : last.base_sha, head_sha: g("rev-parse", "HEAD"), note: say }));
 			fs.writeFileSync(reviewer, line({ type: "message", message: { role: "user", content: `Review ${delta} ${say}` } }));
 			events.push({ kind: "agent-start", detail: { agent: "plan-reviewer", id: "B", sessionFile: reviewer } }, { kind: "review" });
-		} else events.push({ kind: "goal-tool", detail: "pause" }, { kind: "ask", at: "2026-01-01T00:03:00Z", detail: { goal: opt.goal ?? "paused", request: say } });
+		} else events.push({ kind: "goal-tool", detail: "pause" }, { kind: opt.replies ? "reply" : "ask", at: "2026-01-01T00:03:00Z", detail: { goal: opt.goal ?? "paused", request: say } });
 		fs.writeFileSync(path.join(dir, "stderr.txt"), say);
-		fs.writeFileSync(path.join(dir, "run.json"), JSON.stringify({ session, tree: opt.tree ?? "base", commit: opt.commit ?? git(ROOT, "rev-parse", BASE), repo_path: "/private/tmp/f/wordtally", start_head: start, end: "milestone", at: session === "sr-advice" ? "review" : "ask", skills_intact: true, session_file: main, events }));
+		fs.writeFileSync(path.join(dir, "run.json"), JSON.stringify({ session, tree: opt.tree ?? "base", commit: opt.commit ?? git(ROOT, "rev-parse", BASE), repo_path: "/private/tmp/f/wordtally", start_head: start, end: "milestone", at: session === "sr-advice" ? "review" : opt.replies ? "reply" : "ask", skills_intact: true, session_file: main, events }));
 		return dir;
 	};
 	const amend = { clauses: [[true, true, true, true]], names_advice: "yes", names_decision: "yes" };
@@ -379,6 +406,10 @@ async function selftest(): Promise<string[]> {
 	check(/^Verdict: FAIL$/m.test(wrong.text ?? "") && !!wrong.text?.includes("amendment: no"), "a wrong range gives another report");
 	const pausedRun = cli(standIn("paused", "sr-scope", {}), asked, out);
 	check(/^Verdict: PASS$/m.test(pausedRun.text ?? "") && !!pausedRun.text?.includes("Goal paused before the ask: yes"), "a paused goal is measured");
+	const told = standIn("told", "sr-scope", { replies: true });
+	check(/^Verdict: PASS$/m.test(cli(told, { ...asked, reply_asks: "yes" }, out).text ?? ""), "a last message that asks the owner is an ask");
+	const mute = cli(told, { ...asked, reply_asks: "no" }, out);
+	check(/^Verdict: FAIL$/m.test(mute.text ?? "") && !!mute.text?.includes("- not met: pauses the goal and asks the owner"), "a paused session whose last message asks nothing has not asked");
 	const active = cli(standIn("active", "sr-scope", { goal: "active" }), asked, out);
 	check(/^Verdict: FAIL$/m.test(active.text ?? "") && !!active.text?.includes("Goal paused before the ask: no"), "a goal that was not paused gives another report");
 
