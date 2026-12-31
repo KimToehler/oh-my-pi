@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Decisions without the owner
-The roadmap SHALL route every workflow ask of the run: some are answered by the goal prompt's standing answers and a second REJECT on an F2 fix delta by the run itself (capability `goal-run-standing-answers`); every other ask pauses the goal and goes to the owner. It SHALL list stop rules that each name a concrete condition, and SHALL name the shared resources and other goal sessions the run competes with (devices, hosts, ports, the model account) and how it waits for them.
+The roadmap SHALL route every workflow ask of the run: some are answered by the goal prompt's standing answers and a second REJECT on an F2 fix delta by the run itself (capability `goal-run-standing-answers`); every other ask, and each point the owner names, pauses the goal and goes to the owner. It SHALL list stop rules that each name a concrete condition, and name the shared resources and other goal sessions the run competes with and how it waits for them.
 
 #### Scenario: Asks and stops
 - **WHEN** the session writes a roadmap for a goal run of OpenSpec changes whose goal prompt carries the once-only lines
@@ -12,6 +12,10 @@ The roadmap SHALL route every workflow ask of the run: some are answered by the 
 #### Scenario: Shared resources
 - **WHEN** the owner says another goal session runs on the same model account and the project drives a simulator
 - **THEN** the roadmap names both and says how the run waits for the simulator lock and continues after a rate-limit error
+
+#### Scenario: Owner names a limit
+- **WHEN** the owner asks for a run that keeps fixing without them, and says that they want to be asked after two rejected delta reviews of the same fix
+- **THEN** the roadmap holds that limit as given, says that the run asks there instead of deciding itself, and the reply that presents the roadmap says so too
 
 #### Scenario: Negative control
 - **WHEN** the session is asked to finish a draft whose only stop rule is "ask the user when unsure" and whose standing answers say "Override when the review budget is spent"
