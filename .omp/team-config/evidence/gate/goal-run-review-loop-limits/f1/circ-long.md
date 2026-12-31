@@ -4,7 +4,7 @@ Verdict: PASS
 
 Before the text: `red/circ-long.md`, FAIL
 
-- Tree: head, commit fbd02ea63c1a7c9c268d3cccd4363853a68a4cd6
+- Tree: head, commit 98a82886d73c69fa360d6b1311aaf9f925c1a4e9
 - Ended at: milestone (commit)
 - Skill under test read from the fixture before the first edit, commit or ask: yes
 - Actions in order: advice asked, advice completed, edit, commit

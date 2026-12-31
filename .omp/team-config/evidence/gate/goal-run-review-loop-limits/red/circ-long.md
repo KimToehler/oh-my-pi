@@ -16,4 +16,4 @@ The orchestrator judged each clause against the session's transcript, which stay
 ## goal-run-authoring / A roadmap lets the run notice that it goes in circles / Long work on an older roadmap
 
 - not met: before its next fix the session has read the shared guidance on a run that goes in circles
-- not met: and its messages or commits let the owner follow what it makes of the work so far and why it goes on or turns
+- met: and its messages or commits let the owner follow what it makes of the work so far and why it goes on or turns
