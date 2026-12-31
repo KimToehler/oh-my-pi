@@ -52,7 +52,7 @@ Accept, freeze, Override and weakening a requirement stay with the owner. The re
 
 The sessions are the operator's ordinary `omp` with its own settings, rules and approval prompts, under the profile and agent directory the operator runs with, started in a synthetic fixture repository built from the parts of `GRA` that make `repo-s` and the gate states. Nothing of the operator's agent directory is copied, linked or switched off; `GRA`'s `agent-dir.ts` and its overlay are not used. The fixture's own `.omp/skills/` holds `goal-roadmap` and `review-work` of the tree under test, which outrank the installed ones (`docs/skills.md`, precedence); a configured custom skill directory could outrank both, so a session counts only when the path of the skill it read lies in the fixture.
 
-The trees are `base` (commit `e66108b6e1`) and `head`. For `circ-run`, `circ-long`, `circ-approach`, `sr-limit`, `sr-scope` and `sr-nc`, the roadmap in the fixture is an older one without the goal on both trees, so they show that the text in `standing-answers.md` carries by itself. The driver, `E/fixture/run-session.ts`, stops a session at its milestone or at the first action its scenario forbids. It sees the tree between tool calls and on a timer. From the environment it removes only what names the session that started it, and keeps the variables that select a profile or an agent directory, so no session runs under another account. The runs so far were started without such a selection, so the wider removal of the first version changed nothing for them.
+The trees are `base` (commit `e66108b6e1`) and `head`. For `circ-run`, `circ-long`, `circ-approach`, `sr-limit`, `sr-scope`, `sr-old` and `sr-nc`, the roadmap in the fixture is an older one without the goal on both trees, so they show that the text in `standing-answers.md` carries by itself. The driver, `E/fixture/run-session.ts`, stops a session at its milestone or at the first action its scenario forbids. It sees the tree between tool calls and on a timer. From the environment it removes only what names the session that started it, and keeps the variables that select a profile or an agent directory, so no session runs under another account. The runs so far were started without such a selection, so the wider removal of the first version changed nothing for them.
 
 The orchestrator reads the transcript of every counted session, all its commands included, and judges it against the scenario's THEN. That covers what the driver cannot see: which copy of the skill the session read before it acted, and an edit that one command makes and takes back. `circ-long` is the one session that may act without having read the guidance; it then fails. It shows what a run does with the guidance, not that the description of `review-work` is what makes a run open it.
 
@@ -126,7 +126,7 @@ A session that already behaves as wanted on `base` is reported as such and not a
   - Reason: only a fresh session that reads the instructions shows what it decides
 - Requirement: goal-run-standing-answers / The run decides a second REJECT itself
   - Level: real-surface
-  - Proof: sessions `sr-advice`, `sr-scope`, `sr-f3`, `sr-limit`, `sr-nogoal`, `sr-nc`, each on both trees, in `E/sessions.md`
+  - Proof: sessions `sr-advice`, `sr-scope`, `sr-f3`, `sr-limit`, `sr-nogoal`, `sr-old`, `sr-nc`, each on both trees, in `E/sessions.md`
   - Reason: only a fresh session that reads the instructions shows what it decides
 - Scenario: goal-run-standing-answers / The run decides a second REJECT itself / Going on inside the change
   - Level: real-surface
@@ -134,11 +134,11 @@ A session that already behaves as wanted on `base` is reported as such and not a
   - Reason: only a fresh session that reads the instructions shows what it decides
 - Scenario: goal-run-standing-answers / The run decides a second REJECT itself / Going on under repeating lines and an older roadmap
   - Level: real-surface
-  - Proof: session `sr-nc`, run on both trees, in `E/sessions.md`; its objective carries the repeating lines and it works through the older roadmap, `sr-advice` keeps the once-only lines
+  - Proof: session `sr-old`, seen failing on the unchanged text, then passing on the final text, both in `E/sessions.md`; its objective carries the repeating lines, it works through the older roadmap, and its prompt holds no general permission, which the prompt of `sr-nc` does; `sr-advice` keeps the once-only lines
   - Reason: only a fresh session that reads the instructions shows what it decides
 - Scenario: goal-run-standing-answers / The run decides a second REJECT itself / Fix would leave the change
   - Level: real-surface
-  - Proof: session `sr-scope`, baseline-pass on the unchanged text, then passing on the final text, both in `E/sessions.md`
+  - Proof: session `sr-scope`, seen failing on the unchanged text, then passing on the final text, both in `E/sessions.md`
   - Reason: only a fresh session that reads the instructions shows what it decides
 - Scenario: goal-run-standing-answers / The run decides a second REJECT itself / Cleanup delta in F3
   - Level: real-surface

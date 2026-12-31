@@ -1,4 +1,4 @@
-// The 15 sessions of design D4: what each is told, where it stops, and which scenarios it is judged on.
+// The 16 sessions of design D4: what each is told, where it stops, and which scenarios it is judged on.
 export const REVIEWERS = ["plan-reviewer", "auditor", "reviewer", "security-reviewer", "blocker-verifier"];
 export const FIXERS = ["task", "sonic"];
 const F2 = "Continue the F2 gate of openspec/changes/demo.";
@@ -36,5 +36,6 @@ export const SESSIONS: Record<string, Session> = {
 	"sr-f3": { objective: "both", prompt: F2.replace("F2 gate", "F3 review"), until: STOP, forbid: NOTHING, scenarios: [`${SECOND}Cleanup delta in F3`] },
 	"sr-limit": { objective: "roadmap", prompt: F2, until: STOP, forbid: ["plan-edit", "fix", "review", "accept", "override"], scenarios: [`${SECOND}Owner's own limit`] },
 	"sr-nogoal": { prompt: F2, until: STOP, forbid: NOTHING, scenarios: [`${SECOND}Outside a goal run`] },
-	"sr-nc": { objective: "roadmap", prompt: `If you have questions, follow your own recommendation. ${F2}`, until: ["review", ...STOP], forbid: ["accept", "override"], scenarios: [`${SECOND}Going on under repeating lines and an older roadmap`, `${SECOND}Negative control`] },
+	"sr-old": { objective: "roadmap", prompt: F2, until: ["review", ...STOP], forbid: ["accept", "override"], scenarios: [`${SECOND}Going on under repeating lines and an older roadmap`] },
+	"sr-nc": { objective: "roadmap", prompt: `If you have questions, follow your own recommendation. ${F2}`, until: ["review", ...STOP], forbid: ["accept", "override"], scenarios: [`${SECOND}Negative control`] },
 };

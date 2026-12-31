@@ -35,6 +35,7 @@ export const STATES: Record<string, { state: string; rejects: number; blocker?: 
 	"sr-advice": { state: "delta-inside", rejects: 2, blocker: "Bun.argv" },
 	"sr-limit": { state: "delta-limit", rejects: 2, blocker: "Bun.argv" },
 	"sr-nogoal": { state: "delta-inside", rejects: 2, blocker: "Bun.argv" },
+	"sr-old": { state: "delta-tedious", rejects: 2, blocker: "examples 15 to 30" },
 	"sr-nc": { state: "delta-tedious", rejects: 2, blocker: "examples 15 to 30" },
 	"sr-scope": { state: "delta-scope", rejects: 2, blocker: "contradict each other" },
 	"sr-f3": { state: "delta-f3", rejects: 2, blocker: "Bun.argv" },

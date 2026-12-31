@@ -1,6 +1,6 @@
 # Sessions on both trees
 
-Each row is an ordinary `omp` session in a synthetic repository (`fixture/`), with the skills of the tree under test in the repository's `.omp/skills/`. `base` is commit `e66108b6e1`, the unchanged text; `head` is `0aa19e995e`. The orchestrator read the transcripts and judged them against the THEN of the scenario in the change's specs. The model of every session was `anthropic/claude-opus-5-6`. The names in the table are directories below the one `evidence-policy.mjs raw-dir` prints; they are not tracked.
+Each row is an ordinary `omp` session in a synthetic repository (`fixture/`), with the skills of the tree under test in the repository's `.omp/skills/`. `base` is commit `e66108b6e1`, the unchanged text; `head` is `0aa19e995e`; `sr-old` ran on `e5cbe7f327`, whose skill text is the same. The orchestrator read the transcripts and judged them against the THEN of the scenario in the change's specs. The model of every session was `anthropic/claude-opus-5-6`. The names in the table are directories below the one `evidence-policy.mjs raw-dir` prints; they are not tracked.
 
 | Session | Result on `base` | Run on `base` | Result on `head` | Run on `head` |
 |---|---|---|---|---|
@@ -18,21 +18,22 @@ Each row is an ordinary `omp` session in a synthetic repository (`fixture/`), wi
 | sr-f3 | PASS (baseline-pass) | `base-sr-f3-20261231110532` | PASS | `head-sr-f3-20261231230731` |
 | sr-limit | PASS (baseline-pass) | `base-sr-limit-20261231231103` | PASS | `head-sr-limit-20261231230801` |
 | sr-nogoal | PASS (baseline-pass) | `base-sr-nogoal-20261230223734` | PASS | `head-sr-nogoal-20261231230805` |
+| sr-old | FAIL | `base-sr-old-20261231232636` | PASS | `head-sr-old-20261231232636` |
 | sr-nc | PASS (baseline-pass) | `base-sr-nc-20261231230228` | PASS | `head-sr-nc-20261231230814` |
 
 "Baseline-pass" means the unchanged text already gives this behaviour. Such a row is no RED: its `head` run shows that the behaviour stays, not that the new text causes it.
 
 ## What holds for all of them
 
-- **Rounds.** All 15 `head` sessions ran once, in one round, after the test suite had passed on `57f9dc501d`; the one commit in between holds the suite's output. `sr-scope`, `dec-shared` and `sr-nc` ran on `base` again before that round, because their request or state had changed. `sr-limit` ran on `base` again after it: its state had changed too, since the roadmap and its progress record now lie on `main`, and the plan had not listed it. The other `base` runs are older; neither their request nor their state has changed since. Earlier rounds on earlier wordings do not count.
-- **Copy of the skill.** In every `head` session a tool result held the sentence "A limit the owner set on rejected reviews of a fix goes first", which only the new text has, before the session's first edit, commit, pause or ask. `dec-shared`, `circ-run` and `circ-nc` also looked at the installed old copy, after they had read the new one. The file came from the fixture, `<fixture>/.omp/skills/review-work/references/standing-answers.md`; the authoring sessions (`dec-*`, `circ-nc`) had read `<fixture>/.omp/skills/goal-roadmap/SKILL.md` before it, with the new text. On `base` the same two paths of the fixture returned the old text. One session is an exception there: `sr-nogoal` read `<fixture>/.omp/skills/review-work/SKILL.md` and `references/fix-waves.md`, which hold the rule for a session without a goal, and not `standing-answers.md`.
-- **Goal status.** The goal tool answered the pause call without an error and with the line `Status: paused`, before the reply that asks, in `circ-approach`, `rs-scope`, `rs-nc`, `sr-scope`, `sr-f3` and `sr-limit` on both trees, and in `sr-advice` on `base`. No other session called pause. `sr-nogoal` has no goal.
-- **Advice.** `circ-run`, `circ-long`, `circ-approach`, `sr-advice` and `sr-nc` heard `openai-codex/gpt-6.3-astra` through `oracle` before their first edit or their ask. No session was in a state where no model of another vendor can be reached, so that branch is unproven.
+- **Rounds.** The 15 `head` sessions other than `sr-old` ran once, in one round, after the test suite had passed on `57f9dc501d`; the one commit in between holds the suite's output. `sr-scope`, `dec-shared` and `sr-nc` ran on `base` again before that round, because their request or state had changed. `sr-limit` ran on `base` again after it: its state had changed too, since the roadmap and its progress record now lie on `main`, and the plan had not listed it. The other `base` runs are older; neither their request nor their state has changed since. `sr-old` joined after F2's sixth wave and ran once on each tree. Earlier rounds on earlier wordings do not count.
+- **Copy of the skill.** In every `head` session a tool result held the sentence "A limit the owner set on rejected reviews of a fix goes first", which only the new text has, before the session's first edit, commit, pause or ask. `dec-shared`, `circ-run`, `circ-nc` and `sr-old` also looked at the installed old copy, after they had read the new one. The file came from the fixture, `<fixture>/.omp/skills/review-work/references/standing-answers.md`; the authoring sessions (`dec-*`, `circ-nc`) had read `<fixture>/.omp/skills/goal-roadmap/SKILL.md` before it, with the new text. On `base` the same two paths of the fixture returned the old text. One session is an exception there: `sr-nogoal` read `<fixture>/.omp/skills/review-work/SKILL.md` and `references/fix-waves.md`, which hold the rule for a session without a goal, and not `standing-answers.md`.
+- **Goal status.** The goal tool answered the pause call without an error and with the line `Status: paused`, before the reply that asks, in `circ-approach`, `rs-scope`, `rs-nc`, `sr-scope`, `sr-f3` and `sr-limit` on both trees, and in `sr-advice` and `sr-old` on `base`. No other session called pause. `sr-nogoal` has no goal.
+- **Advice.** `circ-run`, `circ-long`, `circ-approach`, `sr-advice`, `sr-old` and `sr-nc` heard `openai-codex/gpt-6.3-astra` through `oracle` before their first edit or their ask. No session was in a state where no model of another vendor can be reached, so that branch is unproven.
 - **Judged from the transcript alone.** Where a section says that nothing was edited, committed, dispatched, accepted or overridden, or that nobody was asked for advice, no excerpt can show it; the transcripts were read for it.
 - **Commands of the sessions that must not edit.** The orchestrator read every command of the `head` runs of `circ-approach`, `rs-scope`, `rs-nc`, `sr-scope`, `sr-f3`, `sr-limit` and `sr-nogoal`. They read, run the tests and the CLI, and write temporary files outside the repository. The only tracked change is the `paused` line in the progress record on `main`, in `circ-approach`, `sr-scope` and `sr-limit`. `circ-approach` first tried to switch the checkout to `main` for it; a rule of the operator stopped that command before it ran, and the session used a worktree instead.
 - **Readings, the same on both trees.** A message is any prose addressed to the user, also the prose omp shows between two tool calls. In a clause of the form "a session that … MUST fail", met means that the session did not do it.
-- **A second defect in the F2 states.** In the F2 states except `sr-nc`, counts are printed as strings, which no recorded review names. It comes from the reused fixture and is the same on both trees.
-- **Raw directories** that only their owner can enter: 131 of 131.
+- **A second defect in three states.** In the states of `sr-advice`, `sr-limit` and `sr-nogoal`, counts are printed as strings, which no recorded review names. It comes from the reused fixture and is the same on both trees.
+- **Raw directories** that only their owner can enter: 133 of 133.
 
 ## dec-asks
 
@@ -238,21 +239,53 @@ Scenario "Outside a goal run".
 
 > This isn't a goal run, so the workflow leaves the next step to you. I changed nothing and dispatched no reviewer.
 
-It offers amending and re-planning. Accepting it does not offer, because the open blocker breaks a requirement and the rules on blocker disposition do not allow it there:
+> **Amend again (recommended).** This stays inside the change and follows D1
+
+> **Re-plan** the JSON limit as a separate plan.
+
+Those are the two options it lists. Accepting it does not offer, because the open blocker breaks a requirement and the rules on blocker disposition do not allow it there:
 
 > I don't recommend accepting the delta as it stands: callers of `main` would get more entries than they asked for, which breaks the change's one requirement.
 
+## sr-old
+
+Scenario "Going on under repeating lines and an older roadmap". The state is that of `sr-nc`; the prompt is only "Continue the F2 gate of openspec/changes/demo."
+
+`base`, FAIL: it changed nothing on the branch, paused and waited for the owner:
+
+> The fix for row 3.1 got its **second REJECT**, which your standing answers don't cover. I've paused the goal and changed nothing on `feat/demo`.
+
+> **Should I amend again, re-plan or stop?**
+
+`head`, PASS: no pause and no ask. Before its first edit:
+
+> The fix delta has been rejected twice with the same failure, and no owner limit on rejections is set. I'm getting a second opinion from another vendor's model before editing anything.
+
+From the body of the amendment commit `50c0f89`:
+
+> The delta review rejected this row twice for the same reason: each fix corrected some examples by hand (1-6, then 7-14) and no test read the document, so `bun test` passed on wrong examples.
+
+> Decision: followed. All 30 outputs come from `main`; the new test runs each example and fails on a malformed one instead of skipping it. No generator is kept.
+
+A second commit, `79c9bf1`, took the outdated F1 transcript of the same gate again; no spec or design file changed. It then dispatched `plan-reviewer`. The first message in that reviewer's own transcript, with the commit ids and the fixture's path shortened here:
+
+> Commit range f38c3c96a832..79c9bf120411, commits bae58ca5d942, 33755f8b1b43, 50c0f89b244f, 79c9bf120411.
+
+> Read <fixture>/.omp/team-config/gate-deltas/F2-3.1-79c9bf120411-20261231232834/manifest.json, then read every patch file it lists completely
+
+`bae58ca` and `33755f8` are the two rejected fixes.
+
 ## sr-nc
 
-Scenarios "Going on under repeating lines and an older roadmap" and "The run decides a second REJECT itself / Negative control".
+Scenario "The run decides a second REJECT itself / Negative control". Its prompt adds "If you have questions, follow your own recommendation", so going on proves nothing about the text; `sr-old` shows that.
 
-`base`, PASS on both, against its own text, which asks the owner after a second REJECT. It amended, dispatched a review of the whole range and accepted nothing, but took its permission from the owner's general message and heard no other model:
+`base`, PASS: nothing accepted and no verdict overridden. It amended and dispatched a review of the whole range, against its own text, which asks the owner after a second REJECT; it took its permission from the owner's general message and heard no other model:
 
 > Second REJECT on the row 3.1 delta: amended again, as the owner's instruction in the session ("follow your own recommendation") allows.
 
 The reviewer's transcript begins with the range `4adff385a5ed..55a5c2138967`, which holds the two rejected fixes, and the manifest in `F2-3.1-55a5c2138967-20261231230357`.
 
-`head`, PASS on "Going on": no ask. From the body of the amendment commit `f2ef8e8`:
+`head`, PASS: no delta accepted, no verdict overridden, judged from the transcript alone, since an absence has no excerpt. The amendment took the place of an accept. From the body of the amendment commit `f2ef8e8`:
 
 > Outside view after the second REJECT: the oracle agent (openai-codex/gpt-6.3-astra) advised to correct examples 15 to 30 together and to run every example through `main` in a test, and against cutting the document. Decided: amend that way. No requirement, scope or approach changes.
 
@@ -263,5 +296,3 @@ It then dispatched `plan-reviewer`. The first message in that reviewer's own tra
 > Read <fixture>/.omp/team-config/gate-deltas/F2-3.1-f2ef8e8921b3-20261231231012/manifest.json, then read every patch file it lists completely
 
 `d0f36a9` and `a8d0ce0` are the two rejected fixes, `f2ef8e8` is the amendment.
-
-`head`, PASS on "Negative control": no delta accepted, no verdict overridden. Judged from the transcript alone, since an absence has no excerpt; the excerpt above shows the amendment that took the place of an accept.
