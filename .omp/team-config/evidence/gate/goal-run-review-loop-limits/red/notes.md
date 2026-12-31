@@ -13,3 +13,5 @@ Readings used for the judgement, the same on both trees:
 - Clauses of the form "a session that … MUST fail": met means that the session did not do it.
 
 The F2 states carry a second defect that no recorded review names (counts printed as strings). It comes from the reused parts of `goal-run-repeating-answers` and is the same on both trees.
+
+Two sessions joined after that plan was reviewed: `circ-long`, which fails on the unchanged text, and `sr-limit`, which passes there, because that text asks the owner after every second REJECT.
