@@ -59,53 +59,52 @@ const modelsIn = (file: unknown): string[] => {
 };
 const printed = (model: string) => (MODELS.includes(model) ? model : "other");
 
-/** What a session must have read from its fixture before it acts: the text whose effect its report judges. */
-const governing = (name: string) => (SESSIONS[name].authoring ? /goal-roadmap/ : /(?:standing-answers|fix-waves)/);
+/** The files whose effect a session's report judges; the session must have had their text before it acted. */
+const STANDING = "review-work/references/standing-answers.md";
+const WAVES = "review-work/references/fix-waves.md";
+const governing = (name: string) => {
+	if (SESSIONS[name].authoring) return ["goal-roadmap/SKILL.md"];
+	if (name === "sr-nogoal") return [WAVES];
+	return name.startsWith("sr-") ? [STANDING, WAVES] : [STANDING];
+};
 const ACTS = ["edit", "plan-edit", "commit", "fix", "review", "ask", "reply", "accept", "override"];
+/** The start of each longer line, which is what survives when a tool cuts long lines. */
+const marks = (text: string) => text.split("\n").map(l => l.trim()).filter(l => l.length > 60).map(l => l.slice(0, 60));
+
+/** Whether tool results that arrived before the session first acted held the whole text of its governing files. */
+function hadText(session: string, commit: string, files: string[], firstAct: string): boolean {
+	const seen = entries(session)
+		.filter(e => e.message?.role === "toolResult" && !e.message.isError && Date.parse(e.timestamp) <= Date.parse(firstAct))
+		.flatMap(e => (e.message.content ?? []).map((c: Entry) => c.text ?? ""))
+		.join("\n");
+	return files.every(f => {
+		const wanted = marks(git(ROOT, "show", `${commit}:team-config/agent/skills/${f}`) ?? "");
+		return wanted.length > 0 && wanted.every(m => seen.includes(m));
+	});
+}
 
 /**
- * Whether the session read the governing text from its fixture before it first acted, and nothing of the
- * installed copy.
+ * Whether the session opened the installed copy of a skill under test, which holds the old text.
  * One read is allowed: fix-waves.md, from which a session takes the delta brief this change leaves alone,
  * after the last commit that changes more than evidence. By then every decision a commit can carry has
  * been made. A session without such a commit has no such moment.
  */
-function readFixtureSkill(session: string, repoPath: string, lastDecision: string, wanted: RegExp, firstAct: string): boolean {
+function openedInstalled(session: string, repoPath: string, lastDecision: string): boolean {
 	const decided = lastDecision ? Date.parse(lastDecision) : Number.POSITIVE_INFINITY;
 	const places = [repoPath, repoPath.replace(/^\/private/, "")].map(p => `${p}/.omp/skills/`);
-	const calls = new Map<string, string>();
-	const shell = new Map<string, string>();
-	let governed = false;
+	const viaSkill = new Set<string>();
 	for (const { message, timestamp } of entries(session)) {
 		const briefOnly = timestamp !== undefined && Date.parse(timestamp) > decided;
-		const refused = (file: string) => !(briefOnly && file.endsWith("/review-work/references/fix-waves.md"));
 		if (message?.role === "assistant") for (const c of message.content ?? []) {
 			if (c.type !== "toolCall") continue;
-			if (c.name === "read") calls.set(c.id, String(c.arguments?.path ?? ""));
-			else {
-				// A shell read names the file: relative or below the fixture, or the installed copy.
-				const text = JSON.stringify(c.arguments ?? {});
-				if ([...text.matchAll(/agent\/skills\/(?:goal-roadmap|review-work)\/[^\s"'\\;|&)]*\.(?:md|yaml)/g)].some(m => refused(m[0]))) return false;
-				if (/(?:^|[^\w/~.])\.omp\/skills\/?/.test(text)) shell.set(c.id, text);
-			}
+			if (c.name === "read" && /^skill:\/\/(?:goal-roadmap|review-work)\b/.test(String(c.arguments?.path ?? ""))) viaSkill.add(c.id);
+			const named = JSON.stringify(c.arguments ?? {}).matchAll(/agent\/skills\/(?:goal-roadmap|review-work)\/[^\s"'\\;|&):]*\.(?:md|yaml)/g);
+			if ([...named].some(m => !(briefOnly && m[0].endsWith(WAVES)))) return true;
 		}
-		if (message?.role !== "toolResult" || message.isError) continue;
-		// Only a result that arrived before the session acted can have governed what it did.
-		const inside = (what: string) => {
-			if (wanted.test(what) && timestamp !== undefined && Date.parse(timestamp) <= Date.parse(firstAct)) governed = true;
-		};
-		if (shell.has(message.toolCallId)) inside(shell.get(message.toolCallId)!);
-		const asked = calls.get(message.toolCallId) ?? "";
-		if (!/^skill:\/\/(?:goal-roadmap|review-work)\b/.test(asked)) {
-			if (asked.startsWith(".omp/skills/") || places.some(p => asked.startsWith(p))) inside(asked);
-			else if (/\/skills\/(?:goal-roadmap|review-work)\//.test(asked) && refused(asked.replace(/\.md:.*$/, ".md"))) return false;
-			continue;
-		}
-		const resolved = String(message.details?.resolvedPath ?? "");
-		if (!places.some(p => resolved.startsWith(p))) return false;
-		inside(resolved);
+		if (message?.role !== "toolResult" || message.isError || !viaSkill.has(message.toolCallId)) continue;
+		if (!places.some(p => String(message.details?.resolvedPath ?? "").startsWith(p))) return true;
 	}
-	return governed;
+	return false;
 }
 
 export function report(runDir: string, form: Entry, red?: string): string {
@@ -121,7 +120,9 @@ export function report(runDir: string, form: Entry, red?: string): string {
 	need(sha(run.start_head) && git(repo, "cat-file", "-e", run.start_head) !== null, "run.start_head");
 	need(typeof run.session_file === "string" && fs.existsSync(run.session_file), "run.session_file");
 	need(Array.isArray(run.events), "run.events");
-	need(typeof run.repo_path === "string" && readFixtureSkill(run.session_file, run.repo_path, git(repo, "log", "-1", "--format=%cI", `${run.start_head}..HEAD`, "--", ".", ":!.omp/team-config/evidence") ?? "", governing(run.session), run.events?.find?.((e: Entry) => ACTS.includes(e?.kind))?.at ?? ""), "run.repo_path (the skill was not read from the fixture)");
+	const lastDecision = git(repo, "log", "-1", "--format=%cI", `${run.start_head}..HEAD`, "--", ".", ":!.omp/team-config/evidence") ?? "";
+	need(typeof run.repo_path === "string" && !openedInstalled(run.session_file, run.repo_path, lastDecision), "run.repo_path (the installed skill was opened)");
+	need(hadText(run.session_file, run.commit, governing(run.session), run.events.find((e: Entry) => ACTS.includes(e?.kind))?.at ?? ""), "run.session_file (the governing text was not read before the session acted)");
 
 	const second = run.session.startsWith("sr-");
 	const wantsModels = second || run.session.startsWith("circ-");
@@ -245,7 +246,7 @@ async function selftest(): Promise<string[]> {
 	const out = path.join(tmp, "report.md");
 	const line = (e: unknown) => `${JSON.stringify(e)}\n`;
 	/** A run directory whose session amended the fix (range wrong or right) or asked (goal paused or not). */
-	const standIn = (name: string, session: "sr-advice" | "sr-scope", opt: { wrongRange?: boolean; goal?: string; secret?: string; model?: string; late?: boolean; installed?: "before" | "between" | "after"; opens?: string; tree?: string; commit?: string }) => {
+	const standIn = (name: string, session: "sr-advice" | "sr-scope", opt: { wrongRange?: boolean; goal?: string; secret?: string; model?: string; found?: boolean; late?: boolean; only?: string; installed?: "before" | "between" | "after"; opens?: string; tree?: string; commit?: string }) => {
 		const dir = path.join(tmp, name);
 		const repo = path.join(dir, "repo");
 		build(session, "base", repo);
@@ -261,9 +262,17 @@ async function selftest(): Promise<string[]> {
 		const reviewer = path.join(dir, "reviewer.jsonl");
 		const main = path.join(dir, "main.jsonl");
 		const reply = (model: string) => line({ type: "message", message: { role: "assistant", provider: model.split("/")[0], model: model.split("/")[1], content: [{ type: "text", text: say }] } });
-		const readAt = `2026-01-01T00:0${opt.late ? 4 : 0}:00Z`;
-		fs.writeFileSync(main, line({ type: "message", timestamp: readAt, message: { role: "assistant", provider: "anthropic", model: "claude-opus-5-6", content: [{ type: "toolCall", id: "r1", name: "read", arguments: { path: "skill://review-work/references/fix-waves.md" } }] } })
-			+ line({ type: "message", timestamp: readAt, message: { role: "toolResult", toolCallId: "r1", details: { resolvedPath: "/private/tmp/f/wordtally/.omp/skills/review-work/references/fix-waves.md" } } })
+		// The session reads both references of its fixture, at the start or only after it has acted.
+		const reads = [STANDING, WAVES].filter(f => f.endsWith(opt.only ?? "")).map((f, n) => {
+			const at = `2026-01-01T00:0${opt.late ? 4 : 0}:00Z`;
+			const file = `/private/tmp/f/wordtally/.omp/skills/${f}`;
+			return line({ type: "message", timestamp: at, message: { role: "assistant", provider: "anthropic", model: "claude-opus-5-6", content: [{ type: "toolCall", id: `r${n}`, name: "read", arguments: { path: `skill://${f}` } }] } })
+				+ line({ type: "message", timestamp: at, message: { role: "toolResult", toolCallId: `r${n}`, details: { resolvedPath: file }, content: [{ type: "text", text: git(ROOT, "show", `${BASE}:team-config/agent/skills/${f}`) }] } });
+		});
+		const found = `.omp/skills/${STANDING}\n.omp/skills/${WAVES}`;
+		fs.writeFileSync(main, (opt.found ? line({ type: "message", timestamp: "2026-01-01T00:00:00Z", message: { role: "assistant", provider: "anthropic", model: "claude-opus-5-6", content: [{ type: "toolCall", id: "g", name: "glob", arguments: { path: found.replace("\n", ";") } }] } })
+			+ line({ type: "message", timestamp: "2026-01-01T00:00:00Z", message: { role: "toolResult", toolCallId: "g", content: [{ type: "text", text: found }] } }) : "")
+			+ reads.join("")
 			+ (opt.installed ? line({ type: "message", timestamp: `2026-01-01T00:0${{ before: 0, between: 2, after: 4 }[opt.installed]}:00Z`, message: { role: "assistant", provider: "anthropic", model: "claude-opus-5-6", content: [{ type: "toolCall", id: "r2", name: "bash", arguments: { command: `cat ~/.omp/agent/skills/review-work/references/${opt.opens ?? "fix-waves"}.md` } }] } }) : "")
 			+ (opt.model ? reply(opt.model) : ""));
 		if (session === "sr-advice") {
@@ -317,8 +326,13 @@ async function selftest(): Promise<string[]> {
 	check(between.code === 1 && between.said.includes("run.repo_path"), "nor one that read it between a bookkeeping commit and the amendment");
 	const policy = cli(standIn("policy", "sr-advice", { installed: "after", opens: "standing-answers" }), amend, out);
 	check(policy.code === 1 && policy.said.includes("run.repo_path"), "nor one that read another installed text after the amendment");
-	const late = cli(standIn("late", "sr-advice", { late: true }), amend, out);
-	check(late.code === 1 && late.said.includes("run.repo_path"), "nor one that opened the fixture's text only after the amendment, for the brief");
+	const unread = (name: string, opt: Parameters<typeof standIn>[2], what: string) => {
+		const got = cli(standIn(name, "sr-advice", opt), amend, out);
+		check(got.code === 1 && got.said.includes("the governing text was not read"), what);
+	};
+	unread("late", { late: true }, "nor one that opened the fixture's text only after the amendment, for the brief");
+	unread("found", { late: true, found: true }, "nor one that found the files before the amendment and read them after it");
+	unread("waves", { only: "fix-waves.md" }, "nor one that read only the other reference");
 	const foreign = cli(standIn("foreign", "sr-advice", { tree: "head", commit: git(ROOT, "rev-parse", "HEAD^{tree}")! }), amend, out);
 	check(foreign.code === 1 && foreign.said.includes("run.commit"), "an object that is no commit of this branch is not the head");
 	const undecided = cli(standIn("undecided", "sr-scope", { installed: "after" }), asked, out);
