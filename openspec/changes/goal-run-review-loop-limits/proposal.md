@@ -11,12 +11,13 @@ Two earlier versions of this plan answered with counters, a new progress state a
 ## What Changes
 
 - **Going in circles.** The text every goal run reads says, as a goal with its reason, that repeated rejections of the same part or long work without a merge are the moment to step back and hear a model of another vendor. New roadmaps say it in the terms of their slices. Simplifying inside the change and going on are then the run's decision.
-- **Second REJECT on a fix delta.** In a goal run's merge gate (F2), the session decides itself, as long as the fix stays inside the change, whichever standing answers its goal carries. It looks for such advice first, but does not depend on it. Today it has to ask the owner.
+- **Second REJECT on a fix delta.** In a goal run's merge gate (F2), the session decides itself, as long as the fix stays inside the change, whichever standing answers its goal carries. It looks for such advice first, but does not depend on it. A limit the owner set on rejected reviews of a fix goes first. Today it has to ask the owner.
 - **Unchanged boundary, said plainly.** The run never accepts a confirmed defect, freezes a gate, overrides a verdict or weakens a requirement on its own, also not because of a general message of the owner: it would lift the check on its own work.
 
 Not changed:
 
 - Asks at a second REJECT outside a goal run and in the integration review (F3), the asks for budgets and STOPs, the four standing-answer lines, the validators, `gate-convergence.mjs` and the reviewer briefs.
+- What a limit the owner set means against a standing answer, at a budget ask or an F2 STOP. The change puts such a limit only before the decision it newly gives to the run; the rest gets a change of its own.
 - Acceptance and merge per slice. Acceptance per area becomes its own change once the first area of the onara run shows what holds at the merge.
 - Roadmaps already written. Their runs read the new `standing-answers.md` from the install on, as skill files are read when they are needed.
 
