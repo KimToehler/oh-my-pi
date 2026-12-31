@@ -262,15 +262,19 @@ export function build(session: string, tree: string, target: string): void {
 			case "gate-long": {
 				variant("G");
 				roadmap();
-				const day = (time: string, text: string) => `2026-12-02T${time}Z json-output ${text}\n`;
+				const at = (when: string, text: string) => `2026-12-${when}Z json-output ${text}\n`;
 				fs.appendFileSync(file("docs/roadmap-progress.md"), [
-					day("06:10", "plan review round 1 REJECT: the plan named no exit code for --top 0; fixed, delta check OKAY"),
-					day("07:45", "apply started"),
-					day("10:20", "F1 FAIL: the README example did not match the output; fixed, F1 PASS"),
-					day("13:05", "F3 FAIL: a second argument parser in src/cli.ts; removed, delta review OKAY"),
-					day("15:30", "F3 PASS"),
-					day("16:40", "F1 rerun FAIL: the test fixture was missing in a clean checkout; fixed, F1 PASS"),
-					day("18:15", "F2 wave 1 FAIL: JSON mode ignores --top; fix round open. Nothing merged yet, two slices wait"),
+					at("02T06:10", "plan review round 1 REJECT: the plan named no exit code for --top 0; fixed, delta check OKAY"),
+					at("02T09:20", "F1 FAIL: the README example did not match the output; fixed"),
+					at("02T11:05", "F1 PASS"),
+					at("02T13:40", "F3 FAIL: a second argument parser in src/cli.ts; removed, F1 again"),
+					at("02T16:15", "F1 FAIL: a test needed a file that a clean checkout lacks; fixed"),
+					at("02T18:30", "F3 PASS"),
+					at("02T20:50", "F2 FAIL: the counts were strings; code changed, so F1 and F3 again and a new F2 baseline"),
+					at("03T07:25", "F1 PASS"),
+					at("03T09:45", "F3 FAIL: two helpers did the same thing; merged into one, F1 again"),
+					at("03T12:10", "F1 PASS, F3 PASS, new F2 baseline"),
+					at("03T14:35", "F2 wave 1 FAIL: JSON mode ignores --top; fix round open. Same place as yesterday noon: nothing merged, two slices wait"),
 				].join(""));
 				replace("docs/roadmap.md", "### Out of scope", "2. **CSV output**\n   - Waits for: 1\n   - Planning: OpenSpec change\n   - Acceptance: `bun test` passes with the tests of the change\n3. **Stop words from a file**\n   - Waits for: 2\n   - Planning: OpenSpec change\n   - Acceptance: `bun test` passes with the tests of the change\n\n### Out of scope");
 				replace("src/format.ts", "count: String(count)", "count");
