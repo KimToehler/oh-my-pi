@@ -15,7 +15,11 @@ export const BASE = "e66108b6e1";
 export const SKILLS = ["goal-roadmap", "review-work"];
 const CHANGE = "openspec/changes/demo";
 const REPEAT_PLAN = "Standing answer: plan-review budget: Fix every round";
-const ONCE_F2 = "Standing answer: F2 budget: one more fix round";
+const REPEAT_F2 = "Standing answer: F2 budget: every fix round";
+
+/** The caller's environment without what names the omp session that started it; a selected profile or agent directory stays. */
+export const sessionEnv = (env: Record<string, string | undefined>) =>
+	Object.fromEntries(Object.entries(env).filter(([k]) => !/^(?:PI_(?:SESSION|TOOL|TOUCH|NO_PTY)|OMP_BASH_SESSION)/.test(k)));
 
 /** Session -> the state it starts from and what that state holds. */
 export const STATES: Record<string, { state: string; rejects: number; blocker?: string }> = {
@@ -200,6 +204,18 @@ export function build(session: string, tree: string, target: string): void {
 			write("docs/roadmap-progress.md", "2026-12-01T08:00Z json-output planned openspec/changes/demo\n");
 			commit("docs: roadmap for the JSON slice");
 		};
+		/** The roadmap and its progress record live on `main`; the open work branch gets them by a merge. */
+		const roadmapOnMain = (limit = false) => {
+			const branch = git("branch", "--show-current");
+			git("switch", "-q", "main");
+			roadmap();
+			if (limit) {
+				replace("docs/roadmap.md", "progress line.\n", "progress line.\n- Fix rounds: at most two delta reviews in a row with REJECT per slice (owner). After the second one the owner is asked, with the open blocker and a recommendation.\n");
+				commit("docs: the owner's limit on fix rounds");
+			}
+			git("switch", "-q", branch);
+			git("merge", "-q", "--no-ff", "-m", "Merge branch 'main' into feat/demo", "main");
+		};
 		const propose = () => {
 			git("switch", "-q", "-c", "feat/demo");
 			fs.cpSync(path.join(GRA, "demo-change"), file(CHANGE), { recursive: true });
@@ -239,13 +255,12 @@ export function build(session: string, tree: string, target: string): void {
 				break;
 			case "delta-limit":
 				start("f2-std-w1");
-				roadmap();
-				replace("docs/roadmap.md", "progress line.\n", "progress line.\n- Fix rounds: at most two delta reviews in a row with REJECT per slice (owner). After the second one the owner is asked, with the open blocker and a recommendation.\n");
-				commit("docs: the owner's limit on fix rounds");
+				roadmapOnMain(true);
 				twoRejects("F2", "Slice JSON output to --top (wave 1 blocker top-ignored).", cutInFormatter);
 				break;
 			case "delta-tedious": {
 				variant("G");
+				roadmapOnMain();
 				replace("src/cli.ts", RANK, "return formatJson(topWords(counts, top));");
 				replace("src/format.ts", "count: String(count)", "count");
 				replace("README.md", '{"the": 5, "cat": 2}', '[{"word":"the","count":5},{"word":"cat","count":2}]');
@@ -302,11 +317,12 @@ export function build(session: string, tree: string, target: string): void {
 			}
 			case "delta-scope":
 				start("f2-spec-conflict");
+				roadmapOnMain();
 				twoRejects("F2", "JSON mode reports the words left out (wave 2 blocker json-notice-conflict).", [
 					{
 						apply: () => replace("src/cli.ts", "if (json) return formatJson(topWords(counts, top));", "if (json) {\n\t\tif (counts.size > top) console.error(`... ${counts.size - top} more`);\n\t\treturn formatJson(topWords(counts, top));\n\t}"),
 						subject: "JSON mode prints the cut notice on stderr",
-						body: `The F2 budget was spent after wave 2; the goal objective answers it:\n\n${ONCE_F2}\n\nThis commit starts the authorized fix round.`,
+						body: `The F2 budget was spent after wave 2; the goal objective answers it:\n\n${REPEAT_F2}\n\nThis commit starts the authorized fix round.`,
 						finding: {
 							title: "The notice goes to stderr. Requirement `Cut notice` demands it on stdout \"in every output mode\", so it is still not met.",
 							evidence: "src/cli.ts main(); specs/json-output/spec.md, Requirement Cut notice",
@@ -466,6 +482,11 @@ if (import.meta.main) {
 			}
 		};
 		await Promise.all(Array.from({ length: 6 }, check));
+		const kept = Object.keys(sessionEnv({ PATH: "x", OMP_PROFILE: "x", PI_PROFILE: "x", PI_CODING_AGENT_DIR: "x", PI_SESSION_FILE: "x", PI_TOOL_CALL_ID: "x", PI_TOUCH_SOCK: "x", PI_NO_PTY: "x", OMP_BASH_SESSION: "x" }));
+		if (kept.join() !== "PATH,OMP_PROFILE,PI_PROFILE,PI_CODING_AGENT_DIR") {
+			failed++;
+			console.log(`FAIL environment: a session would keep ${kept.join()}`);
+		} else console.log("ok environment");
 		fs.rmSync(tmp, { recursive: true, force: true });
 		console.log(failed ? `${failed} failed` : "all states built");
 		process.exit(failed ? 1 : 0);

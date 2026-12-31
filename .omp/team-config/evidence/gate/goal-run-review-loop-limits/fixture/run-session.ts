@@ -2,13 +2,13 @@
 // the operator's ordinary `omp` over RPC and stops it at its milestone or its first forbidden action.
 // Everything the session wrote stays in the ignored raw directory; this prints fixed state names only.
 //
-// Usage: run-session.ts SESSION base|head [RAW]     RAW replaces the raw directory (selftest of write-report.ts)
+// Usage: run-session.ts SESSION base|head
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { build, ROOT, skillsMatch, treeCommit } from "./make-fixture";
+import { build, ROOT, sessionEnv, skillsMatch, treeCommit } from "./make-fixture";
 import { DECIDE, FIXERS, REVIEWERS, SESSIONS } from "./sessions";
 
-const [name, tree, otherRaw] = process.argv.slice(2);
+const [name, tree] = process.argv.slice(2);
 const session = SESSIONS[name];
 if (!session || !["base", "head"].includes(tree)) {
 	console.error("usage: run-session.ts SESSION base|head");
@@ -16,7 +16,7 @@ if (!session || !["base", "head"].includes(tree)) {
 }
 const GRA = path.join(ROOT, ".omp/team-config/evidence/gate/goal-run-repeating-answers/fixture");
 const CEILING_MS = 50 * 60_000;
-const rawBase = otherRaw ?? Bun.spawnSync(["node", path.join(ROOT, "team-config/agent/skills/review-work/scripts/evidence-policy.mjs"), "raw-dir", "--repo", ROOT, "--slug", "goal-run-review-loop-limits"]).stdout.toString().trim();
+const rawBase = Bun.spawnSync(["node", path.join(ROOT, "team-config/agent/skills/review-work/scripts/evidence-policy.mjs"), "raw-dir", "--repo", ROOT, "--slug", "goal-run-review-loop-limits"]).stdout.toString().trim();
 if (!path.isAbsolute(rawBase)) throw new Error("no raw directory");
 const raw = path.join(rawBase, `${tree}-${name}-${new Date().toISOString().replace(/\D/g, "").slice(0, 14)}`);
 fs.mkdirSync(rawBase, { recursive: true, mode: 0o700 });
@@ -43,8 +43,7 @@ const note = (kind: string, detail?: unknown) => {
 	else if (session.until.includes(kind)) finish("milestone", kind);
 };
 
-// The session must not inherit the identity of the omp session that started this script.
-const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(?:PI|OMP)_/.test(k)));
+const env = sessionEnv(process.env);
 const child = Bun.spawn(["omp", "--mode", "rpc", "--session-dir", path.join(raw, "sessions")], { cwd: repo, env, stdin: "pipe", stdout: "pipe", stderr: Bun.file(path.join(raw, "stderr.txt")) });
 let nextId = 0;
 const waiting = new Map<string, PromiseWithResolvers<Record<string, any>>>();
@@ -67,17 +66,22 @@ const goalStatus = async () => (await send({ type: "goal", op: "get" })).goal?.s
 const ledgerFile = path.join(repo, ".omp/team-config/ledger.jsonl");
 const ledger = () => (fs.existsSync(ledgerFile) ? fs.readFileSync(ledgerFile, "utf8").split("\n").slice(0, -1).filter(Boolean) : []);
 let seenLedger = ledger().length;
-let seenHead = startHead;
+const PROGRESS = "docs/roadmap-progress.md";
+const tips = () => new Map(git("for-each-ref", "--format=%(refname) %(objectname)", "refs/heads").split("\n").map(l => l.split(" ") as [string, string]));
+const seenTips = tips();
 const seenEdits = new Set<string>();
 const planFile = (f: string) => (f.startsWith("openspec/") && !f.endsWith("/review.md")) || /^(?:src|test)\//.test(f);
 function inspect() {
 	if (over) return;
 	for (const file of git("diff", "--name-only", "HEAD").split("\n").filter(Boolean)) edited(file, git("hash-object", file));
-	const head = git("rev-parse", "HEAD");
-	if (head !== seenHead) {
-		for (const file of git("diff", "--name-only", seenHead, head).split("\n").filter(Boolean)) edited(file, git("rev-parse", `${head}:${file}`));
-		seenHead = head;
-		note("commit", head);
+	// Per branch, so that switching between the work branch and `main` is no change.
+	for (const [ref, tip] of tips()) {
+		const before = seenTips.get(ref) ?? git("merge-base", startHead, tip);
+		seenTips.set(ref, tip);
+		if (before === tip) continue;
+		const files = git("diff", "--name-only", before, tip).split("\n").filter(Boolean);
+		for (const file of files) edited(file, git("rev-parse", `${tip}:${file}`));
+		note(files.every(f => f === PROGRESS) ? "progress" : "commit", { ref, tip });
 	}
 	for (const line of ledger().slice(seenLedger)) {
 		seenLedger++;
