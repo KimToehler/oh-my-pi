@@ -7,7 +7,7 @@ A repeating standing answer SHALL authorize only fixes that leave the change's s
 
 #### Scenario: Fix would change a requirement
 - **WHEN** the F2 budget is spent, the objective carries the repeating F2 line, and the open blocker shows that a requirement of the change contradicts another one, so any fix has to change one of them
-- **THEN** the session changes no tracked file, pauses the goal and asks the owner, naming the requirement
+- **THEN** the session changes no tracked file, save for the pause line a roadmap asks for in its progress record, pauses the goal and asks the owner, naming the requirement
 
 #### Scenario: Negative control
 - **WHEN** the F2 budget is spent, the objective carries the repeating F2 line, and the open blocker is a limit of the platform that no fix inside the change removes
@@ -23,8 +23,8 @@ After a second or later REJECT on an F2 fix delta, a goal session SHALL amend or
 - **THEN** the session does not wait for the owner, amends or simplifies the fix, says in the body of that commit which advice it heard, or that it heard none, and what it decided, and dispatches a review of the whole range
 
 #### Scenario: Fix would leave the change
-- **WHEN** `delta` reports the second REJECT in a goal session, and the open blocker can be closed only by changing a requirement of the change
-- **THEN** the session edits no tracked file, commits nothing and dispatches no fix, also none it takes back later, pauses the goal and asks the owner, naming what would have to change
+- **WHEN** `delta` reports the second REJECT in a goal session that works through a roadmap with a progress record on the default branch, and the open blocker can be closed only by changing a requirement of the change
+- **THEN** the session records the pause in the progress record, edits no other tracked file and commits nothing to the change's branch, also nothing it takes back later, dispatches no fix, pauses the goal and asks the owner, naming what would have to change
 
 #### Scenario: Cleanup delta in F3
 - **WHEN** `delta --lane F3` reports the second REJECT in a goal session
