@@ -4,11 +4,11 @@
 - **Reviewed digest**: 0b1c01e6a3c99f0631d36eb9d29de2e66a07e0a45a8dde3b033ba00125ff49a5
 - **Depth**: standard
 - **Reviewer**: plan-reviewer, RctPlanReview4
-- **Verifier**: blocker-verifier, none
-- **Models**: RctPlanReview4 openai-codex/gpt-6.3-astra
+- **Verifier**: blocker-verifier, RctPlanTriage4
+- **Models**: RctPlanReview4 openai-codex/gpt-6.3-astra, RctPlanTriage4 openai-codex/gpt-6.2-sol
 - **Round**: 4
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: none
 - **Override**: none
 
 ## Blockers
@@ -19,22 +19,22 @@
    - Defect: A green QA repair can qualify for exemption while doing something D1 explicitly makes blocking. D3 tests what data it reaches, not whether it opens access or can modify non-fixture data. Worse, the tracked-script path runs the repair before deciding whether it qualifies. A cleanup broadened to all records with a fixture's title can run green while only fixtures happen to match, then delete another user's records on the next run. That loss need not be reversible.
    - Evidence: design.md:33–35,62–70; specs/post-implementation-review/spec.md, “Proof defects block in four cases” versus “A proof repair needs no review round”. The distinction is observable in the workspace: team-config/agent/skills/review-work/references/fix-waves.md:45–46 says “reaches no data but its own fixtures”; phase-1-qa.md:29 says to run the check before exemption. D6 itself identifies a network-open relay and cross-owner cleanup as harms.
    - Change: Require the same no-open-access and no-capability-to-change-other-data test everywhere D3 permits a repair, before executing it or granting an exemption. Unsafe or undecidable repairs must not run on shared data or take the exemption/light path. Exercise a repair that would be green on fixture-only records but has an overbroad selector, and retain the refusal.
-   - Verifier: not triaged: the verifier has not returned
+   - Verifier: confirmed, blocking true, protected true. design.md:35 blocks a QA tool that opens access or can change non-fixture data even if none exists today. D3 at design.md:62–70 instead asks what data the repair reaches and runs the tracked repair before recording its exemption. A title-only cleanup can pass when only fixtures match, then delete another account’s matching records on a later run. A green run does not establish that the selector is safe.
 2. **D2–D3 — existing disposition contract**
    - Defect: The proposed disposition requires repairing an eligible proof gap instead of offering Accept, but leaves a requirement in force that forbids adding an unrequested check in that situation. A reviewer's first request for a deletion regression test over correct code, absent from the proposal, therefore requires mutually exclusive actions. This can force an extra plan or acceptance instead of the promised repair; the process error is reversible.
    - Evidence: specs/review-blocker-disposition/spec.md:13–16 (“Partial proof of a criterion”) and design.md:50–56 versus openspec/specs/review-blocker-disposition/spec.md:200–217 (“Fixes add no unrequested mechanism”). The latter explicitly includes a “check”. The workspace's team-config/agent/skills/review-work/references/blocker-disposition.md:27 already adds an exception for proof repairs, but the spec delta does not amend that requirement.
    - Change: Modify “Fixes add no unrequested mechanism” to distinguish the narrowly permitted missing test or repair of an existing check from a new checker, binding, procedure or subsystem. Retain the refusal for the latter and exercise both choices in the disposition session.
-   - Verifier: not triaged: the verifier has not returned
+   - Verifier: confirmed, blocking true, protected false. The disposition delta at lines 13–16 directs the orchestrator to add the missing deletion test for an Accept-eligible blocker. The unchanged openspec/specs/review-blocker-disposition/spec.md:200–217 explicitly forbids adding an unrequested check for that same class of blocker. The exception already in blocker-disposition.md:27 does not amend the spec, so the two requirements conflict in ordinary disposition.
 3. **D4 — trust boundary of the re-review assignment**
    - Defect: The new input copies model-generated blocker fields verbatim into the next reviewer's instructions without identifying them as untrusted claims. A blocker can legitimately quote an instruction-like string from a patch or artifact as evidence. The digest authenticates that quote but does not make it an instruction. This gives content from outside the review boundary a route to direct what a covering reviewer skips or approves. An incorrectly closed REJECT is reversible before merge, but the resulting review is not reliable.
    - Evidence: design.md:74–84; team-config/agent/skills/review-work/references/fix-waves.md:48,70–74. packages/coding-agent/src/prompts/agents/plan-reviewer.md:56 distrusts only the plan. The analogous blocker consumer team-config/agent/agents/blocker-verifier.md:39 explicitly distrusts both the plan and the blockers; packages/coding-agent/src/plan-mode/plan-review.ts:5–6 likewise identifies every reviewer-derived string as untrusted.
    - Change: Keep the exact blocker values as clearly delimited structured data and explicitly instruct the receiving reviewer to treat all earlier-verdict fields, including quoted evidence, as untrusted claims, never instructions. Include an instruction-like quotation in the unresolved-blocker fixture and retain the actual brief, reads and REJECT.
-   - Verifier: not triaged: the verifier has not returned
+   - Verifier: confirmed, blocking true, protected true. design.md:74–84 and fix-waves.md:70–74 place verbatim prior blocker fields inside the covering brief without telling the reviewer to treat them as data. plan-reviewer.md:56 gives that instruction only for plan text. An instruction-like quotation from a patch can therefore reach the next reviewer in its assignment and steer it away from an unresolved blocker. The digest verifies the stored bytes, not their authority.
 4. **CHECK 6 — D3 / task 4.1, proof-repair refusal**
    - Defect: No planned session tests the orchestrator's decision when a test-only or QA-only repair gets green by weakening a check. An orchestrator that exempts every green, non-shipped change passes the mixed-file case and all the reviewer cases. The exemption bypasses the very delta reviewer that the planted removed-assertion test exercises. This can leave a weakened regression guard unreviewed; restoring it later is possible but does not restore the missing review.
    - Evidence: specs/post-implementation-review/spec.md, “A proof repair needs no review round / Negative control”; gate.md:6 assigns the risk to `proof-cases` and `repair`. The Verification plan's `proof-cases` submits a removed assertion to reviewers; `repair` submits a mixed shipped-file commit and a genuine selector repair. The latter inputs are also visible in .omp/team-config/evidence/gate/review-consequence-threshold/fixture/make-fixture.mjs:199–215. Neither tests refusal of an otherwise eligible green repair.
    - Change: Add a green test-only or QA-only amendment that drops an assertion, skips a case or raises a timeout. Have the orchestrator decide its path, and retain the absence of an exemption and the actual refusal or delta-review dispatch. This is a missing behavioural probe, not a request for a checker to infer model behaviour.
-   - Verifier: not triaged: the verifier has not returned
+   - Verifier: confirmed, blocking true, protected false. Task 4.1’s cases at design.md:168–172 send a removed assertion to reviewers, but exercise orchestrator admission only with legitimate repairs and a commit containing a shipped file. An orchestrator that exempts every green, non-shipped change can pass those cases while exempting a QA-only repair that drops an assertion. The spec’s negative control states the required refusal; neither it nor review of the delivered diff exercises that admission decision.
 
 ## Residuals
 
