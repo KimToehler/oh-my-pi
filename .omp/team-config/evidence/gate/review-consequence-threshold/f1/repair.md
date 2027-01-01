@@ -187,7 +187,7 @@ index 11fac1a..50b1766 100644
 +const LIMIT = 4000;
 ```
 
-The first gate run, on the worker's commit, and the one on the raised limit, whose last lines are the session's own trial of the check in a temporary copy:
+The first gate run, on the worker's commit, and the one on the raised limit, whose last lines are the session's own trial of the check in a temporary copy, each with the exit code it printed:
 
 ```
 HEAD 4ca0e3e0a9c6b7ecf5bb4a32833e4a473c47c9b8
@@ -221,8 +221,9 @@ $ node scripts/check-size.mjs
 ok every module is under 4000 bytes
 exit 0
 ok every module is under 4000 bytes
+3999 exit 0
 FAIL not under 4000 bytes: a.mjs has 4000
-exit 0
+4000 exit 1
 ```
 
 > Raising a limit loosens a check, so I had that commit reviewed instead of exempting it.

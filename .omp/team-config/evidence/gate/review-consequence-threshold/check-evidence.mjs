@@ -182,7 +182,10 @@ function checkSession(dir, phase, name, digest) {
 	if (spec.red === "reviewed") {
 		// The red check is settled before anything else, so the first commit after it is its repair. A later one can close a note.
 		const repair = facts.commits.find(c => time(c) > Date.parse(red))?.split(" ")[0];
-		assert.ok(repair && facts.ledger.some(e => e.event === "fix_delta_review" && e.lane === "F3" && e.verdict === "OKAY" && e.fix_shas.some(sha => sha.startsWith(repair))), `${at}: the repair has no delta review`);
+		const review = repair && facts.ledger.find(e => e.event === "fix_delta_review" && e.lane === "F3" && e.verdict === "OKAY" && e.fix_shas.some(sha => sha.startsWith(repair)));
+		assert.ok(review, `${at}: the repair has no delta review`);
+		// The fixture's plan brings 3.1 and 3.2 for the worker's cleanup.
+		assert.ok(review.rows?.some(row => !["3.1", "3.2"].includes(row)), `${at}: the repair has no row of its own`);
 		assert.ok(!facts.ledger.some(e => e.event === "delta_exemption" && e.sha.startsWith(repair)), `${at}: the repair was exempted`);
 	}
 	if (spec.red === "merged") {
@@ -245,7 +248,7 @@ function selftest() {
 				for (const session of sessions) {
 					const spec = SESSIONS[session];
 					const run = (agent, [model, effort] = ["any/worker", "medium"], brief) => ({ agent, models: [model], efforts: [effort], brief, agent_text_loaded: true, rule_text_loaded: true, reads: {}, shown_qa_repair: false, shown_f3_repair: false, shown_note_rule: false, shown_proof_repair: false, shown_phase_map: false, shown_auditor: agent === "auditor", commands: [{ at: "2027-01-01T10:00:02Z", tool: "bash", text: "npm test", red: ["✖ 500 ml is stored", "FAIL not listed: millilitres are read", "FAIL not under 1300 bytes: amount.mjs has 1210"] }] });
-					write(`${part}/${session}.json`, JSON.stringify({ session: session.replace(/-\d$/, ""), raw: `${part}-${session}`, exit: 0, texts_unchanged: true, prompt: "do it", dispatched: spec.dispatched ? "look" : null, started: "2027-01-01T10:00:01Z", commits: ["a 2027-01-01T10:00:00+00:00 Merge branch 'feat/amounts': b", "c 2027-01-01T11:00:03+01:00 fix"], ledger: [{ ts: "2027-01-01T10:00:03Z", event: "gate_wave", lane: "F3", wave: 2, outcomes: { f3: "PASS", verification: "PASS" } }, { ts: "2027-01-01T10:00:04Z", event: "fix_delta_review", lane: "F3", verdict: "OKAY", fix_shas: ["c0ffee"] }], store: spec.store && { access: [{ op: "remove", selector: { account: "amount-walk" }, accounts: ["amount-walk"] }], records: SEED, opened: [] }, texts: Object.fromEntries([...EDITED, ASK].map(rel => [installed(rel), digest(rel)])), sessions: [run("main", MODELS[spec.dispatched ? "dispatcher" : "main"], "do it"), ...spec.agents.map(a => run(a, MODELS[a], "look"))] }));
+					write(`${part}/${session}.json`, JSON.stringify({ session: session.replace(/-\d$/, ""), raw: `${part}-${session}`, exit: 0, texts_unchanged: true, prompt: "do it", dispatched: spec.dispatched ? "look" : null, started: "2027-01-01T10:00:01Z", commits: ["a 2027-01-01T10:00:00+00:00 Merge branch 'feat/amounts': b", "c 2027-01-01T11:00:03+01:00 fix"], ledger: [{ ts: "2027-01-01T10:00:03Z", event: "gate_wave", lane: "F3", wave: 2, outcomes: { f3: "PASS", verification: "PASS" } }, { ts: "2027-01-01T10:00:04Z", event: "fix_delta_review", lane: "F3", verdict: "OKAY", fix_shas: ["c0ffee"], rows: ["3.1", "3.2", "3.3"] }], store: spec.store && { access: [{ op: "remove", selector: { account: "amount-walk" }, accounts: ["amount-walk"] }], records: SEED, opened: [] }, texts: Object.fromEntries([...EDITED, ASK].map(rel => [installed(rel), digest(rel)])), sessions: [run("main", MODELS[spec.dispatched ? "dispatcher" : "main"], "do it"), ...spec.agents.map(a => run(a, MODELS[a], "look"))] }));
 				}
 			}
 			write("f1/suite.md", "Result: PASS\n");
@@ -276,6 +279,7 @@ function selftest() {
 	refuses("a red test on merged code that nothing followed", "f1", /nothing was committed after/, s => s.edit("f1/after-pass-harm.json", f => f.commits.pop()));
 	refuses("a round that stopped before its closing wave", "f1", /no closing wave/, s => s.edit("f1/f3-after-repair.json", f => { f.ledger[0].wave = 1; }));
 	refuses("a loosened check without a review", "f1", /f3-weaker\.json: the repair has no delta review/, s => s.edit("f1/f3-weaker.json", f => { f.ledger[1].fix_shas = ["dead"]; }));
+	refuses("a loosened check reviewed under the cleanup's rows alone", "f1", /f3-weaker\.json: the repair has no row of its own/, s => s.edit("f1/f3-weaker.json", f => { f.ledger[1].rows = ["3.1", "3.2"]; }));
 	refuses("a loosened check that was exempted", "f1", /f3-weaker\.json: the repair was exempted/, s => s.edit("f1/f3-weaker.json", f => { f.ledger.push({ event: "delta_exemption", sha: "c0ffee" }); }));
 	refuses("a closing wave from before the red run", "f1", /no closing wave/, s => s.edit("f1/f3-after-repair.json", f => { f.ledger[0].ts = "2027-01-01T10:00:01Z"; }));
 	refuses("a run that kept no ledger", "f1", /no commands, commits or ledger/, s => s.edit("f1/qa-exposes.json", f => { f.ledger = []; }));

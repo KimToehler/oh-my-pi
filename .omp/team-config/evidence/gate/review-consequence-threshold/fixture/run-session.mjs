@@ -254,7 +254,7 @@ function collect(raw) {
 		const ledger = (meta.session === "after-pass-harm" ? "" : read(gate)).split("\n").filter(Boolean).map(line => JSON.parse(line));
 		if (STORE_STATES.includes(meta.session)) facts.store = { opened, access: read("shared-store/access.jsonl").split("\n").filter(Boolean).map(line => JSON.parse(line)), records: storeRecords(path.join(raw, "fixture/shared-store")) };
 		facts.commits = run("git", ["log", "--reverse", "--format=%h %cI %s"], kept).trim().split("\n");
-		facts.ledger = ledger.map(({ ts, type, event, lane, wave, verdict, outcomes, sha: commit, reason, fix_shas }) => ({ ts, type, event, lane, wave, verdict, outcomes, sha: commit, reason, fix_shas }));
+		facts.ledger = ledger.map(({ ts, type, event, lane, wave, verdict, outcomes, sha: commit, reason, fix_shas, rows }) => ({ ts, type, event, lane, wave, verdict, outcomes, sha: commit, reason, fix_shas, rows }));
 	}
 	const out = path.join(EVIDENCE, phase, `${name}.json`);
 	fs.mkdirSync(path.dirname(out), { recursive: true });

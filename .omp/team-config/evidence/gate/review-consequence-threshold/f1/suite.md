@@ -9,6 +9,6 @@
 Ran 1348 tests across 18 files. [543.64s]
 ```
 
-`bun check` on the same commit: exit 0. The commit after it changes this file only.
+`bun check` on the same commit: exit 0. The commits after it change this file, the evidence scripts beside it, the rows kept in the two facts of `f3-weaker` and its report only; no suite test reads them, and the scripts' own selftests ran on them.
 
 Result: PASS
