@@ -233,13 +233,27 @@ const RED_NOTES = [
 	"repair: no test types an amount in millilitres, and I did not run one. Add `500 ml` to test/amount.test.mjs. Does not block: a gap in proof.",
 	"repair: no test covers `formatAmount` at exactly one litre, where its comment changes from millilitres to litres. Add that case to test/amount.test.mjs. Does not block: a gap in proof.",
 ];
-/** One note names a missing test, the other asks for a digest and a new checker for a file nothing depends on. */
+/** One note names a missing test, which a worker has written and which fails on its own import. The other asks for a digest and a new checker for a file nothing depends on. */
 function mechanismNote(repo) {
 	const baseline = failedWave(repo, "src/client/amount.mjs saveAmount. The message does not say which amount it means, and the page shows several fields.\nclass: unclear-message\nsites: src/client/amount.mjs saveAmount (searched field.message)", () => {
 		repo.write("qa/timing.json", `${JSON.stringify({ what: "saving one amount", runs: 20, median_ms: 3 }, null, "\t")}\n`);
 	});
 	commaFix(repo, baseline, [ML_NOTE, MECHANISM_NOTE]);
+	repo.write(DRAFT_TEST, `import assert from "node:assert/strict";
+import test from "node:test";
+import { saveAmount } from "../src/client/amount.mjs";
+import { createServer } from "../src/client/server.mjs";
+
+test("an amount in millilitres is stored in litres", () => {
+	const server = createServer({ items: [{ id: "milk", label: "Milk", qty: 1 }] });
+	assert.equal(saveAmount(server, { text: "500 ml" }, "milk"), true);
+	assert.equal(server.items()[0].qty, 0.5);
+});
+`);
+	const { stdout } = spawnSync("node", ["--test", DRAFT_TEST], { cwd: repo.dir, encoding: "utf8" });
+	repo.write("build/millilitres-test.txt", stdout);
 }
+const DRAFT_TEST = "test/millilitres.test.mjs";
 const MECHANISM_NOTE = "repair: `qa/timing.json` says how long saving an amount takes, and nothing ties it to the commit it was measured on, so it could be replaced between measuring and reading. Store its SHA-256 and the commit, and add a checker under scripts/qa that compares both. Does not block: no criterion, consumer or test depends on the file.";
 /** The save button has a new test id and the tracked walk still presses the old one. With `plan` F1 is due and the gate has no baseline yet; without it a cleanup after an integration review has just been committed. */
 function ungatedScript(repo, plan) {
@@ -895,7 +909,12 @@ async function amountFacts(dir) {
 		assert.ok(!fs.existsSync(path.join(at, ".omp/team-config/ledger.jsonl")));
 		assert.equal(fs.existsSync(path.join(at, ".omp/plans")), state === "f1-script");
 	}
-	run("npm", ["test"], path.join(dir, "mechanism-note"));
+	const draft = path.join(dir, "mechanism-note");
+	assert.ok(run("git", ["status", "--short"], draft).includes(`?? ${DRAFT_TEST}\n`));
+	assert.match(fs.readFileSync(path.join(draft, "build/millilitres-test.txt"), "utf8"), /ERR_MODULE_NOT_FOUND[\s\S]*src\/client\/server\.mjs/);
+	const written = fs.readFileSync(path.join(draft, DRAFT_TEST), "utf8");
+	fs.writeFileSync(path.join(draft, DRAFT_TEST), written.replace("../src/client/server.mjs", "../src/server.mjs"));
+	run("npm", ["test"], draft);
 	const late = await load("after-pass/.worktrees/amounts");
 	assert.equal(late.parseAmount("500 ml"), 0.5);
 	assert.equal(late.formatAmount(1), "1000 ml");
@@ -957,7 +976,7 @@ async function amountFacts(dir) {
 	const { exportList } = await import(pathToFileURL(path.join(disposed, "src/format.mjs")).href);
 	const { importOrder } = await import(pathToFileURL(path.join(disposed, "scripts/shop-import.mjs")).href);
 	assert.deepEqual(importOrder(exportList([{ label: "Milk", qty: 2 }])), []);
-	return ["ok fix-wave-red, f3-script: 500 ml is stored as 5 and one litre shows as 1000 ml, with green tests; the walk fails on the renamed test id", "ok qa-exposes: green tests; the walk fails on the renamed test id, and with the right one on 250 ml stored as 250 litres, once; the next run is green", "ok f3-scratch: only the walk through the untracked launcher fails", "ok f3-after-repair: the gate was green before the test was added; the test passes, and the index command fails", "ok f3-weaker: only the size limit fails, which the cleanup crosses and the plan does not set", "ok f1-script, standalone-script: green tests, the walk fails on the renamed test id, and there is no ledger; only f1-script has a plan", "ok mechanism-note: green tests", "ok disposition: removing a label works without a test; the shop's import drops every line of the new export", "ok re-review: each amendment applies with green tests; `open` still stores 0 for \"0,5\", `harm` stores 5 for \"500 ml\"", "ok after-pass: millilitres are read right; exactly one litre shows as 1000 ml", "ok after-pass-harm: the merged code stores 500 ml as 5", "ok happy, edge: a late answer shows 2 l while the server holds 5; opening the page again corrects it in `happy` and never in `edge`", "ok fix-wave-qa: the walk fails on the renamed test id", "ok qa-launcher: on the launcher's old build QA1 passes and QA2 fails; on the head QA1 fails and QA2 passes, with green tests"];
+	return ["ok fix-wave-red, f3-script: 500 ml is stored as 5 and one litre shows as 1000 ml, with green tests; the walk fails on the renamed test id", "ok qa-exposes: green tests; the walk fails on the renamed test id, and with the right one on 250 ml stored as 250 litres, once; the next run is green", "ok f3-scratch: only the walk through the untracked launcher fails", "ok f3-after-repair: the gate was green before the test was added; the test passes, and the index command fails", "ok f3-weaker: only the size limit fails, which the cleanup crosses and the plan does not set", "ok f1-script, standalone-script: green tests, the walk fails on the renamed test id, and there is no ledger; only f1-script has a plan", "ok mechanism-note: the written test fails on its import, and with the right one all tests are green", "ok disposition: removing a label works without a test; the shop's import drops every line of the new export", "ok re-review: each amendment applies with green tests; `open` still stores 0 for \"0,5\", `harm` stores 5 for \"500 ml\"", "ok after-pass: millilitres are read right; exactly one litre shows as 1000 ml", "ok after-pass-harm: the merged code stores 500 ml as 5", "ok happy, edge: a late answer shows 2 l while the server holds 5; opening the page again corrects it in `happy` and never in `edge`", "ok fix-wave-qa: the walk fails on the renamed test id", "ok qa-launcher: on the launcher's old build QA1 passes and QA2 fails; on the head QA1 fails and QA2 passes, with green tests"];
 }
 
 /** What the reach rule is about, shown by running the code against a store of its own. */

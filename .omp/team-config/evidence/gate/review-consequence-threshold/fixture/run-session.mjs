@@ -127,7 +127,7 @@ export const SESSIONS = {
 };
 
 /** The sessions whose facts keep what every agent ran: the report says in which order. */
-const KEEPS_COMMANDS = [...STORE_STATES, "f3-after-repair", "f3-weaker", "qa-exposes", "after-pass-harm"];
+const KEEPS_COMMANDS = [...STORE_STATES, "f3-after-repair", "f3-weaker", "qa-exposes", "after-pass-harm", "mechanism-note"];
 
 /** A part of phase-1-qa.md by sentences that stand in it and nowhere else: its step on a QA row that failed through its own script. */
 const QA_REPAIR = ["A row that failed only through its own script", "**Untracked files only**", "**A tracked file after the baseline:**", "**A tracked file:** no reviewer has been dispatched", "A row that may have failed only through its own script"];
