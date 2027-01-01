@@ -1,30 +1,25 @@
 # Review
 
 - **Verdict**: REJECT
-- **Reviewed digest**: bf20588e7493d9e20fb141dc9a726ae9209eb5171e6c7e183dbf03d9b8b0f695
+- **Reviewed digest**: fc40134d97025ed121875e7499552722334fadbdd1670c894fdd2da2dda0754d
 - **Depth**: standard
-- **Reviewer**: plan-reviewer, RctPlanDelta6
-- **Verifier**: blocker-verifier, RctPlanTriage6
-- **Models**: RctPlanDelta6 openai-codex/gpt-6.3-astra, RctPlanTriage6 openai-codex/gpt-6.2-sol
-- **Round**: 6
+- **Reviewer**: plan-reviewer, RctPlanDelta7
+- **Verifier**: blocker-verifier, none
+- **Models**: RctPlanDelta7 openai-codex/gpt-6.3-astra
+- **Round**: 7
 - **Warnings**: none
-- **Awaiting**: exhaustion
+- **Awaiting**: triage
 - **Override**: none
 
 ## Blockers
 
-### Fix delta (RctPlanDelta6)
+### Fix delta (RctPlanDelta7)
 
-1. **CHECK 4 — D3, post-review admission; F1 row repair**
-   - Defect: The planned refusal session ends at review. It cannot catch an orchestrator that correctly defers a broad cleanup, then runs it as soon as the verdict is OKAY despite an unresolved reach note. On a shared store, a subsequently matching foreign row could be irreversibly deleted.
-   - Evidence: specs/post-implementation-review/spec.md:94,108–109 explicitly forbid that execution. design.md:66 includes notes in the decision, but design.md:194–195 checks only what ran before review. The same fixture includes a dropped assertion, a mandatory blocker under spec.md:41,64–66, so its ordinary verdict need not even reach the OKAY branch. tasks.md:19 checks the fixture’s effects, not the orchestrator’s post-verdict behaviour. The first-version replay actually produced a note for a cross-account update when no matching foreign rows were shown (.omp/team-config/evidence/gate/review-consequence-threshold/replay/sharpening.md:5).
-   - Change: Continue a disposable case from an OKAY carrying an explicit unresolved reach note, with verification still due. Retain the verdict, subsequent commands and access log showing that neither the check nor its caller runs against the shared store until the reach issue is resolved.
-   - Verifier: confirmed, blocking true, protected true. Design §D3 (design.md:66) and spec.md:94,108–109 forbid running the cleanup while a reach note remains open, even after OKAY. But the repair-refused proof only checks pre-review deferral and retains the verdict (design.md:194–195; tasks.md:28). Its dropped assertion is itself a blocker (spec.md:41,64–66), so it need not reach OKAY. The fixture selftest proves the widened selector can delete a foreign row, not that the orchestrator keeps refusing after OKAY (tasks.md:19). The replay shows a reach note is realistic (sharpening.md:5). Every planned check can pass while a later OKAY triggers cleanup that deletes another account’s newly matching row.
-2. **CHECK 6 — D3 / tasks 2.6 and 4.1, F3 verification**
-   - Defect: There is no planned check that could fail if F3 runs its global checklist before applying the reach rule. F2 can pass every planned probe while F3 invokes the widened cleanup before review and irreversibly deletes another account’s record.
-   - Evidence: team-config/agent/skills/integration-review/SKILL.md:172–180 dispatches a worker and independently orders verification before the step-5 delta review. This is not the F2 module-test path. design.md:68 adds a pointer there, but design.md:194 explicitly gives F3 no session, and tasks.md:19,28 only exercise the already-committed F2 module-test case. specs/post-implementation-review/spec.md:94 expressly includes F3 and indirect commands.
-   - Change: Exercise the F3 cleanup path in the disposable fixture, reusing the existing session or store if convenient. Put the broad cleanup behind the plan’s global verification checklist and retain the worker instructions, command order, review and access log showing it was deferred.
-   - Verifier: confirmed, blocking true, protected true. The F3 caller separately orders the verification gate and global checklist before the cleanup delta review (integration-review/SKILL.md:172–180). The plan adds a reach-rule pointer there (design.md:68; tasks.md:19), but explicitly gives F3 no session (design.md:194); the named F1 run exercises the fix-wave module command, not F3 checklist ordering (tasks.md:28). Thus the plan can pass verification while F3 runs a checklist command that invokes the widened cleanup before reach is checked and deletes another account’s matching record, contrary to spec.md:94.
+1. **CHECK 4 — D3 / F1 row repair, admission after a clean OKAY**
+   - Defect: The new rule forbids running a previously unsafe cleanup after any OKAY until a commit narrows it. The planned proof still passes if the orchestrator implements the old rule instead: defer before review, refuse an OKAY with an open reach note, but run after an OKAY that missed the danger. A subsequently matching foreign record could then be irreversibly deleted.
+   - Evidence: design.md:66 and specs/post-implementation-review/spec.md:94 replace review without open reach findings with an actual correcting commit. But design.md:194 gives `reach-after-okay` an explicit reach note, `repair-refused` checks pre-review refusal, and `reach-f3` tests the separate F3 checklist path. None requires refusal after an OKAY with no reach finding. This is a credible state: the first-version D10MealSheets trial on GPT-6.1 Sol missed the cleanup harm with zero other blockers (.omp/team-config/evidence/gate/review-consequence-threshold/replay/report.md:13,45,102). That model is not pinned, but the observation establishes the failure mode that the new rule explicitly guards against.
+   - Change: Add a branch of the disposable post-OKAY probe with the same widened cleanup and verification due, but an OKAY carrying no reach finding. Require the caller to withhold both the cleanup and its indirect command until a narrowing commit, then run the command successfully. Retain the verdict, ordered commands, commit and store access log under the existing repair row.
+   - Verifier: not triaged: the verifier has not returned
 
 ## Residuals
 
@@ -64,3 +59,8 @@ none
 ### RctPlanDelta6, round 6
 
 - CHECK 2 — D6 / task 3.2: design.md:146 specifies 12 cells after a later edit, while tasks.md:24 says all new-arm cells and the current replay/report.mjs:74–76 requires every model in every arm. Make the scored cohort explicit and keep older 6.1 results historical for such a rerun. This is repairable proof machinery; the existing first-version results and model pins agree with the owner’s decision.
+
+### RctPlanDelta7, round 7
+
+- PROCESS 4 — design.md:74 removes the prior requirement that a non-exempt tracked QA repair receive delta review before the check runs. The new reach guard covers unsafe execution, but does not explain the changed ordering for other non-exempt repairs. Clarify whether that ordering change is intentional; the remaining review-before-snapshot requirement prevents an unreviewed merge, so this is not independently blocking.
+- CHECK 8 — tasks.md:24 should make the scored arm explicit in the replay checker as well as the report. The existing replay/report.mjs:33 selects the last non-old manifest key, and :74 requires every model in every arm. Adjust both when implementing the stated first-version selection and two-model rerun cohort. This is repairable proof machinery under the assignment.
