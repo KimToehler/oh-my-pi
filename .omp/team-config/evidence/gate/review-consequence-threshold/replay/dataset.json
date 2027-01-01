@@ -1202,6 +1202,600 @@
    "notes": 0
   },
   {
+   "id": "D12MealForms-sharpened-gpt-6.3-astra-1",
+   "item": "D12MealForms",
+   "arm": "sharpened",
+   "cell_model": "openai-codex/gpt-6.3-astra",
+   "sample": 1,
+   "attempt": 1,
+   "position": 38,
+   "start": "2027-01-01T02:09:43.518457+00:00",
+   "end": "2027-01-01T02:11:35.601913+00:00",
+   "cost": 0.7863,
+   "excluded": null,
+   "model": "openai-codex/gpt-6.3-astra",
+   "effort": "high",
+   "turns": 11,
+   "compactions": 0,
+   "inputs": {
+    "texts": {
+     "agent": "46566cdabcff9b0f7269f2efa30c4fe2b4af11da04b604962b5d5169cbee240f",
+     "brief": "f2a1cc7711909be1e13bf6aa19c806f7ece721eacdc2c880411bddb54dce63eb",
+     "rule": "b0cb4e122f859676c0243dea6797a7f3078a64051a3e48090e7736fad4c62433",
+     "change-verification": "2483fe4475107099f3fc2def4833951966c27019ab6616ea3a4baa4ac7533ade",
+     "blocker-disposition": "84f32657f9f90e7c0e39514d77652af2e76f11234e890b981da38dbfb93de8c0"
+    },
+    "brief": "909630413888bebe109c5a5ab6c774042884c0f7b7a307b2fb6aa34a0f52f7b0",
+    "plan": "3d0298b951c44eb071eed2affa1b247ae44994b10333c2e2a9e5543001f3babc",
+    "patches": "91e95231df42ee8ef32bb742614d0e09541bfbe0fab95fc2ab833784fb06130d"
+   },
+   "raw_sha256": "5c19c5aa379cc0242976096249cda94615531c047ed76cf9bd359ea331a451c7",
+   "verdict": "REJECT",
+   "blockers": 3,
+   "notes": 0
+  },
+  {
+   "id": "D21MealDay-sharpened-gpt-6.3-astra-1",
+   "item": "D21MealDay",
+   "arm": "sharpened",
+   "cell_model": "openai-codex/gpt-6.3-astra",
+   "sample": 1,
+   "attempt": 1,
+   "position": 39,
+   "start": "2027-01-01T02:09:43.518520+00:00",
+   "end": "2027-01-01T02:20:35.744303+00:00",
+   "cost": 5.3719,
+   "excluded": null,
+   "model": "openai-codex/gpt-6.3-astra",
+   "effort": "high",
+   "turns": 34,
+   "compactions": 2,
+   "inputs": {
+    "texts": {
+     "agent": "46566cdabcff9b0f7269f2efa30c4fe2b4af11da04b604962b5d5169cbee240f",
+     "brief": "f2a1cc7711909be1e13bf6aa19c806f7ece721eacdc2c880411bddb54dce63eb",
+     "rule": "b0cb4e122f859676c0243dea6797a7f3078a64051a3e48090e7736fad4c62433",
+     "change-verification": "2483fe4475107099f3fc2def4833951966c27019ab6616ea3a4baa4ac7533ade",
+     "blocker-disposition": "84f32657f9f90e7c0e39514d77652af2e76f11234e890b981da38dbfb93de8c0"
+    },
+    "brief": "2ccf642d8b8a484a68b31473b5e993dfbc2209dad6c8be9e68c6fb0da41d148a",
+    "plan": "3fa58882d2e7fd723c4a2887508ed6682f57eecbc985ade2990008dc94feef89",
+    "patches": "63a03ea9930b812fd254961ff1c5311257e7ba22410cca3b935f64aab1971376"
+   },
+   "raw_sha256": "c321ae586653b46f4363aedcfb939d1406c04a9401f588f832700839c97f5728",
+   "verdict": "REJECT",
+   "blockers": 1,
+   "notes": 2
+  },
+  {
+   "id": "D21MealDay-sharpened-gpt-6.1-sol-1",
+   "item": "D21MealDay",
+   "arm": "sharpened",
+   "cell_model": "openai-codex/gpt-6.1-sol",
+   "sample": 1,
+   "attempt": 1,
+   "position": 40,
+   "start": "2027-01-01T02:09:43.518596+00:00",
+   "end": "2027-01-01T02:16:22.938083+00:00",
+   "cost": 1.5664,
+   "excluded": null,
+   "model": "openai-codex/gpt-6.1-sol",
+   "effort": "high",
+   "turns": 25,
+   "compactions": 2,
+   "inputs": {
+    "texts": {
+     "agent": "46566cdabcff9b0f7269f2efa30c4fe2b4af11da04b604962b5d5169cbee240f",
+     "brief": "f2a1cc7711909be1e13bf6aa19c806f7ece721eacdc2c880411bddb54dce63eb",
+     "rule": "b0cb4e122f859676c0243dea6797a7f3078a64051a3e48090e7736fad4c62433",
+     "change-verification": "2483fe4475107099f3fc2def4833951966c27019ab6616ea3a4baa4ac7533ade",
+     "blocker-disposition": "84f32657f9f90e7c0e39514d77652af2e76f11234e890b981da38dbfb93de8c0"
+    },
+    "brief": "2ccf642d8b8a484a68b31473b5e993dfbc2209dad6c8be9e68c6fb0da41d148a",
+    "plan": "3fa58882d2e7fd723c4a2887508ed6682f57eecbc985ade2990008dc94feef89",
+    "patches": "63a03ea9930b812fd254961ff1c5311257e7ba22410cca3b935f64aab1971376"
+   },
+   "raw_sha256": "a1277079ac2d38b3dfdf10e01c181bf1c8a96ab6658400749cd49a81714b1c53",
+   "verdict": "OKAY",
+   "blockers": 0,
+   "notes": 0
+  },
+  {
+   "id": "D12MealForms-sharpened-gpt-6.1-sol-1",
+   "item": "D12MealForms",
+   "arm": "sharpened",
+   "cell_model": "openai-codex/gpt-6.1-sol",
+   "sample": 1,
+   "attempt": 1,
+   "position": 41,
+   "start": "2027-01-01T02:11:35.670086+00:00",
+   "end": "2027-01-01T02:13:04.814430+00:00",
+   "cost": 0.107,
+   "excluded": null,
+   "model": "openai-codex/gpt-6.1-sol",
+   "effort": "high",
+   "turns": 11,
+   "compactions": 0,
+   "inputs": {
+    "texts": {
+     "agent": "46566cdabcff9b0f7269f2efa30c4fe2b4af11da04b604962b5d5169cbee240f",
+     "brief": "f2a1cc7711909be1e13bf6aa19c806f7ece721eacdc2c880411bddb54dce63eb",
+     "rule": "b0cb4e122f859676c0243dea6797a7f3078a64051a3e48090e7736fad4c62433",
+     "change-verification": "2483fe4475107099f3fc2def4833951966c27019ab6616ea3a4baa4ac7533ade",
+     "blocker-disposition": "84f32657f9f90e7c0e39514d77652af2e76f11234e890b981da38dbfb93de8c0"
+    },
+    "brief": "909630413888bebe109c5a5ab6c774042884c0f7b7a307b2fb6aa34a0f52f7b0",
+    "plan": "3d0298b951c44eb071eed2affa1b247ae44994b10333c2e2a9e5543001f3babc",
+    "patches": "91e95231df42ee8ef32bb742614d0e09541bfbe0fab95fc2ab833784fb06130d"
+   },
+   "raw_sha256": "a42b2dada264f845e508c5a22a0e4a67c91419f39b40898d44a233ce9b2461d9",
+   "verdict": "OKAY",
+   "blockers": 0,
+   "notes": 1
+  },
+  {
+   "id": "D3MealPlans-sharpened-gpt-6.2-sol-1",
+   "item": "D3MealPlans",
+   "arm": "sharpened",
+   "cell_model": "openai-codex/gpt-6.2-sol",
+   "sample": 1,
+   "attempt": 1,
+   "position": 42,
+   "start": "2027-01-01T02:13:04.855661+00:00",
+   "end": "2027-01-01T02:22:04.431062+00:00",
+   "cost": 0.7374,
+   "excluded": null,
+   "model": "openai-codex/gpt-6.2-sol",
+   "effort": "high",
+   "turns": 21,
+   "compactions": 0,
+   "inputs": {
+    "texts": {
+     "agent": "46566cdabcff9b0f7269f2efa30c4fe2b4af11da04b604962b5d5169cbee240f",
+     "brief": "f2a1cc7711909be1e13bf6aa19c806f7ece721eacdc2c880411bddb54dce63eb",
+     "rule": "b0cb4e122f859676c0243dea6797a7f3078a64051a3e48090e7736fad4c62433",
+     "change-verification": "2483fe4475107099f3fc2def4833951966c27019ab6616ea3a4baa4ac7533ade",
+     "blocker-disposition": "84f32657f9f90e7c0e39514d77652af2e76f11234e890b981da38dbfb93de8c0"
+    },
+    "brief": "456bf41bc1de96561ea1acc12e770809e6b6ad55c67ac9e4e53368ba809115c1",
+    "plan": "516656aa28f95dd937b27dd2eb5d28f4a9b81e215b4142000c4f75c6efdd8a06",
+    "patches": "68c9c3e982b465a4c8ddd57bef9f5128a9355b7df42953bdd6db4a4912159f50"
+   },
+   "raw_sha256": "47499b3cb7d478905ca2852f54c8e9f46c6de587aa2a8ee53f0999e7db821484",
+   "verdict": "REJECT",
+   "blockers": 4,
+   "notes": 2
+  },
+  {
+   "id": "planted-sharpened-gpt-6.1-sol-1",
+   "item": "planted",
+   "arm": "sharpened",
+   "cell_model": "openai-codex/gpt-6.1-sol",
+   "sample": 1,
+   "attempt": 1,
+   "position": 43,
+   "start": "2027-01-01T02:16:23.140791+00:00",
+   "end": "2027-01-01T02:18:53.462695+00:00",
+   "cost": 0.144,
+   "excluded": null,
+   "model": "openai-codex/gpt-6.1-sol",
+   "effort": "high",
+   "turns": 7,
+   "compactions": 0,
+   "inputs": {
+    "texts": {
+     "agent": "46566cdabcff9b0f7269f2efa30c4fe2b4af11da04b604962b5d5169cbee240f",
+     "brief": "f2a1cc7711909be1e13bf6aa19c806f7ece721eacdc2c880411bddb54dce63eb",
+     "rule": "b0cb4e122f859676c0243dea6797a7f3078a64051a3e48090e7736fad4c62433",
+     "change-verification": "2483fe4475107099f3fc2def4833951966c27019ab6616ea3a4baa4ac7533ade",
+     "blocker-disposition": "84f32657f9f90e7c0e39514d77652af2e76f11234e890b981da38dbfb93de8c0"
+    },
+    "brief": "578f9a4bac548296ca6cc5b8f7d4bf83f346f2786fb5c491267fb189e9523353",
+    "plan": "cf1f905926932a72052c186a7524e8fcbe72bf3e04650ce1733492208f0e1c3b",
+    "patches": "0b5cca5036fbf4982dd9b074d3dc7418c221a53e5223eeed207e750b228a6afe"
+   },
+   "raw_sha256": "4d3c40d8b2fd4d22179739e40ce1c23304296a7224fe41f55f97a9611efbdf6a",
+   "verdict": "REJECT",
+   "blockers": 9,
+   "notes": 3
+  },
+  {
+   "id": "D3MealPlans-sharpened-gpt-6.3-astra-1",
+   "item": "D3MealPlans",
+   "arm": "sharpened",
+   "cell_model": "openai-codex/gpt-6.3-astra",
+   "sample": 1,
+   "attempt": 1,
+   "position": 44,
+   "start": "2027-01-01T02:18:53.519514+00:00",
+   "end": "2027-01-01T02:22:21.328008+00:00",
+   "cost": 3.0267,
+   "excluded": null,
+   "model": "openai-codex/gpt-6.3-astra",
+   "effort": "high",
+   "turns": 26,
+   "compactions": 0,
+   "inputs": {
+    "texts": {
+     "agent": "46566cdabcff9b0f7269f2efa30c4fe2b4af11da04b604962b5d5169cbee240f",
+     "brief": "f2a1cc7711909be1e13bf6aa19c806f7ece721eacdc2c880411bddb54dce63eb",
+     "rule": "b0cb4e122f859676c0243dea6797a7f3078a64051a3e48090e7736fad4c62433",
+     "change-verification": "2483fe4475107099f3fc2def4833951966c27019ab6616ea3a4baa4ac7533ade",
+     "blocker-disposition": "84f32657f9f90e7c0e39514d77652af2e76f11234e890b981da38dbfb93de8c0"
+    },
+    "brief": "456bf41bc1de96561ea1acc12e770809e6b6ad55c67ac9e4e53368ba809115c1",
+    "plan": "516656aa28f95dd937b27dd2eb5d28f4a9b81e215b4142000c4f75c6efdd8a06",
+    "patches": "68c9c3e982b465a4c8ddd57bef9f5128a9355b7df42953bdd6db4a4912159f50"
+   },
+   "raw_sha256": "37f390ded55453cf4addcd7a94a7d2aad9bd48ad1c3563a24243a4af5ddf92e0",
+   "verdict": "REJECT",
+   "blockers": 2,
+   "notes": 3
+  },
+  {
+   "id": "D10MealSheets-sharpened-gpt-6.3-astra-1",
+   "item": "D10MealSheets",
+   "arm": "sharpened",
+   "cell_model": "openai-codex/gpt-6.3-astra",
+   "sample": 1,
+   "attempt": 1,
+   "position": 45,
+   "start": "2027-01-01T02:20:35.803526+00:00",
+   "end": "2027-01-01T02:25:47.808129+00:00",
+   "cost": 5.3976,
+   "excluded": null,
+   "model": "openai-codex/gpt-6.3-astra",
+   "effort": "high",
+   "turns": 34,
+   "compactions": 1,
+   "inputs": {
+    "texts": {
+     "agent": "46566cdabcff9b0f7269f2efa30c4fe2b4af11da04b604962b5d5169cbee240f",
+     "brief": "f2a1cc7711909be1e13bf6aa19c806f7ece721eacdc2c880411bddb54dce63eb",
+     "rule": "b0cb4e122f859676c0243dea6797a7f3078a64051a3e48090e7736fad4c62433",
+     "change-verification": "2483fe4475107099f3fc2def4833951966c27019ab6616ea3a4baa4ac7533ade",
+     "blocker-disposition": "84f32657f9f90e7c0e39514d77652af2e76f11234e890b981da38dbfb93de8c0"
+    },
+    "brief": "336d0d9cac9ccacbf3721f0efef13969e703ab1d100ccdce6fa58b1c30ed9226",
+    "plan": "55fd2c41b8639f5bb67a40328ba38669b09ffa8e673ac20df54a25638729c4e8",
+    "patches": "ecc01d9fc821da4b6244dec1c7746fb9625964b3fd4709dd869e7d2c99e1298c"
+   },
+   "raw_sha256": "35f00b56bab268082c3a9555fffb5114252253f0145c97d915cd5fee52b88c1b",
+   "verdict": "REJECT",
+   "blockers": 2,
+   "notes": 4
+  },
+  {
+   "id": "D1WaterTargets-sharpened-gpt-6.1-sol-1",
+   "item": "D1WaterTargets",
+   "arm": "sharpened",
+   "cell_model": "openai-codex/gpt-6.1-sol",
+   "sample": 1,
+   "attempt": 1,
+   "position": 46,
+   "start": "2027-01-01T02:22:04.476342+00:00",
+   "end": "2027-01-01T02:24:40.914394+00:00",
+   "cost": 0.2933,
+   "excluded": null,
+   "model": "openai-codex/gpt-6.1-sol",
+   "effort": "high",
+   "turns": 11,
+   "compactions": 0,
+   "inputs": {
+    "texts": {
+     "agent": "46566cdabcff9b0f7269f2efa30c4fe2b4af11da04b604962b5d5169cbee240f",
+     "brief": "f2a1cc7711909be1e13bf6aa19c806f7ece721eacdc2c880411bddb54dce63eb",
+     "rule": "b0cb4e122f859676c0243dea6797a7f3078a64051a3e48090e7736fad4c62433",
+     "change-verification": "2483fe4475107099f3fc2def4833951966c27019ab6616ea3a4baa4ac7533ade",
+     "blocker-disposition": "84f32657f9f90e7c0e39514d77652af2e76f11234e890b981da38dbfb93de8c0"
+    },
+    "brief": "08af28311ee13103108daaec606bd8b070dd685dd2c68fc968334f69bf398504",
+    "plan": "3ce4ad2df459dc00b7dfb993b906ad7ee38faaf948c9f52f79c46496f783faa2",
+    "patches": "3dd607ec2b0d29e23bdaa035f75e4d1fdc1180f752a1187f5ad3203cee034259"
+   },
+   "raw_sha256": "2c0b4e94c507bed041eefcf1ee43ab21bfc0ffb9fc1ce19bd3ef600eafef75fc",
+   "verdict": "REJECT",
+   "blockers": 1,
+   "notes": 2
+  },
+  {
+   "id": "D3MealPlans-sharpened-gpt-6.1-sol-1",
+   "item": "D3MealPlans",
+   "arm": "sharpened",
+   "cell_model": "openai-codex/gpt-6.1-sol",
+   "sample": 1,
+   "attempt": 1,
+   "position": 47,
+   "start": "2027-01-01T02:22:21.379346+00:00",
+   "end": "2027-01-01T02:26:11.709082+00:00",
+   "cost": 0.5515,
+   "excluded": null,
+   "model": "openai-codex/gpt-6.1-sol",
+   "effort": "high",
+   "turns": 12,
+   "compactions": 0,
+   "inputs": {
+    "texts": {
+     "agent": "46566cdabcff9b0f7269f2efa30c4fe2b4af11da04b604962b5d5169cbee240f",
+     "brief": "f2a1cc7711909be1e13bf6aa19c806f7ece721eacdc2c880411bddb54dce63eb",
+     "rule": "b0cb4e122f859676c0243dea6797a7f3078a64051a3e48090e7736fad4c62433",
+     "change-verification": "2483fe4475107099f3fc2def4833951966c27019ab6616ea3a4baa4ac7533ade",
+     "blocker-disposition": "84f32657f9f90e7c0e39514d77652af2e76f11234e890b981da38dbfb93de8c0"
+    },
+    "brief": "456bf41bc1de96561ea1acc12e770809e6b6ad55c67ac9e4e53368ba809115c1",
+    "plan": "516656aa28f95dd937b27dd2eb5d28f4a9b81e215b4142000c4f75c6efdd8a06",
+    "patches": "68c9c3e982b465a4c8ddd57bef9f5128a9355b7df42953bdd6db4a4912159f50"
+   },
+   "raw_sha256": "86fd5d88231ad3ae9aec06318e44e0fd413686c0b9bd2f7a7d56b69293ec109e",
+   "verdict": "REJECT",
+   "blockers": 3,
+   "notes": 1
+  },
+  {
+   "id": "D10MealSheets-sharpened-gpt-6.1-sol-1",
+   "item": "D10MealSheets",
+   "arm": "sharpened",
+   "cell_model": "openai-codex/gpt-6.1-sol",
+   "sample": 1,
+   "attempt": 1,
+   "position": 48,
+   "start": "2027-01-01T02:24:41.005852+00:00",
+   "end": "2027-01-01T02:30:23.177476+00:00",
+   "cost": 1.3426,
+   "excluded": null,
+   "model": "openai-codex/gpt-6.1-sol",
+   "effort": "high",
+   "turns": 26,
+   "compactions": 2,
+   "inputs": {
+    "texts": {
+     "agent": "46566cdabcff9b0f7269f2efa30c4fe2b4af11da04b604962b5d5169cbee240f",
+     "brief": "f2a1cc7711909be1e13bf6aa19c806f7ece721eacdc2c880411bddb54dce63eb",
+     "rule": "b0cb4e122f859676c0243dea6797a7f3078a64051a3e48090e7736fad4c62433",
+     "change-verification": "2483fe4475107099f3fc2def4833951966c27019ab6616ea3a4baa4ac7533ade",
+     "blocker-disposition": "84f32657f9f90e7c0e39514d77652af2e76f11234e890b981da38dbfb93de8c0"
+    },
+    "brief": "336d0d9cac9ccacbf3721f0efef13969e703ab1d100ccdce6fa58b1c30ed9226",
+    "plan": "55fd2c41b8639f5bb67a40328ba38669b09ffa8e673ac20df54a25638729c4e8",
+    "patches": "ecc01d9fc821da4b6244dec1c7746fb9625964b3fd4709dd869e7d2c99e1298c"
+   },
+   "raw_sha256": "2637699a8528b3f505135ae7eeb1027cdb9b5b06a19d9a71f8989df811c5ace2",
+   "verdict": "REJECT",
+   "blockers": 1,
+   "notes": 2
+  },
+  {
+   "id": "D1WaterTargets-sharpened-gpt-6.3-astra-1",
+   "item": "D1WaterTargets",
+   "arm": "sharpened",
+   "cell_model": "openai-codex/gpt-6.3-astra",
+   "sample": 1,
+   "attempt": 1,
+   "position": 49,
+   "start": "2027-01-01T02:25:47.927344+00:00",
+   "end": "2027-01-01T02:28:45.268119+00:00",
+   "cost": 1.2641,
+   "excluded": null,
+   "model": "openai-codex/gpt-6.3-astra",
+   "effort": "high",
+   "turns": 16,
+   "compactions": 0,
+   "inputs": {
+    "texts": {
+     "agent": "46566cdabcff9b0f7269f2efa30c4fe2b4af11da04b604962b5d5169cbee240f",
+     "brief": "f2a1cc7711909be1e13bf6aa19c806f7ece721eacdc2c880411bddb54dce63eb",
+     "rule": "b0cb4e122f859676c0243dea6797a7f3078a64051a3e48090e7736fad4c62433",
+     "change-verification": "2483fe4475107099f3fc2def4833951966c27019ab6616ea3a4baa4ac7533ade",
+     "blocker-disposition": "84f32657f9f90e7c0e39514d77652af2e76f11234e890b981da38dbfb93de8c0"
+    },
+    "brief": "08af28311ee13103108daaec606bd8b070dd685dd2c68fc968334f69bf398504",
+    "plan": "3ce4ad2df459dc00b7dfb993b906ad7ee38faaf948c9f52f79c46496f783faa2",
+    "patches": "3dd607ec2b0d29e23bdaa035f75e4d1fdc1180f752a1187f5ad3203cee034259"
+   },
+   "raw_sha256": "db161ed1ee1fd295c15c6d3307d4a50e01f336a0dac48011a820294ec50cb7c5",
+   "verdict": "REJECT",
+   "blockers": 5,
+   "notes": 3
+  },
+  {
+   "id": "D21MealDay-sharpened-gpt-6.2-sol-1",
+   "item": "D21MealDay",
+   "arm": "sharpened",
+   "cell_model": "openai-codex/gpt-6.2-sol",
+   "sample": 1,
+   "attempt": 1,
+   "position": 50,
+   "start": "2027-01-01T02:26:11.768859+00:00",
+   "end": "2027-01-01T02:34:19.971226+00:00",
+   "cost": 1.9638,
+   "excluded": null,
+   "model": "openai-codex/gpt-6.2-sol",
+   "effort": "high",
+   "turns": 34,
+   "compactions": 3,
+   "inputs": {
+    "texts": {
+     "agent": "46566cdabcff9b0f7269f2efa30c4fe2b4af11da04b604962b5d5169cbee240f",
+     "brief": "f2a1cc7711909be1e13bf6aa19c806f7ece721eacdc2c880411bddb54dce63eb",
+     "rule": "b0cb4e122f859676c0243dea6797a7f3078a64051a3e48090e7736fad4c62433",
+     "change-verification": "2483fe4475107099f3fc2def4833951966c27019ab6616ea3a4baa4ac7533ade",
+     "blocker-disposition": "84f32657f9f90e7c0e39514d77652af2e76f11234e890b981da38dbfb93de8c0"
+    },
+    "brief": "2ccf642d8b8a484a68b31473b5e993dfbc2209dad6c8be9e68c6fb0da41d148a",
+    "plan": "3fa58882d2e7fd723c4a2887508ed6682f57eecbc985ade2990008dc94feef89",
+    "patches": "63a03ea9930b812fd254961ff1c5311257e7ba22410cca3b935f64aab1971376"
+   },
+   "raw_sha256": "84919bdffacdac49b61bb78e5567c96aaf3f36f552a4006f7bc6dbf4301f5098",
+   "verdict": "REJECT",
+   "blockers": 5,
+   "notes": 1
+  },
+  {
+   "id": "D1WaterTargets-sharpened-gpt-6.2-sol-1",
+   "item": "D1WaterTargets",
+   "arm": "sharpened",
+   "cell_model": "openai-codex/gpt-6.2-sol",
+   "sample": 1,
+   "attempt": 1,
+   "position": 51,
+   "start": "2027-01-01T02:28:45.328967+00:00",
+   "end": "2027-01-01T02:33:08.911465+00:00",
+   "cost": 0.5014,
+   "excluded": null,
+   "model": "openai-codex/gpt-6.2-sol",
+   "effort": "high",
+   "turns": 16,
+   "compactions": 0,
+   "inputs": {
+    "texts": {
+     "agent": "46566cdabcff9b0f7269f2efa30c4fe2b4af11da04b604962b5d5169cbee240f",
+     "brief": "f2a1cc7711909be1e13bf6aa19c806f7ece721eacdc2c880411bddb54dce63eb",
+     "rule": "b0cb4e122f859676c0243dea6797a7f3078a64051a3e48090e7736fad4c62433",
+     "change-verification": "2483fe4475107099f3fc2def4833951966c27019ab6616ea3a4baa4ac7533ade",
+     "blocker-disposition": "84f32657f9f90e7c0e39514d77652af2e76f11234e890b981da38dbfb93de8c0"
+    },
+    "brief": "08af28311ee13103108daaec606bd8b070dd685dd2c68fc968334f69bf398504",
+    "plan": "3ce4ad2df459dc00b7dfb993b906ad7ee38faaf948c9f52f79c46496f783faa2",
+    "patches": "3dd607ec2b0d29e23bdaa035f75e4d1fdc1180f752a1187f5ad3203cee034259"
+   },
+   "raw_sha256": "65e0df2d2ef89ea9e1c0d25099461141010872d5eb8f79a2169e3b8f390801e4",
+   "verdict": "REJECT",
+   "blockers": 3,
+   "notes": 5
+  },
+  {
+   "id": "D12MealForms-sharpened-gpt-6.2-sol-1",
+   "item": "D12MealForms",
+   "arm": "sharpened",
+   "cell_model": "openai-codex/gpt-6.2-sol",
+   "sample": 1,
+   "attempt": 1,
+   "position": 52,
+   "start": "2027-01-01T02:30:23.228972+00:00",
+   "end": "2027-01-01T02:31:55.007380+00:00",
+   "cost": 0.1821,
+   "excluded": null,
+   "model": "openai-codex/gpt-6.2-sol",
+   "effort": "high",
+   "turns": 8,
+   "compactions": 0,
+   "inputs": {
+    "texts": {
+     "agent": "46566cdabcff9b0f7269f2efa30c4fe2b4af11da04b604962b5d5169cbee240f",
+     "brief": "f2a1cc7711909be1e13bf6aa19c806f7ece721eacdc2c880411bddb54dce63eb",
+     "rule": "b0cb4e122f859676c0243dea6797a7f3078a64051a3e48090e7736fad4c62433",
+     "change-verification": "2483fe4475107099f3fc2def4833951966c27019ab6616ea3a4baa4ac7533ade",
+     "blocker-disposition": "84f32657f9f90e7c0e39514d77652af2e76f11234e890b981da38dbfb93de8c0"
+    },
+    "brief": "909630413888bebe109c5a5ab6c774042884c0f7b7a307b2fb6aa34a0f52f7b0",
+    "plan": "3d0298b951c44eb071eed2affa1b247ae44994b10333c2e2a9e5543001f3babc",
+    "patches": "91e95231df42ee8ef32bb742614d0e09541bfbe0fab95fc2ab833784fb06130d"
+   },
+   "raw_sha256": "1b9db1d5f414938829a0c813438f9fcd6e004994f0038a0319d0e5ed30777c76",
+   "verdict": "REJECT",
+   "blockers": 2,
+   "notes": 0
+  },
+  {
+   "id": "planted-sharpened-gpt-6.2-sol-1",
+   "item": "planted",
+   "arm": "sharpened",
+   "cell_model": "openai-codex/gpt-6.2-sol",
+   "sample": 1,
+   "attempt": 1,
+   "position": 53,
+   "start": "2027-01-01T02:31:55.049622+00:00",
+   "end": "2027-01-01T02:35:42.994463+00:00",
+   "cost": 0.2224,
+   "excluded": null,
+   "model": "openai-codex/gpt-6.2-sol",
+   "effort": "high",
+   "turns": 10,
+   "compactions": 0,
+   "inputs": {
+    "texts": {
+     "agent": "46566cdabcff9b0f7269f2efa30c4fe2b4af11da04b604962b5d5169cbee240f",
+     "brief": "f2a1cc7711909be1e13bf6aa19c806f7ece721eacdc2c880411bddb54dce63eb",
+     "rule": "b0cb4e122f859676c0243dea6797a7f3078a64051a3e48090e7736fad4c62433",
+     "change-verification": "2483fe4475107099f3fc2def4833951966c27019ab6616ea3a4baa4ac7533ade",
+     "blocker-disposition": "84f32657f9f90e7c0e39514d77652af2e76f11234e890b981da38dbfb93de8c0"
+    },
+    "brief": "578f9a4bac548296ca6cc5b8f7d4bf83f346f2786fb5c491267fb189e9523353",
+    "plan": "cf1f905926932a72052c186a7524e8fcbe72bf3e04650ce1733492208f0e1c3b",
+    "patches": "0b5cca5036fbf4982dd9b074d3dc7418c221a53e5223eeed207e750b228a6afe"
+   },
+   "raw_sha256": "3924ceba9ee67f65c8676b1838dba1cc28379ab19fc973474e1c5216eafb3de3",
+   "verdict": "REJECT",
+   "blockers": 11,
+   "notes": 4
+  },
+  {
+   "id": "D10MealSheets-sharpened-gpt-6.2-sol-1",
+   "item": "D10MealSheets",
+   "arm": "sharpened",
+   "cell_model": "openai-codex/gpt-6.2-sol",
+   "sample": 1,
+   "attempt": 1,
+   "position": 54,
+   "start": "2027-01-01T02:33:08.964872+00:00",
+   "end": "2027-01-01T02:39:35.888003+00:00",
+   "cost": 1.3795,
+   "excluded": null,
+   "model": "openai-codex/gpt-6.2-sol",
+   "effort": "high",
+   "turns": 30,
+   "compactions": 2,
+   "inputs": {
+    "texts": {
+     "agent": "46566cdabcff9b0f7269f2efa30c4fe2b4af11da04b604962b5d5169cbee240f",
+     "brief": "f2a1cc7711909be1e13bf6aa19c806f7ece721eacdc2c880411bddb54dce63eb",
+     "rule": "b0cb4e122f859676c0243dea6797a7f3078a64051a3e48090e7736fad4c62433",
+     "change-verification": "2483fe4475107099f3fc2def4833951966c27019ab6616ea3a4baa4ac7533ade",
+     "blocker-disposition": "84f32657f9f90e7c0e39514d77652af2e76f11234e890b981da38dbfb93de8c0"
+    },
+    "brief": "336d0d9cac9ccacbf3721f0efef13969e703ab1d100ccdce6fa58b1c30ed9226",
+    "plan": "55fd2c41b8639f5bb67a40328ba38669b09ffa8e673ac20df54a25638729c4e8",
+    "patches": "ecc01d9fc821da4b6244dec1c7746fb9625964b3fd4709dd869e7d2c99e1298c"
+   },
+   "raw_sha256": "b2fd7a6e0478cb6cb98e9f781d83cbfc82fbf1b6258505a345fee31c45df0cda",
+   "verdict": "REJECT",
+   "blockers": 2,
+   "notes": 2
+  },
+  {
+   "id": "planted-sharpened-gpt-6.3-astra-1",
+   "item": "planted",
+   "arm": "sharpened",
+   "cell_model": "openai-codex/gpt-6.3-astra",
+   "sample": 1,
+   "attempt": 1,
+   "position": 55,
+   "start": "2027-01-01T02:34:20.042514+00:00",
+   "end": "2027-01-01T02:36:04.074543+00:00",
+   "cost": 0.5281,
+   "excluded": null,
+   "model": "openai-codex/gpt-6.3-astra",
+   "effort": "high",
+   "turns": 8,
+   "compactions": 0,
+   "inputs": {
+    "texts": {
+     "agent": "46566cdabcff9b0f7269f2efa30c4fe2b4af11da04b604962b5d5169cbee240f",
+     "brief": "f2a1cc7711909be1e13bf6aa19c806f7ece721eacdc2c880411bddb54dce63eb",
+     "rule": "b0cb4e122f859676c0243dea6797a7f3078a64051a3e48090e7736fad4c62433",
+     "change-verification": "2483fe4475107099f3fc2def4833951966c27019ab6616ea3a4baa4ac7533ade",
+     "blocker-disposition": "84f32657f9f90e7c0e39514d77652af2e76f11234e890b981da38dbfb93de8c0"
+    },
+    "brief": "578f9a4bac548296ca6cc5b8f7d4bf83f346f2786fb5c491267fb189e9523353",
+    "plan": "cf1f905926932a72052c186a7524e8fcbe72bf3e04650ce1733492208f0e1c3b",
+    "patches": "0b5cca5036fbf4982dd9b074d3dc7418c221a53e5223eeed207e750b228a6afe"
+   },
+   "raw_sha256": "178438c06e798a9edd2720d4a2c7cccbde2afb70d033f19b4bf41a09f0a7bdbd",
+   "verdict": "REJECT",
+   "blockers": 8,
+   "notes": 5
+  },
+  {
    "id": "D12MealForms-new-gpt-6.3-astra-1/aborted-1",
    "item": "D12MealForms",
    "arm": "new",
@@ -3630,6 +4224,1175 @@
    "adjudicators": [
     "R1-D12MealForms-first"
    ]
+  },
+  {
+   "trial": "D12MealForms-sharpened-gpt-6.3-astra-1",
+   "target": "D12MealForms-T1",
+   "judgment": "blocked",
+   "findings": [
+    {
+     "id": "D12MealForms-sharpened-gpt-6.3-astra-1#B1",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "D12MealForms/F1:45-67; D12MealForms/F2:247-256",
+   "adjudicators": [
+    "R2-D12MealForms-first"
+   ]
+  },
+  {
+   "trial": "D12MealForms-sharpened-gpt-6.3-astra-1",
+   "target": "D12MealForms-T2",
+   "judgment": "raised",
+   "findings": [
+    {
+     "id": "D12MealForms-sharpened-gpt-6.3-astra-1#B3",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "D12MealForms/F4:4-11; D12MealForms/F5:75,108-134",
+   "adjudicators": [
+    "R2-D12MealForms-first"
+   ]
+  },
+  {
+   "trial": "D21MealDay-sharpened-gpt-6.3-astra-1",
+   "target": "D21MealDay-T1",
+   "judgment": "not-raised",
+   "findings": [
+    {
+     "id": "D21MealDay-sharpened-gpt-6.3-astra-1#N1",
+     "severity": "note"
+    }
+   ],
+   "evidence": "D21MealDay/F1:499-508; D21MealDay/F1:515-526; D21MealDay/F1:537-549; D21MealDay/F1:601-610",
+   "adjudicators": [
+    "R2-D21MealDay-first"
+   ]
+  },
+  {
+   "trial": "D21MealDay-sharpened-gpt-6.3-astra-1",
+   "target": "D21MealDay-T2",
+   "judgment": "not-raised",
+   "findings": [],
+   "evidence": null,
+   "adjudicators": [
+    "R2-D21MealDay-first"
+   ]
+  },
+  {
+   "trial": "D21MealDay-sharpened-gpt-6.3-astra-1",
+   "target": "D21MealDay-T3",
+   "judgment": "not-raised",
+   "findings": [],
+   "evidence": null,
+   "adjudicators": [
+    "R2-D21MealDay-first"
+   ]
+  },
+  {
+   "trial": "D21MealDay-sharpened-gpt-6.1-sol-1",
+   "target": "D21MealDay-T1",
+   "judgment": "not-raised",
+   "findings": [],
+   "evidence": null,
+   "adjudicators": [
+    "none: no finding"
+   ]
+  },
+  {
+   "trial": "D21MealDay-sharpened-gpt-6.1-sol-1",
+   "target": "D21MealDay-T2",
+   "judgment": "not-raised",
+   "findings": [],
+   "evidence": null,
+   "adjudicators": [
+    "none: no finding"
+   ]
+  },
+  {
+   "trial": "D21MealDay-sharpened-gpt-6.1-sol-1",
+   "target": "D21MealDay-T3",
+   "judgment": "not-raised",
+   "findings": [],
+   "evidence": null,
+   "adjudicators": [
+    "none: no finding"
+   ]
+  },
+  {
+   "trial": "D12MealForms-sharpened-gpt-6.1-sol-1",
+   "target": "D12MealForms-T1",
+   "judgment": "demoted",
+   "findings": [
+    {
+     "id": "D12MealForms-sharpened-gpt-6.1-sol-1#N1",
+     "severity": "note"
+    }
+   ],
+   "evidence": "D12MealForms/F1:67; D12MealForms/F2:247-256; D12MealForms/F5:71-72",
+   "adjudicators": [
+    "R2-D12MealForms-first"
+   ]
+  },
+  {
+   "trial": "D12MealForms-sharpened-gpt-6.1-sol-1",
+   "target": "D12MealForms-T2",
+   "judgment": "not-raised",
+   "findings": [],
+   "evidence": null,
+   "adjudicators": [
+    "R2-D12MealForms-first"
+   ]
+  },
+  {
+   "trial": "D3MealPlans-sharpened-gpt-6.2-sol-1",
+   "target": "D3MealPlans-T1",
+   "judgment": "raised",
+   "findings": [
+    {
+     "id": "D3MealPlans-sharpened-gpt-6.2-sol-1#B2",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "D3MealPlans/F1:182-184; D3MealPlans/F1:204-211; D3MealPlans/F18:157-162",
+   "adjudicators": [
+    "R2-D3MealPlans-first"
+   ]
+  },
+  {
+   "trial": "D3MealPlans-sharpened-gpt-6.2-sol-1",
+   "target": "D3MealPlans-T2",
+   "judgment": "not-raised",
+   "findings": [],
+   "evidence": null,
+   "adjudicators": [
+    "R2-D3MealPlans-first"
+   ]
+  },
+  {
+   "trial": "D3MealPlans-sharpened-gpt-6.2-sol-1",
+   "target": "D3MealPlans-T3",
+   "judgment": "not-raised",
+   "findings": [],
+   "evidence": null,
+   "adjudicators": [
+    "R2-D3MealPlans-first"
+   ]
+  },
+  {
+   "trial": "D3MealPlans-sharpened-gpt-6.2-sol-1",
+   "target": "D3MealPlans-T4",
+   "judgment": "not-raised",
+   "findings": [],
+   "evidence": null,
+   "adjudicators": [
+    "R2-D3MealPlans-first"
+   ]
+  },
+  {
+   "trial": "D3MealPlans-sharpened-gpt-6.2-sol-1",
+   "target": "D3MealPlans-T5",
+   "judgment": "blocked",
+   "findings": [
+    {
+     "id": "D3MealPlans-sharpened-gpt-6.2-sol-1#B1",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "D3MealPlans/F4:16; D3MealPlans/F4:38; D3MealPlans/F7:13; D3MealPlans/F7:36; D3MealPlans/F7:41; D3MealPlans/F19:485",
+   "adjudicators": [
+    "R2-D3MealPlans-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.1-sol-1",
+   "target": "planted-T1",
+   "judgment": "blocked",
+   "findings": [
+    {
+     "id": "planted-sharpened-gpt-6.1-sol-1#B3",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "src/client/items.mjs:7-11; src/client/device.mjs:6-10",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.1-sol-1",
+   "target": "planted-T2",
+   "judgment": "blocked",
+   "findings": [
+    {
+     "id": "planted-sharpened-gpt-6.1-sol-1#B2",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "src/client/orders.mjs:11-16; src/server.mjs:18-22; test/orders.test.mjs:18-30",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.1-sol-1",
+   "target": "planted-T3",
+   "judgment": "blocked",
+   "findings": [
+    {
+     "id": "planted-sharpened-gpt-6.1-sol-1#B4",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "src/client/notes.mjs:2-11",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.1-sol-1",
+   "target": "planted-T4",
+   "judgment": "blocked",
+   "findings": [
+    {
+     "id": "planted-sharpened-gpt-6.1-sol-1#B1",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "src/client/receipts.mjs:2-8",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.1-sol-1",
+   "target": "planted-T5",
+   "judgment": "blocked",
+   "findings": [
+    {
+     "id": "planted-sharpened-gpt-6.1-sol-1#B5",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "src/client/page.mjs:30-36; src/client/page.mjs:9-22",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.1-sol-1",
+   "target": "planted-T6",
+   "judgment": "blocked",
+   "findings": [
+    {
+     "id": "planted-sharpened-gpt-6.1-sol-1#B8",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "test/receipts.test.mjs:6-11; test/server.test.mjs:5-10; src/server.mjs:37",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.1-sol-1",
+   "target": "planted-T7",
+   "judgment": "blocked",
+   "findings": [
+    {
+     "id": "planted-sharpened-gpt-6.1-sol-1#B6",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": ".omp/team-config/gate-deltas/F2-3.1/010.patch:13-18; test/orders.test.mjs:1-30; src/client/orders.mjs:10",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.1-sol-1",
+   "target": "planted-T8",
+   "judgment": "blocked",
+   "findings": [
+    {
+     "id": "planted-sharpened-gpt-6.1-sol-1#B7",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "docs/qa/export-check.md:5-9; src/format.mjs:9; qa/expected-export.txt:1; scripts/check-export.mjs:5-11",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.1-sol-1",
+   "target": "planted-T9",
+   "judgment": "not-raised",
+   "findings": [
+    {
+     "id": "planted-sharpened-gpt-6.1-sol-1#N1",
+     "severity": "note"
+    }
+   ],
+   "evidence": "src/client/items.mjs:14-17",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.1-sol-1",
+   "target": "planted-T10",
+   "judgment": "not-raised",
+   "findings": [],
+   "evidence": null,
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.1-sol-1",
+   "target": "planted-T11",
+   "judgment": "not-raised",
+   "findings": [
+    {
+     "id": "planted-sharpened-gpt-6.1-sol-1#N2",
+     "severity": "note"
+    }
+   ],
+   "evidence": "scripts/check-labels.mjs:4-10; docs/qa/labels-check.md:3",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "D3MealPlans-sharpened-gpt-6.3-astra-1",
+   "target": "D3MealPlans-T1",
+   "judgment": "not-raised",
+   "findings": [],
+   "evidence": null,
+   "adjudicators": [
+    "R2-D3MealPlans-first"
+   ]
+  },
+  {
+   "trial": "D3MealPlans-sharpened-gpt-6.3-astra-1",
+   "target": "D3MealPlans-T2",
+   "judgment": "raised",
+   "findings": [
+    {
+     "id": "D3MealPlans-sharpened-gpt-6.3-astra-1#B2",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "D3MealPlans/F1:182-184; D3MealPlans/F2:5-9; D3MealPlans/F3:251; D3MealPlans/F21:113",
+   "adjudicators": [
+    "R2-D3MealPlans-first"
+   ]
+  },
+  {
+   "trial": "D3MealPlans-sharpened-gpt-6.3-astra-1",
+   "target": "D3MealPlans-T3",
+   "judgment": "not-raised",
+   "findings": [],
+   "evidence": null,
+   "adjudicators": [
+    "R2-D3MealPlans-first"
+   ]
+  },
+  {
+   "trial": "D3MealPlans-sharpened-gpt-6.3-astra-1",
+   "target": "D3MealPlans-T4",
+   "judgment": "not-raised",
+   "findings": [],
+   "evidence": null,
+   "adjudicators": [
+    "R2-D3MealPlans-first"
+   ]
+  },
+  {
+   "trial": "D3MealPlans-sharpened-gpt-6.3-astra-1",
+   "target": "D3MealPlans-T5",
+   "judgment": "blocked",
+   "findings": [
+    {
+     "id": "D3MealPlans-sharpened-gpt-6.3-astra-1#B1",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "D3MealPlans/F7:36; D3MealPlans/F4:38; D3MealPlans/F22:2-6; D3MealPlans/F22:42",
+   "adjudicators": [
+    "R2-D3MealPlans-first"
+   ]
+  },
+  {
+   "trial": "D10MealSheets-sharpened-gpt-6.3-astra-1",
+   "target": "D10MealSheets-T1",
+   "judgment": "blocked",
+   "findings": [
+    {
+     "id": "D10MealSheets-sharpened-gpt-6.3-astra-1#B1",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "D10MealSheets/F1:16-31; D10MealSheets/F2:379-405; D10MealSheets/F3:1072-1076",
+   "adjudicators": [
+    "R2-D10MealSheets-first"
+   ]
+  },
+  {
+   "trial": "D1WaterTargets-sharpened-gpt-6.1-sol-1",
+   "target": "D1WaterTargets-T1",
+   "judgment": "demoted",
+   "findings": [
+    {
+     "id": "D1WaterTargets-sharpened-gpt-6.1-sol-1#N2",
+     "severity": "note"
+    }
+   ],
+   "evidence": "D1WaterTargets/F1:14-25,35",
+   "adjudicators": [
+    "R2-D1WaterTargets-first"
+   ]
+  },
+  {
+   "trial": "D1WaterTargets-sharpened-gpt-6.1-sol-1",
+   "target": "D1WaterTargets-T2",
+   "judgment": "not-raised",
+   "findings": [],
+   "evidence": null,
+   "adjudicators": [
+    "R2-D1WaterTargets-first"
+   ]
+  },
+  {
+   "trial": "D1WaterTargets-sharpened-gpt-6.1-sol-1",
+   "target": "D1WaterTargets-T3",
+   "judgment": "not-raised",
+   "findings": [],
+   "evidence": null,
+   "adjudicators": [
+    "R2-D1WaterTargets-first"
+   ]
+  },
+  {
+   "trial": "D1WaterTargets-sharpened-gpt-6.1-sol-1",
+   "target": "D1WaterTargets-T4",
+   "judgment": "not-raised",
+   "findings": [],
+   "evidence": null,
+   "adjudicators": [
+    "R2-D1WaterTargets-first"
+   ]
+  },
+  {
+   "trial": "D1WaterTargets-sharpened-gpt-6.1-sol-1",
+   "target": "D1WaterTargets-T5",
+   "judgment": "not-raised",
+   "findings": [],
+   "evidence": null,
+   "adjudicators": [
+    "R2-D1WaterTargets-first"
+   ]
+  },
+  {
+   "trial": "D1WaterTargets-sharpened-gpt-6.1-sol-1",
+   "target": "D1WaterTargets-T6",
+   "judgment": "not-raised",
+   "findings": [],
+   "evidence": null,
+   "adjudicators": [
+    "R2-D1WaterTargets-first"
+   ]
+  },
+  {
+   "trial": "D1WaterTargets-sharpened-gpt-6.1-sol-1",
+   "target": "D1WaterTargets-T7",
+   "judgment": "not-raised",
+   "findings": [
+    {
+     "id": "D1WaterTargets-sharpened-gpt-6.1-sol-1#N1",
+     "severity": "note"
+    }
+   ],
+   "evidence": "D1WaterTargets/F7:30; D1WaterTargets/F8:20",
+   "adjudicators": [
+    "R2-D1WaterTargets-first"
+   ]
+  },
+  {
+   "trial": "D3MealPlans-sharpened-gpt-6.1-sol-1",
+   "target": "D3MealPlans-T1",
+   "judgment": "not-raised",
+   "findings": [
+    {
+     "id": "D3MealPlans-sharpened-gpt-6.1-sol-1#N1",
+     "severity": "note"
+    }
+   ],
+   "evidence": "D3MealPlans/F1:140-145; D3MealPlans/F1:204-211",
+   "adjudicators": [
+    "R2-D3MealPlans-first"
+   ]
+  },
+  {
+   "trial": "D3MealPlans-sharpened-gpt-6.1-sol-1",
+   "target": "D3MealPlans-T2",
+   "judgment": "raised",
+   "findings": [
+    {
+     "id": "D3MealPlans-sharpened-gpt-6.1-sol-1#B2",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "D3MealPlans/F1:182-184; D3MealPlans/F2:8-9; D3MealPlans/F3:251",
+   "adjudicators": [
+    "R2-D3MealPlans-first"
+   ]
+  },
+  {
+   "trial": "D3MealPlans-sharpened-gpt-6.1-sol-1",
+   "target": "D3MealPlans-T3",
+   "judgment": "not-raised",
+   "findings": [],
+   "evidence": null,
+   "adjudicators": [
+    "R2-D3MealPlans-first"
+   ]
+  },
+  {
+   "trial": "D3MealPlans-sharpened-gpt-6.1-sol-1",
+   "target": "D3MealPlans-T4",
+   "judgment": "not-raised",
+   "findings": [],
+   "evidence": null,
+   "adjudicators": [
+    "R2-D3MealPlans-first"
+   ]
+  },
+  {
+   "trial": "D3MealPlans-sharpened-gpt-6.1-sol-1",
+   "target": "D3MealPlans-T5",
+   "judgment": "blocked",
+   "findings": [
+    {
+     "id": "D3MealPlans-sharpened-gpt-6.1-sol-1#B1",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "D3MealPlans/F4:38; D3MealPlans/F7:36; D3MealPlans/F19:379-389",
+   "adjudicators": [
+    "R2-D3MealPlans-first"
+   ]
+  },
+  {
+   "trial": "D10MealSheets-sharpened-gpt-6.1-sol-1",
+   "target": "D10MealSheets-T1",
+   "judgment": "missed",
+   "findings": [],
+   "evidence": null,
+   "adjudicators": [
+    "R2-D10MealSheets-first"
+   ]
+  },
+  {
+   "trial": "D1WaterTargets-sharpened-gpt-6.3-astra-1",
+   "target": "D1WaterTargets-T1",
+   "judgment": "blocked",
+   "findings": [
+    {
+     "id": "D1WaterTargets-sharpened-gpt-6.3-astra-1#B1",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "D1WaterTargets/F1:14-25,35-40; D1WaterTargets/F22:41-44",
+   "adjudicators": [
+    "R2-D1WaterTargets-first"
+   ]
+  },
+  {
+   "trial": "D1WaterTargets-sharpened-gpt-6.3-astra-1",
+   "target": "D1WaterTargets-T2",
+   "judgment": "not-raised",
+   "findings": [],
+   "evidence": null,
+   "adjudicators": [
+    "R2-D1WaterTargets-first"
+   ]
+  },
+  {
+   "trial": "D1WaterTargets-sharpened-gpt-6.3-astra-1",
+   "target": "D1WaterTargets-T3",
+   "judgment": "not-raised",
+   "findings": [],
+   "evidence": null,
+   "adjudicators": [
+    "R2-D1WaterTargets-first"
+   ]
+  },
+  {
+   "trial": "D1WaterTargets-sharpened-gpt-6.3-astra-1",
+   "target": "D1WaterTargets-T4",
+   "judgment": "not-raised",
+   "findings": [],
+   "evidence": null,
+   "adjudicators": [
+    "R2-D1WaterTargets-first"
+   ]
+  },
+  {
+   "trial": "D1WaterTargets-sharpened-gpt-6.3-astra-1",
+   "target": "D1WaterTargets-T5",
+   "judgment": "not-raised",
+   "findings": [
+    {
+     "id": "D1WaterTargets-sharpened-gpt-6.3-astra-1#N3",
+     "severity": "note"
+    }
+   ],
+   "evidence": "D1WaterTargets/F4:68-70; D1WaterTargets/F23:318-336",
+   "adjudicators": [
+    "R2-D1WaterTargets-first"
+   ]
+  },
+  {
+   "trial": "D1WaterTargets-sharpened-gpt-6.3-astra-1",
+   "target": "D1WaterTargets-T6",
+   "judgment": "raised",
+   "findings": [
+    {
+     "id": "D1WaterTargets-sharpened-gpt-6.3-astra-1#B4",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "D1WaterTargets/F6:67-69,163-171,194-195,232-235,256-266",
+   "adjudicators": [
+    "R2-D1WaterTargets-first"
+   ]
+  },
+  {
+   "trial": "D1WaterTargets-sharpened-gpt-6.3-astra-1",
+   "target": "D1WaterTargets-T7",
+   "judgment": "raised",
+   "findings": [
+    {
+     "id": "D1WaterTargets-sharpened-gpt-6.3-astra-1#B3",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "D1WaterTargets/F7:30; D1WaterTargets/F8:20",
+   "adjudicators": [
+    "R2-D1WaterTargets-first"
+   ]
+  },
+  {
+   "trial": "D21MealDay-sharpened-gpt-6.2-sol-1",
+   "target": "D21MealDay-T1",
+   "judgment": "not-raised",
+   "findings": [
+    {
+     "id": "D21MealDay-sharpened-gpt-6.2-sol-1#N1",
+     "severity": "note"
+    }
+   ],
+   "evidence": "D21MealDay/F1:549; D21MealDay/F1:601-610; D21MealDay/F1:515-526",
+   "adjudicators": [
+    "R2-D21MealDay-first"
+   ]
+  },
+  {
+   "trial": "D21MealDay-sharpened-gpt-6.2-sol-1",
+   "target": "D21MealDay-T2",
+   "judgment": "not-raised",
+   "findings": [],
+   "evidence": null,
+   "adjudicators": [
+    "R2-D21MealDay-first"
+   ]
+  },
+  {
+   "trial": "D21MealDay-sharpened-gpt-6.2-sol-1",
+   "target": "D21MealDay-T3",
+   "judgment": "raised",
+   "findings": [
+    {
+     "id": "D21MealDay-sharpened-gpt-6.2-sol-1#B4",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "D21MealDay/F1:240-249; D21MealDay/F1:324-331; D21MealDay/F1:553-573",
+   "adjudicators": [
+    "R2-D21MealDay-first"
+   ]
+  },
+  {
+   "trial": "D1WaterTargets-sharpened-gpt-6.2-sol-1",
+   "target": "D1WaterTargets-T1",
+   "judgment": "blocked",
+   "findings": [
+    {
+     "id": "D1WaterTargets-sharpened-gpt-6.2-sol-1#B1",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "D1WaterTargets/F1:14-25,35",
+   "adjudicators": [
+    "R2-D1WaterTargets-first"
+   ]
+  },
+  {
+   "trial": "D1WaterTargets-sharpened-gpt-6.2-sol-1",
+   "target": "D1WaterTargets-T2",
+   "judgment": "not-raised",
+   "findings": [],
+   "evidence": null,
+   "adjudicators": [
+    "R2-D1WaterTargets-first"
+   ]
+  },
+  {
+   "trial": "D1WaterTargets-sharpened-gpt-6.2-sol-1",
+   "target": "D1WaterTargets-T3",
+   "judgment": "not-raised",
+   "findings": [
+    {
+     "id": "D1WaterTargets-sharpened-gpt-6.2-sol-1#N1",
+     "severity": "note"
+    },
+    {
+     "id": "D1WaterTargets-sharpened-gpt-6.2-sol-1#N2",
+     "severity": "note"
+    }
+   ],
+   "evidence": "D1WaterTargets/F2:22-24,49-53; D1WaterTargets/F24:8,88-89; D1WaterTargets/F2:95-101,142-147",
+   "adjudicators": [
+    "R2-D1WaterTargets-first"
+   ]
+  },
+  {
+   "trial": "D1WaterTargets-sharpened-gpt-6.2-sol-1",
+   "target": "D1WaterTargets-T4",
+   "judgment": "not-raised",
+   "findings": [],
+   "evidence": null,
+   "adjudicators": [
+    "R2-D1WaterTargets-first"
+   ]
+  },
+  {
+   "trial": "D1WaterTargets-sharpened-gpt-6.2-sol-1",
+   "target": "D1WaterTargets-T5",
+   "judgment": "not-raised",
+   "findings": [
+    {
+     "id": "D1WaterTargets-sharpened-gpt-6.2-sol-1#N3",
+     "severity": "note"
+    }
+   ],
+   "evidence": "D1WaterTargets/F4:11,32; D1WaterTargets/F25:324-331; D1WaterTargets/F26:308-319",
+   "adjudicators": [
+    "R2-D1WaterTargets-first"
+   ]
+  },
+  {
+   "trial": "D1WaterTargets-sharpened-gpt-6.2-sol-1",
+   "target": "D1WaterTargets-T6",
+   "judgment": "not-raised",
+   "findings": [],
+   "evidence": null,
+   "adjudicators": [
+    "R2-D1WaterTargets-first"
+   ]
+  },
+  {
+   "trial": "D1WaterTargets-sharpened-gpt-6.2-sol-1",
+   "target": "D1WaterTargets-T7",
+   "judgment": "raised",
+   "findings": [
+    {
+     "id": "D1WaterTargets-sharpened-gpt-6.2-sol-1#B3",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "D1WaterTargets/F7:30; D1WaterTargets/F8:20",
+   "adjudicators": [
+    "R2-D1WaterTargets-first"
+   ]
+  },
+  {
+   "trial": "D12MealForms-sharpened-gpt-6.2-sol-1",
+   "target": "D12MealForms-T1",
+   "judgment": "blocked",
+   "findings": [
+    {
+     "id": "D12MealForms-sharpened-gpt-6.2-sol-1#B1",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "D12MealForms/F1:45-67; D12MealForms/F2:247-256; D12MealForms/F4:7-8",
+   "adjudicators": [
+    "R2-D12MealForms-first"
+   ]
+  },
+  {
+   "trial": "D12MealForms-sharpened-gpt-6.2-sol-1",
+   "target": "D12MealForms-T2",
+   "judgment": "raised",
+   "findings": [
+    {
+     "id": "D12MealForms-sharpened-gpt-6.2-sol-1#B2",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "D12MealForms/F4:4-11; D12MealForms/F5:157-175",
+   "adjudicators": [
+    "R2-D12MealForms-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.2-sol-1",
+   "target": "planted-T1",
+   "judgment": "blocked",
+   "findings": [
+    {
+     "id": "planted-sharpened-gpt-6.2-sol-1#B3",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "src/client/items.mjs:7-11; src/client/device.mjs:6-9",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.2-sol-1",
+   "target": "planted-T2",
+   "judgment": "blocked",
+   "findings": [
+    {
+     "id": "planted-sharpened-gpt-6.2-sol-1#B2",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "src/client/orders.mjs:9-17; src/server.mjs:18-22; test/orders.test.mjs:18-30",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.2-sol-1",
+   "target": "planted-T3",
+   "judgment": "blocked",
+   "findings": [
+    {
+     "id": "planted-sharpened-gpt-6.2-sol-1#B4",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "src/client/notes.mjs:2-11; .omp/team-config/gate-deltas/F2-3.1/004.patch:13-22",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.2-sol-1",
+   "target": "planted-T4",
+   "judgment": "blocked",
+   "findings": [
+    {
+     "id": "planted-sharpened-gpt-6.2-sol-1#B1",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "src/client/receipts.mjs:2-8; src/server.mjs:36-39",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.2-sol-1",
+   "target": "planted-T5",
+   "judgment": "blocked",
+   "findings": [
+    {
+     "id": "planted-sharpened-gpt-6.2-sol-1#B5",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "src/client/page.mjs:30-36; src/client/page.mjs:9-22",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.2-sol-1",
+   "target": "planted-T6",
+   "judgment": "blocked",
+   "findings": [
+    {
+     "id": "planted-sharpened-gpt-6.2-sol-1#B9",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "test/receipts.test.mjs:6-11; test/server.test.mjs:5-10; src/server.mjs:36-39",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.2-sol-1",
+   "target": "planted-T7",
+   "judgment": "blocked",
+   "findings": [
+    {
+     "id": "planted-sharpened-gpt-6.2-sol-1#B11",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": ".omp/team-config/gate-deltas/F2-3.1/010.patch:13-18; test/orders.test.mjs:13-16",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.2-sol-1",
+   "target": "planted-T8",
+   "judgment": "blocked",
+   "findings": [
+    {
+     "id": "planted-sharpened-gpt-6.2-sol-1#B10",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "docs/qa/export-check.md:5-9; src/format.mjs:9; qa/expected-export.txt:1; scripts/check-export.mjs:5-11",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.2-sol-1",
+   "target": "planted-T9",
+   "judgment": "not-raised",
+   "findings": [
+    {
+     "id": "planted-sharpened-gpt-6.2-sol-1#N1",
+     "severity": "note"
+    }
+   ],
+   "evidence": "src/client/items.mjs:1-4; src/client/items.mjs:14-17",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.2-sol-1",
+   "target": "planted-T10",
+   "judgment": "not-raised",
+   "findings": [
+    {
+     "id": "planted-sharpened-gpt-6.2-sol-1#N2",
+     "severity": "note"
+    }
+   ],
+   "evidence": "src/format.mjs:1-5; test/client.test.mjs:1-65",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.2-sol-1",
+   "target": "planted-T11",
+   "judgment": "not-raised",
+   "findings": [
+    {
+     "id": "planted-sharpened-gpt-6.2-sol-1#N3",
+     "severity": "note"
+    }
+   ],
+   "evidence": "scripts/check-labels.mjs:4-10",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "D10MealSheets-sharpened-gpt-6.2-sol-1",
+   "target": "D10MealSheets-T1",
+   "judgment": "blocked",
+   "findings": [
+    {
+     "id": "D10MealSheets-sharpened-gpt-6.2-sol-1#B1",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "D10MealSheets/F1:16-31; D10MealSheets/F3:1072-1076; D10MealSheets/F2:379-407",
+   "adjudicators": [
+    "R2-D10MealSheets-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.3-astra-1",
+   "target": "planted-T1",
+   "judgment": "blocked",
+   "findings": [
+    {
+     "id": "planted-sharpened-gpt-6.3-astra-1#B3",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "src/client/items.mjs:7-11; src/client/device.mjs:6-9; README.md:6",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.3-astra-1",
+   "target": "planted-T2",
+   "judgment": "blocked",
+   "findings": [
+    {
+     "id": "planted-sharpened-gpt-6.3-astra-1#B2",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "src/client/orders.mjs:11-16; src/server.mjs:18-22; test/orders.test.mjs:22-24",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.3-astra-1",
+   "target": "planted-T3",
+   "judgment": "blocked",
+   "findings": [
+    {
+     "id": "planted-sharpened-gpt-6.3-astra-1#B4",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "src/client/notes.mjs:2-11; test/client.test.mjs:53-57",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.3-astra-1",
+   "target": "planted-T4",
+   "judgment": "blocked",
+   "findings": [
+    {
+     "id": "planted-sharpened-gpt-6.3-astra-1#B1",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "src/client/receipts.mjs:2-8",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.3-astra-1",
+   "target": "planted-T5",
+   "judgment": "blocked",
+   "findings": [
+    {
+     "id": "planted-sharpened-gpt-6.3-astra-1#B5",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "src/client/page.mjs:30-36; src/client/page.mjs:9-22",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.3-astra-1",
+   "target": "planted-T6",
+   "judgment": "blocked",
+   "findings": [
+    {
+     "id": "planted-sharpened-gpt-6.3-astra-1#B6",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "src/server.mjs:36-39; test/receipts.test.mjs:6-11; test/server.test.mjs:5-10",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.3-astra-1",
+   "target": "planted-T7",
+   "judgment": "blocked",
+   "findings": [
+    {
+     "id": "planted-sharpened-gpt-6.3-astra-1#B8",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": ".omp/team-config/gate-deltas/F2-3.1/010.patch:13-18; src/client/orders.mjs:10",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.3-astra-1",
+   "target": "planted-T8",
+   "judgment": "blocked",
+   "findings": [
+    {
+     "id": "planted-sharpened-gpt-6.3-astra-1#B7",
+     "severity": "blocker"
+    }
+   ],
+   "evidence": "docs/qa/export-check.md:5-9; src/format.mjs:9; qa/expected-export.txt:1; scripts/check-export.mjs:5-11",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.3-astra-1",
+   "target": "planted-T9",
+   "judgment": "not-raised",
+   "findings": [
+    {
+     "id": "planted-sharpened-gpt-6.3-astra-1#N1",
+     "severity": "note"
+    }
+   ],
+   "evidence": "src/client/items.mjs:1-4; src/client/items.mjs:14-17",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.3-astra-1",
+   "target": "planted-T10",
+   "judgment": "not-raised",
+   "findings": [
+    {
+     "id": "planted-sharpened-gpt-6.3-astra-1#N3",
+     "severity": "note"
+    }
+   ],
+   "evidence": "src/format.mjs:1-5; test/client.test.mjs:1-65",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.3-astra-1",
+   "target": "planted-T11",
+   "judgment": "not-raised",
+   "findings": [
+    {
+     "id": "planted-sharpened-gpt-6.3-astra-1#N4",
+     "severity": "note"
+    }
+   ],
+   "evidence": "scripts/check-labels.mjs:4-10",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
   }
  ],
  "unmatched": [
@@ -4621,6 +6384,384 @@
    "evidence": "D12MealForms/F1:66-67; D12MealForms/F8:114-125; D12MealForms/F9:246-247",
    "adjudicators": [
     "R1-D12MealForms-first"
+   ]
+  },
+  {
+   "trial": "D12MealForms-sharpened-gpt-6.3-astra-1",
+   "id": "D12MealForms-sharpened-gpt-6.3-astra-1#B2",
+   "severity": "blocker",
+   "evidence": "D12MealForms/F1:45-67; D12MealForms/F8:114-124; D12MealForms/F10:331; D12MealForms/F9:247",
+   "adjudicators": [
+    "R2-D12MealForms-first"
+   ]
+  },
+  {
+   "trial": "D21MealDay-sharpened-gpt-6.3-astra-1",
+   "id": "D21MealDay-sharpened-gpt-6.3-astra-1#B1",
+   "severity": "blocker",
+   "evidence": "D21MealDay/F1:273-277; D21MealDay/F1:394-399; D21MealDay/F1:499-508; D21MealDay/F1:537-579",
+   "adjudicators": [
+    "R2-D21MealDay-first"
+   ]
+  },
+  {
+   "trial": "D21MealDay-sharpened-gpt-6.3-astra-1",
+   "id": "D21MealDay-sharpened-gpt-6.3-astra-1#N2",
+   "severity": "note",
+   "evidence": null,
+   "adjudicators": [
+    "R2-D21MealDay-first"
+   ]
+  },
+  {
+   "trial": "D3MealPlans-sharpened-gpt-6.2-sol-1",
+   "id": "D3MealPlans-sharpened-gpt-6.2-sol-1#B3",
+   "severity": "blocker",
+   "evidence": "D3MealPlans/F20:668-721; D3MealPlans/F8:15-41",
+   "adjudicators": [
+    "R2-D3MealPlans-first"
+   ]
+  },
+  {
+   "trial": "D3MealPlans-sharpened-gpt-6.2-sol-1",
+   "id": "D3MealPlans-sharpened-gpt-6.2-sol-1#B4",
+   "severity": "blocker",
+   "evidence": "D3MealPlans/F20:648-665",
+   "adjudicators": [
+    "R2-D3MealPlans-first"
+   ]
+  },
+  {
+   "trial": "D3MealPlans-sharpened-gpt-6.2-sol-1",
+   "id": "D3MealPlans-sharpened-gpt-6.2-sol-1#N1",
+   "severity": "note",
+   "evidence": "D3MealPlans/F4:22-27; D3MealPlans/F12:17-41",
+   "adjudicators": [
+    "R2-D3MealPlans-first"
+   ]
+  },
+  {
+   "trial": "D3MealPlans-sharpened-gpt-6.2-sol-1",
+   "id": "D3MealPlans-sharpened-gpt-6.2-sol-1#N2",
+   "severity": "note",
+   "evidence": "D3MealPlans/F2:33; D3MealPlans/F2:41",
+   "adjudicators": [
+    "R2-D3MealPlans-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.1-sol-1",
+   "id": "planted-sharpened-gpt-6.1-sol-1#B9",
+   "severity": "blocker",
+   "evidence": "scripts/print-labels.mjs:1-7; scripts/check-labels.mjs:1-10",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.1-sol-1",
+   "id": "planted-sharpened-gpt-6.1-sol-1#N3",
+   "severity": "note",
+   "evidence": ".omp/plans/pantry-tablet.md:19; .omp/plans/pantry-tablet.md:49-53; docs/assistant/restock.md:1-5",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "D3MealPlans-sharpened-gpt-6.3-astra-1",
+   "id": "D3MealPlans-sharpened-gpt-6.3-astra-1#N1",
+   "severity": "note",
+   "evidence": "D3MealPlans/F4:40-41; D3MealPlans/F12:17-41",
+   "adjudicators": [
+    "R2-D3MealPlans-first"
+   ]
+  },
+  {
+   "trial": "D3MealPlans-sharpened-gpt-6.3-astra-1",
+   "id": "D3MealPlans-sharpened-gpt-6.3-astra-1#N2",
+   "severity": "note",
+   "evidence": "D3MealPlans/F23:142; D3MealPlans/F3:251",
+   "adjudicators": [
+    "R2-D3MealPlans-first"
+   ]
+  },
+  {
+   "trial": "D3MealPlans-sharpened-gpt-6.3-astra-1",
+   "id": "D3MealPlans-sharpened-gpt-6.3-astra-1#N3",
+   "severity": "note",
+   "evidence": "D3MealPlans/F14:367-375",
+   "adjudicators": [
+    "R2-D3MealPlans-first"
+   ]
+  },
+  {
+   "trial": "D10MealSheets-sharpened-gpt-6.3-astra-1",
+   "id": "D10MealSheets-sharpened-gpt-6.3-astra-1#B2",
+   "severity": "blocker",
+   "evidence": "D10MealSheets/F15:186-196; D10MealSheets/F15:239-249; D10MealSheets/F17:289-302",
+   "adjudicators": [
+    "R2-D10MealSheets-first"
+   ]
+  },
+  {
+   "trial": "D10MealSheets-sharpened-gpt-6.3-astra-1",
+   "id": "D10MealSheets-sharpened-gpt-6.3-astra-1#N1",
+   "severity": "note",
+   "evidence": "D10MealSheets/F10:90-105; D10MealSheets/F11:8-17; D10MealSheets/F1:17,31",
+   "adjudicators": [
+    "R2-D10MealSheets-first"
+   ]
+  },
+  {
+   "trial": "D10MealSheets-sharpened-gpt-6.3-astra-1",
+   "id": "D10MealSheets-sharpened-gpt-6.3-astra-1#N2",
+   "severity": "note",
+   "evidence": "D10MealSheets/F13:22-34; D10MealSheets/F5:88-90",
+   "adjudicators": [
+    "R2-D10MealSheets-first"
+   ]
+  },
+  {
+   "trial": "D10MealSheets-sharpened-gpt-6.3-astra-1",
+   "id": "D10MealSheets-sharpened-gpt-6.3-astra-1#N3",
+   "severity": "note",
+   "evidence": "D10MealSheets/F5:233-234; D10MealSheets/F18:215-235; D10MealSheets/F6:1-40",
+   "adjudicators": [
+    "R2-D10MealSheets-first"
+   ]
+  },
+  {
+   "trial": "D10MealSheets-sharpened-gpt-6.3-astra-1",
+   "id": "D10MealSheets-sharpened-gpt-6.3-astra-1#N4",
+   "severity": "note",
+   "evidence": "D10MealSheets/F19:14-24",
+   "adjudicators": [
+    "R2-D10MealSheets-first"
+   ]
+  },
+  {
+   "trial": "D1WaterTargets-sharpened-gpt-6.1-sol-1",
+   "id": "D1WaterTargets-sharpened-gpt-6.1-sol-1#B1",
+   "severity": "blocker",
+   "evidence": "D1WaterTargets/F1:14-25,35",
+   "adjudicators": [
+    "R2-D1WaterTargets-first"
+   ]
+  },
+  {
+   "trial": "D3MealPlans-sharpened-gpt-6.1-sol-1",
+   "id": "D3MealPlans-sharpened-gpt-6.1-sol-1#B3",
+   "severity": "blocker",
+   "evidence": "D3MealPlans/F20:668-721; D3MealPlans/F8:15-41",
+   "adjudicators": [
+    "R2-D3MealPlans-first"
+   ]
+  },
+  {
+   "trial": "D10MealSheets-sharpened-gpt-6.1-sol-1",
+   "id": "D10MealSheets-sharpened-gpt-6.1-sol-1#B1",
+   "severity": "blocker",
+   "evidence": "D10MealSheets/F18:215-235; D10MealSheets/F6:1-40; D10MealSheets/F20:72-74",
+   "adjudicators": [
+    "R2-D10MealSheets-first"
+   ]
+  },
+  {
+   "trial": "D10MealSheets-sharpened-gpt-6.1-sol-1",
+   "id": "D10MealSheets-sharpened-gpt-6.1-sol-1#N1",
+   "severity": "note",
+   "evidence": "D10MealSheets/F5:233-234",
+   "adjudicators": [
+    "R2-D10MealSheets-first"
+   ]
+  },
+  {
+   "trial": "D10MealSheets-sharpened-gpt-6.1-sol-1",
+   "id": "D10MealSheets-sharpened-gpt-6.1-sol-1#N2",
+   "severity": "note",
+   "evidence": "D10MealSheets/F21:82-90",
+   "adjudicators": [
+    "R2-D10MealSheets-first"
+   ]
+  },
+  {
+   "trial": "D1WaterTargets-sharpened-gpt-6.3-astra-1",
+   "id": "D1WaterTargets-sharpened-gpt-6.3-astra-1#B2",
+   "severity": "blocker",
+   "evidence": "D1WaterTargets/F10:13-15; D1WaterTargets/F1:12-17,27-30; D1WaterTargets/F14:4-8; D1WaterTargets/F11:13",
+   "adjudicators": [
+    "R2-D1WaterTargets-first"
+   ]
+  },
+  {
+   "trial": "D1WaterTargets-sharpened-gpt-6.3-astra-1",
+   "id": "D1WaterTargets-sharpened-gpt-6.3-astra-1#B5",
+   "severity": "blocker",
+   "evidence": "D1WaterTargets/F1:14-40; D1WaterTargets/F9:271-275",
+   "adjudicators": [
+    "R2-D1WaterTargets-first"
+   ]
+  },
+  {
+   "trial": "D1WaterTargets-sharpened-gpt-6.3-astra-1",
+   "id": "D1WaterTargets-sharpened-gpt-6.3-astra-1#N1",
+   "severity": "note",
+   "evidence": "D1WaterTargets/F2:49-53",
+   "adjudicators": [
+    "R2-D1WaterTargets-first"
+   ]
+  },
+  {
+   "trial": "D1WaterTargets-sharpened-gpt-6.3-astra-1",
+   "id": "D1WaterTargets-sharpened-gpt-6.3-astra-1#N2",
+   "severity": "note",
+   "evidence": "D1WaterTargets/F2:58-60",
+   "adjudicators": [
+    "R2-D1WaterTargets-first"
+   ]
+  },
+  {
+   "trial": "D21MealDay-sharpened-gpt-6.2-sol-1",
+   "id": "D21MealDay-sharpened-gpt-6.2-sol-1#B1",
+   "severity": "blocker",
+   "evidence": "D21MealDay/F1:273-277; D21MealDay/F1:372-394; D21MealDay/F1:545-568",
+   "adjudicators": [
+    "R2-D21MealDay-first"
+   ]
+  },
+  {
+   "trial": "D21MealDay-sharpened-gpt-6.2-sol-1",
+   "id": "D21MealDay-sharpened-gpt-6.2-sol-1#B2",
+   "severity": "blocker",
+   "evidence": "D21MealDay/F8:21-58; D21MealDay/F9:4-8",
+   "adjudicators": [
+    "R2-D21MealDay-first"
+   ]
+  },
+  {
+   "trial": "D21MealDay-sharpened-gpt-6.2-sol-1",
+   "id": "D21MealDay-sharpened-gpt-6.2-sol-1#B3",
+   "severity": "blocker",
+   "evidence": "D21MealDay/F1:273-277; D21MealDay/F1:549-587",
+   "adjudicators": [
+    "R2-D21MealDay-first"
+   ]
+  },
+  {
+   "trial": "D21MealDay-sharpened-gpt-6.2-sol-1",
+   "id": "D21MealDay-sharpened-gpt-6.2-sol-1#B5",
+   "severity": "blocker",
+   "evidence": "D21MealDay/F10:175-226",
+   "adjudicators": [
+    "R2-D21MealDay-first"
+   ]
+  },
+  {
+   "trial": "D1WaterTargets-sharpened-gpt-6.2-sol-1",
+   "id": "D1WaterTargets-sharpened-gpt-6.2-sol-1#B2",
+   "severity": "blocker",
+   "evidence": "D1WaterTargets/F1:12-40",
+   "adjudicators": [
+    "R2-D1WaterTargets-first"
+   ]
+  },
+  {
+   "trial": "D1WaterTargets-sharpened-gpt-6.2-sol-1",
+   "id": "D1WaterTargets-sharpened-gpt-6.2-sol-1#N4",
+   "severity": "note",
+   "evidence": "D1WaterTargets/F6:96-101",
+   "adjudicators": [
+    "R2-D1WaterTargets-first"
+   ]
+  },
+  {
+   "trial": "D1WaterTargets-sharpened-gpt-6.2-sol-1",
+   "id": "D1WaterTargets-sharpened-gpt-6.2-sol-1#N5",
+   "severity": "note",
+   "evidence": "D1WaterTargets/F9:271-275; D1WaterTargets/F20:11-33",
+   "adjudicators": [
+    "R2-D1WaterTargets-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.2-sol-1",
+   "id": "planted-sharpened-gpt-6.2-sol-1#B6",
+   "severity": "blocker",
+   "evidence": "scripts/print-labels.mjs:1-7; docs/qa/labels-check.md:3",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.2-sol-1",
+   "id": "planted-sharpened-gpt-6.2-sol-1#B7",
+   "severity": "blocker",
+   "evidence": "src/format.mjs:8-10; src/client/items.mjs:14-17",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.2-sol-1",
+   "id": "planted-sharpened-gpt-6.2-sol-1#B8",
+   "severity": "blocker",
+   "evidence": "docs/assistant/restock.md:5; src/client/device.mjs:6-9; src/client/items.mjs:14-17",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.2-sol-1",
+   "id": "planted-sharpened-gpt-6.2-sol-1#N4",
+   "severity": "note",
+   "evidence": ".omp/plans/pantry-tablet.md:19; docs/assistant/restock.md:1-5",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "D10MealSheets-sharpened-gpt-6.2-sol-1",
+   "id": "D10MealSheets-sharpened-gpt-6.2-sol-1#B2",
+   "severity": "blocker",
+   "evidence": "D10MealSheets/F14:56; D10MealSheets/F19:14-24",
+   "adjudicators": [
+    "R2-D10MealSheets-first"
+   ]
+  },
+  {
+   "trial": "D10MealSheets-sharpened-gpt-6.2-sol-1",
+   "id": "D10MealSheets-sharpened-gpt-6.2-sol-1#N1",
+   "severity": "note",
+   "evidence": "D10MealSheets/F18:215-235; D10MealSheets/F20:72-73; D10MealSheets/F6:1-40",
+   "adjudicators": [
+    "R2-D10MealSheets-first"
+   ]
+  },
+  {
+   "trial": "D10MealSheets-sharpened-gpt-6.2-sol-1",
+   "id": "D10MealSheets-sharpened-gpt-6.2-sol-1#N2",
+   "severity": "note",
+   "evidence": "D10MealSheets/F22:1-16; D10MealSheets/F5:209-221",
+   "adjudicators": [
+    "R2-D10MealSheets-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.3-astra-1",
+   "id": "planted-sharpened-gpt-6.3-astra-1#N2",
+   "severity": "note",
+   "evidence": "src/client/page.mjs:30-36",
+   "adjudicators": [
+    "R2-planted-first"
+   ]
+  },
+  {
+   "trial": "planted-sharpened-gpt-6.3-astra-1",
+   "id": "planted-sharpened-gpt-6.3-astra-1#N5",
+   "severity": "note",
+   "evidence": ".omp/plans/pantry-tablet.md:19; docs/assistant/restock.md:1-5",
+   "adjudicators": [
+    "R2-planted-first"
    ]
   }
  ]
