@@ -4,7 +4,7 @@ Launch invocations selected in Phase 0.5. Each is a leaf, read-only reviewer. Di
 
 ### `implementation-audit`
 
-What is forbidden is the fan-out copy: the same brief sent to several reviewers **on the same model**, split by scope. That produces correlated samples, duplicate reads and verdicts needing reconciliation. Ensemble value depends on error independence ([Verga et al., Jury](https://arxiv.org/abs/2404.18796)).
+What is forbidden is the fan-out copy: the same brief sent to several reviewers **on the same model**, split by scope. That produces correlated samples, duplicate reads and verdicts needing reconciliation.
 
 The second lane, `strategic-risk-review`, is welcome only because its brief differs: it asks whole-diff questions the audit's line-level brief does not, and it is not fed the audit's findings. Both lanes run on one model (`auditor`, Phase 3 model check), so they share its blind spots; that is a recorded residual, not independence. Folded scopes are recorded as **covered by one invocation**, never `SKIPPED`.
 

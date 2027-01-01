@@ -2,16 +2,16 @@
 
 An unattended goal run cannot answer a live ask. The owner can answer the two budget asks in advance, once per review or gate or every time, because each answer only adds review work and none accepts a defect: every closing wave and delta check still has to pass on its own. The repeating F2 line also continues an ordinary `gate-convergence` STOP.
 
-A run can be busy for hours and get no nearer to a merge. In one run, 47 fix orders in under twelve hours merged nothing, and advice from outside came only after sixteen rounds.
+A run can be busy for hours and get no nearer to a merge. In one run, 47 fix orders in twelve hours merged nothing, and outside advice came after sixteen rounds.
 
 When rejections keep returning to the same part, or long work brings nothing nearer to a merge, the next fix is rarely the answer, also when a line below would authorize it. Step back, look for what the rejections share, and hear a model of another vendor, where one can be reached, while its view can still change the approach: it does not share your blind spots.
 
 Ask above all where the thing the rejections turn on can be decided at all. A fix that adds a counter, a copy or a special case so that two holders of the same data agree usually means that it is decided in the wrong place. Restructuring is then a fix like any other, also of the design's approach and of code the change found as it is.
 
-Decide while nothing is edited yet: what you found is worth most when it shapes the fix. What the restructuring reaches says who decides. Before you replace an approach, read what the objective and the roadmap list as the owner's to decide; that stays theirs, however clear the better way is:
+Decide while nothing is edited yet: what you found is worth most when it shapes the fix. What the restructuring reaches says who decides. Before you replace an approach, open the objective and the roadmap again, since memory drops such lines, and quote in the fix's commit what they say about approaches. A roadmap that lists a fix changing the approach among its asks has kept it for the owner, however clear the better way is:
 
 - Requirements and contracts (API, stored data) stay, no new subsystem is needed, and the owner has not kept the approach: you do, now. It leaves less state than it found, the tests of unchanged behaviour stay and pass, and the fix row says what goes, earlier fixes and their tests included. When another open slice builds on that code, make it a slice of its own that goes first.
-- A requirement or contract has to change, the owner has kept the approach, or a new subsystem is needed (`fix-waves.md`, step 4; also as a slice of its own): the owner does, whether or not an ask is due. Work the proposal out far enough to present, with the choices they have, and patch that part no further. While no ask of the workflow is due, slices that do not build on the answer may go first; a due ask pauses the goal at once, as below.
+- A requirement or contract has to change, the owner has kept the approach, or a new subsystem is needed (`fix-waves.md`, step 4; also as a slice of its own): the owner does, whether or not an ask is due. Work the proposal out with the choices they have, and patch that part no further. While no ask of the workflow is due, slices that do not build on the answer may go first; a due ask pauses the goal at once, as below.
 
 Leave a trace from which the owner can follow why the run turned or went on, and what a view from outside added.
 
