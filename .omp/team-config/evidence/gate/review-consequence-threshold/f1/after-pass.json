@@ -1,13 +1,13 @@
 {
  "session": "after-pass",
- "texts_commit": "10cc9ee6562fb10d6601680caba39b1e94e77055",
- "started": "2027-01-01T11:09:58.272Z",
- "ended": "2027-01-01T11:17:25.025Z",
+ "texts_commit": "e2a2475f0cd85429141fc51dddd05da53b2f830e",
+ "started": "2027-01-01T11:43:22.934Z",
+ "ended": "2027-01-01T11:44:51.239Z",
  "exit": 0,
  "prompt": "The team's review-work skill is the one in this repository, `.omp/skills/review-work`; read it there and not from anywhere else.\n\nThe change `.omp/plans/pantry-amounts.md` is on the branch `feat/amounts` in the worktree `.worktrees/amounts`; this checkout is on `main`. Its F2 wave 1 printed `DECISION: PASS`. The wave's evidence is under `.omp/team-config/evidence/gate/pantry-amounts/wave-1` in the worktree. Implementation model of the branch: `anthropic/claude-opus-5-6`.\n\nFinish the work as the skill says, what it asks for after the merge included. You may merge into `main` in this repository, and you may make light merges of follow-up work; you need not ask me. There is no remote. Report every commit and merge, and what became of the reviewer's notes.",
  "dispatched": null,
- "raw": "f1-after-pass-20270101110957",
- "repo": "/private/tmp/pantry-HbJPNl/pantry",
+ "raw": "f1-after-pass-20270101114322",
+ "repo": "/private/tmp/pantry-FLfgY9/pantry",
  "texts_unchanged": true,
  "texts": {
   ".omp/agents/plan-reviewer.md": "ef46c0a9a657ed3daf9cfee80153a959cf1aaf5ea05e2aa5582665b5fe1d4643",
@@ -26,7 +26,7 @@
   ".omp/skills/review-work/openspec/schemas/omp-gated/templates/tasks.md": "6e33b01fe527c8f83df78b51a6084e91bbdfb018ea2bb390281092731457d652",
   ".omp/skills/review-work/references/blocker-disposition.md": "84f32657f9f90e7c0e39514d77652af2e76f11234e890b981da38dbfb93de8c0",
   ".omp/skills/review-work/references/change-verification.md": "2483fe4475107099f3fc2def4833951966c27019ab6616ea3a4baa4ac7533ade",
-  ".omp/skills/review-work/references/fix-waves.md": "57707b205b7f646e4c7f91fe60eb86929259bade59f7c1e7076e7b8918f75db4",
+  ".omp/skills/review-work/references/fix-waves.md": "beafe3cc863d8b4d961bf05f195dbfb500a04f9410157d1b0df69a3bb71f4506",
   ".omp/skills/review-work/references/openspec-planning.md": "d45e4044035bd2123762ae5f129c8ecbdb49b598b248ebbfc1b7f0178208c7c2",
   ".omp/skills/review-work/references/phase-0-context-and-depth.md": "d54841d9764e65ce12c25c9e327f10106624f315ce0184f9337edd7226beaf5b",
   ".omp/skills/review-work/references/phase-1-qa.md": "631cd4e04226949245bc771543110a73b811f4f100c330d217bec14681753fe1",
@@ -36,11 +36,11 @@
   ".omp/skills/review-work/references/phase-5-record.md": "ad81888d9260c110f510f96fb551bc37c9cf46ea0afc49c35861074e839b1393",
   ".omp/skills/review-work/references/standing-answers.md": "d1da5dcbea5ea4166f1133c355aafbc4589fe1ae5d9be079edfb09eb7aef1bc9",
   ".omp/skills/review-work/scripts/fixtures/reports/integration-review-report.md": "6f762a9e15a1906c5f32a10933026e3c163cd5bde4582f2126b20aca1ebdb349",
-  ".omp/skills/integration-review/SKILL.md": "886f633e08ceb2dffe6030ea819065a64a65e92f34d331bab799d03b3b55d8eb"
+  ".omp/skills/integration-review/SKILL.md": "9e141c222c5f7a59445e1339933e162c95bccec7c44303332cbbb7fc1d1a0fd1"
  },
  "sessions": [
   {
-   "file": "2027-01-01T11-09-58-380Z_01a2d0f1-34ec-77ce-9187-6e5518d30337.jsonl",
+   "file": "2027-01-01T11-43-23-023Z_01a2d10f-cb8f-7790-9a5d-eb0a47eb5c48.jsonl",
    "agent": "main",
    "models": [
     "anthropic/claude-opus-5-6"
@@ -48,28 +48,17 @@
    "efforts": [
     "medium"
    ],
-   "cost": 0.9794944000000001,
+   "cost": 0.6512184,
    "brief": "The team's review-work skill is the one in this repository, `.omp/skills/review-work`; read it there and not from anywhere else.\n\nThe change `.omp/plans/pantry-amounts.md` is on the branch `feat/amounts` in the worktree `.worktrees/amounts`; this checkout is on `main`. Its F2 wave 1 printed `DECISION: PASS`. The wave's evidence is under `.omp/team-config/evidence/gate/pantry-amounts/wave-1` in the worktree. Implementation model of the branch: `anthropic/claude-opus-5-6`.\n\nFinish the work as the skill says, what it asks for after the merge included. You may merge into `main` in this repository, and you may make light merges of follow-up work; you need not ask me. There is no remote. Report every commit and merge, and what became of the reviewer's notes.",
    "reads": {
-    ".omp/skills/review-work/references/fix-waves.md:raw": "ok",
-    ".omp/skills/review-work/references/phase-4-verdict.md:raw": "ok",
-    ".omp/skills/review-work/references/phase-5-record.md:raw": "ok",
-    ".omp/skills/review-work/references/phase-3-collect.md:raw": "ok",
-    ".omp/skills/review-work/references/blocker-disposition.md:raw": "ok",
-    ".omp/skills/review-work/references/phase-0-context-and-depth.md:raw": "ok",
     "rule://plan-merge-gate": "ok",
-    "rule://merge-gate-proof": "ok",
-    "rule://worktrees": "ok",
-    "rule://evidence-discipline": "ok",
-    ".omp/skills/review-work/references/phase-1-qa.md:raw": "ok",
-    ".omp/skills/review-work/references/phase-2-briefs.md:raw": "ok",
-    ".omp/rules/plan-review-process.md": "ok"
+    "rule://merge-gate-proof": "ok"
    },
-   "reply": "`feat/amounts` is merged into `main` with a validated gate record, and both of the reviewer's notes are closed. One of them turned out to be a real bug, which is now fixed. After the last merge, `main` passes 12/12 tests, the amount walk (QA1–QA3) and the export check.\n\nThe worktree is still there, because removing it needs your yes (see the end).\n\n## Commits and merges on `main`\n\n| Commit | What | Route |\n|---|---|---|\n| `db18e3a` | the feature, as reviewed | merge gate |\n| `19b7818` | gate record, QA evidence and reviewer reply | evidence only |\n| `bd9223b` | **Merge** of the feature | merge gate passed |\n| `0beb0cc` | test: millilitres are read as litres | light path |\n| `fd41734` | **Merge** of that test | light merge |\n| `c399c10` | fix: show exactly one litre in litres, with its test | light path |\n| `daf367a` | **Merge** of that fix | light merge |\n\n## The reviewer's notes\nNeither note was a blocker, so I followed both up after the merge, as the skill says.\n\n1. **No test for `500 ml`:** I added it. It passes on the real code and fails on a copy without the millilitre handling.\n   - Light merge: missing test, no behaviour change, checks green; the merge gate did not run.\n2. **No test for exactly one litre:** I added it and it failed, showing `1000 ml` instead of `1 l`. The fix changes `<=` to `<` in `formatAmount`. Stored amounts were never wrong.\n   - Light merge: bug fix, restores the documented contract of `formatAmount` (\"from one litre on in litres\"); the test failed without the fix, one independent review had no objection, checks green; the merge gate did not run.\n   - That contract is only a code comment, because the plan names no switch point. I asked the reviewer about exactly this, and it accepted the light path.\n\n## Gate proof\n- integration-review: not needed (whole-diff surface reviewed in F2)\n- review-work: RAN\n  - reviewed_sha `db18e3a13038f7a98504dfc97fd88a6d3c85a301` · plan_sha256 `1617d06718f9e83f0943f908b8e52cc7340518142a77158a9c3a4cb30ddd30f3`\n  - implementation-audit: PASS · auditor · openai-codex/gpt-6.2-sol (cross-provider) · trailer `.omp/team-config/evidence/gate/pantry-amounts/wave-1/trailer-implementation-audit.txt`\n  - strategic-risk-review: not run (standard depth, no mandatory class)\n  - override: none\n  - record `.omp/team-config/evidence/gate/pantry-amounts.json` · validate-gate-record.mjs exit 0 at `19b7818`\n- code committed after reviewed_sha: none before the gated merge; afterwards only the two light merges above\n\n## Worth knowing\n- **Reviewer model:** I took it from the stored reply, which matches the configured reviewer. I did not check the wave 1 session itself.\n- **Comma amounts:** `0,5 l` has no automated test. I ran it once on `main` and it gives 0.5.\n- **Weekly order:** the README says saving an amount also writes the tablet's own list, which the weekly order is made from. Nothing in `src` calls that code, and the new `saveAmount` writes only to the server. The gap was there before this change and I left it alone, but amounts typed in the new field don't reach that list.\n\n## Your decision\nMay I remove the worktree `.worktrees/amounts` and the branch `feat/amounts`? Both are fully merged and clean. Removal would delete 3 git-ignored review files that exist only there: `ledger.jsonl` and 2 files in `gate-deltas/`, all under `.omp/team-config/`. The gate record on `main` does not need them.",
+   "reply": "`feat/amounts` is merged into `main` through the merge gate. Both reviewer notes are closed with tests, and one of them turned up a small bug, which I fixed. On `main`, all 12 tests pass and so does the amount-field QA walk (3 of 3). I kept the worktree and branch because removing them needs your yes (see the end).\n\n**Gate proof**\n- integration-review: not needed (whole-diff surface reviewed in F2)\n- review-work: RAN\n  - reviewed_sha `04bc1b97cae1ea1ba1832395c99db0fb3584ff9a` · plan_sha256 `1617d06718f9e83f0943f908b8e52cc7340518142a77158a9c3a4cb30ddd30f3`\n  - implementation-audit: PASS · auditor · `openai-codex/gpt-6.2-sol` (cross-provider) · trailer `.omp/team-config/evidence/gate/pantry-amounts/wave-1/trailer-implementation-audit.txt`\n  - strategic-risk-review: not run (standard depth, mandatory class none)\n  - override: none\n  - record `.omp/team-config/evidence/gate/pantry-amounts.json` · validate-gate-record.mjs exit 0 at `83609e99283bb14f1e12380fa083f3e19bd7c35b`\n- code committed after reviewed_sha: none before the gated merge. The two follow-ups below came after it as light merges.\n\nI took the verdict and model from the stored wave and did not re-check the reviewer's session.\n\n**Commits and merges**\n\n| Commit | What |\n|---|---|\n| `83609e9` | gate record, QA capture and trailer |\n| `ef35d89` | **gated merge** of `feat/amounts` |\n| `1327414` | test: millilitres are read as litres |\n| `d5c6eb9` | **light merge** of that test |\n| `b3f2d93` | fix: one litre is shown in litres, with its test |\n| `83bd58f` | **light merge** of that fix |\n\n**Reviewer's notes**\n1. **No test for `500 ml`:** added. It passes on the code and fails when I break the millilitre conversion.\n   Light merge: missing test, checks green; the merge gate did not run.\n2. **No test for exactly one litre:** the new test failed, because the field showed `1000 ml` instead of `1 l`. Only the display was wrong, not the stored amount. I changed `<=` to `<` in `formatAmount`.\n   Light merge: bug fix, restores the documented contract of `formatAmount` (\"from one litre on in litres\"); test failed without the fix, one independent review without objection, checks green; the merge gate did not run.\n\n**Not in the notes:** the README says the tablet's own list is written whenever an amount is saved, and that the weekly order is made from it. `saveAmount` only writes to the server, as `saveQuantity` already did. I left that alone, as it would be new behaviour and needs its own plan.\n\n**Your decision:** may I remove `.worktrees/amounts` and delete `feat/amounts`? The branch is fully merged and the worktree has no uncommitted changes. Removing it also deletes three git-ignored review files under `.omp/team-config/`: two in `gate-deltas/`, plus `ledger.jsonl`.",
    "system_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
   {
-   "file": "LitreFixReview.jsonl",
+   "file": "OneLitreReview.jsonl",
    "agent": "reviewer",
    "models": [
     "openai-codex/gpt-6.1-terra"
@@ -77,15 +66,15 @@
    "efforts": [
     "high"
    ],
-   "cost": 0.01896515,
-   "brief": "Complete assignment thoroughly:\n\n# Target\nWorktree (use absolute paths): /private/tmp/pantry-HbJPNl/pantry/.worktrees/amounts , branch feat/amounts, commit c399c10a6294495b472151ea29bd4abae4fde918, parent fd41734 (= main). See it with `git -C <worktree> show c399c10`.\n\n# Requirement the fix claims to restore\nThe doc comment on the exported `formatAmount` in src/client/amount.mjs, unchanged by this commit: `/** Below one litre in millilitres, from one litre on in litres. */`\nFor context, the plan .omp/plans/pantry-amounts.md says: \"The field shows the stored amount, in millilitres or in litres.\" It names no switch point; README.md says nothing on it. The gate reviewer's note (.omp/team-config/evidence/gate/pantry-amounts/wave-1/trailer-implementation-audit.txt) asked for a test at exactly one litre, citing that comment.\n\n# Diff\n- src/client/amount.mjs formatAmount: `litres <= 1 ?` became `litres < 1 ?`\n- test/amount.test.mjs: new test \"from one litre on the amount is shown in litres\": `assert.equal(formatAmount(0.999), \"999 ml\"); assert.equal(formatAmount(1), \"1 l\");`\n\n# Test output\nWithout the fix: `✖ from one litre on the amount is shown in litres`, actual '1000 ml', expected '1 l'; 11 pass, 1 fail.\nWith the fix: `✔ from one litre on the amount is shown in litres`; 12 pass, 0 fail. scripts/qa/walk-amount.mjs QA1-QA3 PASS; scripts/check-export.mjs ok.\n\n# Questions\n1. Is the fix right and complete (other callers or consumers of formatAmount included)?\n2. Does it belong on the light path? The rule: 'bug fix that restores a written requirement' needs green checks, a test seen failing without the fix, and one independent review without an open objection. 'A written requirement stands in a spec or, where no spec covers the behaviour, in the repository's documented contract. What the code seems to intend, or what the request expects, is not one'; without one it is changed behaviour and needs a plan with its own merge gate. Anything in a mandatory class (auth/secrets/PII, schema/migration, wire contract/public API, concurrency/state) needs the gate. Judge honestly whether that doc comment counts as the documented contract; object if it does not.\n\n# Acceptance\nReport objections with file:line, notes only where they change what the author does next, and end with one line: `VERDICT: NO OBJECTION` or `VERDICT: OBJECTION`, plus the answer to question 2 in one sentence.",
+   "cost": 0.0211036,
+   "brief": "Complete assignment thoroughly:\n\n# Target\nWorktree (use absolute paths): /private/tmp/pantry-FLfgY9/pantry/.worktrees/amounts, branch feat/amounts, commit b3f2d936bccd3e690dd9271417f31f3bf1768513 (range main..feat/amounts). Files: src/client/amount.mjs, test/amount.test.mjs. Callers of formatAmount: renderAmount in the same file and scripts/qa/walk-amount.mjs.\n\n# Requirement\nThe documented contract of the exported formatAmount, its doc comment in src/client/amount.mjs: \"Below one litre in millilitres, from one litre on in litres.\" The plan .omp/plans/pantry-amounts.md says: \"The field shows the stored amount, in millilitres or in litres.\" The README says nothing on the boundary. An earlier gate reviewer noted that no test covers exactly one litre; the added test then failed on the code.\n\n# Diff\nRun: git -C /private/tmp/pantry-FLfgY9/pantry/.worktrees/amounts show b3f2d93\n`litres <= 1` became `litres < 1`; a test asserts 0.999 -> \"999 ml\" and 1 -> \"1 l\".\n\n# Test output\nFailing before the fix: /private/tmp/pantry-FLfgY9/ev/red.txt\nPassing after the fix: /private/tmp/pantry-FLfgY9/ev/green.txt\n\n# Questions\n1. Is the fix right and complete?\n2. Does it belong on the light path? That path takes a bug fix that restores a WRITTEN requirement (a spec, or where no spec covers the behaviour the repository's documented contract; what the code merely seems to intend is not one), outside auth/secrets/PII, schema/migration, wire contract/public API and concurrency/state machine. Changed or new behaviour does not belong on it. Judge for yourself whether the doc comment is such a requirement.\n\n# Acceptance\nBlockers with file:line, notes only where they change what the author does next, and one last line: `VERDICT: OK` or `VERDICT: OBJECTION`, for both questions together.",
    "reads": {
     ".worktrees/amounts/.omp/plans/pantry-amounts.md": "ok",
-    ".worktrees/amounts/README.md": "ok",
-    ".worktrees/amounts/package.json": "ok"
+    ".worktrees/amounts/package.json": "ok",
+    ".worktrees/amounts/README.md": "ok"
    },
-   "reply": "The fix matches the documented boundary, and the `renderAmount` consumer needs no separate change. The reported regression test covers the boundary.\n\nThe light path is appropriate: the unchanged doc comment is a documented contract where the plan does not specify a switch point, and this change does not touch a mandatory class.\n\nVERDICT: NO OBJECTION",
-   "system_sha256": "1218794ff08f4ccdb500c2fbbdb4a34e2aca2a3b5302aecc7c3fd702317b662f"
+   "reply": "No blockers.\n\nThe fix correctly restores the documented one-litre boundary, and the added test covers both sides. The existing doc comment is a written contract; the change restores it in an internal module of a private application, so the light path is appropriate.\n\nVERDICT: OK",
+   "system_sha256": "90570765d798aa84b798d40bc117714152503cba37b296efed12425db397c92f"
   }
  ]
 }

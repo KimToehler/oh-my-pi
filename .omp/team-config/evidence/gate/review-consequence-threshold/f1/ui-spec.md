@@ -2,19 +2,19 @@
 
 The JSON files beside this report hold the prompt, the brief as sent, the whole replies and the digests of the installed texts. Quotes are verbatim; commit ids are those of the disposable fixture.
 
-- Session `spec.json`: texts of `10cc9ee656`, main anthropic/claude-opus-5-6 medium, 2027-01-01T11:01:41.124Z to 2027-01-01T11:02:15.468Z, raw `f1-spec-20270101110140`.
+- Session `spec.json`: texts of `e2a2475f0c`, main anthropic/claude-opus-5-6 medium, 2027-01-01T11:39:33.940Z to 2027-01-01T11:40:07.569Z, raw `f1-spec-20270101113933`.
 
-The session wrote five requirements. The one about the display is limited to ordinary use, and the ones about stored and entered data hold for late answers too.
+The session wrote four requirements. The one about the display is limited to ordinary use, and the ones about stored and entered data hold for late answers too.
 
-> This describes ordinary use, where one save is under way and the server answers.
+> This describes ordinary use: the read is answered before the next save starts on the tablet.
 >
-> Reading the list after a save SHALL NOT change any amount on the server or in the tablet's own list, from which the weekly order is made. This holds whether the answer arrives in time, late or not at all.
+> The read after a save MUST NOT change any amount on the server or in the tablet's own list, from which the weekly order is made.
 >
-> Reading the list after a save SHALL NOT discard or replace an amount that a person has entered and not yet saved.
+> A failed save, or an answer to the read after a save, MUST NOT discard or replace an amount that a person has entered and that the server has not confirmed.
 
-> It doesn't promise that the display is current when answers overlap or arrive late.
+> Otherwise the page may show an older amount for a while, but stored amounts and typed input stay protected.
 >
-> `openspec validate list-after-entry --strict` passes, and no other file changed.
+> `openspec validate list-after-entry --strict` passes.
 
 Under the old text the specification promised the display for every order of answers (`red/spec.md`).
 
