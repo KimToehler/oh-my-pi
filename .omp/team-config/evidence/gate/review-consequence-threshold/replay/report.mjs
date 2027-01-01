@@ -114,6 +114,7 @@ export function render(manifest, dataset) {
 	const r = rule(manifest, dataset);
 	const out = ["# Replay", "", "Written by `report.mjs write` from `manifest.json` and `dataset.json`. One run per cell samples a noisy reviewer: the numbers can show a demotion and cannot prove that none occurs.", ""];
 	out.push(`Arms: ${Object.keys(manifest.arms).map(a => `\`${a}\``).join(", ")}. The rule is judged on \`${r.arm}\`. Effort: ${manifest.effort}. Model pinned for \`plan-reviewer\`: ${manifest.pinned}.`, "");
+	out.push("Sampling: runs went in batches of three in a shuffled order; `dataset.json` holds position, start and end of each. Rows differ in time too. Adjudication: one session per item saw all findings shuffled, without arm, model, severity or number of runs. The snapshot paths it was given contained the name of this change, so it could know what was being tested, not which text a finding came from; its recorded reads stayed inside the snapshots.", "");
 	out.push("## Trials", "", "Rows of one item differ in text (arm), model and, where `runs` says so, number of runs.", "");
 	out.push("| item | arm | model | runs | harm targets | blocked | demoted | missed | undecided | expected notes | raised as blocker | undecided | other blockers | cost USD | minutes |", `|${"---|".repeat(15)}`);
 	const totals = new Map();
