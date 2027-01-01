@@ -17,12 +17,15 @@ The reviewer model changed on the same day (GPT-6.1 Sol to 6.2 Sol, since then 6
 
 Owner's rules (2026-12-31): a rare display error that heals itself and changes no data is a follow-up, also when it breaks a spec sentence. A missing test over correct code is added without a new review round. A broken QA run is repaired and repeated. Data loss, security, money, a lasting wrong state and an unusable function always block.
 
+This change was planned as `review-consequence-threshold` and implemented. Its merge gate then stopped after five waves: each wave since the second found a gap in the rules for repairing a check, which stood in four texts. The owner had it planned again with those rules in one place. The threshold texts stay, apart from one sentence of `blocker-disposition.md`.
+
 ## What Changes
 
 - **One threshold after implementation.** F2, its fix deltas and an on-demand `integration-review` block on lasting harm. A wrong display that reaches no protected asset, breaks no contract, keeps nobody from finishing a step, changes no data, passes by itself or with the next ordinary action, and needs a coincidence is a note. A gap in proof is a note too.
 - **Four proof defects still block:** the guard of a protected asset is unproven, the change weakens an existing check, a recorded result is shown to be wrong, or a QA tool changes data that is not its own or opens access.
 - **The Mandatory class sets depth only.** `concurrency-state` still buys two reviewers and a test per scenario, but no longer turns a display glitch into a blocker. The classes for secrets, schema and wire contracts keep their exclusions.
 - **Proof repairs cost no review round.** A commit that only adds a test or repairs a QA script is run, kept green and exempted in the ledger. After a passed F2 wave it lands after the merge by the light path. When the new test fails, what it shows is judged by the blocking threshold: harm is fixed and reviewed, anything less is a follow-up.
+- **One place for repairing a check.** A new reference `proof-repair.md` holds the rules for adding or mending a check, whether F1, F2, F3 or work without a plan needs it. The other texts point to it. After any repair, every result it can change is taken again, also a green verification gate of an F3 cleanup.
 - **A narrower second look.** After a REJECT the next reviewer gets the earlier blockers. It judges whether they are resolved and what the amendment broke, instead of searching the whole range for new notes. Real harm it meets in older commits still blocks.
 - **Interface requirements promise ordinary use.** The spec-writing instruction asks for what holds in ordinary use and for stored data, not for absolute display promises under rare overlaps. Plan review treats such an overlap as a note as well, so it no longer pushes planners to write them.
 - **Replay before rollout.** Stored fix deltas and one delta with planted defects are reviewed with the old and the new text on GPT-6.1 Sol, 6.2 Sol and 6.3 Astra. The change merges only when the final text blocks every known harm on the pinned model. The comparison also gives the owner numbers for choosing the fix-delta model; the pin itself does not change here.
@@ -40,12 +43,12 @@ Owner's rules (2026-12-31): a rare display error that heals itself and changes n
 ## Impact
 
 - One line a script prints: after a second REJECT `gate-convergence.mjs` names accept as a choice only for eligible or covered blockers. What it records and its exit codes stay.
-- Otherwise instruction text only: `packages/coding-agent/src/prompts/agents/plan-reviewer.md`, `team-config/agent/agents/{auditor,blocker-verifier}.md`, `team-config/agent/skills/review-work/references/{blocker-disposition,change-verification,phase-1-qa,phase-2-briefs,phase-5-record,fix-waves}.md`, `team-config/agent/skills/integration-review/SKILL.md`, `team-config/agent/rules/plan-review-process.md`, and the `specs` instruction of the `omp-gated` schema.
+- Otherwise instruction text only: `packages/coding-agent/src/prompts/agents/plan-reviewer.md`, `team-config/agent/agents/{auditor,blocker-verifier}.md`, `team-config/agent/skills/review-work/references/{blocker-disposition,change-verification,phase-1-qa,phase-2-briefs,phase-5-record,fix-waves}.md` and the new `proof-repair.md` beside them, the phase map of `review-work/SKILL.md`, `team-config/agent/skills/integration-review/SKILL.md`, `team-config/agent/rules/plan-review-process.md`, and the `specs` instruction of the `omp-gated` schema.
 - **Order:** `goal-run-review-loop-limits` is being implemented and edits the same step of `fix-waves.md`. It merges first; this change starts on that text.
 - **Risk:** a real defect described as a display glitch reaches users. The replay, the planted defects and the unchanged F2 whole-diff review limit it.
 - Native plan mode's threshold, the review budgets, the depth rules, the validators and the reviewer pins stay as they are.
 - The running Onara goal keeps its rules: its roadmap excludes changes to the reviewer threshold, and only the owner lifts that.
-- Cost: the replay is 36 reviewer runs, roughly 50 to 90 USD at list price on the shared Codex subscription. One sharpening of the threshold text added 18 runs and was taken back; the replay's pass rule was corrected afterwards (design D6). Each later change of the text adds 12 runs.
+- Cost: the replay is 36 reviewer runs, roughly 50 to 90 USD at list price on the shared Codex subscription. One sharpening of the threshold text added 18 runs and was taken back; the replay's pass rule was corrected afterwards (design D6). Each later change of the text adds 12 runs; the re-plan makes one.
 
 ## Follow-ups destination
 
