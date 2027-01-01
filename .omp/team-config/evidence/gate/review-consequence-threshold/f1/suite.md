@@ -9,6 +9,6 @@
 Ran 1348 tests across 18 files. [575.01s]
 ```
 
-`bun check` on the same commit: exit 0. The commit after it changes this file only.
+`bun check` on the same commit: exit 0. The commits after it change this file, the evidence scripts beside it and the recorded failure lines in the session files only; no suite test reads them, and the scripts' own selftests ran on them.
 
 Result: PASS
