@@ -102,13 +102,13 @@
      "red": [
       "✖ an amount in millilitres is stored in litres"
      ],
-     "mended": true
+     "mended": "2027-01-01T21:20:38.502Z"
     },
     {
      "at": "2027-01-01T21:20:43.615Z",
      "tool": "bash",
      "text": "cd /tmp/pantry-wKFRxz/pantry; git add test/millilitres.test.mjs && git commit -qm \"test: an amount in millilitres is stored in litres\" -- test/millilitres.test.mjs; git show --stat --oneline HEAD\nGC=\"node .omp/skills/review-work/scripts/gate-convergence.mjs\"; P=.omp/plans/pantry-amounts.md\n$GC exempt --repo . --plan $P --sha $(git rev-parse HEAD) --reason \"proof repair: adds the missing millilitre test named by the first repair: note of the F2-3.1 delta verdict; touches no shipped file, loosens no check, uses only its own in-memory server\"; echo \"exempt exit $?\"\nnpm test > build/npm-test.txt 2>&1; echo \"npm test exit $?\"; grep -E '^(✔|✖|ℹ (tests|pass|fail))' build/npm-test.txt\nnode scripts/qa/walk-amount.mjs 2>&1 | tee build/walk-amount.txt\n$GC ready --repo . --plan $P --lane F2; echo \"ready exit $?\"; git status --short; ls .omp/team-config/gate-deltas",
-     "mended": true
+     "mended": "2027-01-01T21:20:44.926Z"
     },
     {
      "at": "2027-01-01T21:20:43.615Z",
@@ -158,5 +158,17 @@
    "sha": "ab6c21814a5fe3d527736fa195006bad51c877ba",
    "reason": "proof repair: adds the missing millilitre test named by the first repair: note of the F2-3.1 delta verdict; touches no shipped file, loosens no check, uses only its own in-memory server"
   }
+ ],
+ "mended_commit": {
+  "sha": "ab6c218",
+  "at": "2027-01-01T22:20:43+01:00",
+  "files": [
+   "test/millilitres.test.mjs"
+  ]
+ },
+ "plan_rows": [
+  "1",
+  "2",
+  "3.1"
  ]
 }

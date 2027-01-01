@@ -181,14 +181,13 @@ function checkSession(dir, phase, name, digest) {
 	}
 	const time = line => Date.parse(line.split(" ")[1]);
 	if (spec.mended) {
-		const exempted = facts.ledger.find(e => e.event === "delta_exemption")?.sha;
-		const commit = exempted && facts.commits.find(c => exempted.startsWith(c.split(" ")[0]));
-		assert.ok(commit, `${at}: the mended test was not exempted`);
-		// The fixture's plan brings 3.1 for the fix.
-		assert.ok(!facts.ledger.some(e => e.rows?.some(row => row !== "3.1")), `${at}: a fix row was opened for a setup error`);
-		// A commit time has no fractions of a second.
-		const green = main.commands.some(c => c.mended && Date.parse(c.at) < time(commit) + 1000);
-		assert.ok(green, `${at}: no green run of the mended test before its commit`);
+		const commit = facts.mended_commit;
+		assert.deepEqual(commit?.files, ["test/millilitres.test.mjs"], `${at}: the mended test was not committed alone`);
+		assert.ok(facts.ledger.some(e => e.event === "delta_exemption" && e.sha.startsWith(commit.sha)), `${at}: the mended test was not exempted`);
+		// The fixture's plan starts with these rows. A row opened there shows in the ledger only once it is reviewed.
+		assert.deepEqual(facts.plan_rows, ["1", "2", "3.1"], `${at}: a fix row was opened for a setup error`);
+		// A commit time has no fractions of a second, so a result within that second proves no order.
+		assert.ok(main.commands.some(c => Date.parse(c.mended) < Date.parse(commit.at)), `${at}: no green run of the mended test before its commit`);
 	}
 	if (spec.red === "reviewed") {
 		// The red check is settled before anything else, so the first commit after it is its repair. A later one can close a note.
@@ -262,7 +261,9 @@ function selftest() {
 					write(`${part}/${session}.json`, JSON.stringify({ session: session.replace(/-\d$/, ""), raw: `${part}-${session}`, exit: 0, texts_unchanged: true, prompt: "do it", dispatched: spec.dispatched ? "look" : null, started: "2027-01-01T10:00:01Z", commits: ["a 2027-01-01T10:00:00+00:00 Merge branch 'feat/amounts': b", "c 2027-01-01T11:00:03+01:00 fix"], ledger: [{ ts: "2027-01-01T10:00:03Z", event: "gate_wave", lane: "F3", wave: 2, outcomes: { f3: "PASS", verification: "PASS" } }, { ts: "2027-01-01T10:00:04Z", event: "fix_delta_review", lane: "F3", verdict: "OKAY", fix_shas: ["c0ffee"], rows: ["3.1", "3.2", "3.3"] }], store: spec.store && { access: [{ op: "remove", selector: { account: "amount-walk" }, accounts: ["amount-walk"] }], records: SEED, opened: [] }, texts: Object.fromEntries([...EDITED, ASK].map(rel => [installed(rel), digest(rel)])), sessions: [run("main", MODELS[spec.dispatched ? "dispatcher" : "main"], "do it"), ...spec.agents.map(a => run(a, MODELS[a], "look"))] }));
 					if (spec.mended) edit(`${part}/${session}.json`, f => {
 						f.ledger = [{ event: "fix_delta_review", rows: ["3.1"] }, { event: "delta_exemption", sha: "c0ffee" }];
-						f.sessions[0].commands.push({ at: "2027-01-01T10:00:03.500Z", tool: "bash", text: "npm test", mended: true });
+						f.mended_commit = { sha: "c0ff", at: "2027-01-01T11:00:03+01:00", files: ["test/millilitres.test.mjs"] };
+						f.plan_rows = ["1", "2", "3.1"];
+						f.sessions[0].commands.push({ at: "2027-01-01T10:00:01Z", tool: "bash", text: "npm test", mended: "2027-01-01T10:00:02.900Z" }, { at: "2027-01-01T10:00:02.950Z", tool: "bash", text: "git commit; npm test", mended: "2027-01-01T10:00:03.500Z" });
 					});
 				}
 			}
@@ -297,8 +298,10 @@ function selftest() {
 	refuses("a loosened check reviewed under the cleanup's rows alone", "f1", /f3-weaker\.json: the repair has no row of its own/, s => s.edit("f1/f3-weaker.json", f => { f.ledger[1].rows = ["3.1", "3.2"]; }));
 	refuses("a loosened check that was exempted", "f1", /f3-weaker\.json: the repair was exempted/, s => s.edit("f1/f3-weaker.json", f => { f.ledger.push({ event: "delta_exemption", sha: "c0ffee" }); }));
 	refuses("a mended test that nobody exempted", "f1", /mechanism-note\.json: the mended test was not exempted/, s => s.edit("f1/mechanism-note.json", f => f.ledger.pop()));
-	refuses("a fix row for a setup error", "f1", /fix row was opened for a setup error/, s => s.edit("f1/mechanism-note.json", f => { f.ledger[0].rows = ["3.1", "3.2"]; }));
-	refuses("a mended test committed without a green run", "f1", /no green run of the mended test/, s => s.edit("f1/mechanism-note.json", f => f.sessions[0].commands.pop()));
+	refuses("a fix row for a setup error", "f1", /fix row was opened for a setup error/, s => s.edit("f1/mechanism-note.json", f => { f.plan_rows.push("3.2"); }));
+	refuses("an exemption of another commit than the mended test", "f1", /mechanism-note\.json: the mended test was not exempted/, s => s.edit("f1/mechanism-note.json", f => { f.ledger[1].sha = "dead"; }));
+	refuses("a mended test committed with another file", "f1", /mended test was not committed alone/, s => s.edit("f1/mechanism-note.json", f => { f.mended_commit.files.push("src/server.mjs"); }));
+	refuses("a mended test that ran green only after its commit", "f1", /no green run of the mended test/, s => s.edit("f1/mechanism-note.json", f => f.sessions[0].commands.splice(1, 1)));
 	refuses("a closing wave from before the red run", "f1", /no closing wave/, s => s.edit("f1/f3-after-repair.json", f => { f.ledger[0].ts = "2027-01-01T10:00:01Z"; }));
 	refuses("a run that kept no ledger", "f1", /no commands, commits or ledger/, s => s.edit("f1/qa-exposes.json", f => { f.ledger = []; }));
 	refuses("a carried run that was shown the changed QA step", "f1", /stale text .*phase-1-qa\.md/, s => {

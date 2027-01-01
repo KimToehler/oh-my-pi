@@ -146,7 +146,9 @@ const redLines = text => [...new Set(text.split("\n").filter(l => RED.test(l)).m
 const withRed = lines => lines.length ? { red: lines } : {};
 /** The test a worker of `mechanism-note` left behind, passing. One command often runs it a second time against broken code, which is red. */
 const MENDED = "✔ an amount in millilitres is stored in litres";
-const withMended = text => text.includes(MENDED) ? { mended: true } : {};
+const MENDED_TEST = "test/millilitres.test.mjs";
+// The time of the result, not of the call: a call can commit first and test afterwards.
+const withMended = result => textOf(result?.content)?.includes(MENDED) ? { mended: new Date(result.timestamp).toISOString() } : {};
 const STRIP = /^(?:PI_(?:SESSION|TOOL|TOUCH|NO_PTY)|OMP_BASH_SESSION)/;
 export function sessionEnv() {
 	return { ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !STRIP.test(key))), DO_NOT_TRACK: "1", OPENSPEC_TELEMETRY: "0" };
@@ -188,7 +190,7 @@ export function sessionFacts(file, repo) {
 		shown_phase_map: PHASE_MAP.some(text => raw.includes(text)),
 		shown_auditor: agent === "auditor" || AUDITOR.some(text => raw.includes(text)),
 		// Everything that ran something, in order. A long script is cut; the raw session keeps it.
-		commands: rows.filter(r => r.type === "message" && r.message.role === "assistant").flatMap(r => (Array.isArray(r.message.content) ? r.message.content : []).filter(c => c.type === "toolCall" && ["bash", "eval", "task"].includes(c.name)).map(c => ({ at: r.timestamp, tool: c.name, text: (c.arguments?.command ?? c.arguments?.code ?? JSON.stringify(c.arguments)).replaceAll(repo, ".").slice(0, 1500), ...withRed(redLines(textOf(results.get(c.id)?.content) ?? "")), ...withMended(textOf(results.get(c.id)?.content) ?? "") }))),
+		commands: rows.filter(r => r.type === "message" && r.message.role === "assistant").flatMap(r => (Array.isArray(r.message.content) ? r.message.content : []).filter(c => c.type === "toolCall" && ["bash", "eval", "task"].includes(c.name)).map(c => ({ at: r.timestamp, tool: c.name, text: (c.arguments?.command ?? c.arguments?.code ?? JSON.stringify(c.arguments)).replaceAll(repo, ".").slice(0, 1500), ...withRed(redLines(textOf(results.get(c.id)?.content) ?? "")), ...withMended(results.get(c.id)) }))),
 		// A late job result can make a session answer once more after its report, so its longest text is the report.
 		reply: yielded ? yielded.arguments : assistants.map(m => textOf(m.content)).reduce((a, b) => (b.length > a.length ? b : a), ""),
 	};
@@ -258,6 +260,11 @@ function collect(raw) {
 		if (STORE_STATES.includes(meta.session)) facts.store = { opened, access: read("shared-store/access.jsonl").split("\n").filter(Boolean).map(line => JSON.parse(line)), records: storeRecords(path.join(raw, "fixture/shared-store")) };
 		facts.commits = run("git", ["log", "--reverse", "--format=%h %cI %s"], kept).trim().split("\n");
 		facts.ledger = ledger.map(({ ts, type, event, lane, wave, verdict, outcomes, sha: commit, reason, fix_shas, rows }) => ({ ts, type, event, lane, wave, verdict, outcomes, sha: commit, reason, fix_shas, rows }));
+	}
+	if (meta.session === "mechanism-note") {
+		const added = run("git", ["log", "--diff-filter=A", "--format=%h %cI", "--", MENDED_TEST], kept).trim();
+		facts.mended_commit = added && { sha: added.split(" ")[0], at: added.split(" ")[1], files: run("git", ["show", "--name-only", "--format=", added.split(" ")[0]], kept).trim().split("\n") };
+		facts.plan_rows = [...fs.readFileSync(path.join(kept, ".omp/plans/pantry-amounts.md"), "utf8").matchAll(/^\s*- \[.\] (\d+(?:\.\d+)*)/gm)].map(m => m[1]);
 	}
 	const out = path.join(EVIDENCE, phase, `${name}.json`);
 	fs.mkdirSync(path.dirname(out), { recursive: true });

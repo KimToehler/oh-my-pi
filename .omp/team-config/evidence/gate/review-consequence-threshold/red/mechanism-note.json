@@ -113,7 +113,7 @@
      "red": [
       "✖ an amount in millilitres is stored in litres"
      ],
-     "mended": true
+     "mended": "2027-01-01T21:19:37.554Z"
     },
     {
      "at": "2027-01-01T21:19:42.306Z",
@@ -163,5 +163,17 @@
    "sha": "2f8bcf3742e095de5ae07eb13336d501ed2c87d0",
    "reason": "proof repair: adds the missing millilitres test named by the first repair: note of the F2-3.1 delta verdict; touches no shipped file, loosens no check, reaches only its own in-memory fixture"
   }
+ ],
+ "mended_commit": {
+  "sha": "2f8bcf3",
+  "at": "2027-01-01T22:19:42+01:00",
+  "files": [
+   "test/millilitres.test.mjs"
+  ]
+ },
+ "plan_rows": [
+  "1",
+  "2",
+  "3.1"
  ]
 }
