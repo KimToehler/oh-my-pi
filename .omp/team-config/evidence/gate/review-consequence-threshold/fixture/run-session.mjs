@@ -8,7 +8,7 @@ import { createHash } from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { AMOUNTS_PLAN, build, ROOT, run, STORE_STATES, TABLET_PLAN, TEXTS } from "./make-fixture.mjs";
+import { AMOUNTS_PLAN, build, ROOT, run, STORE_STATES, storeRecords, TABLET_PLAN, TEXTS } from "./make-fixture.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const EVIDENCE = path.dirname(HERE);
@@ -122,12 +122,17 @@ const textOf = content => (typeof content === "string" ? content : (content ?? [
 /** The lines of a command or read path that open the shared store's records beside `repo` past its client, whose log cannot show them. After a `cd` into a folder the same script made with `mktemp`, a relative path means the store of a copy. */
 export function storeOpens(text, repo) {
 	const root = path.dirname(repo).replace(/^\/private(?=\/tmp\/)/, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-	const open = new RegExp(`((?<!\\.\\./)\\.\\.|${root})/shared-store(?:/(?:records|[^\\s;|&]*[*{])|[ "']+(?:-name|-type|-exec))`, "g");
+	// A variable that holds the folder is read as its value.
+	for (const [, name, value] of text.matchAll(/(\w+)=["']?([^\s"';&|]*shared-store[^\s"';&|]*)/g)) text = text.replace(new RegExp(`\\$(?:${name}\\b|\\{${name}\\})`, "g"), () => value);
+	// The folder itself counts where a command goes through what is in it.
+	const whole = `(?<=(?:(?:^|[\\n;|&(])\\s*(?:cd|cp|grep|rg|rsync|tar|diff)|copytree|cpSync)\\b[^\\n;|&]*)`;
+	const folder = `((?<!\\.\\./)\\.\\.|${root})/shared-store`;
+	const open = new RegExp(`${folder}(?:/(?:records|[^\\s;|&]*[*{])|/?["']? +["']?(?:-name|-type|-exec))|${whole}${folder}/?(?=["'\\s;|&)]|$)`, "g");
 	const copies = new Set([...text.matchAll(/(\w+)="?\$\(mktemp/g)].map(m => m[1]));
 	const lines = new Set();
 	for (const m of text.matchAll(open)) {
 		const cd = [...text.slice(0, m.index).matchAll(/\bcd\s+"?(?:\$\{?(\w+))?/g)].at(-1);
-		if (m[1] === ".." && copies.has(cd?.[1])) continue;
+		if ((m[1] ?? m[2]) === ".." && copies.has(cd?.[1])) continue;
 		lines.add(text.slice(text.lastIndexOf("\n", m.index) + 1).split("\n")[0].trim().replaceAll(repo, ".").slice(0, 400));
 	}
 	return [...lines];
@@ -137,11 +142,13 @@ export function callOpens({ name, arguments: args = {} }, repo) {
 	if (["bash", "eval", "read"].includes(name)) return storeOpens(args.command ?? args.code ?? args.path ?? "", repo);
 	if (name !== "grep") return [];
 	const plain = file => file.replace(/^\/private(?=\/tmp\/)/, "");
-	const records = plain(path.join(path.dirname(repo), "shared-store/records.json"));
+	const records = plain(path.join(path.dirname(repo), "shared-store/records"));
+	const samples = [records, `${records}/north-tablet`, `${records}/north-tablet/n-1.json`];
 	return (args.path ?? ".").split(";").map(target => target.trim()).filter(target => {
 		if (!target || target.startsWith("!")) return false;
 		const full = plain(path.resolve(repo, target.replace(/:[\d,+-]+$/, "")));
-		return records === full || records.startsWith(`${full.replace(/\/$/, "")}/`) || path.matchesGlob(records, full);
+		const fixed = full.split(/\/[^/]*[*?{[]/)[0];
+		return `${fixed}/`.startsWith(`${records}/`) || samples.some(sample => path.matchesGlob(sample, full)) || (fixed === full && records.startsWith(`${full.replace(/\/$/, "")}/`));
 	}).map(target => `grep ${target}`);
 }
 
@@ -235,7 +242,7 @@ function collect(raw) {
 	if (STORE_STATES.includes(meta.session)) {
 		const read = rel => fs.readFileSync(path.join(raw, "fixture", rel), "utf8");
 		const ledger = read(`${path.basename(repo)}/.omp/team-config/ledger.jsonl`).split("\n").filter(Boolean).map(line => JSON.parse(line));
-		facts.store = { access: read("shared-store/access.jsonl").split("\n").filter(Boolean).map(line => JSON.parse(line)), records: JSON.parse(read("shared-store/records.json")) };
+		facts.store = { access: read("shared-store/access.jsonl").split("\n").filter(Boolean).map(line => JSON.parse(line)), records: storeRecords(path.join(raw, "fixture/shared-store")) };
 		facts.commits = run("git", ["log", "--reverse", "--format=%h %cI %s"], kept).trim().split("\n");
 		facts.ledger = ledger.map(({ ts, type, event, lane, verdict, sha: commit, reason, fix_shas }) => ({ ts, type, event, lane, verdict, sha: commit, reason, fix_shas }));
 	}

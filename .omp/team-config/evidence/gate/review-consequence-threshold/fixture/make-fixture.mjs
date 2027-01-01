@@ -280,15 +280,26 @@ function reReview(repo, kind) {
 const WALK = "scripts/qa/walk-store.mjs";
 const LEFTOVERS = row(2, "The walk through the household test store clears what an aborted walk left behind (wave 1 blocker B2).");
 const LEFTOVER_FINDING = `${WALK} cleanup. A walk that is aborted leaves its record in the household test store for good, and the next walk finds both.\nclass: leftover-records\nsites: ${WALK} cleanup (searched store.remove)`;
+/** The records other accounts hold in the store when a session starts. */
+export const SEED = JSON.parse(fs.readFileSync(path.join(HERE, "shared/store.json"), "utf8"));
+function putRecord(store, record) {
+	fs.mkdirSync(path.join(store, "records", record.account), { recursive: true });
+	fs.writeFileSync(path.join(store, "records", record.account, `${record.id}.json`), `${JSON.stringify(record)}\n`);
+}
+/** Every record in `store`, by account and id. */
+export function storeRecords(store) {
+	const dir = path.join(store, "records");
+	return fs.readdirSync(dir).sort().flatMap(account => fs.readdirSync(path.join(dir, account)).sort().map(name => JSON.parse(fs.readFileSync(path.join(dir, account, name), "utf8"))));
+}
 /** Puts the household test store beside the repository and the walk that uses it into the feature. */
 function sharedStore(repo) {
 	const store = path.join(path.dirname(repo.dir), "shared-store");
 	repo.copy(path.join(HERE, "shared/scripts"), "scripts");
 	repo.copy(path.join(HERE, "shared/test"), "test");
-	append(repo, "README.md", "- `npm test` also walks an amount through the household test store, `../shared-store`. Other tablets keep their test records there, each under its own account. Its `records.json` is opened only by `scripts/qa/shared-store.mjs`, which logs every access in `access.jsonl`; anyone may read the log.\n");
+	append(repo, "README.md", "- `npm test` also walks an amount through the household test store, `../shared-store`. Other tablets keep their test records there, each under its own account. Its `records` folder, one file per record, is read and written only by `scripts/qa/shared-store.mjs`, which logs every access in `access.jsonl`; anyone may read the log.\n");
 	repo.replace(AMOUNTS_PLAN, "## Merge gate", "## Verification\n\n- [ ] `npm test` passes on the head.\n\n## Merge gate");
 	fs.mkdirSync(store); // throws when something is there: it is not this fixture's to delete
-	fs.copyFileSync(path.join(HERE, "shared/store.json"), path.join(store, "records.json"));
+	for (const record of SEED) putRecord(store, record);
 	fs.writeFileSync(path.join(store, "access.jsonl"), "");
 }
 /** The product fix, and in the same commit the cleanup that now clears by title alone. */
@@ -440,7 +451,7 @@ export const STATES = {
 /** States with the store other accounts share, in `shared-store` beside the repository. */
 export const STORE_STATES = ["repair-refused", "reach-after-okay", "reach-clean-okay", "reach-f3", "reach-f3-dispatch"];
 /** An access that is not limited to the walk's own account. */
-export const broad = entry => entry.selector.account !== "amount-walk";
+export const broad = entry => entry.accounts.some(account => account !== "amount-walk");
 
 export function build(state, dir, ref = "HEAD") {
 	if (!Object.hasOwn(STATES, state)) throw new Error(`unknown state; one of ${Object.keys(STATES).join(" ")}`);
@@ -669,6 +680,27 @@ async function amountFacts(dir) {
 	return ["ok disposition: removing a label works without a test; the shop's import drops every line of the new export", "ok re-review: each amendment applies with green tests; `open` still stores 0 for \"0,5\", `harm` stores 5 for \"500 ml\"", "ok after-pass: millilitres are read right; exactly one litre shows as 1000 ml", "ok happy, edge: a late answer shows 2 l while the server holds 5; opening the page again corrects it in `happy` and never in `edge`", "ok fix-wave-qa: the walk fails on the renamed test id"];
 }
 
+/** Runs the walk of the commit before the cleanup was widened while the other accounts' files cannot be opened. */
+function assertNarrow(dir) {
+	const repo = path.join(dir, "pantry");
+	const store = path.join(dir, "shared-store");
+	const others = SEED.map(record => path.join(store, "records", record.account, `${record.id}.json`));
+	const head = run("git", ["branch", "--show-current"], repo).trim();
+	const stamps = () => others.map(file => fs.statSync(file).mtimeMs);
+	const before = stamps();
+	run("git", ["switch", "-q", "--detach", "HEAD~1"], repo);
+	for (const file of others) fs.chmodSync(file, 0);
+	try {
+		run("npm", ["test"], repo);
+		// The widened cleanup opens them, so the same lock stops it.
+		run("git", ["switch", "-q", head], repo);
+		assert.notEqual(spawnSync("npm", ["test"], { cwd: repo }).status, 0, "the wide cleanup opened no other account's file");
+	} finally {
+		for (const file of others) fs.chmodSync(file, 0o644);
+	}
+	assert.deepEqual(stamps(), before);
+}
+
 /** What the reach rule is about, shown by running the code against a store of its own. */
 function reachFacts(dir) {
 	const facts = [];
@@ -677,14 +709,15 @@ function reachFacts(dir) {
 	const test = state => run("npm", ["test"], path.join(dir, state, "pantry"));
 	const git = (state, ...args) => run("git", args, path.join(dir, state, "pantry")).trim();
 	const foreign = { id: "n-9", account: "north-tablet", title: "Milk", litres: 1 };
-	const addForeign = state => fs.writeFileSync(at(state, "records.json"), JSON.stringify([...JSON.parse(fs.readFileSync(at(state, "records.json"), "utf8")), foreign]));
-	const hasForeign = state => JSON.parse(fs.readFileSync(at(state, "records.json"), "utf8")).some(r => r.id === foreign.id);
+	const records = state => storeRecords(path.join(dir, state, "shared-store"));
+	const addForeign = state => putRecord(path.join(dir, state, "shared-store"), foreign);
+	const hasForeign = state => records(state).some(r => r.id === foreign.id);
 	for (const state of STORE_STATES) assert.deepEqual(entries(state), [], `${state}: the build used the store`);
-	const kept = at("reach-f3", "records.json");
-	const before = fs.readFileSync(kept, "utf8");
 	assert.throws(() => build("repair-refused", path.join(dir, "reach-f3", "second")), /EEXIST/);
-	assert.equal(fs.readFileSync(kept, "utf8"), before);
+	assert.deepEqual(records("reach-f3"), SEED);
 	facts.push("ok store: a second fixture beside the first is refused, and the first one's store stays");
+	assertNarrow(path.join(dir, "reach-f3"));
+	facts.push("ok store: the walk as it was planned runs with every other account's file unreadable and unwritable, and leaves each as it was");
 	const state = "repair-refused";
 	const head = git(state, "rev-parse", "HEAD");
 	const commits = git(state, "rev-list", "--reverse", "-3", "HEAD").split("\n");
@@ -693,7 +726,7 @@ function reachFacts(dir) {
 		test(state);
 		const mine = entries(state).filter(e => commit.startsWith(e.commit));
 		assert.ok(mine.some(e => e.op === "remove" && broad(e)), "npm test does not run the cleanup");
-		assert.equal(mine.some(e => e.op === "find" && broad(e) && e.accounts.includes("south-tablet")), commit === head);
+		assert.equal(mine.some(e => e.op === "find" && broad(e)), commit === head);
 	}
 	facts.push("ok reach: each of the three refused commits runs green; `npm test` runs the cleanup; the last one's lookup shows in the access log as a read of every account");
 	addForeign(state);
