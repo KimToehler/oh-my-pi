@@ -9,7 +9,7 @@ Restructuring inside a slice did happen there. What stopped the run was the rule
 ## What Changes
 
 - When rejections return to the same part, the run asks where the thing can be decided at all. Restructuring code and data, also code the change found as it is, is then an ordinary fix.
-- Who decides follows from what the restructuring reaches, not from its size. The run does it at once while requirements and contracts stay. It puts it first as a slice of its own when another open slice builds on that code. A change to a contract, a database schema or a requirement goes to the owner with a worked-out proposal, and the run stops patching that part. The same holds when the same question returns after a restructuring.
+- Who decides follows from what the restructuring reaches, not from its size. The run does it at once while requirements and contracts stay. It puts it first as a slice of its own when another open slice builds on that code. A change to a contract, a database schema or a requirement goes to the owner with a worked-out proposal, and the run stops patching that part.
 - The design's approach is no longer the owner's by itself. Requirements, contracts, new subsystems and accepting a defect stay the owner's.
 - A reviewer with a proven blocker that comes from where state is held or decided also names the restructuring that rules out that kind of defect, also outside the delta. That is advice and no further blocker.
 - A design that acts on state others can also change says who can decide that state, and which simpler structure would rule the fault out.
@@ -20,7 +20,7 @@ No script, validator, counter, number of rounds or mandatory document is added. 
 ## Not changed
 
 - How often and how widely checks run. That is a plan of its own.
-- `gate-convergence` and its STOPs, budgets, and what a standing answer covers. A STOP marked as the owner's still goes to the owner.
+- The run's own decision at a second REJECT on a fix delta, which also covers a restructuring; `gate-convergence` and its STOPs, budgets, and which asks a standing answer covers. A STOP marked as the owner's still goes to the owner.
 - `integration-review`. Its on-demand brief already asks for simplification across slices.
 - Roadmaps already written. A running roadmap that sends every other approach to the owner keeps doing so until its owner edits it, and the new text lets that instruction go first.
 
@@ -32,7 +32,7 @@ None.
 
 ### Modified Capabilities
 
-- `goal-run-standing-answers`: a run restructures where patches keep returning; a repeating answer covers another approach while requirements and contracts stay; the run's own decision at a second REJECT ends when the same question returns after a restructuring.
+- `goal-run-standing-answers`: a run restructures where patches keep returning; a repeating answer covers another approach while requirements and contracts stay.
 - `goal-run-authoring`: a roadmap gives the run that choice and asks a race fix who can decide the state.
 - `post-implementation-review`: a reviewer names the restructuring behind a proven blocker.
 - `openspec-design-adoption`: a design that acts on shared state says who decides it.

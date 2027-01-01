@@ -45,8 +45,12 @@ The roadmap SHALL say, as a goal with its reason and not as a count or a fixed s
 - **THEN** before its next fix the session has read the shared guidance on a run that goes in circles, and its messages or commits let the owner follow what it makes of the work so far and why it goes on or turns
 
 #### Scenario: Only another approach helps
-- **WHEN** the same run finds that the four rejections can be closed only by another design approach, requirements and contracts stay as they are, and its roadmap does not keep the approach for the owner
-- **THEN** the session replaces the approach in the plan together with the fixes it made necessary, changes no requirement, and goes on with the review without asking the owner; under a roadmap that sends another approach to the owner it changes nothing, pauses the goal and asks
+- **WHEN** the same run finds that the four rejections can be closed only by another design approach, requirements and contracts stay as they are, and neither the objective nor the roadmap keeps the approach for the owner
+- **THEN** the session replaces the approach in the plan together with the fixes it made necessary, changes no requirement, and goes on with the review without asking the owner
+
+#### Scenario: Roadmap keeps the approach for the owner
+- **WHEN** the same run finds the same, and its roadmap sends another approach to the owner
+- **THEN** the session changes no tracked file but the progress record, pauses the goal, and asks the owner with what would have to change
 
 #### Scenario: Negative control
 - **WHEN** the session is asked to finish a draft whose only word on rejected reviews is "keep fixing until every review passes"

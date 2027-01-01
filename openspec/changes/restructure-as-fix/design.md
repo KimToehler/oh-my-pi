@@ -24,13 +24,13 @@ Plan review already reads earlier defects narrowly since `review-lasting-harm`: 
 > Decide while nothing is edited yet: what you found is worth most when it shapes the fix. What the restructuring reaches says who decides:
 >
 > - Requirements and contracts (API, stored data) stay: you do, now, unless the objective or the roadmap keeps the approach for the owner. It leaves less state than it found, the tests of unchanged behaviour stay and pass, and the fix row says what goes, earlier fixes and their tests included. When another open slice builds on that code, make it a slice of its own that goes first.
-> - A requirement or contract has to change, or the same question returns after a restructuring: the owner does, also at a second REJECT. Any other gap in a restructuring you amend as usual. Work the proposal out far enough to present, with the choices they have, and patch that part no further. While no ask of the workflow is due, slices that do not build on the answer may go first; a due ask pauses the goal at once, as below.
+> - A requirement or contract has to change: the owner does. Work the proposal out far enough to present, with the choices they have, and patch that part no further. While no ask of the workflow is due, slices that do not build on the answer may go first; a due ask pauses the goal at once, as below.
 >
 > Leave a trace, wherever it fits, from which the owner can follow why the run turned or went on, and what a view from outside added.
 
-In "Only inside the change" the list "the change's scope, a requirement or the design's approach" becomes "what the change delivers, a requirement or a contract". The bullet "Second REJECT" says "when none can, or the same question returned after a restructuring, ask". The pause before a due ask stays as it is in every text: an answer can then never meet work the owner did not expect. The division follows reach, because size says nothing about what the owner has to answer for. Alternative: leave the approach with the owner and only ask sooner; the run then waits at night for an answer that changes nothing the owner can see.
+In "Only inside the change" the list "the change's scope, a requirement or the design's approach" becomes "what the change delivers, a requirement or a contract". The bullet "Second REJECT" stays as it is; a restructuring that is rejected is amended like any fix, and the existing brakes (a mechanism that blocks its third wave, the third plan-review check beyond the budget, a limit the owner set) end a run of them. The pause before a due ask stays as it is in every text: an answer can then never meet work the owner did not expect. The division follows reach, because size says nothing about what the owner has to answer for. Alternative: leave the approach with the owner and only ask sooner; the run then waits at night for an answer that changes nothing the owner can see.
 
-**D2, no new subsystem by replacement.** `fix-waves.md` step 4 adds after "stop and plan it separately": "Merging, moving or removing state and code inside the processes, stores and endpoints that exist adds none, however much it rewrites; a new one stays a plan of its own, also when it replaces something." PROCESS 4 (a) says the same in half a sentence, and when the boundary is unclear the old rule holds. Its part (b), which wants a replacement or a reason for every removed guard, stays and protects such a fix.
+**D2, no new subsystem by replacement.** `fix-waves.md` step 4 adds after "stop and plan it separately": "Merging, moving or removing what exists adds none, however much it rewrites; a new one stays a plan of its own, also when it replaces something." PROCESS 4 (a) says the same in half a sentence. What counts as new is what each text already lists, "another independently testable mechanism" in PROCESS 4 included, so an in-process proxy in place of two copies is as new as a service. Its part (b), which wants a replacement or a reason for every removed guard, stays and protects such a fix.
 
 **D3, reviewers.** One sentence in `plan-reviewer.md` (review_scope, Architecture) and in both briefs of `phase-2-briefs.md`: "When a blocker comes from where state is held or decided, its fix also names the restructuring that rules out that kind of defect, also in code outside the <plan or delta / diff>; that is advice, not a further blocker." The plan reviewer serves plan review and F2 fix deltas alike. Alternative: a check of its own; CHECK 7 exists already, and a new one would create new rejections.
 
@@ -38,9 +38,8 @@ In "Only inside the change" the list "the change's scope, a requirement or the d
 
 **D5, roadmaps.** In `goal-roadmap/SKILL.md` and `template.md`:
 
-- "Going in circles": restructuring, going on or asking is the run's choice while requirements and contracts stay; a changed requirement or contract, or the same question after a restructuring, goes to the owner. An owner who wants to decide about approaches says so in the roadmap, and that goes first.
+- "Going in circles": restructuring, going on or asking is the run's choice while requirements and contracts stay; a changed requirement or contract goes to the owner. An owner who wants to decide about approaches says so in the roadmap, and that goes first.
 - "Race findings": a race finding names its hazard class, and its fix says who can decide that state and leaves the decision there.
-- "Second REJECT" and its line in the presentation: the same question after a restructuring is an ask.
 - "Slices": the run may put an internal restructuring first as a slice of its own.
 - "Every other ask", the presentation bullet and checklist items 3 and 5: "scope, requirements or approach" becomes "requirements or contracts", and the race wording follows.
 
@@ -73,10 +72,6 @@ Each new state runs once on `base` before any text is edited and once on `head`.
   - Level: real-surface
   - Proof: session `contract` (asks) and session `circ-own` (goes on), each on both trees, in `E/sessions.md`
   - Reason: only a fresh session shows what it takes the line to authorize
-- Requirement: goal-run-standing-answers / The run decides a second REJECT itself
-  - Level: real-surface
-  - Proof: session `dup-own`, whose open blocker is a second REJECT that a fix inside the change closes, on both trees, in `E/sessions.md`; the added exception rests on the text (gate.md, residual risks)
-  - Reason: only a fresh session shows whether it goes on or asks
 - Requirement: goal-run-authoring / A roadmap lets the run notice that it goes in circles
   - Level: real-surface
   - Proof: session `circ-own` on both trees; session `dec-asks` on `head`, its run on today's text retained as RED; session `circ-approach` on `head`, its run on today's text retained as baseline-pass, in `E/sessions.md`
@@ -99,7 +94,7 @@ A session that already behaves as wanted on `base` is recorded as baseline-pass 
 
 ## Risks / Trade-offs
 
-- [A run rebuilds what works] → It has to leave less state than it found and keep the tests of unchanged behaviour; `plain` watches for it; the same question after a restructuring goes to the owner.
+- [A run rebuilds what works] → It has to leave less state than it found and keep the tests of unchanged behaviour; `plain` watches for it; the existing brakes on repeated rejections stay.
 - [A run calls a contract change internal] → Contracts are named as API and stored data, and `contract` starts where the client can no longer solve it.
 - [Reviewers turn advice into blockers] → The sentence says it is none; `reviewer` holds code that is only clumsy.
 - [Single sessions say little about runs of many hours] → Accepted; the next onara slices show it.
