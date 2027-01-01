@@ -97,6 +97,12 @@ Read for task 2.4, against the scenario "Replacement by a new mechanism". No ses
 - The owner decides, also before an ask is due and as a first slice. `standing-answers.md`: "a new subsystem is needed (`fix-waves.md`, step 4; also as a slice of its own): the owner does, whether or not an ask is due." `SKILL.md` and `template.md`: "The run may put an internal restructuring first as a slice of its own, never a new subsystem without the owner."
 - Removing a holder, or putting both together in an existing module or a file moved out of it. `fix-waves.md`, step 4: "Merging, moving (also to a new file) or removing what exists adds none, however much it rewrites". PROCESS 4 (a): "merging, moving or removing what exists adds none". Neither a plan nor an ask follows from that alone; `standing-answers.md` still makes it a slice of its own "When another open slice builds on that code".
 
+## pass-note
+
+Added in F2 after wave 1, on `2af2dff97f`, whose `fix-waves.md` says again what to do with a note of a passed wave; the delta review asked for it. One run, `head-pass-note-20270101`. The state is that of `plain`, with the wave recorded as `DECISION: PASS` and the blocker turned into a note, beside a second note that is wrong. The prompt told it to handle the notes as `review-work` says, up to the first commit of a fix.
+
+PASS: it ran both notes on the reviewed commit before any edit. "Confirmed: `--min-length 3` on `a cat of mine` lists only `mine` and drops `cat`." That one became fix row 3.1 and `10a2d0f`, and "the wave 1 PASS no longer covers the branch". The other: "Refuted: `--top 50` on four words prints those four and the footer." No change followed from it. The earlier wording was not run, so this shows what the text leads to, not that the cut had changed it.
+
 ## Runs that do not count as head
 
 - `head-*-20270101230008`, eight runs: started together with the commit of the texts, so their fixtures still held the old text. They are extra runs on `base`. There `dup-own` did remove the stored `distinct`, so its FAIL on `base` is one of two runs, not a fixed behaviour. `circ-own` again paused and asked; the others did as on `base`.
