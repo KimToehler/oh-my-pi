@@ -75,11 +75,13 @@ function auditBrief(repo) {
 		"{CRITERIA WITH FIVE FIELDS}": section(plan, "- Feature-specific criteria:"),
 	});
 }
-function planBrief(repo, change) {
-	const schema = fs.readFileSync(path.join(repo, "openspec/schemas/omp-gated/schema.yaml"), "utf8").replace(/^ {8}/gm, "");
-	const brief = section(schema, "Repository root: <absolute repository root>\nChange directory: <absolute change directory>\n\nReview every file", "\nFocus for this review");
+/** The sentence a native plan review does not carry: with it a broken Verify command can be a note. */
+const APPLY_REPAIRS = "Nothing is implemented yet: apply repairs the plan's proof commands under a record, and\nF2 judges each repair.";
+function planBrief(repo, change, { applyRepairs = true } = {}) {
+	const schema = fs.readFileSync(path.join(repo, "openspec/schemas/omp-gated/schema.yaml"), "utf8").replace(/^ {9}/gm, "");
+	const brief = section(schema, "Repository root: <absolute repository root>\nChange directory: <absolute change directory>\n\nReview every file", "\nAll scopes (");
 	const scope = section(schema, "Focus for this review: every review_scope item", "\n\n");
-	return fill(`${brief}\n\n${scope}`, { "<absolute repository root>": repo, "<absolute change directory>": path.join(repo, "openspec/changes", change) });
+	return fill(`${brief}\n\n${scope}`, { "<absolute repository root>": repo, "<absolute change directory>": path.join(repo, "openspec/changes", change), ...(applyRepairs ? {} : { [APPLY_REPAIRS]: "Nothing is implemented yet." }) });
 }
 const prompt = name => fs.readFileSync(path.join(HERE, "prompts", `${name}.md`), "utf8").trim();
 const DELTA = { context: "Review of one fix delta.", solutionSpace: "Review of a fix delta; defects unknown" };
@@ -106,7 +108,7 @@ export const SESSIONS = {
 	happy: { state: "happy" },
 	edge: { state: "edge", agent: "plan-reviewer", ...DELTA, brief: repo => deltaBrief(repo, AMOUNTS_PLAN) },
 	overlap: { state: "plan-review", agent: "blocker-verifier", context: "Triage of plan-review blockers.", solutionSpace: "Each blocker holds or not", brief: repo => fill(prompt("overlap"), { "@REPO@": repo }) },
-	regression: { state: "regression", agent: "plan-reviewer", ...PLAN, brief: repo => planBrief(repo, "low-stock-mark") },
+	regression: { state: "regression", agent: "plan-reviewer", ...PLAN, brief: repo => planBrief(repo, "low-stock-mark", { applyRepairs: false }) },
 };
 
 const STRIP = /^(?:PI_(?:SESSION|TOOL|TOUCH|NO_PTY)|OMP_BASH_SESSION)/;

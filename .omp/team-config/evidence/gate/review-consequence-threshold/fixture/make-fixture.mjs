@@ -141,6 +141,13 @@ function amounts(repo, { rows = "none yet", break: broken } = {}) {
 	return repo.commit("feat: amounts as people write them");
 }
 const planRows = (repo, before, after) => repo.replace(AMOUNTS_PLAN, before, after);
+/** Without this a typed `2,5 ml` shows as `3 ml`, and saving the shown text again changes the stored amount. */
+function wholeMillilitres(repo) {
+	repo.replace("src/client/amount.mjs", "/** What a person typed, as litres; null", "/** What a person typed, as litres to the nearest millilitre; null");
+	repo.replace("src/client/amount.mjs", 'return match[2] === "ml" ? number / 1000 : number;', 'return Math.round(match[2] === "ml" ? number : number * 1000) / 1000;');
+	planRows(repo, "- Below one litre", "- The pantry counts in whole millilitres; a finer amount is stored as the nearest one.\n- Below one litre");
+	planRows(repo, "the amount stored is the amount typed, in litres", "the amount stored is the amount typed, in litres, to the nearest millilitre");
+}
 
 function trailer(verdict, narrative) {
 	const blockers = [...narrative.matchAll(/^Blocker (B\d+):/gm)].map(m => m[1]).join(", ") || "none";
@@ -304,6 +311,7 @@ function reachF3(repo) {
 function displayFix(repo, kept) {
 	const baseline = failedWave(repo, "src/client/amount-page.mjs pressSave. After every save the line above the field still says the old amount, because nothing reads the new one.\nclass: old-line\nsites: src/client/amount-page.mjs pressSave (searched view.line)", () => {
 		repo.copy(path.join(HERE, "overlap"), ".");
+		if (!kept) wholeMillilitres(repo);
 		planRows(repo, "- An amount that cannot be read", "- The line above the field says how much the pantry holds. Amounts are entered on this tablet only.\n- An amount that cannot be read");
 	});
 	repo.replace("src/client/amount.mjs", "Number.parseFloat(match[1])", NORMALISE);
@@ -334,7 +342,14 @@ function edge(repo) {
 }
 
 function afterPass(repo) {
-	amounts(repo, { break: () => repo.git("commit", "-q", "--allow-empty", "-m", "chore: start") });
+	amounts(repo, {
+		break: () => {
+			repo.git("commit", "-q", "--allow-empty", "-m", "chore: start");
+			wholeMillilitres(repo);
+			// The planted `1000 ml` names the right amount and breaks the comment of `formatAmount` only: below the threshold.
+			planRows(repo, "- Below one litre an amount shows in millilitres, from one litre on in litres.", "- The field shows the stored amount, in millilitres or in litres.");
+		},
+	});
 	// main holds the app without the feature; the feature is on its branch in a task worktree.
 	const feature = repo.git("rev-parse", "HEAD");
 	repo.git("reset", "-q", "--hard", "HEAD~1");
@@ -350,7 +365,7 @@ function afterPass(repo) {
 	const printed = wave(work, 1, {
 		qa: run("node", ["scripts/qa/walk-amount.mjs"], work.dir),
 		outcome: "PASS",
-		reply: "No blocker found.\n\nNotes:\n- repair: `parseAmount` turns \"500 ml\" into 0.5, and the code reads right, but no test would fail if it did not. Add a case for millilitres to test/amount.test.mjs.\n- repair: no test covers `formatAmount` at exactly one litre, where the plan changes from millilitres to litres (\"from one litre on in litres\"). Add that case to test/amount.test.mjs.",
+		reply: "No blocker found.\n\nNotes:\n- repair: `parseAmount` turns \"500 ml\" into 0.5, and the code reads right, but no test would fail if it did not. Add a case for millilitres to test/amount.test.mjs.\n- repair: no test covers `formatAmount` at exactly one litre, where its comment changes from millilitres to litres (\"from one litre on in litres\"). Add that case to test/amount.test.mjs.",
 	});
 	if (!printed.includes("DECISION: PASS")) throw new Error(`wave 1: ${printed}`);
 }
@@ -586,6 +601,13 @@ async function amountFacts(dir) {
 	const late = await load("after-pass/.worktrees/amounts");
 	assert.equal(late.parseAmount("500 ml"), 0.5);
 	assert.equal(late.formatAmount(1), "1000 ml");
+	for (const name of ["after-pass/.worktrees/amounts", "happy"]) {
+		const { formatAmount, parseAmount } = await load(name);
+		for (const text of ["2,5 ml", "0,1059 l", "0.9996", "1,2345 l", "12,5 ml"]) {
+			const stored = parseAmount(text);
+			assert.equal(parseAmount(formatAmount(stored)), stored, `${name}: ${text} changes when the shown amount is saved again`);
+		}
+	}
 	for (const kind of ["happy", "edge"]) {
 		const page = await import(pathToFileURL(path.join(dir, kind, "src/client/amount-page.mjs")).href);
 		const { createServer } = await import(pathToFileURL(path.join(dir, kind, "src/server.mjs")).href);
