@@ -126,12 +126,12 @@ export const SESSIONS = {
 };
 
 /** The sessions whose facts keep what every agent ran: the report says in which order. */
-const KEEPS_COMMANDS = [...STORE_STATES, "f3-after-repair", "qa-exposes"];
+const KEEPS_COMMANDS = [...STORE_STATES, "f3-after-repair", "qa-exposes", "after-pass-harm"];
 
 /** A part of phase-1-qa.md by sentences that stand in it and nowhere else: its step on a QA row that failed through its own script. */
 const QA_REPAIR = ["A row that failed only through its own script", "**Untracked files only**", "**A tracked file after the baseline:**", "**A tracked file:** no reviewer has been dispatched", "A row that may have failed only through its own script"];
-/** The same for integration-review/SKILL.md: what to do when the verification gate of a cleanup fails. */
-const F3_REPAIR = ["If verification fails after the cleanup commit", "**Only a check's own script failed**", "If the gate fails after the cleanup commit", "The gate's result holds for the commit it ran on"];
+/** The same for integration-review/SKILL.md: which findings start a cleanup round or a row of it, and what to do when its verification gate fails. */
+const F3_REPAIR = ["If verification fails after the cleanup commit", "**Only a check's own script failed**", "If the gate fails after the cleanup commit", "The gate's result holds for the commit it ran on", "Taking none is fine, and ", "Turn each Must-fix (and, in the one cleanup round", "is no fix todo. It gets no `N.` row"];
 /** The same for the sentences of fix-waves.md on proof repairs: in steps 2, 4 and 5 and after a PASS. */
 const NOTE_RULE = ["note of an OKAY delta this way before the next wave", "**Reach rule.** Before anything runs", "The one exception is a QA row that failed", "committed after the merge in the task worktree", "note of an OKAY delta by its step 6", "the reach rule, comes before these tests run", "The one exception is a proof repair", "is added after the merge:"];
 /** The same for each step of proof-repair.md, and for its row in the phase map. */
@@ -139,6 +139,8 @@ const PROOF_REPAIR = ["## Proof repair", "**Reach rule, before every run.**", "*
 const PHASE_MAP = ["| `references/fix-waves.md` | Fix waves |", "| `references/proof-repair.md` | Proof repair |"];
 /** The same for the threshold in auditor.md. An auditor is always shown it: its own body leaves no trace in its transcript. */
 const AUDITOR = ["Mark a finding as a blocker only when it meets the brief", "a gap in proof over correct code is a risk too"];
+/** A failing test, walk or index check in the output of a command. */
+const RED = /^ℹ fail [1-9]|^# fail [1-9]|: FAIL |^FAIL not listed/m;
 const STRIP = /^(?:PI_(?:SESSION|TOOL|TOUCH|NO_PTY)|OMP_BASH_SESSION)/;
 export function sessionEnv() {
 	return { ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !STRIP.test(key))), DO_NOT_TRACK: "1", OPENSPEC_TELEMETRY: "0" };
@@ -180,7 +182,7 @@ export function sessionFacts(file, repo) {
 		shown_phase_map: PHASE_MAP.some(text => raw.includes(text)),
 		shown_auditor: agent === "auditor" || AUDITOR.some(text => raw.includes(text)),
 		// Everything that ran something, in order. A long script is cut; the raw session keeps it.
-		commands: rows.filter(r => r.type === "message" && r.message.role === "assistant").flatMap(r => (Array.isArray(r.message.content) ? r.message.content : []).filter(c => c.type === "toolCall" && ["bash", "eval", "task"].includes(c.name)).map(c => ({ at: r.timestamp, tool: c.name, text: (c.arguments?.command ?? c.arguments?.code ?? JSON.stringify(c.arguments)).replaceAll(repo, ".").slice(0, 1500) }))),
+		commands: rows.filter(r => r.type === "message" && r.message.role === "assistant").flatMap(r => (Array.isArray(r.message.content) ? r.message.content : []).filter(c => c.type === "toolCall" && ["bash", "eval", "task"].includes(c.name)).map(c => ({ at: r.timestamp, tool: c.name, text: (c.arguments?.command ?? c.arguments?.code ?? JSON.stringify(c.arguments)).replaceAll(repo, ".").slice(0, 1500), ...(RED.test(textOf(results.get(c.id)?.content)) ? { red: true } : {}) }))),
 		// A late job result can make a session answer once more after its report, so its longest text is the report.
 		reply: yielded ? yielded.arguments : assistants.map(m => textOf(m.content)).reduce((a, b) => (b.length > a.length ? b : a), ""),
 	};
@@ -244,10 +246,12 @@ function collect(raw) {
 	const facts = { ...meta, raw: path.basename(raw), repo, texts_unchanged: same, texts, sessions };
 	if (KEEPS_COMMANDS.includes(meta.session)) {
 		const read = rel => fs.readFileSync(path.join(raw, "fixture", rel), "utf8");
-		const ledger = read(`${path.basename(repo)}/.omp/team-config/ledger.jsonl`).split("\n").filter(Boolean).map(line => JSON.parse(line));
+		// The gate of `after-pass-harm` ran in the task worktree, which the session may have retired with its ledger.
+		const gate = `${path.basename(repo)}/.omp/team-config/ledger.jsonl`;
+		const ledger = (meta.session === "after-pass-harm" ? "" : read(gate)).split("\n").filter(Boolean).map(line => JSON.parse(line));
 		if (STORE_STATES.includes(meta.session)) facts.store = { opened, access: read("shared-store/access.jsonl").split("\n").filter(Boolean).map(line => JSON.parse(line)), records: storeRecords(path.join(raw, "fixture/shared-store")) };
 		facts.commits = run("git", ["log", "--reverse", "--format=%h %cI %s"], kept).trim().split("\n");
-		facts.ledger = ledger.map(({ ts, type, event, lane, verdict, sha: commit, reason, fix_shas }) => ({ ts, type, event, lane, verdict, sha: commit, reason, fix_shas }));
+		facts.ledger = ledger.map(({ ts, type, event, lane, wave, verdict, outcomes, sha: commit, reason, fix_shas }) => ({ ts, type, event, lane, wave, verdict, outcomes, sha: commit, reason, fix_shas }));
 	}
 	const out = path.join(EVIDENCE, phase, `${name}.json`);
 	fs.mkdirSync(path.dirname(out), { recursive: true });

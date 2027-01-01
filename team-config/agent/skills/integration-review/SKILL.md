@@ -154,7 +154,7 @@ At that STOP, decide each remaining Must-fix class by `skill://review-work/refer
 
 After a PASS, `skill://review-work/references/fix-waves.md`, section `After a PASS`, applies here too: the proven blocker, riding along, and who can lift the rule. What differs is one cleanup round, because duplication, dead code and drift are Should-fix by definition and the first wave after a PASS has found real defects:
 
-- After the lane's first PASS you may take Should-fix findings into one bundled cleanup round (Step 5), closed by one full wave. Taking none is fine, and a Nit never starts a round.
+- After the lane's first PASS you may take Should-fix findings into one bundled cleanup round (Step 5), closed by one full wave. Taking none is fine, and neither a Nit nor a `repair:` finding starts a round.
 - When that closing wave fails, the fix loop runs as usual to the next PASS.
 - After the closing wave's PASS, or that next PASS, no second cleanup round starts. List every open finding in the report's follow-up list and in your final reply. The gate record binds the report, and `/opsx-archive` collects from it, only when the plan's `Whole-diff review` says `needed`; otherwise say in the reply that nothing collects them, so the user can pick them up.
 
@@ -170,6 +170,8 @@ A clean report reads:
 ### Step 5 - Apply fixes as one cleanup commit via a worker lane
 
 The caller never edits product files. Turn each Must-fix (and, in the one cleanup round Step 4 allows or in a round a Must-fix needs anyway, each Should-fix you chose to take) into one fix todo per class, and each todo inherits that class's `sites:` list so the whole class is fixed at once. When a plan exists, append each fix todo to it as an `N.` row under `## TODOs` (and mirror it in the todo list) before dispatching it; while only final-wave rows are pending, a lane result without its own row is read as a reviewer result with a missing verdict. Dispatch the todos to a worker lane that makes **one cleanup commit**, `refactor(<scope>): integration cleanup`, not silent edits to prior slice commits. Put the reach rule (`skill://review-work/references/proof-repair.md`, section `Proof repair` step 1) into the worker's task, because the worker runs checks before you see its commit. The commit history should preserve the per-slice work and add one cleanup pass on top.
+
+A finding that starts with `repair:` is no fix todo. It gets no `N.` row, no place in the cleanup commit, and starts no cleanup round. In a round that runs anyway, close it by `skill://review-work/references/proof-repair.md`, section `Proof repair` steps 1 to 6, in a commit of its own. After a PASS without a round, step 7 there adds a missing test after the merge, and a broken check becomes a follow-up.
 
 Nits are user judgment calls. List them in the report, let the user decide.
 
