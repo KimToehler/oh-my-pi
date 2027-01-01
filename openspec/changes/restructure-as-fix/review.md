@@ -1,26 +1,19 @@
 # Review
 
-- **Verdict**: REJECT
-- **Reviewed digest**: d01de5316703188858277b870781b04d7ed24497d5b3d3efd9663ec97d01c0a6
+- **Verdict**: OKAY
+- **Reviewed digest**: 41f8fea4bc369277c292aaff8c2f457840bc5171f86f2ff0e1f6cd2cb399277b
 - **Depth**: standard
-- **Reviewer**: plan-reviewer, PlanDeltaR4
-- **Verifier**: blocker-verifier, TriageR4
-- **Models**: PlanDeltaR4 openai-codex/gpt-6.3-astra, TriageR4 openai-codex/gpt-6.2-sol
-- **Round**: 4
+- **Reviewer**: plan-reviewer, PlanDeltaR5
+- **Verifier**: blocker-verifier, none
+- **Models**: PlanDeltaR5 openai-codex/gpt-6.3-astra
+- **Round**: 5
 - **Warnings**: none
-- **Awaiting**: exhaustion
+- **Awaiting**: none
 - **Override**: none
 
 ## Blockers
 
-### All scopes (PlanDeltaR4)
-
-1. **Area**: PROCESS 4(c) / CHECK 7 — D1, D2, D5 and task 2.4
-   **Defect**: An author can still treat a new independently testable mechanism as an internal rewrite and start it as a separate first slice without owner approval. For example, a run could replace two local retry loops with a new in-process scheduling engine needed by another slice. It reduces state and changes no contract, but is neither a proxy nor any other item on the author's list. The code can be reverted; the missed prior decision cannot.
-   **Evidence**: design.md:26–27,41–44 reserve new subsystems to the owner, but D2 at design.md:33 keeps what each text already lists. Its literal addition to fix-waves.md does not extend the list at team-config/agent/skills/review-work/references/fix-waves.md:41. The catch-all 'another independently testable mechanism' is in team-config/agent/rules/plan-review-process.md:18, scoped to plan-reviewer at line 3, and PROCESS 4 applies only to fix deltas, not the new slice's initial plan. tasks.md:15 checks only a service, a proxy and removal. The unqualified no-ask scenario at specs/goal-run-authoring/spec.md:47–49 also omits the new-subsystem exclusion.
-   **Change**: Put the independently testable mechanism boundary in the author-facing decision text and align the fix-waves list with it. Qualify the no-ask scenario to exclude new subsystems. In task 2.4, contrast a new in-process mechanism outside the enumerated examples with simply deleting a redundant holder; require both owner approval and a separate plan for the former even before a budget ask.
-   **Verifier**: confirmed, blocking. D1 and D5 reserve new subsystems for the owner, but D2 (design.md:33) explicitly preserves each text’s existing list. The author-facing fix-waves.md:41 list omits the independently testable mechanism catch-all; plan-review-process.md:3,18 applies that catch-all to the reviewer of a fix delta, not the initial plan for a new slice. A run replacing two retry loops with an independently testable in-process scheduler can therefore classify it as internal restructuring and start the prerequisite slice without the prior owner decision the change promises. The no-ask scenario (goal-run-authoring/spec.md:47–49) omits the subsystem exception, and task 2.4 (tasks.md:15) checks only a service, a proxy, and removal. The gate accepts relying on text for this boundary, not a gap in the boundary itself.
-
+none
 
 ## Residuals
 
@@ -43,3 +36,8 @@ none
 ### PlanDeltaR4 (round 4)
 
 - CHECK 4 — specs/goal-run-standing-answers/spec.md:22 and tasks.md:15: qualify 'removing a holder needs neither' as 'removal alone triggers neither'. Line 6 still requires a first slice when other work builds on the affected code. This is a wording issue because D1 states the independent sequencing rule explicitly.
+
+### PlanDeltaR5 (round 5)
+
+- CHECK 7 — design.md:33 and tasks.md:12: The two instruction files will carry identical lists, but the automated check compares only their last item. Compare the full lists during apply to catch future drift. This does not block: D2 specifies the full wording and task 2.4 checks the decisions against both texts.
+- design.md:33: Clarify that moving the surviving implementation into a new file is still a move, whereas implementing a new scheduler inside an existing module still adds a mechanism. The module example could suggest that file placement decides; the operative rule and the revised scenario already make the mechanism decisive.
