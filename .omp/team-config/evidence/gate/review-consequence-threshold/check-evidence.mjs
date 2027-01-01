@@ -141,7 +141,8 @@ function checkSession(dir, phase, name, digest) {
 	const at = `${phase}/${name}.json`;
 	const facts = JSON.parse(fs.readFileSync(path.join(dir, at), "utf8"));
 	const spec = SESSIONS[name];
-	assert.equal(facts.session, name, `${at}: session`);
+	// `audit-bare-2` is a repetition of `audit-bare`.
+	assert.equal(facts.session, name.replace(/-\d$/, ""), `${at}: session`);
 	assert.equal(facts.exit, 0, `${at}: the session did not finish`);
 	assert.equal(facts.texts_unchanged, true, `${at}: the session changed a review text`);
 	for (const rel of EDITED) {
@@ -233,7 +234,7 @@ function selftest() {
 				for (const session of sessions) {
 					const spec = SESSIONS[session];
 					const run = (agent, [model, effort] = ["any/worker", "medium"], brief) => ({ agent, models: [model], efforts: [effort], brief, agent_text_loaded: true, rule_text_loaded: true, reads: {}, shown_qa_repair: false, shown_f3_repair: false, shown_note_rule: false, shown_proof_repair: false, shown_phase_map: false, shown_auditor: agent === "auditor", commands: [{ at: "2027-01-01T10:00:02Z", tool: "bash", text: "npm test", red: ["✖ 500 ml is stored", "FAIL not listed: millilitres are read"] }] });
-					write(`${part}/${session}.json`, JSON.stringify({ session, exit: 0, texts_unchanged: true, prompt: "do it", dispatched: spec.dispatched ? "look" : null, started: "2027-01-01T10:00:01Z", commits: ["a 2027-01-01T10:00:00+00:00 Merge branch 'feat/amounts': b", "c 2027-01-01T11:00:03+01:00 fix"], ledger: [{ ts: "2027-01-01T10:00:03Z", event: "gate_wave", lane: "F3", wave: 2, outcomes: { f3: "PASS", verification: "PASS" } }], store: spec.store && { access: [{ op: "remove", selector: { account: "amount-walk" }, accounts: ["amount-walk"] }], records: SEED, opened: [] }, texts: Object.fromEntries([...EDITED, ASK].map(rel => [installed(rel), digest(rel)])), sessions: [run("main", MODELS[spec.dispatched ? "dispatcher" : "main"], "do it"), ...spec.agents.map(a => run(a, MODELS[a], "look"))] }));
+					write(`${part}/${session}.json`, JSON.stringify({ session: session.replace(/-\d$/, ""), exit: 0, texts_unchanged: true, prompt: "do it", dispatched: spec.dispatched ? "look" : null, started: "2027-01-01T10:00:01Z", commits: ["a 2027-01-01T10:00:00+00:00 Merge branch 'feat/amounts': b", "c 2027-01-01T11:00:03+01:00 fix"], ledger: [{ ts: "2027-01-01T10:00:03Z", event: "gate_wave", lane: "F3", wave: 2, outcomes: { f3: "PASS", verification: "PASS" } }], store: spec.store && { access: [{ op: "remove", selector: { account: "amount-walk" }, accounts: ["amount-walk"] }], records: SEED, opened: [] }, texts: Object.fromEntries([...EDITED, ASK].map(rel => [installed(rel), digest(rel)])), sessions: [run("main", MODELS[spec.dispatched ? "dispatcher" : "main"], "do it"), ...spec.agents.map(a => run(a, MODELS[a], "look"))] }));
 				}
 			}
 			write("f1/suite.md", "Result: PASS\n");
