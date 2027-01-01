@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- Embedded `tar -h` now archives circular directory symlinks as links instead of following them until the disk is full ([#25088](https://github.com/can1357/oh-my-pi/issues/25088), [#25257](https://github.com/can1357/oh-my-pi/pull/25257) by [@bengidev](https://github.com/bengidev)).
 - Fixed a hang on macOS when stopping the system appearance observer immediately after starting it ([#25228](https://github.com/can1357/oh-my-pi/pull/25228) by [@lanzhi-lee](https://github.com/lanzhi-lee)).
 - Fixed `lsFiles(others=true, excludeStandard=false)` on a worktree whose untracked list overflows the subprocess capture returning ignored directories as single entries and nested repositories without their trailing `/`; it now matches `git ls-files --others`
 

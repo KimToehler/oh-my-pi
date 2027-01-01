@@ -134,7 +134,7 @@ export class AcpSurfaceV1 implements AcpSurface<AcpWireV1> {
 	async admitPrompt(record: ManagedSessionRecord, params: PromptRequest): Promise<PromptResponse> {
 		const modeGeneration = record.goal.modeGeneration;
 		const activeTurn = record.promptTurn;
-		const goalCommand = this.#host.isGoalCommand(params.prompt);
+		const goalCommand = this.#host.isGoalCommand(record, params.prompt);
 		// A goal command joins a prompt whose goal command has no first turn yet (below); the session may stream by then,
 		// since a turn's setup counts as streaming.
 		const joins = goalCommand && record.inputs.firstTurnOutstanding;

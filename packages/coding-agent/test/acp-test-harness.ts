@@ -156,6 +156,9 @@ export class FakeAgentSession {
 	model: Model | undefined;
 	thinkingLevel: string | undefined;
 	customCommands: [] = [];
+	hasSlashCommand(_text: string): boolean {
+		return false;
+	}
 	extensionRunner: ExtensionRunner | undefined = undefined;
 	isStreaming = false;
 	/** `/move` reads it to decide whether the move is announced; the fake keeps no transcript. */

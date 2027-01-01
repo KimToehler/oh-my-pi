@@ -3,7 +3,8 @@
  *
  * `/plan` enters and leaves plan mode through this controller. While plan mode is on, the agent's
  * `propose` asks the host to approve the plan with an approval-flagged select that names the plan file,
- * so the host can open it. Only an explicit approve answer approves; any other outcome keeps planning.
+ * so the host can open it, and `/plan-review` asks again for the newest plan while the agent is idle.
+ * Only an explicit approve answer approves; any other outcome keeps planning.
  * Plan mode belongs to one transcript: a new, switched or forked session, or a reopened one, starts outside it.
  */
 import type { AgentToolResult } from "@oh-my-pi/pi-agent-core";
@@ -13,9 +14,10 @@ import {
 	type PlanApprovalDetails,
 	planContentSha256,
 	type ResolvedApprovedPlan,
+	resolvePlanTitle,
 } from "../../plan-mode/approved-plan";
 import { autosaveApprovedPlan } from "../../plan-mode/plan-autosave";
-import { readPlanFile, resolvePlanFilePath } from "../../plan-mode/plan-files";
+import { listPlanFiles, readPlanFile, resolvePlanFilePath } from "../../plan-mode/plan-files";
 import { enterPlanTools, leavePlanTools, type PlanToolSnapshot, snapshotPlanTools } from "../../plan-mode/plan-tools";
 import type { PlanModeState } from "../../plan-mode/state";
 import planModeApprovedPrompt from "../../prompts/system/plan-mode-approved.md" with { type: "text" };
@@ -30,6 +32,9 @@ export const RPC_PLAN_APPROVE_OPTION = "Approve and execute";
 export const RPC_PLAN_REFINE_OPTION = "Refine plan";
 /** Plan lines the approval title previews; the host opens the plan file for the rest. */
 const PREVIEW_LINES = 12;
+const NO_PLAN = "No plan to review yet. The agent writes it to a local://<slug>-plan.md file in plan mode.";
+const REVIEW_BUSY = "The agent is working. Wait for it to finish, or stop it, before reviewing the plan.";
+const REVIEW_OPEN = "A plan review is already open.";
 
 /** The approval select the controller asks the host to show. */
 export interface RpcPlanApprovalRequest {
@@ -50,11 +55,14 @@ export type RpcPlanSession = Pick<
 	AgentSession,
 	| "settings"
 	| "isStreaming"
+	| "isCompacting"
+	| "subscribe"
 	| "getPlanModeState"
 	| "setPlanModeState"
 	| "setPlanProposalHandler"
 	| "setPlanReferencePath"
 	| "markPlanReferenceSent"
+	| "resetPlanReferenceSent"
 	| "awaitUserBeforePlanDecision"
 	| "sendPlanModeContext"
 	| "getEnabledToolNames"
@@ -70,6 +78,18 @@ export type RpcPlanSession = Pick<
 		"appendModeChange" | "getArtifactsDir" | "getSessionId" | "getCwd" | "getBranch"
 	>;
 };
+
+/** A plan put to the user for approval. */
+interface ReviewedPlan {
+	planFilePath: string;
+	planContent: string;
+	title: string;
+	/** The content a cross-family review passed; the approval holds only for these bytes. */
+	reviewedSha256?: string;
+}
+
+/** How an approval went: the prompt that carries out the plan as approved, a refusal, or a plan mode that ended meanwhile. */
+type PlanVerdict = { approvedPrompt: string } | "refused" | "ended";
 
 /** The tool selection before plan mode, restored when it ends. */
 interface ToolPresentation extends PlanToolSnapshot {
@@ -258,6 +278,70 @@ export class RpcPlanController {
 		if (last?.type === "mode_change" && last.mode === "plan") sessionManager.appendModeChange("none");
 	}
 
+	/** Where the session keeps its plan files. */
+	#planFileOptions() {
+		const { sessionManager } = this.#session;
+		return {
+			localProtocolOptions: {
+				getArtifactsDir: () => sessionManager.getArtifactsDir(),
+				getSessionId: () => sessionManager.getSessionId(),
+			},
+			cwd: sessionManager.getCwd(),
+		};
+	}
+
+	/**
+	 * Runs `/plan-review`: asks the host to approve the newest plan while the agent is idle, and applies the answer.
+	 * A turn that starts before the answer closes the review. Throws the reason when there is nothing to review now.
+	 *
+	 * @param execute starts the turn that carries out an approved plan
+	 * @param signal closes the review
+	 */
+	async review(execute: (approvedPrompt: string) => Promise<void>, signal?: AbortSignal): Promise<void> {
+		const session = this.#session;
+		const state = session.getPlanModeState();
+		if (!this.#previousTools || !state?.enabled) throw new Error("Plan mode is not active.");
+		const epoch = this.#epoch;
+		const ended = () => this.#epoch !== epoch || session.getPlanModeState() !== state;
+		const assertIdle = () => {
+			if (this.#review) throw new Error(REVIEW_OPEN);
+			if (session.isStreaming || session.isCompacting) throw new Error(REVIEW_BUSY);
+		};
+		assertIdle();
+
+		const planFileOptions = this.#planFileOptions();
+		const [planFilePath] = await listPlanFiles(planFileOptions);
+		const planContent = planFilePath ? await readPlanFile(planFilePath, planFileOptions) : null;
+		if (!planFilePath || !planContent?.trim()) throw new Error(NO_PLAN);
+		if (signal?.aborted) return;
+		if (ended()) throw new Error("Plan mode is not active.");
+		assertIdle();
+
+		const sessionId = session.sessionManager.getSessionId();
+		const turn = new AbortController();
+		const unsubscribe = session.subscribe(event => {
+			if (event.type === "agent_start") turn.abort();
+		});
+		let verdict: PlanVerdict;
+		try {
+			verdict = await this.#askApproval(
+				{ planFilePath, planContent, title: resolvePlanTitle({ planContent, planFilePath }).title },
+				ended,
+				signal,
+				turn.signal,
+			);
+		} finally {
+			unsubscribe();
+		}
+		if (typeof verdict === "string") return;
+		// Leaving plan mode took a while: a Stop or another transcript meanwhile must not get the plan's work.
+		if (signal?.aborted || session.sessionManager.getSessionId() !== sessionId) {
+			session.resetPlanReferenceSent();
+			throw new Error("The plan was approved, but stopped before its work started.");
+		}
+		await execute(verdict.approvedPrompt);
+	}
+
 	/**
 	 * Asks the host to approve a proposed plan and applies the answer.
 	 *
@@ -283,14 +367,7 @@ export class RpcPlanController {
 			return current !== state && current?.enabled === true;
 		};
 
-		const planFileOptions = {
-			localProtocolOptions: {
-				getArtifactsDir: () => session.sessionManager.getArtifactsDir(),
-				getSessionId: () => session.sessionManager.getSessionId(),
-			},
-			cwd: session.sessionManager.getCwd(),
-		};
-		const { planFilePath, planContent, title: resolvedTitle } = plan;
+		const { planFilePath, title: resolvedTitle } = plan;
 		const details: PlanApprovalDetails = { planFilePath, title: resolvedTitle, planExists: true };
 		const notApproved = (stillPlanning: boolean): AgentToolResult<PlanApprovalDetails> => ({
 			content: [
@@ -308,7 +385,33 @@ export class RpcPlanController {
 		// Plan mode may have ended while the session read or reviewed the plan: no approval for a review that no longer applies.
 		if (ended()) return notApproved(replanning());
 
-		// The approval previews the plan's first lines and closes when the tool call aborts (Stop) or plan mode ends.
+		const verdict = await this.#askApproval(plan, ended, signal);
+		if (verdict === "ended") return notApproved(replanning());
+		if (verdict !== "refused") return { content: [{ type: "text", text: verdict.approvedPrompt }], details };
+		// The agent waits for the user's feedback on the plan just reviewed.
+		session.awaitUserBeforePlanDecision();
+		return notApproved(true);
+	}
+
+	/**
+	 * Asks the host to approve a plan. An approval leaves plan mode and counts the plan as delivered, which is then up
+	 * to the caller; any other answer keeps planning on this plan.
+	 *
+	 * @param plan the plan to approve
+	 * @param ended whether the plan mode the plan belongs to is over
+	 * @param signal closes the approval, and drops an approval that is not applied yet
+	 * @param unanswered closes the approval only while it has no answer
+	 * @returns how it went
+	 */
+	async #askApproval(
+		{ planFilePath, planContent, title, reviewedSha256 }: ReviewedPlan,
+		ended: () => boolean,
+		signal?: AbortSignal,
+		unanswered?: AbortSignal,
+	): Promise<PlanVerdict> {
+		const session = this.#session;
+		const planFileOptions = this.#planFileOptions();
+		// The approval previews the plan's first lines and closes when `signal` aborts (Stop) or plan mode ends.
 		const lines = planContent.split("\n");
 		const preview = lines.slice(0, PREVIEW_LINES).join("\n") + (lines.length > PREVIEW_LINES ? "\n…" : "");
 		const review = new AbortController();
@@ -317,51 +420,58 @@ export class RpcPlanController {
 		try {
 			choice = await this.#requestApproval(
 				{
-					title: `Approve plan "${resolvedTitle}" and start implementation?\n\n${preview}`,
+					title: `Approve plan "${title}" and start implementation?\n\n${preview}`,
 					options: [RPC_PLAN_APPROVE_OPTION, RPC_PLAN_REFINE_OPTION],
 					planFilePath: resolvePlanFilePath(planFilePath, planFileOptions),
 				},
-				signal ? AbortSignal.any([signal, review.signal]) : review.signal,
+				AbortSignal.any([review.signal, signal, unanswered].filter(closes => closes !== undefined)),
 			);
 		} finally {
 			if (this.#review === review) this.#review = undefined;
 		}
 
 		// An answer applies only to the plan mode it was asked in: leaving and re-entering replaces the state.
-		if (ended()) return notApproved(replanning());
+		if (ended()) return "ended";
 		if (choice === RPC_PLAN_APPROVE_OPTION) {
 			// The host may have edited the plan before approving: the agent executes the file as it is now.
 			const approvedContent = (await readPlanFile(planFilePath, planFileOptions)) ?? planContent;
-			// Plan mode may have ended or the call stopped during the read: the approval no longer applies.
-			if (ended() || signal?.aborted) return notApproved(ended() ? replanning() : true);
+			// Plan mode may have ended or the review stopped during the read: the approval no longer applies.
+			if (ended()) return "ended";
+			if (signal?.aborted) return "refused";
 			// A cross-family review bound the approval to the reviewed bytes; a later change needs a new review.
-			if (plan.reviewedSha256 !== undefined && planContentSha256(approvedContent) !== plan.reviewedSha256) {
+			if (reviewedSha256 !== undefined && planContentSha256(approvedContent) !== reviewedSha256) {
 				throw new ToolError("Plan file changed after review; propose it again.");
 			}
 			session.setPlanReferencePath(planFilePath);
-			await this.#exit(planFilePath);
+			// Before plan mode ends: a prompt sent from then on would add its own copy of the plan.
 			session.markPlanReferenceSent();
+			try {
+				await this.#exit(planFilePath);
+			} catch (error) {
+				session.resetPlanReferenceSent();
+				throw error;
+			}
 			await autosaveApprovedPlan({
 				settings: session.settings,
 				cwd: session.sessionManager.getCwd(),
-				title: resolvedTitle,
+				title,
 				planContent: approvedContent,
 			}).catch(error => logger.warn("Failed to autosave approved plan", { error }));
-			const text = prompt.render(planModeApprovedPrompt, {
+			const approvedPrompt = prompt.render(planModeApprovedPrompt, {
 				planFilePath,
 				planContent: approvedContent,
 				contextPreserved: true,
 				tools: session.getEnabledToolNames(),
 			});
-			return { content: [{ type: "text", text }], details };
+			return { approvedPrompt };
 		}
 
-		// Anything else keeps planning on the plan just reviewed, and the agent waits for the user's feedback.
-		if (state.planFilePath !== planFilePath) {
+		// Anything else keeps planning, on the plan just reviewed.
+		const state = session.getPlanModeState();
+		if (state && state.planFilePath !== planFilePath) {
 			session.setPlanModeState({ ...state, planFilePath });
 			session.sessionManager.appendModeChange("plan", { planFilePath });
 		}
-		session.awaitUserBeforePlanDecision();
-		return notApproved(true);
+		return "refused";
 	}
 }

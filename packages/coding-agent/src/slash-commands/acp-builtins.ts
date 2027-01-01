@@ -1,18 +1,32 @@
 import { BUILTIN_SLASH_COMMANDS_INTERNAL, lookupBuiltinSlashCommand } from "./builtin-registry";
 import { parseSlashCommand } from "./helpers/parse";
-import type { AcpBuiltinSlashCommandResult, ParsedSlashCommand, SlashCommandRuntime, SlashCommandSpec } from "./types";
+import type {
+	AcpBuiltinSlashCommandResult,
+	ParsedSlashCommand,
+	SlashCommandHostFeature,
+	SlashCommandRuntime,
+	SlashCommandSpec,
+} from "./types";
 
 export type { AcpBuiltinSlashCommandResult } from "./types";
 
 /**
- * All names (primary + aliases) that are reserved by ACP builtins. Used to
- * filter out extension commands that would shadow a builtin or its alias at
+ * All names (primary + aliases) that builtins take in a host with `hostFeatures`.
+ * Used to filter out extension commands that would shadow a builtin or its alias at
  * dispatch time (e.g. `models` is an alias for `/model`, so an extension
  * registering `models` would appear in the palette but execute the builtin).
+ * A builtin whose feature the host lacks takes no name: dispatch leaves it to
+ * whatever other command has it.
  */
-export const ACP_BUILTIN_RESERVED_NAMES: ReadonlySet<string> = new Set(
-	BUILTIN_SLASH_COMMANDS_INTERNAL.filter(c => c.handle !== undefined).flatMap(c => [c.name, ...(c.aliases ?? [])]),
-);
+export function acpReservedNames(hostFeatures: Readonly<Record<SlashCommandHostFeature, boolean>>): Set<string> {
+	const names = new Set<string>();
+	for (const { name, aliases, handle, hostFeature } of BUILTIN_SLASH_COMMANDS_INTERNAL) {
+		if (!handle || (hostFeature && !hostFeatures[hostFeature])) continue;
+		names.add(name);
+		for (const alias of aliases ?? []) names.add(alias);
+	}
+	return names;
+}
 
 /**
  * Whether an extension command named `name` would be captured by ACP builtin
@@ -22,10 +36,10 @@ export const ACP_BUILTIN_RESERVED_NAMES: ReadonlySet<string> = new Set(
  * executes the `/model` builtin with `foo` as args. Such names must not be
  * advertised to ACP clients.
  */
-export function isAcpBuiltinShadowedName(name: string): boolean {
-	if (ACP_BUILTIN_RESERVED_NAMES.has(name)) return true;
+export function isAcpBuiltinShadowedName(name: string, reserved: ReadonlySet<string>): boolean {
+	if (reserved.has(name)) return true;
 	const colon = name.indexOf(":");
-	return colon !== -1 && ACP_BUILTIN_RESERVED_NAMES.has(name.slice(0, colon));
+	return colon !== -1 && reserved.has(name.slice(0, colon));
 }
 
 /** A slash invocation that dispatches to an ACP builtin `handle`. */
@@ -38,14 +52,23 @@ export interface ResolvedAcpBuiltinSlashCommand {
 
 /**
  * Resolve `text` to an ACP builtin. `undefined` for non-slash text, unknown
- * names, and TUI-only entries (no text-mode `handle`). The single source of
- * truth for "does this input dispatch to an ACP builtin".
+ * names, TUI-only entries (no text-mode `handle`), and a builtin whose feature
+ * the host lacks while another command of `session` has the name. The single
+ * source of truth for "does this input dispatch to an ACP builtin".
  */
-export function resolveAcpBuiltinSlashCommand(text: string): ResolvedAcpBuiltinSlashCommand | undefined {
+export function resolveAcpBuiltinSlashCommand(
+	text: string,
+	session: Pick<SlashCommandRuntime["session"], "hasSlashCommand">,
+	offers: (feature: SlashCommandHostFeature) => boolean,
+): ResolvedAcpBuiltinSlashCommand | undefined {
 	const parsed = parseSlashCommand(text);
 	if (!parsed) return undefined;
 	const spec = lookupBuiltinSlashCommand(parsed.name);
-	return spec?.handle ? { parsed, handle: spec.handle, hostFeature: spec.hostFeature } : undefined;
+	if (!spec?.handle) return undefined;
+	const { handle, hostFeature } = spec;
+	// The builtin could only refuse, so the user's own command of that name runs instead.
+	if (hostFeature && !offers(hostFeature) && session.hasSlashCommand(text)) return undefined;
+	return { parsed, handle, hostFeature };
 }
 
 /** Run a resolved ACP builtin; a handler returning nothing consumed the input. */
@@ -59,8 +82,9 @@ export async function runAcpBuiltinSlashCommand(
 
 /**
  * Dispatch a slash command in ACP/text mode. Returns:
- * - `false` when no builtin matched (or matched a TUI-only entry); the caller
- *   should forward the input as a prompt.
+ * - `false` when no builtin matched (or matched a TUI-only entry, or one whose
+ *   feature the host lacks while another command has the name); the caller should
+ *   forward the input as a prompt.
  * - `{ consumed: true }` when the command handled the input entirely.
  * - `{ prompt }` when the command was handled but a residual prompt should be
  *   sent to the model.
@@ -69,6 +93,6 @@ export async function executeAcpBuiltinSlashCommand(
 	text: string,
 	runtime: SlashCommandRuntime,
 ): Promise<AcpBuiltinSlashCommandResult> {
-	const resolved = resolveAcpBuiltinSlashCommand(text);
+	const resolved = resolveAcpBuiltinSlashCommand(text, runtime.session, feature => runtime[feature] !== undefined);
 	return resolved ? runAcpBuiltinSlashCommand(resolved, runtime) : false;
 }

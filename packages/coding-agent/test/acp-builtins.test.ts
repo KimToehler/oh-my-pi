@@ -75,6 +75,7 @@ function createRuntime() {
 		isStreaming: false,
 		sessionFile: undefined as string | undefined,
 		sessionId: "fake-session-id",
+		hasSlashCommand: () => false,
 		sessionName: undefined as string | undefined,
 		titleGenerationSignal: new AbortController().signal,
 		// A typed title passes through uncarded; a bare /rename has nothing to generate from.
@@ -301,6 +302,7 @@ const outputCases: Array<{
 	{ cmd: "/marketplace install", failed: true, out: ["TUI-only"] },
 	{ cmd: "/marketplace uninstall", failed: true, out: ["TUI-only"] },
 	{ cmd: "/loop 3 x", failed: true, out: ["Loop mode is not available in this mode."] },
+	{ cmd: "/plan-review", failed: true, out: ["Plan review is not available in this mode."] },
 ];
 
 describe("ACP builtin slash commands", () => {
@@ -314,6 +316,14 @@ describe("ACP builtin slash commands", () => {
 		expect(await run(cmd, t.runtime)).toEqual(failed ? FAILED : CONSUMED);
 		for (const text of out) expect(t.output[0]).toMatch(text);
 		for (const text of absent) expect(t.output[0]).not.toContain(text);
+	});
+
+	it("leaves the name of a feature this host lacks to the user's own command, and no other name", async () => {
+		const { output, runtime } = createRuntime();
+		runtime.session.hasSlashCommand = () => true;
+		expect(await run("/loop 3 x", runtime)).toBe(false);
+		expect(output).toEqual([]);
+		expect(await run("/mcp help", runtime)).toEqual(CONSUMED);
 	});
 
 	// Unknown, legacy, and TUI-only commands fall through to the model.
@@ -548,27 +558,30 @@ describe("ACP builtin slash commands", () => {
 	});
 
 	describe("resolveAcpBuiltinSlashCommand", () => {
+		const resolve = (text: string) =>
+			resolveAcpBuiltinSlashCommand(text, { hasSlashCommand: () => false }, () => true);
+
 		it("resolves an alias to the primary command's handler", () => {
-			const resolved = resolveAcpBuiltinSlashCommand("/models");
+			const resolved = resolve("/models");
 			expect(resolved?.parsed.name).toBe("models");
 			expect(resolved?.handle).toBe(lookupBuiltinSlashCommand("model")!.handle!);
 		});
 
 		it("splits colon-separated arguments", () => {
-			expect(resolveAcpBuiltinSlashCommand("/compact:soft")?.parsed).toMatchObject({
+			expect(resolve("/compact:soft")?.parsed).toMatchObject({
 				name: "compact",
 				args: "soft",
 			});
 		});
 
 		it("rejects input that is not a slash invocation", () => {
-			expect(resolveAcpBuiltinSlashCommand("/")).toBeUndefined();
-			expect(resolveAcpBuiltinSlashCommand("compact")).toBeUndefined();
+			expect(resolve("/")).toBeUndefined();
+			expect(resolve("compact")).toBeUndefined();
 		});
 
 		it("rejects TUI-only and unknown commands", () => {
-			expect(resolveAcpBuiltinSlashCommand("/quit")).toBeUndefined();
-			expect(resolveAcpBuiltinSlashCommand("/not-a-real-command-xyz")).toBeUndefined();
+			expect(resolve("/quit")).toBeUndefined();
+			expect(resolve("/not-a-real-command-xyz")).toBeUndefined();
 		});
 	});
 

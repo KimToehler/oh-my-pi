@@ -274,7 +274,7 @@ export interface AcpSurfaceHost {
 	waitForUpdateDeliveries(record: ManagedSessionRecord): Promise<void>;
 	/** Idempotent cancel of `work`; the returned barrier is its cleanup. */
 	/** Whether a prompt is `/goal` or `/guided-goal`. */
-	isGoalCommand(blocks: Parameters<AcpSurfaceHost["convertPromptBlocks"]>[0]): boolean;
+	isGoalCommand(record: ManagedSessionRecord, blocks: Parameters<AcpSurfaceHost["convertPromptBlocks"]>[0]): boolean;
 	/** Run a goal command sent as a prompt inside the open turn `turn`; never rejects. */
 	runGoalCommandInside(
 		record: ManagedSessionRecord,
