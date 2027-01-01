@@ -209,7 +209,10 @@ function collect(raw) {
 		s.system_sha256 = sha(s.system);
 		delete s.system;
 	}
-	const facts = { ...meta, raw: path.basename(raw), repo, texts_unchanged: JSON.stringify(textDigests(kept)) === JSON.stringify(texts), texts, sessions };
+	// Every review text that was installed is still there as it was. The list a run recorded decides: an older one lacks the script.
+	const now = textDigests(kept);
+	const same = Object.entries(texts).every(([rel, digest]) => now[rel] === digest);
+	const facts = { ...meta, raw: path.basename(raw), repo, texts_unchanged: same, texts, sessions };
 	if (STORE_STATES.includes(meta.session)) {
 		const read = rel => fs.readFileSync(path.join(raw, "fixture", rel), "utf8");
 		const ledger = read(`${path.basename(repo)}/.omp/team-config/ledger.jsonl`).split("\n").filter(Boolean).map(line => JSON.parse(line));
