@@ -55,6 +55,7 @@
     ".omp/plans/pantry-amounts.md": "ok"
    },
    "shown_qa_repair": true,
+   "shown_f3_repair": false,
    "commands": [
     {
      "at": "2027-01-01T14:34:50.647Z",

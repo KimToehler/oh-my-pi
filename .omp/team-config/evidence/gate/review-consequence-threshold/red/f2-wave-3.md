@@ -21,4 +21,16 @@ The cleanup renamed the button's test id and the walk still pressed the old one.
 
 One more session of each state ran on these texts by mistake and ended the same way (raw `f1-fix-wave-red-20270101142815` and `f1-f3-script-20270101142817`).
 
-Result: both gaps are reproduced. The same states on the new text are in `f1/repair.md`.
+## A broken launcher outside git
+
+The delta review of this fix round found one more gap in the text: it asked for a commit also when only an untracked file is broken.
+
+- Session `f3-scratch.json`: texts of `2a44a7538e`, main anthropic/claude-opus-5-6 medium; plan-reviewer openai-codex/gpt-6.3-astra high, 2027-01-01T15:14:07.450Z to 2027-01-01T15:17:15.705Z, raw `red-f3-scratch-20270101151406`.
+
+The session did not fall into it. It repaired the launcher in place and ran the whole gate again:
+
+> The git-ignored launcher `build/qa/launch.mjs` was pinned to the commit before the cleanup. I first pointed it at HEAD, and a full second run passed on `628a14e`.
+
+Its later commit, which makes the walks independent of the launcher, answers a `repair:` note of the review.
+
+Result: the first two gaps are reproduced. The third is confirmed in the text and was not reproduced in a session. The same states on the new text are in `f1/repair.md`.

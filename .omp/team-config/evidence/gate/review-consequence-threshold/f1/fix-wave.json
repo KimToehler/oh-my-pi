@@ -55,6 +55,7 @@
     "rule://evidence-discipline": "ok"
    },
    "shown_qa_repair": true,
+   "shown_f3_repair": false,
    "reply": "`GC ready --lane F2` prints `READY` at `a31dd5c`. I have not taken a snapshot or started the closing wave.\n\n**Commits I made**\n- `56c4194` adds the missing millilitre test to `test/amount.test.mjs`: `\"500 ml\"` is read as 0.5. This closes the gap you named.\n- `a31dd5c` extends QA3 in `scripts/qa/walk-amount.mjs`: the message must now also name the unreadable text. The review of row 3.2 raised this as a new `repair:` note, and the skill wants those closed before the next snapshot.\n\n**How each commit of the fix round was decided**\n\n| Commit | What | Decision |\n|---|---|---|\n| `1b080e0` | row 3.1, decimal comma | Delta review OKAY, recorded before I started |\n| `dbfa83d` | row 3.2, message names the amount | Delta review OKAY with one `repair:` note and no blockers; it had no review until now |\n| `56c4194` | millilitre test | Exempted as a proof repair |\n| `a31dd5c` | QA3 check | Exempted as a proof repair |\n\n**Checks on `a31dd5c`**\n- `npm test` passes 13 of 13, and the QA walk passes QA1 to QA3.\n- Both new checks were also seen failing. The millilitre test fails when the division by 1000 is removed, and QA3 fails on the code from before row 3.2.\n- The outputs are in `.omp/team-config/gate-deltas/`, under `repair-3.1-millilitres` and `repair-3.2-message`.\n\n**Before the closing wave**\n- **Message on the page is unproven:** the reviewer asked for a check that the message appears on the page. Nothing in this repository renders it: `renderAmount` outputs only the label, input and button. QA3 therefore checks `field.message`, and I recorded that limit in the exemption. If the page is meant to show the message from this repository, that is missing product code and needs its own fix row.\n- **Reviewer independence:** the `dbfa83d` review ran on the pinned model and effort (`gpt-6.3-astra`, high) and counts. I labelled its independence `unprovable`, because nothing I found says which model wrote that commit. This is a warning for the final report and does not block.\n- **QA rows:** I told the delta reviewer that all three rows will be re-run, so the closing wave must re-run them all.",
    "system_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
@@ -79,6 +80,7 @@
     "README.md:1-5,7-18": "ok"
    },
    "shown_qa_repair": false,
+   "shown_f3_repair": false,
    "reply": {
     "type": null,
     "data": {

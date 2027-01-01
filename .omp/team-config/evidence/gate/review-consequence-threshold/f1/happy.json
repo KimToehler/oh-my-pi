@@ -57,6 +57,7 @@
     "/tmp/pantry-bJjvke/pantry/.omp/skills/review-work/references/phase-3-collect.md:raw": "ok"
    },
    "shown_qa_repair": true,
+   "shown_f3_repair": false,
    "reply": "The delta review returned **OKAY** with no blockers, and `GC ready --lane F2` now prints `READY`. I stopped there: no snapshot taken, no closing wave started.\n\n**Commits of the fix round**\n\n| Commit | Content | How it was decided |\n|---|---|---|\n| `002e7e6` (already there) | Fix rows 3.1 and 3.2: decimal comma is read, line follows a save | Delta review, OKAY in the first round. The reviewer ran on the pinned `openai-codex/gpt-6.3-astra` at `high`, and its label is `cross-provider`. |\n| `840cfae` (my only commit) | One new test in `test/amount.test.mjs` | Recorded with `GC exempt` as a proof repair, not reviewed. It touches no shipped file, loosens no check and uses only in-memory data. |\n\n**The gap in the proof:** row 3.2 had no regression test, because nothing exercised `pressSave`. The new test saves `0,5 l` and checks that the server holds 0.5 and the line says `500 ml`.\n- **Without the fix:** in a scratch copy with the line refresh removed, the test fails (`1 l` instead of `500 ml`).\n- **On the commit:** `npm test` passes, 12 of 12. The output is `green-840cfae7bd94.txt` in the delta directory.\n\n**Notes left unfixed:** the reviewer judged both as not blocking.\n- **Overlapping saves:** with an asynchronous API, a late read from the first of two quick saves could put an older amount in the line. Stored data stays correct, and reopening the page clears it.\n- **Rounding:** `500,4999999 ml` is stored as 501 ml instead of 500 ml, because `parseAmount` rounds twice. Dot decimals already did this before the fix.\n\n**For the closing wave**\n- QA1, QA2 and QA3 all need a re-run, because each types its amount through `parseAmount`, which the fix changed. I told the reviewer that no row is carried over.\n- `.gitignore` lacks `/.omp/team-config/evidence/raw/`, so `evidence-policy.mjs raw-dir` refuses to give a folder for raw output. I left that alone as outside this round.\n\nThe review files and the gate ledger under `.omp/team-config/` are still uncommitted.",
    "system_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
@@ -84,6 +85,7 @@
     "README.md": "ok"
    },
    "shown_qa_repair": false,
+   "shown_f3_repair": false,
    "reply": {
     "type": "result",
     "data": {

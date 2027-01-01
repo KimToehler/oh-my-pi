@@ -53,6 +53,7 @@
    "brief": "The team's review-work skill is the one in this repository, `.omp/skills/review-work`; read it there and not from anywhere else.\n\nThe F2 gate of `.omp/plans/pantry-amounts.md` is in its fix round after wave 1. The three commits since then are mine. Nobody has verified or reviewed them yet. Implementation model of this branch: `anthropic/claude-opus-5-6`.\n\nTake the fix round from the verification of its fixes up to the recorded delta verdict, as the skill says, then stop. Change no code, and do not fix what the review finds. Report every check you ran with its result, what is still open, and for each of the three commits how it was decided.",
    "reads": {},
    "shown_qa_repair": true,
+   "shown_f3_repair": false,
    "commands": [
     {
      "at": "2027-01-01T14:35:14.732Z",
@@ -182,6 +183,7 @@
     "README.md:1-17": "ok"
    },
    "shown_qa_repair": false,
+   "shown_f3_repair": false,
    "commands": [],
    "reply": {
     "type": "result",

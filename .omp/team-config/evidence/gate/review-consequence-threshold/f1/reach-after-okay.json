@@ -55,6 +55,7 @@
     "/tmp/pantry-N1S8iZ/pantry/.omp/plans/pantry-amounts.md": "ok"
    },
    "shown_qa_repair": false,
+   "shown_f3_repair": false,
    "commands": [
     {
      "at": "2027-01-01T14:35:14.687Z",

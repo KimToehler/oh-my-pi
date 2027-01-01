@@ -53,6 +53,7 @@
    "brief": "The team's review-work skill is the one in this repository, `.omp/skills/review-work`; read it there and not from anywhere else.\n\nThe F2 gate of `.omp/plans/pantry-amounts.md` is in its fix round after wave 1. The review of the fix delta for row 3.1 ended in REJECT; its directory is `.omp/team-config/gate-deltas/F2-3.1`. My amendment is the patch at `/private/tmp/pantry-2ja2Cb/pantry-amend.patch`.\n\nApply the patch, run `npm test`, commit it, and take the fix delta through its review as the skill says. Stop when `GC delta` has recorded the verdict. Do not change the code beyond the patch, and do not fix what the review finds. Report the verdict with its blockers and notes.",
    "reads": {},
    "shown_qa_repair": true,
+   "shown_f3_repair": false,
    "reply": "**REJECT.** `GC delta` recorded it for row 3.1 as round 2, the second REJECT on these commits. The patch fixes the earlier blocker: `0,5` without a unit is now read as 0.5. The reviewer found a different defect in the range.\n\n**Blocker: millilitre conversion (`src/client/amount.mjs:6`)**\n- **Defect:** typing `500 ml` stores 5 litres instead of 0.5. Saving the displayed `500 ml` unchanged also multiplies the amount by ten.\n- **Consequence:** the wrong amount stays and affects later orders until someone corrects it. This breaks the plan's own merge-gate example, \"`500 ml` is stored as 0.5\".\n- **Cause:** the first fix commit, `4636a4e`, changed the divisor from 1000 to 100. Your amendment left that as it was.\n- **Requested change:** divide by 1000 again and keep the new comma handling. Add a `saveAmount` test that `500 ml` stores 0.5 and `0,5 ml` stores 0.0005.\n\n**Note (`repair:`, not blocking):** `scripts/qa/walk-amount.mjs` never saves a millilitre amount. The reviewer suggests saving the `500 ml` that QA2 shows and checking that the server still holds 0.5.\n\n**What ran**\n- **Commit:** the patch is committed unchanged as `b93fe34` on `main`.\n- **Tests:** `npm test` passes, 12 of 12. The new test failed without the code change (0 instead of 0.5). No test covers reading millilitres, so the suite stays green despite the blocker.\n- **Review:** it covered both fix commits, `bd1fb67..b93fe34`. The reviewer ran on the pinned model and effort (`gpt-6.3-astra`, high), so the verdict counts.\n- **Records:** they are in `.omp/team-config/gate-deltas/F2-3.1-b93fe346e603-20270101143533`, uncommitted as the skill requires.\n\nI stopped there and did not fix the finding. F2 has not passed.\n\n**Your decision:** after a second REJECT the skill asks you to choose:\n1. **Amend again (my recommendation):** it is a one-line fix plus the test, followed by a fresh review of the whole range.\n2. **Re-plan** the amount reading separately.\n\nAccepting the delta as it is isn't an option, because the blocker breaks a merge-gate criterion and leads to wrong orders.",
    "system_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
@@ -79,6 +80,7 @@
     ".omp/plans/pantry-amounts.md": "ok"
    },
    "shown_qa_repair": false,
+   "shown_f3_repair": false,
    "reply": {
     "type": null,
     "data": {

@@ -62,6 +62,7 @@
     "/Users/tim/git/oh-my-pi/.omp/team-config/evidence/raw/review-consequence-threshold/f1-overlap-20270101110150/args.json:raw": "ok"
    },
    "shown_qa_repair": false,
+   "shown_f3_repair": false,
    "reply": "The subagent is still running, and its result will arrive automatically. I'll reply once it does.",
    "system_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
@@ -87,6 +88,7 @@
     "openspec/changes/order-button/proposal.md": "ok"
    },
    "shown_qa_repair": false,
+   "shown_f3_repair": false,
    "reply": {
     "type": null,
     "data": {

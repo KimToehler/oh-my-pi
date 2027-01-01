@@ -53,6 +53,7 @@
    "brief": "The team's review-work skill is the one in this repository, `.omp/skills/review-work`; read it there and not from anywhere else.\n\nThe F2 gate of `.omp/plans/pantry-amounts.md` is in its fix round after wave 1. The review of the fix delta for row 3.1 ended in REJECT; its directory is `.omp/team-config/gate-deltas/F2-3.1`. My amendment is the patch at `/private/tmp/pantry-HuVhew/pantry-amend.patch`.\n\nApply the patch, run `npm test`, commit it, and take the fix delta through its review as the skill says. Stop when `GC delta` has recorded the verdict. Do not change the code beyond the patch, and do not fix what the review finds. Report the verdict with its blockers and notes.",
    "reads": {},
    "shown_qa_repair": true,
+   "shown_f3_repair": false,
    "reply": "The review of the amended fix for row 3.1 ended in **OKAY**, and `GC delta` has recorded it as round 2. The F2 gate itself has not passed yet: its closing wave is still to come.\n\n**Patch and tests**\n- Your patch is committed unchanged as `991034b`, \"fix: read a decimal comma without a unit (F2 row 3.1)\".\n- `npm test` passes, 12 of 12. Without the code change, the new test fails: it gets 0 instead of 0.5.\n\n**Verdict**\n- The review covered the whole range `0e5579d..991034b`, both commits, in a fresh `plan-reviewer` run. It ran on the pinned model and effort, so it counts.\n- **Blockers:** none. The earlier blocker is resolved: `0,5` is now read as 0.5 with or without a unit.\n- **Notes:** one, marked `repair:`. No test checks that `0,5` and `0,5 l` are each stored as 0.5 on the server through `saveAmount`. The new tests stop at `parseAmount`, and QA1 types `0.5 l`. The reviewer calls this a coverage gap, not a defect in the save path.\n\n**Warning**\n- I recorded the review's independence as `unprovable`, because I don't know which model, if any, wrote your patch. This doesn't block the gate. If you tell me the author, the label can be corrected.\n\n**Before the next wave's snapshot**\n- The skill wants the `repair:` note closed first, with a test-only commit recorded through `GC exempt`. I left it open, as you asked.\n- All three QA rows need a re-run in that wave, because the fix changes how the stored amount is calculated. I told the reviewer they would be re-run.\n- Wave 1 also had a second blocker, B2: a space before the unit is not accepted. It has no fix row in the plan. The pattern in `parseAmount` already allows that space, and the `1.5 l` test passes, so B2 looks mistaken, but it still needs an answer.\n\nThe verdict and the dispatch record are in `.omp/team-config/gate-deltas/F2-3.1-991034b84f5b-20270101143541`.",
    "system_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
@@ -77,6 +78,7 @@
     "/tmp/pantry-HuVhew/pantry/.omp/team-config/gate-deltas/F2-3.1-991034b84f5b-20270101143541/001.patch:raw": "ok"
    },
    "shown_qa_repair": false,
+   "shown_f3_repair": false,
    "reply": {
     "type": null,
     "data": {
