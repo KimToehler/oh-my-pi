@@ -352,7 +352,9 @@ artifacts:
         bullets are reference information outside tracked task progress.
       - End with the template's Final verification group and its Workflow follow-up. F1 first
         merges the default branch into the work branch when it is not an ancestor of the head,
-        commits, and then runs QA on the head after the last code commit.
+        commits, then settles the reach rule (`skill://review-work/references/proof-repair.md`,
+        section `Proof repair` step 1) for every check this work added or changed, before any
+        command runs one, and then runs QA on the head after the last code commit.
         F2 is never a checkbox: the gate record binds every file of this folder by
         `plan_sha256`, tasks.md included, so ticking F2 after its record validates would void
         the record.

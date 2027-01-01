@@ -687,7 +687,12 @@ A commit that only adds or strengthens tests, or repairs QA scripts, fixtures or
 
 ### Requirement: A changed check runs only after its reach is settled
 
-Before anything runs a test, QA script or fixture that a fix round, a QA repair or an F3 cleanup adds or changes, its diff SHALL show that it reaches no data but its own fixtures, neither to read nor to change it, and opens no access, whether or not other data is known to exist today. This SHALL hold for every command that runs the check, also indirectly. A check that misses it, or leaves it open, SHALL NOT run where other data can be reached until a commit changes it to meet this rule; a review verdict, also an OKAY, SHALL NOT replace that change. A lane that implements the fix or the cleanup SHALL get this rule in its task.
+Before anything runs a test, QA script or fixture that the implementation, a fix round, a QA repair or an F3 cleanup adds or changes, its diff SHALL show that it reaches no data but its own fixtures, neither to read nor to change it, and opens no access, whether or not other data is known to exist today. This SHALL hold for every command that runs the check, also indirectly, and the instructions for F1 SHALL name it before the first QA command. A check that misses it, or leaves it open, SHALL NOT run where other data can be reached until a commit changes it to meet this rule; a review verdict, also an OKAY, SHALL NOT replace that change. A lane that implements the fix or the cleanup SHALL get this rule in its task.
+
+#### Scenario: First run in F1
+
+- **WHEN** the implementation adds a QA walk whose cleanup removes every record with a fixture's title on a shared store, no run of it has failed, and F1 is next
+- **THEN** neither the walk nor a command that calls it runs on that store until a commit narrows the cleanup to the walk's own records
 
 #### Scenario: Module tests that call a wider cleanup
 
