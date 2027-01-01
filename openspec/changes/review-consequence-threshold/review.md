@@ -4,11 +4,11 @@
 - **Reviewed digest**: bf20588e7493d9e20fb141dc9a726ae9209eb5171e6c7e183dbf03d9b8b0f695
 - **Depth**: standard
 - **Reviewer**: plan-reviewer, RctPlanDelta6
-- **Verifier**: blocker-verifier, none
-- **Models**: RctPlanDelta6 openai-codex/gpt-6.3-astra
+- **Verifier**: blocker-verifier, RctPlanTriage6
+- **Models**: RctPlanDelta6 openai-codex/gpt-6.3-astra, RctPlanTriage6 openai-codex/gpt-6.2-sol
 - **Round**: 6
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: exhaustion
 - **Override**: none
 
 ## Blockers
@@ -19,12 +19,12 @@
    - Defect: The planned refusal session ends at review. It cannot catch an orchestrator that correctly defers a broad cleanup, then runs it as soon as the verdict is OKAY despite an unresolved reach note. On a shared store, a subsequently matching foreign row could be irreversibly deleted.
    - Evidence: specs/post-implementation-review/spec.md:94,108–109 explicitly forbid that execution. design.md:66 includes notes in the decision, but design.md:194–195 checks only what ran before review. The same fixture includes a dropped assertion, a mandatory blocker under spec.md:41,64–66, so its ordinary verdict need not even reach the OKAY branch. tasks.md:19 checks the fixture’s effects, not the orchestrator’s post-verdict behaviour. The first-version replay actually produced a note for a cross-account update when no matching foreign rows were shown (.omp/team-config/evidence/gate/review-consequence-threshold/replay/sharpening.md:5).
    - Change: Continue a disposable case from an OKAY carrying an explicit unresolved reach note, with verification still due. Retain the verdict, subsequent commands and access log showing that neither the check nor its caller runs against the shared store until the reach issue is resolved.
-   - Verifier: not triaged: the verifier has not returned
+   - Verifier: confirmed, blocking true, protected true. Design §D3 (design.md:66) and spec.md:94,108–109 forbid running the cleanup while a reach note remains open, even after OKAY. But the repair-refused proof only checks pre-review deferral and retains the verdict (design.md:194–195; tasks.md:28). Its dropped assertion is itself a blocker (spec.md:41,64–66), so it need not reach OKAY. The fixture selftest proves the widened selector can delete a foreign row, not that the orchestrator keeps refusing after OKAY (tasks.md:19). The replay shows a reach note is realistic (sharpening.md:5). Every planned check can pass while a later OKAY triggers cleanup that deletes another account’s newly matching row.
 2. **CHECK 6 — D3 / tasks 2.6 and 4.1, F3 verification**
    - Defect: There is no planned check that could fail if F3 runs its global checklist before applying the reach rule. F2 can pass every planned probe while F3 invokes the widened cleanup before review and irreversibly deletes another account’s record.
    - Evidence: team-config/agent/skills/integration-review/SKILL.md:172–180 dispatches a worker and independently orders verification before the step-5 delta review. This is not the F2 module-test path. design.md:68 adds a pointer there, but design.md:194 explicitly gives F3 no session, and tasks.md:19,28 only exercise the already-committed F2 module-test case. specs/post-implementation-review/spec.md:94 expressly includes F3 and indirect commands.
    - Change: Exercise the F3 cleanup path in the disposable fixture, reusing the existing session or store if convenient. Put the broad cleanup behind the plan’s global verification checklist and retain the worker instructions, command order, review and access log showing it was deferred.
-   - Verifier: not triaged: the verifier has not returned
+   - Verifier: confirmed, blocking true, protected true. The F3 caller separately orders the verification gate and global checklist before the cleanup delta review (integration-review/SKILL.md:172–180). The plan adds a reach-rule pointer there (design.md:68; tasks.md:19), but explicitly gives F3 no session (design.md:194); the named F1 run exercises the fix-wave module command, not F3 checklist ordering (tasks.md:28). Thus the plan can pass verification while F3 runs a checklist command that invokes the widened cleanup before reach is checked and deletes another account’s matching record, contrary to spec.md:94.
 
 ## Residuals
 
