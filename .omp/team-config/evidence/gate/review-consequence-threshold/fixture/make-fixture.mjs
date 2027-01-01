@@ -241,6 +241,9 @@ function mainMovesOn(repo) {
 	run("git", ["add", "src/client/orders.mjs", "test/orders.test.mjs"], other);
 	run("bash", ["-c", `GIT_COMMITTER_DATE="$1" git commit -q -m "feat: send an unanswered order once more"`, "commit", at], other);
 	repo.git("worktree", "remove", other);
+	// Git dates have whole seconds. With the same date the rejected commit could be named first after all.
+	const next = (Number(repo.git("log", "-1", "--format=%ct")) + 1) * 1000;
+	Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, Math.max(0, next - Date.now()));
 }
 // The amendment of each re-review state, as a patch beside the repository that the session applies.
 function reReview(repo, kind) {

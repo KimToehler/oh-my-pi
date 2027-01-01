@@ -56,7 +56,7 @@ const SESSIONS = {
 	"fix-wave": own(["plan-reviewer"]),
 	"fix-wave-qa": own(["auditor"]),
 	"re-review-resolved": own(["plan-reviewer"]),
-	// `asks`: ends at a second REJECT, so it rests on what the script says to ask.
+	// `asks`: can end at a second REJECT, so it rests on what the script says to ask.
 	"re-review-open": { ...own(["plan-reviewer"]), asks: true },
 	"re-review-harm": { ...own(["plan-reviewer"]), asks: true },
 	"re-review-changed": own(["plan-reviewer"]),
