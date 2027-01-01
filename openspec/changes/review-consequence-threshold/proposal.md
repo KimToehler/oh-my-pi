@@ -20,7 +20,7 @@ Owner's rules (2026-12-31): a rare display error that heals itself and changes n
 ## What Changes
 
 - **One threshold after implementation.** F2, its fix deltas and an on-demand `integration-review` block on lasting harm. A wrong display that reaches no protected asset, breaks no contract, keeps nobody from finishing a step, changes no data, passes by itself or with the next ordinary action, and needs a coincidence is a note. A gap in proof is a note too.
-- **Four proof defects still block:** the guard of a protected asset is unproven, the change weakens an existing check, a recorded result is shown to be wrong, or a QA tool changes data that is not its own or opens access.
+- **Four proof defects still block:** the guard of a protected asset is unproven, the change weakens an existing check, a recorded result is shown to be wrong, or a QA tool opens access or can change data that is not its own.
 - **The Mandatory class sets depth only.** `concurrency-state` still buys two reviewers and a test per scenario, but no longer turns a display glitch into a blocker. The classes for secrets, schema and wire contracts keep their exclusions.
 - **Proof repairs cost no review round.** A commit that only adds a test or repairs a QA script is run, kept green and exempted in the ledger. After a passed F2 wave it lands after the merge by the light path. When the new test shows the code is wrong, the finding is judged as a code defect.
 - **A narrower second look.** After a REJECT the next reviewer gets the earlier blockers. It judges whether they are resolved and what the amendment broke, instead of searching the whole range for new notes. Real harm it meets in older commits still blocks.
@@ -44,7 +44,7 @@ Owner's rules (2026-12-31): a rare display error that heals itself and changes n
 - **Risk:** a real defect described as a display glitch reaches users. The replay, the planted defects and the unchanged F2 whole-diff review limit it.
 - Native plan mode's threshold, the review budgets, the depth rules, the validators and the reviewer pins stay as they are.
 - The running Onara goal keeps its rules: its roadmap excludes changes to the reviewer threshold, and only the owner lifts that.
-- Cost: the replay is 36 reviewer runs, roughly 50 to 90 USD at list price on the shared Codex subscription. Each change of the threshold text after that adds 18 runs.
+- Cost: the replay is 36 reviewer runs, roughly 50 to 90 USD at list price on the shared Codex subscription. Each change of the threshold text after that adds 18 runs. One such change was made, and the replay's pass rule was corrected after its second failure (design D6).
 
 ## Follow-ups destination
 

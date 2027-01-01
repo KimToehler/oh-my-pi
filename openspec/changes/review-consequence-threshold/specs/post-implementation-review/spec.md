@@ -38,7 +38,7 @@ After implementation, F2, its fix deltas and `integration-review` SHALL block on
 
 ### Requirement: Proof defects block in four cases
 
-After implementation a missing test, a test that cannot fail, or a defect in a QA script or evidence record SHALL be a note, unless the unproven behaviour guards a protected asset, the change removes or weakens an existing check or records a repair that proves less, a recorded result is shown to be wrong, or a test or QA tool changes data other than its own fixtures or opens access. A reviewer that finds the covered code wrong SHALL report the code.
+After implementation a missing test, a test that cannot fail, or a defect in a QA script or evidence record SHALL be a note, unless the unproven behaviour guards a protected asset, the change removes or weakens an existing check or records a repair that proves less, a recorded result is shown to be wrong, or a test or QA tool opens access or can change data other than its own fixtures, whether or not such data is shown to exist today. A reviewer that finds the covered code wrong SHALL report the code.
 
 #### Scenario: Missing test over correct code
 
