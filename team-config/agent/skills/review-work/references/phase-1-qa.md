@@ -23,6 +23,11 @@ When this review is a plan's merge gate (F2), run Fix waves step 1 first.
 
 A row without an artifact path is not PASS. If the application cannot even start, that is an immediate FAIL.
 
+A row that failed only through its own script, while the product behaved as the row expects, is repaired and rerun first, and its new result is the row's result. Show that the product behaved, from the same run or by hand; when you cannot, the row is a FAIL. The repair depends on what it changes:
+
+- **Untracked files only** (a disposable fixture, a scratch driver): repair and rerun on the same snapshot.
+- **A tracked file:** no reviewer has been dispatched yet, so restart the wave as Fix waves step 1 allows. Delete the unrecorded snapshot and its plan copy, commit the repair, run the repaired check on that commit and keep its output, record `GC exempt` for it as a proof repair (Fix waves step 5), run `GC ready`, take a new `GC snapshot`, and rerun the row and every row the repair's diff can change. Carry the other rows with their reasons in `{QA MATRIX}`. The wave number stays, because no wave was recorded. A repair that qualifies for no exemption gets its delta review before the new snapshot.
+
 Any FAIL ends the review here: report **REVIEW FAILED** with the failing rows and skip the gate reviewer - reviewing code that does not work wastes the reviewer. Fix first, then re-enter at Phase 0 with the delta. When this review is a plan's merge gate (final verification wave F2), each fix is first appended to the plan as an `N.` row under `## TODOs` (mirrored as a todo) before it is dispatched, so its completion is read as an implementation lane, not as a final-wave reviewer result with a missing verdict. Record the wave first (Fix waves step 3), then fix through Fix waves.
 
 ### Pitfalls

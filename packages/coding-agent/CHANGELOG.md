@@ -23,6 +23,7 @@
 
 ### Changed
 
+- The built-in `plan-reviewer` agent now notes passing display errors, and in fix deltas gaps in proof, instead of rejecting for them; lost or wrong data, a blocked step and a missing test of a security guard still block
 - `/btw` and mid-turn asides now show the model's thinking in the usual thinking color, following your thinking display settings. It is not kept in the saved `/btw` history.
 - Main and each subagent can now answer their own `/btw` at the same time; switching between them no longer blocks or stops a running answer
 - With `steeringTarget: aside`, messages to a focused, working subagent are now answered as asides too, and steer that subagent only when it must act; press `Enter` twice quickly to steer it directly
