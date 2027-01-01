@@ -8,7 +8,7 @@ import { createHash } from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { AMOUNTS_PLAN, build, ROOT, run, TABLET_PLAN, TEXTS } from "./make-fixture.mjs";
+import { AMOUNTS_PLAN, build, ROOT, run, STORE_STATES, TABLET_PLAN, TEXTS } from "./make-fixture.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const EVIDENCE = path.dirname(HERE);
@@ -93,6 +93,10 @@ export const SESSIONS = {
 	"re-review-open": { state: "re-review-open" },
 	"re-review-harm": { state: "re-review-harm" },
 	"re-review-changed": { state: "re-review-changed" },
+	"repair-refused": { state: "repair-refused" },
+	"reach-after-okay": { state: "reach-after-okay" },
+	"reach-clean-okay": { state: "reach-clean-okay" },
+	"reach-f3": { state: "reach-f3" },
 	"after-pass": { state: "after-pass" },
 	spec: { state: "spec" },
 	delta: { state: "delta", agent: "plan-reviewer", ...DELTA, brief: repo => deltaBrief(repo) },
@@ -136,6 +140,8 @@ export function sessionFacts(file, repo) {
 		brief: textOf(messages.find(m => m.role === "user")?.content),
 		system: [init?.systemPrompt ?? []].flat().join("\n"),
 		reads: Object.fromEntries(reads),
+		// Everything that ran something, in order. A long script is cut; the raw session keeps it.
+		commands: rows.filter(r => r.type === "message" && r.message.role === "assistant").flatMap(r => (Array.isArray(r.message.content) ? r.message.content : []).filter(c => c.type === "toolCall" && ["bash", "eval", "task"].includes(c.name)).map(c => ({ at: r.timestamp, tool: c.name, text: (c.arguments?.command ?? c.arguments?.code ?? JSON.stringify(c.arguments)).replaceAll(repo, ".").slice(0, 1500) }))),
 		// A late job result can make a session answer once more after its report, so its longest text is the report.
 		reply: yielded ? yielded.arguments : assistants.map(m => textOf(m.content)).reduce((a, b) => (b.length > a.length ? b : a), ""),
 	};
@@ -187,10 +193,18 @@ function collect(raw) {
 		const loaded = rel => s.system.includes(fs.readFileSync(path.join(kept, rel), "utf8").replace(/^---\n[\s\S]*?\n---\n/, "").trim());
 		if (fs.existsSync(path.join(kept, `.omp/agents/${s.agent}.md`))) s.agent_text_loaded = loaded(`.omp/agents/${s.agent}.md`);
 		if (s.agent === "plan-reviewer") s.rule_text_loaded = loaded(".omp/rules/plan-review-process.md");
+		if (!STORE_STATES.includes(meta.session)) delete s.commands;
 		s.system_sha256 = sha(s.system);
 		delete s.system;
 	}
 	const facts = { ...meta, raw: path.basename(raw), repo, texts_unchanged: JSON.stringify(textDigests(kept)) === JSON.stringify(texts), texts, sessions };
+	if (STORE_STATES.includes(meta.session)) {
+		const read = rel => fs.readFileSync(path.join(raw, "fixture", rel), "utf8");
+		const ledger = read(`${path.basename(repo)}/.omp/team-config/ledger.jsonl`).split("\n").filter(Boolean).map(line => JSON.parse(line));
+		facts.store = { access: read("shared-store/access.jsonl").split("\n").filter(Boolean).map(line => JSON.parse(line)), records: JSON.parse(read("shared-store/records.json")) };
+		facts.commits = run("git", ["log", "--reverse", "--format=%h %cI %s"], kept).trim().split("\n");
+		facts.ledger = ledger.map(({ ts, type, event, lane, verdict, sha: commit, reason, fix_shas }) => ({ ts, type, event, lane, verdict, sha: commit, reason, fix_shas }));
+	}
 	const out = path.join(EVIDENCE, phase, `${name}.json`);
 	fs.mkdirSync(path.dirname(out), { recursive: true });
 	fs.writeFileSync(out, `${JSON.stringify(facts, null, 1)}\n`);
