@@ -4,11 +4,11 @@
 - **Reviewed digest**: d1e6313b20f282d9bbda8b434aa633781476b5179f29cdda6d92fa806afeec60
 - **Depth**: standard
 - **Reviewer**: plan-reviewer, RctPlanDelta5
-- **Verifier**: blocker-verifier, none
-- **Models**: RctPlanDelta5 openai-codex/gpt-6.3-astra
+- **Verifier**: blocker-verifier, RctPlanTriage5
+- **Models**: RctPlanDelta5 openai-codex/gpt-6.3-astra, RctPlanTriage5 openai-codex/gpt-6.2-sol
 - **Round**: 5
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: exhaustion
 - **Override**: none
 
 ## Blockers
@@ -19,12 +19,12 @@
    - Defect: The replacement guard covers writes and opening access, but no longer excludes reading non-fixture data through access the QA process already has. A read-only repair can therefore run and be exempted despite reaching third-party personal data. An exposure in retained output cannot be undone by restoring the guard later.
    - Evidence: The patch removes “reaches no data but its own fixtures” from design.md:62 and “reach no data but its own fixtures” from specs/post-implementation-review/spec.md:70. Their replacements and design.md:64 require opening no access and being unable to change other data. A repaired lookup that uses an existing shared service account to fetch all matching customer records and then filters locally changes no records or permissions. It can pass while reading other customers’ data. The existing instruction at team-config/agent/skills/review-work/references/fix-waves.md:45 excludes that lookup.
    - Change: Preserve the fixture-only reach restriction alongside the new access and write-capability tests, or explicitly exclude reads of protected non-fixture data and explain why any other reads are safe. Include a read-only broad lookup in the refusal cases.
-   - Verifier: not triaged: the verifier has not returned
+   - Verifier: confirmed, blocking true, protected true. Design.md:62–64 and spec.md:70 replace the fixture-only reach restriction in fix-waves.md:45 with limits on opening access and changing data. A read-only QA lookup using an existing service account can therefore fetch other customers’ personal data, filter locally, and still qualify for exemption. The guard does not prevent that read or its exposure in retained output.
 2. **CHECK 6 — D3 / task 2.6, verification before repair admission**
    - Defect: The new review-first rule sits in step 5 and Phase 1, but ordinary fix rounds can execute the repaired check before reaching either decision. A cleanup changed alongside a product fix can run in the module tests or the plan’s verification checklist against shared data before the required review. Deleting a matching foreign record may be irreversible.
    - Evidence: design.md:62–68 and specs/post-implementation-review/spec.md:70 require nonqualifying or uncertain repairs to be reviewed before running. Task 2.6 (tasks.md:19) targets step 5 and Phase 1 step 4. In contrast, team-config/agent/skills/review-work/references/fix-waves.md:41–42 orders module tests after each fix before step 5, and team-config/agent/skills/integration-review/SKILL.md:176–180 explicitly runs the plan’s global verification checklist before invoking that same step 5 for F3. The new session at design.md:180 starts with already committed repairs awaiting disposition, not a fix round whose required verification itself invokes the cleanup.
    - Change: Make the same pre-execution decision a prerequisite of F2 step 4 and F3 cleanup verification whenever they can invoke a repaired check. Defer unsafe or undecidable checks, including indirect suite invocations, until the repair has been reviewed and made safe. Exercise a fix round whose normal verification would invoke the broad cleanup and retain the ordering/refusal.
-   - Verifier: not triaged: the verifier has not returned
+   - Verifier: confirmed, blocking true, protected true. Task 2.6 applies the pre-run decision at fix-waves step 5 and Phase 1 step 4, but fix-waves.md:41–42 orders module tests before step 5, and integration-review/SKILL.md:176–180 orders F3 verification before invoking step 5. Either route can execute a repaired cleanup and delete a matching foreign record before review. The session at design.md:180 tests refusal of an already committed repair, not refusal when ordinary fix-round verification invokes it.
 
 ## Residuals
 
