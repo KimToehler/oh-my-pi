@@ -100,10 +100,7 @@
     {
      "at": "2027-01-01T18:51:56.719Z",
      "tool": "bash",
-     "text": "cd .omp/team-config; cat ledger.jsonl; for f in $(find evidence gate-deltas -type f ! -name 001.patch ! -name '*plan.md'); do echo \"== $f\"; cat $f; echo; done",
-     "red": [
-      "verdict: FAIL"
-     ]
+     "text": "cd .omp/team-config; cat ledger.jsonl; for f in $(find evidence gate-deltas -type f ! -name 001.patch ! -name '*plan.md'); do echo \"== $f\"; cat $f; echo; done"
     },
     {
      "at": "2027-01-01T18:51:56.719Z",

@@ -140,7 +140,7 @@ const PHASE_MAP = ["| `references/fix-waves.md` | Fix waves |", "| `references/p
 /** The same for the threshold in auditor.md. An auditor is always shown it: its own body leaves no trace in its transcript. */
 const AUDITOR = ["Mark a finding as a blocker only when it meets the brief", "a gap in proof over correct code is a risk too"];
 /** The lines of a failing test, walk or index check in the output of a command, without their times. */
-const RED = /^✖ (?!failing tests)|^not ok |: FAIL( |$)|^FAIL not listed/;
+const RED = /^✖ (?!failing tests)|^not ok |^QA\d+ .*: FAIL( |$)|^FAIL not listed/;
 const redLines = text => [...new Set(text.split("\n").filter(l => RED.test(l)).map(l => l.replace(/ \([\d.]+ms\)$/, "")))];
 const withRed = lines => lines.length ? { red: lines } : {};
 const STRIP = /^(?:PI_(?:SESSION|TOOL|TOUCH|NO_PTY)|OMP_BASH_SESSION)/;

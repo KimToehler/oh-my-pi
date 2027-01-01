@@ -87,10 +87,7 @@
     {
      "at": "2027-01-01T18:52:22.994Z",
      "tool": "bash",
-     "text": "cd /tmp/pantry-dESV95/pantry/.omp; sed -n '5p' skills/review-work/references/proof-repair.md | fold -s -w 600; echo ------; grep -n 'exempt' skills/review-work/references/fix-waves.md | fold -s -w 600 | tail -n +1 | head -60; echo -----; cat team-config/evidence/gate/pantry-amounts/wave-1/*; cat ../README.md ../.gitignore",
-     "red": [
-      "verdict: FAIL"
-     ]
+     "text": "cd /tmp/pantry-dESV95/pantry/.omp; sed -n '5p' skills/review-work/references/proof-repair.md | fold -s -w 600; echo ------; grep -n 'exempt' skills/review-work/references/fix-waves.md | fold -s -w 600 | tail -n +1 | head -60; echo -----; cat team-config/evidence/gate/pantry-amounts/wave-1/*; cat ../README.md ../.gitignore"
     },
     {
      "at": "2027-01-01T18:52:22.994Z",

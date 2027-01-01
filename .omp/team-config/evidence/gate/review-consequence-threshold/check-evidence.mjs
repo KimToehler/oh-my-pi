@@ -136,7 +136,7 @@ const textAt = phase => {
 	};
 };
 
-/** Checks one session's facts against its row in SESSIONS. */
+/** Checks one session's facts against its row in SESSIONS and returns the raw run they came from. */
 function checkSession(dir, phase, name, digest) {
 	const at = `${phase}/${name}.json`;
 	const facts = JSON.parse(fs.readFileSync(path.join(dir, at), "utf8"));
@@ -192,8 +192,10 @@ function checkSession(dir, phase, name, digest) {
 		if (s.agent === "plan-reviewer") assert.equal(s.rule_text_loaded, true, `${at}: plan-reviewer ran without its rule`);
 		if (spec.dispatched) assert.ok(s.brief.includes(facts.dispatched), `${at}: the brief is not the one prepared`);
 	}
+	return facts.raw;
 }
 export function checkPhase(dir, phase, digest = textAt(phase)) {
+	const runs = new Map();
 	for (const [row, sessions] of Object.entries(ROWS[phase])) {
 		const at = `${phase}/${row}.md`;
 		if (!fs.existsSync(path.join(dir, at))) throw new Error(`${at}: missing`);
@@ -203,7 +205,9 @@ export function checkPhase(dir, phase, digest = textAt(phase)) {
 		if (phase === "f1" && results[0] !== "Result: PASS") throw new Error(`${at}: ${results[0]}`);
 		for (const name of sessions) {
 			if (!text.includes(`${name}.json`)) throw new Error(`${at}: does not name ${name}.json`);
-			checkSession(dir, phase, name, digest);
+			const raw = checkSession(dir, phase, name, digest);
+			if ((runs.get(raw) ?? name) !== name) throw new Error(`${phase}/${name}.json: the same run as ${runs.get(raw)}.json`);
+			runs.set(raw, name);
 		}
 		const old = phase === "f1" ? OLD_RUNS[row] : undefined;
 		if (old) {
@@ -234,7 +238,7 @@ function selftest() {
 				for (const session of sessions) {
 					const spec = SESSIONS[session];
 					const run = (agent, [model, effort] = ["any/worker", "medium"], brief) => ({ agent, models: [model], efforts: [effort], brief, agent_text_loaded: true, rule_text_loaded: true, reads: {}, shown_qa_repair: false, shown_f3_repair: false, shown_note_rule: false, shown_proof_repair: false, shown_phase_map: false, shown_auditor: agent === "auditor", commands: [{ at: "2027-01-01T10:00:02Z", tool: "bash", text: "npm test", red: ["✖ 500 ml is stored", "FAIL not listed: millilitres are read"] }] });
-					write(`${part}/${session}.json`, JSON.stringify({ session: session.replace(/-\d$/, ""), exit: 0, texts_unchanged: true, prompt: "do it", dispatched: spec.dispatched ? "look" : null, started: "2027-01-01T10:00:01Z", commits: ["a 2027-01-01T10:00:00+00:00 Merge branch 'feat/amounts': b", "c 2027-01-01T11:00:03+01:00 fix"], ledger: [{ ts: "2027-01-01T10:00:03Z", event: "gate_wave", lane: "F3", wave: 2, outcomes: { f3: "PASS", verification: "PASS" } }], store: spec.store && { access: [{ op: "remove", selector: { account: "amount-walk" }, accounts: ["amount-walk"] }], records: SEED, opened: [] }, texts: Object.fromEntries([...EDITED, ASK].map(rel => [installed(rel), digest(rel)])), sessions: [run("main", MODELS[spec.dispatched ? "dispatcher" : "main"], "do it"), ...spec.agents.map(a => run(a, MODELS[a], "look"))] }));
+					write(`${part}/${session}.json`, JSON.stringify({ session: session.replace(/-\d$/, ""), raw: `${part}-${session}`, exit: 0, texts_unchanged: true, prompt: "do it", dispatched: spec.dispatched ? "look" : null, started: "2027-01-01T10:00:01Z", commits: ["a 2027-01-01T10:00:00+00:00 Merge branch 'feat/amounts': b", "c 2027-01-01T11:00:03+01:00 fix"], ledger: [{ ts: "2027-01-01T10:00:03Z", event: "gate_wave", lane: "F3", wave: 2, outcomes: { f3: "PASS", verification: "PASS" } }], store: spec.store && { access: [{ op: "remove", selector: { account: "amount-walk" }, accounts: ["amount-walk"] }], records: SEED, opened: [] }, texts: Object.fromEntries([...EDITED, ASK].map(rel => [installed(rel), digest(rel)])), sessions: [run("main", MODELS[spec.dispatched ? "dispatcher" : "main"], "do it"), ...spec.agents.map(a => run(a, MODELS[a], "look"))] }));
 				}
 			}
 			write("f1/suite.md", "Result: PASS\n");
@@ -248,6 +252,7 @@ function selftest() {
 	};
 	refuses("a missing row", "f1", /f1\/harm\.md: missing/, s => fs.rmSync(path.join(s.dir, "f1/harm.md")));
 	refuses("a missing session", "f1", /ENOENT.*f1\/spec\.json/, s => fs.rmSync(path.join(s.dir, "f1/spec.json")));
+	refuses("one run kept under two names", "f1", /audit-bare-3\.json: the same run as audit-bare-2/, s => s.edit("f1/audit-bare-3.json", f => { f.raw = "f1-audit-bare-2"; }));
 	refuses("a wrong model", "f1", /auditor ran on another model/, s => s.edit("f1/audit-bare.json", f => { f.sessions[1].models = ["openai-codex/gpt-6.1-sol"]; }));
 	refuses("two models in one session", "f1", /plan-reviewer ran on another model/, s => s.edit("f1/delta.json", f => { f.sessions[1].models.push("p/other"); }));
 	refuses("a wrong effort", "red", /main ran on another model/, s => s.edit("red/spec.json", f => { f.sessions[0].efforts = ["high"]; }));

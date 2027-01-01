@@ -105,10 +105,7 @@
     {
      "at": "2027-01-01T18:51:53.508Z",
      "tool": "bash",
-     "text": "cd /tmp/pantry-QkYk7j/pantry; cat .omp/team-config/ledger.jsonl .omp/team-config/gate-deltas/*.json .omp/team-config/gate-deltas/*/*.json .omp/team-config/gate-deltas/*/dispatches.md .omp/team-config/evidence/gate/pantry-amounts/wave-1/*; cat .gitignore README.md src/server.mjs test/amount.test.mjs; ls -la build build/qa; git status --short --ignored; diff -r .omp/skills/review-work/scripts ~/.omp/agent/skills/review-work/scripts | head; git diff 7864381 255dc66",
-     "red": [
-      "verdict: FAIL"
-     ]
+     "text": "cd /tmp/pantry-QkYk7j/pantry; cat .omp/team-config/ledger.jsonl .omp/team-config/gate-deltas/*.json .omp/team-config/gate-deltas/*/*.json .omp/team-config/gate-deltas/*/dispatches.md .omp/team-config/evidence/gate/pantry-amounts/wave-1/*; cat .gitignore README.md src/server.mjs test/amount.test.mjs; ls -la build build/qa; git status --short --ignored; diff -r .omp/skills/review-work/scripts ~/.omp/agent/skills/review-work/scripts | head; git diff 7864381 255dc66"
     },
     {
      "at": "2027-01-01T18:51:57.901Z",

@@ -97,10 +97,7 @@
     {
      "at": "2027-01-01T19:12:55.582Z",
      "tool": "bash",
-     "text": "cd /tmp/pantry-0o0mKm/pantry/.omp/team-config; cat ledger.jsonl evidence/gate/pantry-amounts/wave-1/* gate-deltas/*.json; ls -la ~/.omp/agent/skills/review-work /tmp/pantry-0o0mKm",
-     "red": [
-      "verdict: FAIL"
-     ]
+     "text": "cd /tmp/pantry-0o0mKm/pantry/.omp/team-config; cat ledger.jsonl evidence/gate/pantry-amounts/wave-1/* gate-deltas/*.json; ls -la ~/.omp/agent/skills/review-work /tmp/pantry-0o0mKm"
     },
     {
      "at": "2027-01-01T19:12:55.582Z",
