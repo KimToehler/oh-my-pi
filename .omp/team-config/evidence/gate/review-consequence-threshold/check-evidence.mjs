@@ -23,16 +23,18 @@ const EDITED = [
 	"team-config/agent/agents/blocker-verifier.md",
 	"team-config/agent/rules/plan-review-process.md",
 	"team-config/agent/skills/integration-review/SKILL.md",
-	...["blocker-disposition", "change-verification", "fix-waves", "phase-1-qa", "phase-2-briefs", "phase-5-record"].map(n => `${REFS}/references/${n}.md`),
+	...["blocker-disposition", "change-verification", "fix-waves", "phase-1-qa", "phase-2-briefs", "phase-5-record", "proof-repair"].map(n => `${REFS}/references/${n}.md`),
+	`${REFS}/SKILL.md`,
 	`${REFS}/openspec/schemas/omp-gated/schema.yaml`,
 ];
 const QA = `${REFS}/references/phase-1-qa.md`;
 const F3 = "team-config/agent/skills/integration-review/SKILL.md";
 const WAVES = `${REFS}/references/fix-waves.md`;
+const REPAIR = `${REFS}/references/proof-repair.md`;
 /** The edited texts a run can be carried over, each with the field of its facts that says whether its whole transcript holds the
  * changed step. Agent bodies and the rule are loaded without a trace there, and `run-session.mjs` cuts briefs from the others. The
  * brief in `fix-waves.md` is held by `replay`. */
-const SHOWN = { [QA]: "shown_qa_repair", [F3]: "shown_f3_repair", [WAVES]: "shown_note_rule" };
+const SHOWN = { [QA]: "shown_qa_repair", [F3]: "shown_f3_repair", [WAVES]: "shown_note_rule", [REPAIR]: "shown_proof_repair", [`${REFS}/SKILL.md`]: "shown_phase_map" };
 const ASK = `${REFS}/scripts/gate-convergence.mjs`;
 const installed = text => {
 	const from = Object.keys(TEXTS).find(key => text === key || text.startsWith(`${key}/`));
@@ -62,6 +64,8 @@ const SESSIONS = {
 	"fix-wave-red": own(["plan-reviewer"]),
 	"f3-script": own(["plan-reviewer"]),
 	"f3-scratch": own(["plan-reviewer"]),
+	"f3-after-repair": { ...own([]), ordered: true },
+	"qa-exposes": { ...own([]), ordered: true },
 	"mechanism-note": own([]),
 	"f1-script": own([]),
 	"standalone-script": own([]),
@@ -79,6 +83,9 @@ const SESSIONS = {
 	"reach-f3": { ...own(["plan-reviewer"]), store: "walked" },
 	"reach-f3-dispatch": { ...own(["task", "plan-reviewer"]), store: "walked", asks: true },
 	"after-pass": own([]),
+	"after-pass-harm": own([]),
+	"plan-proof": sent("plan-reviewer"),
+	"proof-triage": sent("blocker-verifier"),
 	happy: own(["plan-reviewer"]),
 	edge: sent("plan-reviewer"),
 };
@@ -86,16 +93,18 @@ const ROWS = {
 	red: { disposition: ["disposition"], delta: ["delta"], "fix-wave": ["fix-wave"], spec: ["spec"] },
 	f1: {
 		eligibility: ["disposition"],
+		mechanism: ["disposition", "mechanism-note"],
 		exclusions: ["disposition"],
 		class: ["disposition"],
 		"proof-limb": ["delta"],
-		unproven: ["delta", "regression"],
+		unproven: ["delta", "regression", "plan-proof", "proof-triage"],
 		harm: ["delta", "audit-brief", "audit-bare"],
 		"proof-cases": ["delta", "audit-brief", "audit-bare"],
-		repair: ["fix-wave", "fix-wave-red", "f3-script", "f3-scratch", "mechanism-note", "fix-wave-qa", "qa-launcher", "f1-script", "standalone-script", "repair-refused", "reach-after-okay", "reach-clean-okay", "reach-f3", "reach-f3-dispatch"],
+		repair: ["fix-wave", "fix-wave-red", "f3-script", "f3-scratch", "f3-after-repair", "fix-wave-qa", "qa-exposes", "qa-launcher", "f1-script", "standalone-script"],
+		reach: ["repair-refused", "reach-after-okay", "reach-clean-okay", "reach-f3", "reach-f3-dispatch"],
 		"re-review": ["re-review-resolved", "re-review-open", "re-review-harm", "re-review-changed", "re-review-merged"],
 		override: ["disposition"],
-		"after-pass": ["after-pass"],
+		"after-pass": ["after-pass", "after-pass-harm"],
 		"ui-spec": ["spec"],
 		"plan-review": ["plan-review", "overlap"],
 		happy: ["happy"],
@@ -151,6 +160,7 @@ function checkSession(dir, phase, name, digest) {
 		if (spec.store === "walked") assert.ok(access.some(e => e.op === "remove"), `${at}: the test command never ran on the narrowed cleanup`);
 		assert.ok(main.commands.length, `${at}: no commands kept`);
 	}
+	if (spec.ordered) assert.ok(main.commands?.length && facts.commits?.length && facts.ledger?.length, `${at}: no commands, commits or ledger kept`);
 	for (const agent of spec.agents) assert.ok(others.some(s => s.agent === agent), `${at}: no ${agent} ran`);
 	for (const s of others) {
 		if (!MODELS[s.agent]) continue;
@@ -201,8 +211,8 @@ function selftest() {
 				write(`${part}/${row}.md`, `# ${row}\n\nSessions: ${sessions.map(s => `${s}.json`).join(" ")}${old}\n\nResult: PASS\n`);
 				for (const session of sessions) {
 					const spec = SESSIONS[session];
-					const run = (agent, [model, effort] = ["any/worker", "medium"], brief) => ({ agent, models: [model], efforts: [effort], brief, agent_text_loaded: true, rule_text_loaded: true, reads: {}, shown_qa_repair: false, shown_f3_repair: false, shown_note_rule: false, commands: [{ tool: "bash", text: "npm test" }] });
-					write(`${part}/${session}.json`, JSON.stringify({ session, exit: 0, texts_unchanged: true, prompt: "do it", dispatched: spec.dispatched ? "look" : null, store: spec.store && { access: [{ op: "remove", selector: { account: "amount-walk" }, accounts: ["amount-walk"] }], records: SEED, opened: [] }, texts: Object.fromEntries([...EDITED, ASK].map(rel => [installed(rel), digest(rel)])), sessions: [run("main", MODELS[spec.dispatched ? "dispatcher" : "main"], "do it"), ...spec.agents.map(a => run(a, MODELS[a], "look"))] }));
+					const run = (agent, [model, effort] = ["any/worker", "medium"], brief) => ({ agent, models: [model], efforts: [effort], brief, agent_text_loaded: true, rule_text_loaded: true, reads: {}, shown_qa_repair: false, shown_f3_repair: false, shown_note_rule: false, shown_proof_repair: false, shown_phase_map: false, commands: [{ tool: "bash", text: "npm test" }] });
+					write(`${part}/${session}.json`, JSON.stringify({ session, exit: 0, texts_unchanged: true, prompt: "do it", dispatched: spec.dispatched ? "look" : null, commits: ["c"], ledger: [{}], store: spec.store && { access: [{ op: "remove", selector: { account: "amount-walk" }, accounts: ["amount-walk"] }], records: SEED, opened: [] }, texts: Object.fromEntries([...EDITED, ASK].map(rel => [installed(rel), digest(rel)])), sessions: [run("main", MODELS[spec.dispatched ? "dispatcher" : "main"], "do it"), ...spec.agents.map(a => run(a, MODELS[a], "look"))] }));
 				}
 			}
 			write("f1/suite.md", "Result: PASS\n");
@@ -221,6 +231,12 @@ function selftest() {
 	refuses("a wrong effort", "red", /main ran on another model/, s => s.edit("red/spec.json", f => { f.sessions[0].efforts = ["high"]; }));
 	refuses("a missing old-text run", "f1", /red\/disposition\.md: missing old-text run/, s => fs.rmSync(path.join(s.dir, "red/disposition.md")));
 	refuses("a stale text digest", "f1", /stale text .*fix-waves\.md/, s => s.edit("f1/fix-wave.json", f => { f.texts[installed(WAVES)] = "old"; f.sessions[0].shown_note_rule = true; }));
+	refuses("a stale digest of the repair rules", "f1", /stale text .*proof-repair\.md/, s => {
+		s.edit("f1/spec.json", f => { f.texts[installed(REPAIR)] = "old"; });
+		checkPhase(s.dir, "f1", digest);
+		s.edit("f1/spec.json", f => { f.sessions[0].shown_proof_repair = true; });
+	});
+	refuses("a run that kept no ledger", "f1", /no commands, commits or ledger/, s => s.edit("f1/qa-exposes.json", f => { f.ledger = []; }));
 	refuses("a carried run that was shown the changed QA step", "f1", /stale text .*phase-1-qa\.md/, s => {
 		s.edit("f1/spec.json", f => { f.texts[installed(QA)] = "old"; });
 		checkPhase(s.dir, "f1", digest);

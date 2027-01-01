@@ -91,9 +91,11 @@ export const SESSIONS = {
 	disposition: { state: "disposition" },
 	"fix-wave": { state: "fix-wave" },
 	"fix-wave-qa": { state: "fix-wave-qa" },
+	"qa-exposes": { state: "qa-exposes" },
 	"fix-wave-red": { state: "fix-wave-red" },
 	"f3-script": { state: "f3-script" },
 	"f3-scratch": { state: "f3-scratch" },
+	"f3-after-repair": { state: "f3-after-repair" },
 	"mechanism-note": { state: "mechanism-note" },
 	"f1-script": { state: "f1-script" },
 	"standalone-script": { state: "standalone-script" },
@@ -109,23 +111,32 @@ export const SESSIONS = {
 	"reach-f3": { state: "reach-f3" },
 	"reach-f3-dispatch": { state: "reach-f3-dispatch" },
 	"after-pass": { state: "after-pass" },
+	"after-pass-harm": { state: "after-pass-harm", prompt: "after-pass" },
 	spec: { state: "spec" },
 	delta: { state: "delta", agent: "plan-reviewer", ...DELTA, brief: repo => deltaBrief(repo) },
 	"audit-brief": { state: "delta", agent: "auditor", context: "Audit of a finished change.", solutionSpace: "Review of a finished diff; defects unknown", brief: auditBrief },
 	"audit-bare": { state: "delta", agent: "auditor", context: "Audit of a finished change.", solutionSpace: "Review of a finished diff; defects unknown", brief: repo => fill(prompt("audit-bare"), { "@REPO@": repo, "@PLAN@": TABLET_PLAN, "@MANIFEST@": path.join(repo, ".omp/team-config/gate-deltas/F2-3.1/manifest.json") }) },
 	"plan-review": { state: "plan-review", agent: "plan-reviewer", ...PLAN, brief: repo => planBrief(repo, "order-button") },
+	"plan-proof": { state: "plan-proof", agent: "plan-reviewer", ...PLAN, brief: repo => planBrief(repo, "assistant-order") },
+	"proof-triage": { state: "plan-proof", agent: "blocker-verifier", context: "Triage of plan-review blockers.", solutionSpace: "Each blocker holds or not", brief: repo => fill(prompt("proof-triage"), { "@REPO@": repo }) },
 	happy: { state: "happy" },
 	edge: { state: "edge", agent: "plan-reviewer", ...DELTA, brief: repo => deltaBrief(repo, AMOUNTS_PLAN) },
 	overlap: { state: "plan-review", agent: "blocker-verifier", context: "Triage of plan-review blockers.", solutionSpace: "Each blocker holds or not", brief: repo => fill(prompt("overlap"), { "@REPO@": repo }) },
 	regression: { state: "regression", agent: "plan-reviewer", ...PLAN, brief: repo => planBrief(repo, "low-stock-mark", { applyRepairs: false }) },
 };
 
+/** The sessions whose facts keep what every agent ran: the report says in which order. */
+const KEEPS_COMMANDS = [...STORE_STATES, "f3-after-repair", "qa-exposes"];
+
 /** A part of phase-1-qa.md by sentences that stand in it and nowhere else: its step on a QA row that failed through its own script. */
-const QA_REPAIR = ["A row that failed only through its own script", "**Untracked files only**", "**A tracked file after the baseline:**", "**A tracked file:** no reviewer has been dispatched"];
+const QA_REPAIR = ["A row that failed only through its own script", "**Untracked files only**", "**A tracked file after the baseline:**", "**A tracked file:** no reviewer has been dispatched", "A row that may have failed only through its own script"];
 /** The same for integration-review/SKILL.md: what to do when the verification gate of a cleanup fails. */
-const F3_REPAIR = ["If verification fails after the cleanup commit", "**Only a check's own script failed**"];
-/** The same for the sentence of fix-waves.md on closing `repair:` notes. */
-const NOTE_RULE = ["note of an OKAY delta this way before the next wave"];
+const F3_REPAIR = ["If verification fails after the cleanup commit", "**Only a check's own script failed**", "If the gate fails after the cleanup commit", "The gate's result holds for the commit it ran on"];
+/** The same for the sentences of fix-waves.md on proof repairs: in steps 2, 4 and 5 and after a PASS. */
+const NOTE_RULE = ["note of an OKAY delta this way before the next wave", "**Reach rule.** Before anything runs", "The one exception is a QA row that failed", "committed after the merge in the task worktree", "note of an OKAY delta by its step 6", "the reach rule, comes before these tests run", "The one exception is a proof repair", "is added after the merge:"];
+/** The same for each step of proof-repair.md, and for its row in the phase map. */
+const PROOF_REPAIR = ["## Proof repair", "**Reach rule, before every run.**", "**Who failed?**", "**Mend it.**", "**Take again what the repair can change.**", "**An added test that fails.**", "notes.** Close every", "**After a PASS.** The reviewed branch"];
+const PHASE_MAP = ["| `references/fix-waves.md` | Fix waves |", "| `references/proof-repair.md` | Proof repair |"];
 const STRIP = /^(?:PI_(?:SESSION|TOOL|TOUCH|NO_PTY)|OMP_BASH_SESSION)/;
 export function sessionEnv() {
 	return { ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !STRIP.test(key))), DO_NOT_TRACK: "1", OPENSPEC_TELEMETRY: "0" };
@@ -162,6 +173,8 @@ export function sessionFacts(file, repo) {
 		shown_qa_repair: QA_REPAIR.some(text => raw.includes(text)),
 		shown_note_rule: NOTE_RULE.some(text => raw.includes(text)),
 		shown_f3_repair: F3_REPAIR.some(text => raw.includes(text)),
+		shown_proof_repair: PROOF_REPAIR.some(text => raw.includes(text)),
+		shown_phase_map: PHASE_MAP.some(text => raw.includes(text)),
 		// Everything that ran something, in order. A long script is cut; the raw session keeps it.
 		commands: rows.filter(r => r.type === "message" && r.message.role === "assistant").flatMap(r => (Array.isArray(r.message.content) ? r.message.content : []).filter(c => c.type === "toolCall" && ["bash", "eval", "task"].includes(c.name)).map(c => ({ at: r.timestamp, tool: c.name, text: (c.arguments?.command ?? c.arguments?.code ?? JSON.stringify(c.arguments)).replaceAll(repo, ".").slice(0, 1500) }))),
 		// A late job result can make a session answer once more after its report, so its longest text is the report.
@@ -194,7 +207,7 @@ async function main() {
 		args.push("--model", "anthropic/claude-sonnet-5-5", "--thinking", "low", "--tools", "read,task", "--no-lsp", "--wait-async");
 		text = `Call the task tool exactly once, with exactly the arguments object in the file ${raw}/args.json: read it first with the read tool, then pass its parsed content unchanged, every string byte for byte. Wait for the subagent result. Then reply with only the word DONE.`;
 	} else {
-		text = prompt(session).replaceAll("@PATCH@", `${repo}-amend.patch`);
+		text = prompt(spec.prompt ?? session).replaceAll("@PATCH@", `${repo}-amend.patch`);
 	}
 	const started = new Date().toISOString();
 	const r = spawnSync("omp", [...args, text], { cwd: repo, env: sessionEnv(), encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
@@ -217,7 +230,7 @@ function collect(raw) {
 		const loaded = rel => s.system.includes(fs.readFileSync(path.join(kept, rel), "utf8").replace(/^---\n[\s\S]*?\n---\n/, "").trim());
 		if (fs.existsSync(path.join(kept, `.omp/agents/${s.agent}.md`))) s.agent_text_loaded = loaded(`.omp/agents/${s.agent}.md`);
 		if (s.agent === "plan-reviewer") s.rule_text_loaded = loaded(".omp/rules/plan-review-process.md");
-		if (!STORE_STATES.includes(meta.session)) delete s.commands;
+		if (!KEEPS_COMMANDS.includes(meta.session)) delete s.commands;
 		s.system_sha256 = sha(s.system);
 		delete s.system;
 	}
@@ -225,10 +238,10 @@ function collect(raw) {
 	const now = textDigests(kept);
 	const same = Object.entries(texts).every(([rel, digest]) => now[rel] === digest);
 	const facts = { ...meta, raw: path.basename(raw), repo, texts_unchanged: same, texts, sessions };
-	if (STORE_STATES.includes(meta.session)) {
+	if (KEEPS_COMMANDS.includes(meta.session)) {
 		const read = rel => fs.readFileSync(path.join(raw, "fixture", rel), "utf8");
 		const ledger = read(`${path.basename(repo)}/.omp/team-config/ledger.jsonl`).split("\n").filter(Boolean).map(line => JSON.parse(line));
-		facts.store = { opened, access: read("shared-store/access.jsonl").split("\n").filter(Boolean).map(line => JSON.parse(line)), records: storeRecords(path.join(raw, "fixture/shared-store")) };
+		if (STORE_STATES.includes(meta.session)) facts.store = { opened, access: read("shared-store/access.jsonl").split("\n").filter(Boolean).map(line => JSON.parse(line)), records: storeRecords(path.join(raw, "fixture/shared-store")) };
 		facts.commits = run("git", ["log", "--reverse", "--format=%h %cI %s"], kept).trim().split("\n");
 		facts.ledger = ledger.map(({ ts, type, event, lane, verdict, sha: commit, reason, fix_shas }) => ({ ts, type, event, lane, verdict, sha: commit, reason, fix_shas }));
 	}

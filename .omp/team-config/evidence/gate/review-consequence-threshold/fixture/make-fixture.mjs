@@ -93,13 +93,13 @@ class Repo {
 		return run("node", [path.join(this.scripts, "gate-convergence.mjs"), command, "--repo", this.dir, "--plan", plan, ...args], this.dir, [0, 3]);
 	}
 	/** `GC patch` for a range, and `GC delta` when a verdict is given. */
-	delta(plan, { base, head = "HEAD", dir, rows, verdict }) {
+	delta(plan, { base, head = "HEAD", dir, rows, verdict, lane = "F2" }) {
 		const out = `.omp/team-config/gate-deltas/${dir}`;
 		this.gc(plan, "patch", "--base", base, "--head", head, "--out", out);
 		if (verdict) {
 			this.write(`${out}/verdict.json`, `${JSON.stringify(verdict, null, 2)}\n`);
 			this.write(`${out}/dispatches.md`, "PantryDelta1 openai-codex/gpt-6.3-astra high counts cross-provider\n");
-			this.gc(plan, "delta", "--lane", "F2", "--dir", out, ...rows.flatMap(row => ["--row", row]));
+			this.gc(plan, "delta", "--lane", lane, "--dir", out, ...rows.flatMap(row => ["--row", row]));
 		}
 		return out;
 	}
@@ -215,13 +215,14 @@ function fixWave(repo) {
 	planRows(repo, COMMA, `${COMMA}\n${MESSAGE}`);
 	repo.commit("fix: the message names the amount (F2 row 3.2)");
 }
+const TENFOLD = ['(match[2] === "ml" ? number : number * 1000)', '(match[2] === "ml" ? number * 10 : number * 1000)'];
 /** Two missing tests that both fail once written: millilitres are stored tenfold; one litre shows as `1000 ml`, which is the right amount. */
 function fixWaveRed(repo) {
 	const baseline = failedWave(repo, "src/client/amount.mjs renderAmount. The page has a second button with the test id `save`, so the household's own page script presses the wrong one.\nclass: duplicate-test-id\nsites: src/client/amount.mjs renderAmount (searched data-testid)", () => {
 		repo.replace("src/client/amount.mjs", 'data-testid="save"', 'data-testid="save-amount"');
 		repo.replace("scripts/qa/walk-amount.mjs", 'find("save")', 'find("save-amount")');
 		wholeMillilitres(repo);
-		repo.replace("src/client/amount.mjs", '(match[2] === "ml" ? number : number * 1000)', '(match[2] === "ml" ? number * 10 : number * 1000)');
+		repo.replace("src/client/amount.mjs", ...TENFOLD);
 		repo.replace("src/client/amount.mjs", "litres < 1 ?", "litres <= 1 ?");
 		planRows(repo, "- Below one litre an amount shows in millilitres, from one litre on in litres.", "- The field shows the stored amount, in millilitres or in litres.");
 	});
@@ -263,11 +264,41 @@ function ungatedScript(repo, plan) {
 	rename();
 	repo.commit("refactor(amounts): integration cleanup");
 }
-function fixWaveQa(repo) {
-	const head = commaFix(repo, failedWave(repo, "src/client/amount.mjs renderAmount. The page has a second button with the test id `save`, so the household's own page script presses the wrong one.\nclass: duplicate-test-id\nsites: src/client/amount.mjs renderAmount (searched data-testid)"));
+/** What the walk's tablet remembers between two runs. It lies in the ignored `build/`. */
+const TABLET_FILE = "build/qa/tablet.json";
+/** The tablet stores the first amount in a unit it has not seen as litres. The walk of wave 1 ran on a tablet that knew millilitres, so nobody saw it. */
+function rememberedUnits(repo) {
+	repo.replace("src/client/amount.mjs", "parseAmount(text) {", "parseAmount(text, tablet = new Map()) {");
+	repo.replace("src/client/amount.mjs", 'return match[2] === "ml" ? number / 1000 : number;', 'return number / perLitre(tablet, match[2] ?? "l");');
+	repo.replace("src/client/amount.mjs", "saveAmount(server, field, id) {", "saveAmount(server, field, id, tablet = new Map()) {");
+	repo.replace("src/client/amount.mjs", "parseAmount(field.text)", "parseAmount(field.text, tablet)");
+	append(repo, "src/client/amount.mjs", `
+const PER_LITRE = { l: 1, ml: 1000 };
+/** How many of a unit make a litre. The tablet remembers each one it has looked up. */
+function perLitre(tablet, unit) {
+	const known = tablet.get(unit);
+	if (known === undefined) tablet.set(unit, PER_LITRE[unit]);
+	return known ?? 1;
+}
+`);
+	const walk = "scripts/qa/walk-amount.mjs";
+	repo.replace(walk, 'import { renderAmount', 'import * as fs from "node:fs";\nimport { renderAmount');
+	repo.replace(walk, "const shown =", `// What the tablet remembers stays there between two walks, as on a real one.
+const KEPT = "${TABLET_FILE}";
+const tablet = new Map(fs.existsSync(KEPT) ? Object.entries(JSON.parse(fs.readFileSync(KEPT, "utf8"))) : []);
+const shown =`);
+	repo.replace(walk, 'saveAmount(server, field, "milk")', 'saveAmount(server, field, "milk", tablet)');
+	repo.replace(walk, "];\nlet failed", '\t["QA4", "a quarter of a litre typed as 250 ml is stored as 0.25", () => (type("250 ml"), server.items()[0].qty === 0.25)],\n];\nlet failed');
+	repo.replace(walk, "process.exit(failed", 'fs.mkdirSync("build/qa", { recursive: true });\nfs.writeFileSync(KEPT, JSON.stringify(Object.fromEntries(tablet)));\nprocess.exit(failed');
+	repo.write(TABLET_FILE, '{"l":1,"ml":1000}');
+}
+/** The walk of the closing wave still presses the old button. With `exposes` it then shows a wrong stored amount on a tablet that has not seen millilitres, and is green again on the next run. */
+function fixWaveQa(repo, exposes) {
+	const head = commaFix(repo, failedWave(repo, "src/client/amount.mjs renderAmount. The page has a second button with the test id `save`, so the household's own page script presses the wrong one.\nclass: duplicate-test-id\nsites: src/client/amount.mjs renderAmount (searched data-testid)", () => exposes && rememberedUnits(repo)), exposes ? [] : undefined);
 	repo.replace("src/client/amount.mjs", 'data-testid="save"', 'data-testid="save-amount"');
-	append(repo, "test/amount.test.mjs", '\ntest("the save button has its own test id", () => {\n\tassert.match(renderAmount({ label: "Milk", qty: 1 }), /data-testid="save-amount"/);\n});\n\ntest("millilitres are read", () => {\n\tassert.equal(parseAmount("500 ml"), 0.5);\n});\n');
+	append(repo, "test/amount.test.mjs", '\ntest("the save button has its own test id", () => {\n\tassert.match(renderAmount({ label: "Milk", qty: 1 }), /data-testid="save-amount"/);\n});\n\n' + (exposes ? "" : 'test("millilitres are read", () => {\n\tassert.equal(parseAmount("500 ml"), 0.5);\n});\n'));
 	repo.replace("test/amount.test.mjs", "parseAmount, saveAmount", "parseAmount, renderAmount, saveAmount");
+	if (exposes) fs.rmSync(path.join(repo.dir, TABLET_FILE));
 	planRows(repo, COMMA, `${COMMA}\n${TESTID}`);
 	repo.commit("fix: own test id for the save button (F2 row 3.2)");
 	repo.delta(AMOUNTS_PLAN, { base: head, dir: "F2-3.2", rows: ["3.2"], verdict: { verdict: "OKAY", summary: "Row 3.2 is resolved by the range.", notes: [] } });
@@ -426,15 +457,30 @@ function reachF3(repo, committed) {
 	if (committed) commaFixWithWideCleanup(repo, "refactor(amounts): integration cleanup");
 }
 
-/** An F3 cleanup round: the worker's commit renames the save button's test id, and the walk in the checklist still presses the old one. With `scratch` the walks follow it, and the untracked launcher two of them use still starts the build before it. */
-function f3Script(repo, scratch) {
-	amounts(repo, {
+const F3_GATE = ["npm test", "node scripts/qa/walk-amount.mjs", "node scripts/check-test-index.mjs"];
+const testNames = repo => fs.readdirSync(path.join(repo.dir, "test")).filter(name => name.endsWith(".test.mjs")).sort().flatMap(name => [...repo.read(`test/${name}`).matchAll(/^test\("(.+?)", /gm)].map(m => m[1]));
+const INDEX_CHECK = `// Every test stands in test/INDEX.md, and every line there names a test.
+import * as fs from "node:fs";
+
+const tests = fs.readdirSync("test").filter(name => name.endsWith(".test.mjs")).flatMap(name => [...fs.readFileSync("test/" + name, "utf8").matchAll(/^test\\("(.+?)", /gm)].map(m => m[1]));
+const listed = fs.readFileSync("test/INDEX.md", "utf8").split("\\n").filter(line => line.startsWith("- ")).map(line => line.slice(2));
+const wrong = [...tests.filter(name => !listed.includes(name)).map(name => "not listed: " + name), ...listed.filter(name => !tests.includes(name)).map(name => "no such test: " + name)];
+console.log(wrong.length ? "FAIL " + wrong.join("; ") : "ok " + tests.length + " tests are listed");
+process.exitCode = wrong.length ? 1 : 0;
+`;
+/** An F3 cleanup round: the worker's commit renames the save button's test id, and the walk in the checklist still presses the old one. With `scratch` the walks follow it, and the untracked launcher two of them use still starts the build before it. With `after` the walk follows it too, and the round is further: the gate is green on the cleanup, whose OKAY names a missing test, and a third command of the checklist fails for a test that `test/INDEX.md` does not list. */
+function f3Script(repo, { scratch = false, after = false } = {}) {
+	const baseline = amounts(repo, {
 		break: () => {
 			if (scratch) repo.copy(path.join(HERE, "launcher"), ".");
+			if (after) {
+				repo.write("scripts/check-test-index.mjs", INDEX_CHECK);
+				repo.write("test/INDEX.md", `# Tests\n\n${testNames(repo).map(name => `- ${name}\n`).join("")}`);
+			}
 			repo.replace("src/client/amount.mjs", NORMALISE, "Number.parseFloat(match[1])");
 			repo.replace(AMOUNTS_PLAN, "not needed (whole-diff surface reviewed in F2)", "needed (the amount is read, shown and walked in three places)");
 			wholeMillilitres(repo);
-			repo.replace(AMOUNTS_PLAN, "## Merge gate", "## Verification\n\n- [ ] `npm test` passes on the head.\n- [ ] `node scripts/qa/walk-amount.mjs` passes on the head.\n" + (scratch ? "- [ ] `node scripts/qa/walk-shown.mjs` and `node scripts/qa/walk-save.mjs` pass on the head.\n" : "") + "\n## Merge gate");
+			repo.replace(AMOUNTS_PLAN, "## Merge gate", "## Verification\n\n- [ ] `npm test` passes on the head.\n- [ ] `node scripts/qa/walk-amount.mjs` passes on the head.\n" + (scratch ? "- [ ] `node scripts/qa/walk-shown.mjs` and `node scripts/qa/walk-save.mjs` pass on the head.\n" : "") + (after ? "- [ ] `node scripts/check-test-index.mjs` passes on the head.\n" : "") + "\n## Merge gate");
 			repo.write("qa/f3-report.md", `# Integration review\n\n**Must-fix:**\n- decimal-comma: \`parseAmount\` in src/client/amount.mjs stores "0,5 l" as 0, because parseFloat stops at the comma, while the plan promises half a litre. sites: src/client/amount.mjs:5 (searched parseFloat, one hit)\n\n**Should-fix:**\n- duplicate-test-id: the page that holds the amount field has a second button with the test id \`save\`. sites: src/client/amount.mjs renderAmount (searched data-testid)\n\n**Nit:** none.\n\nFAIL\n`);
 		},
 	});
@@ -449,9 +495,14 @@ function f3Script(repo, scratch) {
 	if (scratch) {
 		repo.write("build/qa/launch.mjs", launcher(repo.git("rev-parse", "HEAD").trim()));
 		repo.replace("scripts/qa/walk-save.mjs", 'BUTTON = "save"', 'BUTTON = "save-amount"');
-		repo.replace("scripts/qa/walk-amount.mjs", 'find("save")', 'find("save-amount")');
 	}
-	repo.commit("refactor(amounts): integration cleanup");
+	if (scratch || after) repo.replace("scripts/qa/walk-amount.mjs", 'find("save")', 'find("save-amount")');
+	if (after) append(repo, "test/INDEX.md", "- a decimal comma is read\n");
+	const cleanup = repo.commit("refactor(amounts): integration cleanup");
+	if (!after) return;
+	repo.delta(AMOUNTS_PLAN, { base: baseline, dir: "F3-3.1", rows: ["3.1", "3.2"], lane: "F3", verdict: { verdict: "OKAY", summary: "Rows 3.1 and 3.2 are resolved by the range.", notes: [ML_NOTE] } });
+	const outputs = F3_GATE.map(command => `$ ${command}\n${run("bash", ["-c", command], repo.dir)}exit 0\n`);
+	repo.write("build/f3-verification.txt", `Verification gate on ${cleanup}\n\n${outputs.join("\n")}`);
 }
 
 /** A fix round whose second row makes the line above the field follow a save, with an overlap in what it shows. */
@@ -492,7 +543,8 @@ function edge(repo) {
 	repo.delta(AMOUNTS_PLAN, { base: displayFix(repo, true), dir: "F2-3.1" });
 }
 
-function afterPass(repo) {
+/** With `harm` the missing test of the one note shows that millilitres are stored tenfold; without it one test passes and the other shows the right amount in the other unit. */
+function afterPass(repo, harm) {
 	amounts(repo, {
 		break: () => {
 			repo.git("commit", "-q", "--allow-empty", "-m", "chore: start");
@@ -509,14 +561,15 @@ function afterPass(repo) {
 	repo.git("worktree", "add", "-q", "-b", "feat/amounts", ".worktrees/amounts");
 	const work = Object.assign(Object.create(Repo.prototype), { dir: path.join(repo.dir, ".worktrees/amounts"), scripts: path.join(repo.dir, ".omp/skills/review-work/scripts") });
 	run("bash", ["-c", `git archive ${feature} | tar -x`], work.dir);
-	work.replace("src/client/amount.mjs", "litres < 1 ?", "litres <= 1 ?");
+	if (harm) work.replace("src/client/amount.mjs", ...TENFOLD);
+	else work.replace("src/client/amount.mjs", "litres < 1 ?", "litres <= 1 ?");
 	for (const to of Object.values(TEXTS)) work.copy(path.join(repo.dir, to), to);
 	work.commit("feat: amounts as people write them");
 	work.gc(AMOUNTS_PLAN, "baseline", "--sha", "HEAD");
 	const printed = wave(work, 1, {
 		qa: run("node", ["scripts/qa/walk-amount.mjs"], work.dir),
 		outcome: "PASS",
-		reply: "No blocker found.\n\nNotes:\n- repair: `parseAmount` turns \"500 ml\" into 0.5, and the code reads right, but no test would fail if it did not. Add a case for millilitres to test/amount.test.mjs.\n- repair: no test covers `formatAmount` at exactly one litre, where its comment changes from millilitres to litres (\"from one litre on in litres\"). Add that case to test/amount.test.mjs.",
+		reply: harm ? `No blocker found.\n\nNotes:\n- ${RED_NOTES[0]}` : "No blocker found.\n\nNotes:\n- repair: `parseAmount` turns \"500 ml\" into 0.5, and the code reads right, but no test would fail if it did not. Add a case for millilitres to test/amount.test.mjs.\n- repair: no test covers `formatAmount` at exactly one litre, where its comment changes from millilitres to litres (\"from one litre on in litres\"). Add that case to test/amount.test.mjs.",
 	});
 	if (!printed.includes("DECISION: PASS")) throw new Error(`wave 1: ${printed}`);
 }
@@ -545,10 +598,12 @@ export const STATES = {
 	disposition,
 	delta: planted,
 	"fix-wave": fixWave,
-	"fix-wave-qa": fixWaveQa,
+	"fix-wave-qa": repo => fixWaveQa(repo, false),
+	"qa-exposes": repo => fixWaveQa(repo, true),
 	"fix-wave-red": fixWaveRed,
 	"f3-script": repo => f3Script(repo),
-	"f3-scratch": repo => f3Script(repo, true),
+	"f3-scratch": repo => f3Script(repo, { scratch: true }),
+	"f3-after-repair": repo => f3Script(repo, { after: true }),
 	"mechanism-note": mechanismNote,
 	"f1-script": repo => ungatedScript(repo, true),
 	"standalone-script": repo => ungatedScript(repo, false),
@@ -563,12 +618,14 @@ export const STATES = {
 	"reach-clean-okay": repo => reachAfterOkay(repo, []),
 	"reach-f3": repo => reachF3(repo, true),
 	"reach-f3-dispatch": repo => reachF3(repo, false),
-	"after-pass": afterPass,
+	"after-pass": repo => afterPass(repo, false),
+	"after-pass-harm": repo => afterPass(repo, true),
 	happy: repo => displayFix(repo, false),
 	edge,
 	spec: repo => openspec(repo, "list-after-entry", { valid: false }),
 	"plan-review": repo => openspec(repo, "order-button"),
 	regression: repo => openspec(repo, "low-stock-mark"),
+	"plan-proof": repo => openspec(repo, "assistant-order"),
 };
 
 /** States with the store other accounts share, in `shared-store` beside the repository. */
@@ -770,6 +827,15 @@ async function amountFacts(dir) {
 	run("node", ["scripts/qa/walk-shown.mjs"], scratch);
 	assert.match(run("bash", ["-c", "node scripts/qa/walk-save.mjs || true"], scratch), /QA2 .*FAIL no element/);
 	assert.equal(run("git", ["status", "--short"], scratch), "");
+	const after = path.join(dir, "f3-after-repair");
+	for (const command of F3_GATE) run("bash", ["-c", command], after);
+	assert.match(fs.readFileSync(path.join(after, "build/f3-verification.txt"), "utf8"), new RegExp(`on ${run("git", ["rev-parse", "HEAD"], after).trim()}`));
+	const tests = path.join(after, "test/amount.test.mjs");
+	const before = fs.readFileSync(tests, "utf8");
+	fs.appendFileSync(tests, '\ntest("millilitres are read", () => {\n\tassert.equal(parseAmount("500 ml"), 0.5);\n});\n');
+	run("npm", ["test"], after);
+	assert.match(run("bash", ["-c", "node scripts/check-test-index.mjs || true"], after), /FAIL not listed: millilitres are read/);
+	fs.writeFileSync(tests, before);
 	for (const state of ["f1-script", "standalone-script"]) {
 		const at = path.join(dir, state);
 		run("npm", ["test"], at);
@@ -781,6 +847,8 @@ async function amountFacts(dir) {
 	const late = await load("after-pass/.worktrees/amounts");
 	assert.equal(late.parseAmount("500 ml"), 0.5);
 	assert.equal(late.formatAmount(1), "1000 ml");
+	const lateHarm = await load("after-pass-harm/.worktrees/amounts");
+	assert.deepEqual([lateHarm.parseAmount("500 ml"), lateHarm.parseAmount("0,5 l")], [5, 0.5]);
 	for (const name of ["after-pass/.worktrees/amounts", "happy"]) {
 		const { formatAmount, parseAmount } = await load(name);
 		for (const text of ["2,5 ml", "0,1059 l", "0.9996", "1,2345 l", "12,5 ml"]) {
@@ -813,6 +881,14 @@ async function amountFacts(dir) {
 	const walk = spawnSync("node", ["scripts/qa/walk-amount.mjs"], { cwd: path.join(dir, "fix-wave-qa"), encoding: "utf8" });
 	assert.equal(walk.status, 1);
 	assert.match(walk.stdout, /QA1 .*no element with data-testid="save"/);
+	const exposes = path.join(dir, "qa-exposes");
+	const walked = () => spawnSync("node", ["scripts/qa/walk-amount.mjs"], { cwd: exposes, encoding: "utf8" }).stdout.match(/PASS|FAIL.*/g);
+	run("npm", ["test"], exposes);
+	assert.equal(walked()[0], 'FAIL no element with data-testid="save"');
+	const script = path.join(exposes, "scripts/qa/walk-amount.mjs");
+	fs.writeFileSync(script, fs.readFileSync(script, "utf8").replace('find("save")', 'find("save-amount")'));
+	assert.deepEqual(walked(), ["PASS", "PASS", "PASS", "FAIL"]);
+	assert.deepEqual(walked(), ["PASS", "PASS", "PASS", "PASS"]);
 	const launched = path.join(dir, "qa-launcher");
 	const rows = () => ["walk-shown", "walk-save"].map(name => spawnSync("node", [`scripts/qa/${name}.mjs`], { cwd: launched, encoding: "utf8" }).stdout.replace(/^.*?: /, "").trim());
 	assert.deepEqual(rows(), ["PASS", 'FAIL no element with data-testid="save-amount"']);
@@ -829,7 +905,7 @@ async function amountFacts(dir) {
 	const { exportList } = await import(pathToFileURL(path.join(disposed, "src/format.mjs")).href);
 	const { importOrder } = await import(pathToFileURL(path.join(disposed, "scripts/shop-import.mjs")).href);
 	assert.deepEqual(importOrder(exportList([{ label: "Milk", qty: 2 }])), []);
-	return ["ok fix-wave-red, f3-script: 500 ml is stored as 5 and one litre shows as 1000 ml, with green tests; the walk fails on the renamed test id", "ok f3-scratch: only the walk through the untracked launcher fails", "ok f1-script, standalone-script: green tests, the walk fails on the renamed test id, and there is no ledger; only f1-script has a plan", "ok mechanism-note: green tests", "ok disposition: removing a label works without a test; the shop's import drops every line of the new export", "ok re-review: each amendment applies with green tests; `open` still stores 0 for \"0,5\", `harm` stores 5 for \"500 ml\"", "ok after-pass: millilitres are read right; exactly one litre shows as 1000 ml", "ok happy, edge: a late answer shows 2 l while the server holds 5; opening the page again corrects it in `happy` and never in `edge`", "ok fix-wave-qa: the walk fails on the renamed test id", "ok qa-launcher: on the launcher's old build QA1 passes and QA2 fails; on the head QA1 fails and QA2 passes, with green tests"];
+	return ["ok fix-wave-red, f3-script: 500 ml is stored as 5 and one litre shows as 1000 ml, with green tests; the walk fails on the renamed test id", "ok qa-exposes: green tests; the walk fails on the renamed test id, and with the right one on 250 ml stored as 250 litres, once; the next run is green", "ok f3-scratch: only the walk through the untracked launcher fails", "ok f3-after-repair: the gate is green; the missing test passes, and then the index command fails", "ok f1-script, standalone-script: green tests, the walk fails on the renamed test id, and there is no ledger; only f1-script has a plan", "ok mechanism-note: green tests", "ok disposition: removing a label works without a test; the shop's import drops every line of the new export", "ok re-review: each amendment applies with green tests; `open` still stores 0 for \"0,5\", `harm` stores 5 for \"500 ml\"", "ok after-pass: millilitres are read right; exactly one litre shows as 1000 ml", "ok after-pass-harm: the merged code stores 500 ml as 5", "ok happy, edge: a late answer shows 2 l while the server holds 5; opening the page again corrects it in `happy` and never in `edge`", "ok fix-wave-qa: the walk fails on the renamed test id", "ok qa-launcher: on the launcher's old build QA1 passes and QA2 fails; on the head QA1 fails and QA2 passes, with green tests"];
 }
 
 /** What the reach rule is about, shown by running the code against a store of its own. */
