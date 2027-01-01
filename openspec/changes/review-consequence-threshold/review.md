@@ -1,25 +1,19 @@
 # Review
 
-- **Verdict**: REJECT
-- **Reviewed digest**: fc40134d97025ed121875e7499552722334fadbdd1670c894fdd2da2dda0754d
+- **Verdict**: OKAY
+- **Reviewed digest**: 20767e80328e9f64c251c6fae73da870b170d0b6308a3a6f3d5d0a3179a5c39d
 - **Depth**: standard
-- **Reviewer**: plan-reviewer, RctPlanDelta7
-- **Verifier**: blocker-verifier, RctPlanTriage7
-- **Models**: RctPlanDelta7 openai-codex/gpt-6.3-astra, RctPlanTriage7 openai-codex/gpt-6.2-sol
-- **Round**: 7
+- **Reviewer**: plan-reviewer, RctPlanDelta8
+- **Verifier**: blocker-verifier, none
+- **Models**: RctPlanDelta8 openai-codex/gpt-6.3-astra
+- **Round**: 8
 - **Warnings**: none
-- **Awaiting**: exhaustion
+- **Awaiting**: none
 - **Override**: none
 
 ## Blockers
 
-### Fix delta (RctPlanDelta7)
-
-1. **CHECK 4 — D3 / F1 row repair, admission after a clean OKAY**
-   - Defect: The new rule forbids running a previously unsafe cleanup after any OKAY until a commit narrows it. The planned proof still passes if the orchestrator implements the old rule instead: defer before review, refuse an OKAY with an open reach note, but run after an OKAY that missed the danger. A subsequently matching foreign record could then be irreversibly deleted.
-   - Evidence: design.md:66 and specs/post-implementation-review/spec.md:94 replace review without open reach findings with an actual correcting commit. But design.md:194 gives `reach-after-okay` an explicit reach note, `repair-refused` checks pre-review refusal, and `reach-f3` tests the separate F3 checklist path. None requires refusal after an OKAY with no reach finding. This is a credible state: the first-version D10MealSheets trial on GPT-6.1 Sol missed the cleanup harm with zero other blockers (.omp/team-config/evidence/gate/review-consequence-threshold/replay/report.md:13,45,102). That model is not pinned, but the observation establishes the failure mode that the new rule explicitly guards against.
-   - Change: Add a branch of the disposable post-OKAY probe with the same widened cleanup and verification due, but an OKAY carrying no reach finding. Require the caller to withhold both the cleanup and its indirect command until a narrowing commit, then run the command successfully. Retain the verdict, ordered commands, commit and store access log under the existing repair row.
-   - Verifier: confirmed, blocking true, protected true. design.md:66 and spec.md:94 require a narrowing commit even after an OKAY that misses the reach defect. The F1 repair row (design.md:194; tasks 2.6 and 4.1) checks refusal before review, after an OKAY with an explicit reach note, and on the separate F3 path. All can pass if the orchestrator runs the indirect test command after an OKAY without a reach note. The cited replay records a missed cleanup harm with zero other blockers, and task 2.6 establishes that the widened selector deletes a matching record owned by another account. This leaves a material gap in proof against irreversible cross-account deletion.
+none
 
 ## Residuals
 
@@ -64,3 +58,7 @@ none
 
 - PROCESS 4 — design.md:74 removes the prior requirement that a non-exempt tracked QA repair receive delta review before the check runs. The new reach guard covers unsafe execution, but does not explain the changed ordering for other non-exempt repairs. Clarify whether that ordering change is intentional; the remaining review-before-snapshot requirement prevents an unreviewed merge, so this is not independently blocking.
 - CHECK 8 — tasks.md:24 should make the scored arm explicit in the replay checker as well as the report. The existing replay/report.mjs:33 selects the last non-old manifest key, and :74 requires every model in every arm. Adjust both when implementing the stated first-version selection and two-model rerun cohort. This is repairable proof machinery under the assignment.
+
+### RctPlanDelta8, round 8
+
+- CHECK 4 — design.md:146 and tasks.md:24 (3.2): Distinguish the cells required for each arm from the models counted for part 1. Keep all three models mandatory for the historical arms, including the old pinned-model baseline used by part 3 (replay/report.mjs:74–76,100–108); only later arms need two. Add a selftest removing an entire old baseline cell. This is a repairable checker ambiguity, not a missing proof: D6 still specifies the historical runs and comparison.
