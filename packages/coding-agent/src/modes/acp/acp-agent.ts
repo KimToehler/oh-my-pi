@@ -210,9 +210,27 @@ function goalModeOffered(session: AgentSession): boolean {
 	return cfgGoalEnabled.get(session.settings) && !session.restrictToolNames;
 }
 
-/** `/plan` drives the session mode. ACP runs no loop controller. */
+/** `/plan` drives the session mode; ACP reopens no plan approval and runs no loop controller and no tans. */
 function acpHostFeatures(session: AgentSession): Record<SlashCommandHostFeature, boolean> {
-	return { plan: true, loop: false, goal: goalModeOffered(session) };
+	const goal = goalModeOffered(session);
+	return {
+		setPlanMode: true,
+		reviewPlan: false,
+		runLoopCommand: false,
+		runGoalCommand: goal,
+		startGuidedGoal: goal,
+		runTanCommand: false,
+	};
+}
+
+/** The builtin `text` runs in an ACP session, if any. */
+function resolveBuiltin(session: AgentSession, text: string): ResolvedAcpBuiltinSlashCommand | undefined {
+	return resolveAcpBuiltinSlashCommand(text, session, feature => acpHostFeatures(session)[feature]);
+}
+
+/** Whether `builtin` is `/goal` or `/guided-goal`. */
+function isGoalBuiltin(builtin: ResolvedAcpBuiltinSlashCommand | undefined): boolean {
+	return builtin?.hostFeature === "runGoalCommand" || builtin?.hostFeature === "startGuidedGoal";
 }
 
 const DEFAULT_PLAN_FILE_URL = "local://PLAN.md";
@@ -1157,10 +1175,11 @@ export class AcpAgent implements Agent {
 			recordFor: sessionId => this.#sessions.get(sessionId) ?? this.#closing.get(sessionId)?.record,
 			buildAvailableCommands: record => this.#buildAvailableCommands(record.session),
 			waitForUpdateDeliveries: record => this.#waitForUpdateDeliveries(record),
-			isGoalCommand: blocks => this.#isGoalCommand(this.#convertPromptBlocks(blocks).text),
+			isGoalCommand: (record, blocks) =>
+				isGoalBuiltin(resolveBuiltin(record.session, this.#convertPromptBlocks(blocks).text)),
 			runGoalCommandInside: async (record, turn, blocks, modeGeneration) => {
 				const { text, images } = this.#convertPromptBlocks(blocks);
-				const builtin = resolveAcpBuiltinSlashCommand(text);
+				const builtin = resolveBuiltin(record.session, text);
 				if (builtin) {
 					await this.#runSteeredBuiltin(record, turn, builtin, images, record.goal.reserveCommand(modeGeneration));
 				}
@@ -1644,8 +1663,8 @@ export class AcpAgent implements Agent {
 		images: AgentImageContent[],
 		options: PromptOrCommandOptions,
 	): Promise<void> {
-		const builtin = resolveAcpBuiltinSlashCommand(text);
-		if (builtin?.hostFeature === "goal") return await this.#runGoalCommandPrompt(record, builtin, images, options);
+		const builtin = resolveBuiltin(record.session, text);
+		if (builtin && isGoalBuiltin(builtin)) return await this.#runGoalCommandPrompt(record, builtin, images, options);
 		const promptTurn = this.#turnOf(record);
 		// A locally handled command must not end foreground work that is not its own.
 		const ownsForeground = options.ownsForeground !== false;
@@ -1946,10 +1965,6 @@ export class AcpAgent implements Agent {
 	#dropWaitingInput(record: ManagedSessionRecord): void {
 		record.inputs.close();
 		record.inputs = new ClientInputQueue();
-	}
-
-	#isGoalCommand(text: string): boolean {
-		return resolveAcpBuiltinSlashCommand(text)?.hostFeature === "goal";
 	}
 
 	async cancel(params: { sessionId: string }): Promise<void> {
@@ -2290,14 +2305,14 @@ export class AcpAgent implements Agent {
 			const turn = record.promptTurn;
 			return turn !== undefined && !turn.settled && !turn.work.cancelRequested ? turn : undefined;
 		};
-		const builtin = resolveAcpBuiltinSlashCommand(text);
+		const builtin = resolveBuiltin(record.session, text);
 		if (builtin && (openTurn() || record.inputs.goalPending)) {
 			// A builtin (`/compact`, `/model`, …) runs as a command, not as model
 			// text. Queued now: the prompt cannot finish (quiescence and locally
 			// handled prompts both wait on the queue) between this request and the
 			// command running, and commands never overlap (a second `/compact`
 			// would fail "already in progress").
-			const goalCommand = builtin.hostFeature === "goal" ? record.goal.reserveCommand() : undefined;
+			const goalCommand = isGoalBuiltin(builtin) ? record.goal.reserveCommand() : undefined;
 			void record.inputs
 				.add({ goal: goalCommand !== undefined, holdsWork: true }, async () => {
 					const turn = openTurn();

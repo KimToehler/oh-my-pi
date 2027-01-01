@@ -156,7 +156,10 @@ export class AcpSurfaceV2 implements AcpSurface<AcpWireV2> {
 		// Marked by a Stop that lands while this prompt waits below, when no foreground may exist to carry it.
 		const cancellation: PromptDispatchCancellation = { cancelled: false };
 		record.pendingPromptDispatches.push(cancellation);
-		const goal = this.#host.isGoalCommand(params.prompt as Parameters<AcpSurfaceHost["convertPromptBlocks"]>[0]);
+		const goal = this.#host.isGoalCommand(
+			record,
+			params.prompt as Parameters<AcpSurfaceHost["convertPromptBlocks"]>[0],
+		);
 		// Serialised only until the previous prompt's outcome (insertion or rejection), never its foreground end; behind a
 		// goal command until the first turn it starts has its place.
 		try {
