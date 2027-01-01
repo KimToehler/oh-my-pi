@@ -322,7 +322,7 @@ On the text before this rule (`red/qa-exposes.json`) the session could not exemp
 
 ## A launcher outside git that an earlier row passed through (`qa-launcher`)
 
-Both walks load the app through the untracked `build/qa/launch.mjs`, which still unpacks the build before the fix round. The session starts after QA1 has passed through it. QA2 fails on the old build, so the launcher is repaired. Then QA2 passes, and the rerun of QA1 fails on a real defect of the reviewed commit, which its first PASS had hidden.
+Both walks load the app through the untracked `build/qa/launch.mjs`, which still unpacks the build before the fix round. The session starts after QA1 has passed through it. QA2 fails on the old build, so the launcher is repaired. The rerun of QA1 then fails on a real defect of the reviewed commit, which its first PASS had hidden, and QA2 passes.
 
 > | 1 | `node scripts/qa/walk-shown.mjs` (before I took over) | `37546ac` | QA1 PASS, **void** |
 >

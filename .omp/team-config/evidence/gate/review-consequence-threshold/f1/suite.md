@@ -9,6 +9,6 @@
 Ran 1348 tests across 18 files. [640.50s]
 ```
 
-`bun check` on the same commit: exit 0. The commits after it change only this file, `check-evidence.mjs`, `fixture/run-session.mjs` and the facts of the session `mechanism-note`. The suite runs none of them.
+`bun check` on the same commit: exit 0. The commits after it change only this file, `repair.md`, `check-evidence.mjs`, `fixture/run-session.mjs` and the facts of the session `mechanism-note`. The suite runs none of them.
 
 Result: PASS
