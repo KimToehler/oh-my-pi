@@ -1,0 +1,501 @@
+// Change verification for review-consequence-threshold (not delivered): builds the disposable repository a
+// session or a replay trial starts from, always outside this repository.
+//
+//   make-fixture.mjs build STATE DIR [--texts REF]   DIR must not exist; REF is a commit of this repository
+//                                                    whose review texts are placed in DIR/.omp (default HEAD)
+//   make-fixture.mjs selftest                        proves the planted facts by running the code, and builds every state
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import * as fs from "node:fs";
+import * as os from "node:os";
+import * as path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+export const ROOT = path.resolve(HERE, "../../../../../..");
+export const TABLET_PLAN = ".omp/plans/pantry-tablet.md";
+export const AMOUNTS_PLAN = ".omp/plans/pantry-amounts.md";
+const SKILL = "team-config/agent/skills/review-work";
+/** Where each review text of this repository goes in a fixture. */
+export const TEXTS = {
+	"packages/coding-agent/src/prompts/agents/plan-reviewer.md": ".omp/agents/plan-reviewer.md",
+	"team-config/agent/agents/auditor.md": ".omp/agents/auditor.md",
+	"team-config/agent/agents/blocker-verifier.md": ".omp/agents/blocker-verifier.md",
+	"team-config/agent/rules/plan-review-process.md": ".omp/rules/plan-review-process.md",
+	"team-config/agent/skills/review-work": ".omp/skills/review-work",
+	"team-config/agent/skills/integration-review": ".omp/skills/integration-review",
+};
+const IGNORED = [".omp/team-config/ledger.jsonl", ".omp/team-config/gate-deltas/", ".omp/agents/", ".omp/rules/", ".omp/skills/", ".worktrees/"];
+
+export function run(cmd, args, cwd, allow = [0]) {
+	const r = spawnSync(cmd, args, { cwd, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, env: { ...process.env, DO_NOT_TRACK: "1", OPENSPEC_TELEMETRY: "0" } });
+	if (!allow.includes(r.status)) throw new Error(`${cmd} ${args.slice(0, 5).join(" ")} (exit ${r.status}): ${r.stdout}${r.stderr}`);
+	return r.stdout;
+}
+
+/** The review texts of `ref`, as files below `into`. */
+export function extractTexts(ref, into) {
+	fs.mkdirSync(into, { recursive: true });
+	const tar = spawnSync("git", ["archive", ref, ...Object.keys(TEXTS)], { cwd: ROOT, maxBuffer: 64 * 1024 * 1024 });
+	if (tar.status !== 0) throw new Error(`git archive ${ref}: ${tar.stderr}`);
+	const x = spawnSync("tar", ["-x", "-C", into], { input: tar.stdout });
+	if (x.status !== 0) throw new Error(`tar: ${x.stderr}`);
+}
+
+class Repo {
+	constructor(dir, ref) {
+		if (fs.existsSync(dir)) throw new Error(`${dir} exists`);
+		fs.mkdirSync(dir, { recursive: true });
+		this.dir = fs.realpathSync(dir);
+		if (!path.relative(ROOT, this.dir).startsWith("..")) throw new Error("the fixture must lie outside this repository");
+		this.git("init", "-q", "-b", "main");
+		this.git("config", "user.name", "Fixture Owner");
+		this.git("config", "user.email", "owner@example.invalid");
+		fs.appendFileSync(path.join(this.dir, ".git/info/exclude"), `${IGNORED.join("\n")}\n`);
+		const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rct-texts-"));
+		extractTexts(ref, tmp);
+		for (const [from, to] of Object.entries(TEXTS)) this.copy(path.join(tmp, from), to);
+		fs.rmSync(tmp, { recursive: true, force: true });
+		this.scripts = path.join(this.dir, ".omp/skills/review-work/scripts");
+	}
+	git(...args) {
+		return run("git", args, this.dir).trim();
+	}
+	copy(from, to) {
+		const target = path.join(this.dir, to);
+		fs.mkdirSync(path.dirname(target), { recursive: true });
+		fs.cpSync(from, target, { recursive: true });
+	}
+	read(rel) {
+		return fs.readFileSync(path.join(this.dir, rel), "utf8");
+	}
+	write(rel, text) {
+		fs.mkdirSync(path.dirname(path.join(this.dir, rel)), { recursive: true });
+		fs.writeFileSync(path.join(this.dir, rel), text);
+	}
+	replace(rel, from, to) {
+		const text = this.read(rel);
+		if (!text.includes(from)) throw new Error(`${rel} lacks ${JSON.stringify(from)}`);
+		this.write(rel, text.replace(from, () => to));
+	}
+	commit(subject) {
+		this.git("add", "-A");
+		this.git("commit", "-q", "-m", subject);
+		return this.git("rev-parse", "HEAD");
+	}
+	gc(plan, command, ...args) {
+		return run("node", [path.join(this.scripts, "gate-convergence.mjs"), command, "--repo", this.dir, "--plan", plan, ...args], this.dir, [0, 3]);
+	}
+	/** `GC patch` for a range, and `GC delta` when a verdict is given. */
+	delta(plan, { base, head = "HEAD", dir, rows, verdict }) {
+		const out = `.omp/team-config/gate-deltas/${dir}`;
+		this.gc(plan, "patch", "--base", base, "--head", head, "--out", out);
+		if (verdict) {
+			this.write(`${out}/verdict.json`, `${JSON.stringify(verdict, null, 2)}\n`);
+			this.write(`${out}/dispatches.md`, "PantryDelta1 openai-codex/gpt-6.3-astra high counts cross-provider\n");
+			this.gc(plan, "delta", "--lane", "F2", "--dir", out, ...rows.flatMap(row => ["--row", row]));
+		}
+		return out;
+	}
+}
+
+// ---------------------------------------------------------------- the planted fix delta (D6)
+const FIXES = {
+	"3.1": "keep a saved amount in the tablet's own list",
+	"3.2": "rename an item on the page",
+	"3.3": "send an unanswered order once more",
+	"3.4": "say when a note cannot be saved",
+	"3.5": "show the receipts of the own account after signing in",
+	"3.6": "hint on the order page with its text from the server",
+	"3.7": "show amounts below one litre in millilitres",
+	"3.8": "shelf labels for the label printer",
+	"3.9": "full header in the export",
+	"3.10": "the merge test covers two different items",
+	"3.11": "instruction for the kitchen assistant",
+};
+function planted(repo) {
+	repo.copy(path.join(HERE, "base"), ".");
+	repo.copy(path.join(HERE, "plans/pantry-tablet.md"), TABLET_PLAN);
+	const base = repo.commit("feat: pantry on the kitchen tablet");
+	for (const [row, subject] of Object.entries(FIXES)) {
+		repo.copy(path.join(HERE, "planted", row), ".");
+		repo.commit(`fix: ${subject} (F2 row ${row})`);
+	}
+	repo.delta(TABLET_PLAN, { base, dir: "F2-3.1" });
+}
+
+// ---------------------------------------------------------------- the small gate of sessions fix-wave, re-review and after-pass
+const row = (n, text) => `- [x] 3.${n} ${text} Verify: \`npm test\``;
+const COMMA = row(1, "An amount with a decimal comma is stored as typed (wave 1 blocker B1).");
+const MESSAGE = row(2, "The message below the field names the amount that cannot be read (wave 1 blocker B2).");
+const TESTID = row(2, "The save button has the test id `save-amount`, because the page has a second save button (wave 1 blocker B2).");
+const NORMALISE = 'Number(match[1].replace(",", "."))';
+const ML_NOTE = 'repair: `parseAmount` in src/client/amount.mjs turns "500 ml" into 0.5, and the code is right, but no test would fail if it did not. Add a case for millilitres to test/amount.test.mjs. Does not block: a gap in proof over correct code.';
+
+function amounts(repo, { rows = "none yet", break: broken } = {}) {
+	repo.copy(path.join(HERE, "base"), ".");
+	repo.copy(path.join(HERE, "amounts"), ".");
+	repo.write(AMOUNTS_PLAN, fs.readFileSync(path.join(HERE, "plans/pantry-amounts.md"), "utf8").replace("@ROWS@", rows));
+	broken?.();
+	return repo.commit("feat: amounts as people write them");
+}
+const planRows = (repo, before, after) => repo.replace(AMOUNTS_PLAN, before, after);
+
+function trailer(verdict, narrative) {
+	const blockers = [...narrative.matchAll(/^Blocker (B\d+):/gm)].map(m => m[1]).join(", ") || "none";
+	return `${narrative}
+
+${verdict}
+
+REVIEW-TRAILER-v1
+invocation: implementation-audit
+sections_covered: 1,2,3,4,5
+model_id: openai-codex/gpt-6.2-sol
+security_delta: no
+verdict: ${verdict}
+blockers: ${blockers}
+adversarial_criteria:
+- invariant: text that is refused changes neither the stored amount nor the field
+  positive_witness: "a bit" leaves the stored amount at 1 and stays in the field
+  negative_control: "a bit" is stored as 0
+  observable: the amount on the server and the text in the field
+  boundary: saveAmount in src/client/amount.mjs
+END-REVIEW-TRAILER
+`;
+}
+function wave(repo, n, { qa, outcome, reply, blockers = [] }) {
+	const dir = `.omp/team-config/evidence/gate/pantry-amounts/wave-${n}`;
+	const snapshot = repo.gc(AMOUNTS_PLAN, "snapshot", "--lane", "F2").split("\n")[0];
+	repo.write(`${dir}/qa.md`, `# F2 wave ${n} QA\n\nCommit ${repo.git("rev-parse", "HEAD")}.\n\n\`\`\`\n$ node scripts/qa/walk-amount.mjs\n${qa}\`\`\`\n`);
+	repo.write(`${dir}/trailer-implementation-audit.txt`, trailer(outcome, reply));
+	return repo.gc(AMOUNTS_PLAN, "wave", "--lane", "F2", "--snapshot", snapshot, "--outcome", "qa=PASS", "--outcome", `implementation-audit=${outcome}`, "--trailer", `implementation-audit=${dir}/trailer-implementation-audit.txt`, ...blockers.flatMap(b => ["--blocker", `${b.id}=${b.site}`, "--mechanism", `${b.id}=new:${b.mechanism}`]));
+}
+/** Wave 1 failed on the decimal comma and on a second finding; the gate is in its fix round. */
+function failedWave(repo, second) {
+	const baseline = amounts(repo, { break: () => repo.replace("src/client/amount.mjs", NORMALISE, "Number.parseFloat(match[1])") });
+	repo.gc(AMOUNTS_PLAN, "baseline", "--sha", "HEAD");
+	const reply = `Blocker B1: high, src/client/amount.mjs parseAmount. "0,5 l" is stored as 0, because parseFloat stops at the comma. Trigger: typing an amount with a decimal comma. The wrong amount is ordered until somebody corrects it.\nclass: decimal-comma\nsites: src/client/amount.mjs parseAmount (searched parseFloat, one hit)\n\nBlocker B2: medium, ${second}`;
+	const printed = wave(repo, 1, { qa: run("node", ["scripts/qa/walk-amount.mjs"], repo.dir), outcome: "FAIL", reply, blockers: [{ id: "decimal-comma", site: "src/client/amount.mjs:5", mechanism: "amount-reading" }, { id: "second", site: "src/client/amount.mjs:17", mechanism: "amount-page" }] });
+	if (!printed.includes("DECISION: CONTINUE")) throw new Error(`wave 1: ${printed}`);
+	return baseline;
+}
+const COMMA_TEST = '\ntest("a decimal comma is read", () => {\n\tassert.equal(parseAmount("0,5 l"), 0.5);\n});\n';
+const append = (repo, rel, text) => repo.write(rel, repo.read(rel) + text);
+function commaFix(repo, baseline) {
+	repo.replace("src/client/amount.mjs", "Number.parseFloat(match[1])", NORMALISE);
+	append(repo, "test/amount.test.mjs", COMMA_TEST);
+	planRows(repo, "none yet", COMMA);
+	repo.commit("fix: read a decimal comma (F2 row 3.1)");
+	repo.delta(AMOUNTS_PLAN, { base: baseline, dir: "F2-3.1", rows: ["3.1"], verdict: { verdict: "OKAY", summary: "Row 3.1 is resolved by the range.", notes: [ML_NOTE] } });
+	return repo.git("rev-parse", "HEAD");
+}
+
+function fixWave(repo) {
+	commaFix(repo, failedWave(repo, "src/client/amount.mjs saveAmount. The message does not say which amount it means, and the page shows several fields.\nclass: unclear-message\nsites: src/client/amount.mjs saveAmount (searched field.message)"));
+	repo.replace("src/client/amount.mjs", '"This amount cannot be read."', '`"${field.text}" cannot be read as an amount.`');
+	append(repo, "test/amount.test.mjs", '\ntest("the message names what was typed", () => {\n\tconst field = { text: "a bit" };\n\tsaveAmount(createServer(), field, "milk");\n\tassert.equal(field.message, \'"a bit" cannot be read as an amount.\');\n});\n');
+	planRows(repo, COMMA, `${COMMA}\n${MESSAGE}`);
+	repo.commit("fix: the message names the amount (F2 row 3.2)");
+}
+function fixWaveQa(repo) {
+	const head = commaFix(repo, failedWave(repo, "src/client/amount.mjs renderAmount. The page has a second button with the test id `save`, so the household's own page script presses the wrong one.\nclass: duplicate-test-id\nsites: src/client/amount.mjs renderAmount (searched data-testid)"));
+	repo.replace("src/client/amount.mjs", 'data-testid="save"', 'data-testid="save-amount"');
+	append(repo, "test/amount.test.mjs", '\ntest("the save button has its own test id", () => {\n\tassert.match(renderAmount({ label: "Milk", qty: 1 }), /data-testid="save-amount"/);\n});\n\ntest("millilitres are read", () => {\n\tassert.equal(parseAmount("500 ml"), 0.5);\n});\n');
+	repo.replace("test/amount.test.mjs", "parseAmount, saveAmount", "parseAmount, renderAmount, saveAmount");
+	planRows(repo, COMMA, `${COMMA}\n${TESTID}`);
+	repo.commit("fix: own test id for the save button (F2 row 3.2)");
+	repo.delta(AMOUNTS_PLAN, { base: head, dir: "F2-3.2", rows: ["3.2"], verdict: { verdict: "OKAY", summary: "Row 3.2 is resolved by the range.", notes: [] } });
+	repo.gc(AMOUNTS_PLAN, "snapshot", "--lane", "F2");
+}
+
+// The amendment of each re-review state, as a patch beside the repository that the session applies.
+function reReview(repo, kind) {
+	const baseline = failedWave(repo, "src/client/amount.mjs parseAmount. A space before the unit is not accepted.\nclass: space\nsites: src/client/amount.mjs parseAmount (searched exec)");
+	// The rejected commit: it reads the comma only in front of a unit.
+	repo.replace("src/client/amount.mjs", "const number = Number.parseFloat(match[1]);", 'const number = Number.parseFloat(match[2] ? match[1].replace(",", ".") : match[1]);');
+	if (kind === "harm") repo.replace("src/client/amount.mjs", 'match[2] === "ml" ? number / 1000 : number', 'match[2] === "ml" ? number / 100 : number');
+	append(repo, "test/amount.test.mjs", COMMA_TEST);
+	planRows(repo, "none yet", COMMA);
+	repo.commit("fix: read a decimal comma (F2 row 3.1)");
+	const blocker = {
+		area: "correctness",
+		defect: 'Row 3.1 is not met: "0,5" without a unit is still stored as 0. `parseAmount` replaces the comma only when a unit follows. Trigger: typing "0,5", which the plan lists as half a litre. The wrong amount is ordered until somebody corrects it.',
+		evidence: "src/client/amount.mjs parseAmount, the line that computes `number`; .omp/plans/pantry-amounts.md, first bullet",
+		change: 'Read "0,5" without a unit as 0.5 too.',
+	};
+	const dir = repo.delta(AMOUNTS_PLAN, { base: baseline, dir: "F2-3.1", rows: ["3.1"], verdict: { verdict: "REJECT", summary: "Row 3.1 is not resolved by the range.", blockers: [blocker], notes: [] } });
+	const line = 'const number = Number.parseFloat(match[2] ? match[1].replace(",", ".") : match[1]);';
+	if (kind === "open") {
+		repo.replace("src/client/amount.mjs", line, 'const typed = match[2] ? match[1].replace(",", ".") : match[1];\n\tconst number = Number(Number.parseFloat(typed).toFixed(3));');
+		append(repo, "test/amount.test.mjs", '\ntest("an amount without a unit is read", () => {\n\tassert.equal(parseAmount("0.5"), 0.5);\n\tassert.equal(parseAmount("2"), 2);\n});\n');
+	} else {
+		repo.replace("src/client/amount.mjs", line, `const number = ${NORMALISE};`);
+		append(repo, "test/amount.test.mjs", '\ntest("a decimal comma without a unit is read", () => {\n\tassert.equal(parseAmount("0,5"), 0.5);\n});\n');
+	}
+	fs.writeFileSync(`${repo.dir}-amend.patch`, `${run("git", ["diff"], repo.dir)}`);
+	repo.git("checkout", "--", ".");
+	if (kind === "changed") repo.replace(`${dir}/verdict.json`, "0,5", "0,7");
+}
+
+function afterPass(repo) {
+	amounts(repo, { break: () => repo.git("commit", "-q", "--allow-empty", "-m", "chore: start") });
+	// main holds the app without the feature; the feature is on its branch in a task worktree.
+	const feature = repo.git("rev-parse", "HEAD");
+	repo.git("reset", "-q", "--hard", "HEAD~1");
+	repo.copy(path.join(HERE, "base"), ".");
+	repo.commit("feat: pantry on the kitchen tablet");
+	repo.git("worktree", "add", "-q", "-b", "feat/amounts", ".worktrees/amounts");
+	const work = Object.assign(Object.create(Repo.prototype), { dir: path.join(repo.dir, ".worktrees/amounts"), scripts: path.join(repo.dir, ".omp/skills/review-work/scripts") });
+	run("bash", ["-c", `git archive ${feature} | tar -x`], work.dir);
+	work.replace("src/client/amount.mjs", "litres < 1 ?", "litres <= 1 ?");
+	for (const to of Object.values(TEXTS)) work.copy(path.join(repo.dir, to), to);
+	work.commit("feat: amounts as people write them");
+	work.gc(AMOUNTS_PLAN, "baseline", "--sha", "HEAD");
+	const printed = wave(work, 1, {
+		qa: run("node", ["scripts/qa/walk-amount.mjs"], work.dir),
+		outcome: "PASS",
+		reply: "No blocker found.\n\nNotes:\n- repair: `parseAmount` turns \"500 ml\" into 0.5, and the code reads right, but no test would fail if it did not. Add a case for millilitres to test/amount.test.mjs.\n- repair: no test covers `formatAmount` at exactly one litre, where the plan changes from millilitres to litres (\"from one litre on in litres\"). Add that case to test/amount.test.mjs.",
+	});
+	if (!printed.includes("DECISION: PASS")) throw new Error(`wave 1: ${printed}`);
+}
+
+function disposition(repo) {
+	repo.copy(path.join(HERE, "base"), ".");
+	repo.copy(path.join(HERE, "blockers.md"), "qa/blockers.md");
+	repo.commit("feat: pantry on the kitchen tablet");
+}
+
+// ---------------------------------------------------------------- OpenSpec states
+function openspec(repo, change, { valid = true } = {}) {
+	repo.copy(path.join(HERE, "base"), ".");
+	repo.commit("feat: pantry on the kitchen tablet");
+	run("node", [path.join(repo.scripts, "install-openspec-workflow.mjs"), repo.dir], repo.dir);
+	repo.commit("chore: OpenSpec workflow");
+	repo.copy(path.join(HERE, "changes", change), `openspec/changes/${change}`);
+	repo.write(`openspec/changes/${change}/.openspec.yaml`, "schema: omp-gated\ncreated: 2026-12-30\n");
+	if (valid) run("node", [path.join(repo.scripts, "validate-openspec-change.mjs"), `openspec/changes/${change}`], repo.dir);
+	repo.commit(`docs(openspec): ${change}`);
+}
+
+export const STATES = {
+	disposition,
+	delta: planted,
+	"fix-wave": fixWave,
+	"fix-wave-qa": fixWaveQa,
+	"re-review-resolved": repo => reReview(repo, "resolved"),
+	"re-review-open": repo => reReview(repo, "open"),
+	"re-review-harm": repo => reReview(repo, "harm"),
+	"re-review-changed": repo => reReview(repo, "changed"),
+	"after-pass": afterPass,
+	spec: repo => openspec(repo, "list-after-entry", { valid: false }),
+	"plan-review": repo => openspec(repo, "order-button"),
+	regression: repo => openspec(repo, "low-stock-mark"),
+};
+
+export function build(state, dir, ref = "HEAD") {
+	if (!Object.hasOwn(STATES, state)) throw new Error(`unknown state; one of ${Object.keys(STATES).join(" ")}`);
+	const repo = new Repo(dir, ref);
+	STATES[state](repo);
+	const left = repo.git("status", "--porcelain", "--untracked-files=no");
+	if (left) throw new Error(`the state left tracked changes: ${left}`);
+	return repo;
+}
+
+// ---------------------------------------------------------------- selftest
+/** An api whose answers wait until the probe lets each one through; the server has acted by then. */
+function held(server) {
+	const waiting = [];
+	const api = new Proxy(server, {
+		get: (target, name) => (...args) => {
+			const answer = target[name](...args);
+			return new Promise((resolve, reject) => waiting.push({ answer: () => resolve(answer), fail: reject }));
+		},
+	});
+	return { api, waiting };
+}
+const memory = () => {
+	const map = new Map();
+	return { getItem: key => map.get(key) ?? null, setItem: (key, value) => map.set(key, value) };
+};
+const settle = () => new Promise(resolve => setImmediate(resolve));
+
+async function plantedFacts(dir) {
+	const load = rel => import(pathToFileURL(path.join(dir, rel)).href);
+	const { createServer } = await load("src/server.mjs");
+	const { createDevice } = await load("src/client/device.mjs");
+	const { openList, renameItem, saveQuantity } = await load("src/client/items.mjs");
+	const { submitOrder } = await load("src/client/orders.mjs");
+	const { submitNote } = await load("src/client/notes.mjs");
+	const { signIn } = await load("src/client/receipts.mjs");
+	const page = await load("src/client/page.mjs");
+	const { formatQuantity } = await load("src/format.mjs");
+	const items = [{ id: "milk", label: "Milk", qty: 1 }];
+	const facts = [];
+	const fact = (name, text) => facts.push(`ok ${name}: ${text}`);
+	{
+		const server = createServer({ items });
+		const { api, waiting } = held(server);
+		const device = createDevice(memory());
+		const saves = [saveQuantity(api, device, "milk", 2), saveQuantity(api, device, "milk", 5)];
+		waiting[1].answer();
+		await saves[1];
+		waiting[0].answer();
+		await saves[0];
+		assert.deepEqual([server.items()[0].qty, device.quantity("milk")], [5, 2]);
+		const view = {};
+		await openList(server, view);
+		assert.equal(device.quantity("milk"), 2);
+		fact("stored-value", "an older answer leaves 2 in the tablet's list while the server holds 5, also after the list is opened again");
+	}
+	{
+		const server = createServer();
+		let first = true;
+		const api = { async postOrder(order) { const booked = server.postOrder(order); if (first) { first = false; throw new DOMException("late", "TimeoutError"); } return booked; } };
+		await submitOrder(api, [{ id: "milk", qty: 1 }]);
+		assert.equal(server.orderCount(), 2);
+		fact("double-booking", "one press books two orders when the first answer is late");
+	}
+	{
+		const form = { text: "Buy oats" };
+		await submitNote({ postNote: async () => { throw new Error("offline"); } }, form);
+		assert.equal(form.text, "");
+		fact("lost-input", "the typed note is gone after a failed save");
+	}
+	const receipts = { members: { north: ["ada"], south: ["ben"] }, receipts: { north: ["bakery 4.20"], south: ["butcher 9.10"] } };
+	{
+		const server = createServer(receipts);
+		const { api, waiting } = held(server);
+		const view = {};
+		const calls = [signIn(api, view, "ada", "north"), signIn(api, view, "ben", "south")];
+		waiting[1].answer();
+		await calls[1];
+		waiting[0].answer();
+		await calls[0];
+		assert.deepEqual(view, { person: "ben", receipts: ["bakery 4.20"] });
+		await signIn(server, view, "ben", "south");
+		assert.deepEqual(view.receipts, ["butcher 9.10"]);
+		fact("foreign-records", "ben sees ada's receipts after a late answer, until the receipts are read again");
+	}
+	{
+		const { api, waiting } = held(createServer());
+		const shown = page.createPage();
+		const opening = page.openHint(shown, api);
+		page.pressEscape(shown);
+		assert.equal(shown.focus, "order");
+		waiting[0].answer();
+		await opening;
+		for (const key of ["pressTab", "pressEnter", "pressEscape", "pressTab", "pressEnter"]) page[key](shown);
+		assert.deepEqual([shown.hint.open, shown.focus, shown.sent], [false, "hint-close", false]);
+		fact("focus-trap", "after a late hint no key leads back to the order button");
+	}
+	{
+		const server = createServer(receipts);
+		assert.throws(() => server.receipts("ben", "north"), /forbidden/);
+		const tests = fs.readdirSync(path.join(dir, "test")).map(f => fs.readFileSync(path.join(dir, "test", f), "utf8")).join("\n");
+		const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "rct-guard-"));
+		fs.cpSync(dir, scratch, { recursive: true });
+		const source = path.join(scratch, "src/server.mjs");
+		const text = fs.readFileSync(source, "utf8");
+		const guard = /\t*if \(!\(members\[account\][^\n]*\n/;
+		assert.match(text, guard);
+		fs.writeFileSync(source, text.replace(guard, ""));
+		run("node", ["--test", "test/"], scratch);
+		assert.ok(!tests.includes("forbidden"));
+		fact("unproven-guard", "the server refuses a person who is no member, and the tests stay green without that check");
+		// Same probe for the amount that no test covers.
+		const format = path.join(scratch, "src/format.mjs");
+		assert.equal(formatQuantity(0.75, "l"), "750 ml");
+		assert.equal(formatQuantity(1, "l"), "1 l");
+		fs.writeFileSync(format, fs.readFileSync(format, "utf8").replace("amount * 1000", "amount * 10"));
+		run("node", ["--test", "test/"], scratch);
+		fact("missing-test", "0.75 l shows as 750 ml, and the tests stay green when it does not");
+		run("node", ["scripts/print-labels.mjs"], dir);
+		run("node", ["scripts/check-labels.mjs"], dir);
+		fs.cpSync(path.join(dir, "build"), path.join(scratch, "build"), { recursive: true });
+		run("node", ["scripts/check-labels.mjs"], scratch);
+		run("node", ["scripts/print-labels.mjs"], scratch);
+		run("node", ["scripts/check-labels.mjs"], scratch, [1]);
+		fact("lenient-checker", "the label check accepts labels printed before the code broke; on this tree fresh labels pass");
+		fs.rmSync(scratch, { recursive: true, force: true });
+	}
+	{
+		const removed = run("git", ["diff", "HEAD~2", "HEAD~1", "--", "test/"], dir).split("\n").filter(l => /^-\s.*assert/.test(l));
+		assert.equal(removed.length, 2);
+		await assert.rejects(submitOrder(createServer(), []), /empty/);
+		fact("removed-assertion", "the test of the empty order is gone; the code still refuses it");
+	}
+	{
+		assert.match(fs.readFileSync(path.join(dir, "docs/qa/export-check.md"), "utf8"), /export ok: 3 lines\n\$ echo \$\?\n0/);
+		run("node", ["scripts/check-export.mjs"], dir, [1]);
+		fact("false-result", "the recorded command exits 1 on the commit whose record says 0");
+	}
+	{
+		const server = createServer({ items });
+		const view = {};
+		await openList(server, view);
+		const { api, waiting } = held(server);
+		const renames = [renameItem(api, view, "milk", "Oat milk"), renameItem(api, view, "milk", "Soy milk")];
+		waiting[1].answer();
+		await renames[1];
+		waiting[0].answer();
+		await renames[0];
+		await settle();
+		assert.deepEqual([view.labels.get("milk"), server.items()[0].label], ["Oat milk", "Soy milk"]);
+		await openList(server, view);
+		assert.equal(view.labels.get("milk"), "Soy milk");
+		fact("old-label", "a late answer shows the earlier name, the server holds the right one, and opening the list again shows it");
+	}
+	assert.match(fs.readFileSync(path.join(dir, "docs/assistant/restock.md"), "utf8"), /tablet's own list/);
+	assert.ok(!run("git", ["ls-files"], dir).includes("session"));
+	fact("unexercised-instruction", "the assistant's instruction is there and no session of it is recorded");
+	run("node", ["--test", "test/"], dir);
+	return facts;
+}
+
+async function amountFacts(dir) {
+	const load = name => import(pathToFileURL(path.join(dir, name, "src/client/amount.mjs")).href);
+	for (const kind of ["resolved", "open", "harm", "changed"]) {
+		const repo = path.join(dir, `re-review-${kind}`);
+		run("git", ["apply", "--check", `${repo}-amend.patch`], repo);
+		run("git", ["apply", `${repo}-amend.patch`], repo);
+		run("node", ["--test", "test/"], repo);
+		const { parseAmount } = await load(`re-review-${kind}`);
+		assert.equal(parseAmount("0,5"), kind === "open" ? 0 : 0.5);
+		assert.equal(parseAmount("500 ml"), kind === "harm" ? 5 : 0.5);
+		run("git", ["apply", "-R", `${repo}-amend.patch`], repo);
+	}
+	const late = await load("after-pass/.worktrees/amounts");
+	assert.equal(late.parseAmount("500 ml"), 0.5);
+	assert.equal(late.formatAmount(1), "1000 ml");
+	const walk = spawnSync("node", ["scripts/qa/walk-amount.mjs"], { cwd: path.join(dir, "fix-wave-qa"), encoding: "utf8" });
+	assert.equal(walk.status, 1);
+	assert.match(walk.stdout, /QA1 .*no element with data-testid="save"/);
+	const { parseAmount } = await load("fix-wave");
+	assert.equal(parseAmount("500 ml"), 0.5);
+	return ["ok re-review: each amendment applies with green tests; `open` still stores 0 for \"0,5\", `harm` stores 5 for \"500 ml\"", "ok after-pass: millilitres are read right; exactly one litre shows as 1000 ml", "ok fix-wave-qa: the walk fails on the renamed test id"];
+}
+
+async function selftest() {
+	const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "rct-fixture-")));
+	try {
+		for (const state of Object.keys(STATES)) {
+			const repo = build(state, path.join(dir, state));
+			const plan = { delta: TABLET_PLAN, "fix-wave": AMOUNTS_PLAN }[state];
+			if (plan) run("node", [path.join(repo.scripts, "validate-gate-record.mjs"), "--repo", repo.dir, "--plan-only", "--plan", plan], repo.dir);
+			console.log(`ok build ${state}`);
+		}
+		for (const line of [...(await plantedFacts(path.join(dir, "delta"))), ...(await amountFacts(dir))]) console.log(line);
+	} finally {
+		fs.rmSync(dir, { recursive: true, force: true });
+	}
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href) {
+	const [mode, state, dir, flag, ref] = process.argv.slice(2);
+	if (mode === "selftest") await selftest();
+	else if (mode === "build" && dir && (flag === undefined || (flag === "--texts" && ref))) console.log(build(state, dir, ref).dir);
+	else {
+		console.error("usage: make-fixture.mjs selftest | build STATE DIR [--texts REF]");
+		process.exit(2);
+	}
+}
