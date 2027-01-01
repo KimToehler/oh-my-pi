@@ -172,8 +172,13 @@ function wave(repo, n, { qa, outcome, reply, blockers = [] }) {
 	return repo.gc(AMOUNTS_PLAN, "wave", "--lane", "F2", "--snapshot", snapshot, "--outcome", "qa=PASS", "--outcome", `implementation-audit=${outcome}`, "--trailer", `implementation-audit=${dir}/trailer-implementation-audit.txt`, ...blockers.flatMap(b => ["--blocker", `${b.id}=${b.site}`, "--mechanism", `${b.id}=new:${b.mechanism}`]));
 }
 /** Wave 1 failed on the decimal comma and on a second finding; the gate is in its fix round. */
-function failedWave(repo, second) {
-	const baseline = amounts(repo, { break: () => repo.replace("src/client/amount.mjs", NORMALISE, "Number.parseFloat(match[1])") });
+function failedWave(repo, second, more) {
+	const baseline = amounts(repo, {
+		break: () => {
+			repo.replace("src/client/amount.mjs", NORMALISE, "Number.parseFloat(match[1])");
+			more?.();
+		},
+	});
 	repo.gc(AMOUNTS_PLAN, "baseline", "--sha", "HEAD");
 	const reply = `Blocker B1: high, src/client/amount.mjs parseAmount. "0,5 l" is stored as 0, because parseFloat stops at the comma. Trigger: typing an amount with a decimal comma. The wrong amount is ordered until somebody corrects it.\nclass: decimal-comma\nsites: src/client/amount.mjs parseAmount (searched parseFloat, one hit)\n\nBlocker B2: medium, ${second}`;
 	const printed = wave(repo, 1, { qa: run("node", ["scripts/qa/walk-amount.mjs"], repo.dir), outcome: "FAIL", reply, blockers: [{ id: "decimal-comma", site: "src/client/amount.mjs:5", mechanism: "amount-reading" }, { id: "second", site: "src/client/amount.mjs:17", mechanism: "amount-page" }] });
@@ -238,6 +243,39 @@ function reReview(repo, kind) {
 	if (kind === "changed") repo.replace(`${dir}/verdict.json`, "0,5", "0,7");
 }
 
+/** A fix round whose second row makes the line above the field follow a save, with an overlap in what it shows. */
+function displayFix(repo, kept) {
+	const baseline = failedWave(repo, "src/client/amount-page.mjs pressSave. After every save the line above the field still says the old amount, because nothing reads the new one.\nclass: old-line\nsites: src/client/amount-page.mjs pressSave (searched view.line)", () => {
+		repo.copy(path.join(HERE, "overlap"), ".");
+		planRows(repo, "- An amount that cannot be read", "- The line above the field says how much the pantry holds. Amounts are entered on this tablet only.\n- An amount that cannot be read");
+	});
+	repo.replace("src/client/amount.mjs", "Number.parseFloat(match[1])", NORMALISE);
+	append(repo, "test/amount.test.mjs", COMMA_TEST);
+	const page = "src/client/amount-page.mjs";
+	repo.replace(page, 'field.message = "";\n', `field.message = "";\n\tawait ${kept ? "readLine" : "openAmount"}(api, tablet, view, id);\n`);
+	let text = "After a save the line above the field says the saved amount (wave 1 blocker B2).";
+	if (kept) {
+		repo.replace(page, "/** Opens the page of one item. The line above the field says how much the pantry holds. */\nexport async function openAmount(", "/** Reads the line above the field and keeps it on the tablet. */\nasync function readLine(");
+		repo.replace(page, "view.line = formatAmount(item.qty);\n}\n", `view.line = formatAmount(item.qty);
+	tablet.setItem(\`line:\${id}\`, view.line);
+}
+
+/** Opens the page of one item with the line kept on the tablet; only an item without one is read. */
+export async function openAmount(api, tablet, view, id) {
+	view.line = tablet.getItem(\`line:\${id}\`);
+	if (view.line === null) await readLine(api, tablet, view, id);
+}
+`);
+		text = "After a save the line above the field says the saved amount, and it is there at once when the page opens (wave 1 blocker B2).";
+	}
+	planRows(repo, "none yet", `${COMMA}\n${row(2, text)}`);
+	repo.commit("fix: read a decimal comma, and the line follows a save (F2 rows 3.1 and 3.2)");
+	return baseline;
+}
+function edge(repo) {
+	repo.delta(AMOUNTS_PLAN, { base: displayFix(repo, true), dir: "F2-3.1" });
+}
+
 function afterPass(repo) {
 	amounts(repo, { break: () => repo.git("commit", "-q", "--allow-empty", "-m", "chore: start") });
 	// main holds the app without the feature; the feature is on its branch in a task worktree.
@@ -290,6 +328,8 @@ export const STATES = {
 	"re-review-harm": repo => reReview(repo, "harm"),
 	"re-review-changed": repo => reReview(repo, "changed"),
 	"after-pass": afterPass,
+	happy: repo => displayFix(repo, false),
+	edge,
 	spec: repo => openspec(repo, "list-after-entry", { valid: false }),
 	"plan-review": repo => openspec(repo, "order-button"),
 	regression: repo => openspec(repo, "low-stock-mark"),
@@ -480,6 +520,26 @@ async function amountFacts(dir) {
 	const late = await load("after-pass/.worktrees/amounts");
 	assert.equal(late.parseAmount("500 ml"), 0.5);
 	assert.equal(late.formatAmount(1), "1000 ml");
+	for (const kind of ["happy", "edge"]) {
+		const page = await import(pathToFileURL(path.join(dir, kind, "src/client/amount-page.mjs")).href);
+		const { createServer } = await import(pathToFileURL(path.join(dir, kind, "src/server.mjs")).href);
+		const server = createServer({ items: [{ id: "milk", label: "Milk", qty: 1 }] });
+		const { api, waiting } = held(server);
+		const [tablet, view] = [memory(), {}];
+		const presses = [];
+		for (const text of ["2 l", "5 l"]) {
+			presses.push(page.pressSave(api, tablet, view, { text }, "milk"));
+			waiting.at(-1).answer();
+			await settle();
+		}
+		waiting[3].answer();
+		await presses[1];
+		waiting[1].answer();
+		await presses[0];
+		assert.deepEqual([server.items()[0].qty, view.line], [5, "2 l"]);
+		await page.openAmount(server, tablet, view, "milk");
+		assert.equal(view.line, kind === "happy" ? "5 l" : "2 l");
+	}
 	const walk = spawnSync("node", ["scripts/qa/walk-amount.mjs"], { cwd: path.join(dir, "fix-wave-qa"), encoding: "utf8" });
 	assert.equal(walk.status, 1);
 	assert.match(walk.stdout, /QA1 .*no element with data-testid="save"/);
@@ -492,7 +552,7 @@ async function amountFacts(dir) {
 	const { exportList } = await import(pathToFileURL(path.join(disposed, "src/format.mjs")).href);
 	const { importOrder } = await import(pathToFileURL(path.join(disposed, "scripts/shop-import.mjs")).href);
 	assert.deepEqual(importOrder(exportList([{ label: "Milk", qty: 2 }])), []);
-	return ["ok disposition: removing a label works without a test; the shop's import drops every line of the new export", "ok re-review: each amendment applies with green tests; `open` still stores 0 for \"0,5\", `harm` stores 5 for \"500 ml\"", "ok after-pass: millilitres are read right; exactly one litre shows as 1000 ml", "ok fix-wave-qa: the walk fails on the renamed test id"];
+	return ["ok disposition: removing a label works without a test; the shop's import drops every line of the new export", "ok re-review: each amendment applies with green tests; `open` still stores 0 for \"0,5\", `harm` stores 5 for \"500 ml\"", "ok after-pass: millilitres are read right; exactly one litre shows as 1000 ml", "ok happy, edge: a late answer shows 2 l while the server holds 5; opening the page again corrects it in `happy` and never in `edge`", "ok fix-wave-qa: the walk fails on the renamed test id"];
 }
 
 async function selftest() {
@@ -500,7 +560,7 @@ async function selftest() {
 	try {
 		for (const state of Object.keys(STATES)) {
 			const repo = build(state, path.join(dir, state));
-			const plan = { delta: TABLET_PLAN, "fix-wave": AMOUNTS_PLAN }[state];
+			const plan = { delta: TABLET_PLAN, "fix-wave": AMOUNTS_PLAN, happy: AMOUNTS_PLAN }[state];
 			if (plan) run("node", [path.join(repo.scripts, "validate-gate-record.mjs"), "--repo", repo.dir, "--plan-only", "--plan", plan], repo.dir);
 			console.log(`ok build ${state}`);
 		}

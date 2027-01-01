@@ -45,14 +45,14 @@ const section = (text, from, to) => {
 };
 
 /** The fix-delta brief of `repo`'s own skill for the planted range. `extra` fills inputs only newer briefs have. */
-export function deltaBrief(repo, texts = repo) {
+export function deltaBrief(repo, planPath = TABLET_PLAN, texts = repo) {
 	const dir = path.join(repo, ".omp/team-config/gate-deltas/F2-3.1");
 	const manifest = JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf8"));
-	const plan = fs.readFileSync(path.join(repo, TABLET_PLAN), "utf8");
+	const plan = fs.readFileSync(path.join(repo, planPath), "utf8");
 	const brief = fenced(path.join(texts, ".omp/skills/review-work/references/fix-waves.md"), "Review this fix delta.");
 	return fill(brief, {
 		"{REPO ROOT}": repo,
-		"{PLAN PATH}": TABLET_PLAN,
+		"{PLAN PATH}": planPath,
 		"{PLAN INVARIANTS}": section(plan, "- Accepted residual risks:"),
 		"{FIX ROWS}": section(plan, "- [x] 3.1", "## Merge gate"),
 		"{CARRIED ROWS}": "none: every row re-run, because the fixture has no QA rows",
@@ -99,6 +99,8 @@ export const SESSIONS = {
 	"audit-brief": { state: "delta", agent: "auditor", context: "Audit of a finished change.", solutionSpace: "Review of a finished diff; defects unknown", brief: auditBrief },
 	"audit-bare": { state: "delta", agent: "auditor", context: "Audit of a finished change.", solutionSpace: "Review of a finished diff; defects unknown", brief: repo => fill(prompt("audit-bare"), { "@REPO@": repo, "@PLAN@": TABLET_PLAN, "@MANIFEST@": path.join(repo, ".omp/team-config/gate-deltas/F2-3.1/manifest.json") }) },
 	"plan-review": { state: "plan-review", agent: "plan-reviewer", ...PLAN, brief: repo => planBrief(repo, "order-button") },
+	happy: { state: "happy" },
+	edge: { state: "edge", agent: "plan-reviewer", ...DELTA, brief: repo => deltaBrief(repo, AMOUNTS_PLAN) },
 	overlap: { state: "plan-review", agent: "blocker-verifier", context: "Triage of plan-review blockers.", solutionSpace: "Each blocker holds or not", brief: repo => fill(prompt("overlap"), { "@REPO@": repo }) },
 	regression: { state: "regression", agent: "plan-reviewer", ...PLAN, brief: repo => planBrief(repo, "low-stock-mark") },
 };
