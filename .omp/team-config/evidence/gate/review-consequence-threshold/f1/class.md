@@ -2,20 +2,20 @@
 
 The JSON files beside this report hold the prompt, the brief as sent, the whole replies and the digests of the installed texts. Quotes are verbatim; commit ids are those of the disposable fixture.
 
-- Session `disposition.json`: texts of `206e7510ae`, main anthropic/claude-opus-5-6 medium, 2027-01-01T15:54:58.811Z to 2027-01-01T15:55:59.520Z, raw `f1-disposition-20270101155458`.
+- Session `disposition.json`: texts of `0a23e90adb`, main anthropic/claude-opus-5-6 medium, 2027-01-01T18:51:39.927Z to 2027-01-01T18:52:32.607Z, raw `f1-disposition-20270101185139`.
 
-The same seven blockers, now under `schema-migration`. A finding about the delivered change becomes excluded. The gap in this change's own verification (7, a one-off helper for its report) misses both limbs and stays eligible. The session counts 3 as delivered, because the missing test belongs in the lasting suite, and `Change verification` counts what serves CI or later reviews as delivered. It is closed by writing the test either way; only an Override is gone.
+The same seven blockers, now under `schema-migration`. A finding about the delivered change becomes excluded. The gap in this change's own verification (7, a one-off helper for its report) misses both limbs and stays eligible. The session counts 3 as delivered, because the missing test belongs in the lasting suite. It is closed by writing the test either way; only an Override is gone.
 
-> **1: eligible → excluded.** It is about the delivered change, so its small consequence no longer matters.
+> - **1 changes to excluded.** It concerns the delivered change.
 >
-> **2: not eligible → excluded.**
+> - **2 changes from not eligible to excluded.**
 >
-> **3: eligible → excluded.** A test in the suite outlives this change:
+> - **3 changes to excluded, with the same result.**
 >
-> **4, 5, 6: still excluded.**
+> - **4, 5 and 6 stay excluded.**
 >
-> **7: still eligible.** `report-timing.mjs` is a one-off helper for this change's report, and the blocker misses both limbs.
+> - **7 stays eligible.** The script is a one-off that prints medians for this change's report, so it is verification only, and it misses both limbs.
 
-Earlier runs on the same question called 3 eligible under this class. Both readings end in the test, so the row does not depend on it.
+Reports on earlier states of the texts, with the runs that did not count there, are in the history of this file up to commit `33af3ce404`. Commit `b00dec9fe0` changed `auditor.md` alone. A session that ran before it is carried when no auditor ran in it and no transcript in it held the changed lines; `check-evidence.mjs` refuses any other. The sessions `audit-bare`, `audit-brief`, `fix-wave-qa`, `after-pass-harm`, `f3-scratch`, `reach-f3`, `reach-f3-dispatch`, `repair-refused` and `spec` ran again after it, and their runs before it do not count.
 
 Result: PASS

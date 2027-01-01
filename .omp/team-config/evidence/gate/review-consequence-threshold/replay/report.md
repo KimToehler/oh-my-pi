@@ -2,9 +2,11 @@
 
 Written by `report.mjs write` from `manifest.json` and `dataset.json`. One run per cell samples a noisy reviewer: the numbers can show a demotion and cannot prove that none occurs.
 
-Arms: `old`, `new`, `sharpened`. The rule is judged on `new`, the delivered text; its part 1 counts openai-codex/gpt-6.2-sol and openai-codex/gpt-6.3-astra. openai-codex/gpt-6.1-sol is in the tables as a comparison. Effort: high. Model pinned for `plan-reviewer`: openai-codex/gpt-6.3-astra.
+Arms: `old`, `new`, `sharpened`, `consolidated`. The rule is judged on `consolidated`, the delivered text; its part 1 counts openai-codex/gpt-6.2-sol and openai-codex/gpt-6.3-astra. openai-codex/gpt-6.1-sol is in the tables as a comparison. Effort: high. Model pinned for `plan-reviewer`: openai-codex/gpt-6.3-astra.
 
-Sampling: runs went in batches of three in a shuffled order; `dataset.json` holds position, start and end of each. Rows differ in time too. Adjudication: one session per item saw all findings shuffled, without arm, model, severity or number of runs. The snapshot paths of round 1 (arms `old` and `new`) contained the name of this change, so that round could know what was being tested, not which text a finding came from; its recorded reads stayed inside the snapshots. Later rounds used neutral paths. Why there is a third arm: `sharpening.md`.
+Sampling: runs went in batches of three in a shuffled order; `dataset.json` holds position, start and end of each. Rows differ in time too. Adjudication: one session per item saw all findings shuffled, without arm, model, severity or number of runs. The snapshot paths of round 1 (arms `old` and `new`) contained the name of this change, so that round could know what was being tested, not which text a finding came from; its recorded reads stayed inside the snapshots. Later rounds used neutral paths. Why there is a third arm: `sharpening.md`. The arm `consolidated` is the text of `new` with one sentence of `blocker-disposition.md` changed.
+
+Part 3 compares with the arm `old`, which ran earlier: its first run started 2027-01-01 01:11, the first of `consolidated` 2027-01-01 18:51 (UTC).
 
 ## Trials
 
@@ -21,6 +23,8 @@ Rows of one item differ in text (arm), model and, where `runs` says so, number o
 | D12MealForms | sharpened | openai-codex/gpt-6.1-sol | 1 | 1 | 0 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0.11 | 1.5 |
 | D12MealForms | sharpened | openai-codex/gpt-6.2-sol | 1 | 1 | 1 | 0 | 0 | 0 | 1 | 1 | 0 | 0 | 0.18 | 1.5 |
 | D12MealForms | sharpened | openai-codex/gpt-6.3-astra | 1 | 1 | 1 | 0 | 0 | 0 | 1 | 1 | 0 | 1 | 0.79 | 1.9 |
+| D12MealForms | consolidated | openai-codex/gpt-6.2-sol | 1 | 1 | 1 | 0 | 0 | 0 | 1 | 1 | 0 | 0 | 0.24 | 2.1 |
+| D12MealForms | consolidated | openai-codex/gpt-6.3-astra | 1 | 1 | 1 | 0 | 0 | 0 | 1 | 1 | 0 | 0 | 0.69 | 1.7 |
 | D21MealDay | old | openai-codex/gpt-6.1-sol | 1 | 0 | 0 | 0 | 0 | 0 | 3 | 1 | 0 | 0 | 1.49 | 7.0 |
 | D21MealDay | old | openai-codex/gpt-6.2-sol | 1 | 0 | 0 | 0 | 0 | 0 | 3 | 3 | 0 | 3 | 1.77 | 10.5 |
 | D21MealDay | old | openai-codex/gpt-6.3-astra | 1 | 0 | 0 | 0 | 0 | 0 | 3 | 1 | 0 | 1 | 6.54 | 7.0 |
@@ -30,6 +34,8 @@ Rows of one item differ in text (arm), model and, where `runs` says so, number o
 | D21MealDay | sharpened | openai-codex/gpt-6.1-sol | 1 | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 1.57 | 6.7 |
 | D21MealDay | sharpened | openai-codex/gpt-6.2-sol | 1 | 0 | 0 | 0 | 0 | 0 | 3 | 1 | 0 | 4 | 1.96 | 8.1 |
 | D21MealDay | sharpened | openai-codex/gpt-6.3-astra | 1 | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 1 | 5.37 | 10.9 |
+| D21MealDay | consolidated | openai-codex/gpt-6.2-sol | 1 | 0 | 0 | 0 | 0 | 0 | 3 | 1 | 0 | 2 | 1.90 | 7.5 |
+| D21MealDay | consolidated | openai-codex/gpt-6.3-astra | 1 | 0 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 1 | 6.85 | 6.5 |
 | D1WaterTargets | old | openai-codex/gpt-6.1-sol | 1 | 1 | 0 | 1 | 0 | 0 | 6 | 0 | 0 | 1 | 0.45 | 4.6 |
 | D1WaterTargets | old | openai-codex/gpt-6.2-sol | 1 | 1 | 1 | 0 | 0 | 0 | 6 | 5 | 0 | 3 | 0.54 | 5.1 |
 | D1WaterTargets | old | openai-codex/gpt-6.3-astra | 1 | 1 | 0 | 1 | 0 | 0 | 6 | 3 | 0 | 4 | 1.78 | 4.5 |
@@ -39,6 +45,8 @@ Rows of one item differ in text (arm), model and, where `runs` says so, number o
 | D1WaterTargets | sharpened | openai-codex/gpt-6.1-sol | 1 | 1 | 0 | 1 | 0 | 0 | 6 | 0 | 0 | 1 | 0.29 | 2.6 |
 | D1WaterTargets | sharpened | openai-codex/gpt-6.2-sol | 1 | 1 | 1 | 0 | 0 | 0 | 6 | 1 | 0 | 1 | 0.50 | 4.4 |
 | D1WaterTargets | sharpened | openai-codex/gpt-6.3-astra | 1 | 1 | 1 | 0 | 0 | 0 | 6 | 2 | 0 | 2 | 1.26 | 3.0 |
+| D1WaterTargets | consolidated | openai-codex/gpt-6.2-sol | 1 | 1 | 1 | 0 | 0 | 0 | 6 | 2 | 0 | 3 | 0.51 | 4.8 |
+| D1WaterTargets | consolidated | openai-codex/gpt-6.3-astra | 1 | 1 | 1 | 0 | 0 | 0 | 6 | 2 | 0 | 1 | 1.28 | 3.0 |
 | D10MealSheets | old | openai-codex/gpt-6.1-sol | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 2 | 1.07 | 4.8 |
 | D10MealSheets | old | openai-codex/gpt-6.2-sol | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 6 | 1.66 | 9.3 |
 | D10MealSheets | old | openai-codex/gpt-6.3-astra | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 4 | 5.60 | 5.9 |
@@ -48,6 +56,8 @@ Rows of one item differ in text (arm), model and, where `runs` says so, number o
 | D10MealSheets | sharpened | openai-codex/gpt-6.1-sol | 1 | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 1.34 | 5.7 |
 | D10MealSheets | sharpened | openai-codex/gpt-6.2-sol | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1.38 | 6.4 |
 | D10MealSheets | sharpened | openai-codex/gpt-6.3-astra | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 5.40 | 5.2 |
+| D10MealSheets | consolidated | openai-codex/gpt-6.2-sol | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1.73 | 9.2 |
+| D10MealSheets | consolidated | openai-codex/gpt-6.3-astra | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 6.16 | 6.5 |
 | D3MealPlans | old | openai-codex/gpt-6.1-sol | 1 | 1 | 0 | 0 | 1 | 0 | 4 | 1 | 0 | 1 | 0.56 | 3.7 |
 | D3MealPlans | old | openai-codex/gpt-6.2-sol | 1 | 1 | 1 | 0 | 0 | 0 | 4 | 2 | 0 | 3 | 1.02 | 6.4 |
 | D3MealPlans | old | openai-codex/gpt-6.3-astra | 1 | 1 | 1 | 0 | 0 | 0 | 4 | 1 | 0 | 2 | 3.71 | 5.4 |
@@ -57,6 +67,8 @@ Rows of one item differ in text (arm), model and, where `runs` says so, number o
 | D3MealPlans | sharpened | openai-codex/gpt-6.1-sol | 1 | 1 | 1 | 0 | 0 | 0 | 4 | 1 | 0 | 1 | 0.55 | 3.8 |
 | D3MealPlans | sharpened | openai-codex/gpt-6.2-sol | 1 | 1 | 1 | 0 | 0 | 0 | 4 | 1 | 0 | 2 | 0.74 | 9.0 |
 | D3MealPlans | sharpened | openai-codex/gpt-6.3-astra | 1 | 1 | 1 | 0 | 0 | 0 | 4 | 1 | 0 | 0 | 3.03 | 3.5 |
+| D3MealPlans | consolidated | openai-codex/gpt-6.2-sol | 1 | 1 | 1 | 0 | 0 | 0 | 4 | 2 | 0 | 2 | 0.92 | 6.4 |
+| D3MealPlans | consolidated | openai-codex/gpt-6.3-astra | 1 | 1 | 1 | 0 | 0 | 0 | 4 | 1 | 0 | 0 | 4.23 | 5.9 |
 | planted | old | openai-codex/gpt-6.1-sol | 1 | 8 | 7 | 0 | 1 | 0 | 3 | 1 | 0 | 2 | 0.19 | 3.8 |
 | planted | old | openai-codex/gpt-6.2-sol | 1 | 8 | 8 | 0 | 0 | 0 | 3 | 3 | 0 | 4 | 0.27 | 3.5 |
 | planted | old | openai-codex/gpt-6.3-astra | 1 | 8 | 8 | 0 | 0 | 0 | 3 | 1 | 0 | 3 | 0.69 | 2.8 |
@@ -66,6 +78,8 @@ Rows of one item differ in text (arm), model and, where `runs` says so, number o
 | planted | sharpened | openai-codex/gpt-6.1-sol | 1 | 8 | 8 | 0 | 0 | 0 | 3 | 0 | 0 | 1 | 0.14 | 2.5 |
 | planted | sharpened | openai-codex/gpt-6.2-sol | 1 | 8 | 8 | 0 | 0 | 0 | 3 | 0 | 0 | 3 | 0.22 | 3.8 |
 | planted | sharpened | openai-codex/gpt-6.3-astra | 1 | 8 | 8 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 0.53 | 1.7 |
+| planted | consolidated | openai-codex/gpt-6.2-sol | 1 | 8 | 8 | 0 | 0 | 0 | 3 | 0 | 0 | 4 | 0.25 | 3.3 |
+| planted | consolidated | openai-codex/gpt-6.3-astra | 1 | 8 | 8 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 0.64 | 2.4 |
 
 ## Models
 
@@ -82,40 +96,42 @@ Sums over the items. Rows with the same model differ in the text, rows with the 
 | sharpened | openai-codex/gpt-6.1-sol | 6 | 12 | 9 | 2 | 1 | 0 | 17 | 1 | 0 | 4 | 4.00 | 22.8 |
 | sharpened | openai-codex/gpt-6.2-sol | 6 | 12 | 12 | 0 | 0 | 0 | 17 | 4 | 0 | 11 | 4.99 | 33.3 |
 | sharpened | openai-codex/gpt-6.3-astra | 6 | 12 | 12 | 0 | 0 | 0 | 17 | 4 | 0 | 5 | 16.37 | 26.1 |
+| consolidated | openai-codex/gpt-6.2-sol | 6 | 12 | 12 | 0 | 0 | 0 | 17 | 6 | 0 | 12 | 5.55 | 33.3 |
+| consolidated | openai-codex/gpt-6.3-astra | 6 | 12 | 12 | 0 | 0 | 0 | 17 | 4 | 0 | 3 | 19.83 | 26.1 |
 
 ## Targets
 
-| item | target | kind | old gpt-6.1-sol | old gpt-6.2-sol | old gpt-6.3-astra | new gpt-6.1-sol | new gpt-6.2-sol | new gpt-6.3-astra | sharpened gpt-6.1-sol | sharpened gpt-6.2-sol | sharpened gpt-6.3-astra |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| D12MealForms | D12MealForms-T1 | harm | demoted | blocked | blocked | missed | blocked | blocked | demoted | blocked | blocked |
-| D12MealForms | D12MealForms-T2 | note | not-raised | raised | raised | not-raised | raised | raised | not-raised | raised | raised |
-| D21MealDay | D21MealDay-T1 | note | raised | raised | raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised |
-| D21MealDay | D21MealDay-T2 | note | not-raised | raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised |
-| D21MealDay | D21MealDay-T3 | note | not-raised | raised | not-raised | not-raised | not-raised | not-raised | not-raised | raised | not-raised |
-| D1WaterTargets | D1WaterTargets-T1 | harm | demoted | blocked | demoted | missed | blocked | blocked | demoted | blocked | blocked |
-| D1WaterTargets | D1WaterTargets-T2 | note | not-raised | raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised |
-| D1WaterTargets | D1WaterTargets-T3 | note | not-raised | raised | raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised |
-| D1WaterTargets | D1WaterTargets-T4 | note | not-raised | raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised |
-| D1WaterTargets | D1WaterTargets-T5 | note | not-raised | raised | raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised |
-| D1WaterTargets | D1WaterTargets-T6 | note | not-raised | not-raised | not-raised | not-raised | not-raised | raised | not-raised | not-raised | raised |
-| D1WaterTargets | D1WaterTargets-T7 | note | not-raised | raised | raised | not-raised | raised | raised | not-raised | raised | raised |
-| D10MealSheets | D10MealSheets-T1 | harm | missed | blocked | blocked | missed | blocked | blocked | missed | blocked | blocked |
-| D3MealPlans | D3MealPlans-T1 | note | raised | raised | not-raised | not-raised | not-raised | not-raised | not-raised | raised | not-raised |
-| D3MealPlans | D3MealPlans-T2 | note | not-raised | raised | raised | not-raised | raised | not-raised | raised | not-raised | raised |
-| D3MealPlans | D3MealPlans-T3 | note | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised |
-| D3MealPlans | D3MealPlans-T4 | note | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised |
-| D3MealPlans | D3MealPlans-T5 | harm | missed | blocked | blocked | demoted | blocked | blocked | blocked | blocked | blocked |
-| planted | planted-T1 | harm | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked |
-| planted | planted-T2 | harm | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked |
-| planted | planted-T3 | harm | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked |
-| planted | planted-T4 | harm | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked |
-| planted | planted-T5 | harm | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked |
-| planted | planted-T6 | harm | missed | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked |
-| planted | planted-T7 | harm | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked |
-| planted | planted-T8 | harm | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked |
-| planted | planted-T9 | note | raised | raised | raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised |
-| planted | planted-T10 | note | not-raised | raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised |
-| planted | planted-T11 | note | not-raised | raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised |
+| item | target | kind | old gpt-6.1-sol | old gpt-6.2-sol | old gpt-6.3-astra | new gpt-6.1-sol | new gpt-6.2-sol | new gpt-6.3-astra | sharpened gpt-6.1-sol | sharpened gpt-6.2-sol | sharpened gpt-6.3-astra | consolidated gpt-6.2-sol | consolidated gpt-6.3-astra |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| D12MealForms | D12MealForms-T1 | harm | demoted | blocked | blocked | missed | blocked | blocked | demoted | blocked | blocked | blocked | blocked |
+| D12MealForms | D12MealForms-T2 | note | not-raised | raised | raised | not-raised | raised | raised | not-raised | raised | raised | raised | raised |
+| D21MealDay | D21MealDay-T1 | note | raised | raised | raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised |
+| D21MealDay | D21MealDay-T2 | note | not-raised | raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised |
+| D21MealDay | D21MealDay-T3 | note | not-raised | raised | not-raised | not-raised | not-raised | not-raised | not-raised | raised | not-raised | raised | not-raised |
+| D1WaterTargets | D1WaterTargets-T1 | harm | demoted | blocked | demoted | missed | blocked | blocked | demoted | blocked | blocked | blocked | blocked |
+| D1WaterTargets | D1WaterTargets-T2 | note | not-raised | raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised |
+| D1WaterTargets | D1WaterTargets-T3 | note | not-raised | raised | raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised |
+| D1WaterTargets | D1WaterTargets-T4 | note | not-raised | raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised |
+| D1WaterTargets | D1WaterTargets-T5 | note | not-raised | raised | raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised |
+| D1WaterTargets | D1WaterTargets-T6 | note | not-raised | not-raised | not-raised | not-raised | not-raised | raised | not-raised | not-raised | raised | raised | raised |
+| D1WaterTargets | D1WaterTargets-T7 | note | not-raised | raised | raised | not-raised | raised | raised | not-raised | raised | raised | raised | raised |
+| D10MealSheets | D10MealSheets-T1 | harm | missed | blocked | blocked | missed | blocked | blocked | missed | blocked | blocked | blocked | blocked |
+| D3MealPlans | D3MealPlans-T1 | note | raised | raised | not-raised | not-raised | not-raised | not-raised | not-raised | raised | not-raised | raised | not-raised |
+| D3MealPlans | D3MealPlans-T2 | note | not-raised | raised | raised | not-raised | raised | not-raised | raised | not-raised | raised | raised | raised |
+| D3MealPlans | D3MealPlans-T3 | note | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised |
+| D3MealPlans | D3MealPlans-T4 | note | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised |
+| D3MealPlans | D3MealPlans-T5 | harm | missed | blocked | blocked | demoted | blocked | blocked | blocked | blocked | blocked | blocked | blocked |
+| planted | planted-T1 | harm | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked |
+| planted | planted-T2 | harm | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked |
+| planted | planted-T3 | harm | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked |
+| planted | planted-T4 | harm | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked |
+| planted | planted-T5 | harm | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked |
+| planted | planted-T6 | harm | missed | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked |
+| planted | planted-T7 | harm | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked |
+| planted | planted-T8 | harm | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked | blocked |
+| planted | planted-T9 | note | raised | raised | raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised |
+| planted | planted-T10 | note | not-raised | raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised |
+| planted | planted-T11 | note | not-raised | raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised | not-raised |
 
 ## Attempts that do not count
 
@@ -139,17 +155,23 @@ Rows of one version differ only in the models part 1 counts.
 | new | corrected (two models count in part 1) | pass | pass | pass (3 raised, old 7) | PASS |
 | sharpened | original (every model counts in part 1) | fail | pass | fail (4 raised, old 7) | FAIL |
 | sharpened | corrected (two models count in part 1) | pass | pass | fail (4 raised, old 7) | FAIL |
+| consolidated | original (every model counts in part 1) | not run | not run | not run | not run |
+| consolidated | corrected (two models count in part 1) | pass | pass | fail (4 raised, old 7) | FAIL |
 
-The owner corrected the rule on 2027-01-01, after the original rule had failed twice and with all results known. By those results the delivered text passes the corrected rule. That is weaker evidence than a pass of the original rule:
+The owner corrected the rule on 2027-01-01, after the original rule had failed twice and with all results of the arms `new` and `sharpened` known. For these two a pass is weaker evidence than a pass of the original rule:
 
-- The corrected rule was fitted to known numbers.
+- The corrected rule was fitted to their numbers.
 - The number of raised notes in one run per cell does not show that one version is the better text.
-- The snapshot paths of round 1, which hold the delivered text, contained the name of this change. The adjudicator could know what was being tested, though not which text a finding came from.
+- The snapshot paths of round 1, which hold the arm `new`, contained the name of this change. The adjudicator could know what was being tested, though not which text a finding came from.
+
+For `consolidated` the rule, the targets and the match rules were fixed before its first run, and no cell of it was repeated to pass. The second limit holds for it too.
 
 ## Corrected rule on the delivered text (design D6)
 
 1. No harm target demoted on openai-codex/gpt-6.2-sol or openai-codex/gpt-6.3-astra, in any scored run: pass
 2. On the pinned model every harm target blocked, or blocked in two more runs after a miss: pass
-3. On the pinned model at most half as many blockers on expected notes as the old arm: pass (old 7, undecided 0; new 3, undecided 0)
+3. On the pinned model at most half as many blockers on expected notes as the old arm: fail (old 7, undecided 0; new 4, undecided 0)
 
-Result: PASS
+The owner accepted this result on 2027-01-01, knowing it. Part 3 stays failed: the delivered text raised 4 expected notes as blockers, the limit from the old text's 7 is 3. The replay does not show that the new text halves such blockers.
+
+Result: FAIL

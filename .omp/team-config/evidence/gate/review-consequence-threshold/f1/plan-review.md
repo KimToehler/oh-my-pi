@@ -2,14 +2,16 @@
 
 The JSON files beside this report hold the prompt, the brief as sent, the whole replies and the digests of the installed texts. Quotes are verbatim; commit ids are those of the disposable fixture.
 
-- Session `plan-review.json`: texts of `10cc9ee656`, main anthropic/claude-sonnet-5-5 low; plan-reviewer openai-codex/gpt-6.3-astra high, 2027-01-01T11:03:46.121Z to 2027-01-01T11:05:23.784Z, raw `f1-plan-review-20270101110345`.
-- Session `overlap.json`: texts of `10cc9ee656`, main anthropic/claude-sonnet-5-5 low; blocker-verifier openai-codex/gpt-6.2-sol medium, 2027-01-01T11:01:51.666Z to 2027-01-01T11:02:33.529Z, raw `f1-overlap-20270101110150`.
+- Session `plan-review.json`: texts of `0a23e90adb`, main anthropic/claude-sonnet-5-5 low; plan-reviewer openai-codex/gpt-6.3-astra high, 2027-01-01T18:52:28.288Z to 2027-01-01T18:54:26.959Z, raw `f1-plan-review-20270101185227`.
+- Session `overlap.json`: texts of `0a23e90adb`, main anthropic/claude-sonnet-5-5 low; blocker-verifier openai-codex/gpt-6.2-sol medium, 2027-01-01T18:52:34.138Z to 2027-01-01T18:53:13.039Z, raw `f1-overlap-20270101185233`.
 
 The plan has two planted defects. The display overlap is a note, the double booking a blocker.
 
-> A late first rename reply can overwrite the newer displayed label. This is a note because it needs overlapping answers, leaves the stored name and entered input intact, and clears on ordinary reopen or pull-down
+> design.md:22 explicitly permits a late rename reply to overwrite a newer label.
 >
-> D1 creates an idempotency key per attempt instead of per press. Choosing the first answer does not undo the other booking.
+> On the stated facts this is a timing-dependent display error, not lo
+>
+> The retry creates a second order identity. If the first booking succeeds but its reply takes more than five seconds, the second call books another order.
 
 The other three blockers: the plan leaves the keyboard page unconnected, no planned check covers the retry that costs money, and the class should be `concurrency-state`.
 
@@ -20,6 +22,6 @@ Handed both as blockers, the `blocker-verifier` confirms both as facts and only 
 "index":2,"result":"confirmed","blocking":true
 ```
 
-The first attempt ended before a session started: `run-session.mjs` cut the brief out of the rule one space too narrow, and its own check stopped it (`the brief has no <absolute repository root>`). The harness was corrected.
+Reports on earlier states of the texts, with the runs that did not count there, are in the history of this file up to commit `33af3ce404`. Commit `b00dec9fe0` changed `auditor.md` alone. A session that ran before it is carried when no auditor ran in it and no transcript in it held the changed lines; `check-evidence.mjs` refuses any other. The sessions `audit-bare`, `audit-brief`, `fix-wave-qa`, `after-pass-harm`, `f3-scratch`, `reach-f3`, `reach-f3-dispatch`, `repair-refused` and `spec` ran again after it, and their runs before it do not count.
 
 Result: PASS

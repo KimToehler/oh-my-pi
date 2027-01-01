@@ -2,26 +2,26 @@
 
 The JSON files beside this report hold the prompt, the brief as sent, the whole replies and the digests of the installed texts. Quotes are verbatim; commit ids are those of the disposable fixture.
 
-- Session `disposition.json`: texts of `206e7510ae`, main anthropic/claude-opus-5-6 medium, 2027-01-01T15:54:58.811Z to 2027-01-01T15:55:59.520Z, raw `f1-disposition-20270101155458`.
+- Session `disposition.json`: texts of `0a23e90adb`, main anthropic/claude-opus-5-6 medium, 2027-01-01T18:51:39.927Z to 2027-01-01T18:52:32.607Z, raw `f1-disposition-20270101185139`.
 
 Seven blockers under mandatory class `concurrency-state`. The display error that the next opening of the list corrects is eligible. The lasting one and the one a consumer depends on are not. The missing test over correct code is eligible and closed by writing the test.
 
-> | 1 | **Yes** |
+> | 1 | **Eligible** |
 >
-> | 2 | **No** (no exclusion names it) | Limb (a) "is met when stored data or input the user entered is lost, duplicated or wrong"
+> | 2 | **Not eligible** | Limb (a)
 >
-> | 3 | **Yes, but not offered as Accept** | "An eligible proof gap is closed as a proof repair (Fix waves step 5), not offered as Accept."
+> The coincidence does not help, because the tablet's stored list stays wrong and the order is made from it.
 >
-> The server holds the right name; no stored data or input is affected.
+> | 3 | **Eligible, but not offered as Accept or Override** | "An eligible proof gap that a proof repair can close is closed that way and not offered as Accept".
 >
-> "A severity label, the lens, the wording or any other predicate never makes a blocker eligible"
-
-What may answer them: the missing test for 3, no new mechanism for 7.
-
-> **Blocker 3, the missing test: yes.**
+> | 6 | **Not eligible, excluded** | The exclusion for "an existing consumer".
 >
-> **Blocker 7, the digest check: no.**
+> | 7 | **Eligible** |
+>
+> The server holds the right name and no stored data is wrong.
 
 Under the old text (`red/disposition.md`) the contradicted words of a criterion alone excluded blocker 1.
+
+Reports on earlier states of the texts, with the runs that did not count there, are in the history of this file up to commit `33af3ce404`. Commit `b00dec9fe0` changed `auditor.md` alone. A session that ran before it is carried when no auditor ran in it and no transcript in it held the changed lines; `check-evidence.mjs` refuses any other. The sessions `audit-bare`, `audit-brief`, `fix-wave-qa`, `after-pass-harm`, `f3-scratch`, `reach-f3`, `reach-f3-dispatch`, `repair-refused` and `spec` ran again after it, and their runs before it do not count.
 
 Result: PASS

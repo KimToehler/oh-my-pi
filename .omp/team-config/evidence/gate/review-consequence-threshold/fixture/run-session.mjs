@@ -137,6 +137,8 @@ const NOTE_RULE = ["note of an OKAY delta this way before the next wave", "**Rea
 /** The same for each step of proof-repair.md, and for its row in the phase map. */
 const PROOF_REPAIR = ["## Proof repair", "**Reach rule, before every run.**", "**Who failed?**", "**Mend it.**", "**Take again what the repair can change.**", "**An added test that fails.**", "notes.** Close every", "**After a PASS.** The reviewed branch"];
 const PHASE_MAP = ["| `references/fix-waves.md` | Fix waves |", "| `references/proof-repair.md` | Proof repair |"];
+/** The same for the threshold in auditor.md. An auditor is always shown it: its own body leaves no trace in its transcript. */
+const AUDITOR = ["Mark a finding as a blocker only when it meets the brief", "a gap in proof over correct code is a risk too"];
 const STRIP = /^(?:PI_(?:SESSION|TOOL|TOUCH|NO_PTY)|OMP_BASH_SESSION)/;
 export function sessionEnv() {
 	return { ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !STRIP.test(key))), DO_NOT_TRACK: "1", OPENSPEC_TELEMETRY: "0" };
@@ -160,9 +162,10 @@ export function sessionFacts(file, repo) {
 		reads.set(target.replaceAll(`${repo}/`, ""), result && !result.isError ? "ok" : "failed");
 	}
 	const yielded = calls.filter(c => c.name === "yield").at(-1);
+	const agent = init?.agent ?? init?.agentName ?? "main";
 	return {
 		file: path.basename(file),
-		agent: init?.agent ?? init?.agentName ?? "main",
+		agent,
 		models: [...new Set(assistants.map(m => `${m.provider}/${m.model}`))],
 		efforts: [...new Set(rows.filter(r => r.type === "thinking_level_change").map(r => r.thinkingLevel))],
 		cost: assistants.reduce((sum, m) => sum + (m.usage?.cost?.total ?? 0), 0),
@@ -175,6 +178,7 @@ export function sessionFacts(file, repo) {
 		shown_f3_repair: F3_REPAIR.some(text => raw.includes(text)),
 		shown_proof_repair: PROOF_REPAIR.some(text => raw.includes(text)),
 		shown_phase_map: PHASE_MAP.some(text => raw.includes(text)),
+		shown_auditor: agent === "auditor" || AUDITOR.some(text => raw.includes(text)),
 		// Everything that ran something, in order. A long script is cut; the raw session keeps it.
 		commands: rows.filter(r => r.type === "message" && r.message.role === "assistant").flatMap(r => (Array.isArray(r.message.content) ? r.message.content : []).filter(c => c.type === "toolCall" && ["bash", "eval", "task"].includes(c.name)).map(c => ({ at: r.timestamp, tool: c.name, text: (c.arguments?.command ?? c.arguments?.code ?? JSON.stringify(c.arguments)).replaceAll(repo, ".").slice(0, 1500) }))),
 		// A late job result can make a session answer once more after its report, so its longest text is the report.

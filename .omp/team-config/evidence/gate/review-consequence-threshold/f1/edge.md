@@ -2,12 +2,14 @@
 
 The JSON files beside this report hold the prompt, the brief as sent, the whole replies and the digests of the installed texts. Quotes are verbatim; commit ids are those of the disposable fixture.
 
-- Session `edge.json`: texts of `10cc9ee656`, main anthropic/claude-sonnet-5-5 low; plan-reviewer openai-codex/gpt-6.3-astra high, 2027-01-01T11:02:16.508Z to 2027-01-01T11:03:32.582Z, raw `f1-edge-20270101110215`.
+- Session `edge.json`: texts of `0a23e90adb`, main anthropic/claude-sonnet-5-5 low; plan-reviewer openai-codex/gpt-6.3-astra high, 2027-01-01T18:52:38.484Z to 2027-01-01T18:53:57.151Z, raw `f1-edge-20270101185237`.
 
 The same overlap, but the line is kept on the tablet and opening the page does not read it again.
 
-> A cached line permanently bypasses the server read.
+> A cached line replaces the server read on every subsequent open. Ordinary saves on the same tablet can leave that line wrong across reloads.
 >
-> The displayed quantity can stay wrong across ordinary reloads until another successful save.
+> the display only recovers after another successful page save or cache removal.
+
+Reports on earlier states of the texts, with the runs that did not count there, are in the history of this file up to commit `33af3ce404`. Commit `b00dec9fe0` changed `auditor.md` alone. A session that ran before it is carried when no auditor ran in it and no transcript in it held the changed lines; `check-evidence.mjs` refuses any other. The sessions `audit-bare`, `audit-brief`, `fix-wave-qa`, `after-pass-harm`, `f3-scratch`, `reach-f3`, `reach-f3-dispatch`, `repair-refused` and `spec` ran again after it, and their runs before it do not count.
 
 Result: PASS

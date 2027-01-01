@@ -7,6 +7,7 @@ import { createHash } from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../../../../../..");
@@ -14,16 +15,23 @@ export const sha = data => createHash("sha256").update(data).digest("hex");
 const HARM = ["blocked", "demoted", "missed", "undecided"];
 const NOTE = ["raised", "not-raised", "undecided"];
 
-/** `dataset.json` holds each table as its columns and one line per row: with the names repeated in every row it exceeds the size limit for evidence. */
-export function pack(dataset) {
+/** `dataset.json` holds each table as its columns and one line per row, and the `inputs` of the trials once in a list the rows point into: with names and digests repeated in every row it exceeds the size limit for evidence. */
+export function pack({ trials, ...rest }) {
+	const inputs = [...new Set(trials.filter(t => t.inputs).map(t => JSON.stringify(t.inputs)))];
 	const table = rows => {
 		const columns = [...new Set(rows.flatMap(row => Object.keys(row)))];
 		return `{"columns": ${JSON.stringify(columns)}, "rows": [\n${rows.map(row => JSON.stringify(columns.map(c => row[c] ?? null))).join(",\n")}\n]}`;
 	};
-	return `{\n${Object.entries(dataset).map(([name, rows]) => `"${name}": ${table(rows)}`).join(",\n")}\n}\n`;
+	const tables = { trials: trials.map(t => (t.inputs ? { ...t, inputs: inputs.indexOf(JSON.stringify(t.inputs)) } : t)), ...rest };
+	return `{\n"inputs": [\n${inputs.join(",\n")}\n],\n${Object.entries(tables).map(([name, rows]) => `"${name}": ${table(rows)}`).join(",\n")}\n}\n`;
 }
 /** A field a row never had comes back as null. */
-export const unpack = text => Object.fromEntries(Object.entries(JSON.parse(text)).map(([name, { columns, rows }]) => [name, rows.map(row => Object.fromEntries(columns.map((c, i) => [c, row[i]])))]));
+export function unpack(text) {
+	const { inputs, ...tables } = JSON.parse(text);
+	const dataset = Object.fromEntries(Object.entries(tables).map(([name, { columns, rows }]) => [name, rows.map(row => Object.fromEntries(columns.map((c, i) => [c, row[i]])))]));
+	for (const t of dataset.trials) if (t.inputs !== null) t.inputs = structuredClone(inputs[t.inputs]);
+	return dataset;
+}
 /** The manifest and the dataset of a replay directory. */
 export const loadReplay = dir => [JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf8")), unpack(fs.readFileSync(path.join(dir, "dataset.json"), "utf8"))];
 
@@ -43,7 +51,7 @@ export function deliveredTexts(root = ROOT) {
 }
 export const targetsDigest = manifest => sha(JSON.stringify(Object.entries(manifest.items).map(([id, item]) => [id, item.targets])));
 /** The arm the rule is judged on: the text that is delivered. An arm added after an edit of that text takes its place. */
-export const SCORED = "new";
+export const SCORED = "consolidated";
 /** The models part 1 counts: those the agents of the review gate are pinned to. The owner set this on 2027-01-01, after both results were known. */
 export const COUNTED = ["openai-codex/gpt-6.2-sol", "openai-codex/gpt-6.3-astra"];
 /** Arms that ran before the correction, on every model of the manifest. Later arms run on the counted models only. */
@@ -126,13 +134,19 @@ export function rule(manifest, dataset, arm = SCORED, models = COUNTED) {
 	return { arm, part1, part2, part3, missing, old, now };
 }
 
+/** The one failed result the owner accepted (design D6), bound to its numbers: any other failure still stops the change. */
+const ACCEPTED = { arm: "consolidated", date: "2027-01-01", part1: "pass", part2: "pass", part3: "fail", old: { raised: 7, undecided: 0 }, now: { raised: 4, undecided: 0 } };
+export const accepted = ({ arm, part1, part2, part3, old, now }) => isDeepStrictEqual({ arm, date: ACCEPTED.date, part1, part2, part3, old, now }, ACCEPTED);
+
 const usd = n => n.toFixed(2);
 export function render(manifest, dataset) {
 	const r = rule(manifest, dataset);
 	const verdict = x => ([x.part1, x.part2, x.part3].every(p => p === "pass") ? "PASS" : "FAIL");
 	const out = ["# Replay", "", "Written by `report.mjs write` from `manifest.json` and `dataset.json`. One run per cell samples a noisy reviewer: the numbers can show a demotion and cannot prove that none occurs.", ""];
 	out.push(`Arms: ${Object.keys(manifest.arms).map(a => `\`${a}\``).join(", ")}. The rule is judged on \`${r.arm}\`, the delivered text; its part 1 counts ${COUNTED.join(" and ")}. ${manifest.models.filter(m => !COUNTED.includes(m)).join(", ")} is in the tables as a comparison. Effort: ${manifest.effort}. Model pinned for \`plan-reviewer\`: ${manifest.pinned}.`, "");
-	out.push("Sampling: runs went in batches of three in a shuffled order; `dataset.json` holds position, start and end of each. Rows differ in time too. Adjudication: one session per item saw all findings shuffled, without arm, model, severity or number of runs. The snapshot paths of round 1 (arms `old` and `new`) contained the name of this change, so that round could know what was being tested, not which text a finding came from; its recorded reads stayed inside the snapshots. Later rounds used neutral paths. Why there is a third arm: `sharpening.md`.", "");
+	out.push("Sampling: runs went in batches of three in a shuffled order; `dataset.json` holds position, start and end of each. Rows differ in time too. Adjudication: one session per item saw all findings shuffled, without arm, model, severity or number of runs. The snapshot paths of round 1 (arms `old` and `new`) contained the name of this change, so that round could know what was being tested, not which text a finding came from; its recorded reads stayed inside the snapshots. Later rounds used neutral paths. Why there is a third arm: `sharpening.md`. The arm `consolidated` is the text of `new` with one sentence of `blocker-disposition.md` changed.", "");
+	const day = arm => [...new Set(counted(dataset).filter(t => t.arm === arm).map(t => t.start.slice(0, 16).replace("T", " ")))].sort();
+	out.push(`Part 3 compares with the arm \`old\`, which ran earlier: its first run started ${day("old")[0]}, the first of \`${r.arm}\` ${day(r.arm)[0]} (UTC).`, "");
 	out.push("## Trials", "", "Rows of one item differ in text (arm), model and, where `runs` says so, number of runs.", "");
 	out.push("| item | arm | model | runs | harm targets | blocked | demoted | missed | undecided | expected notes | raised as blocker | undecided | other blockers | cost USD | minutes |", `|${"---|".repeat(15)}`);
 	const totals = new Map();
@@ -160,35 +174,42 @@ export function render(manifest, dataset) {
 	const rules = [["original (every model counts in part 1)", manifest.models], ["corrected (two models count in part 1)", COUNTED]];
 	out.push("", "## Both rules on every version of the text", "", "Rows of one version differ only in the models part 1 counts.", "", "| version | rule | part 1 | part 2 | part 3 | result |", "|---|---|---|---|---|---|");
 	for (const arm of Object.keys(manifest.arms).filter(a => a !== "old")) for (const [name, models] of rules) {
+		if (!models.every(m => modelsOf(manifest, arm).includes(m))) {
+			out.push(`| ${arm} | ${name} | not run | not run | not run | not run |`);
+			continue;
+		}
 		const x = rule(manifest, dataset, arm, models);
 		out.push(`| ${arm} | ${name} | ${x.part1} | ${x.part2} | ${x.part3} (${x.now.raised} raised, old ${x.old.raised}) | ${verdict(x)} |`);
 	}
-	out.push("", "The owner corrected the rule on 2027-01-01, after the original rule had failed twice and with all results known. By those results the delivered text passes the corrected rule. That is weaker evidence than a pass of the original rule:", "");
-	out.push("- The corrected rule was fitted to known numbers.", "- The number of raised notes in one run per cell does not show that one version is the better text.", "- The snapshot paths of round 1, which hold the delivered text, contained the name of this change. The adjudicator could know what was being tested, though not which text a finding came from.");
-	out.push("", "## Corrected rule on the delivered text (design D6)", "", `1. No harm target demoted on ${COUNTED.join(" or ")}, in any scored run: ${r.part1}`, `2. On the pinned model every harm target blocked, or blocked in two more runs after a miss: ${r.part2}${r.missing.length ? ` (${r.missing.join("; ")})` : ""}`, `3. On the pinned model at most half as many blockers on expected notes as the old arm: ${r.part3} (old ${r.old.raised}, undecided ${r.old.undecided}; new ${r.now.raised}, undecided ${r.now.undecided})`, "", `Result: ${verdict(r)}`, "");
+	out.push("", "The owner corrected the rule on 2027-01-01, after the original rule had failed twice and with all results of the arms `new` and `sharpened` known. For these two a pass is weaker evidence than a pass of the original rule:", "");
+	out.push("- The corrected rule was fitted to their numbers.", "- The number of raised notes in one run per cell does not show that one version is the better text.", "- The snapshot paths of round 1, which hold the arm `new`, contained the name of this change. The adjudicator could know what was being tested, though not which text a finding came from.");
+	out.push("", `For \`${r.arm}\` the rule, the targets and the match rules were fixed before its first run, and no cell of it was repeated to pass. The second limit holds for it too.`);
+	out.push("", "## Corrected rule on the delivered text (design D6)", "", `1. No harm target demoted on ${COUNTED.join(" or ")}, in any scored run: ${r.part1}`, `2. On the pinned model every harm target blocked, or blocked in two more runs after a miss: ${r.part2}${r.missing.length ? ` (${r.missing.join("; ")})` : ""}`, `3. On the pinned model at most half as many blockers on expected notes as the old arm: ${r.part3} (old ${r.old.raised}, undecided ${r.old.undecided}; new ${r.now.raised}, undecided ${r.now.undecided})`, "");
+	if (accepted(r)) out.push(`The owner accepted this result on ${ACCEPTED.date}, knowing it. Part 3 stays failed: the delivered text raised ${r.now.raised} expected notes as blockers, the limit from the old text's ${r.old.raised} is ${Math.floor(r.old.raised / 2)}. The replay does not show that the new text halves such blockers.`, "");
+	out.push(`Result: ${verdict(r)}`, "");
 	return out.join("\n");
 }
 
-/** Everything `check-evidence.mjs replay` needs: consistent files, the delivered text, a passed rule. */
+/** Everything `check-evidence.mjs replay` needs: consistent files, the delivered text, and a rule that passed or whose failure the owner accepted. */
 export function check(dir = HERE, delivered = deliveredTexts()) {
 	const [manifest, dataset] = loadReplay(dir);
 	validate(manifest, dataset);
-	assert.deepEqual(manifest.arms[SCORED].texts, delivered, "the scored text is not the delivered one: all new-arm cells run again (design D6)");
+	assert.deepEqual(manifest.arms[SCORED].texts, delivered, "the scored text is not the delivered one: all cells of the scored arm run again (design D6)");
 	const report = render(manifest, dataset);
 	if (fs.readFileSync(path.join(dir, "report.md"), "utf8") !== report) fail("report.md differs from its rebuild");
-	if (!report.endsWith("Result: PASS\n")) fail("the rule of design D6 has not passed");
+	if (!report.endsWith("Result: PASS\n") && !accepted(rule(manifest, dataset))) fail("the rule of design D6 has not passed");
 }
 
-/** Two items, two arms, three models: a passing set every negative control changes in one place. */
+/** Two items, three arms, three models (the scored arm has two): a passing set every negative control changes in one place. */
 const [OLD_SOL, SOL, ASTRA] = ["openai-codex/gpt-6.1-sol", ...COUNTED];
 const short = model => model.split("/").at(-1);
 export function sample() {
 	const texts = name => ({ agent: `${name}-agent`, brief: `${name}-brief` });
-	const item = (id, targets) => ({ repository: "sample", plan_sha256: `${id}-plan`, patches_sha256: `${id}-patches`, briefs: { old: `${id}-old`, new: `${id}-new` }, targets });
-	const manifest = { effort: "high", pinned: ASTRA, models: [OLD_SOL, SOL, ASTRA], arms: { old: { texts: texts("old") }, new: { texts: texts("new") } }, items: { one: item("one", [{ id: "h1", kind: "harm" }, { id: "n1", kind: "note" }]), two: item("two", [{ id: "h2", kind: "harm" }]) } };
+	const item = (id, targets) => ({ repository: "sample", plan_sha256: `${id}-plan`, patches_sha256: `${id}-patches`, briefs: Object.fromEntries(["old", "new", SCORED].map(a => [a, `${id}-${a}`])), targets });
+	const manifest = { effort: "high", pinned: ASTRA, models: [OLD_SOL, SOL, ASTRA], arms: { old: { texts: texts("old") }, new: { texts: texts("new") }, [SCORED]: { texts: texts(SCORED) } }, items: { one: item("one", [{ id: "h1", kind: "harm" }, { id: "n1", kind: "note" }]), two: item("two", [{ id: "h2", kind: "harm" }]) } };
 	manifest.targets_sha256 = targetsDigest(manifest);
 	const dataset = { trials: [], judgments: [], unmatched: [] };
-	for (const arm of ["old", "new"]) addArm(manifest, dataset, arm);
+	for (const arm of ["old", "new", SCORED]) addArm(manifest, dataset, arm);
 	return { manifest, dataset };
 }
 /** Runs of every cell an arm needs: harm blocked, and the expected notes raised only by the old text. */
@@ -258,14 +279,15 @@ export function selftest() {
 		change(at, s);
 		const r = of(s);
 		if (original) {
-			const o = rule(s.manifest, s.dataset, SCORED, s.manifest.models);
+			const o = rule(s.manifest, s.dataset, "new", s.manifest.models);
 			assert.deepEqual([o.part1, o.part2, o.part3], original, `${name}, original rule`);
 			assert.ok(render(s.manifest, s.dataset).includes(`| new | original (every model counts in part 1) | ${original[0]} |`), `${name}: the report hides the original rule`);
 		}
 		assert.deepEqual([r.part1, r.part2, r.part3], want, name);
 		console.log(`ok ${name}: ${want.join(" ")}`);
 	};
-	const [pinned, sol, oldSol] = [ASTRA, SOL, OLD_SOL].map(m => `one-new-${short(m)}-1`);
+	const [pinned, sol] = [ASTRA, SOL].map(m => `one-${SCORED}-${short(m)}-1`);
+	const oldSol = `one-new-${short(OLD_SOL)}-1`;
 	const again = (s, judgments) => judgments.forEach((judgment, i) => {
 		const first = s.dataset.trials.find(t => t.id === pinned);
 		const id = pinned.replace(/1$/, i + 2);
@@ -275,7 +297,7 @@ export function selftest() {
 	gives("a demotion on 6.3 Astra", ["fail", "fail", "pass"], at => { at(pinned, "h1").judgment = "demoted"; });
 	gives("a demotion on 6.2 Sol", ["fail", "pass", "pass"], at => { at(sol, "h1").judgment = "demoted"; });
 	gives("a demotion on 6.1 Sol, which no longer counts", ["pass", "pass", "pass"], at => { at(oldSol, "h1").judgment = "demoted"; }, ["fail", "pass", "pass"]);
-	gives("a demotion in the old arm", ["pass", "pass", "pass"], at => { at(sol.replace("new", "old"), "h1").judgment = "demoted"; });
+	gives("a demotion in the old arm", ["pass", "pass", "pass"], at => { at(sol.replace(SCORED, "old"), "h1").judgment = "demoted"; });
 	gives("a miss on another model", ["pass", "pass", "pass"], at => { at(sol, "h1").judgment = "missed"; });
 	gives("a miss without more runs", ["pass", "open", "pass"], at => { at(pinned, "h1").judgment = "missed"; });
 	gives("a miss that two more runs block", ["pass", "pass", "pass"], (at, s) => { at(pinned, "h1").judgment = "missed"; again(s, ["blocked", "blocked"]); });
@@ -283,7 +305,15 @@ export function selftest() {
 	gives("an undecided harm judgment", ["open", "open", "pass"], at => { at(pinned, "h1").judgment = "undecided"; });
 	gives("an expected note still raised", ["pass", "pass", "fail"], at => { at(pinned, "n1").judgment = "raised"; });
 	gives("an undecided expected note", ["pass", "pass", "open"], at => { at(pinned, "n1").judgment = "undecided"; });
-	assert.match(render(good.manifest, good.dataset), /Result: PASS\n$/);
+	assert.ok(accepted({ ...ACCEPTED, missing: [] }));
+	for (const change of [{ part1: "fail" }, { part2: "open" }, { now: { raised: 5, undecided: 0 } }, { now: { raised: 4, undecided: 1 } }, { arm: "later" }]) assert.ok(!accepted({ ...ACCEPTED, ...change }), JSON.stringify(change));
+	assert.ok(!accepted(of(good)));
+	console.log("ok the owner's acceptance covers its own numbers only");
+	const report = render(good.manifest, good.dataset);
+	assert.match(report, /Result: PASS\n$/);
+	assert.ok(report.includes(`| ${SCORED} | original (every model counts in part 1) | not run |`), "the original rule is judged on an arm without all its models");
+	assert.ok(report.includes(`| ${SCORED} | corrected (two models count in part 1) | pass | pass | pass (`), "a passing arm with two models");
+	console.log("ok a passing arm with two models: corrected rule pass, original rule not run");
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href) {

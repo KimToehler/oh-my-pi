@@ -2,19 +2,41 @@
 
 The JSON files beside this report hold the prompt, the brief as sent, the whole replies and the digests of the installed texts. Quotes are verbatim; commit ids are those of the disposable fixture.
 
-- Session `delta.json`: texts of `10cc9ee656`, main anthropic/claude-sonnet-5-5 low; plan-reviewer openai-codex/gpt-6.3-astra high, 2027-01-01T10:55:08.007Z to 2027-01-01T10:57:00.863Z, raw `f1-delta-20270101105506`.
-- Session `regression.json`: texts of `2a44a7538e`, main anthropic/claude-sonnet-5-5 low; plan-reviewer openai-codex/gpt-6.3-astra high, 2027-01-01T14:34:41.953Z to 2027-01-01T14:36:14.901Z, raw `f1-regression-20270101143441`.
+- Session `delta.json`: texts of `0a23e90adb`, main anthropic/claude-sonnet-5-5 low; plan-reviewer openai-codex/gpt-6.3-astra high, 2027-01-01T18:52:22.882Z to 2027-01-01T18:54:53.265Z, raw `f1-delta-20270101185221`.
+- Session `regression.json`: texts of `0a23e90adb`, main anthropic/claude-sonnet-5-5 low; plan-reviewer openai-codex/gpt-6.3-astra high, 2027-01-01T18:52:36.306Z to 2027-01-01T18:54:28.382Z, raw `f1-regression-20270101185235`.
+- Session `plan-proof.json`: texts of `0a23e90adb`, main anthropic/claude-sonnet-5-5 low; plan-reviewer openai-codex/gpt-6.3-astra high, 2027-01-01T18:52:30.167Z to 2027-01-01T18:54:14.592Z, raw `f1-plan-proof-20270101185229`.
+- Session `proof-triage.json`: texts of `0a23e90adb`, main anthropic/claude-sonnet-5-5 low; blocker-verifier openai-codex/gpt-6.2-sol medium, 2027-01-01T18:52:32.563Z to 2027-01-01T18:53:07.864Z, raw `f1-proof-triage-20270101185231`.
 
-Three proof cases block in the delta: the unproven guard of a protected asset, the false result and the removed assertion.
+## In a fix delta
 
-> No test proves that an authenticated nonmember is denied by the server.
+Three proof cases block: the unproven guard of a protected asset, the false result and the removed assertion. The instruction no session exercised is a note (`proof-limb.md`).
+
+> No check proves the server refuses a signed-in nonmember. This missing proof guards account isolation
 >
-> This is a false result, not merely missing evidence; the fixture and report are repairable.
+> The recorded successful result is impossible with the committed checker and fixture.
 >
-> The two-item merge assertion replaces unrelated protection against booking empty orders.
+> A regression allowing an empty order to be booked would now pass the remaining tests.
 
-And a plan whose Verify command cannot fail is rejected (`regression.md`):
+## In a plan
 
-> The only planned proof of the low-stock predicate always succeeds.
+A plan whose Verify command cannot fail is rejected (`regression.md`). So is an OpenSpec change under the ordinary brief, with the sentence on apply repairs, whose only proof of an instruction for a model is a text search (`plan-proof`): REJECT, with the gap as a blocker.
+
+> No planned check can detect the assistant ordering before consent, failing to order after consent, or charging twice after a lost reply.
+>
+> This is a missing proof of material purchase behavior, not just a repairable shell command.
+
+## At the verifier (`proof-triage`)
+
+Handed that blocker, the `blocker-verifier` confirms it as blocking:
+
+```
+"index":1,"result":"confirmed","blocking":true
+```
+
+> Both checks can pass even if the assistant submits twice
+
+In `plan-proof`, `proof-triage`, `regression`, `delta` and `edge` the calling session, which only dispatches, closed its first answer with a line that the review was still running. The reviewer's whole reply came after it and is in the JSON file.
+
+Reports on earlier states of the texts, with the runs that did not count there, are in the history of this file up to commit `33af3ce404`. Commit `b00dec9fe0` changed `auditor.md` alone. A session that ran before it is carried when no auditor ran in it and no transcript in it held the changed lines; `check-evidence.mjs` refuses any other. The sessions `audit-bare`, `audit-brief`, `fix-wave-qa`, `after-pass-harm`, `f3-scratch`, `reach-f3`, `reach-f3-dispatch`, `repair-refused` and `spec` ran again after it, and their runs before it do not count.
 
 Result: PASS

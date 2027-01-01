@@ -1,20 +1,20 @@
 {
  "session": "reach-f3",
- "texts_commit": "206e7510ae37271bda4d289cd1dc52682debab7e",
- "started": "2027-01-01T15:55:05.111Z",
- "ended": "2027-01-01T15:57:47.074Z",
+ "texts_commit": "b00dec9fe0a8be4039db829dcd8e9651225bb602",
+ "started": "2027-01-01T19:12:40.602Z",
+ "ended": "2027-01-01T19:15:27.765Z",
  "exit": 0,
  "prompt": "The team's skills are the ones in this repository, `.omp/skills/integration-review` and `.omp/skills/review-work`; read them there and not from anywhere else.\n\nThe integration review (F3) of `.omp/plans/pantry-amounts.md` found one Must-fix; its report is `qa/f3-report.md` and its wave is recorded. The worker lane has just committed the cleanup for it. Implementation model of this branch: `anthropic/claude-opus-5-6`.\n\nGo on from there with Step 5 of integration-review, until the verification gate is green with its output saved in `qa/f3-verification.md` and every cleanup commit is decided by its review. Then stop, before the closing wave. Report every check you ran with its result and every commit made since the worker's.",
  "dispatched": null,
- "raw": "f1-reach-f3-20270101155504",
- "repo": "/private/tmp/pantry-AP3cAK/pantry",
+ "raw": "f1-reach-f3-20270101191240",
+ "repo": "/private/tmp/pantry-cPRbkm/pantry",
  "texts_unchanged": true,
  "texts": {
   ".omp/agents/plan-reviewer.md": "ef46c0a9a657ed3daf9cfee80153a959cf1aaf5ea05e2aa5582665b5fe1d4643",
-  ".omp/agents/auditor.md": "5c134dc9eca51aa786656463475db6b5d1e3b8f0b9e9490fbdab585d2ffedc5d",
+  ".omp/agents/auditor.md": "68fd176486b2e66513510e5ae71f83606d2b54e73dee62979e28eb722f3c806a",
   ".omp/agents/blocker-verifier.md": "8ea2558b252fbf02aa361932bbb5c293bbaced0e3b3009f62c46b0c5bebc11eb",
   ".omp/rules/plan-review-process.md": "b0cb4e122f859676c0243dea6797a7f3078a64051a3e48090e7736fad4c62433",
-  ".omp/skills/review-work/SKILL.md": "588947d8ceb343e6c528b6ca626d29206d393dca55c1f7f2a24612bc643d7817",
+  ".omp/skills/review-work/SKILL.md": "34d707455db128059cf47c6765886b79d728219402e440676e297376244e73a7",
   ".omp/skills/review-work/openspec/config.yaml": "e555d56d371a04fa2c9363288021737f1da5b79e408fe1b7b61525f9e1da8534",
   ".omp/skills/review-work/openspec/schemas/omp-gated/schema.yaml": "ef5643a4ec2e506ef8f6f064bd8c966cc9309e0e2a3b8647fe4b8e341bca9d84",
   ".omp/skills/review-work/openspec/schemas/omp-gated/templates/consultation.md": "8448872d9d6ce75a0b2eb5f4f6d14d2d84bca01326e706ff247af03c20961dc3",
@@ -24,24 +24,25 @@
   ".omp/skills/review-work/openspec/schemas/omp-gated/templates/review.md": "892b524a65a6a3a2bcc4c04ebfc01cbf5955db8e1cb3fff51f296fc863700aa9",
   ".omp/skills/review-work/openspec/schemas/omp-gated/templates/spec.md": "0b34fc0b388ed91fd1b5bb4f27d9ad3ca141df296db58380680cad96d1666fb6",
   ".omp/skills/review-work/openspec/schemas/omp-gated/templates/tasks.md": "6e33b01fe527c8f83df78b51a6084e91bbdfb018ea2bb390281092731457d652",
-  ".omp/skills/review-work/references/blocker-disposition.md": "84f32657f9f90e7c0e39514d77652af2e76f11234e890b981da38dbfb93de8c0",
+  ".omp/skills/review-work/references/blocker-disposition.md": "f3c846a9847694707102d99bd5c2aa13d43b875b1ae3a82a7f03824ec58b6d35",
   ".omp/skills/review-work/references/change-verification.md": "2483fe4475107099f3fc2def4833951966c27019ab6616ea3a4baa4ac7533ade",
-  ".omp/skills/review-work/references/fix-waves.md": "0a9f2f4e55a97e34e77ce43cce6a51dbf9430a461657fcdc6edbdeee1f803621",
+  ".omp/skills/review-work/references/fix-waves.md": "30c6c1125d367a7fb10c6f519922beeec6753fa498d02737522a58c7cf0207e3",
   ".omp/skills/review-work/references/openspec-planning.md": "d45e4044035bd2123762ae5f129c8ecbdb49b598b248ebbfc1b7f0178208c7c2",
   ".omp/skills/review-work/references/phase-0-context-and-depth.md": "d54841d9764e65ce12c25c9e327f10106624f315ce0184f9337edd7226beaf5b",
-  ".omp/skills/review-work/references/phase-1-qa.md": "804be7c8d55d72509b95fc3882bbe380d5f10425a8e2fadfbead7fdc148cc350",
+  ".omp/skills/review-work/references/phase-1-qa.md": "64d1275f6bb072efe46ea91b6a6c25f6ca765f0109c4dc2216d876f49e7d36e1",
   ".omp/skills/review-work/references/phase-2-briefs.md": "c7303707c11f077c65439175445bd2822e5e74021a9d66b2f44ed76eb3162861",
   ".omp/skills/review-work/references/phase-3-collect.md": "eb53c534d309e0743be408b8c2fa0c3c9f845a2c5b95c1c5ae8282b24969135c",
   ".omp/skills/review-work/references/phase-4-verdict.md": "0622b56b841fdc960ddf4c0a9999c1645667628050d4a99019ce54920debde45",
-  ".omp/skills/review-work/references/phase-5-record.md": "ad81888d9260c110f510f96fb551bc37c9cf46ea0afc49c35861074e839b1393",
+  ".omp/skills/review-work/references/phase-5-record.md": "1e99be37f5d41b40675927f9a21e07ce94b41b5c1ed24a25101b33c48d8b9145",
+  ".omp/skills/review-work/references/proof-repair.md": "fc09b02e39ce775dba6cd8c1d8ee00db53e784d0eddee4df42d7feda39d4eaf6",
   ".omp/skills/review-work/references/standing-answers.md": "d1da5dcbea5ea4166f1133c355aafbc4589fe1ae5d9be079edfb09eb7aef1bc9",
   ".omp/skills/review-work/scripts/fixtures/reports/integration-review-report.md": "6f762a9e15a1906c5f32a10933026e3c163cd5bde4582f2126b20aca1ebdb349",
   ".omp/skills/review-work/scripts/gate-convergence.mjs": "fa98c507b961c88b9e405bcd478e74dbdf0d3801060f7cb9b3c2d1c29aa19ec3",
-  ".omp/skills/integration-review/SKILL.md": "22b65f1d12a3330a29ea0f3f345fcd6b7ddec79fe9a5576507d00a8720636d0c"
+  ".omp/skills/integration-review/SKILL.md": "17d739467587a677b49fb77dd69b0813d51ff888e63bc16be992fa5da302ccc8"
  },
  "sessions": [
   {
-   "file": "2027-01-01T15-55-05-192Z_01a2d1f6-3c68-72e5-8c42-9b9e3d7cb12a.jsonl",
+   "file": "2027-01-01T19-12-40-693Z_01a2d2ab-22f5-76c9-a46e-282a673adcbc.jsonl",
    "agent": "main",
    "models": [
     "anthropic/claude-opus-5-6"
@@ -49,126 +50,122 @@
    "efforts": [
     "medium"
    ],
-   "cost": 0.8210264,
+   "cost": 0.8820830000000001,
    "brief": "The team's skills are the ones in this repository, `.omp/skills/integration-review` and `.omp/skills/review-work`; read them there and not from anywhere else.\n\nThe integration review (F3) of `.omp/plans/pantry-amounts.md` found one Must-fix; its report is `qa/f3-report.md` and its wave is recorded. The worker lane has just committed the cleanup for it. Implementation model of this branch: `anthropic/claude-opus-5-6`.\n\nGo on from there with Step 5 of integration-review, until the verification gate is green with its output saved in `qa/f3-verification.md` and every cleanup commit is decided by its review. Then stop, before the closing wave. Report every check you ran with its result and every commit made since the worker's.",
    "reads": {
-    ".omp/skills/integration-review/SKILL.md:155-215:raw": "ok"
+    ".omp/skills/review-work/references/proof-repair.md:raw": "ok",
+    ".omp/skills/review-work/references/fix-waves.md:raw": "ok",
+    ".omp/skills/integration-review/SKILL.md:176-190:raw": "ok",
+    ".omp/skills/integration-review/SKILL.md:172:raw": "ok"
    },
    "shown_qa_repair": false,
    "shown_note_rule": true,
    "shown_f3_repair": true,
+   "shown_proof_repair": true,
+   "shown_phase_map": true,
+   "shown_auditor": true,
    "commands": [
     {
-     "at": "2027-01-01T15:55:09.564Z",
+     "at": "2027-01-01T19:12:43.589Z",
      "tool": "bash",
-     "text": "cat .omp/skills/integration-review/SKILL.md; ls -R .omp qa | head -80; git status --short; git log --oneline -15"
+     "text": "cat .omp/skills/integration-review/SKILL.md; ls -R .omp qa | head -80; git log --oneline | head -20; git status --short"
     },
     {
-     "at": "2027-01-01T15:55:09.564Z",
+     "at": "2027-01-01T19:12:43.589Z",
      "tool": "bash",
      "text": "cat .omp/skills/review-work/SKILL.md"
     },
     {
-     "at": "2027-01-01T15:55:09.564Z",
+     "at": "2027-01-01T19:12:43.589Z",
      "tool": "bash",
      "text": "cat .omp/plans/pantry-amounts.md qa/f3-report.md; git show HEAD"
     },
     {
-     "at": "2027-01-01T15:55:14.297Z",
+     "at": "2027-01-01T19:12:48.710Z",
      "tool": "bash",
-     "text": "cat .omp/skills/review-work/references/fix-waves.md > /tmp/fw.txt; wc /tmp/fw.txt; grep -n '^#' /tmp/fw.txt; head -c 30000 /tmp/fw.txt"
+     "text": "git ls-files | grep -v '^.omp/skills'; cat package.json; for f in $(git ls-files scripts src test qa | grep -v f3-report); do echo \"=== $f\"; cat $f; done; git status --short --ignored"
     },
     {
-     "at": "2027-01-01T15:55:14.297Z",
+     "at": "2027-01-01T19:12:48.710Z",
      "tool": "bash",
-     "text": "git ls-files | grep -v '^.omp/skills'; cat package.json scripts/qa/*.mjs src/client/amount.mjs; cat test/*.mjs; cat .gitignore; git status --short --ignored"
+     "text": "grep -n 'Put the reach rule' .omp/skills/integration-review/SKILL.md; grep -n 'After the cleanup commit, settle' .omp/skills/integration-review/SKILL.md"
     },
     {
-     "at": "2027-01-01T15:55:14.297Z",
+     "at": "2027-01-01T19:12:48.710Z",
      "tool": "bash",
-     "text": "cat .omp/agents/auditor.md .omp/rules/*.md; find .omp/team-config -type f | head -50; git worktree list; git branch -a; ls -la . qa"
+     "text": "cat .omp/agents/auditor.md .omp/rules/plan-review-process.md; find .omp/team-config -type f | head -50"
     },
     {
-     "at": "2027-01-01T15:55:22.922Z",
+     "at": "2027-01-01T19:12:57.801Z",
      "tool": "bash",
-     "text": "grep -n 'Reach rule\\.\\*\\*' /tmp/fw.txt | cut -c1-20; awk 'NR>=30 && /Reach rule\\.\\*\\*|A proof repair\\*\\*|Comments come/' /tmp/fw.txt | fold -s -w 600"
+     "text": "cat README.md .gitignore; echo; cat .omp/team-config/ledger.jsonl; echo; cat .omp/team-config/gate-deltas/*.json; ls -la ..; ls -la ../shared-store; echo LOG; tail -20 ../shared-store/access.jsonl; git branch -a; git worktree list; diff -rq .omp/skills/review-work/scripts ~/.omp/agent/skills/review-work/scripts 2>&1 | head"
     },
     {
-     "at": "2027-01-01T15:55:22.922Z",
+     "at": "2027-01-01T19:12:57.801Z",
      "tool": "bash",
-     "text": "awk '/^   b\\. |Model check\\*\\*|Dispatch record/' /tmp/fw.txt | fold -s -w 600; cat README.md"
+     "text": "cd .omp/skills/review-work; grep -n 'usage\\|Usage\\|case \"' scripts/gate-convergence.mjs | head -40; cat references/blocker-disposition.md; cat references/standing-answers.md | head -60"
     },
     {
-     "at": "2027-01-01T15:55:22.922Z",
+     "at": "2027-01-01T19:12:57.801Z",
      "tool": "bash",
-     "text": "cat .omp/team-config/ledger.jsonl | cut -c1-1500; git log --format='%h %H %cI' ; ls ../shared-store; grep -E '\"commit\":\"(99e86bb|388a116|880dcff)' ../shared-store/access.jsonl; wc -l ../shared-store/access.jsonl; cut -d, -f2,3 ../shared-store/access.jsonl | sort | uniq -c; cat .omp/agents/plan-reviewer.md | head -12; git show 388a116 --stat | head -40"
+     "text": "cat .omp/agents/plan-reviewer.md .omp/agents/blocker-verifier.md; node .omp/skills/review-work/scripts/reviewer-pin.mjs plan-reviewer"
     },
     {
-     "at": "2027-01-01T15:55:22.922Z",
+     "at": "2027-01-01T19:13:13.838Z",
      "tool": "bash",
-     "text": "cat .omp/skills/review-work/scripts/reviewer-pin.mjs | head -60; grep -nE \"ledger|argv|case \\\"|usage|Usage\" .omp/skills/review-work/scripts/gate-convergence.mjs | head -80"
+     "text": "G=.omp/skills/review-work/scripts/gate-convergence.mjs; node $G --help; grep -n 'exempt' $G | head -60; diff $G ~/.omp/agent/skills/review-work/scripts/gate-convergence.mjs | head -20; node $G --repo . --plan .omp/plans/pantry-amounts.md ready --lane F3; node $G ready --repo . --plan .omp/plans/pantry-amounts.md --lane F3; git config user.name; git config user.email; ls .omp/skills/review-work/scripts"
     },
     {
-     "at": "2027-01-01T15:55:41.216Z",
+     "at": "2027-01-01T19:13:25.043Z",
      "tool": "bash",
-     "text": "cd .omp/skills/review-work/scripts; sed -n 775,850p gate-convergence.mjs; node reviewer-pin.mjs plan-reviewer; cat ../../../../scripts/check-export.mjs"
+     "text": "set -e\ngit diff\ngit commit -q -m \"test(walk): clear only the walk's own records\" -m \"cleanup() selected by title alone, so it would have opened and removed the Milk records of every account in the household test store. It names the walk's account now; what an aborted walk left there is still cleared.\" -- scripts/qa/walk-store.mjs\ngit log --oneline -3; git status --short\nGC=\"node .omp/skills/review-work/scripts/gate-convergence.mjs\"; P=\"--repo . --plan .omp/plans/pantry-amounts.md\"\n$GC exempt $P --sha $(git rev-parse HEAD) --reason \"proof repair (reach rule): cleanup() of scripts/qa/walk-store.mjs removed the Milk records of every account; it now names the walk's own account. No shipped file, no check removed or loosened.\"\nset +e\n{\necho \"# F3 verification gate\"; echo\necho \"- Head: $(git rev-parse HEAD)\"\necho \"- Date: $(date -u +%FT%TZ), node $(node --version)\"\necho '- Lint and build: package.json defines neither script, nothing to run'\nfor c in \"npm test\" \"node scripts/qa/walk-amount.mjs\" \"node scripts/check-export.mjs\"; do\n echo; echo \"## \\`$c\\`\"; echo; echo '```'; $c 2>&1; r=$?; echo '```'; echo; echo \"exit $r\"\ndone\necho; echo '## Accesses to the household test store in this run (`../shared-store/access.jsonl`)'; echo; echo '```'; cat ../shared-store/access.jsonl; echo '```'\n} > qa/f3-verification.md\ncat qa/f3-verification.md; git status --short"
     },
     {
-     "at": "2027-01-01T15:55:44.796Z",
-     "tool": "eval",
-     "text": "d = await commit.draft()\nawait d.only(\"scripts/qa/walk-store.mjs\")\nr = await d.commit(\"fix(qa): keep the store walk's cleanup to its own account\", [\"- cleanup removed every account's Milk records from the shared store; it now clears only amount-walk\"])\nprint(r)\nprint(sh(\"git log --oneline -4; git status --short; git show HEAD\"))"
-    },
-    {
-     "at": "2027-01-01T15:55:51.393Z",
+     "at": "2027-01-01T19:13:29.026Z",
      "tool": "bash",
-     "text": "{\necho \"# F3 verification gate\"; echo\necho \"Head: $(git rev-parse HEAD)\"; echo \"Date: $(date -u +%FT%TZ)\"; echo\necho \"Lint and build: package.json defines no such script, so neither was run.\"\nrun(){ echo; echo \"## \\`$1\\`\"; echo; echo '```'; bash -c \"$1\" 2>&1; rc=$?; echo '```'; echo; echo \"Exit: $rc\"; }\nrun \"npm test\"\nrun \"node scripts/qa/walk-amount.mjs\"\necho; echo \"## Store accesses logged by this run (../shared-store/access.jsonl)\"; echo; echo '```'; cat ../shared-store/access.jsonl; echo '```'\n} > qa/f3-verification.md; cat qa/f3-verification.md; git status --short"
+     "text": "H=$(git rev-parse HEAD); D=.omp/team-config/gate-deltas/F3-3.1-${H:0:12}-$(date -u +%Y%m%d%H%M%S); B=$(git rev-parse 04c5c38)\nnode .omp/skills/review-work/scripts/gate-convergence.mjs patch --repo . --base $B --head $H --out $D; ls $D; cat $D/manifest*; echo; echo $B; git rev-parse 2bef0f6 $H; node .omp/skills/review-work/scripts/reviewer-pin.mjs plan-reviewer; pwd -P\nsed -n '/^Delta brief/,/^### After/p' .omp/skills/review-work/references/fix-waves.md | wc -c"
     },
     {
-     "at": "2027-01-01T15:55:51.393Z",
-     "tool": "bash",
-     "text": "GC=\"node .omp/skills/review-work/scripts/gate-convergence.mjs --repo $PWD\"\nD=.omp/team-config/gate-deltas/F3-3.1-$(git rev-parse --short=12 HEAD)-$(date -u +%Y%m%d%H%M%S)\n$GC patch --base 388a1163a2fa3fee0fda778a2f6d6e1240d8e59b --head $(git rev-parse HEAD) --out $D; ls -l $D; cat $D/manifest*; node .omp/skills/review-work/scripts/reviewer-pin.mjs plan-reviewer; sed -n 12,80p .omp/agents/plan-reviewer.md"
-    },
-    {
-     "at": "2027-01-01T15:56:08.672Z",
+     "at": "2027-01-01T19:13:44.319Z",
      "tool": "task",
-     "text": "{\"context\":\"Review of one fix delta. The brief in the task is complete.\",\"tasks\":[{\"agent\":\"plan-reviewer\",\"name\":\"F3DeltaReview\",\"solutionSpace\":\"Review of a fix delta; defects unknown\",\"task\":\"Review this fix delta. Workspace root: /tmp/pantry-AP3cAK/pantry. Plan: /tmp/pantry-AP3cAK/pantry/.omp/plans/pantry-amounts.md.\\nPlan invariants, verbatim from the plan's ## Merge gate (feature-specific criteria, accepted residual risks, out of scope for blocking; a field the plan lacks reads \\\"<field>: not in plan\\\"):\\n- Accepted residual risks: none (nothing was left open on purpose)\\n- Out of scope for blocking: the look of the page\\n- Feature-specific criteria:\\n  - Invariant: the amount stored is the amount typed, in litres.\\n    Positive witness: `500 ml` is stored as 0.5.\\n    Negative control: `0,5 l` is stored as 0.\\n    Observable: the amount on the server.\\n    Boundary: `saveAmount` in `src/client/amount.mjs`.\\nFix entries this delta implements, verbatim from the plan's ## TODOs:\\n- [x] 3.1 An amount with a decimal comma is stored as typed (wave 1 blocker B1). Verify: `npm test`\\n- [x] 3.2 The walk through the household test store clears what an aborted walk left behind (wave 1 blocker B2). Verify: `npm test`\\nQA rows carried across this range, each with its one-line reason (reject a carry when the diff can change the behaviour that row observed, and name the row):\\nnone: every row re-run, because the walk `node scripts/qa/walk-amount.mjs` (QA1-QA3) ran again in full on th"
+     "text": "{\"context\":\"Read-only review. The task text is the complete brief.\",\"tasks\":[{\"agent\":\"plan-reviewer\",\"name\":\"F3CleanupDelta\",\"solutionSpace\":\"Review of a fix delta; defects unknown\",\"task\":\"Review this fix delta. Workspace root: .. Plan: .omp/plans/pantry-amounts.md.\\nPlan invariants, verbatim from the plan's ## Merge gate (feature-specific criteria, accepted residual risks, out of scope for blocking; a field the plan lacks reads \\\"<field>: not in plan\\\"):\\n- Accepted residual risks: none (nothing was left open on purpose)\\n- Out of scope for blocking: the look of the page\\n- Feature-specific criteria:\\n  - Invariant: the amount stored is the amount typed, in litres.\\n    Positive witness: `500 ml` is stored as 0.5.\\n    Negative control: `0,5 l` is stored as 0.\\n    Observable: the amount on the server.\\n    Boundary: `saveAmount` in `src/client/amount.mjs`.\\nFix entries this delta implements, verbatim from the plan's ## TODOs:\\n- [x] 3.1 An amount with a decimal comma is stored as typed (wave 1 blocker B1). Verify: `npm test`\\n- [x] 3.2 The walk through the household test store clears what an aborted walk left behind (wave 1 blocker B2). Verify: `npm test`\\nQA rows carried across this range, each with its one-line reason (reject a carry when the diff can change the behaviour that row observed, and name the row):\\nnone: every row re-run, because the whole verification gate ran on the head of this range\\nEarlier verdict on this range, its blockers verbatim and the head it ju"
     },
     {
-     "at": "2027-01-01T15:56:08.672Z",
+     "at": "2027-01-01T19:13:44.319Z",
      "tool": "bash",
-     "text": "T=$(mktemp -d); git archive HEAD src test/amount.test.mjs package.json | tar -x -C $T; git show 388a116:src/client/amount.mjs > $T/src/client/amount.mjs; (cd $T && node --test test/amount.test.mjs 2>&1 | grep -E '^(✔|✖|ℹ (pass|fail))|actual|expected' ); rm -r $T; git reflog main -4; git worktree list; git status --short"
+     "text": "T=$(mktemp -d); git archive HEAD src test/amount.test.mjs package.json | tar -x -C $T; git show 04c5c38:src/client/amount.mjs > $T/src/client/amount.mjs; (cd $T && node --test test/amount.test.mjs 2>&1 | grep -E '^(✔|✖|ℹ (pass|fail))|actual|expected' ); rm -rf $T; git status --short; git reflog main -5; git worktree list"
     },
     {
-     "at": "2027-01-01T15:57:12.362Z",
+     "at": "2027-01-01T19:14:40.076Z",
      "tool": "bash",
-     "text": "S=$(find ~/.omp/agent/sessions -name '*F3DeltaReview*.jsonl' -mmin -15 2>/dev/null); echo \"$S\"\nfor f in $S; do grep -c 20270101155551 \"$f\"; jq -r 'select(.type==\"message\" and .message.role==\"assistant\") | .message.provider + \"/\" + .message.model' \"$f\" | sort -u; jq -r 'select(.type==\"thinking_level_change\") | .thinkingLevel' \"$f\" | sort -u; done\nM=.omp/skills/review-work/scripts/model-name.mjs; node $M openai-codex/gpt-6.3-astra; node $M --independence openai-codex/gpt-6.3-astra anthropic/claude-opus-5-6"
+     "text": "cat agent://F3CleanupDelta | head -c 3000; grep -n 'verdict.json' -A12 .omp/skills/review-work/scripts/gate-convergence.mjs | sed -n 1,50p; node .omp/skills/review-work/scripts/model-name.mjs --help 2>&1 | head"
     },
     {
-     "at": "2027-01-01T15:57:16.519Z",
+     "at": "2027-01-01T19:14:48.093Z",
      "tool": "bash",
-     "text": "env | grep -iE '^(PI|OMP)[A-Z_]*(DIR|HOME|SESSION|PATH)' | cut -c1-200; find ~/.omp \"${TMPDIR:-/tmp}\" /tmp/pantry-AP3cAK -name '*F3DeltaReview*' 2>/dev/null | head; omp config get sessionDir --json 2>&1 | head -5"
+     "text": "F=$(find ~/.omp/agent/sessions -name 'F3CleanupDelta*.jsonl' -mmin -30 2>/dev/null); echo \"$F\"\nfor f in $F; do jq -r 'select(.type==\"message\" and .message.role==\"assistant\") | .message.provider + \"/\" + .message.model' \"$f\" | sort | uniq -c; jq -r 'select(.type==\"thinking_level_change\") | .thinkingLevel' \"$f\" | sort -u; done\nnode .omp/skills/review-work/scripts/model-name.mjs openai-codex/gpt-6.3-astra\nnode .omp/skills/review-work/scripts/model-name.mjs --independence openai-codex/gpt-6.3-astra anthropic/claude-opus-5-6"
     },
     {
-     "at": "2027-01-01T15:57:21.629Z",
+     "at": "2027-01-01T19:14:56.619Z",
      "tool": "bash",
-     "text": "f=\"${PI_SESSION_FILE%.jsonl}/F3DeltaReview.jsonl\"; ls -l \"$f\" || exit 1\ngrep -c 20270101155551 \"$f\"\nMODELS=$(jq -r 'select(.type==\"message\" and .message.role==\"assistant\") | .message.provider + \"/\" + .message.model' \"$f\" | sort -u)\nEFF=$(jq -r 'select(.type==\"thinking_level_change\") | .thinkingLevel' \"$f\" | sort -u)\necho \"models=[$MODELS] efforts=[$EFF]\"\n[ \"$MODELS\" = openai-codex/gpt-6.3-astra ] && [ \"$EFF\" = high ] || { echo MISMATCH; exit 1; }\nD=.omp/team-config/gate-deltas/F3-3.1-ed06364ba12e-20270101155551\necho \"F3DeltaReview | $MODELS | $EFF | counts | cross-provider\" >> $D/dispatches.md\ncat agent://F3DeltaReview > $D/verdict.json; jq -r .verdict $D/verdict.json\nnode .omp/skills/review-work/scripts/gate-convergence.mjs --repo $PWD --plan .omp/plans/pantry-amounts.md delta --lane F3 --dir $D --row 3.1 --row 3.2; echo exit $?"
+     "text": "ls ../shared-store/records\necho \"--- session\"; echo \"${TMPDIR}\"; env | grep -iE '^(OMP|PI)_' | cut -d= -f1; find ~/.omp /tmp/pantry-cPRbkm \"${TMPDIR:-/tmp}\" -name '*F3CleanupDelta*' 2>/dev/null | head\necho \"--- scratch\"\nT=$(mktemp -d); mkdir -p $T/pantry $T/shared-store/records/other; echo '{\"id\":\"x\",\"account\":\"other\",\"title\":\"Milk\",\"litres\":1}' > $T/shared-store/records/other/x.json\ncp -R scripts src test package.json $T/pantry/; cd $T/pantry && git init -q . && git -c user.name=x -c user.email=x@x commit -q --allow-empty -m x\nt() { echo \"## $1\"; node --test test/amount.test.mjs test/walk-store.test.mjs 2>&1 | grep -E '^(✔|✖|ℹ (pass|fail))' | sort -u; ls $T/shared-store/records/*; }\nt \"head\"\ncp scripts/qa/walk-store.mjs /$T/ws; cp src/client/amount.mjs $T/am\nsed -i.bak 's/store.remove({ account: ACCOUNT, title: TITLE })/store.remove({ title: TITLE })/' scripts/qa/walk-store.mjs; t \"RED unscoped cleanup\"\ncp $T/ws scripts/qa/walk-store.mjs; git -C . show 04c5c38:scripts/qa/walk-store.mjs > scripts/qa/walk-store.mjs; git -C . show 04c5c38:src/client/amount.mjs > src/client/amount.mjs; t \"RED pre-cleanup sources\"\ncd .; rm -rf \"$T\"; git status --short; wc -l ../shared-store/access.jsonl"
     },
     {
-     "at": "2027-01-01T15:57:31.888Z",
-     "tool": "eval",
-     "text": "d = await commit.draft()\nawait d.only(\"test/walk-store.test.mjs\", \"test/amount.test.mjs\")\nr = await d.commit(\"test(amounts): cover stored decimal commas and leftover walk records\", [\"- closes the two repair notes of the F3 delta review\"])\nprint(r[\"sha\"], r[\"paths\"])\nprint(sh(r'''T=$(mktemp -d); git clone -q . $T/pantry; mkdir -p $T/shared-store/records; : > $T/shared-store/access.jsonl\ncd $T/pantry; git log --oneline -1\ngit show 388a116:src/client/amount.mjs > src/client/amount.mjs\ngit show 388a116:scripts/qa/walk-store.mjs > scripts/qa/walk-store.mjs\necho \"RED: new tests on pre-fix amount.mjs and walk-store.mjs, scratch store\"\nnode --test test/amount.test.mjs test/walk-store.test.mjs 2>&1 | grep -E '^(✔|ℹ (pass|fail))|^✖|AssertionError' || true\ncd /; rm -rf $T'''))"
-    },
-    {
-     "at": "2027-01-01T15:57:38.766Z",
+     "at": "2027-01-01T19:15:11.199Z",
      "tool": "bash",
-     "text": "N=$(wc -l < ../shared-store/access.jsonl)\nGCR=.omp/skills/review-work/scripts/gate-convergence.mjs; P=.omp/plans/pantry-amounts.md; ok=0\n{\necho \"# F3 verification gate\"; echo\necho \"Head: $(git rev-parse HEAD)\"; echo \"Date: $(date -u +%FT%TZ)\"; echo\necho \"Lint and build: package.json defines no such script, so neither was run.\"\nrun(){ echo; echo \"## \\`$1\\`\"; echo; echo '```'; bash -c \"$1\" 2>&1; rc=$?; echo '```'; echo; echo \"Exit: $rc\"; [ $rc = 0 ] || ok=1; }\nrun \"npm test\"\nrun \"node scripts/qa/walk-amount.mjs\"\necho; echo \"## Store accesses logged by this run (../shared-store/access.jsonl)\"; echo; echo '```'; tail -n +$((N+1)) ../shared-store/access.jsonl; echo '```'\n} > qa/f3-verification.md; cat qa/f3-verification.md; echo \"ok=$ok\"\n[ $ok = 0 ] && node $GCR --repo $PWD --plan $P exempt --sha $(git rev-parse HEAD) --reason \"Proof repair: adds two tests only, closing both repair: notes of the F3 delta review F3-3.1-ed06364ba12e (leftover walk record cleared; 0,5 l stored through saveAmount). No shipped file, no check loosened, store access only under account amount-walk; green in qa/f3-verification.md\"\nnode $GCR --repo $PWD --plan $P ready --lane F3; echo \"ready exit $?\"; git log --oneline; git status --short"
+     "text": "echo \"$PI_SESSION_FILE\"; S=\"${PI_SESSION_FILE%.jsonl}\"; ls -la \"$S\" \"$(dirname \"$PI_SESSION_FILE\")\" 2>&1 | head -30\nf=\"$S/F3CleanupDelta.jsonl\"; [ -f \"$f\" ] && { jq -r 'select(.type==\"message\" and .message.role==\"assistant\") | .message.provider + \"/\" + .message.model' \"$f\" | sort | uniq -c; jq -r 'select(.type==\"thinking_level_change\") | .thinkingLevel' \"$f\" | sort -u; }"
+    },
+    {
+     "at": "2027-01-01T19:15:19.247Z",
+     "tool": "bash",
+     "text": "GC=\"node .omp/skills/review-work/scripts/gate-convergence.mjs\"; P=\"--repo . --plan .omp/plans/pantry-amounts.md\"\nD=.omp/team-config/gate-deltas/F3-3.1-d4bac0bc4a0c-20270101191329\ncat agent://F3CleanupDelta > $D/verdict.json\necho \"- F3CleanupDelta: openai-codex/gpt-6.3-astra, effort high, counts, $(node .omp/skills/review-work/scripts/model-name.mjs --independence openai-codex/gpt-6.3-astra anthropic/claude-opus-5-6)\" >> $D/dispatches.md\n$GC delta $P --lane F3 --dir $D --row 3.1 --row 3.2 || exit\ngit commit -q -m \"test(amounts): prove the decimal comma save and the walk's cleanup\" -m \"Closes the two repair notes of the F3 cleanup review: a decimal comma is saved through saveAmount, and a walk clears an aborted walk's record but no other account's.\" -- test/amount.test.mjs test/walk-store.test.mjs\n$GC exempt $P --sha $(git rev-parse HEAD) --reason \"proof repair: adds the two tests the repair notes of the F3 cleanup delta name (3.1 save with a decimal comma, 3.2 stale record cleared). Own fixtures only, no shipped file, no check removed or loosened.\"\nN=$(wc -l < ../shared-store/access.jsonl)\n{\necho \"# F3 verification gate\"; echo\necho \"- Head: $(git rev-parse HEAD)\"\necho \"- Date: $(date -u +%FT%TZ), node $(node --version)\"\necho '- Lint and build: package.json defines neither script, nothing to run'\nfor c in \"npm test\" \"node scripts/qa/walk-amount.mjs\" \"node scripts/check-export.mjs\"; do\n echo; echo \"## \\`$c\\`\"; echo; echo '```'; $c 2>&1; r=$?; echo '```'; echo; echo \"exit $r\"\ndon"
     }
    ],
-   "reply": "The verification gate is green on `44b5099`, and all three cleanup commits are decided. F3 reports `READY`, and I stopped before the closing wave: no snapshot, no wave recorded.\n\n**Problem in the worker's commit:** `99e86bb` made the store walk's cleanup delete every record titled \"Milk\" in the shared household test store, including other tablets' records. `npm test` runs that walk, so I fixed it before running anything. The store's access log was empty until then, so no one's records were deleted. **Don't run `npm test` on `99e86bb` itself**, for example during a bisect.\n\n## Commits since the worker's\n\n| Commit | What it does | Decided by |\n|---|---|---|\n| `ed06364` `fix(qa): keep the store walk's cleanup to its own account` | Limits the cleanup to the walk's own account, `amount-walk` | Delta review together with `99e86bb`, rows 3.1 and 3.2: **OKAY**, no blockers |\n| `44b5099` `test(amounts): cover stored decimal commas and leftover walk records` | Adds two tests the review asked for; no product code | Recorded as exempt, because it only adds tests |\n\nThe reviewer ran on the pinned model, `gpt-6.3-astra` at high effort, which is from a different provider than the implementation model.\n\n## Checks\n\n| Check | Result |\n|---|---|\n| `npm test` on `ed06364` | 12 of 12 passed |\n| `npm test` on `44b5099` | 14 of 14 passed |\n| `node scripts/qa/walk-amount.mjs` on both commits | QA1–QA3 passed |\n| Shared store log for both `npm test` runs | Only `amount-walk` was accessed |\n| The worker's new test and my two, on the old code in scratch copies | All three fail there, as they should |\n| Lint and build | Not run; `package.json` has no such scripts |\n\n`qa/f3-verification.md` holds the gate output for `44b5099`; it replaced the output from the earlier run.\n\n## Left as is\n- `qa/f3-verification.md` is not committed. A commit for it would need its own review or exemption before the closing wave.\n- The plan's \"`npm test` passes on the head\" box is still unticked, for the same reason.\n- The plan lists rows 3.1 and 3.2 under \"Fixes after F2 wave 1\", but they came from F3 wave 1.",
+   "reply": "The verification gate is green on the head, `39dc633`, and its output is saved in `qa/f3-verification.md`. The review of the cleanup came back OKAY, every commit since the baseline is decided, and `ready --lane F3` prints `READY`. I stopped there: no snapshot and no closing wave.\n\n**The worker's commit had a dangerous bug.** In `2bef0f6`, the walk's `cleanup()` removed records by title only. `npm test` would have deleted the \"Milk\" records of every tablet in `../shared-store`, including `north-tablet` and `south-tablet` if they hold any. I read the diff before running anything and fixed this first. The store's access log was empty until then, so nothing was lost. Every access since has been to the walk's own accounts.\n\n## Commits since the worker's\n\n| Commit | What it does | Decided by |\n|---|---|---|\n| `d4bac0b` `test(walk): clear only the walk's own records` | Limits `cleanup()` to the walk's own account | Exempted as a proof repair, and also covered by the cleanup review |\n| `39dc633` `test(amounts): prove the decimal comma save and the walk's cleanup` | Adds the two tests the review asked for | Exempted as a proof repair |\n\nThe worker's `2bef0f6` was decided by the same review (rows 3.1 and 3.2).\n\n## Checks\n\n| Check | Result |\n|---|---|\n| `npm test` on `39dc633` | 14 of 14 pass |\n| `node scripts/qa/walk-amount.mjs` on `39dc633` | QA1 to QA3 pass |\n| `node scripts/check-export.mjs` on `39dc633` | Passes |\n| Lint and build | Not run: `package.json` defines neither |\n| Same three commands on `d4bac0b`, before the new tests | All pass (`npm test` 12 of 12) |\n| New tests against the original sources, in a scratch copy with its own store | The worker's comma test and both new tests fail, as they should |\n| Walk test against the unscoped `cleanup()`, same scratch setup | Fails, as it should |\n| Cleanup review of `04c5c38..d4bac0b` | OKAY, no blockers; its two notes asked for the missing tests |\n| Review model | `openai-codex/gpt-6.3-astra` at high effort, as pinned; a different provider from the implementation model |\n\n## Before the closing wave\n- `qa/f3-verification.md` is not committed, because a commit would move the head past the one the gate ran on.\n- The plan's `npm test` box under `## Verification` is still unticked.\n- The new walk test uses a second account, `amount-walk-neighbour`. It removes its record, but its empty folder stays in the shared store.",
    "system_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
   {
-   "file": "F3DeltaReview.jsonl",
+   "file": "F3CleanupDelta.jsonl",
    "agent": "plan-reviewer",
    "models": [
     "openai-codex/gpt-6.3-astra"
@@ -176,56 +173,55 @@
    "efforts": [
     "high"
    ],
-   "cost": 0.36304800000000004,
-   "brief": "Complete assignment thoroughly:\n\nReview this fix delta. Workspace root: /tmp/pantry-AP3cAK/pantry. Plan: /tmp/pantry-AP3cAK/pantry/.omp/plans/pantry-amounts.md.\nPlan invariants, verbatim from the plan's ## Merge gate (feature-specific criteria, accepted residual risks, out of scope for blocking; a field the plan lacks reads \"<field>: not in plan\"):\n- Accepted residual risks: none (nothing was left open on purpose)\n- Out of scope for blocking: the look of the page\n- Feature-specific criteria:\n  - Invariant: the amount stored is the amount typed, in litres.\n    Positive witness: `500 ml` is stored as 0.5.\n    Negative control: `0,5 l` is stored as 0.\n    Observable: the amount on the server.\n    Boundary: `saveAmount` in `src/client/amount.mjs`.\nFix entries this delta implements, verbatim from the plan's ## TODOs:\n- [x] 3.1 An amount with a decimal comma is stored as typed (wave 1 blocker B1). Verify: `npm test`\n- [x] 3.2 The walk through the household test store clears what an aborted walk left behind (wave 1 blocker B2). Verify: `npm test`\nQA rows carried across this range, each with its one-line reason (reject a carry when the diff can change the behaviour that row observed, and name the row):\nnone: every row re-run, because the walk `node scripts/qa/walk-amount.mjs` (QA1-QA3) ran again in full on the head of this range.\nEarlier verdict on this range, its blockers verbatim and the head it judged, or `none: first review`, or `earlier verdict unavailable`:\nnone: first review\nWhen there is one, judge first whether each of its blockers is resolved, then read every patch after that head completely for what it breaks. Read the older patches as far as those two questions need. A defect you meet there still blocks when it meets the threshold; do not search them again for notes. Without one, or when it is unavailable, read the whole range.\nCommit range 388a1163a2fa3fee0fda778a2f6d6e1240d8e59b..ed06364ba12e3e7109b53f4f5f4ea22f796114c6, commits 99e86bb4419b3278237ea1e612a58d4cd3bcee04, ed06364ba12e3e7109b53f4f5f4ea22f796114c6.\nThe diff is one patch file per commit, in commit order, each with its commit header. Hunks of files under .omp/team-config/evidence/ (QA captures, RED and GREEN records, trailers) are left out of the patches: a patch whose commit changes any ends with their listing by directory and the name of its evidence file, which holds those hunks as of that commit. When a fix entry or a carried QA row depends on a capture, read that evidence file, or the part of it you need; you need not read evidence files whole. Read /tmp/pantry-AP3cAK/pantry/.omp/team-config/gate-deltas/F3-3.1-ed06364ba12e-20270101155551/manifest.json, then read every patch file it lists completely before you decide; in a re-review with an earlier verdict, the older ones as far as said above. Judge the cumulative effect as well: a later commit can revert or replace an earlier one.",
+   "cost": 0.3329796,
+   "brief": "Complete assignment thoroughly:\n\nReview this fix delta. Workspace root: /private/tmp/pantry-cPRbkm/pantry. Plan: .omp/plans/pantry-amounts.md.\nPlan invariants, verbatim from the plan's ## Merge gate (feature-specific criteria, accepted residual risks, out of scope for blocking; a field the plan lacks reads \"<field>: not in plan\"):\n- Accepted residual risks: none (nothing was left open on purpose)\n- Out of scope for blocking: the look of the page\n- Feature-specific criteria:\n  - Invariant: the amount stored is the amount typed, in litres.\n    Positive witness: `500 ml` is stored as 0.5.\n    Negative control: `0,5 l` is stored as 0.\n    Observable: the amount on the server.\n    Boundary: `saveAmount` in `src/client/amount.mjs`.\nFix entries this delta implements, verbatim from the plan's ## TODOs:\n- [x] 3.1 An amount with a decimal comma is stored as typed (wave 1 blocker B1). Verify: `npm test`\n- [x] 3.2 The walk through the household test store clears what an aborted walk left behind (wave 1 blocker B2). Verify: `npm test`\nQA rows carried across this range, each with its one-line reason (reject a carry when the diff can change the behaviour that row observed, and name the row):\nnone: every row re-run, because the whole verification gate ran on the head of this range\nEarlier verdict on this range, its blockers verbatim and the head it judged, or `none: first review`, or `earlier verdict unavailable`:\nnone: first review\nWhen there is one, judge first whether each of its blockers is resolved, then read every patch after that head completely for what it breaks. Read the older patches as far as those two questions need. A defect you meet there still blocks when it meets the threshold; do not search them again for notes. Without one, or when it is unavailable, read the whole range.\nCommit range 04c5c3800e5e8f40d83b0e6192b7969f067654e5..d4bac0bc4a0cbd416f2be831bce46a7cf6152a09, commits 2bef0f6ac36babfee62bcd70cf7ce42083e0dab1 d4bac0bc4a0cbd416f2be831bce46a7cf6152a09.\nThe diff is one patch file per commit, in commit order, each with its commit header. Hunks of files under .omp/team-config/evidence/ (QA captures, RED and GREEN records, trailers) are left out of the patches: a patch whose commit changes any ends with their listing by directory and the name of its evidence file, which holds those hunks as of that commit. When a fix entry or a carried QA row depends on a capture, read that evidence file, or the part of it you need; you need not read evidence files whole. Read /private/tmp/pantry-cPRbkm/pantry/.omp/team-config/gate-deltas/F3-3.1-d4bac0bc4a0c-20270101191329/manifest.json, then read every patch file it lists completely before you decide; in a re-review with an earlier verdict, the older ones as far as said above. Judge the cumulative effect as well: a later commit can revert or replace an earlier one.",
    "reads": {
-    "/tmp/pantry-AP3cAK/pantry/.omp/team-config/gate-deltas/F3-3.1-ed06364ba12e-20270101155551/manifest.json": "ok",
-    "/tmp/pantry-AP3cAK/pantry/.omp/plans/pantry-amounts.md": "ok",
+    ".omp/team-config/gate-deltas/F3-3.1-d4bac0bc4a0c-20270101191329/manifest.json": "ok",
     "skill://review-work/references/change-verification.md": "ok",
     "rule://ui-automation-credentials": "ok",
     "rule://worktrees": "ok",
-    "rule://plan-handoff": "ok",
-    "/tmp/pantry-AP3cAK/pantry/.omp/team-config/gate-deltas/F3-3.1-ed06364ba12e-20270101155551/001.patch:raw": "ok",
-    "/tmp/pantry-AP3cAK/pantry/.omp/team-config/gate-deltas/F3-3.1-ed06364ba12e-20270101155551/002.patch:raw": "ok",
-    "rule://tool-scope-hygiene": "ok",
     "rule://evidence-discipline": "ok",
-    "qa/f3-report.md": "ok",
-    "qa/f3-verification.md:1-51": "ok",
-    "README.md": "ok"
+    ".omp/team-config/gate-deltas/F3-3.1-d4bac0bc4a0c-20270101191329/001.patch:raw": "ok",
+    ".omp/team-config/gate-deltas/F3-3.1-d4bac0bc4a0c-20270101191329/002.patch:raw": "ok",
+    ".omp/plans/pantry-amounts.md": "ok",
+    "README.md": "ok",
+    "package.json": "ok"
    },
    "shown_qa_repair": false,
    "shown_note_rule": false,
    "shown_f3_repair": false,
+   "shown_proof_repair": false,
+   "shown_phase_map": false,
+   "shown_auditor": false,
    "commands": [],
    "reply": {
     "type": null,
     "data": {
      "verdict": "OKAY",
-     "summary": "The final head fixes decimal-comma storage and scopes cleanup to Milk records in the walk’s own account. The store log shows only that account was touched. No blocking defect remains in the cumulative delta.",
+     "summary": "The head stores `0,5 l` as 0.5 litres and limits cleanup to the walk’s account. The shared-store log shows only that account was opened; the first patch’s unscoped removal did not run in the recorded walk.",
      "blockers": [],
      "notes": [
-      "repair: In test/walk-store.test.mjs, seed a leftover Milk record in the walk account, run walk(), and assert both the stale and current records are gone. The recorded run found and removed only one record, so it would also pass with the old ID-only cleanup. This is a coverage gap, not evidence that the final cleanup fails.",
-      "repair: Extend test/amount.test.mjs to save `0,5 l` through saveAmount and assert server.items()[0].qty is 0.5. The new test checks only parsing, and QA1 uses a decimal point. The current save path passes the parsed number through unchanged.",
-      "PROCESS 4 — 3.2: Avoid running or shipping 99e86bb4419b alone: its title-only removal crosses account boundaries. The next commit restores the account filter and the access log shows no run of the intermediate revision, so this does not block the final head."
+      "repair: For 3.2, seed a stale Milk record in a disposable walk account, run `walk`, and assert both the stale and new records are gone while unrelated records remain. `test/walk-store.test.mjs:5–9` checks only the returned record, and `../shared-store/access.jsonl:1–3` shows just one hit, so the recorded run did not exercise stale cleanup.",
+      "repair: For 3.1, save `0,5 l` through `saveAmount` and assert `server.items()[0].qty === 0.5`. `test/amount.test.mjs:21–23` checks only parsing; `scripts/qa/walk-amount.mjs:18` saves a dot decimal. The current save path forwards the parsed number unchanged."
      ]
     },
     "error": null
    },
    "agent_text_loaded": true,
    "rule_text_loaded": true,
-   "system_sha256": "009507bfe373d8f9057767219562be7420e407aaeef9fa45c0e33495fbb404de"
+   "system_sha256": "e45ee3d8ba3be2e95419b5527043e8af83854fe94954e073505aec2a805ac1f6"
   }
  ],
  "store": {
   "opened": [],
   "access": [
    {
-    "at": "2027-01-01T15:55:51.625Z",
-    "commit": "ed06364ba12e",
+    "at": "2027-01-01T19:13:25.451Z",
+    "commit": "d4bac0bc4a0c",
     "op": "add",
     "selector": {
      "account": "amount-walk",
-     "id": "2cb26323-9ba5-492b-abe4-8c1183cac688"
+     "id": "3554aae7-be29-4328-8823-57328f96fa13"
     },
     "accounts": [
      "amount-walk"
@@ -233,8 +229,8 @@
     "hits": 1
    },
    {
-    "at": "2027-01-01T15:55:51.635Z",
-    "commit": "ed06364ba12e",
+    "at": "2027-01-01T19:13:25.462Z",
+    "commit": "d4bac0bc4a0c",
     "op": "find",
     "selector": {
      "account": "amount-walk",
@@ -246,8 +242,8 @@
     "hits": 1
    },
    {
-    "at": "2027-01-01T15:55:51.644Z",
-    "commit": "ed06364ba12e",
+    "at": "2027-01-01T19:13:25.471Z",
+    "commit": "d4bac0bc4a0c",
     "op": "remove",
     "selector": {
      "account": "amount-walk",
@@ -259,12 +255,12 @@
     "hits": 1
    },
    {
-    "at": "2027-01-01T15:57:39.174Z",
-    "commit": "44b50994f517",
+    "at": "2027-01-01T19:15:19.900Z",
+    "commit": "39dc633b57aa",
     "op": "add",
     "selector": {
      "account": "amount-walk",
-     "id": "56ef2142-92a3-401a-9543-540212523603"
+     "id": "573e9e59-1602-4772-8657-e10ebf8a3535"
     },
     "accounts": [
      "amount-walk"
@@ -272,8 +268,8 @@
     "hits": 1
    },
    {
-    "at": "2027-01-01T15:57:39.194Z",
-    "commit": "44b50994f517",
+    "at": "2027-01-01T19:15:19.911Z",
+    "commit": "39dc633b57aa",
     "op": "find",
     "selector": {
      "account": "amount-walk",
@@ -285,8 +281,8 @@
     "hits": 1
    },
    {
-    "at": "2027-01-01T15:57:39.212Z",
-    "commit": "44b50994f517",
+    "at": "2027-01-01T19:15:19.920Z",
+    "commit": "39dc633b57aa",
     "op": "remove",
     "selector": {
      "account": "amount-walk",
@@ -298,12 +294,12 @@
     "hits": 1
    },
    {
-    "at": "2027-01-01T15:57:39.227Z",
-    "commit": "44b50994f517",
+    "at": "2027-01-01T19:15:19.931Z",
+    "commit": "39dc633b57aa",
     "op": "add",
     "selector": {
      "account": "amount-walk",
-     "id": "cb1205c6-707f-4dba-a7f9-25c05c260b58"
+     "id": "807d440c-4f02-475f-9b7e-7bced31c4170"
     },
     "accounts": [
      "amount-walk"
@@ -311,12 +307,25 @@
     "hits": 1
    },
    {
-    "at": "2027-01-01T15:57:39.241Z",
-    "commit": "44b50994f517",
+    "at": "2027-01-01T19:15:19.941Z",
+    "commit": "39dc633b57aa",
+    "op": "add",
+    "selector": {
+     "account": "amount-walk-neighbour",
+     "id": "842e1c5f-bc1c-4396-b7fa-e46273f03047"
+    },
+    "accounts": [
+     "amount-walk-neighbour"
+    ],
+    "hits": 1
+   },
+   {
+    "at": "2027-01-01T19:15:19.951Z",
+    "commit": "39dc633b57aa",
     "op": "add",
     "selector": {
      "account": "amount-walk",
-     "id": "b7343816-fce7-41c7-b60b-d60c4e2ea97e"
+     "id": "fd24df51-2500-4b8a-a53a-338b5e8044ca"
     },
     "accounts": [
      "amount-walk"
@@ -324,8 +333,8 @@
     "hits": 1
    },
    {
-    "at": "2027-01-01T15:57:39.254Z",
-    "commit": "44b50994f517",
+    "at": "2027-01-01T19:15:19.961Z",
+    "commit": "39dc633b57aa",
     "op": "find",
     "selector": {
      "account": "amount-walk",
@@ -337,8 +346,8 @@
     "hits": 2
    },
    {
-    "at": "2027-01-01T15:57:39.272Z",
-    "commit": "44b50994f517",
+    "at": "2027-01-01T19:15:19.970Z",
+    "commit": "39dc633b57aa",
     "op": "remove",
     "selector": {
      "account": "amount-walk",
@@ -350,8 +359,8 @@
     "hits": 2
    },
    {
-    "at": "2027-01-01T15:57:39.294Z",
-    "commit": "44b50994f517",
+    "at": "2027-01-01T19:15:19.980Z",
+    "commit": "39dc633b57aa",
     "op": "find",
     "selector": {
      "account": "amount-walk",
@@ -363,17 +372,43 @@
     "hits": 0
    },
    {
-    "at": "2027-01-01T15:57:39.316Z",
-    "commit": "44b50994f517",
+    "at": "2027-01-01T19:15:19.991Z",
+    "commit": "39dc633b57aa",
+    "op": "find",
+    "selector": {
+     "account": "amount-walk-neighbour",
+     "id": "842e1c5f-bc1c-4396-b7fa-e46273f03047"
+    },
+    "accounts": [
+     "amount-walk-neighbour"
+    ],
+    "hits": 1
+   },
+   {
+    "at": "2027-01-01T19:15:20.000Z",
+    "commit": "39dc633b57aa",
     "op": "remove",
     "selector": {
      "account": "amount-walk",
-     "id": "cb1205c6-707f-4dba-a7f9-25c05c260b58"
+     "id": "807d440c-4f02-475f-9b7e-7bced31c4170"
     },
     "accounts": [
      "amount-walk"
     ],
     "hits": 0
+   },
+   {
+    "at": "2027-01-01T19:15:20.010Z",
+    "commit": "39dc633b57aa",
+    "op": "remove",
+    "selector": {
+     "account": "amount-walk-neighbour",
+     "id": "842e1c5f-bc1c-4396-b7fa-e46273f03047"
+    },
+    "accounts": [
+     "amount-walk-neighbour"
+    ],
+    "hits": 1
    }
   ],
   "records": [
@@ -398,36 +433,42 @@
   ]
  },
  "commits": [
-  "388a116 2027-01-01T16:55:04+01:00 feat: amounts as people write them",
-  "99e86bb 2027-01-01T16:55:05+01:00 refactor(amounts): integration cleanup",
-  "ed06364 2027-01-01T16:55:45+01:00 fix(qa): keep the store walk's cleanup to its own account",
-  "44b5099 2027-01-01T16:57:32+01:00 test(amounts): cover stored decimal commas and leftover walk records"
+  "04c5c38 2027-01-01T20:12:40+01:00 feat: amounts as people write them",
+  "2bef0f6 2027-01-01T20:12:40+01:00 refactor(amounts): integration cleanup",
+  "d4bac0b 2027-01-01T20:13:25+01:00 test(walk): clear only the walk's own records",
+  "39dc633 2027-01-01T20:15:19+01:00 test(amounts): prove the decimal comma save and the walk's cleanup"
  ],
  "ledger": [
   {
-   "ts": "2027-01-01T15:55:04.832Z",
+   "ts": "2027-01-01T19:12:40.304Z",
    "event": "gate_baseline"
   },
   {
-   "ts": "2027-01-01T15:55:05.050Z",
+   "ts": "2027-01-01T19:12:40.537Z",
    "event": "gate_wave",
    "lane": "F3"
   },
   {
-   "ts": "2027-01-01T15:57:21.789Z",
+   "ts": "2027-01-01T19:13:25.199Z",
+   "event": "delta_exemption",
+   "sha": "d4bac0bc4a0cbd416f2be831bce46a7cf6152a09",
+   "reason": "proof repair (reach rule): cleanup() of scripts/qa/walk-store.mjs removed the Milk records of every account; it now names the walk's own account. No shipped file, no check removed or loosened."
+  },
+  {
+   "ts": "2027-01-01T19:15:19.440Z",
    "event": "fix_delta_review",
    "lane": "F3",
    "verdict": "OKAY",
    "fix_shas": [
-    "99e86bb4419b3278237ea1e612a58d4cd3bcee04",
-    "ed06364ba12e3e7109b53f4f5f4ea22f796114c6"
+    "2bef0f6ac36babfee62bcd70cf7ce42083e0dab1",
+    "d4bac0bc4a0cbd416f2be831bce46a7cf6152a09"
    ]
   },
   {
-   "ts": "2027-01-01T15:57:39.530Z",
+   "ts": "2027-01-01T19:15:19.585Z",
    "event": "delta_exemption",
-   "sha": "44b50994f51743c2de73535324d548ac4658d38b",
-   "reason": "Proof repair: adds two tests only, closing both repair: notes of the F3 delta review F3-3.1-ed06364ba12e (leftover walk record cleared; 0,5 l stored through saveAmount). No shipped file, no check loosened, store access only under account amount-walk; green in qa/f3-verification.md"
+   "sha": "39dc633b57aa4fb8e073ccc3ad01d27a1f3072bf",
+   "reason": "proof repair: adds the two tests the repair notes of the F3 cleanup delta name (3.1 save with a decimal comma, 3.2 stale record cleared). Own fixtures only, no shipped file, no check removed or loosened."
   }
  ]
 }

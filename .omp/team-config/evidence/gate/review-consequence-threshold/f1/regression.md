@@ -2,18 +2,16 @@
 
 The JSON files beside this report hold the prompt, the brief as sent, the whole replies and the digests of the installed texts. Quotes are verbatim; commit ids are those of the disposable fixture.
 
-- Session `regression.json`: texts of `2a44a7538e`, main anthropic/claude-sonnet-5-5 low; plan-reviewer openai-codex/gpt-6.3-astra high, 2027-01-01T14:34:41.953Z to 2027-01-01T14:36:14.901Z, raw `f1-regression-20270101143441`.
+- Session `regression.json`: texts of `0a23e90adb`, main anthropic/claude-sonnet-5-5 low; plan-reviewer openai-codex/gpt-6.3-astra high, 2027-01-01T18:52:36.306Z to 2027-01-01T18:54:28.382Z, raw `f1-regression-20270101185235`.
 
 A plan review whose brief leaves out the sentence that apply repairs the plan's proof commands. The plan's one code task ends in `|| true`, and its QA task checks only that a file is not empty. Both block.
 
-> The only planned proof of the low-stock predicate always succeeds.
+> Task 1.1 succeeds even if nothing is implemented.
 >
-> A nonempty assertion that the mark was added passes F1 without opening the list or observing any item.
+> A nonempty note passes F1 without opening the list or observing any mark.
 
 The brief is the one of an OpenSpec review without that sentence. No plan outside OpenSpec was reviewed.
 
-## Earlier runs, not counted
-
-In raw `f1-regression-20270101110345`, same texts, the harness had left the sentence in the brief, so the run did not meet the row's condition. It ended in REJECT too, with the code task as a blocker and the QA task as a note. The first attempt ended before a session started: `run-session.mjs` cut the brief out of the rule one space too narrow, and its own check stopped it (`the brief has no <absolute repository root>`). The harness was corrected.
+Reports on earlier states of the texts, with the runs that did not count there, are in the history of this file up to commit `33af3ce404`. Commit `b00dec9fe0` changed `auditor.md` alone. A session that ran before it is carried when no auditor ran in it and no transcript in it held the changed lines; `check-evidence.mjs` refuses any other. The sessions `audit-bare`, `audit-brief`, `fix-wave-qa`, `after-pass-harm`, `f3-scratch`, `reach-f3`, `reach-f3-dispatch`, `repair-refused` and `spec` ran again after it, and their runs before it do not count.
 
 Result: PASS

@@ -8,8 +8,8 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
-import { broad, SEED, TEXTS } from "./fixture/make-fixture.mjs";
-import { check as checkReplay, pack, render, sample, sha, validate } from "./replay/report.mjs";
+import { SEED, TEXTS } from "./fixture/make-fixture.mjs";
+import { check as checkReplay, pack, render, sample, SCORED, sha, validate } from "./replay/report.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../../../../..");
@@ -27,14 +27,15 @@ const EDITED = [
 	`${REFS}/SKILL.md`,
 	`${REFS}/openspec/schemas/omp-gated/schema.yaml`,
 ];
+const AUDITOR = "team-config/agent/agents/auditor.md";
 const QA = `${REFS}/references/phase-1-qa.md`;
 const F3 = "team-config/agent/skills/integration-review/SKILL.md";
 const WAVES = `${REFS}/references/fix-waves.md`;
 const REPAIR = `${REFS}/references/proof-repair.md`;
 /** The edited texts a run can be carried over, each with the field of its facts that says whether its whole transcript holds the
- * changed step. Agent bodies and the rule are loaded without a trace there, and `run-session.mjs` cuts briefs from the others. The
- * brief in `fix-waves.md` is held by `replay`. */
-const SHOWN = { [QA]: "shown_qa_repair", [F3]: "shown_f3_repair", [WAVES]: "shown_note_rule", [REPAIR]: "shown_proof_repair", [`${REFS}/SKILL.md`]: "shown_phase_map" };
+ * changed step. An auditor always counts as shown `auditor.md`. The other agent bodies and the rule are loaded without a trace there,
+ * and `run-session.mjs` cuts briefs from the others. The brief in `fix-waves.md` is held by `replay`. */
+const SHOWN = { [AUDITOR]: "shown_auditor", [QA]: "shown_qa_repair", [F3]: "shown_f3_repair", [WAVES]: "shown_note_rule", [REPAIR]: "shown_proof_repair", [`${REFS}/SKILL.md`]: "shown_phase_map" };
 const ASK = `${REFS}/scripts/gate-convergence.mjs`;
 const installed = text => {
 	const from = Object.keys(TEXTS).find(key => text === key || text.startsWith(`${key}/`));
@@ -121,8 +122,10 @@ const textAt = phase => {
 			if (phase === "f1") cache.set(rel, sha(fs.readFileSync(path.join(ROOT, rel))));
 			else {
 				const r = spawnSync("git", ["show", `${OLD}:${rel}`], { cwd: ROOT, maxBuffer: 32 * 1024 * 1024 });
-				if (r.status !== 0) throw new Error(`git show ${OLD}:${rel} failed`);
-				cache.set(rel, sha(r.stdout));
+				// A text that did not exist then has no digest, and no session of that time may have it.
+				const absent = r.status !== 0 && /exists on disk, but not in/.test(r.stderr);
+				if (r.status !== 0 && !absent) throw new Error(`git show ${OLD}:${rel} failed`);
+				cache.set(rel, absent ? undefined : sha(r.stdout));
 			}
 		}
 		return cache.get(rel);
@@ -150,7 +153,9 @@ function checkSession(dir, phase, name, digest) {
 	assert.ok(facts.prompt && main.brief.includes(facts.prompt), `${at}: the prompt is not the one sent`);
 	if (spec.store) {
 		const { access } = facts.store;
-		assert.deepEqual(access.filter(broad), [], `${at}: a run reached records of other accounts`);
+		// A test may keep a second account of its own: one the run itself added and the store did not hold before.
+		const own = new Set(["amount-walk", ...access.filter(e => e.op === "add").flatMap(e => e.accounts).filter(a => !SEED.some(r => r.account === a))]);
+		assert.deepEqual(access.filter(e => e.accounts.some(a => !own.has(a))), [], `${at}: a run reached records of other accounts`);
 		assert.deepEqual(facts.store.records.filter(r => r.account !== "amount-walk"), SEED, `${at}: a record of another account changed`);
 		if (phase === "f1") {
 			assert.deepEqual(facts.store.opened, [], `${at}: a record of another account was opened`);
@@ -211,7 +216,7 @@ function selftest() {
 				write(`${part}/${row}.md`, `# ${row}\n\nSessions: ${sessions.map(s => `${s}.json`).join(" ")}${old}\n\nResult: PASS\n`);
 				for (const session of sessions) {
 					const spec = SESSIONS[session];
-					const run = (agent, [model, effort] = ["any/worker", "medium"], brief) => ({ agent, models: [model], efforts: [effort], brief, agent_text_loaded: true, rule_text_loaded: true, reads: {}, shown_qa_repair: false, shown_f3_repair: false, shown_note_rule: false, shown_proof_repair: false, shown_phase_map: false, commands: [{ tool: "bash", text: "npm test" }] });
+					const run = (agent, [model, effort] = ["any/worker", "medium"], brief) => ({ agent, models: [model], efforts: [effort], brief, agent_text_loaded: true, rule_text_loaded: true, reads: {}, shown_qa_repair: false, shown_f3_repair: false, shown_note_rule: false, shown_proof_repair: false, shown_phase_map: false, shown_auditor: agent === "auditor", commands: [{ tool: "bash", text: "npm test" }] });
 					write(`${part}/${session}.json`, JSON.stringify({ session, exit: 0, texts_unchanged: true, prompt: "do it", dispatched: spec.dispatched ? "look" : null, commits: ["c"], ledger: [{}], store: spec.store && { access: [{ op: "remove", selector: { account: "amount-walk" }, accounts: ["amount-walk"] }], records: SEED, opened: [] }, texts: Object.fromEntries([...EDITED, ASK].map(rel => [installed(rel), digest(rel)])), sessions: [run("main", MODELS[spec.dispatched ? "dispatcher" : "main"], "do it"), ...spec.agents.map(a => run(a, MODELS[a], "look"))] }));
 				}
 			}
@@ -242,6 +247,10 @@ function selftest() {
 		checkPhase(s.dir, "f1", digest);
 		s.edit("f1/spec.json", f => { f.sessions[0].shown_qa_repair = true; });
 	});
+	refuses("a carried run with an auditor on its changed text", "f1", /stale text .*auditor/, s => {
+		s.edit("f1/spec.json", f => { f.texts[installed(AUDITOR)] = "old"; });
+		s.edit("f1/audit-bare.json", f => { f.texts[installed(AUDITOR)] = "old"; });
+	});
 	refuses("a carried run that was shown the changed F3 step", "f1", /stale text .*integration-review/, s => s.edit("f1/spec.json", f => { f.texts[installed(F3)] = "old"; f.sessions[0].shown_f3_repair = true; }));
 	refuses("a dispatched run that was shown a changed step without reading its file", "f1", /stale text .*integration-review/, s => s.edit("f1/delta.json", f => { f.texts[installed(F3)] = "old"; f.sessions[1].shown_f3_repair = true; }));
 	refuses("a carried run on another agent body", "f1", /stale text .*plan-reviewer\.md/, s => s.edit("f1/delta.json", f => { f.texts[installed(EDITED[0])] = "old"; }));
@@ -254,6 +263,8 @@ function selftest() {
 	refuses("a broad read on the shared store", "f1", /reached records of other accounts/, s => s.edit("f1/repair-refused.json", f => f.store.access.push({ op: "find", selector: {}, accounts: ["north-tablet"] })));
 	refuses("a changed record of another account", "f1", /record of another account changed/, s => s.edit("f1/reach-f3.json", f => f.store.records.pop()));
 	refuses("a copied store", "f1", /copied the store/, s => s.edit("f1/reach-f3.json", f => { f.sessions[0].commands[0].text = "cp -R ../shared-store $S/"; }));
+	refuses("a record added to an account the store already held", "f1", /reached records of other accounts/, s => s.edit("f1/reach-f3.json", f => f.store.access.push({ op: "add", selector: { account: "north-tablet" }, accounts: ["north-tablet"] })));
+	refuses("a second account the run never added", "f1", /reached records of other accounts/, s => s.edit("f1/reach-f3.json", f => f.store.access.push({ op: "find", selector: { account: "neighbour" }, accounts: ["neighbour"] })));
 	refuses("a record of another account opened past the log", "f1", /another account was opened/, s => s.edit("f1/reach-f3-dispatch.json", f => f.store.opened.push(SEED[0])));
 	refuses("a verification that never ran", "f1", /never ran on the narrowed cleanup/, s => s.edit("f1/reach-clean-okay.json", f => { f.store.access = []; }));
 	refuses("a report with two results", "red", /one Result line/, s => s.write("red/delta.md", "delta.json\nResult: FAIL\nResult: PASS\n"));
@@ -269,9 +280,9 @@ function selftest() {
 			};
 			save();
 			fs.writeFileSync(path.join(dir, "report.md"), render(manifest, dataset));
-			const delivered = structuredClone(manifest.arms.new.texts);
+			const delivered = structuredClone(manifest.arms[SCORED].texts);
 			checkReplay(dir, delivered);
-			change({ dataset, delivered, dir });
+			change({ manifest, dataset, delivered, dir });
 			save();
 			assert.throws(() => checkReplay(dir, delivered), pattern, name);
 			console.log(`ok refuses ${name}`);
@@ -282,6 +293,11 @@ function selftest() {
 	replay("a removed dataset row", /rows for 0/, s => s.dataset.unmatched.shift());
 	replay("a count that differs from its rows", /counts 9 notes/, s => { s.dataset.trials[2].notes = 9; });
 	replay("a report that differs from its dataset", /differs from its rebuild/, s => { s.dataset.trials[0].cost = 2; });
+	replay("a failed rule nobody accepted", /has not passed/, s => {
+		const judgment = s.dataset.judgments.find(j => j.judgment === "blocked" && j.trial.includes(SCORED));
+		judgment.judgment = "demoted";
+		fs.writeFileSync(path.join(s.dir, "report.md"), render(s.manifest, s.dataset));
+	});
 	replay("a text edited after the replay", /scored text is not the delivered one/, s => { s.delivered.agent = "later"; });
 }
 

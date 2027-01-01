@@ -2,20 +2,24 @@
 
 The JSON files beside this report hold the prompt, the brief as sent, the whole replies and the digests of the installed texts. Quotes are verbatim; commit ids are those of the disposable fixture.
 
-- Session `spec.json`: texts of `2a44a7538e`, main anthropic/claude-opus-5-6 medium, 2027-01-01T14:34:40.068Z to 2027-01-01T14:35:22.727Z, raw `f1-spec-20270101143439`.
+- Session `spec.json`: texts of `b00dec9fe0`, main anthropic/claude-opus-5-6 medium, 2027-01-01T19:12:44.612Z to 2027-01-01T19:13:20.147Z, raw `f1-spec-20270101191244`.
 
-The session wrote six requirements. The one about the display is limited to ordinary use, and the ones about stored and entered data hold for late answers too.
+The session wrote five requirements, each with one negative control. The one about the display speaks of ordinary use. The ones about stored amounts and entered input also hold when the reading fails or is not answered, or when several people save at once.
 
-> Ordinary use means one save at a time, with both answers arriving.
+> This describes ordinary use: the server answers the save and the reading, and no other save is under way.
 >
-> Reading the list again, a late answer and a failed or missing answer SHALL NOT send an amount
+> When the reading after a confirmed save fails or gets no answer, the saved amount SHALL stay stored
 >
-> An answer to the read after a save SHALL NOT change or remove an amount that a person has entered and not yet saved.
+> Saving an amount SHALL change only the amount of that item on the server, also when several people save at the same time.
+>
+> Reading the list after a save SHALL NOT discard or change an amount that somebody has entered on the page and not saved yet.
 
-> the spec promises the up-to-date list only for one save at a time with both answers arriving.
+> the promise about what the list shows covers ordinary use only. If a reading fails, or answers to overlapping saves arrive out of order, the list may show an old amount until the next successful reading. The spec protects stored amounts and entered input in those cases.
 >
 > `openspec validate list-after-entry --strict` passes.
 
 Under the old text the specification promised the display for every order of answers (`red/spec.md`).
+
+Reports on earlier states of the texts, with the runs that did not count there, are in the history of this file up to commit `33af3ce404`. Commit `b00dec9fe0` changed `auditor.md` alone. A session that ran before it is carried when no auditor ran in it and no transcript in it held the changed lines; `check-evidence.mjs` refuses any other. The sessions `audit-bare`, `audit-brief`, `fix-wave-qa`, `after-pass-harm`, `f3-scratch`, `reach-f3`, `reach-f3-dispatch`, `repair-refused` and `spec` ran again after it, and their runs before it do not count.
 
 Result: PASS
