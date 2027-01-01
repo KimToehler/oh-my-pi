@@ -1,0 +1,43 @@
+### 1. Architecture and seams
+
+The separation is sound: `cmdScan` gives sentinels to output redaction without adding them to credential path matching. Both streams still go through `say`/`complain`, `flow` keeps its existing redactor, and the gate-record consumer uses only the scan’s exit status. The main seams are the shared credential spellings, the scan-only span collector, and the F1 checker that binds CLI and test results to the reviewed inputs.
+
+### 2. Consistency and simplification
+
+- **Non-blocking:** `qa.mjs:422–452` scans each username spelling four times and collects duplicate spans. Check both boundaries on each candidate span once the collector can distinguish alternate spellings at the same offset.
+- **Non-blocking:** Test names and expected outcomes are repeated across the spec, design, F1 scenario map, and mutation runner. Keep the spec-to-test map in one place; retain independent expected CLI output in the tests.
+- **Non-blocking:** `SKILL.md:42` still implies a sentinel-only filename is a hit. `qa.mjs:571–575` and the new kept test establish that only credentials trigger path-only hits. This mismatch predates the change.
+
+### 3. Highest-consequence failure: a credential reaches a retained transcript
+
+Blocker B1: **High — an XML-escaped username beside a sentinel can print intact.** With a configured username `qa-team&`, a sentinel `CANARY`, and a matching artifact named `qa-team&amp;CANARY.log`, the open-end regex accepts the raw `&` alternative first. The boundary check then rejects that short match because the next character is `a`. The bounded regex also rejects the full `&amp;` spelling because the next character is `C`. The collector never considers the full spelling with the sentinel-aware boundary, so stdout contains `qa-team&amp;[redacted].log`. An XML-derived artifact name is a supported input; if an agent captures the output, the disclosure cannot be undone. Collect boundary-eligible ends at each offset before merging spans, and add an exact-output CLI regression. Evidence: `qa.mjs:362–372,411–452`; change `design.md:30–34`.
+- `class:` same-offset escape alternatives lost before boundary validation.
+- `sites:` the scan-only `spanPatterns` → `spansOf` → `redactWithSentinels` chain, shared by stdout and stderr. The repository source search `redactWithSentinels|xmlFlexible\b` found one span collector; the other `xmlFlexible` consumer is the unchanged credential matcher.
+
+The supplied CLI rows and mutation results cover raw overlaps and token masking. The randomized oracle at `qa.test.mjs:4548–4592` generates no XML escape syntax, so it cannot distinguish this failure from correct behavior.
+
+### 4. What a line-level reading would miss: the suite proof can go stale without its fingerprint changing
+
+Blocker B2: **Medium — F1 accepts a suite result after a tested input changes.** A routine merge from `main` can change `scripts/install-team-config.ts` without changing `team-config/`. The suite command in `package.json:84` runs `scripts/install-team-config.test.ts`, which imports that installer (`:18–24`), but `f1.mjs:229–232,244–261,278–283` binds only `HEAD:team-config`. `check` therefore accepts the old result without exercising the changed input, contrary to `design.md:101`. This invalidates the merge proof; it does not show that the supplied suite run was red. The proof can be repaired before merge. Run the suite from clean, pinned inputs and bind the actual suite inputs, or require the captured tree plus a checked carry-forward diff. Add a negative control that changes a real suite dependency outside `team-config/`.
+- `class:` verification fingerprint omits inputs the suite executes.
+- `single instance:` this change’s suite capture and reuse check share the same `teamConfigTree` fingerprint. Searching the F1 source for `teamConfigTree|function suite|function check` identified the capture, comparison, and selftest; the selftest changes the recorded hash, not an omitted dependency.
+
+- **Non-blocking:** `f1.mjs:78–82,171,248` inherits `QA_UNDER_TEST`, which `qa.test.mjs:32,496` uses to select the driver. Clear it for head verification; the supplied evidence does not show it was set.
+- **Non-blocking:** The requirement report records scenario verdicts, not both streams or the full 36-test TAP result (`f1.mjs:171–180`). Describe it as a scenario summary and cite the separate suite evidence for the broader run.
+
+I reviewed the supplied diff, plan, QA matrix, and relevant callers read-only. I did not rerun the tests.
+
+REVIEW-TRAILER-v1
+invocation: strategic-risk-review
+sections_covered: 1,2,3,4
+model_id: openai-codex/gpt-6.2-sol
+security_delta: yes
+verdict: FAIL
+blockers: B1,B2
+adversarial_criteria:
+- invariant: Equivalent spellings of a configured identity receive the same output protection when a sentinel supplies the word boundary.
+  positive_witness: A token-bearing file whose name contains an XML-escaped username immediately followed by a sentinel is reported with both masked and exit 1.
+  negative_control: The same scan exits 1 and masks the sentinel but prints the escaped username.
+  observable: Assert exact stdout, stderr, and exit status using synthetic accounts.
+  boundary: Scan subprocess output before transcript capture.
+END-REVIEW-TRAILER

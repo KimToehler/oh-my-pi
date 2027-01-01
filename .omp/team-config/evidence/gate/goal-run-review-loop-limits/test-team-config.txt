@@ -1,0 +1,6 @@
+commit: 57f9dc501d
+command: env -u NODE_ENV bun run test:team-config
+exit: 0
+ 1348 pass
+ 0 fail
+Ran 1348 tests across 18 files.

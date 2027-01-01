@@ -1,0 +1,92 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/scan-sentinel-redaction",
+  "plan_sha256": "f03fd3ff37ef8b180817834f47554c68d33bab21e0d2b155f79b9b4f79c0d693",
+  "reviewed_sha": "3c358b74797eeb054c1763a3aa800b45b8f2f040",
+  "diff_base": "7e4b17ad73e0ee6d4af6aa81d902ab0320ed0ba1",
+  "reviewers_run": [
+    "implementation-audit",
+    "strategic-risk-review"
+  ],
+  "decision_reason": "Mandatory class auth-secrets-pii: the scan redacts real account values on the way to a transcript; risky depth, product tier, both reviewers",
+  "mandatory_class": "auth-secrets-pii",
+  "implementation_models": [
+    "anthropic/claude-opus-5-6"
+  ],
+  "qa": [
+    {
+      "name": "minimum-happy-path",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/scan-sentinel-redaction/f1/min-happy.txt",
+      "artifact_sha256": "e66ed494164eba4df4891c72c37a8b253e8e90084d739f1034b868c95cc89ccb"
+    },
+    {
+      "name": "minimum-riskiest-edge",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/scan-sentinel-redaction/f1/min-edge.txt",
+      "artifact_sha256": "9f5c72c50714aa6cb393bea68688d7ebb5dab76ab0507641104d445077a25468"
+    },
+    {
+      "name": "minimum-regression",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/scan-sentinel-redaction/f1/min-regression.txt",
+      "artifact_sha256": "9efba3d5190adde85961e43850347a9c9b811782fbd8006b9f783ce8c45b4faa"
+    },
+    {
+      "name": "requirement: The evidence scan reports leaking files by name only",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/scan-sentinel-redaction/f1/req-scan.txt",
+      "artifact_sha256": "9ffcc766b5933eef65f4d3e6e97db7f4e56ebcd06d7192944be6fd0f5a9facc1"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.2-sol",
+      "independence": "cross-provider"
+    },
+    {
+      "invocation": "strategic-risk-review",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.2-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/scan-sentinel-redaction/wave-2/trailer-implementation-audit.txt",
+      "trailer_sha256": "6d1c59151144361d103d7d6b634d1bcba6a25958679936315f520106f8f1facf",
+      "note": "Notes: suite report does not bind the ignored natives addon; fixed temporary name of the suite log; unquoted filter in the recorded req-scan command"
+    },
+    {
+      "invocation": "strategic-risk-review",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/scan-sentinel-redaction/wave-2/trailer-strategic-risk-review.txt",
+      "trailer_sha256": "bc11dcb9335edbe5ab33ca194a210b26f353382d39dbf81cd690d7b9cd1c962e",
+      "note": "Notes: SKILL.md:42 wording predates the change; spellings rebuilt per line; f1.mjs does not rebind the main driver and the RED reports"
+    }
+  ],
+  "blockers": [
+    {
+      "id": "B1",
+      "severity": "high",
+      "location": "team-config/agent/skills/app-qa-drivers/scripts/qa.mjs:411",
+      "coverage": "team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs::scan: escaped: Escaped spellings in a printed path",
+      "fix_sha": "80ebcec7e033a5fd60df1b1b922b47d7601a03f0"
+    },
+    {
+      "id": "B2",
+      "severity": "medium",
+      "location": ".omp/team-config/evidence/gate/scan-sentinel-redaction/f1.mjs:231",
+      "coverage": ".omp/team-config/evidence/gate/scan-sentinel-redaction/f1.mjs::suite from before a change below scripts/",
+      "fix_sha": "20b1aff209431865b7f8568e20e26481167660ef"
+    }
+  ]
+}

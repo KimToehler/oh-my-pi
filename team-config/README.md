@@ -25,7 +25,8 @@ omp
   Anthropic alone, add the block under [Members signed in only to Anthropic](#members-signed-in-only-to-anthropic) and
   the gate runs entirely on Claude.
 
-Update later with `git pull && scripts/deploy-local.sh`. Restart running omp sessions
+Update later with `git pull && scripts/deploy-local.sh`. End running goal sessions first: they read
+skill files when they need them, so new rules would reach them mid-run. Restart running omp sessions
 (including IntelliJ ACP) afterwards. `seed/config.yml` is copied only when it is missing, so a
 new entry in it never reaches an existing `~/.omp/agent/config.yml`: after an update that adds
 one, merge it by hand. The gate agents need no entry: each deploy installs their definitions with

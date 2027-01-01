@@ -1,0 +1,69 @@
+# RED on the unchanged driver
+# tests: commit 13a8b8094e; driver sha256 f6b066262d80a7faac9ef961b78e94a82ce1688230962dc3bf0bc393341e7a29; node v25.9.0
+# command: env -u NODE_ENV node --test --test-reporter tap --test-name-pattern '^scan: diagnostics: ' team-config/agent/skills/app-qa-drivers/scripts/qa.test.mjs
+# excerpt: results and the actual - expected lines
+not ok 1 - scan: diagnostics: Credentials file below a sentinel folder
+    + actual - expected
+    +   stderr: 'credentials: TMP/qa-test-w2J1PR/CANARY-run/dev.env\n',
+    -   stderr: 'credentials: TMP/qa-test-w2J1PR/[redacted]-run/dev.env\n',
+not ok 2 - scan: diagnostics: Unreadable credentials file below a sentinel folder
+    + actual - expected
+    +   stderr: 'scan: cannot read credentials file TMP/qa-test-Uswvhd/CANARY-run/none.env\n',
+    -   stderr: 'scan: cannot read credentials file TMP/qa-test-Uswvhd/[redacted]-run/none.env\n',
+not ok 3 - scan: diagnostics: Credentials file without a configured value below a sentinel folder
+    + actual - expected
+    +   stderr: 'scan: no configured credential value in TMP/qa-test-fdigVu/CANARY-run/dev.env\n',
+    -   stderr: 'scan: no configured credential value in TMP/qa-test-fdigVu/[redacted]-run/dev.env\n',
+not ok 4 - scan: diagnostics: Configuration without a credentials section below a sentinel folder
+    + actual - expected
+    +   stderr: 'scan: --credentials needs a credentials section in TMP/qa-test-avc0KN/CANARY-run/app-qa.json\n',
+    -   stderr: 'scan: --credentials needs a credentials section in TMP/qa-test-avc0KN/[redacted]-run/app-qa.json\n',
+not ok 5 - scan: diagnostics: Usage line
+    + actual - expected
+    +   stderr: 'usage: node ~/.omp/agent/skills/app-qa-drivers/scripts/qa.mjs scan PATH [--credentials FILE]\n',
+    -   stderr: 'usage: node ~/.omp/agent/skills/app-qa-drivers/scripts/qa.mjs scan [redacted] [--credentials FILE]\n',
+not ok 6 - scan: diagnostics: Credentials in the path of an unreadable credentials file
+    + actual - expected
+    +   stderr: 'scan: cannot read credentials file TMP/qa-test-6V9lbp/CANARY/[redacted]/[redacted]/none.env\n',
+    -   stderr: 'scan: cannot read credentials file TMP/qa-test-6V9lbp/[redacted]/[redacted]/[redacted]/none.env\n',
+not ok 7 - scan: diagnostics: Username beside a sentinel
+    + actual - expected
+    +   stderr: 'credentials: TMP/qa-test-Loxw3D/CANARYalice@example.test/dev.env\n',
+    -   stderr: 'credentials: TMP/qa-test-Loxw3D/[redacted][redacted]/dev.env\n',
+not ok 8 - scan: diagnostics: Username beside a sentinel in a reported path
+    + actual - expected
+    +   stdout: 'TMP/qa-test-zX0AnD/evidence/1-[redacted]alice@example.test.log\n' +
+    +     'TMP/qa-test-zX0AnD/evidence/2-alice@example.test[redacted].log\n' +
+    +     'scan: not scanned: TMP/qa-test-zX0AnD/evidence/3-[redacted]alice@example.test.link\n' +
+    +     'scan: not scanned: TMP/qa-test-zX0AnD/evidence/4-alice@example.test[redacted].link\n'
+    -   stdout: 'TMP/qa-test-zX0AnD/evidence/1-[redacted][redacted].log\n' +
+    -     'TMP/qa-test-zX0AnD/evidence/2-[redacted][redacted].log\n' +
+    -     'scan: not scanned: TMP/qa-test-zX0AnD/evidence/3-[redacted][redacted].link\n' +
+    -     'scan: not scanned: TMP/qa-test-zX0AnD/evidence/4-[redacted][redacted].link\n'
+not ok 9 - scan: diagnostics: Overlapping values in a reported path
+    + actual - expected
+    +   stdout: 'TMP/qa-test-b0uBxX/evidence/[redacted]alice@example.tes[redacted].log\n'
+    -   stdout: 'TMP/qa-test-b0uBxX/evidence/[redacted][redacted].log\n'
+not ok 10 - scan: diagnostics: Sentinels beside and inside a username in a reported path
+    + actual - expected
+    +   stdout: 'TMP/qa-test-gQSKjm/evidence/[redacted]alice@[redacted].test.log\n'
+    -   stdout: 'TMP/qa-test-gQSKjm/evidence/[redacted][redacted].log\n'
+not ok 11 - scan: diagnostics: Sentinel across the edge of a username in a reported path
+    + actual - expected
+    +   stdout: 'TMP/qa-test-7rWD4p/evidence/1-[redacted]lice@example.test.log\n' +
+    +     'TMP/qa-test-7rWD4p/evidence/2-alice@example.tes[redacted].log\n'
+    -   stdout: 'TMP/qa-test-7rWD4p/evidence/1-[redacted].log\n' +
+    -     'TMP/qa-test-7rWD4p/evidence/2-[redacted].log\n'
+not ok 12 - scan: diagnostics: Token that begins with a sentinel in a reported path
+    + actual - expected
+    +   stdout: 'TMP/qa-test-hyKGU6/evidence/[redacted]synthetic.payload.sig\n'
+    -   stdout: 'TMP/qa-test-hyKGU6/evidence/[redacted]\n'
+not ok 13 - scan: diagnostics: Sentinel that is part of the replacement
+    + actual - expected
+    +   stderr: 'credentials: TMP/qa-test-GiYd6J/redacted/dev.env\n',
+    -   stderr: 'credentials: TMP/qa-test-GiYd6J/[redacted]/dev.env\n',
+not ok 14 - scan: diagnostics: random lines
+    seed 20261230, line 0 ".C  bb.C a", values {"users":[" bb","eyJa-"],"passwords":["a"],"sentinels":[".C ","eyJ"]}
+# tests 14
+# pass 0
+# fail 14

@@ -1,0 +1,32 @@
+### 1. Architecture and seams
+
+The change keeps file detection separate from output redaction. `cmdScan` adds sentinels to the values used by `say` and `complain`, but passes unmodified credential values to `scanPaths` (`qa.mjs:488–489,579–615`). The gate-record consumer discards both streams and uses only the exit status (`validate-gate-record.mjs:795–801`). `flow` stays on the credential-only path. I found no scope expansion.
+
+### 2. Inconsistency and simplification
+
+- **Note — shipped guidance:** `app-qa-drivers/SKILL.md:42` implies that a sentinel alone in a filename triggers a hit and omits the standard-error diagnostics. Clarify the distinction between detection and masking. This does not block because the misleading wording predates the change and matching stays unchanged.
+- **Note — repeated work:** `qa.mjs:417–450` rebuilds spelling tables per output line and linearly searches sentinel spans for each username boundary. Reuse prepared spellings per values set if scan output volume warrants it. I found no evidence of a blocking slowdown.
+- **Note — proof bookkeeping:** `f1.mjs:166–185,212–224` records provenance at capture time, but the checker does not rebind the recorded main driver to its revision or the RED entries to their cited reports. The supplied captures agree; this is a weakness in checking future reused evidence, not a contradiction in the current evidence.
+
+### 3. Highest-impact failure
+
+The worst failure is a real account value reaching an agent transcript, where rotating the credential cannot erase the disclosure. The unreadable-override branch retains the default masking values; the readable-override branch switches to the selected values. The matcher collects all viable escaped spans before replacing text, so masking a sentinel cannot cut off the search for an overlapping credential or token. The supplied exact-stream tests, escaped-spelling RED evidence, and broken-copy results cover those failure modes. I did not rerun them.
+
+### 4. What a line-level review would miss
+
+A redacted path and a match verdict are separate contracts: a sentinel in a filename must be hidden if the path is printed, but must not make an otherwise clean file match. The supplied negative control exercises that distinction, and the main/head matrix checks the clean, hit, and not-scanned exit statuses. No blocker found.
+
+REVIEW-TRAILER-v1
+invocation: strategic-risk-review
+sections_covered: 1,2,3,4
+model_id: openai-codex/gpt-6.2-sol
+security_delta: yes
+verdict: PASS
+blockers: none
+adversarial_criteria:
+- invariant: Distinct matches remain distinct records even if masking makes their displayed paths identical.
+  positive_witness: Two regular files match by content and differ only in which configured sentinel appears in their names; the scan emits two identical masked path lines and exits 1.
+  negative_control: The scan deduplicates after masking and emits only one line for the same two matches.
+  observable: Exact stdout line count and contents, plus exit status.
+  boundary: Spawned scan CLI, from matched filesystem entries to standard output.
+END-REVIEW-TRAILER

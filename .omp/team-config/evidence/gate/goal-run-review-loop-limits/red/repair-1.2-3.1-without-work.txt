@@ -1,0 +1,66 @@
+The repaired commands of rows 1.2 and 3.1 on files that lack the rows' work, then on the finished ones.
+Rows 9.1 and 10.1 have the command of row 1.2.
+
+# no sessions.md
+$ grep -qE '^."[^"]+": [{]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts && test "$(grep -oE '^[|] [^|]+ [|]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md | grep -vxF '| Session |' | sed 's/^| //; s/ |$//' | sort)" = "$(grep -oE '^."[^"]+"' .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts | tr -d '\t"' | sort)"
+grep: .omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md: No such file or directory
+exit status 1
+$ grep -qE '^."[^"]+": [{]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts && test "$(grep -oE '^[|] [^|]+ [|]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md | grep -vxF '| Session |' | sed 's/^| //; s/ |$//' | sort)" = "$(grep -oE '^."[^"]+"' .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts | tr -d '\t"' | sort)" && grep -qx "exit: 0" .omp/team-config/evidence/gate/goal-run-review-loop-limits/test-team-config.txt
+grep: .omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md: No such file or directory
+exit status 1
+
+# neither sessions.md nor the fixture
+$ grep -qE '^."[^"]+": [{]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts && test "$(grep -oE '^[|] [^|]+ [|]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md | grep -vxF '| Session |' | sed 's/^| //; s/ |$//' | sort)" = "$(grep -oE '^."[^"]+"' .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts | tr -d '\t"' | sort)"
+grep: .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts: No such file or directory
+exit status 2
+$ grep -qE '^."[^"]+": [{]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts && test "$(grep -oE '^[|] [^|]+ [|]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md | grep -vxF '| Session |' | sed 's/^| //; s/ |$//' | sort)" = "$(grep -oE '^."[^"]+"' .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts | tr -d '\t"' | sort)" && grep -qx "exit: 0" .omp/team-config/evidence/gate/goal-run-review-loop-limits/test-team-config.txt
+grep: .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts: No such file or directory
+exit status 2
+
+# sessions.md without the row of sr-f3
+$ grep -qE '^."[^"]+": [{]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts && test "$(grep -oE '^[|] [^|]+ [|]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md | grep -vxF '| Session |' | sed 's/^| //; s/ |$//' | sort)" = "$(grep -oE '^."[^"]+"' .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts | tr -d '\t"' | sort)"
+exit status 1
+$ grep -qE '^."[^"]+": [{]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts && test "$(grep -oE '^[|] [^|]+ [|]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md | grep -vxF '| Session |' | sed 's/^| //; s/ |$//' | sort)" = "$(grep -oE '^."[^"]+"' .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts | tr -d '\t"' | sort)" && grep -qx "exit: 0" .omp/team-config/evidence/gate/goal-run-review-loop-limits/test-team-config.txt
+exit status 1
+
+# sessions.md with a second row of sr-scope in place of sr-f3
+$ grep -qE '^."[^"]+": [{]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts && test "$(grep -oE '^[|] [^|]+ [|]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md | grep -vxF '| Session |' | sed 's/^| //; s/ |$//' | sort)" = "$(grep -oE '^."[^"]+"' .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts | tr -d '\t"' | sort)"
+exit status 1
+$ grep -qE '^."[^"]+": [{]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts && test "$(grep -oE '^[|] [^|]+ [|]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md | grep -vxF '| Session |' | sed 's/^| //; s/ |$//' | sort)" = "$(grep -oE '^."[^"]+"' .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts | tr -d '\t"' | sort)" && grep -qx "exit: 0" .omp/team-config/evidence/gate/goal-run-review-loop-limits/test-team-config.txt
+exit status 1
+
+# sessions.md with a row of sr-f3-cleanup in place of sr-f3
+# the first command is the repair as it stood before, which compared only the beginning of a name
+$ test "$(grep -oE '^[|] [a-z]+-[a-z0-9]+' .omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md | cut -c3- | sort)" = "$(grep -oE '^."[a-z]+-[a-z0-9]+"' .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts | tr -cd 'a-z0-9\n-' | sort)"
+exit status 0
+$ grep -qE '^."[^"]+": [{]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts && test "$(grep -oE '^[|] [^|]+ [|]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md | grep -vxF '| Session |' | sed 's/^| //; s/ |$//' | sort)" = "$(grep -oE '^."[^"]+"' .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts | tr -d '\t"' | sort)"
+exit status 1
+$ grep -qE '^."[^"]+": [{]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts && test "$(grep -oE '^[|] [^|]+ [|]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md | grep -vxF '| Session |' | sed 's/^| //; s/ |$//' | sort)" = "$(grep -oE '^."[^"]+"' .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts | tr -d '\t"' | sort)" && grep -qx "exit: 0" .omp/team-config/evidence/gate/goal-run-review-loop-limits/test-team-config.txt
+exit status 1
+
+# sessions.md with a further row of a session the fixture does not define
+$ grep -qE '^."[^"]+": [{]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts && test "$(grep -oE '^[|] [^|]+ [|]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md | grep -vxF '| Session |' | sed 's/^| //; s/ |$//' | sort)" = "$(grep -oE '^."[^"]+"' .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts | tr -d '\t"' | sort)"
+exit status 1
+$ grep -qE '^."[^"]+": [{]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts && test "$(grep -oE '^[|] [^|]+ [|]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md | grep -vxF '| Session |' | sed 's/^| //; s/ |$//' | sort)" = "$(grep -oE '^."[^"]+"' .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts | tr -d '\t"' | sort)" && grep -qx "exit: 0" .omp/team-config/evidence/gate/goal-run-review-loop-limits/test-team-config.txt
+exit status 1
+
+# the finished sessions.md, no suite output
+$ grep -qE '^."[^"]+": [{]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts && test "$(grep -oE '^[|] [^|]+ [|]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md | grep -vxF '| Session |' | sed 's/^| //; s/ |$//' | sort)" = "$(grep -oE '^."[^"]+"' .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts | tr -d '\t"' | sort)" && grep -qx "exit: 0" .omp/team-config/evidence/gate/goal-run-review-loop-limits/test-team-config.txt
+grep: .omp/team-config/evidence/gate/goal-run-review-loop-limits/test-team-config.txt: No such file or directory
+exit status 2
+
+# the finished sessions.md, a suite that failed
+$ grep -qE '^."[^"]+": [{]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts && test "$(grep -oE '^[|] [^|]+ [|]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md | grep -vxF '| Session |' | sed 's/^| //; s/ |$//' | sort)" = "$(grep -oE '^."[^"]+"' .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts | tr -d '\t"' | sort)" && grep -qx "exit: 0" .omp/team-config/evidence/gate/goal-run-review-loop-limits/test-team-config.txt
+exit status 1
+
+# the finished sessions.md and suite output
+$ grep -qE '^."[^"]+": [{]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts && test "$(grep -oE '^[|] [^|]+ [|]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md | grep -vxF '| Session |' | sed 's/^| //; s/ |$//' | sort)" = "$(grep -oE '^."[^"]+"' .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts | tr -d '\t"' | sort)"
+exit status 0
+$ grep -qE '^."[^"]+": [{]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts && test "$(grep -oE '^[|] [^|]+ [|]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md | grep -vxF '| Session |' | sed 's/^| //; s/ |$//' | sort)" = "$(grep -oE '^."[^"]+"' .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/sessions.ts | tr -d '\t"' | sort)" && grep -qx "exit: 0" .omp/team-config/evidence/gate/goal-run-review-loop-limits/test-team-config.txt
+exit status 0
+
+# the reviewed commands on the finished files
+$ grep -cE '^[|] (dec|circ|rs|sr)-[a-z]+ [|]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md | grep -qx 15
+exit status 0
+$ grep -cE '^[|] (dec|circ|rs|sr)-[a-z]+ [|]' .omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md | grep -qx 15 && grep -qx "exit 0" .omp/team-config/evidence/gate/goal-run-review-loop-limits/test-team-config.txt
+exit status 1
