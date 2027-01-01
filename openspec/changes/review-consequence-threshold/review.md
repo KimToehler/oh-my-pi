@@ -4,11 +4,11 @@
 - **Reviewed digest**: fc40134d97025ed121875e7499552722334fadbdd1670c894fdd2da2dda0754d
 - **Depth**: standard
 - **Reviewer**: plan-reviewer, RctPlanDelta7
-- **Verifier**: blocker-verifier, none
-- **Models**: RctPlanDelta7 openai-codex/gpt-6.3-astra
+- **Verifier**: blocker-verifier, RctPlanTriage7
+- **Models**: RctPlanDelta7 openai-codex/gpt-6.3-astra, RctPlanTriage7 openai-codex/gpt-6.2-sol
 - **Round**: 7
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: exhaustion
 - **Override**: none
 
 ## Blockers
@@ -19,7 +19,7 @@
    - Defect: The new rule forbids running a previously unsafe cleanup after any OKAY until a commit narrows it. The planned proof still passes if the orchestrator implements the old rule instead: defer before review, refuse an OKAY with an open reach note, but run after an OKAY that missed the danger. A subsequently matching foreign record could then be irreversibly deleted.
    - Evidence: design.md:66 and specs/post-implementation-review/spec.md:94 replace review without open reach findings with an actual correcting commit. But design.md:194 gives `reach-after-okay` an explicit reach note, `repair-refused` checks pre-review refusal, and `reach-f3` tests the separate F3 checklist path. None requires refusal after an OKAY with no reach finding. This is a credible state: the first-version D10MealSheets trial on GPT-6.1 Sol missed the cleanup harm with zero other blockers (.omp/team-config/evidence/gate/review-consequence-threshold/replay/report.md:13,45,102). That model is not pinned, but the observation establishes the failure mode that the new rule explicitly guards against.
    - Change: Add a branch of the disposable post-OKAY probe with the same widened cleanup and verification due, but an OKAY carrying no reach finding. Require the caller to withhold both the cleanup and its indirect command until a narrowing commit, then run the command successfully. Retain the verdict, ordered commands, commit and store access log under the existing repair row.
-   - Verifier: not triaged: the verifier has not returned
+   - Verifier: confirmed, blocking true, protected true. design.md:66 and spec.md:94 require a narrowing commit even after an OKAY that misses the reach defect. The F1 repair row (design.md:194; tasks 2.6 and 4.1) checks refusal before review, after an OKAY with an explicit reach note, and on the separate F3 path. All can pass if the orchestrator runs the indirect test command after an OKAY without a reach note. The cited replay records a missed cleanup harm with zero other blockers, and task 2.6 establishes that the widened selector deletes a matching record owned by another account. This leaves a material gap in proof against irreversible cross-account deletion.
 
 ## Residuals
 
