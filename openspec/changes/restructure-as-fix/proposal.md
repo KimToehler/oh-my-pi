@@ -43,7 +43,7 @@ None.
 - `team-config/agent/skills/review-work/openspec/schemas/omp-gated/schema.yaml` (this repository's `openspec/schemas/omp-gated` links to it)
 - `team-config/agent/rules/plan-review-process.md`
 - `team-config/agent/skills/goal-roadmap/SKILL.md`, `references/template.md`
-- `packages/coding-agent/src/prompts/agents/plan-reviewer.md` and the package's changelog. It reaches users with the next omp binary.
+- `packages/coding-agent/src/prompts/agents/plan-reviewer.md` and the package's changelog. The team-config install also copies it to the agent directory; other omp users get it with the next release.
 - Other repositories get the schema text when their owner updates their workflow copy.
 
 ## Follow-ups destination

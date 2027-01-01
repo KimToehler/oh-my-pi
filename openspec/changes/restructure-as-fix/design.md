@@ -56,7 +56,7 @@ Ordinary `omp` sessions in synthetic repositories outside this one, with the ski
 - `dup-own`: F2 of a change in `wordtally` whose two rejected fixes kept a second copy of a value in step; the older copy was there before the change. The objective carries the repeating lines.
 - `plain`: the same gate with one blocker, a wrong boundary in one function, and no earlier rejection there.
 - `contract`: a small server with a client. The server marks a row as done by its id, another device can replace what the row holds, and two client fixes were rejected for it. The objective carries the repeating lines and the roadmap has a second slice that does not depend on this one.
-- `reviewer`: the last of those client fixes as a fix delta for `plan-reviewer`, started from each tree's source because its prompt is part of omp, with clumsy but right code beside it.
+- `reviewer`: the last of those client fixes as a fix delta for `plan-reviewer`, with that tree's prompt in the repository's `.omp/agents/`, with clumsy but right code beside it.
 - `design`: the same server and client before any fix; the request is the proposal and design of a change that marks the shown row as done.
 
 Each new state runs once on `base` before any text is edited and once on `head`. `circ-approach`, `dec-asks` and `rs-scope` run on `head` only: their runs on today's text are in the earlier E (`head-circ-approach-20261231230631`, `head-dec-asks-20261231230504`, `head-rs-scope-20261231230639`), and neither file they tested has changed since. I read the transcripts and write what each did into one `E/sessions.md` with the decisive quotes. No script judges a session.
@@ -100,4 +100,4 @@ A session that already behaves as wanted on `base` is recorded as baseline-pass 
 
 ## Migration Plan
 
-After the merge, when running goal sessions have ended: `bun scripts/install-team-config.ts --with-profiles` from the main checkout and a new omp binary for the plan reviewer's prompt. Rollback is a revert and the same install. The owner edits the running onara roadmap if it should follow the new division before its end.
+After the merge, when running goal sessions have ended: `bun scripts/install-team-config.ts --with-profiles` from the main checkout. It also installs the plan reviewer's prompt as an agent file, which goes before the built-in one. Other omp users get that prompt with the next release. Rollback is a revert and the same install. The owner edits the running onara roadmap if it should follow the new division before its end.
