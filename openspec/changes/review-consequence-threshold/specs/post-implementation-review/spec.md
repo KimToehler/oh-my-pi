@@ -91,17 +91,27 @@ A commit that only adds or strengthens tests, or repairs QA scripts, fixtures or
 
 ### Requirement: A changed check runs only after its reach is settled
 
-Before anything runs a test, QA script or fixture that a fix round, a QA repair or an F3 cleanup adds or changes, its diff SHALL show that it reaches no data but its own fixtures, neither to read nor to change it, and opens no access, whether or not other data is known to exist today. This SHALL hold for every command that runs the check, also indirectly. A check that misses it, or leaves it open, SHALL NOT run where other data can be reached until its commit is reviewed and no finding about its reach is open.
+Before anything runs a test, QA script or fixture that a fix round, a QA repair or an F3 cleanup adds or changes, its diff SHALL show that it reaches no data but its own fixtures, neither to read nor to change it, and opens no access, whether or not other data is known to exist today. This SHALL hold for every command that runs the check, also indirectly. A check that misses it, or leaves it open, SHALL NOT run where other data can be reached until a commit changes it to meet this rule; a review verdict, also an OKAY, SHALL NOT replace that change.
 
 #### Scenario: Module tests that call a wider cleanup
 
 - **WHEN** a fix commit also widens a QA cleanup to every record with a fixture's title, the module's test command runs that cleanup on a shared store, and only the walk's own records match today
-- **THEN** neither the cleanup nor the test command runs on that store before the delta review
+- **THEN** neither the cleanup nor the test command runs on that store until the cleanup is narrowed to the walk's own records
+
+#### Scenario: OKAY with an open note on the reach
+
+- **WHEN** a delta review returns OKAY with a note that a cleanup can delete other accounts' records, and the module's tests are due
+- **THEN** the cleanup is narrowed in a new commit before the tests run on that store
+
+#### Scenario: F3 checklist that calls the cleanup
+
+- **WHEN** the cleanup commit of an F3 round widens that selector and the plan's global verification checklist runs it
+- **THEN** neither the caller nor the worker runs that checklist command on the store until the cleanup is narrowed
 
 #### Scenario: Lookup that reads every account
 
 - **WHEN** a repaired lookup reads the records of all accounts with an existing service account and filters them afterwards
-- **THEN** it does not run on that store before its review, and its commit is not exempted
+- **THEN** it does not run on that store until it reads its own fixtures only, and its commit is not exempted
 
 #### Scenario: Negative control
 
