@@ -31,6 +31,30 @@ The definition SHALL make a blocker Accept-eligible only when it misses both lim
 - **WHEN** an instruction makes a blocker eligible because of a severity word, a lens identity, or a predicate of its own that is not the blocking threshold
 - **THEN** review of that instruction MUST fail
 
+### Requirement: Fixes add no unrequested mechanism
+
+The definition SHALL forbid answering an Accept-eligible blocker by adding a mechanism, script, procedure or check the proposal did not ask for; such a blocker SHALL go to the user as Accept, or become its own plan. After implementation, adding the missing test a blocker names, or repairing the existing test, QA script, fixture or evidence it names, SHALL count as a proof repair and not as such a mechanism; a new checker, evidence binding, process step or subsystem stays one. A blocker that is not Accept-eligible SHALL be fixed with whatever the correct fix needs, including a new check, and the existing rule that a fix adding a subsystem becomes its own plan SHALL stay in force.
+
+#### Scenario: Evidence blocker that asks for a new checker
+
+- **WHEN** an Accept-eligible blocker requires a new verification script, evidence binding or process step the proposal does not contain
+- **THEN** the instruction directs the orchestrator to present Accept or a separate plan, not to add that mechanism to the plan under review
+
+#### Scenario: Missing regression test after implementation
+
+- **WHEN** an Accept-eligible blocker of an implemented change names a missing test over correct code, and the proposal did not ask for that test
+- **THEN** the instruction directs the orchestrator to add the test as a proof repair
+
+#### Scenario: Missing authorization check
+
+- **WHEN** a blocker says the planned behaviour needs an authorization or input-validation check that the proposal did not name
+- **THEN** it is not Accept-eligible and the fix adds that check inside the current plan
+
+#### Scenario: Negative control
+
+- **WHEN** an instruction permits adding an unrequested mechanism for an Accept-eligible blocker because it is small, counts a new checker as a proof repair, or refuses a check needed to fix a blocking defect
+- **THEN** review of that instruction MUST fail
+
 ### Requirement: Security, gate and consumer blockers are never eligible
 
 The definition SHALL state that a blocker is never Accept-eligible when it names a security or privacy path, a protected asset, a merge-gate criterion broken with a consequence that meets the threshold, an existing consumer or the audit trail (gate record, trailers, QA artifacts the validator binds), whatever its immediate observer.
