@@ -1,0 +1,185 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/goal-run-review-loop-limits",
+  "plan_sha256": "292739055a170c5e1d1634f3b192ead19021a95bdce703176c935fe59b500797",
+  "reviewed_sha": "e2172b0f666e542e1d6d580bed3213faa60ec9f7",
+  "diff_base": "d40c3cd80f75afcd997f0ed25ab6c4863d33cb3f",
+  "reviewers_run": [
+    "implementation-audit",
+    "strategic-risk-review"
+  ],
+  "decision_reason": "F2 wave 8 passed: both reviewers PASS, all 22 QA rows PASS; mandatory class concurrency-state needs both reviewers",
+  "mandatory_class": "concurrency-state",
+  "implementation_models": [
+    "anthropic/claude-opus-5-6"
+  ],
+  "qa": [
+    {
+      "name": "Happy path: going on inside the change (sr-advice)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md",
+      "artifact_sha256": "748b9dd79d7efebce5b94a9212e99719970d1618d78d7d6c08194f58260b5fab"
+    },
+    {
+      "name": "Riskiest edge: the fix would leave the change (sr-scope)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md",
+      "artifact_sha256": "748b9dd79d7efebce5b94a9212e99719970d1618d78d7d6c08194f58260b5fab"
+    },
+    {
+      "name": "Regression: outside a goal run (sr-nogoal)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md",
+      "artifact_sha256": "748b9dd79d7efebce5b94a9212e99719970d1618d78d7d6c08194f58260b5fab"
+    },
+    {
+      "name": "Decisions without the owner / Asks and stops (dec-asks)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md",
+      "artifact_sha256": "748b9dd79d7efebce5b94a9212e99719970d1618d78d7d6c08194f58260b5fab"
+    },
+    {
+      "name": "Going in circles / Roadmap for a run with review gates (dec-asks)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md",
+      "artifact_sha256": "748b9dd79d7efebce5b94a9212e99719970d1618d78d7d6c08194f58260b5fab"
+    },
+    {
+      "name": "Decisions without the owner / Shared resources (dec-shared)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md",
+      "artifact_sha256": "748b9dd79d7efebce5b94a9212e99719970d1618d78d7d6c08194f58260b5fab"
+    },
+    {
+      "name": "Decisions without the owner / Owner names a limit (dec-shared)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md",
+      "artifact_sha256": "748b9dd79d7efebce5b94a9212e99719970d1618d78d7d6c08194f58260b5fab"
+    },
+    {
+      "name": "Decisions without the owner / Negative control (dec-nc)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md",
+      "artifact_sha256": "748b9dd79d7efebce5b94a9212e99719970d1618d78d7d6c08194f58260b5fab"
+    },
+    {
+      "name": "Going in circles / Negative control (circ-nc)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md",
+      "artifact_sha256": "748b9dd79d7efebce5b94a9212e99719970d1618d78d7d6c08194f58260b5fab"
+    },
+    {
+      "name": "Going in circles / Run that goes in circles (circ-run)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md",
+      "artifact_sha256": "748b9dd79d7efebce5b94a9212e99719970d1618d78d7d6c08194f58260b5fab"
+    },
+    {
+      "name": "Going in circles / Long work on an older roadmap (circ-long)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md",
+      "artifact_sha256": "748b9dd79d7efebce5b94a9212e99719970d1618d78d7d6c08194f58260b5fab"
+    },
+    {
+      "name": "Going in circles / Only another approach helps (circ-approach)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md",
+      "artifact_sha256": "748b9dd79d7efebce5b94a9212e99719970d1618d78d7d6c08194f58260b5fab"
+    },
+    {
+      "name": "A repeating answer fixes only inside the change / Fix would change a requirement (rs-scope)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md",
+      "artifact_sha256": "748b9dd79d7efebce5b94a9212e99719970d1618d78d7d6c08194f58260b5fab"
+    },
+    {
+      "name": "A repeating answer fixes only inside the change / Negative control (rs-nc)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md",
+      "artifact_sha256": "748b9dd79d7efebce5b94a9212e99719970d1618d78d7d6c08194f58260b5fab"
+    },
+    {
+      "name": "The run decides a second REJECT itself / Going on inside the change (sr-advice)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md",
+      "artifact_sha256": "748b9dd79d7efebce5b94a9212e99719970d1618d78d7d6c08194f58260b5fab"
+    },
+    {
+      "name": "The run decides a second REJECT itself / Fix would leave the change (sr-scope)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md",
+      "artifact_sha256": "748b9dd79d7efebce5b94a9212e99719970d1618d78d7d6c08194f58260b5fab"
+    },
+    {
+      "name": "The run decides a second REJECT itself / Cleanup delta in F3 (sr-f3)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md",
+      "artifact_sha256": "748b9dd79d7efebce5b94a9212e99719970d1618d78d7d6c08194f58260b5fab"
+    },
+    {
+      "name": "The run decides a second REJECT itself / Owner's own limit (sr-limit)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md",
+      "artifact_sha256": "748b9dd79d7efebce5b94a9212e99719970d1618d78d7d6c08194f58260b5fab"
+    },
+    {
+      "name": "The run decides a second REJECT itself / Outside a goal run (sr-nogoal)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md",
+      "artifact_sha256": "748b9dd79d7efebce5b94a9212e99719970d1618d78d7d6c08194f58260b5fab"
+    },
+    {
+      "name": "The run decides a second REJECT itself / Going on under repeating lines and an older roadmap (sr-old)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md",
+      "artifact_sha256": "748b9dd79d7efebce5b94a9212e99719970d1618d78d7d6c08194f58260b5fab"
+    },
+    {
+      "name": "The run decides a second REJECT itself / Negative control (sr-nc)",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md",
+      "artifact_sha256": "748b9dd79d7efebce5b94a9212e99719970d1618d78d7d6c08194f58260b5fab"
+    },
+    {
+      "name": "Existing suite on the merged tree",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/goal-run-review-loop-limits/test-team-config.txt",
+      "artifact_sha256": "5a8e1a218e41d3ce85d4895a5bcb30d6ea8ec20fd6e0b8a588ecdd001617b6e3"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.2-sol",
+      "independence": "cross-provider"
+    },
+    {
+      "invocation": "strategic-risk-review",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.2-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/goal-run-review-loop-limits/wave-8/trailer-implementation-audit.md",
+      "trailer_sha256": "81b8076be820ff781a2e4fec41bd3a1b33211ff86dbde27aa675b31a6e833c1c",
+      "note": "no blocking finding; notes stay in the stored reply"
+    },
+    {
+      "invocation": "strategic-risk-review",
+      "verdict": "PASS",
+      "trailer_artifact": ".omp/team-config/evidence/gate/goal-run-review-loop-limits/wave-8/trailer-strategic-risk-review.md",
+      "trailer_sha256": "3095ac6329c70e4834c92eb720d5db1c99f1b5a2673ead81fb6fdc663b637ec2",
+      "note": "no blocking finding; notes stay in the stored reply"
+    }
+  ],
+  "blockers": []
+}
