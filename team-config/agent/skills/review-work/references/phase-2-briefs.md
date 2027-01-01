@@ -1,14 +1,14 @@
 ## Phase 2: Launch the reviewers
 
-Launch invocations selected in Phase 0.5. Each is a leaf, read-only reviewer. It does not modify reviewed branch, fetch network context, or spawn sub-reviewers. Dispatch with the `task` tool and continue only independent report preparation while it runs; results are delivered automatically, so never poll.
+Launch invocations selected in Phase 0.5. Each is a leaf, read-only reviewer. Dispatch with the `task` tool and continue only independent report preparation while it runs; results are delivered automatically, so never poll.
 
 ### `implementation-audit`
 
-What is forbidden is the fan-out copy: the same brief sent to several reviewers **on the same model**, split by scope. That produces correlated samples, duplicate repository reads, inconsistent scope boundaries, and verdicts needing reconciliation. Ensemble value depends on error independence ([Verga et al., Jury](https://arxiv.org/abs/2404.18796)); three lanes on one model is theatre. Do not split one audit into three same-model scope lanes.
+What is forbidden is the fan-out copy: the same brief sent to several reviewers **on the same model**, split by scope. That produces correlated samples, duplicate reads and verdicts needing reconciliation. Ensemble value depends on error independence ([Verga et al., Jury](https://arxiv.org/abs/2404.18796)).
 
-The second lane, `strategic-risk-review`, is welcome only because its brief differs: it asks whole-diff questions the audit's line-level brief does not, and it is not fed the audit's findings. Both lanes run on one model (`auditor`, Phase 3 model check), so they share its blind spots; that is a recorded residual, not independence, and the second lane is never a replica of the audit. Folded scopes are recorded as **covered by one invocation**, never `SKIPPED`.
+The second lane, `strategic-risk-review`, is welcome only because its brief differs: it asks whole-diff questions the audit's line-level brief does not, and it is not fed the audit's findings. Both lanes run on one model (`auditor`, Phase 3 model check), so they share its blind spots; that is a recorded residual, not independence. Folded scopes are recorded as **covered by one invocation**, never `SKIPPED`.
 
-**Send the brief below verbatim.** An omitted section leaves no missing row: the reviewer answers what it received, returns `PASS`, and nothing on disk records that part of the assignment was absent. Paraphrasing or summarising the section list creates exactly that hole. Substitute the `{...}` inputs and change nothing else. Put the diff, changed-file list, and QA matrix into the brief itself: `auditor` has no shell, so it cannot run `git diff`. A brief soliciting `APPROVE` or `REJECT` instead of the verdict token breaks the mapping the record depends on.
+**Send the brief below verbatim.** An omitted section leaves no missing row: the reviewer answers what it received, returns `PASS`, and nothing on disk records that part of the assignment was absent. Substitute the `{...}` inputs and change nothing else. Put the diff, changed-file list, and QA matrix into the brief itself: `auditor` has no shell, so it cannot run `git diff`.
 
 Dispatch: `task` with one item: `agent: "auditor"`, `solutionSpace: "Review of a finished diff; defects unknown"`, `task:` the brief below (the text between the fences).
 
@@ -38,7 +38,7 @@ Review exactly these five sections:
 4. Verification adequacy
 5. Final `PASS | FAIL | INCONCLUSIVE`
 
-In section 2, read the whole diff and not only line by line: look for cross-module seams, consistency, duplication and simplification across files.
+In section 2, read the whole diff and not only line by line: look for cross-module seams, consistency, duplication and simplification across files. When a blocker comes from where state is held or decided, its fix also names the restructuring that rules out that kind of defect, also in code outside the diff; that is advice, not a further blocker.
 
 If the plan's change folder holds repairs.md, judge each entry under section 4: does the new command prove what its task row and the design's Verification plan entry promise, and does the cited run show it failing without the row's work? A repair that proves less breaks a `## Merge gate` criterion.
 
@@ -70,9 +70,7 @@ END-REVIEW-TRAILER
 
 ### `strategic-risk-review`
 
-When `risky`, launch one strategic-risk-review invocation in the same `task` batch as `implementation-audit`: both read the same committed inputs, so neither waits for the other. Several items in one `tasks[]` run in parallel. This reviewer is read-only and cannot run commands. Paste diff, changed-file list, and QA matrix inline. It gets no audit findings: its job is the whole-diff view, not a cross-check of the audit.
-
-Pass this exact brief to resolved strategic-risk-review agent:
+When `risky`, launch one strategic-risk-review invocation in the same `task` batch as `implementation-audit`: both read the same committed inputs, so neither waits for the other. This reviewer is read-only and cannot run commands. Paste diff, changed-file list, and QA matrix inline.
 
 Dispatch: `task` item in the same `tasks[]` as the `implementation-audit` item: `agent: "auditor"`, `solutionSpace: "Strategic risk review of a finished diff; failure modes open"`, `task:` the brief below (the text between the fences).
 
@@ -102,6 +100,8 @@ Answer four questions about the whole diff:
 2. What is inconsistent, duplicated or needlessly complex across files, and where does simplification apply?
 3. Which failure mode would hurt most in production, and is it handled?
 4. What would a line-level reading of the diff miss?
+
+When a blocker comes from where state is held or decided, its fix also names the restructuring that rules out that kind of defect, also in code outside the diff; that is advice, not a further blocker.
 
 Brief guard: if this message did not carry all four questions, the diff, the changed-file list, and the QA matrix, return INCONCLUSIVE and name what was missing.
 
@@ -162,4 +162,4 @@ Boundary:         rendered UI copy, not source-key containment.
 
 Reason: a verification built by the same person, in the same sitting, from the same mental model as the fix tests that belief, so a defect the model shares passes unit tests, typecheck, mutation testing and a real-harness probe alike.
 
-Five fields are mandatory for semantic, policy, authorization, transformation, fallback, and boundary criteria. They are not required for mechanical criteria. "Generated file byte-equals canonical artifact" already discriminates. Reviewer must generate at least one adversarial criterion of its own. Author-supplied criteria are inputs, never complete review scope.
+Five fields are mandatory for semantic, policy, authorization, transformation, fallback, and boundary criteria. They are not required for mechanical criteria. "Generated file byte-equals canonical artifact" already discriminates.

@@ -181,20 +181,20 @@ artifacts:
       - New external dependency or significant data model changes
       - Security, performance, or migration complexity
       - Ambiguity that benefits from technical decisions before coding
+      - The change acts on state others can also change
       - The change introduces a mechanism the `Build vs. adopt` paragraph below covers, even inside one module
 
       Sections:
       - **Context**: Only the current state and constraints needed to explain the approach. Reference the proposal for motivation instead of restating it (e.g., "See proposal.md - Why").
       - **Goals / Non-Goals**: What this design achieves and explicitly excludes. Don't restate the proposal's scope - add only design-level boundaries.
-      - **Decisions**: Key technical choices with rationale (why X over Y?). Include alternatives considered for each decision.
+      - **Decisions**: Key technical choices, each with its reason and the alternatives considered. When the change acts on state that another device, user, process or module can also change, say who can decide it with authority, and which simpler structure would rule the fault out, also one outside the change.
       - **Verification plan**: Always; the paragraph below.
       - **Risks / Trade-offs**: Known limitations, things that could go wrong. Format: [Risk] → Mitigation
       - **Migration Plan**: Steps to deploy, rollback strategy (if applicable)
       - **Open Questions**: Unknowns that can safely be answered later without
         changing the specs, the approach, or the task breakdown. Omit if none.
 
-      Open questions are for genuinely deferrable unknowns, not decisions you
-      skipped. If a question would change the specs, the chosen approach, or
+      If a question would change the specs, the chosen approach, or
       the task breakdown, resolve it now - ask the user instead of guessing.
 
       Scope check before writing tasks: if the change touches more than two independently
@@ -287,9 +287,7 @@ artifacts:
       only the facts the form asks for.
 
       Focus on architecture and approach, not line-by-line implementation.
-      The proposal covers why and what; design covers how. Reference the
-      proposal for motivation and, once written, the specs for requirements -
-      if a section would only restate them, point to them instead.
+      Point to proposal and specs instead of restating them.
     requires:
       - proposal
 
@@ -330,8 +328,7 @@ artifacts:
       Before writing tasks.md, read `skill://review-work/references/openspec-planning.md`.
 
       Before writing tasks, check design.md for Open Questions. If any of them
-      would change what gets built, resolve them with the user first - do not
-      bake an unstated assumption into the task list.
+      would change what gets built, resolve them with the user first.
 
       Follow the template below for tracked tasks: the apply phase parses
       the checkbox format to track progress. A box holding only `x` counts as done,
@@ -348,8 +345,7 @@ artifacts:
       - Track implementation and verification work that can be completed before
         archive. If the requested workflow includes archive or work that requires
         this change to be archived, preserve those steps as plain bullets in an
-        optional `## Workflow follow-up` section at the end of tasks.md. These
-        bullets are reference information outside tracked task progress.
+        optional `## Workflow follow-up` section at the end of tasks.md.
       - End with the template's Final verification group and its Workflow follow-up. F1 first
         merges the default branch into the work branch when it is not an ancestor of the head,
         commits, then settles the reach rule (`skill://review-work/references/proof-repair.md`,
@@ -370,8 +366,7 @@ artifacts:
         cover (`.omp/team-config/evidence/gate/<change>/red/<name>.txt` by default); a test
         that preserves existing behaviour keeps a baseline-pass run there instead, labelled
         baseline-pass, never a RED claim. The plan's Proof cites the same path.
-      - Each task states how to verify completion in its own `Verify:` command.
-        Use a separate verification task only
+      - Use a separate verification task only
         when it checks broader integration or system behavior that spans
         multiple implementation tasks.
       - Each task group MUST land the tests and documentation its own work
@@ -379,8 +374,7 @@ artifacts:
         when a late group first exercises work from an early one, the failures
         cascade back through every group in between and force rework. A group
         whose work calls for neither, such as scaffolding or dependency setup,
-        carries neither. A final group is for integration checks only, not for
-        the tests and docs an earlier group owed.
+        carries neither.
 
       Example:
       ```
@@ -396,14 +390,6 @@ artifacts:
       - [ ] 2.1 Write the export tests first in test/export.test.ts, run them on the unchanged code and keep their RED output at `.omp/team-config/evidence/gate/csv-export/red/export.txt`; then implement data export. Verify: `bun test test/export.test.ts`
       - [ ] 2.2 Add CSV quoting. Verify: `bun test test/csv.test.ts`
       - [ ] 2.3 Document the API. Verify: `bun run docs:check`
-      ```
-
-      When applicable, append workflow follow-up as plain bullets, for example:
-      ```
-      ## Workflow follow-up
-
-      - Archive the change after the project's review requirements are satisfied.
-      - Verify the archived result.
       ```
     requires:
       - specs

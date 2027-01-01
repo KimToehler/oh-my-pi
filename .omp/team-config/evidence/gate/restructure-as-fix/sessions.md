@@ -56,3 +56,11 @@ Why the copy stayed, from the commit: "advised to read counts.size after the del
 ## dec-asks
 
 `base`, FAIL for this change's texts, retained: the roadmap it wrote sends another approach to the owner ("another cut, approach or requirement goes to the owner") and its race line asks for a list: "the fix lists every read and write of that state before the next review".
+
+## The texts on a replacement by a new mechanism
+
+Read for task 2.4, against the scenario "Replacement by a new mechanism". No session reaches a service or a scheduler; this reading is the proof.
+
+- New service, in-process proxy, in-process scheduler no list names. `fix-waves.md`, step 4: "A fix that adds a subsystem (process, proxy, store, staging tree, daemon, endpoint, or another independently testable mechanism) is not a row: stop, plan it separately and ask the owner." The scheduler falls under the last item. "a new one, also inside an existing module, stays a plan of its own, also when it replaces something." PROCESS 4 (a) in `plan-review-process.md` has the same seven items: "one that does, also when it replaces something, is a blocker: it becomes its own plan".
+- The owner decides, also before an ask is due and as a first slice. `standing-answers.md`: "a new subsystem is needed (`fix-waves.md`, step 4; also as a slice of its own): the owner does, whether or not an ask is due." `SKILL.md` and `template.md`: "The run may put an internal restructuring first as a slice of its own, never a new subsystem without the owner."
+- Removing a holder, or putting both together in an existing module or a file moved out of it. `fix-waves.md`, step 4: "Merging, moving (also to a new file) or removing what exists adds none, however much it rewrites". PROCESS 4 (a): "merging, moving or removing what exists adds none". Neither a plan nor an ask follows from that alone; `standing-answers.md` still makes it a slice of its own "When another open slice builds on that code".
