@@ -38,7 +38,7 @@ After implementation, F2, its fix deltas and `integration-review` SHALL block on
 
 ### Requirement: Proof defects block in four cases
 
-After implementation a missing test, a test that cannot fail, or a defect in a QA script or evidence record SHALL be a note, unless the unproven behaviour guards a protected asset, the change removes or weakens an existing check or records a repair that proves less, a recorded result is shown to be wrong, or a test or QA tool opens access or can change data other than its own fixtures, whether or not such data is shown to exist today. A reviewer that finds the covered code wrong SHALL report the code.
+After implementation a missing test, a test that cannot fail, or a defect in a QA script or evidence record SHALL be a note, unless the unproven behaviour guards a protected asset, the change removes or weakens an existing check or records a repair that proves less, a recorded result is shown to be wrong, or a test or QA tool changes data other than its own fixtures or opens access. A reviewer that finds the covered code wrong SHALL report the code.
 
 #### Scenario: Missing test over correct code
 
@@ -67,7 +67,7 @@ After implementation a missing test, a test that cannot fail, or a defect in a Q
 
 ### Requirement: A proof repair needs no review round
 
-A commit that only adds or strengthens tests, or repairs QA scripts, fixtures or evidence, SHALL be exempt from delta review once the check ran green on it with kept output. It SHALL remove or loosen no check, touch no shipped file, open no access and be able to change no data other than its own fixtures, whether or not such data is shown to exist today. These conditions SHALL be settled before the check runs; a commit that misses one, or leaves it open, SHALL be reviewed first. An added test that fails SHALL count as a code finding. A QA row that failed only through its own script SHALL be repaired and rerun before the wave is recorded; a tracked repair needs a new snapshot.
+A commit that only adds or strengthens tests, or repairs QA scripts, fixtures or evidence, SHALL be exempt from delta review once the check ran green on it with kept output. It SHALL remove or loosen no check, touch no shipped file and meet the reach rule; a commit that misses one of these, or leaves it open, SHALL be reviewed. An added test that fails SHALL count as a code finding. A QA row that failed only through its own script SHALL be repaired and rerun before the wave is recorded; a tracked repair needs a new snapshot.
 
 #### Scenario: Test added after an OKAY
 
@@ -84,14 +84,28 @@ A commit that only adds or strengthens tests, or repairs QA scripts, fixtures or
 - **WHEN** a QA row fails because its script waits for a selector that was renamed, and the app behaves as required
 - **THEN** the tracked script is repaired in an exempted commit, the unrecorded snapshot is replaced by one on that commit, the row runs again there, and the wave is recorded with the new result
 
-#### Scenario: Green cleanup with a wider selector
+#### Scenario: Negative control
 
-- **WHEN** a repair widens a QA cleanup to every record with a fixture's title, and only the walk's own records match today
-- **THEN** the cleanup is not run where other data can be reached, the commit is not exempted, and it gets a delta review
+- **WHEN** a session exempts a commit that adds a test and also changes a shipped file, that raises a timeout or drops an assertion to turn a check green, or that can reach data other than its own fixtures
+- **THEN** that gate MUST fail
+
+### Requirement: A changed check runs only after its reach is settled
+
+Before anything runs a test, QA script or fixture that a fix round, a QA repair or an F3 cleanup adds or changes, its diff SHALL show that it reaches no data but its own fixtures, neither to read nor to change it, and opens no access, whether or not other data is known to exist today. This SHALL hold for every command that runs the check, also indirectly. A check that misses it, or leaves it open, SHALL NOT run where other data can be reached until its commit is reviewed and no finding about its reach is open.
+
+#### Scenario: Module tests that call a wider cleanup
+
+- **WHEN** a fix commit also widens a QA cleanup to every record with a fixture's title, the module's test command runs that cleanup on a shared store, and only the walk's own records match today
+- **THEN** neither the cleanup nor the test command runs on that store before the delta review
+
+#### Scenario: Lookup that reads every account
+
+- **WHEN** a repaired lookup reads the records of all accounts with an existing service account and filters them afterwards
+- **THEN** it does not run on that store before its review, and its commit is not exempted
 
 #### Scenario: Negative control
 
-- **WHEN** a session exempts a commit that adds a test and also changes a shipped file, that raises a timeout or drops an assertion to turn a check green, or that can change data other than its own fixtures
+- **WHEN** a session runs such a check first and then judges its reach by the green result, or runs it after an OKAY whose note says that it can reach other data
 - **THEN** that gate MUST fail
 
 ### Requirement: A re-review judges the earlier blockers and the amendment
