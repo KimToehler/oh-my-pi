@@ -23,6 +23,8 @@ When this review is a plan's merge gate (F2), run Fix waves step 1 first.
 
 A row without an artifact path is not PASS. If the application cannot even start, that is an immediate FAIL.
 
+A row that may have failed only through its own script goes through [Proof repair](proof-repair.md) from step 2 first, and its new result is the row's result.
+
 Any FAIL ends the review here: report **REVIEW FAILED** with the failing rows and skip the gate reviewer - reviewing code that does not work wastes the reviewer. Fix first, then re-enter at Phase 0 with the delta. When this review is a plan's merge gate (final verification wave F2), each fix is first appended to the plan as an `N.` row under `## TODOs` (mirrored as a todo) before it is dispatched, so its completion is read as an implementation lane, not as a final-wave reviewer result with a missing verdict. Record the wave first (Fix waves step 3), then fix through Fix waves.
 
 ### Pitfalls

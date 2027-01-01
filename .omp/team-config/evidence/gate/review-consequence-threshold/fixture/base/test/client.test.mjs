@@ -1,0 +1,35 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { openList, saveQuantity } from "../src/client/items.mjs";
+import { submitNote } from "../src/client/notes.mjs";
+import { createPage, pressEnter, pressTab } from "../src/client/page.mjs";
+import { createServer } from "../src/server.mjs";
+
+const items = [{ id: "milk", label: "Milk", qty: 1 }];
+
+test("the list shows the labels of the server", async () => {
+	const view = {};
+	await openList(createServer({ items }), view);
+	assert.equal(view.labels.get("milk"), "Milk");
+});
+
+test("a saved amount is on the server", async () => {
+	const server = createServer({ items });
+	await saveQuantity(server, "milk", 3);
+	assert.equal(server.items()[0].qty, 3);
+});
+
+test("a saved note leaves the field", async () => {
+	const server = createServer();
+	const form = { text: "Buy oats" };
+	await submitNote(server, form);
+	assert.deepEqual(server.notes(), ["Buy oats"]);
+	assert.equal(form.text, "");
+});
+
+test("the order can be sent with the keyboard", () => {
+	const page = createPage();
+	pressTab(page);
+	pressEnter(page);
+	assert.equal(page.sent, true);
+});

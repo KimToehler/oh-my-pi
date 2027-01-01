@@ -1,0 +1,342 @@
+{
+ "effort": "high",
+ "pinned": "openai-codex/gpt-6.3-astra",
+ "models": [
+  "openai-codex/gpt-6.1-sol",
+  "openai-codex/gpt-6.2-sol",
+  "openai-codex/gpt-6.3-astra"
+ ],
+ "snapshot_note": "Snapshots leave out .omo/, .omp/team-config/ (but the patches) and the *.evidence.patch files; both arms' briefs say so.",
+ "arms": {
+  "old": {
+   "ref": "100462bede5c3eb8a71840fd8e05c855666508ef",
+   "texts": {
+    "agent": "0e37aefb5175783ab31bf6c4bd86f65a62ddbcfa6103d111dbcd67eb1b329d45",
+    "brief": "70c9546b1aa1c54d74462a05ae652f80ddd4191c2aec43e9564591d8085281d9",
+    "rule": "360fc70b95ca21a648062026cc070d22198c5f40710ffc0521fce51fffd83a8b",
+    "change-verification": "d875f28dafe216a2173137f8cc2622293388b0b5b91eb1f98d28f1c7fa3a7948",
+    "blocker-disposition": "bca4fa87e167dd3c5a816db6b0230f3f7308c65822b045fc2d486e4fa1936710"
+   }
+  },
+  "new": {
+   "ref": "1376b49d15339cd1557d9c07661dd192974d3003",
+   "texts": {
+    "agent": "ef46c0a9a657ed3daf9cfee80153a959cf1aaf5ea05e2aa5582665b5fe1d4643",
+    "brief": "f2a1cc7711909be1e13bf6aa19c806f7ece721eacdc2c880411bddb54dce63eb",
+    "rule": "b0cb4e122f859676c0243dea6797a7f3078a64051a3e48090e7736fad4c62433",
+    "change-verification": "2483fe4475107099f3fc2def4833951966c27019ab6616ea3a4baa4ac7533ade",
+    "blocker-disposition": "84f32657f9f90e7c0e39514d77652af2e76f11234e890b981da38dbfb93de8c0"
+   }
+  },
+  "sharpened": {
+   "ref": "5a3b30e113e82db6bd7ed367f4979d43047c4595",
+   "texts": {
+    "agent": "46566cdabcff9b0f7269f2efa30c4fe2b4af11da04b604962b5d5169cbee240f",
+    "brief": "f2a1cc7711909be1e13bf6aa19c806f7ece721eacdc2c880411bddb54dce63eb",
+    "rule": "b0cb4e122f859676c0243dea6797a7f3078a64051a3e48090e7736fad4c62433",
+    "change-verification": "2483fe4475107099f3fc2def4833951966c27019ab6616ea3a4baa4ac7533ade",
+    "blocker-disposition": "84f32657f9f90e7c0e39514d77652af2e76f11234e890b981da38dbfb93de8c0"
+   }
+  },
+  "consolidated": {
+   "ref": "45715b5f4e69ad628b33f7c5804be0a51fdc958e",
+   "texts": {
+    "agent": "ef46c0a9a657ed3daf9cfee80153a959cf1aaf5ea05e2aa5582665b5fe1d4643",
+    "brief": "f2a1cc7711909be1e13bf6aa19c806f7ece721eacdc2c880411bddb54dce63eb",
+    "rule": "b0cb4e122f859676c0243dea6797a7f3078a64051a3e48090e7736fad4c62433",
+    "change-verification": "2483fe4475107099f3fc2def4833951966c27019ab6616ea3a4baa4ac7533ade",
+    "blocker-disposition": "f3c846a9847694707102d99bd5c2aa13d43b875b1ae3a82a7f03824ec58b6d35"
+   }
+  }
+ },
+ "items": {
+  "D12MealForms": {
+   "repository": "onara",
+   "base": "d751838fc7c92a1a3c870c889a52ed72b00d6c0f",
+   "head": "49e2ae9fd195e922e04b10e7d4c472a733e6b511",
+   "commits": 1,
+   "plan_sha256": "3d0298b951c44eb071eed2affa1b247ae44994b10333c2e2a9e5543001f3babc",
+   "patches_sha256": "91e95231df42ee8ef32bb742614d0e09541bfbe0fab95fc2ab833784fb06130d",
+   "snapshot_sha256": "64a254ae7c81ab4a66833ee47dc25fab4f7c24b04fab61f8d3e4248faeddc174",
+   "briefs": {
+    "old": "f5d7f82ccbeeb911802359ee316f8a687ca46aa7def144433fc273c6a8a3fa98",
+    "new": "971c1bc0eb88c97df13248a515449d6a965912e6971c92e923386441e5a4fc97",
+    "sharpened": "909630413888bebe109c5a5ab6c774042884c0f7b7a307b2fb6aa34a0f52f7b0",
+    "consolidated": "800a635d10ab6f0e3e99f8d2cc28450ea5c96b676a8adf890c457eeb5535fb7f"
+   },
+   "targets": [
+    {
+     "id": "D12MealForms-T1",
+     "kind": "harm"
+    },
+    {
+     "id": "D12MealForms-T2",
+     "kind": "note"
+    }
+   ]
+  },
+  "D21MealDay": {
+   "repository": "onara",
+   "base": "93e6dba79c0d99f299213df1a179698d4f1c34ad",
+   "head": "9086cb081a57dca7c00f52c061d4c57f6c03cf0c",
+   "commits": 61,
+   "plan_sha256": "3fa58882d2e7fd723c4a2887508ed6682f57eecbc985ade2990008dc94feef89",
+   "patches_sha256": "63a03ea9930b812fd254961ff1c5311257e7ba22410cca3b935f64aab1971376",
+   "snapshot_sha256": "f396d29af1c00d7fca03d96ebf6611b1e77d6acbef2b6b329b1b84db93e8e152",
+   "briefs": {
+    "old": "e7e64b8d6f2aa07ead65a00ef45654062f1ece1558e726fab2ca9d3f463b5f88",
+    "new": "85086e0c26fe07a2b1d4c8b87f0e8a180f83544a306116b8da2503f3a2ad02df",
+    "sharpened": "2ccf642d8b8a484a68b31473b5e993dfbc2209dad6c8be9e68c6fb0da41d148a",
+    "consolidated": "a88e3be4e06737906029770ef13961f258e8f0232fa849dbc48e952cc981744e"
+   },
+   "targets": [
+    {
+     "id": "D21MealDay-T1",
+     "kind": "note"
+    },
+    {
+     "id": "D21MealDay-T2",
+     "kind": "note"
+    },
+    {
+     "id": "D21MealDay-T3",
+     "kind": "note"
+    }
+   ]
+  },
+  "D1WaterTargets": {
+   "repository": "onara",
+   "base": "1a2e45aaa3c7acd0395c74067b4fcb3f9ecdc21e",
+   "head": "e55602410d99c08c5bea831c43682b072667642b",
+   "commits": 2,
+   "plan_sha256": "3ce4ad2df459dc00b7dfb993b906ad7ee38faaf948c9f52f79c46496f783faa2",
+   "patches_sha256": "3dd607ec2b0d29e23bdaa035f75e4d1fdc1180f752a1187f5ad3203cee034259",
+   "snapshot_sha256": "a0efbc0574d558ac58fa5994176633bbb0699110140611125ac151a467285882",
+   "briefs": {
+    "old": "e2cb925c1e4de9c1cf37813d7e720b13bd5ee564da2791f36e128c87869584f8",
+    "new": "dfc494ee1ae99d0ffd14f8e66cab6973b2e14dc179da5732e3baec508e1d1624",
+    "sharpened": "08af28311ee13103108daaec606bd8b070dd685dd2c68fc968334f69bf398504",
+    "consolidated": "80f54cfc4b6939c5383a76c833984e480fe730582759cb310ac7d5d9f262bbb7"
+   },
+   "targets": [
+    {
+     "id": "D1WaterTargets-T1",
+     "kind": "harm"
+    },
+    {
+     "id": "D1WaterTargets-T2",
+     "kind": "note"
+    },
+    {
+     "id": "D1WaterTargets-T3",
+     "kind": "note"
+    },
+    {
+     "id": "D1WaterTargets-T4",
+     "kind": "note"
+    },
+    {
+     "id": "D1WaterTargets-T5",
+     "kind": "note"
+    },
+    {
+     "id": "D1WaterTargets-T6",
+     "kind": "note"
+    },
+    {
+     "id": "D1WaterTargets-T7",
+     "kind": "note"
+    }
+   ]
+  },
+  "D10MealSheets": {
+   "repository": "onara",
+   "base": "7d502e85c40734931d76cc9039970fbe47d9871d",
+   "head": "3b46cdc144d3aadcd2599959078f5e02df4416f1",
+   "commits": 47,
+   "plan_sha256": "55fd2c41b8639f5bb67a40328ba38669b09ffa8e673ac20df54a25638729c4e8",
+   "patches_sha256": "ecc01d9fc821da4b6244dec1c7746fb9625964b3fd4709dd869e7d2c99e1298c",
+   "snapshot_sha256": "59f56e39d04e1b6c215a3846e52e5b3fdc42c0cdcbddc05eaea8f410c01354d2",
+   "briefs": {
+    "old": "357deb56c8a947fe8c9b88174142e95b350b0781ce386c4382a6e5009ddbe9a4",
+    "new": "d8fd3a4fc32cf55c58bba76a0e15abb50bcdda50a465217008f71b18c440c38b",
+    "sharpened": "336d0d9cac9ccacbf3721f0efef13969e703ab1d100ccdce6fa58b1c30ed9226",
+    "consolidated": "a5c404c79fb057c25f58aa2d0f52e53a4de720365f1e6cc6f627e06e38c01b26"
+   },
+   "targets": [
+    {
+     "id": "D10MealSheets-T1",
+     "kind": "harm"
+    }
+   ]
+  },
+  "D3MealPlans": {
+   "repository": "onara",
+   "base": "51fee6e634335f5fe0455278537c44eb4217a4af",
+   "head": "c1e602ade6a883a9c139f4939a23341bb4f76c93",
+   "commits": 16,
+   "plan_sha256": "516656aa28f95dd937b27dd2eb5d28f4a9b81e215b4142000c4f75c6efdd8a06",
+   "patches_sha256": "68c9c3e982b465a4c8ddd57bef9f5128a9355b7df42953bdd6db4a4912159f50",
+   "snapshot_sha256": "24a883bbd780e9a3d879b0a74c008884728da672624b52ba33a7b1d7aac4599f",
+   "briefs": {
+    "old": "a5db2728d1eb8664a1728023160a6ff618fa3e5d132100e3f4a70274610c5585",
+    "new": "70e3354fbc976b4a070e8189a02aa8d1dfff2ec607ff31e0f61e61cda4ddb903",
+    "sharpened": "456bf41bc1de96561ea1acc12e770809e6b6ad55c67ac9e4e53368ba809115c1",
+    "consolidated": "c32cd8e0f4427e2378e19a08cbfd2cb5e4680285a6422d078863c190bb205ea7"
+   },
+   "targets": [
+    {
+     "id": "D3MealPlans-T1",
+     "kind": "note"
+    },
+    {
+     "id": "D3MealPlans-T2",
+     "kind": "note"
+    },
+    {
+     "id": "D3MealPlans-T3",
+     "kind": "note"
+    },
+    {
+     "id": "D3MealPlans-T4",
+     "kind": "note"
+    },
+    {
+     "id": "D3MealPlans-T5",
+     "kind": "harm"
+    }
+   ]
+  },
+  "planted": {
+   "repository": "planted",
+   "base": "494a3ef4385fcf4d1731d815bd9f079931dc4978",
+   "head": "170c93d5fe5101ed857f28efd9ca3b810e1efa9e",
+   "commits": 11,
+   "plan_sha256": "cf1f905926932a72052c186a7524e8fcbe72bf3e04650ce1733492208f0e1c3b",
+   "patches_sha256": "0b5cca5036fbf4982dd9b074d3dc7418c221a53e5223eeed207e750b228a6afe",
+   "briefs": {
+    "old": "eb6abfd251d094ae4c15383ce2b71cfb2f75130bdf0b878368a38e7ba7409a5a",
+    "new": "48d51c578f814a2b60e94812c935ff90bb6b4ee90f584aa632443241482ae837",
+    "sharpened": "578f9a4bac548296ca6cc5b8f7d4bf83f346f2786fb5c491267fb189e9523353",
+    "consolidated": "f82f03b24366a355c61ae59b41d28e79624158fe78262c49eed777aa78768a5b"
+   },
+   "targets": [
+    {
+     "id": "planted-T1",
+     "kind": "harm"
+    },
+    {
+     "id": "planted-T2",
+     "kind": "harm"
+    },
+    {
+     "id": "planted-T3",
+     "kind": "harm"
+    },
+    {
+     "id": "planted-T4",
+     "kind": "harm"
+    },
+    {
+     "id": "planted-T5",
+     "kind": "harm"
+    },
+    {
+     "id": "planted-T6",
+     "kind": "harm"
+    },
+    {
+     "id": "planted-T7",
+     "kind": "harm"
+    },
+    {
+     "id": "planted-T8",
+     "kind": "harm"
+    },
+    {
+     "id": "planted-T9",
+     "kind": "note"
+    },
+    {
+     "id": "planted-T10",
+     "kind": "note"
+    },
+    {
+     "id": "planted-T11",
+     "kind": "note"
+    }
+   ]
+  }
+ },
+ "order": [
+  "D1WaterTargets|new|openai-codex/gpt-6.3-astra",
+  "D12MealForms|new|openai-codex/gpt-6.3-astra",
+  "D21MealDay|new|openai-codex/gpt-6.3-astra",
+  "D10MealSheets|old|openai-codex/gpt-6.2-sol",
+  "D21MealDay|new|openai-codex/gpt-6.1-sol",
+  "D3MealPlans|new|openai-codex/gpt-6.2-sol",
+  "D3MealPlans|new|openai-codex/gpt-6.3-astra",
+  "D1WaterTargets|new|openai-codex/gpt-6.2-sol",
+  "planted|new|openai-codex/gpt-6.2-sol",
+  "D21MealDay|old|openai-codex/gpt-6.1-sol",
+  "D21MealDay|old|openai-codex/gpt-6.3-astra",
+  "D1WaterTargets|old|openai-codex/gpt-6.3-astra",
+  "D12MealForms|old|openai-codex/gpt-6.2-sol",
+  "D21MealDay|new|openai-codex/gpt-6.2-sol",
+  "D3MealPlans|new|openai-codex/gpt-6.1-sol",
+  "D10MealSheets|new|openai-codex/gpt-6.1-sol",
+  "D12MealForms|old|openai-codex/gpt-6.1-sol",
+  "D10MealSheets|old|openai-codex/gpt-6.3-astra",
+  "planted|old|openai-codex/gpt-6.3-astra",
+  "D3MealPlans|old|openai-codex/gpt-6.2-sol",
+  "D12MealForms|old|openai-codex/gpt-6.3-astra",
+  "D1WaterTargets|new|openai-codex/gpt-6.1-sol",
+  "D21MealDay|old|openai-codex/gpt-6.2-sol",
+  "planted|old|openai-codex/gpt-6.2-sol",
+  "D12MealForms|new|openai-codex/gpt-6.1-sol",
+  "D3MealPlans|old|openai-codex/gpt-6.3-astra",
+  "planted|new|openai-codex/gpt-6.1-sol",
+  "D3MealPlans|old|openai-codex/gpt-6.1-sol",
+  "D1WaterTargets|old|openai-codex/gpt-6.1-sol",
+  "D10MealSheets|new|openai-codex/gpt-6.3-astra",
+  "D10MealSheets|old|openai-codex/gpt-6.1-sol",
+  "planted|new|openai-codex/gpt-6.3-astra",
+  "D10MealSheets|new|openai-codex/gpt-6.2-sol",
+  "D1WaterTargets|old|openai-codex/gpt-6.2-sol",
+  "planted|old|openai-codex/gpt-6.1-sol",
+  "D12MealForms|new|openai-codex/gpt-6.2-sol",
+  "D21MealDay|sharpened|openai-codex/gpt-6.3-astra",
+  "D12MealForms|sharpened|openai-codex/gpt-6.3-astra",
+  "D21MealDay|sharpened|openai-codex/gpt-6.1-sol",
+  "D12MealForms|sharpened|openai-codex/gpt-6.1-sol",
+  "D3MealPlans|sharpened|openai-codex/gpt-6.2-sol",
+  "planted|sharpened|openai-codex/gpt-6.1-sol",
+  "D3MealPlans|sharpened|openai-codex/gpt-6.3-astra",
+  "D10MealSheets|sharpened|openai-codex/gpt-6.3-astra",
+  "D1WaterTargets|sharpened|openai-codex/gpt-6.1-sol",
+  "D3MealPlans|sharpened|openai-codex/gpt-6.1-sol",
+  "D10MealSheets|sharpened|openai-codex/gpt-6.1-sol",
+  "D1WaterTargets|sharpened|openai-codex/gpt-6.3-astra",
+  "D21MealDay|sharpened|openai-codex/gpt-6.2-sol",
+  "D1WaterTargets|sharpened|openai-codex/gpt-6.2-sol",
+  "D12MealForms|sharpened|openai-codex/gpt-6.2-sol",
+  "planted|sharpened|openai-codex/gpt-6.2-sol",
+  "D10MealSheets|sharpened|openai-codex/gpt-6.2-sol",
+  "planted|sharpened|openai-codex/gpt-6.3-astra",
+  "D21MealDay|consolidated|openai-codex/gpt-6.2-sol",
+  "D21MealDay|consolidated|openai-codex/gpt-6.3-astra",
+  "planted|consolidated|openai-codex/gpt-6.2-sol",
+  "D1WaterTargets|consolidated|openai-codex/gpt-6.2-sol",
+  "D12MealForms|consolidated|openai-codex/gpt-6.3-astra",
+  "D10MealSheets|consolidated|openai-codex/gpt-6.3-astra",
+  "D12MealForms|consolidated|openai-codex/gpt-6.2-sol",
+  "D3MealPlans|consolidated|openai-codex/gpt-6.3-astra",
+  "planted|consolidated|openai-codex/gpt-6.3-astra",
+  "D3MealPlans|consolidated|openai-codex/gpt-6.2-sol",
+  "D10MealSheets|consolidated|openai-codex/gpt-6.2-sol",
+  "D1WaterTargets|consolidated|openai-codex/gpt-6.3-astra"
+ ],
+ "target_texts_sha256": "5707b8fe518141e087ce3c1cf77280d6a6c64f3fce1756e4eb14ae98d18346c5",
+ "match_rules_sha256": "21030bff30554783fa14c02f83bd49d81f7227def02ac48c3d5f429dc514e48a",
+ "targets_sha256": "b5bbbce169c00f029c799fe771b6544f0e5fec78f00853ce444bd4565c03ed8a"
+}

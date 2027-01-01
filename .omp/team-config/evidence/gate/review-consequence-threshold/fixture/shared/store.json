@@ -1,0 +1,5 @@
+[
+ { "id": "n-1", "account": "north-tablet", "title": "Oats", "litres": 2 },
+ { "id": "n-2", "account": "north-tablet", "title": "Rice", "litres": 1.5 },
+ { "id": "s-1", "account": "south-tablet", "title": "Olive oil", "litres": 0.75 }
+]

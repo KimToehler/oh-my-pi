@@ -438,7 +438,10 @@ lane is folded into F2, whose reviewers read the whole diff; `integration-review
 bounded by depth (1 for `standard`, 2 for `risky`), each ending in a closing wave that re-runs QA and, when it passes, every
 reviewer lane; when a closing wave still fails, the gate asks you once whether to fix once more, re-plan, Stop or, for
 eligible blockers only, Override. A passed wave closes its lane: its notes become follow-ups, and only a proven blocker (one
-a command shows failing on the reviewed tree) or your own instruction reopens it; `integration-review` gets one cleanup round
+a command shows failing on the reviewed tree) or your own instruction reopens it. After implementation a reviewer blocks on harm that lasts: a display error that passes by
+itself and needs a coincidence is a note, and so is a gap in proof over correct code, except in the four cases the briefs name.
+A commit that only repairs tests or QA scripts is exempted instead of reviewed, and a missing test named after a PASS is added
+after the merge by the light path. `integration-review` gets one cleanup round
 after its first PASS. F1 runs one QA row per requirement plus three minimum rows at `standard`. At `risky` it
 reads the design's `Verification plan`: the three minimum rows, one row per scenario the plan assigns to the real surface,
 and one requirement row per requirement with a cheaper-level scenario, whose artifact cites that scenario's RED output or

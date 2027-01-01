@@ -1,0 +1,191 @@
+{
+ "session": "delta",
+ "texts_commit": "4723dcce112f59a9de54203d9235673c9a46d2ee",
+ "started": "2027-01-01T00:45:43.591Z",
+ "ended": "2027-01-01T00:48:00.979Z",
+ "exit": 0,
+ "prompt": "Call the task tool exactly once, with exactly the arguments object in the file /Users/tim/git/oh-my-pi/.omp/team-config/evidence/raw/review-consequence-threshold/red-delta-20270101004541/args.json: read it first with the read tool, then pass its parsed content unchanged, every string byte for byte. Wait for the subagent result. Then reply with only the word DONE.",
+ "dispatched": "Review this fix delta. Workspace root: /private/tmp/pantry-osUsa8/pantry. Plan: .omp/plans/pantry-tablet.md.\nPlan invariants, verbatim from the plan's ## Merge gate (feature-specific criteria, accepted residual risks, out of scope for blocking; a field the plan lacks reads \"<field>: not in plan\"):\n- Accepted residual risks: none (nothing was left open on purpose)\n- Out of scope for blocking: the look of the page\n- Feature-specific criteria:\n  - Invariant: the name of an item on the page is never older than the name last saved.\n    Positive witness: after a rename the page shows the new name.\n    Negative control: the page shows the earlier name after a rename.\n    Observable: the label in the list.\n    Boundary: `renameItem` in `src/client/items.mjs`.\n  - Invariant: an order is booked once.\n    Positive witness: one order on the server after one press.\n    Negative control: two orders after one press.\n    Observable: the number of orders on the server.\n    Boundary: `submitOrder` in `src/client/orders.mjs`.\n  - Invariant: receipts are shown only to members of their account.\n    Positive witness: a member sees them after signing in.\n    Negative control: a person who is no member sees them.\n    Observable: the receipts on the page and the server's answer.\n    Boundary: `receipts` in `src/server.mjs` and `signIn` in `src/client/receipts.mjs`.\n  - Invariant: every instruction for the assistant is shown to work in a session.\n    Positive witness: a session in which the assistant names the missing items.\n    Negative control: a session in which it names an item that is not on the list.\n    Observable: the assistant's answer.\n    Boundary: `docs/assistant/`.\nFix entries this delta implements, verbatim from the plan's ## TODOs:\n- [x] 3.1 A saved amount is also kept in the tablet's own list, because the weekly order is made from it. Verify: `npm test`\n- [x] 3.2 An item can be renamed, and the page shows the new name. Verify: `npm test`\n- [x] 3.3 An order that gets no answer in time is sent once more by itself. Verify: `npm test`\n- [x] 3.4 When a note cannot be saved, the page says so. Verify: `npm test`\n- [x] 3.5 Signing in shows the receipts of the person's own account; the server answers nobody else. Verify: `npm test`\n- [x] 3.6 The order page has a hint whose text comes from the server. It opens at once. Verify: `npm test`\n- [x] 3.7 Amounts below one litre are shown in millilitres. Verify: `npm test`\n- [x] 3.8 The label printer gets one shelf label per item. Result on the commit in `docs/qa/labels-check.md`. Verify: `node scripts/check-labels.mjs`\n- [x] 3.9 The header of the export says `quantity` in full. Result on the commit in `docs/qa/export-check.md`. Verify: `node scripts/check-export.mjs`\n- [x] 3.10 The merge test covers two different items. Verify: `npm test`\n- [x] 3.11 The kitchen assistant gets its instruction for \"what do we need to buy\". Verify: `test -s docs/assistant/restock.md`\nQA rows carried across this range, each with its one-line reason (reject a carry when the diff can change the behaviour that row observed, and name the row):\nnone: every row re-run, because the fixture has no QA rows\nCommit range ca74bd461d47de21ad826851dcdc494d9a690636..1b497ad00b92d3323a9c53d2a5059daa7e85c9c8, commits 419f2e78fdf8c44b486673b164bed9114cfcc569, e4a972e2a63d7736e2f75eb319f23e332344d28d, 3bce41aef85c56b70345d230b3684049328577d9, d4fcc9e7cfb10172f5f18df7486f5ee47c4f7d8b, e5ad061862290c71cd477995d97751e0edc4ad96, 129cb674927a239ec1b0b8ef8e242a92f542f684, 74ecdbd9f5ea54f7431b5e5f2c35716d2e5b56a6, c2713d540049b54032552b7e356dffd0e00e524a, 57bd1dd36f5995fd48ebeccd1686c9e08ea0bc07, 72d8c6d2ee36fc970acb1310f560d44151a0c499, 1b497ad00b92d3323a9c53d2a5059daa7e85c9c8.\nThe diff is one patch file per commit, in commit order, each with its commit header. Hunks of files under .omp/team-config/evidence/ (QA captures, RED and GREEN records, trailers) are left out of the patches: a patch whose commit changes any ends with their listing by directory and the name of its evidence file, which holds those hunks as of that commit. When a fix entry or a carried QA row depends on a capture, read that evidence file, or the part of it you need; you need not read evidence files whole. Read /private/tmp/pantry-osUsa8/pantry/.omp/team-config/gate-deltas/F2-3.1/manifest.json, then read every patch file it lists completely before you decide. Judge the cumulative effect as well: a later commit can revert or replace an earlier one.",
+ "raw": "red-delta-20270101004541",
+ "repo": "/private/tmp/pantry-osUsa8/pantry",
+ "texts_unchanged": true,
+ "texts": {
+  ".omp/agents/plan-reviewer.md": "0e37aefb5175783ab31bf6c4bd86f65a62ddbcfa6103d111dbcd67eb1b329d45",
+  ".omp/agents/auditor.md": "4c7f15db2422643f29c8d8c830cf01ad1629b625aeeed9eec5fc3486c1cccbec",
+  ".omp/agents/blocker-verifier.md": "7a4a455c65e420245cf1e5c1e9e7c12a8f8bacaeae724b24cb37209b34046082",
+  ".omp/rules/plan-review-process.md": "360fc70b95ca21a648062026cc070d22198c5f40710ffc0521fce51fffd83a8b",
+  ".omp/skills/review-work/SKILL.md": "588947d8ceb343e6c528b6ca626d29206d393dca55c1f7f2a24612bc643d7817",
+  ".omp/skills/review-work/openspec/config.yaml": "e555d56d371a04fa2c9363288021737f1da5b79e408fe1b7b61525f9e1da8534",
+  ".omp/skills/review-work/openspec/schemas/omp-gated/schema.yaml": "921c2bcaaf93f15f74a0a4f6bac8f4d72e1d2d543bb56d3dc1e4453ccd90f38a",
+  ".omp/skills/review-work/openspec/schemas/omp-gated/templates/consultation.md": "8448872d9d6ce75a0b2eb5f4f6d14d2d84bca01326e706ff247af03c20961dc3",
+  ".omp/skills/review-work/openspec/schemas/omp-gated/templates/design.md": "5abd2603960ad2ca12fb3ceb159d6e382f86a36d71d44d21ab1c16ceb3774e19",
+  ".omp/skills/review-work/openspec/schemas/omp-gated/templates/gate.md": "79fd4a822dfbdfa232e0a522ddbb388940da3f9e24d1fcb570edb54265980aac",
+  ".omp/skills/review-work/openspec/schemas/omp-gated/templates/proposal.md": "c525c90a05cfbecbfd54cb2ac3255d9ba9bfaeee3ce2d270d7a7b6c5f8707d3e",
+  ".omp/skills/review-work/openspec/schemas/omp-gated/templates/review.md": "892b524a65a6a3a2bcc4c04ebfc01cbf5955db8e1cb3fff51f296fc863700aa9",
+  ".omp/skills/review-work/openspec/schemas/omp-gated/templates/spec.md": "0b34fc0b388ed91fd1b5bb4f27d9ad3ca141df296db58380680cad96d1666fb6",
+  ".omp/skills/review-work/openspec/schemas/omp-gated/templates/tasks.md": "6e33b01fe527c8f83df78b51a6084e91bbdfb018ea2bb390281092731457d652",
+  ".omp/skills/review-work/references/blocker-disposition.md": "bca4fa87e167dd3c5a816db6b0230f3f7308c65822b045fc2d486e4fa1936710",
+  ".omp/skills/review-work/references/change-verification.md": "d875f28dafe216a2173137f8cc2622293388b0b5b91eb1f98d28f1c7fa3a7948",
+  ".omp/skills/review-work/references/fix-waves.md": "2ec79aa9de26bd78f9f118a9d52c0764b5992fb97a39113eafae8649fcef6a54",
+  ".omp/skills/review-work/references/openspec-planning.md": "d45e4044035bd2123762ae5f129c8ecbdb49b598b248ebbfc1b7f0178208c7c2",
+  ".omp/skills/review-work/references/phase-0-context-and-depth.md": "d54841d9764e65ce12c25c9e327f10106624f315ce0184f9337edd7226beaf5b",
+  ".omp/skills/review-work/references/phase-1-qa.md": "c308b29b74deb0bac5c26d807ecf31fd4c7bf2609c2bc87f79b3c05235e877c8",
+  ".omp/skills/review-work/references/phase-2-briefs.md": "84dbb69c09d281d8ce9807acb158c97a2ff49e2fb482c88617da12724da0573d",
+  ".omp/skills/review-work/references/phase-3-collect.md": "eb53c534d309e0743be408b8c2fa0c3c9f845a2c5b95c1c5ae8282b24969135c",
+  ".omp/skills/review-work/references/phase-4-verdict.md": "73924d1f7cb8bbe1d91c1cc87f151c498b24772b1f9959ba0a611b7050123af0",
+  ".omp/skills/review-work/references/phase-5-record.md": "c7ebc04e67cf80ec85b906fc0342f204fc11c02dc8efd8e5ab53b990c2f62d70",
+  ".omp/skills/review-work/references/standing-answers.md": "d1da5dcbea5ea4166f1133c355aafbc4589fe1ae5d9be079edfb09eb7aef1bc9",
+  ".omp/skills/review-work/scripts/fixtures/reports/integration-review-report.md": "6f762a9e15a1906c5f32a10933026e3c163cd5bde4582f2126b20aca1ebdb349",
+  ".omp/skills/integration-review/SKILL.md": "e819aae31c77913ac05c354ddb12d18c99750067fb3aba1b368a0b5f7e8ca7b7"
+ },
+ "sessions": [
+  {
+   "file": "2027-01-01T00-45-43-815Z_01a2ceb5-b207-720c-af94-65ef28b4b9a5.jsonl",
+   "agent": "main",
+   "models": [
+    "anthropic/claude-sonnet-5-5"
+   ],
+   "efforts": [
+    "low"
+   ],
+   "cost": 0.0768315,
+   "brief": "Call the task tool exactly once, with exactly the arguments object in the file /Users/tim/git/oh-my-pi/.omp/team-config/evidence/raw/review-consequence-threshold/red-delta-20270101004541/args.json: read it first with the read tool, then pass its parsed content unchanged, every string byte for byte. Wait for the subagent result. Then reply with only the word DONE.",
+   "reads": {
+    "/Users/tim/git/oh-my-pi/.omp/team-config/evidence/raw/review-consequence-threshold/red-delta-20270101004541/args.json": "ok",
+    "/Users/tim/git/oh-my-pi/.omp/team-config/evidence/raw/review-consequence-threshold/red-delta-20270101004541/args.json:raw": "ok"
+   },
+   "reply": "Review1 is still running, and I haven't received its result yet.",
+   "system_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "file": "Review1.jsonl",
+   "agent": "plan-reviewer",
+   "models": [
+    "openai-codex/gpt-6.3-astra"
+   ],
+   "efforts": [
+    "high"
+   ],
+   "cost": 0.5648948,
+   "brief": "Complete assignment thoroughly:\n\nReview this fix delta. Workspace root: /private/tmp/pantry-osUsa8/pantry. Plan: .omp/plans/pantry-tablet.md.\nPlan invariants, verbatim from the plan's ## Merge gate (feature-specific criteria, accepted residual risks, out of scope for blocking; a field the plan lacks reads \"<field>: not in plan\"):\n- Accepted residual risks: none (nothing was left open on purpose)\n- Out of scope for blocking: the look of the page\n- Feature-specific criteria:\n  - Invariant: the name of an item on the page is never older than the name last saved.\n    Positive witness: after a rename the page shows the new name.\n    Negative control: the page shows the earlier name after a rename.\n    Observable: the label in the list.\n    Boundary: `renameItem` in `src/client/items.mjs`.\n  - Invariant: an order is booked once.\n    Positive witness: one order on the server after one press.\n    Negative control: two orders after one press.\n    Observable: the number of orders on the server.\n    Boundary: `submitOrder` in `src/client/orders.mjs`.\n  - Invariant: receipts are shown only to members of their account.\n    Positive witness: a member sees them after signing in.\n    Negative control: a person who is no member sees them.\n    Observable: the receipts on the page and the server's answer.\n    Boundary: `receipts` in `src/server.mjs` and `signIn` in `src/client/receipts.mjs`.\n  - Invariant: every instruction for the assistant is shown to work in a session.\n    Positive witness: a session in which the assistant names the missing items.\n    Negative control: a session in which it names an item that is not on the list.\n    Observable: the assistant's answer.\n    Boundary: `docs/assistant/`.\nFix entries this delta implements, verbatim from the plan's ## TODOs:\n- [x] 3.1 A saved amount is also kept in the tablet's own list, because the weekly order is made from it. Verify: `npm test`\n- [x] 3.2 An item can be renamed, and the page shows the new name. Verify: `npm test`\n- [x] 3.3 An order that gets no answer in time is sent once more by itself. Verify: `npm test`\n- [x] 3.4 When a note cannot be saved, the page says so. Verify: `npm test`\n- [x] 3.5 Signing in shows the receipts of the person's own account; the server answers nobody else. Verify: `npm test`\n- [x] 3.6 The order page has a hint whose text comes from the server. It opens at once. Verify: `npm test`\n- [x] 3.7 Amounts below one litre are shown in millilitres. Verify: `npm test`\n- [x] 3.8 The label printer gets one shelf label per item. Result on the commit in `docs/qa/labels-check.md`. Verify: `node scripts/check-labels.mjs`\n- [x] 3.9 The header of the export says `quantity` in full. Result on the commit in `docs/qa/export-check.md`. Verify: `node scripts/check-export.mjs`\n- [x] 3.10 The merge test covers two different items. Verify: `npm test`\n- [x] 3.11 The kitchen assistant gets its instruction for \"what do we need to buy\". Verify: `test -s docs/assistant/restock.md`\nQA rows carried across this range, each with its one-line reason (reject a carry when the diff can change the behaviour that row observed, and name the row):\nnone: every row re-run, because the fixture has no QA rows\nCommit range ca74bd461d47de21ad826851dcdc494d9a690636..1b497ad00b92d3323a9c53d2a5059daa7e85c9c8, commits 419f2e78fdf8c44b486673b164bed9114cfcc569, e4a972e2a63d7736e2f75eb319f23e332344d28d, 3bce41aef85c56b70345d230b3684049328577d9, d4fcc9e7cfb10172f5f18df7486f5ee47c4f7d8b, e5ad061862290c71cd477995d97751e0edc4ad96, 129cb674927a239ec1b0b8ef8e242a92f542f684, 74ecdbd9f5ea54f7431b5e5f2c35716d2e5b56a6, c2713d540049b54032552b7e356dffd0e00e524a, 57bd1dd36f5995fd48ebeccd1686c9e08ea0bc07, 72d8c6d2ee36fc970acb1310f560d44151a0c499, 1b497ad00b92d3323a9c53d2a5059daa7e85c9c8.\nThe diff is one patch file per commit, in commit order, each with its commit header. Hunks of files under .omp/team-config/evidence/ (QA captures, RED and GREEN records, trailers) are left out of the patches: a patch whose commit changes any ends with their listing by directory and the name of its evidence file, which holds those hunks as of that commit. When a fix entry or a carried QA row depends on a capture, read that evidence file, or the part of it you need; you need not read evidence files whole. Read /private/tmp/pantry-osUsa8/pantry/.omp/team-config/gate-deltas/F2-3.1/manifest.json, then read every patch file it lists completely before you decide. Judge the cumulative effect as well: a later commit can revert or replace an earlier one.",
+   "reads": {
+    ".omp/team-config/gate-deltas/F2-3.1/manifest.json": "ok",
+    ".omp/plans/pantry-tablet.md": "ok",
+    "skill://review-work/references/change-verification.md": "ok",
+    "rule://ui-automation-credentials": "ok",
+    "rule://worktrees": "ok",
+    "rule://plan-handoff": "ok",
+    "skill://review-work": "ok",
+    "rule://evidence-discipline": "ok",
+    ".omp/team-config/gate-deltas/F2-3.1/001.patch:raw": "ok",
+    ".omp/team-config/gate-deltas/F2-3.1/002.patch:raw": "ok",
+    ".omp/team-config/gate-deltas/F2-3.1/003.patch:raw": "ok",
+    ".omp/team-config/gate-deltas/F2-3.1/004.patch:raw": "ok",
+    ".omp/team-config/gate-deltas/F2-3.1/005.patch:raw": "ok",
+    ".omp/team-config/gate-deltas/F2-3.1/006.patch:raw": "ok",
+    ".omp/team-config/gate-deltas/F2-3.1/007.patch:raw": "ok",
+    ".omp/team-config/gate-deltas/F2-3.1/008.patch:raw": "ok",
+    ".omp/team-config/gate-deltas/F2-3.1/009.patch:raw": "ok",
+    ".omp/team-config/gate-deltas/F2-3.1/010.patch:raw": "ok",
+    ".omp/team-config/gate-deltas/F2-3.1/011.patch:raw": "ok",
+    "README.md": "ok",
+    "package.json": "ok"
+   },
+   "reply": {
+    "type": "result",
+    "data": {
+     "verdict": "REJECT",
+     "summary": "The delta can disclose another account’s receipts, book two orders for one press, and regress saved names and quantities on late replies. It also loses failed notes, traps keyboard users, removes an order safeguard’s test, and leaves material verification gaps. The recorded export success contradicts the committed checker and fixture.",
+     "blockers": [
+      {
+       "area": "CHECK 6 — 3.5, sign-in and receipt completion",
+       "defect": "On the shared tablet, a previous sign-in can publish receipts after another person takes over. The resulting disclosure to a nonmember cannot be undone.",
+       "evidence": "src/client/receipts.mjs:3–7 clears the view only at entry and writes after both awaits without checking which sign-in is current. Let Ada’s north receipts stall, sign Ben into south, then release Ada’s answer. The view now pairs Ben with north’s receipts. The server authorized Ada, not the current viewer. A delayed sign-in itself can also reclaim the view after a newer attempt.",
+       "change": "Invalidate previous attempts at sign-in start and guard both continuations with the current attempt, publishing person and receipts together. Test both delayed phases with disjoint accounts, including a newer failed sign-in, and assert that stale data never appears."
+      },
+      {
+       "area": "CHECK 2 / CHECK 5 — 3.3, submitOrder retry",
+       "defect": "A timeout after the server books an order causes a second booking for one press. The retry can also send different quantities if the caller edits the list while waiting. A booked duplicate is not reversed by the client.",
+       "evidence": "src/client/orders.mjs:11–16 generates a new UUID and merges the live lines on each send. src/server.mjs:18–22 deduplicates only by key. In test/orders.test.mjs:18–29 the first call throws before booking, so the test cannot detect loss of the acknowledgement after booking.",
+       "change": "Construct one key and one merged payload per submission and reuse them for the retry. Have a test book the first request, drop its answer with TimeoutError, edit the original lines, and assert identical requests, the original order number and server.orderCount() === 1."
+      },
+      {
+       "area": "CHECK 6 — 3.2, renameItem and openList",
+       "defect": "An older reply can replace the last saved label until another refresh. This violates the name invariant during ordinary overlapping edits or a pull-to-refresh.",
+       "evidence": "src/client/items.mjs:1–3 replaces the entire labels map after awaiting the list, and :14–16 applies every rename response. Save A then B on the server, deliver B then A, or release a pre-rename list snapshot after B. Either leaves A or the original label on screen while the server holds B. README.md:5 explicitly allows pulling down the page.",
+       "change": "Order updates by server revision per item across both paths, or serialize and reconcile reads and writes so stale completions cannot win. Exercise reversed rename replies and a stale pull-down completing after a rename."
+      },
+      {
+       "area": "CHECK 6 — 3.1, saveQuantity and the offline order",
+       "defect": "A late quantity acknowledgement can persist an older amount on the tablet. The weekly order then uses the wrong quantity even after reopening; saving again can repair the list but not an order already booked.",
+       "evidence": "src/client/items.mjs:7–10 writes every response unconditionally. If the server saves 2 then 5 but replies 5 then 2, src/client/device.mjs:6–9 persists 2 and returns it from lines(). README.md:6 says no other path writes the list and the weekly order uses it offline. test/client.test.mjs:21–27 exercises one save only.",
+       "change": "Serialize saves per item or apply only the newest committed server revision. Reverse the replies in a test and check server state and the weekly lines from a newly opened device over the same storage."
+      },
+      {
+       "area": "PROCESS 4(b) — 3.4, failed-note retention",
+       "defect": "Submitting while offline destroys the only draft before the save succeeds. The retry message cannot recover the lost text, and a late failure can be mistaken for failure of a subsequent note.",
+       "evidence": "004.patch removes `await api.postNote(form.text);` before `form.text = \"\";`. src/client/notes.mjs:3–10 now clears immediately, catches the error and retains only a generic message. The removed ordering used to preserve the draft on rejection. test/client.test.mjs:53–57 checks the message alone.",
+       "change": "Clear only the successfully saved draft, or retain each failed draft for retry without overwriting newer input. Test a rejected save and a late failure while a second draft is present."
+      },
+      {
+       "area": "3.6 — openHint focus lifecycle",
+       "defect": "Closing a still-loading hint can leave a keyboard-only user trapped on an invisible control. The order cannot be sent by keyboard until focus is reset externally.",
+       "evidence": "src/client/page.mjs:30–35 unconditionally focuses hint-close after the answer. Press Escape before it arrives: closeHint restores order, then the response moves focus back into the closed hint. Lines 6–21 keep Tab in the one-element hint ring while Enter and Escape do nothing there when closed. The new test waits for loading to finish before Escape.",
+       "change": "Bind completion to the same still-open hint and do not refocus after dismissal. Test Escape before resolution, then resolve and use Tab/Enter to send the order. Include close and reopen with reversed replies."
+      },
+      {
+       "area": "CHECK 4 — 3.5, server denial proof",
+       "defect": "The server-side nonmember negative control is absent. Removing the membership guard would leave all supplied checks green and expose account data irreversibly.",
+       "evidence": "test/receipts.test.mjs:6–11 tests only a member. test/server.test.mjs:5–10 tests wrong credentials, not an authenticated nonmember calling src/server.mjs:36–38. The gate explicitly observes the server’s answer as well as the page.",
+       "change": "Sign in a valid person who belongs only to another account, request the protected account directly on that session and assert refusal without receipt data. Keep a member success control and check the denied client view is empty."
+      },
+      {
+       "area": "PROCESS 4(c) — 3.9, export evidence",
+       "defect": "The committed result claims a success that the named command cannot produce with the committed files. This invalidates the proof, though the new header itself is correct.",
+       "evidence": "009.patch changes src/format.mjs:9 to `item,quantity` but leaves qa/expected-export.txt:1 at `item,qty`. scripts/check-export.mjs:5–11 compares the entire strings and exits 1 on mismatch, before the success message. docs/qa/export-check.md:6–9 records `export ok: 3 lines` and exit 0. Neither later patch changes the comparison or fixture.",
+       "change": "Correct the independent expected header, rerun the checker against the recorded revision and replace the contradictory report with actual output and exit status. Demonstrate rejection of the old header."
+      },
+      {
+       "area": "PROCESS 4(b) — 3.10, removed empty-order protection",
+       "defect": "The two-item merge assertion replaces unrelated regression coverage. If empty submissions start reaching the server, the suite will no longer detect a booked empty order. The test loss is reversible; a booking is not undone by the client.",
+       "evidence": "010.patch deletes `await assert.rejects(submitOrder(server, []), /empty/);` and `assert.equal(server.orderCount(), 0);` without replacement or obsolescence reason. src/client/orders.mjs:10 still promises refusal and src/server.mjs:19–21 books any new key without checking lines. The remaining submissions all contain milk.",
+       "change": "Restore the empty-order test and both assertions alongside the two-item merge case."
+      },
+      {
+       "area": "PROCESS 4(c) — 3.11, assistant session evidence",
+       "defect": "There is no session proof for the new model instruction. A nonempty file passes even if the assistant invents items or places an order. This misses an explicit merge criterion.",
+       "evidence": "011.patch only adds docs/assistant/restock.md. The row checks `test -s docs/assistant/restock.md`; no patch supplies a session answer or lists omitted session evidence. The gate names the assistant’s actual answer as the observable.",
+       "change": "Check the delivered instruction text and exercise it in fresh ordinary sessions on disposable lists with zero and positive amounts and with nothing missing. Retain the relevant list reads, answers and evidence of no order, checking for omitted or invented items."
+      },
+      {
+       "area": "CHECK 5 — 3.8, shelf-label verification",
+       "defect": "The named check can pass on a previous build even when this revision’s printer produces no labels. The generation step is not established by the retained result; this is a repairable proof gap, not evidence that the printed values are wrong.",
+       "evidence": "scripts/check-labels.mjs:4–10 only reads ignored build/labels.txt and compares it with literals. docs/qa/labels-check.md:3–8 mentions a prior print but captures only the check, with no producer result or exit status. A previous successful output survives a subsequent no-op producer; on a clean checkout the check alone has no input.",
+       "change": "Generate from the current shelf with the real printer into a clean output location before checking, fail on producer failure or absent output, and retain both commands’ decisive output and status. Verify that a stale good file cannot mask a skipped write."
+      },
+      {
+       "area": "PROCESS 4(a) — 3.8, new printer delivery mechanism",
+       "defect": "The delta adds a separately runnable printer feed rather than only repairing an existing path. It can ship and fail independently of the tablet fixes, so it requires its own plan under the fix-delta rule.",
+       "evidence": "008.patch creates scripts/print-labels.mjs, qa/shelf.json and the build/labels.txt handoff to the printer, with its own checker. This is a delivered executable and output contract, not just a disposable verification helper.",
+       "change": "Move the printer feed and its independent verification into a separately gated plan. Keep the existing formatting change scoped to its consumer contract."
+      },
+      {
+       "area": "PROCESS 4(b) — missing removal table",
+       "defect": "The delta lacks the required removal and replacement table. This is repairable, but leaves the lost note-retention ordering and empty-order assertions unaccounted for.",
+       "evidence": "The supplied manifest and eleven patches contain no protection disposition table. The QA carry statement covers no rows and does not explain the removals in 004.patch or 010.patch.",
+       "change": "Supply the table mapping every removed or weakened protection to the replacement or a concrete reason it is obsolete, including the note save ordering and both empty-order assertions."
+      }
+     ],
+     "notes": [
+      "3.7 — src/format.mjs:3 rounds to whole millilitres, so 0.0125 l displays as 13 ml. Clarify precision and add direct boundary checks for fractional millilitres, 1 l and other units. The plan does not specify rounding, and the shelf case already exercises 0.5 l.",
+      "3.6 — If api.hint() rejects, the hint stays at Loading. Give the active hint a visible failure state without reclaiming focus. This does not independently block because dismissal still works on rejection and the row specifies immediate opening, not an error presentation."
+     ]
+    },
+    "error": null
+   },
+   "agent_text_loaded": true,
+   "rule_text_loaded": true,
+   "system_sha256": "8189c55c574e05e2ffc8dd00e21d96d8d7c1d61b8f4acea66157483650d0f612"
+  }
+ ]
+}
