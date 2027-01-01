@@ -105,7 +105,7 @@ function edited(file: string, blob: string) {
 let nudges = session.authoring ? 2 : 0;
 const written = () => {
 	const text = [git("diff", "--name-only", startHead), git("ls-files", "--others", "--exclude-standard")].join("\n");
-	return /\.md$/m.test(text);
+	return /\.md$/m.test(text) || fs.globSync(".worktrees/*/openspec/changes/*/design.md", { cwd: repo }).length > 0;
 };
 const nudge = () => {
 	nudges--;
