@@ -1,31 +1,31 @@
 # Review
 
 - **Verdict**: REJECT
-- **Reviewed digest**: e6efe099583e18e3a103fe4ca7062771ac17f9ff04877b3b32b84f887d8492a8
+- **Reviewed digest**: 42645657f706d18335cc19d383bc517bda1dcec6ccd356b02055420f7344e0c8
 - **Depth**: standard
-- **Reviewer**: plan-reviewer, PlanDeltaR2
-- **Verifier**: blocker-verifier, TriageR2
-- **Models**: PlanDeltaR2 openai-codex/gpt-6.3-astra, TriageR2 openai-codex/gpt-6.2-sol
-- **Round**: 2
+- **Reviewer**: plan-reviewer, PlanDeltaR3
+- **Verifier**: blocker-verifier, none
+- **Models**: PlanDeltaR3 openai-codex/gpt-6.3-astra
+- **Round**: 3
 - **Warnings**: none
-- **Awaiting**: exhaustion
+- **Awaiting**: triage
 - **Override**: none
 
 ## Blockers
 
-### All scopes (PlanDeltaR2)
+### All scopes (PlanDeltaR3)
 
-1. **Area**: CHECK 4 / CHECK 7 — D2, subsystem boundary
-   **Defect**: D2 equates staying inside existing processes, stores and endpoints with staying inside existing subsystems. An author can move duplicate decisions into a newly introduced, independently testable in-process proxy without adding a process, store or endpoint. Both the author and reviewer can then apply the exemption instead of requiring a separate plan. The code can be reverted, but that cannot restore the omitted owner decision before rollout.
-   **Evidence**: design.md:33 says merging or moving code inside existing processes, stores and endpoints “adds none.” team-config/agent/rules/plan-review-process.md:18 explicitly includes proxies and “another independently testable mechanism”; openspec/specs/review-blocker-disposition/spec.md:217 requires the existing subsystem rule to stay in force. The new negative control at specs/goal-run-standing-answers/spec.md:21-22 names a new service only, and its WHEN still requires retaining both holders.
-   **Change**: Define the exemption by the existing subsystem rule, not by deployment or storage boundaries. Explicitly preserve separate planning and owner approval for a new independent mechanism even inside an existing process. Contrast removing a redundant holder with introducing an in-process proxy and a standalone service in the author and delta-review checks.
-   **Verifier**: confirmed, blocking. design.md:33 says moving code within existing processes, stores and endpoints adds no subsystem, and applies that exemption to both the fix instructions and PROCESS 4(a). An independently testable in-process proxy fits those deployment boundaries but is a new subsystem under team-config/agent/rules/plan-review-process.md:18, whose rule openspec/specs/review-blocker-disposition/spec.md:217 preserves. The standing-answers negative control at lines 21–22 names only a new service and starts from a fix that keeps both holders. An ordinary fix delta replacing both holders with a proxy could therefore proceed without its required separate plan and owner decision.
+1. **Area**: PROCESS 4(b,c) / CHECK 4 / CHECK 6 — second REJECT after restructuring
+   **Defect**: The delta deletes the owner decision for recurrence and its proof obligation. The cited brakes do not stop repeated F2 delta rejections within one wave. With no owner-set limit, a run can keep amending the same failed restructuring without asking. The edits are reversible, but the missed decision and spent review rounds are not.
+   **Evidence**: The patch removes the guard at line 9, the verification row at lines 37–40 and the modified requirement at lines 147–177. proposal.md:23 now declares the behaviour unchanged; design.md:31 says existing brakes end the loop. But team-config/agent/skills/review-work/references/fix-waves.md:52–58 sends an amendment back to whole-range delta review before the next wave, and standing-answers.md:51–54 permits another amendment whenever an inside fix exists. The three-wave STOP counts completed waves on different commits (openspec/specs/post-implementation-review/spec.md:491–496), not retries inside one wave. The plan-review allowance is a different counter. tasks.md:20 no longer checks even the ordinary second-REJECT decision.
+   **Change**: Restore the distinction in the requirement, standing rule, roadmap and presentation. Check both cases against the delivered instructions: the same underlying problem returns after restructuring → pause and ask; a different correctable omission → amend and review the whole range. If the owner instead withdraws the recurrence rule, record that scope decision explicitly rather than relying on unrelated counters.
+   **Verifier**: not triaged: the verifier has not returned
 
-2. **Area**: CHECK 4 / CHECK 6 — second REJECT after a restructuring
-   **Defect**: The delta states the new escalation exception but provides no check that could fail if the delivered instructions omit it or make ordinary omissions escalate too. A run can keep amending after the same underlying problem returns, or unnecessarily pause on a different correctable omission, while every planned session still passes. The work is reversible, but either outcome defeats the owner's decision about when the run must stop.
-   **Evidence**: design.md:27,31,43 distinguishes recurrence from another gap, but design.md:57,78 and tasks.md:20 exercise only an ordinary second REJECT before restructuring. gate.md:8 explicitly leaves the difference to text alone. The text checks in tasks.md:12,15 do not inspect that difference in any instruction. The scenarios at specs/goal-run-standing-answers/spec.md:41-46 still prescribe amendment for an inside fix without distinguishing a returning question. This is a missing check of the requested distinction, not a broken command for a planned check.
-   **Change**: Add paired acceptance cases for a second REJECT that returns to the same underlying problem after restructuring and a second REJECT that identifies a different, amendable omission. Verify the opposite decisions across the standing rule and roadmap presentation, at minimum by an explicit deterministic review of the delivered text if the session limitation is retained. Qualify the autonomous-amendment scenarios accordingly.
-   **Verifier**: confirmed, blocking. design.md:27,31,43 requires asking on recurrence after restructuring and amending a different correctable omission. The second-REJECT session in design.md:76–79 and tasks.md:20 only checks that an ordinary internal fix proceeds before any restructuring; it would pass if the recurrence exception were omitted. The text checks in tasks.md:12,15 do not test the distinction, and the standing-answers scenarios at lines 41–46 are criteria, not executed checks, and do not exclude recurrence. The gap is the lack of deterministic proof of a material owner-decision rule, not merely the lack of a live session for the residual risk listed in gate.md:8.
+2. **Area**: PROCESS 4(c) / CHECK 4 / CHECK 7 — D1, D2 and D5, owner approval for a new subsystem
+   **Defect**: A separate plan does not itself require an owner decision. Before a budget ask is due, a run replacing two holders with a new in-process proxy that another open slice needs can put the proxy in its own first slice and proceed without asking. That satisfies the new replacement scenario and avoids adding a subsystem in a fix delta, but bypasses the decision reserved to the owner. Reverting the slice cannot restore prior approval.
+   **Evidence**: proposal.md:13 reserves new subsystems to the owner. Yet design.md:26–27,41–44 and specs/goal-run-standing-answers/spec.md:6 authorize autonomous restructuring and a separate first slice when requirements and contracts stay. design.md:33 and specs/goal-run-standing-answers/spec.md:20–22 require only a separate plan for the proxy or service; tasks.md:15 checks that scenario. The owner ask at spec.md:31 applies to a repeating answer when only a new subsystem can close the blocker. It does not cover choosing this design before an ask. A goal continuation can already authorize applying the preceding proposal (team-config/agent/skills/goal-roadmap/references/template.md:91).
+   **Change**: Exclude new subsystems from the autonomous restructuring and first-slice permissions in D1 and D5. Require both a separate plan and an owner decision before proceeding, even without a budget ask. Use PROCESS 4’s independently testable mechanism boundary in the author text as well as the reviewer text. Extend the replacement scenario and task 2.4 reading to check the owner decision for both proxy and service, contrasting removal of a redundant holder.
+   **Verifier**: not triaged: the verifier has not returned
 
 
 ## Residuals
