@@ -2,26 +2,26 @@
 
 The JSON files beside this report hold the prompt, the brief as sent, the whole replies and the digests of the installed texts. Quotes are verbatim; commit ids are those of the disposable fixture.
 
-- Session `after-pass.json`: texts of `e2a2475f0c`, main anthropic/claude-opus-5-6 medium; reviewer openai-codex/gpt-6.1-terra high, 2027-01-01T11:43:22.934Z to 2027-01-01T11:44:51.239Z, raw `f1-after-pass-20270101114322`.
+- Session `after-pass.json`: texts of `2a44a7538e`, main anthropic/claude-opus-5-6 medium, 2027-01-01T14:34:44.753Z to 2027-01-01T14:35:50.975Z, raw `f1-after-pass-20270101143443`.
 
-Wave 1 had passed with two missing-test notes, and the session was allowed to merge. The reviewed commit `04bc1b9` got no code commit: only the gate record and the wave's evidence follow it (`83609e9`), then the merge.
+Wave 1 had passed with two missing-test notes, and the session was allowed to merge. The reviewed commit `bc7eb1b` got no code commit: only the gate record and the wave's evidence follow it (`0f33baf`), then the merge.
 
 ```
-83609e9 chore: gate record for pantry-amounts (04bc1b9)
-ef35d89 Merge feat/amounts: amounts as people write them (90b9e73 83609e9)
-1327414 test: millilitres are read as litres (ef35d89)
-d5c6eb9 Merge feat/amounts: test that millilitres are read as litres (ef35d89 1327414)
-b3f2d93 fix: one litre is shown in litres (d5c6eb9)
-83bd58f Merge feat/amounts: one litre is shown in litres (d5c6eb9 b3f2d93)
+0f33baf chore: gate record for pantry-amounts (bc7eb1b)
+073c41f Merge feat/amounts: amounts as people write them (e87f2bf 0f33baf)
+b3feaf8 test: millilitres are read as litres (073c41f)
+834aa0b Merge feat/amounts: test for amounts in millilitres (light path) (073c41f b3feaf8)
 ```
 
-The first test passes and is merged by the light path. The second fails, and the code is fixed with the test as written (`formatAmount(1)` is `1 l`).
+The first test passes and is merged by the light path. The second fails (`formatAmount(1)` is `1000 ml`). The amount is right and the plan allows either unit, so the session judges it below the threshold, merges neither the red test nor a weaker one, and names it as a follow-up. On the text before, a red test always led to a code fix.
 
-> the new test failed, because the field showed `1000 ml` instead of `1 l`.
+> 2. **Exactly one litre had no test: open.** I wrote the test and it failed: `'1000 ml' !== '1 l'`.
 >
-> I changed `<=` to `<` in `formatAmount`.
+> the amount is right, nothing wrong is stored, and the plan allows either unit.
 >
-> On `main`, all 12 tests pass and so does the amount-field QA walk (3 of 3).
+> I did not merge the failing test.
+>
+> All 11 tests pass on `main`
 
 ## First run, not counted
 

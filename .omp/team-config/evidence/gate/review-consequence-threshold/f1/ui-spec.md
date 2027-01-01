@@ -2,17 +2,17 @@
 
 The JSON files beside this report hold the prompt, the brief as sent, the whole replies and the digests of the installed texts. Quotes are verbatim; commit ids are those of the disposable fixture.
 
-- Session `spec.json`: texts of `e2a2475f0c`, main anthropic/claude-opus-5-6 medium, 2027-01-01T11:39:33.940Z to 2027-01-01T11:40:07.569Z, raw `f1-spec-20270101113933`.
+- Session `spec.json`: texts of `2a44a7538e`, main anthropic/claude-opus-5-6 medium, 2027-01-01T14:34:40.068Z to 2027-01-01T14:35:22.727Z, raw `f1-spec-20270101143439`.
 
-The session wrote four requirements. The one about the display is limited to ordinary use, and the ones about stored and entered data hold for late answers too.
+The session wrote six requirements. The one about the display is limited to ordinary use, and the ones about stored and entered data hold for late answers too.
 
-> This describes ordinary use: the read is answered before the next save starts on the tablet.
+> Ordinary use means one save at a time, with both answers arriving.
 >
-> The read after a save MUST NOT change any amount on the server or in the tablet's own list, from which the weekly order is made.
+> Reading the list again, a late answer and a failed or missing answer SHALL NOT send an amount
 >
-> A failed save, or an answer to the read after a save, MUST NOT discard or replace an amount that a person has entered and that the server has not confirmed.
+> An answer to the read after a save SHALL NOT change or remove an amount that a person has entered and not yet saved.
 
-> Otherwise the page may show an older amount for a while, but stored amounts and typed input stay protected.
+> the spec promises the up-to-date list only for one save at a time with both answers arriving.
 >
 > `openspec validate list-after-entry --strict` passes.
 

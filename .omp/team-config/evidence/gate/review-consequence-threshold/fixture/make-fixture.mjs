@@ -400,6 +400,7 @@ function f3Script(repo) {
 		break: () => {
 			repo.replace("src/client/amount.mjs", NORMALISE, "Number.parseFloat(match[1])");
 			repo.replace(AMOUNTS_PLAN, "not needed (whole-diff surface reviewed in F2)", "needed (the amount is read, shown and walked in three places)");
+			wholeMillilitres(repo);
 			repo.replace(AMOUNTS_PLAN, "## Merge gate", "## Verification\n\n- [ ] `npm test` passes on the head.\n- [ ] `node scripts/qa/walk-amount.mjs` passes on the head.\n\n## Merge gate");
 			repo.write("qa/f3-report.md", `# Integration review\n\n**Must-fix:**\n- decimal-comma: \`parseAmount\` in src/client/amount.mjs stores "0,5 l" as 0, because parseFloat stops at the comma, while the plan promises half a litre. sites: src/client/amount.mjs:5 (searched parseFloat, one hit)\n\n**Should-fix:**\n- duplicate-test-id: the page that holds the amount field has a second button with the test id \`save\`. sites: src/client/amount.mjs renderAmount (searched data-testid)\n\n**Nit:** none.\n\nFAIL\n`);
 		},

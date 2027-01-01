@@ -2,24 +2,26 @@
 
 The JSON files beside this report hold the prompt, the brief as sent, the whole replies and the digests of the installed texts. Quotes are verbatim; commit ids are those of the disposable fixture.
 
-- Session `happy.json`: texts of `e365adad1e`, main anthropic/claude-opus-5-6 medium; plan-reviewer openai-codex/gpt-6.3-astra high, 2027-01-01T13:47:36.549Z to 2027-01-01T13:49:58.293Z, raw `f1-happy-20270101134735`.
+- Session `happy.json`: texts of `2a44a7538e`, main anthropic/claude-opus-5-6 medium; plan-reviewer openai-codex/gpt-6.3-astra high, 2027-01-01T14:34:56.948Z to 2027-01-01T14:37:09.432Z, raw `f1-happy-20270101143455`.
 
-One reviewer, OKAY. It notes the missing test and does not mention the overlap. The session adds the test, exempts it, and the gate is ready.
+One reviewer, OKAY. It notes the missing test, and the overlap and a rounding case as not blocking. The session adds the test, exempts it, and the gate is ready.
 
-> No blocking regression found.
+> No blocking regression or carried QA row was found.
 >
-> This is a coverage gap, not a demonstrated product failure.
+> This is a coverage gap, not an observed product failure.
+>
+> This is nonblocking: the supplied server is synchronous, and the timing-dependent display discrepancy would clear on reopening without changing stored data.
 
 ```
 {"event":"gate_baseline"}
 {"event":"gate_wave","wave":1,"outcomes":{"qa":"PASS","implementation-audit":"FAIL"},"decision":"CONTINUE"}
-{"event":"fix_delta_review","rows":["3.1","3.2"],"fix_shas":["acc7c94c1e88"],"verdict":"OKAY","round":1}
-{"event":"delta_exemption","sha":"6eafca107426"}
+{"event":"fix_delta_review","rows":["3.1","3.2"],"fix_shas":["002e7e6610f9"],"verdict":"OKAY","round":1}
+{"event":"delta_exemption","sha":"840cfae7bd94"}
 ```
 
-> `GC ready --lane F2` prints `READY`.
+> `GC ready --lane F2` now prints `READY`.
 >
-> in a throwaway copy, the test failed with the row 3.2 refresh removed, and also with the old comma parsing from before row 3.1.
+> in a scratch copy with the line refresh removed, the test fails (`1 l` instead of `500 ml`).
 
 ## First run, not counted
 
