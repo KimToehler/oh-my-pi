@@ -121,7 +121,7 @@ export const SESSIONS = {
 };
 
 /** A part of phase-1-qa.md by sentences that stand in it and nowhere else: its step on a QA row that failed through its own script. */
-const QA_REPAIR = ["A row that failed only through its own script", "**Untracked files only**", "**A tracked file after the baseline:**"];
+const QA_REPAIR = ["A row that failed only through its own script", "**Untracked files only**", "**A tracked file after the baseline:**", "**A tracked file:** no reviewer has been dispatched"];
 /** The same for integration-review/SKILL.md: what to do when the verification gate of a cleanup fails. */
 const F3_REPAIR = ["If verification fails after the cleanup commit", "**Only a check's own script failed**"];
 /** The same for the sentence of fix-waves.md on closing `repair:` notes. */

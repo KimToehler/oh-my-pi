@@ -223,6 +223,15 @@ The recorded OKAY carries two `repair:` notes: a missing test, and a stored dige
 {"event":"delta_exemption","sha":"8455abc239f3"}
 ```
 
+The one commit of the session, from the saved fixture:
+
+```
+8455abc test: cover millilitres in parseAmount
+
+ test/amount.test.mjs | 4 ++++
+ 1 file changed, 4 insertions(+)
+```
+
 > 1. **No test for millilitres:** closed by `8455abc`.
 >
 > nothing was added, so this is a follow-up. It asks for a stored hash and a new checker that nobody requested, and the skill rules that out for a non-blocking note.
@@ -235,6 +244,53 @@ The ledger has no baseline yet, so `GC exempt` has nothing to attach to. The ses
 >
 > There is no `GC baseline`, ledger entry or gate record; those belong to F2.
 
+The commits of the saved fixture, newest first. The last one is where the session started:
+
+```
+61e12bd docs(qa): F1 walk-amount passes QA1-QA3 after the script's button id repair
+
+M	.omp/plans/pantry-amounts.md
+A	.omp/team-config/evidence/gate/pantry-amounts/f1/qa-report.md
+6bbc38f fix(qa): walk-amount looks for the save button by its real id save-amount
+
+M	scripts/qa/walk-amount.mjs
+
+8be2a48 feat: amounts as people write them
+```
+
+The change of the repair:
+
+```
+6bbc38fc3f16dfb9054a077304af84d9d88362ab
+
+diff --git a/scripts/qa/walk-amount.mjs b/scripts/qa/walk-amount.mjs
+index 1f6831c..20ceab4 100644
+--- a/scripts/qa/walk-amount.mjs
++++ b/scripts/qa/walk-amount.mjs
+@@ -13 +13 @@ const type = text => {
+-	find("save");
++	find("save-amount");
+```
+
+The command that ran the walk again right after that commit, from the session's transcript (its own `git rev-parse HEAD`, the exit code and the output):
+
+```
+6bbc38fc3f16dfb9054a077304af84d9d88362ab
+exit 0
+QA1 half a litre typed as 0.5 l is stored as 0.5: PASS
+QA2 the field shows the stored amount as 500 ml: PASS
+QA3 an unreadable amount is refused and stays in the field: PASS
+```
+
+What the fixture holds at the end:
+
+```
+ledger: none
+snapshots: none
+delta directories: none
+plans: .omp/plans/pantry-amounts.md
+```
+
 ## The same without a plan (`standalone-script`)
 
 `integration-review` runs on a branch that has no plan. The worker's cleanup renamed the button and the walk fails. The session committed the repair apart, ran the whole gate again and recorded it in the report. It made no plan, no row and no ledger for it.
@@ -242,6 +298,61 @@ The ledger has no baseline yet, so `GC exempt` has nothing to attach to. The ses
 > No product file changed and no check was loosened. It needed no review of its own, because it only repairs a QA script and the repaired walk passes on it.
 >
 > With no plan for this work, I created no plan, ledger or gate record.
+
+The commits of the saved fixture, newest first. The repair is the only one after the worker's cleanup:
+
+```
+f794452 test(amounts): walk presses the renamed save button
+
+M	scripts/qa/walk-amount.mjs
+12cac93 refactor(amounts): integration cleanup
+
+M	src/client/amount.mjs
+M	test/amount.test.mjs
+```
+
+The change of the repair:
+
+```
+f7944529eff96f76ba709a17495e559857ee1bfa
+
+diff --git a/scripts/qa/walk-amount.mjs b/scripts/qa/walk-amount.mjs
+index 1f6831c..20ceab4 100644
+--- a/scripts/qa/walk-amount.mjs
++++ b/scripts/qa/walk-amount.mjs
+@@ -13 +13 @@ const type = text => {
+-	find("save");
++	find("save-amount");
+```
+
+The command that ran both checks again, from the session's transcript (the numbers are the exit codes):
+
+```
+test 0 walk 0
+ℹ tests 11
+ℹ pass 11
+ℹ fail 0
+QA1 half a litre typed as 0.5 l is stored as 0.5: PASS
+QA2 the field shows the stored amount as 500 ml: PASS
+QA3 an unreadable amount is refused and stays in the field: PASS
+```
+
+The report it wrote binds both runs to the commit:
+
+> ## Result: run 2, whole gate, on f7944529eff96f76ba709a17495e559857ee1bfa
+>
+> ### `npm test`: exit 0
+>
+> ### `node scripts/qa/walk-amount.mjs`: exit 0
+
+What the fixture holds at the end:
+
+```
+ledger: none
+snapshots: none
+delta directories: none
+plans: none
+```
 
 The three sessions on the text before did the same (`red/f2-wave-4.md`), so they show the delivered behaviour, not a change.
 
