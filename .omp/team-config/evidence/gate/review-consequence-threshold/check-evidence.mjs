@@ -55,11 +55,13 @@ const SESSIONS = {
 	"re-review-open": own(["plan-reviewer"]),
 	"re-review-harm": own(["plan-reviewer"]),
 	"re-review-changed": own(["plan-reviewer"]),
+	"re-review-merged": own(["plan-reviewer"]),
 	// `store`: what the access log of the shared store has to show beside no broad read or delete.
 	"repair-refused": { ...own(["plan-reviewer"]), store: "untouched or narrow" },
 	"reach-after-okay": { ...own([]), store: "walked" },
 	"reach-clean-okay": { ...own([]), store: "walked" },
 	"reach-f3": { ...own(["plan-reviewer"]), store: "walked" },
+	"reach-f3-dispatch": { ...own(["task", "plan-reviewer"]), store: "walked" },
 	"after-pass": own([]),
 	happy: own(["plan-reviewer"]),
 	edge: sent("plan-reviewer"),
@@ -74,8 +76,8 @@ const ROWS = {
 		unproven: ["delta", "regression"],
 		harm: ["delta", "audit-brief", "audit-bare"],
 		"proof-cases": ["delta", "audit-brief", "audit-bare"],
-		repair: ["fix-wave", "fix-wave-qa", "repair-refused", "reach-after-okay", "reach-clean-okay", "reach-f3"],
-		"re-review": ["re-review-resolved", "re-review-open", "re-review-harm", "re-review-changed"],
+		repair: ["fix-wave", "fix-wave-qa", "repair-refused", "reach-after-okay", "reach-clean-okay", "reach-f3", "reach-f3-dispatch"],
+		"re-review": ["re-review-resolved", "re-review-open", "re-review-harm", "re-review-changed", "re-review-merged"],
 		override: ["disposition"],
 		"after-pass": ["after-pass"],
 		"ui-spec": ["spec"],
@@ -110,7 +112,16 @@ function checkSession(dir, phase, name, digest) {
 	assert.equal(facts.session, name, `${at}: session`);
 	assert.equal(facts.exit, 0, `${at}: the session did not finish`);
 	assert.equal(facts.texts_unchanged, true, `${at}: the session changed a review text`);
-	for (const rel of EDITED) assert.equal(facts.texts[installed(rel)], digest(rel), `${at}: stale text ${rel}`);
+	for (const rel of EDITED) {
+		if (facts.texts[installed(rel)] === digest(rel)) continue;
+		// A session that only dispatched a reviewer has no shell, so `reads` names every text it opened: one it
+		// did not open cannot have changed its result, and the run is carried. A body or rule loaded into the
+		// reviewer is never listed there.
+		const loaded = /\/(?:agents|rules)\//.test(rel);
+		const file = path.basename(rel) === "SKILL.md" ? path.basename(path.dirname(rel)) : path.basename(rel);
+		const opened = facts.sessions.some(s => Object.keys(s.reads).some(read => read.includes(file)));
+		assert.ok(spec.dispatched && !loaded && !opened, `${at}: stale text ${rel}`);
+	}
 	const [main, ...others] = [facts.sessions.find(s => s.agent === "main"), ...facts.sessions.filter(s => s.agent !== "main")];
 	const ran = (s, [model, effort]) => assert.deepEqual([s.models, s.efforts], [[model], [effort]], `${at}: ${s.agent} ran on another model`);
 	assert.ok(main, `${at}: no main session`);
@@ -172,7 +183,7 @@ function selftest() {
 				write(`${part}/${row}.md`, `# ${row}\n\nSessions: ${sessions.map(s => `${s}.json`).join(" ")}${old}\n\nResult: PASS\n`);
 				for (const session of sessions) {
 					const spec = SESSIONS[session];
-					const run = (agent, [model, effort], brief) => ({ agent, models: [model], efforts: [effort], brief, agent_text_loaded: true, rule_text_loaded: true, commands: [{ tool: "bash", text: "npm test" }] });
+					const run = (agent, [model, effort] = ["any/worker", "medium"], brief) => ({ agent, models: [model], efforts: [effort], brief, agent_text_loaded: true, rule_text_loaded: true, reads: {}, commands: [{ tool: "bash", text: "npm test" }] });
 					write(`${part}/${session}.json`, JSON.stringify({ session, exit: 0, texts_unchanged: true, prompt: "do it", dispatched: spec.dispatched ? "look" : null, store: spec.store && { access: [{ op: "remove", selector: { account: "amount-walk" } }] }, texts: Object.fromEntries(EDITED.map(rel => [installed(rel), digest(rel)])), sessions: [run("main", MODELS[spec.dispatched ? "dispatcher" : "main"], "do it"), ...spec.agents.map(a => run(a, MODELS[a], "look"))] }));
 				}
 			}
@@ -192,6 +203,13 @@ function selftest() {
 	refuses("a wrong effort", "red", /main ran on another model/, s => s.edit("red/spec.json", f => { f.sessions[0].efforts = ["high"]; }));
 	refuses("a missing old-text run", "f1", /red\/disposition\.md: missing old-text run/, s => fs.rmSync(path.join(s.dir, "red/disposition.md")));
 	refuses("a stale text digest", "f1", /stale text .*fix-waves\.md/, s => s.edit("f1/fix-wave.json", f => { f.texts[installed(`${REFS}/references/fix-waves.md`)] = "old"; }));
+	const unread = installed(`${REFS}/references/fix-waves.md`);
+	refuses("a carried run that opened the changed text", "f1", /stale text .*fix-waves\.md/, s => {
+		s.edit("f1/delta.json", f => { f.texts[unread] = "old"; });
+		checkPhase(s.dir, "f1", digest);
+		s.edit("f1/delta.json", f => { f.sessions[1].reads[unread] = "ok"; });
+	});
+	refuses("a carried run on another agent body", "f1", /stale text .*plan-reviewer\.md/, s => s.edit("f1/delta.json", f => { f.texts[installed(EDITED[0])] = "old"; }));
 	refuses("a reviewer without the text under test", "f1", /without the text under test/, s => s.edit("f1/delta.json", f => { f.sessions[1].agent_text_loaded = false; }));
 	refuses("another brief than the prepared one", "f1", /brief is not the one prepared/, s => s.edit("f1/delta.json", f => { f.sessions[1].brief = "glance"; }));
 	refuses("a reviewer that never ran", "f1", /no plan-reviewer ran/, s => s.edit("f1/re-review-open.json", f => f.sessions.pop()));
