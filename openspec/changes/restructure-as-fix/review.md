@@ -1,31 +1,25 @@
 # Review
 
 - **Verdict**: REJECT
-- **Reviewed digest**: 42645657f706d18335cc19d383bc517bda1dcec6ccd356b02055420f7344e0c8
+- **Reviewed digest**: d01de5316703188858277b870781b04d7ed24497d5b3d3efd9663ec97d01c0a6
 - **Depth**: standard
-- **Reviewer**: plan-reviewer, PlanDeltaR3
-- **Verifier**: blocker-verifier, TriageR3
-- **Models**: PlanDeltaR3 openai-codex/gpt-6.3-astra, TriageR3 openai-codex/gpt-6.2-sol
-- **Round**: 3
+- **Reviewer**: plan-reviewer, PlanDeltaR4
+- **Verifier**: blocker-verifier, none
+- **Models**: PlanDeltaR4 openai-codex/gpt-6.3-astra
+- **Round**: 4
 - **Warnings**: none
-- **Awaiting**: exhaustion
+- **Awaiting**: triage
 - **Override**: none
 
 ## Blockers
 
-### All scopes (PlanDeltaR3)
+### All scopes (PlanDeltaR4)
 
-1. **Area**: PROCESS 4(b,c) / CHECK 4 / CHECK 6 — second REJECT after restructuring
-   **Defect**: The delta deletes the owner decision for recurrence and its proof obligation. The cited brakes do not stop repeated F2 delta rejections within one wave. With no owner-set limit, a run can keep amending the same failed restructuring without asking. The edits are reversible, but the missed decision and spent review rounds are not.
-   **Evidence**: The patch removes the guard at line 9, the verification row at lines 37–40 and the modified requirement at lines 147–177. proposal.md:23 now declares the behaviour unchanged; design.md:31 says existing brakes end the loop. But team-config/agent/skills/review-work/references/fix-waves.md:52–58 sends an amendment back to whole-range delta review before the next wave, and standing-answers.md:51–54 permits another amendment whenever an inside fix exists. The three-wave STOP counts completed waves on different commits (openspec/specs/post-implementation-review/spec.md:491–496), not retries inside one wave. The plan-review allowance is a different counter. tasks.md:20 no longer checks even the ordinary second-REJECT decision.
-   **Change**: Restore the distinction in the requirement, standing rule, roadmap and presentation. Check both cases against the delivered instructions: the same underlying problem returns after restructuring → pause and ask; a different correctable omission → amend and review the whole range. If the owner instead withdraws the recurrence rule, record that scope decision explicitly rather than relying on unrelated counters.
-   **Verifier**: confirmed, blocking. design.md:31 keeps ordinary second-REJECT handling and relies on brakes that do not bound retries within one F2 wave. When the same blocker survives restructuring and no owner-set limit applies, fix-waves.md:52–58 and standing-answers.md:51–54 allow another amendment and whole-range review whenever an in-scope fix is available. The STOP in post-implementation-review/spec.md:491–496 counts completed waves, not those retries, and tasks.md:20 does not exercise recurrence after restructuring. The run can therefore stay in the loop this change is meant to break without reaching an owner decision.
-
-2. **Area**: PROCESS 4(c) / CHECK 4 / CHECK 7 — D1, D2 and D5, owner approval for a new subsystem
-   **Defect**: A separate plan does not itself require an owner decision. Before a budget ask is due, a run replacing two holders with a new in-process proxy that another open slice needs can put the proxy in its own first slice and proceed without asking. That satisfies the new replacement scenario and avoids adding a subsystem in a fix delta, but bypasses the decision reserved to the owner. Reverting the slice cannot restore prior approval.
-   **Evidence**: proposal.md:13 reserves new subsystems to the owner. Yet design.md:26–27,41–44 and specs/goal-run-standing-answers/spec.md:6 authorize autonomous restructuring and a separate first slice when requirements and contracts stay. design.md:33 and specs/goal-run-standing-answers/spec.md:20–22 require only a separate plan for the proxy or service; tasks.md:15 checks that scenario. The owner ask at spec.md:31 applies to a repeating answer when only a new subsystem can close the blocker. It does not cover choosing this design before an ask. A goal continuation can already authorize applying the preceding proposal (team-config/agent/skills/goal-roadmap/references/template.md:91).
-   **Change**: Exclude new subsystems from the autonomous restructuring and first-slice permissions in D1 and D5. Require both a separate plan and an owner decision before proceeding, even without a budget ask. Use PROCESS 4’s independently testable mechanism boundary in the author text as well as the reviewer text. Extend the replacement scenario and task 2.4 reading to check the owner decision for both proxy and service, contrasting removal of a redundant holder.
-   **Verifier**: confirmed, blocking. proposal.md:13 reserves new subsystems to the owner, but design.md:26–33,41–44 and goal-run-standing-answers/spec.md:6,20–22 allow autonomous restructuring in a first slice and require only a separate plan for a replacement proxy or service. Before a budget ask, a run can put a proxy another open slice needs into that separate first slice and apply it on a goal continuation (template.md:91), without adding it to a fix delta or invoking the repeating-answer restriction at spec.md:31. That bypasses the promised owner decision; task 2.4 checks separate-plan classification, not approval.
+1. **Area**: PROCESS 4(c) / CHECK 7 — D1, D2, D5 and task 2.4
+   **Defect**: An author can still treat a new independently testable mechanism as an internal rewrite and start it as a separate first slice without owner approval. For example, a run could replace two local retry loops with a new in-process scheduling engine needed by another slice. It reduces state and changes no contract, but is neither a proxy nor any other item on the author's list. The code can be reverted; the missed prior decision cannot.
+   **Evidence**: design.md:26–27,41–44 reserve new subsystems to the owner, but D2 at design.md:33 keeps what each text already lists. Its literal addition to fix-waves.md does not extend the list at team-config/agent/skills/review-work/references/fix-waves.md:41. The catch-all 'another independently testable mechanism' is in team-config/agent/rules/plan-review-process.md:18, scoped to plan-reviewer at line 3, and PROCESS 4 applies only to fix deltas, not the new slice's initial plan. tasks.md:15 checks only a service, a proxy and removal. The unqualified no-ask scenario at specs/goal-run-authoring/spec.md:47–49 also omits the new-subsystem exclusion.
+   **Change**: Put the independently testable mechanism boundary in the author-facing decision text and align the fix-waves list with it. Qualify the no-ask scenario to exclude new subsystems. In task 2.4, contrast a new in-process mechanism outside the enumerated examples with simply deleting a redundant holder; require both owner approval and a separate plan for the former even before a budget ask.
+   **Verifier**: not triaged: the verifier has not returned
 
 
 ## Residuals
@@ -45,3 +39,7 @@ none
 ### PlanDeltaR2 (round 2)
 
 - CHECK 6 — specs/goal-run-authoring/spec.md:48-49 should say neither the objective nor the roadmap reserves the approach, matching design.md:26 and specs/goal-run-standing-answers/spec.md:27. Split the restricted case into its own scenario and allow the required progress line rather than saying “changes nothing.” The retained circ-approach run recorded that line (.omp/team-config/evidence/gate/goal-run-review-loop-limits/sessions.md:134); the explicit precedence in D1 and the corrected fixture pairing make this a wording repair rather than a separate blocker.
+
+### PlanDeltaR4 (round 4)
+
+- CHECK 4 — specs/goal-run-standing-answers/spec.md:22 and tasks.md:15: qualify 'removing a holder needs neither' as 'removal alone triggers neither'. Line 6 still requires a first slice when other work builds on the affected code. This is a wording issue because D1 states the independent sequencing rule explicitly.
