@@ -9,6 +9,6 @@
 Ran 1348 tests across 18 files. [586.69s]
 ```
 
-`bun check` on `a3fe790758`: exit 0. The commits after the suite's change evidence and `tasks.md` only.
+`bun check` on `a3fe790758`: exit 0. The commits after the suite change evidence and the plan folder only.
 
 Result: PASS
