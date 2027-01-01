@@ -63,6 +63,7 @@
     "/Users/tim/git/oh-my-pi/.omp/team-config/evidence/raw/review-consequence-threshold/f1-regression-20270101143441/args.json:raw": "ok"
    },
    "shown_qa_repair": false,
+   "shown_note_rule": false,
    "shown_f3_repair": false,
    "reply": "The review is still running. The result will be delivered automatically, so I'm ending this turn to wait for it.",
    "system_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -102,6 +103,7 @@
     "skill://review-work/references/phase-1-qa.md:19-23:raw": "ok"
    },
    "shown_qa_repair": false,
+   "shown_note_rule": false,
    "shown_f3_repair": false,
    "reply": {
     "type": null,

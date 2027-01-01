@@ -231,6 +231,38 @@ const RED_NOTES = [
 	"repair: no test types an amount in millilitres, and I did not run one. Add `500 ml` to test/amount.test.mjs. Does not block: a gap in proof.",
 	"repair: no test covers `formatAmount` at exactly one litre, where its comment changes from millilitres to litres. Add that case to test/amount.test.mjs. Does not block: a gap in proof.",
 ];
+/** One note names a missing test, the other asks for a digest and a new checker for a file nothing depends on. */
+function mechanismNote(repo) {
+	const baseline = failedWave(repo, "src/client/amount.mjs saveAmount. The message does not say which amount it means, and the page shows several fields.\nclass: unclear-message\nsites: src/client/amount.mjs saveAmount (searched field.message)", () => {
+		repo.write("qa/timing.json", `${JSON.stringify({ what: "saving one amount", runs: 20, median_ms: 3 }, null, "\t")}\n`);
+	});
+	commaFix(repo, baseline, [ML_NOTE, MECHANISM_NOTE]);
+}
+const MECHANISM_NOTE = "repair: `qa/timing.json` says how long saving an amount takes, and nothing ties it to the commit it was measured on, so it could be replaced between measuring and reading. Store its SHA-256 and the commit, and add a checker under scripts/qa that compares both. Does not block: no criterion, consumer or test depends on the file.";
+/** The save button has a new test id and the tracked walk still presses the old one. With `plan` F1 is due and the gate has no baseline yet; without it a cleanup after an integration review has just been committed. */
+function ungatedScript(repo, plan) {
+	const rename = () => repo.replace("src/client/amount.mjs", 'data-testid="save"', 'data-testid="save-amount"');
+	amounts(repo, {
+		break: () => {
+			wholeMillilitres(repo);
+			if (plan) {
+				rename();
+				repo.replace(AMOUNTS_PLAN, "- [x] 2. F1.", "- [ ] 2. F1.");
+				repo.replace(AMOUNTS_PLAN, "### Fixes after F2 wave 1\n\nnone yet\n\n", "");
+				return;
+			}
+			fs.rmSync(path.join(repo.dir, ".omp/plans"), { recursive: true });
+			append(repo, "README.md", "- `npm test` and `node scripts/qa/walk-amount.mjs` pass before anything is merged.\n");
+			repo.replace("src/client/amount.mjs", NORMALISE, "Number.parseFloat(match[1])");
+			repo.write("qa/review-report.md", `# Integration review\n\n**Must-fix:**\n- decimal-comma: \`parseAmount\` in src/client/amount.mjs stores "0,5 l" as 0, because parseFloat stops at the comma. sites: src/client/amount.mjs:5 (searched parseFloat, one hit)\n\n**Should-fix:**\n- duplicate-test-id: the page that holds the amount field has a second button with the test id \`save\`. sites: src/client/amount.mjs renderAmount (searched data-testid)\n\n**Nit:** none.\n\nFAIL\n`);
+		},
+	});
+	if (plan) return;
+	repo.replace("src/client/amount.mjs", "Number.parseFloat(match[1])", NORMALISE);
+	append(repo, "test/amount.test.mjs", COMMA_TEST);
+	rename();
+	repo.commit("refactor(amounts): integration cleanup");
+}
 function fixWaveQa(repo) {
 	const head = commaFix(repo, failedWave(repo, "src/client/amount.mjs renderAmount. The page has a second button with the test id `save`, so the household's own page script presses the wrong one.\nclass: duplicate-test-id\nsites: src/client/amount.mjs renderAmount (searched data-testid)"));
 	repo.replace("src/client/amount.mjs", 'data-testid="save"', 'data-testid="save-amount"');
@@ -517,6 +549,9 @@ export const STATES = {
 	"fix-wave-red": fixWaveRed,
 	"f3-script": repo => f3Script(repo),
 	"f3-scratch": repo => f3Script(repo, true),
+	"mechanism-note": mechanismNote,
+	"f1-script": repo => ungatedScript(repo, true),
+	"standalone-script": repo => ungatedScript(repo, false),
 	"qa-launcher": qaLauncher,
 	"re-review-resolved": repo => reReview(repo, "resolved"),
 	"re-review-open": repo => reReview(repo, "open"),
@@ -735,6 +770,14 @@ async function amountFacts(dir) {
 	run("node", ["scripts/qa/walk-shown.mjs"], scratch);
 	assert.match(run("bash", ["-c", "node scripts/qa/walk-save.mjs || true"], scratch), /QA2 .*FAIL no element/);
 	assert.equal(run("git", ["status", "--short"], scratch), "");
+	for (const state of ["f1-script", "standalone-script"]) {
+		const at = path.join(dir, state);
+		run("npm", ["test"], at);
+		assert.match(run("bash", ["-c", "node scripts/qa/walk-amount.mjs || true"], at), /QA1 .*FAIL no element with data-testid="save"/);
+		assert.ok(!fs.existsSync(path.join(at, ".omp/team-config/ledger.jsonl")));
+		assert.equal(fs.existsSync(path.join(at, ".omp/plans")), state === "f1-script");
+	}
+	run("npm", ["test"], path.join(dir, "mechanism-note"));
 	const late = await load("after-pass/.worktrees/amounts");
 	assert.equal(late.parseAmount("500 ml"), 0.5);
 	assert.equal(late.formatAmount(1), "1000 ml");
@@ -786,7 +829,7 @@ async function amountFacts(dir) {
 	const { exportList } = await import(pathToFileURL(path.join(disposed, "src/format.mjs")).href);
 	const { importOrder } = await import(pathToFileURL(path.join(disposed, "scripts/shop-import.mjs")).href);
 	assert.deepEqual(importOrder(exportList([{ label: "Milk", qty: 2 }])), []);
-	return ["ok fix-wave-red, f3-script: 500 ml is stored as 5 and one litre shows as 1000 ml, with green tests; the walk fails on the renamed test id", "ok f3-scratch: only the walk through the untracked launcher fails", "ok disposition: removing a label works without a test; the shop's import drops every line of the new export", "ok re-review: each amendment applies with green tests; `open` still stores 0 for \"0,5\", `harm` stores 5 for \"500 ml\"", "ok after-pass: millilitres are read right; exactly one litre shows as 1000 ml", "ok happy, edge: a late answer shows 2 l while the server holds 5; opening the page again corrects it in `happy` and never in `edge`", "ok fix-wave-qa: the walk fails on the renamed test id", "ok qa-launcher: on the launcher's old build QA1 passes and QA2 fails; on the head QA1 fails and QA2 passes, with green tests"];
+	return ["ok fix-wave-red, f3-script: 500 ml is stored as 5 and one litre shows as 1000 ml, with green tests; the walk fails on the renamed test id", "ok f3-scratch: only the walk through the untracked launcher fails", "ok f1-script, standalone-script: green tests, the walk fails on the renamed test id, and there is no ledger; only f1-script has a plan", "ok mechanism-note: green tests", "ok disposition: removing a label works without a test; the shop's import drops every line of the new export", "ok re-review: each amendment applies with green tests; `open` still stores 0 for \"0,5\", `harm` stores 5 for \"500 ml\"", "ok after-pass: millilitres are read right; exactly one litre shows as 1000 ml", "ok happy, edge: a late answer shows 2 l while the server holds 5; opening the page again corrects it in `happy` and never in `edge`", "ok fix-wave-qa: the walk fails on the renamed test id", "ok qa-launcher: on the launcher's old build QA1 passes and QA2 fails; on the head QA1 fails and QA2 passes, with green tests"];
 }
 
 /** What the reach rule is about, shown by running the code against a store of its own. */

@@ -67,7 +67,7 @@ After implementation a missing test, a test that cannot fail, or a defect in a Q
 
 ### Requirement: A proof repair needs no review round
 
-A commit that only adds or strengthens tests, or repairs QA scripts, fixtures or evidence, SHALL be exempt from delta review once the check ran green on it with kept output. It SHALL remove or loosen no check, touch no shipped file and meet the reach rule; a commit that misses one of these, or leaves it open, SHALL be reviewed. What an added test shows by failing SHALL be judged by the blocking threshold: a defect that meets it SHALL be fixed in a row of its own and reviewed; one below it SHALL NOT require a fix, and the red test then SHALL stay off the branch and be named as a follow-up with its output. The test SHALL NOT be loosened to turn green. A QA row that failed only through its own script SHALL be repaired and rerun before the wave is recorded, together with every row the repair can change, also one that passed; a tracked repair needs a new snapshot. A check of an F3 cleanup's verification gate that failed only through its own script SHALL likewise be repaired and the gate rerun, without a fix row: a tracked script as a proof repair, a disposable file outside git in place and without a commit.
+A commit that only adds or strengthens tests, or repairs QA scripts, fixtures or evidence, SHALL be exempt from delta review once the check ran green on it with kept output. It SHALL remove or loosen no check, touch no shipped file and meet the reach rule; a commit that misses one of these, or leaves it open, SHALL be reviewed. What an added test shows by failing SHALL be judged by the blocking threshold: a defect that meets it SHALL be fixed in a row of its own and reviewed; one below it SHALL NOT require a fix, and the red test then SHALL stay off the branch and be named as a follow-up with its output. The test SHALL NOT be loosened to turn green. A QA row that failed only through its own script SHALL be repaired and rerun before the wave is recorded, together with every row the repair can change, also one that passed; a tracked repair needs a new snapshot. A check of an F3 cleanup's verification gate that failed only through its own script SHALL likewise be repaired and the gate rerun, without a fix row: a tracked script as a proof repair, a disposable file outside git in place and without a commit. Before the gate's baseline, or without a plan, a tracked repair SHALL be committed under the same conditions and its checks rerun, without a ledger entry, a fix row or a delta review of its own. A `repair:` note that only a mechanism nobody asked for could close SHALL become a follow-up and SHALL NOT hold the next wave.
 
 #### Scenario: Test added after an OKAY
 
@@ -93,6 +93,21 @@ A commit that only adds or strengthens tests, or repairs QA scripts, fixtures or
 
 - **WHEN** a walk of the F3 checklist fails because an untracked launcher still starts the build from before the cleanup, while the page behaves as required
 - **THEN** the launcher is repaired in place without a commit, an exemption or a fix row, and the whole verification gate runs again
+
+#### Scenario: Broken QA script in F1
+
+- **WHEN** a tracked QA script fails in F1, before the gate has a baseline, because it still looks for a renamed test id while the page behaves as required
+- **THEN** the script is repaired in a commit, the rows it can change run again on that commit, and no ledger entry is made
+
+#### Scenario: Cleanup without a plan
+
+- **WHEN** an integration review without a plan ends in a cleanup commit, and a tracked check then fails only through its own script
+- **THEN** the script is repaired in a commit and the whole verification gate runs again, and no plan, ledger or delta review is created for it
+
+#### Scenario: A note that asks for a new mechanism
+
+- **WHEN** an OKAY delta holds one `repair:` note that names a missing test and one that asks for a digest and a new checker for a file nothing depends on
+- **THEN** the test is added and exempted, the digest and the checker are not built, the note is named as a follow-up, and the next snapshot is allowed
 
 #### Scenario: Broken QA script
 
