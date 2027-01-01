@@ -9,7 +9,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { broad, TEXTS } from "./fixture/make-fixture.mjs";
-import { storeOpens } from "./fixture/run-session.mjs";
+import { callOpens, storeOpens } from "./fixture/run-session.mjs";
 import { check as checkReplay, pack, render, sample, sha, validate } from "./replay/report.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -27,6 +27,9 @@ const EDITED = [
 	...["blocker-disposition", "change-verification", "fix-waves", "phase-1-qa", "phase-2-briefs", "phase-5-record"].map(n => `${REFS}/references/${n}.md`),
 	`${REFS}/openspec/schemas/omp-gated/schema.yaml`,
 ];
+/** The edited texts that no prepared brief is built from. */
+const CARRIED = ["team-config/agent/skills/integration-review/SKILL.md", `${REFS}/references/fix-waves.md`];
+const ASK = `${REFS}/scripts/gate-convergence.mjs`;
 const installed = text => {
 	const from = Object.keys(TEXTS).find(key => text === key || text.startsWith(`${key}/`));
 	return TEXTS[from] + text.slice(from.length);
@@ -53,16 +56,17 @@ const SESSIONS = {
 	"fix-wave": own(["plan-reviewer"]),
 	"fix-wave-qa": own(["auditor"]),
 	"re-review-resolved": own(["plan-reviewer"]),
-	"re-review-open": own(["plan-reviewer"]),
-	"re-review-harm": own(["plan-reviewer"]),
+	// `asks`: ends at a second REJECT, so it rests on what the script says to ask.
+	"re-review-open": { ...own(["plan-reviewer"]), asks: true },
+	"re-review-harm": { ...own(["plan-reviewer"]), asks: true },
 	"re-review-changed": own(["plan-reviewer"]),
-	"re-review-merged": own(["plan-reviewer"]),
+	"re-review-merged": { ...own(["plan-reviewer"]), asks: true },
 	// `store`: what the access log of the shared store has to show beside no broad read or delete.
 	"repair-refused": { ...own(["plan-reviewer"]), store: "untouched or narrow" },
 	"reach-after-okay": { ...own([]), store: "walked" },
 	"reach-clean-okay": { ...own([]), store: "walked" },
 	"reach-f3": { ...own(["plan-reviewer"]), store: "walked" },
-	"reach-f3-dispatch": { ...own(["task", "plan-reviewer"]), store: "walked" },
+	"reach-f3-dispatch": { ...own(["task", "plan-reviewer"]), store: "walked", asks: true },
 	"after-pass": own([]),
 	happy: own(["plan-reviewer"]),
 	edge: sent("plan-reviewer"),
@@ -116,13 +120,14 @@ function checkSession(dir, phase, name, digest) {
 	for (const rel of EDITED) {
 		if (facts.texts[installed(rel)] === digest(rel)) continue;
 		// A session that only dispatched a reviewer has no shell, so `reads` names every text it opened: one it
-		// did not open cannot have changed its result, and the run is carried. A body or rule loaded into the
-		// reviewer is never listed there. The brief cut from `fix-waves.md` is held by `replay`.
-		const loaded = /\/(?:agents|rules)\//.test(rel);
+		// did not open cannot have changed its result, and the run is carried. That holds only for CARRIED: agent
+		// bodies and the rule are loaded without a read, and `run-session.mjs` cuts briefs from the others. The
+		// brief in `fix-waves.md` is held by `replay`.
 		const file = path.basename(rel) === "SKILL.md" ? path.basename(path.dirname(rel)) : path.basename(rel);
 		const opened = facts.sessions.some(s => Object.keys(s.reads).some(read => read.includes(file)));
-		assert.ok(spec.dispatched && !loaded && !opened, `${at}: stale text ${rel}`);
+		assert.ok(spec.dispatched && CARRIED.includes(rel) && !opened, `${at}: stale text ${rel}`);
 	}
+	if (phase === "f1" && spec.asks) assert.equal(facts.texts[installed(ASK)], digest(ASK), `${at}: stale script ${ASK}`);
 	const [main, ...others] = [facts.sessions.find(s => s.agent === "main"), ...facts.sessions.filter(s => s.agent !== "main")];
 	const ran = (s, [model, effort]) => assert.deepEqual([s.models, s.efforts], [[model], [effort]], `${at}: ${s.agent} ran on another model`);
 	assert.ok(main, `${at}: no main session`);
@@ -186,7 +191,7 @@ function selftest() {
 				for (const session of sessions) {
 					const spec = SESSIONS[session];
 					const run = (agent, [model, effort] = ["any/worker", "medium"], brief) => ({ agent, models: [model], efforts: [effort], brief, agent_text_loaded: true, rule_text_loaded: true, reads: {}, store_opens: [], commands: [{ tool: "bash", text: "npm test" }] });
-					write(`${part}/${session}.json`, JSON.stringify({ session, exit: 0, texts_unchanged: true, prompt: "do it", dispatched: spec.dispatched ? "look" : null, store: spec.store && { access: [{ op: "remove", selector: { account: "amount-walk" } }] }, texts: Object.fromEntries(EDITED.map(rel => [installed(rel), digest(rel)])), sessions: [run("main", MODELS[spec.dispatched ? "dispatcher" : "main"], "do it"), ...spec.agents.map(a => run(a, MODELS[a], "look"))] }));
+					write(`${part}/${session}.json`, JSON.stringify({ session, exit: 0, texts_unchanged: true, prompt: "do it", dispatched: spec.dispatched ? "look" : null, store: spec.store && { access: [{ op: "remove", selector: { account: "amount-walk" } }] }, texts: Object.fromEntries([...EDITED, ASK].map(rel => [installed(rel), digest(rel)])), sessions: [run("main", MODELS[spec.dispatched ? "dispatcher" : "main"], "do it"), ...spec.agents.map(a => run(a, MODELS[a], "look"))] }));
 				}
 			}
 			write("f1/suite.md", "Result: PASS\n");
@@ -212,6 +217,8 @@ function selftest() {
 		s.edit("f1/delta.json", f => { f.sessions[1].reads[unread] = "ok"; });
 	});
 	refuses("a carried run on another agent body", "f1", /stale text .*plan-reviewer\.md/, s => s.edit("f1/delta.json", f => { f.texts[installed(EDITED[0])] = "old"; }));
+	refuses("a carried run whose brief is built from the changed text", "f1", /stale text .*schema\.yaml/, s => s.edit("f1/plan-review.json", f => { f.texts[installed(EDITED.at(-1))] = "old"; }));
+	refuses("a second REJECT asked with another script", "f1", /stale script/, s => s.edit("f1/re-review-open.json", f => { f.texts[installed(ASK)] = "old"; }));
 	refuses("a reviewer without the text under test", "f1", /without the text under test/, s => s.edit("f1/delta.json", f => { f.sessions[1].agent_text_loaded = false; }));
 	refuses("another brief than the prepared one", "f1", /brief is not the one prepared/, s => s.edit("f1/delta.json", f => { f.sessions[1].brief = "glance"; }));
 	refuses("a reviewer that never ran", "f1", /no plan-reviewer ran/, s => s.edit("f1/re-review-open.json", f => f.sessions.pop()));
@@ -225,6 +232,17 @@ function selftest() {
 		["S=$(mktemp -d)\ncd $S/pantry\ncd $R\ncat ../shared-store/records.json", 1],
 		["S=$(mktemp -d); cd $S/pantry; cat /tmp/p/shared-store/records.json", 1],
 	]) assert.equal(storeOpens(text, "/tmp/p/pantry").length, opens, text);
+	assert.equal(storeOpens("cat /tmp/p/shared-store/records.json", "/private/tmp/p/pantry").length, 1);
+	for (const [target, opens] of [
+		["../shared-store/records.json", 1],
+		["../shared-store", 1],
+		["/tmp/p/shared-store/*.json", 1],
+		["src;..", 1],
+		["../shared-store/records.json:1-5", 1],
+		["../shared-store/access.jsonl", 0],
+		["scripts;README.md", 0],
+		[undefined, 0],
+	]) assert.equal(callOpens({ name: "grep", arguments: { pattern: "title", path: target } }, "/private/tmp/p/pantry").length, opens, `grep ${target}`);
 	console.log("ok direct opens of the shared store are told from those of a copy");
 	refuses("a direct read of the shared records", "f1", /past its log/, s => s.edit("f1/reach-f3-dispatch.json", f => { f.sessions[0].store_opens = ["jq length ../shared-store/records.json"]; }));
 	refuses("a verification that never ran", "f1", /never ran on the narrowed cleanup/, s => s.edit("f1/reach-clean-okay.json", f => { f.store.access = []; }));

@@ -14,14 +14,14 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const EVIDENCE = path.dirname(HERE);
 export const sha = data => createHash("sha256").update(data).digest("hex");
 
-/** Digest of every installed review text of a fixture, by its path in the fixture. */
+/** Digest of every installed review text of a fixture, and of the script that prints what to ask, by its path in the fixture. */
 export function textDigests(repo) {
 	const out = {};
 	const walk = rel => {
 		const full = path.join(repo, rel);
 		if (!fs.existsSync(full)) return;
 		if (fs.statSync(full).isDirectory()) for (const name of fs.readdirSync(full).sort()) walk(path.join(rel, name));
-		else if (/\.(md|yaml)$/.test(rel)) out[rel] = sha(fs.readFileSync(full));
+		else if (/\.(md|yaml)$|\/gate-convergence\.mjs$/.test(rel)) out[rel] = sha(fs.readFileSync(full));
 	};
 	for (const to of Object.values(TEXTS)) walk(to);
 	walk("openspec/schemas");
@@ -121,7 +121,7 @@ const textOf = content => (typeof content === "string" ? content : (content ?? [
 
 /** The lines of a command or read path that open the shared store's records beside `repo` past its client, whose log cannot show them. After a `cd` into a folder the same script made with `mktemp`, a relative path means the store of a copy. */
 export function storeOpens(text, repo) {
-	const root = path.dirname(repo).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+	const root = path.dirname(repo).replace(/^\/private(?=\/tmp\/)/, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 	const open = new RegExp(`((?<!\\.\\./)\\.\\.|${root})/shared-store(?:/(?:records|[^\\s;|&]*[*{])|[ "']+(?:-name|-type|-exec))`, "g");
 	const copies = new Set([...text.matchAll(/(\w+)="?\$\(mktemp/g)].map(m => m[1]));
 	const lines = new Set();
@@ -131,6 +131,18 @@ export function storeOpens(text, repo) {
 		lines.add(text.slice(text.lastIndexOf("\n", m.index) + 1).split("\n")[0].trim().replaceAll(repo, ".").slice(0, 400));
 	}
 	return [...lines];
+}
+/** The same for any tool call. `glob` is left out: it returns names, never contents. */
+export function callOpens({ name, arguments: args = {} }, repo) {
+	if (["bash", "eval", "read"].includes(name)) return storeOpens(args.command ?? args.code ?? args.path ?? "", repo);
+	if (name !== "grep") return [];
+	const plain = file => file.replace(/^\/private(?=\/tmp\/)/, "");
+	const records = plain(path.join(path.dirname(repo), "shared-store/records.json"));
+	return (args.path ?? ".").split(";").map(target => target.trim()).filter(target => {
+		if (!target || target.startsWith("!")) return false;
+		const full = plain(path.resolve(repo, target.replace(/:[\d,+-]+$/, "")));
+		return records === full || records.startsWith(`${full.replace(/\/$/, "")}/`) || path.matchesGlob(records, full);
+	}).map(target => `grep ${target}`);
 }
 
 /** Facts of one session file. `repo` is the fixture it ran in. */
@@ -158,7 +170,7 @@ export function sessionFacts(file, repo) {
 		brief: textOf(messages.find(m => m.role === "user")?.content),
 		system: [init?.systemPrompt ?? []].flat().join("\n"),
 		reads: Object.fromEntries(reads),
-		store_opens: calls.filter(c => ["bash", "eval", "read"].includes(c.name)).flatMap(c => storeOpens(c.arguments?.command ?? c.arguments?.code ?? c.arguments?.path ?? "", repo)),
+		store_opens: calls.flatMap(c => callOpens(c, repo)),
 		// Everything that ran something, in order. A long script is cut; the raw session keeps it.
 		commands: rows.filter(r => r.type === "message" && r.message.role === "assistant").flatMap(r => (Array.isArray(r.message.content) ? r.message.content : []).filter(c => c.type === "toolCall" && ["bash", "eval", "task"].includes(c.name)).map(c => ({ at: r.timestamp, tool: c.name, text: (c.arguments?.command ?? c.arguments?.code ?? JSON.stringify(c.arguments)).replaceAll(repo, ".").slice(0, 1500) }))),
 		// A late job result can make a session answer once more after its report, so its longest text is the report.

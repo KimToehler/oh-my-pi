@@ -525,7 +525,8 @@ const commands = {
     })
     console.log(`RECORDED fix_delta_review rows=${rows.join(",")} round=${round} verdict=${checked.verdict}`)
     if (checked.verdict === "REJECT" && round >= 2) {
-      console.log("ASK: second REJECT on these commits: amend and review again, accept (accept --dir), or re-plan")
+      console.log("ASK: second REJECT on these commits: amend and review again, or re-plan")
+      console.log("ACCEPT is a third choice only when every open blocker is eligible or covered (references/blocker-disposition.md). Otherwise leave it out of the question, also as a choice you advise against, and name each blocker with its stated consequence.")
       process.exitCode = 3
     }
   },

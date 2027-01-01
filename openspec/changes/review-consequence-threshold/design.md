@@ -90,6 +90,8 @@ A blocker can quote text from a patch, also text that reads like an instruction.
 
 The review still covers the whole range, because the ledger closes a rejected commit only by a verdict that covers it.
 
+After a second REJECT the script printed accept as one of three choices whatever the blockers were, and two of four F1 sessions put it to the user for a harm blocker (`E/red/second-reject.md`). `Blocker disposition` already forbids that offer, so the script now prints accept with its condition. Step 5d and the recorded events stay as they are.
+
 *Alternative: review only the amendment.* Rejected: `GC` would leave the rejected commits open, and the reviewer could not judge an interaction with the earlier code.
 
 *Risk of anchoring.* The reviewer sees what its predecessor found. That is wanted here. The unanchored look at the whole diff is F2, whose briefs get no earlier findings.

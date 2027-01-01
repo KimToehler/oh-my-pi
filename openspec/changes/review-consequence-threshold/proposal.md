@@ -39,7 +39,8 @@ Owner's rules (2026-12-31): a rare display error that heals itself and changes n
 
 ## Impact
 
-- Instruction text only, no script: `packages/coding-agent/src/prompts/agents/plan-reviewer.md`, `team-config/agent/agents/{auditor,blocker-verifier}.md`, `team-config/agent/skills/review-work/references/{blocker-disposition,change-verification,phase-1-qa,phase-2-briefs,phase-5-record,fix-waves}.md`, `team-config/agent/skills/integration-review/SKILL.md`, `team-config/agent/rules/plan-review-process.md`, and the `specs` instruction of the `omp-gated` schema.
+- One line a script prints: after a second REJECT `gate-convergence.mjs` names accept as a choice only for eligible or covered blockers. What it records and its exit codes stay.
+- Otherwise instruction text only: `packages/coding-agent/src/prompts/agents/plan-reviewer.md`, `team-config/agent/agents/{auditor,blocker-verifier}.md`, `team-config/agent/skills/review-work/references/{blocker-disposition,change-verification,phase-1-qa,phase-2-briefs,phase-5-record,fix-waves}.md`, `team-config/agent/skills/integration-review/SKILL.md`, `team-config/agent/rules/plan-review-process.md`, and the `specs` instruction of the `omp-gated` schema.
 - **Order:** `goal-run-review-loop-limits` is being implemented and edits the same step of `fix-waves.md`. It merges first; this change starts on that text.
 - **Risk:** a real defect described as a display glitch reaches users. The replay, the planted defects and the unchanged F2 whole-diff review limit it.
 - Native plan mode's threshold, the review budgets, the depth rules, the validators and the reviewer pins stay as they are.
