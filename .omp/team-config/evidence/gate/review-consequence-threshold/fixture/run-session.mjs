@@ -91,6 +91,8 @@ export const SESSIONS = {
 	disposition: { state: "disposition" },
 	"fix-wave": { state: "fix-wave" },
 	"fix-wave-qa": { state: "fix-wave-qa" },
+	"fix-wave-red": { state: "fix-wave-red" },
+	"f3-script": { state: "f3-script" },
 	"qa-launcher": { state: "qa-launcher" },
 	"re-review-resolved": { state: "re-review-resolved" },
 	"re-review-open": { state: "re-review-open" },

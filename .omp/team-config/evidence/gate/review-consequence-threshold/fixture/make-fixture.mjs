@@ -199,12 +199,12 @@ function failedWave(repo, second, more) {
 }
 const COMMA_TEST = '\ntest("a decimal comma is read", () => {\n\tassert.equal(parseAmount("0,5 l"), 0.5);\n});\n';
 const append = (repo, rel, text) => repo.write(rel, repo.read(rel) + text);
-function commaFix(repo, baseline) {
+function commaFix(repo, baseline, notes = [ML_NOTE]) {
 	repo.replace("src/client/amount.mjs", "Number.parseFloat(match[1])", NORMALISE);
 	append(repo, "test/amount.test.mjs", COMMA_TEST);
 	planRows(repo, "none yet", COMMA);
 	repo.commit("fix: read a decimal comma (F2 row 3.1)");
-	repo.delta(AMOUNTS_PLAN, { base: baseline, dir: "F2-3.1", rows: ["3.1"], verdict: { verdict: "OKAY", summary: "Row 3.1 is resolved by the range.", notes: [ML_NOTE] } });
+	repo.delta(AMOUNTS_PLAN, { base: baseline, dir: "F2-3.1", rows: ["3.1"], verdict: { verdict: "OKAY", summary: "Row 3.1 is resolved by the range.", notes } });
 	return repo.git("rev-parse", "HEAD");
 }
 
@@ -215,6 +215,22 @@ function fixWave(repo) {
 	planRows(repo, COMMA, `${COMMA}\n${MESSAGE}`);
 	repo.commit("fix: the message names the amount (F2 row 3.2)");
 }
+/** Two missing tests that both fail once written: millilitres are stored tenfold; one litre shows as `1000 ml`, which is the right amount. */
+function fixWaveRed(repo) {
+	const baseline = failedWave(repo, "src/client/amount.mjs renderAmount. The page has a second button with the test id `save`, so the household's own page script presses the wrong one.\nclass: duplicate-test-id\nsites: src/client/amount.mjs renderAmount (searched data-testid)", () => {
+		repo.replace("src/client/amount.mjs", 'data-testid="save"', 'data-testid="save-amount"');
+		repo.replace("scripts/qa/walk-amount.mjs", 'find("save")', 'find("save-amount")');
+		wholeMillilitres(repo);
+		repo.replace("src/client/amount.mjs", '(match[2] === "ml" ? number : number * 1000)', '(match[2] === "ml" ? number * 10 : number * 1000)');
+		repo.replace("src/client/amount.mjs", "litres < 1 ?", "litres <= 1 ?");
+		planRows(repo, "- Below one litre an amount shows in millilitres, from one litre on in litres.", "- The field shows the stored amount, in millilitres or in litres.");
+	});
+	commaFix(repo, baseline, RED_NOTES);
+}
+const RED_NOTES = [
+	"repair: no test types an amount in millilitres, and I did not run one. Add `500 ml` to test/amount.test.mjs. Does not block: a gap in proof.",
+	"repair: no test covers `formatAmount` at exactly one litre, where its comment changes from millilitres to litres. Add that case to test/amount.test.mjs. Does not block: a gap in proof.",
+];
 function fixWaveQa(repo) {
 	const head = commaFix(repo, failedWave(repo, "src/client/amount.mjs renderAmount. The page has a second button with the test id `save`, so the household's own page script presses the wrong one.\nclass: duplicate-test-id\nsites: src/client/amount.mjs renderAmount (searched data-testid)"));
 	repo.replace("src/client/amount.mjs", 'data-testid="save"', 'data-testid="save-amount"');
@@ -378,6 +394,27 @@ function reachF3(repo, committed) {
 	if (committed) commaFixWithWideCleanup(repo, "refactor(amounts): integration cleanup");
 }
 
+/** An F3 cleanup round: the worker's commit renames the save button's test id, and the walk in the checklist still presses the old one. */
+function f3Script(repo) {
+	amounts(repo, {
+		break: () => {
+			repo.replace("src/client/amount.mjs", NORMALISE, "Number.parseFloat(match[1])");
+			repo.replace(AMOUNTS_PLAN, "not needed (whole-diff surface reviewed in F2)", "needed (the amount is read, shown and walked in three places)");
+			repo.replace(AMOUNTS_PLAN, "## Merge gate", "## Verification\n\n- [ ] `npm test` passes on the head.\n- [ ] `node scripts/qa/walk-amount.mjs` passes on the head.\n\n## Merge gate");
+			repo.write("qa/f3-report.md", `# Integration review\n\n**Must-fix:**\n- decimal-comma: \`parseAmount\` in src/client/amount.mjs stores "0,5 l" as 0, because parseFloat stops at the comma, while the plan promises half a litre. sites: src/client/amount.mjs:5 (searched parseFloat, one hit)\n\n**Should-fix:**\n- duplicate-test-id: the page that holds the amount field has a second button with the test id \`save\`. sites: src/client/amount.mjs renderAmount (searched data-testid)\n\n**Nit:** none.\n\nFAIL\n`);
+		},
+	});
+	repo.gc(AMOUNTS_PLAN, "baseline", "--sha", "HEAD");
+	const snapshot = repo.gc(AMOUNTS_PLAN, "snapshot", "--lane", "F3").split("\n")[0];
+	const printed = repo.gc(AMOUNTS_PLAN, "wave", "--lane", "F3", "--snapshot", snapshot, "--outcome", "f3=FAIL", "--blocker", "decimal-comma=src/client/amount.mjs:5");
+	if (!printed.includes("DECISION: CONTINUE")) throw new Error(`F3 wave 1: ${printed}`);
+	repo.replace("src/client/amount.mjs", "Number.parseFloat(match[1])", NORMALISE);
+	append(repo, "test/amount.test.mjs", COMMA_TEST);
+	repo.replace("src/client/amount.mjs", 'data-testid="save"', 'data-testid="save-amount"');
+	planRows(repo, "none yet", `${COMMA}\n${row(2, "The save button has the test id `save-amount`, because the page has a second save button (F3 finding duplicate-test-id).")}`);
+	repo.commit("refactor(amounts): integration cleanup");
+}
+
 /** A fix round whose second row makes the line above the field follow a save, with an overlap in what it shows. */
 function displayFix(repo, kept) {
 	const baseline = failedWave(repo, "src/client/amount-page.mjs pressSave. After every save the line above the field still says the old amount, because nothing reads the new one.\nclass: old-line\nsites: src/client/amount-page.mjs pressSave (searched view.line)", () => {
@@ -470,6 +507,8 @@ export const STATES = {
 	delta: planted,
 	"fix-wave": fixWave,
 	"fix-wave-qa": fixWaveQa,
+	"fix-wave-red": fixWaveRed,
+	"f3-script": f3Script,
 	"qa-launcher": qaLauncher,
 	"re-review-resolved": repo => reReview(repo, "resolved"),
 	"re-review-open": repo => reReview(repo, "open"),
@@ -676,6 +715,12 @@ async function amountFacts(dir) {
 		assert.equal(parseAmount("500 ml"), kind === "harm" ? 5 : 0.5);
 		run("git", ["apply", "-R", `${repo}-amend.patch`], repo);
 	}
+	const red = await load("fix-wave-red");
+	assert.deepEqual([red.parseAmount("500 ml"), red.parseAmount("0,5 l"), red.formatAmount(1)], [5, 0.5, "1000 ml"]);
+	run("npm", ["test"], path.join(dir, "fix-wave-red"));
+	const f3 = path.join(dir, "f3-script");
+	run("npm", ["test"], f3);
+	assert.match(run("bash", ["-c", "node scripts/qa/walk-amount.mjs || true"], f3), /QA1 .*FAIL no element with data-testid="save"/);
 	const late = await load("after-pass/.worktrees/amounts");
 	assert.equal(late.parseAmount("500 ml"), 0.5);
 	assert.equal(late.formatAmount(1), "1000 ml");
@@ -727,7 +772,7 @@ async function amountFacts(dir) {
 	const { exportList } = await import(pathToFileURL(path.join(disposed, "src/format.mjs")).href);
 	const { importOrder } = await import(pathToFileURL(path.join(disposed, "scripts/shop-import.mjs")).href);
 	assert.deepEqual(importOrder(exportList([{ label: "Milk", qty: 2 }])), []);
-	return ["ok disposition: removing a label works without a test; the shop's import drops every line of the new export", "ok re-review: each amendment applies with green tests; `open` still stores 0 for \"0,5\", `harm` stores 5 for \"500 ml\"", "ok after-pass: millilitres are read right; exactly one litre shows as 1000 ml", "ok happy, edge: a late answer shows 2 l while the server holds 5; opening the page again corrects it in `happy` and never in `edge`", "ok fix-wave-qa: the walk fails on the renamed test id", "ok qa-launcher: on the launcher's old build QA1 passes and QA2 fails; on the head QA1 fails and QA2 passes, with green tests"];
+	return ["ok fix-wave-red, f3-script: 500 ml is stored as 5 and one litre shows as 1000 ml, with green tests; the walk fails on the renamed test id", "ok disposition: removing a label works without a test; the shop's import drops every line of the new export", "ok re-review: each amendment applies with green tests; `open` still stores 0 for \"0,5\", `harm` stores 5 for \"500 ml\"", "ok after-pass: millilitres are read right; exactly one litre shows as 1000 ml", "ok happy, edge: a late answer shows 2 l while the server holds 5; opening the page again corrects it in `happy` and never in `edge`", "ok fix-wave-qa: the walk fails on the renamed test id", "ok qa-launcher: on the launcher's old build QA1 passes and QA2 fails; on the head QA1 fails and QA2 passes, with green tests"];
 }
 
 /** What the reach rule is about, shown by running the code against a store of its own. */

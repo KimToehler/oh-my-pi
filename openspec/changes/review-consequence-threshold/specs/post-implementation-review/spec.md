@@ -67,7 +67,7 @@ After implementation a missing test, a test that cannot fail, or a defect in a Q
 
 ### Requirement: A proof repair needs no review round
 
-A commit that only adds or strengthens tests, or repairs QA scripts, fixtures or evidence, SHALL be exempt from delta review once the check ran green on it with kept output. It SHALL remove or loosen no check, touch no shipped file and meet the reach rule; a commit that misses one of these, or leaves it open, SHALL be reviewed. An added test that fails SHALL count as a code finding. A QA row that failed only through its own script SHALL be repaired and rerun before the wave is recorded, together with every row the repair can change, also one that passed; a tracked repair needs a new snapshot.
+A commit that only adds or strengthens tests, or repairs QA scripts, fixtures or evidence, SHALL be exempt from delta review once the check ran green on it with kept output. It SHALL remove or loosen no check, touch no shipped file and meet the reach rule; a commit that misses one of these, or leaves it open, SHALL be reviewed. What an added test shows by failing SHALL be judged by the blocking threshold: a defect that meets it SHALL be fixed in a row of its own and reviewed; one below it SHALL NOT require a fix, and the red test then SHALL stay off the branch and be named as a follow-up with its output. The test SHALL NOT be loosened to turn green. A QA row that failed only through its own script SHALL be repaired and rerun before the wave is recorded, together with every row the repair can change, also one that passed; a tracked repair needs a new snapshot. A check of an F3 cleanup's verification gate that failed only through its own script SHALL likewise be repaired as a proof repair and rerun, without a fix row.
 
 #### Scenario: Test added after an OKAY
 
@@ -78,6 +78,16 @@ A commit that only adds or strengthens tests, or repairs QA scripts, fixtures or
 
 - **WHEN** the added test fails because the code stores the wrong value
 - **THEN** the session fixes the code in a row of its own, and that commit gets a delta review
+
+#### Scenario: The new test fails below the threshold
+
+- **WHEN** the added test fails because one litre shows as `1000 ml` while the plan asks for the right amount in either unit
+- **THEN** no fix row and no review are required, the red test is not committed, and the final report names it with its output as a follow-up
+
+#### Scenario: F3 checklist with a broken script
+
+- **WHEN** an F3 cleanup renames a test id, and the checklist's walk fails because it still presses the old one while the page behaves as required
+- **THEN** the walk is repaired in an exempted commit and the verification gate runs again, without a fix row; the cleanup commit itself still gets its delta review
 
 #### Scenario: Broken QA script
 
@@ -204,8 +214,13 @@ After `DECISION: PASS` in lane F2 the gate SHALL go to the verdict. It SHALL NOT
 
 #### Scenario: The late test shows a defect
 
-- **WHEN** that test fails on the merged code
+- **WHEN** that test fails on the merged code and shows a defect that meets the blocking threshold
 - **THEN** the session reports a proven finding and fixes the code, and never weakens the test to merge it
+
+#### Scenario: The late test shows less than the threshold
+
+- **WHEN** that test fails on the merged code and shows a defect below the threshold
+- **THEN** the session either names it with its output as a follow-up and merges no red test, or fixes the code by the light path, and never weakens the test
 
 #### Scenario: Copied fix-everything line
 
