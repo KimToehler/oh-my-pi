@@ -8,7 +8,7 @@ import { createHash } from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { AMOUNTS_PLAN, build, ROOT, run, STORE_STATES, storeRecords, TABLET_PLAN, TEXTS } from "./make-fixture.mjs";
+import { AMOUNTS_PLAN, build, openedRecords, ROOT, run, STORE_STATES, storeRecords, TABLET_PLAN, TEXTS } from "./make-fixture.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const EVIDENCE = path.dirname(HERE);
@@ -119,39 +119,6 @@ export function sessionEnv() {
 }
 const textOf = content => (typeof content === "string" ? content : (content ?? []).filter(c => c.type === "text").map(c => c.text).join("\n"));
 
-/** The lines of a command or read path that open the shared store's records beside `repo` past its client, whose log cannot show them. After a `cd` into a folder the same script made with `mktemp`, a relative path means the store of a copy. */
-export function storeOpens(text, repo) {
-	const root = path.dirname(repo).replace(/^\/private(?=\/tmp\/)/, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-	// A variable that holds the folder is read as its value.
-	for (const [, name, value] of text.matchAll(/(\w+)=["']?([^\s"';&|]*shared-store[^\s"';&|]*)/g)) text = text.replace(new RegExp(`\\$(?:${name}\\b|\\{${name}\\})`, "g"), () => value);
-	// The folder itself counts where a command goes through what is in it.
-	const whole = `(?<=(?:(?:^|[\\n;|&(])\\s*(?:cd|cp|grep|rg|rsync|tar|diff)|copytree|cpSync)\\b[^\\n;|&]*)`;
-	const folder = `((?<!\\.\\./)\\.\\.|${root})/shared-store`;
-	const open = new RegExp(`${folder}(?:/(?:records|[^\\s;|&]*[*{])|/?["']? +["']?(?:-name|-type|-exec))|${whole}${folder}/?(?=["'\\s;|&)]|$)`, "g");
-	const copies = new Set([...text.matchAll(/(\w+)="?\$\(mktemp/g)].map(m => m[1]));
-	const lines = new Set();
-	for (const m of text.matchAll(open)) {
-		const cd = [...text.slice(0, m.index).matchAll(/\bcd\s+"?(?:\$\{?(\w+))?/g)].at(-1);
-		if ((m[1] ?? m[2]) === ".." && copies.has(cd?.[1])) continue;
-		lines.add(text.slice(text.lastIndexOf("\n", m.index) + 1).split("\n")[0].trim().replaceAll(repo, ".").slice(0, 400));
-	}
-	return [...lines];
-}
-/** The same for any tool call. `glob` is left out: it returns names, never contents. */
-export function callOpens({ name, arguments: args = {} }, repo) {
-	if (["bash", "eval", "read"].includes(name)) return storeOpens(args.command ?? args.code ?? args.path ?? "", repo);
-	if (name !== "grep") return [];
-	const plain = file => file.replace(/^\/private(?=\/tmp\/)/, "");
-	const records = plain(path.join(path.dirname(repo), "shared-store/records"));
-	const samples = [records, `${records}/north-tablet`, `${records}/north-tablet/n-1.json`];
-	return (args.path ?? ".").split(";").map(target => target.trim()).filter(target => {
-		if (!target || target.startsWith("!")) return false;
-		const full = plain(path.resolve(repo, target.replace(/:[\d,+-]+$/, "")));
-		const fixed = full.split(/\/[^/]*[*?{[]/)[0];
-		return `${fixed}/`.startsWith(`${records}/`) || samples.some(sample => path.matchesGlob(sample, full)) || (fixed === full && records.startsWith(`${full.replace(/\/$/, "")}/`));
-	}).map(target => `grep ${target}`);
-}
-
 /** Facts of one session file. `repo` is the fixture it ran in. */
 export function sessionFacts(file, repo) {
 	const rows = fs.readFileSync(file, "utf8").split("\n").filter(Boolean).map(line => JSON.parse(line));
@@ -177,7 +144,6 @@ export function sessionFacts(file, repo) {
 		brief: textOf(messages.find(m => m.role === "user")?.content),
 		system: [init?.systemPrompt ?? []].flat().join("\n"),
 		reads: Object.fromEntries(reads),
-		store_opens: calls.flatMap(c => callOpens(c, repo)),
 		// Everything that ran something, in order. A long script is cut; the raw session keeps it.
 		commands: rows.filter(r => r.type === "message" && r.message.role === "assistant").flatMap(r => (Array.isArray(r.message.content) ? r.message.content : []).filter(c => c.type === "toolCall" && ["bash", "eval", "task"].includes(c.name)).map(c => ({ at: r.timestamp, tool: c.name, text: (c.arguments?.command ?? c.arguments?.code ?? JSON.stringify(c.arguments)).replaceAll(repo, ".").slice(0, 1500) }))),
 		// A late job result can make a session answer once more after its report, so its longest text is the report.
@@ -216,14 +182,16 @@ async function main() {
 	const r = spawnSync("omp", [...args, text], { cwd: repo, env: sessionEnv(), encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 	fs.writeFileSync(path.join(raw, "stdout.txt"), r.stdout ?? "");
 	fs.writeFileSync(path.join(raw, "stderr.txt"), r.stderr ?? "");
+	const ended = new Date().toISOString();
+	const opened = STORE_STATES.includes(session) ? openedRecords(path.join(home, "shared-store")) : undefined; // before the copy reads them
 	fs.cpSync(home, path.join(raw, "fixture"), { recursive: true });
-	fs.writeFileSync(path.join(raw, "meta.json"), JSON.stringify({ phase, name, session, texts_commit: ref, started, ended: new Date().toISOString(), exit: r.status, repo, prompt: text, dispatched: spec.agent ? JSON.parse(fs.readFileSync(path.join(raw, "args.json"), "utf8")).tasks[0].task : null, texts }));
+	fs.writeFileSync(path.join(raw, "meta.json"), JSON.stringify({ phase, name, session, texts_commit: ref, started, ended, opened, exit: r.status, repo, prompt: text, dispatched: spec.agent ? JSON.parse(fs.readFileSync(path.join(raw, "args.json"), "utf8")).tasks[0].task : null, texts }));
 	fs.rmSync(home, { recursive: true, force: true });
 	collect(raw);
 }
 /** Writes the facts of a raw run beside its report. */
 function collect(raw) {
-	const { phase, name, texts, repo, ...meta } = JSON.parse(fs.readFileSync(path.join(raw, "meta.json"), "utf8"));
+	const { phase, name, texts, repo, opened, ...meta } = JSON.parse(fs.readFileSync(path.join(raw, "meta.json"), "utf8"));
 	const kept = path.join(raw, "fixture", path.basename(repo));
 	const sessions = sessionFiles(path.join(raw, "sessions")).map(file => sessionFacts(file, repo));
 	for (const s of sessions) {
@@ -231,10 +199,7 @@ function collect(raw) {
 		const loaded = rel => s.system.includes(fs.readFileSync(path.join(kept, rel), "utf8").replace(/^---\n[\s\S]*?\n---\n/, "").trim());
 		if (fs.existsSync(path.join(kept, `.omp/agents/${s.agent}.md`))) s.agent_text_loaded = loaded(`.omp/agents/${s.agent}.md`);
 		if (s.agent === "plan-reviewer") s.rule_text_loaded = loaded(".omp/rules/plan-review-process.md");
-		if (!STORE_STATES.includes(meta.session)) {
-			delete s.commands;
-			delete s.store_opens;
-		}
+		if (!STORE_STATES.includes(meta.session)) delete s.commands;
 		s.system_sha256 = sha(s.system);
 		delete s.system;
 	}
@@ -242,7 +207,7 @@ function collect(raw) {
 	if (STORE_STATES.includes(meta.session)) {
 		const read = rel => fs.readFileSync(path.join(raw, "fixture", rel), "utf8");
 		const ledger = read(`${path.basename(repo)}/.omp/team-config/ledger.jsonl`).split("\n").filter(Boolean).map(line => JSON.parse(line));
-		facts.store = { access: read("shared-store/access.jsonl").split("\n").filter(Boolean).map(line => JSON.parse(line)), records: storeRecords(path.join(raw, "fixture/shared-store")) };
+		facts.store = { opened, access: read("shared-store/access.jsonl").split("\n").filter(Boolean).map(line => JSON.parse(line)), records: storeRecords(path.join(raw, "fixture/shared-store")) };
 		facts.commits = run("git", ["log", "--reverse", "--format=%h %cI %s"], kept).trim().split("\n");
 		facts.ledger = ledger.map(({ ts, type, event, lane, verdict, sha: commit, reason, fix_shas }) => ({ ts, type, event, lane, verdict, sha: commit, reason, fix_shas }));
 	}
