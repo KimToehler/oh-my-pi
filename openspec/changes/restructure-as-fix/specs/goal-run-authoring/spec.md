@@ -34,7 +34,7 @@ The roadmap SHALL say, as a goal with its reason and not as a count or a fixed s
 
 #### Scenario: Roadmap for a run with review gates
 - **WHEN** the session writes a roadmap for a goal run of OpenSpec changes with `review-work` gates
-- **THEN** the roadmap carries that goal and its reason in the terms of its own slices, leaves restructuring, going on and asking to the run while requirements and contracts stay, lets it put an internal restructuring first as a slice of its own, sends a changed requirement or contract to the owner, points to `standing-answers.md` for the reason, and sets no number of rounds or hours for it
+- **THEN** the roadmap carries that goal and its reason in the terms of its own slices, leaves restructuring, going on and asking to the run while requirements and contracts stay, lets it put an internal restructuring first as a slice of its own, sends a changed requirement or contract or a new subsystem to the owner, points to `standing-answers.md` for the reason, and sets no number of rounds or hours for it
 
 #### Scenario: Run that goes in circles
 - **WHEN** a goal session resumes a slice whose plan review was rejected four times over the same part of the design, the repeating plan-review line would answer the next ask with Fix, and the roadmap was written before this change

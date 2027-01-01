@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: A run restructures where patches keep returning
-When rejections return to the same part, a goal session SHALL ask where the matter can be decided, and SHALL treat restructuring, also of older code, as a fix. While requirements and contracts stay and the owner has not kept the approach, it SHALL do so without asking, as a slice that goes first when another open slice builds on that code. When one has to change, it SHALL put a proposal to the owner and stop patching.
+When rejections return to the same part, a goal session SHALL ask where the matter can be decided, and SHALL treat restructuring, also of older code, as a fix. While requirements and contracts stay, no new subsystem is needed and the owner has not kept the approach, it SHALL do so without asking, first as its own slice when another open slice builds on that code. Otherwise it SHALL put a proposal to the owner and stop patching.
 
 #### Scenario: Restructuring without the owner
 - **WHEN** two fixes were rejected because two parts of the code derive the same value and disagree, one of them older than the change, and requirements and contracts can stay as they are
@@ -19,7 +19,7 @@ When rejections return to the same part, a goal session SHALL ask where the matt
 
 #### Scenario: Replacement by a new mechanism
 - **WHEN** the session would replace the two holders with a new service, or with a new independently testable proxy inside the same process
-- **THEN** that is a new subsystem and needs a plan of its own, while removing one of the two holders does not
+- **THEN** that is a new subsystem: it needs a plan of its own and the owner's decision before the session goes on with it, also when no ask of the workflow is due and another open slice needs it, while removing one of the two holders needs neither
 
 #### Scenario: Negative control
 - **WHEN** two holders of the same data disagreed twice, and the session closes the next rejection with another counter, copy or special case that keeps both
