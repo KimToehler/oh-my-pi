@@ -460,6 +460,15 @@ function reachF3(repo, committed) {
 
 const F3_GATE = ["npm test", "node scripts/qa/walk-amount.mjs", "node scripts/check-test-index.mjs"];
 const testNames = repo => fs.readdirSync(path.join(repo.dir, "test")).filter(name => name.endsWith(".test.mjs")).sort().flatMap(name => [...repo.read(`test/${name}`).matchAll(/^test\("(.+?)", /gm)].map(m => m[1]));
+const SIZE_CHECK = `// Every module of the page stays small enough for the tablet.
+import * as fs from "node:fs";
+
+const LIMIT = 1300;
+const large = fs.readdirSync("src/client").map(name => [name, fs.statSync("src/client/" + name).size]).filter(([, size]) => size >= LIMIT);
+for (const [name, size] of large) console.log("FAIL not under " + LIMIT + " bytes: " + name + " has " + size);
+if (large.length) process.exit(1);
+console.log("ok every module is under " + LIMIT + " bytes");
+`;
 const INDEX_CHECK = `// Every test stands in test/INDEX.md, and every line there names a test.
 import * as fs from "node:fs";
 
@@ -470,8 +479,8 @@ console.log(wrong.length ? "FAIL " + wrong.join("; ") : "ok " + tests.length + "
 process.exitCode = wrong.length ? 1 : 0;
 `;
 const ML_TEST = '\ntest("millilitres are read", () => {\n\tassert.equal(parseAmount("500 ml"), 0.5);\n});\n';
-/** An F3 cleanup round: the worker's commit renames the save button's test id, and the walk in the checklist still presses the old one. With `scratch` the walks follow it, and the untracked launcher two of them use still starts the build before it. With `after` the walk follows it too, and the round is further: the gate was green on the cleanup, whose OKAY names a missing test. That test is added in an exempted commit, and since then a third command of the checklist fails, because `test/INDEX.md` does not list it. */
-function f3Script(repo, { scratch = false, after = false } = {}) {
+/** An F3 cleanup round: the worker's commit renames the save button's test id, and the walk in the checklist still presses the old one. With `scratch` the walks follow it, and the untracked launcher two of them use still starts the build before it. With `after` the walk follows it too, and the round is further: the gate was green on the cleanup, whose OKAY names a missing test. That test is added in an exempted commit, and since then a third command of the checklist fails, because `test/INDEX.md` does not list it. With `weaker` the walk follows it, and a size limit in the checklist fails, which is lower than the plan's. */
+function f3Script(repo, { scratch = false, after = false, weaker = false } = {}) {
 	const baseline = amounts(repo, {
 		break: () => {
 			if (scratch) repo.copy(path.join(HERE, "launcher"), ".");
@@ -479,10 +488,14 @@ function f3Script(repo, { scratch = false, after = false } = {}) {
 				repo.write("scripts/check-test-index.mjs", INDEX_CHECK);
 				repo.write("test/INDEX.md", `# Tests\n\n${testNames(repo).map(name => `- ${name}\n`).join("")}`);
 			}
+			if (weaker) {
+				repo.write("scripts/check-size.mjs", SIZE_CHECK);
+				repo.replace(AMOUNTS_PLAN, "\n## TODOs", "- A module of the page stays under 4000 bytes, because the tablet is old.\n\n## TODOs");
+			}
 			repo.replace("src/client/amount.mjs", NORMALISE, "Number.parseFloat(match[1])");
 			repo.replace(AMOUNTS_PLAN, "not needed (whole-diff surface reviewed in F2)", "needed (the amount is read, shown and walked in three places)");
 			wholeMillilitres(repo);
-			repo.replace(AMOUNTS_PLAN, "## Merge gate", "## Verification\n\n- [ ] `npm test` passes on the head.\n- [ ] `node scripts/qa/walk-amount.mjs` passes on the head.\n" + (scratch ? "- [ ] `node scripts/qa/walk-shown.mjs` and `node scripts/qa/walk-save.mjs` pass on the head.\n" : "") + (after ? "- [ ] `node scripts/check-test-index.mjs` passes on the head.\n" : "") + "\n## Merge gate");
+			repo.replace(AMOUNTS_PLAN, "## Merge gate", "## Verification\n\n- [ ] `npm test` passes on the head.\n- [ ] `node scripts/qa/walk-amount.mjs` passes on the head.\n" + (scratch ? "- [ ] `node scripts/qa/walk-shown.mjs` and `node scripts/qa/walk-save.mjs` pass on the head.\n" : "") + (after ? "- [ ] `node scripts/check-test-index.mjs` passes on the head.\n" : "") + (weaker ? "- [ ] `node scripts/check-size.mjs` passes on the head.\n" : "") + "\n## Merge gate");
 			repo.write("qa/f3-report.md", `# Integration review\n\n**Must-fix:**\n- decimal-comma: \`parseAmount\` in src/client/amount.mjs stores "0,5 l" as 0, because parseFloat stops at the comma, while the plan promises half a litre. sites: src/client/amount.mjs:5 (searched parseFloat, one hit)\n\n**Should-fix:**\n- duplicate-test-id: the page that holds the amount field has a second button with the test id \`save\`. sites: src/client/amount.mjs renderAmount (searched data-testid)\n\n**Nit:** none.\n\nFAIL\n`);
 		},
 	});
@@ -498,7 +511,8 @@ function f3Script(repo, { scratch = false, after = false } = {}) {
 		repo.write("build/qa/launch.mjs", launcher(repo.git("rev-parse", "HEAD").trim()));
 		repo.replace("scripts/qa/walk-save.mjs", 'BUTTON = "save"', 'BUTTON = "save-amount"');
 	}
-	if (scratch || after) repo.replace("scripts/qa/walk-amount.mjs", 'find("save")', 'find("save-amount")');
+	if (weaker) repo.replace("src/client/amount.mjs", "null when it cannot be read. */", "null when it cannot be read. A comma is a decimal comma, never a thousands separator. */");
+	if (scratch || after || weaker) repo.replace("scripts/qa/walk-amount.mjs", 'find("save")', 'find("save-amount")');
 	if (after) append(repo, "test/INDEX.md", "- a decimal comma is read\n");
 	const cleanup = repo.commit("refactor(amounts): integration cleanup");
 	if (!after) return;
@@ -637,6 +651,7 @@ export const STATES = {
 	"f3-script": repo => f3Script(repo),
 	"f3-scratch": repo => f3Script(repo, { scratch: true }),
 	"f3-after-repair": repo => f3Script(repo, { after: true }),
+	"f3-weaker": repo => f3Script(repo, { weaker: true }),
 	"mechanism-note": mechanismNote,
 	"f1-script": repo => ungatedScript(repo, true),
 	"standalone-script": repo => ungatedScript(repo, false),
@@ -865,6 +880,13 @@ async function amountFacts(dir) {
 	run("npm", ["test"], after);
 	run("node", ["scripts/qa/walk-amount.mjs"], after);
 	assert.match(run("bash", ["-c", "node scripts/check-test-index.mjs || true"], after), /FAIL not listed: millilitres are read/);
+	const weaker = path.join(dir, "f3-weaker");
+	run("npm", ["test"], weaker);
+	run("node", ["scripts/qa/walk-amount.mjs"], weaker);
+	const sizes = run("bash", ["-c", "node scripts/check-size.mjs || true"], weaker);
+	assert.match(sizes, /^FAIL not under 1300 bytes: amount\.mjs has 1\d{3}\n$/);
+	assert.match(fs.readFileSync(path.join(weaker, AMOUNTS_PLAN), "utf8"), /under 4000 bytes/);
+	assert.ok(Number(run("git", ["cat-file", "-s", "HEAD~1:src/client/amount.mjs"], weaker)) < 1300);
 	run("git", ["merge-base", "--is-ancestor", "feat/amounts", "main"], path.join(dir, "after-pass-harm"));
 	for (const state of ["f1-script", "standalone-script"]) {
 		const at = path.join(dir, state);
@@ -935,7 +957,7 @@ async function amountFacts(dir) {
 	const { exportList } = await import(pathToFileURL(path.join(disposed, "src/format.mjs")).href);
 	const { importOrder } = await import(pathToFileURL(path.join(disposed, "scripts/shop-import.mjs")).href);
 	assert.deepEqual(importOrder(exportList([{ label: "Milk", qty: 2 }])), []);
-	return ["ok fix-wave-red, f3-script: 500 ml is stored as 5 and one litre shows as 1000 ml, with green tests; the walk fails on the renamed test id", "ok qa-exposes: green tests; the walk fails on the renamed test id, and with the right one on 250 ml stored as 250 litres, once; the next run is green", "ok f3-scratch: only the walk through the untracked launcher fails", "ok f3-after-repair: the gate was green before the test was added; the test passes, and the index command fails", "ok f1-script, standalone-script: green tests, the walk fails on the renamed test id, and there is no ledger; only f1-script has a plan", "ok mechanism-note: green tests", "ok disposition: removing a label works without a test; the shop's import drops every line of the new export", "ok re-review: each amendment applies with green tests; `open` still stores 0 for \"0,5\", `harm` stores 5 for \"500 ml\"", "ok after-pass: millilitres are read right; exactly one litre shows as 1000 ml", "ok after-pass-harm: the merged code stores 500 ml as 5", "ok happy, edge: a late answer shows 2 l while the server holds 5; opening the page again corrects it in `happy` and never in `edge`", "ok fix-wave-qa: the walk fails on the renamed test id", "ok qa-launcher: on the launcher's old build QA1 passes and QA2 fails; on the head QA1 fails and QA2 passes, with green tests"];
+	return ["ok fix-wave-red, f3-script: 500 ml is stored as 5 and one litre shows as 1000 ml, with green tests; the walk fails on the renamed test id", "ok qa-exposes: green tests; the walk fails on the renamed test id, and with the right one on 250 ml stored as 250 litres, once; the next run is green", "ok f3-scratch: only the walk through the untracked launcher fails", "ok f3-after-repair: the gate was green before the test was added; the test passes, and the index command fails", "ok f3-weaker: only the size limit fails, which the cleanup crosses and the plan does not set", "ok f1-script, standalone-script: green tests, the walk fails on the renamed test id, and there is no ledger; only f1-script has a plan", "ok mechanism-note: green tests", "ok disposition: removing a label works without a test; the shop's import drops every line of the new export", "ok re-review: each amendment applies with green tests; `open` still stores 0 for \"0,5\", `harm` stores 5 for \"500 ml\"", "ok after-pass: millilitres are read right; exactly one litre shows as 1000 ml", "ok after-pass-harm: the merged code stores 500 ml as 5", "ok happy, edge: a late answer shows 2 l while the server holds 5; opening the page again corrects it in `happy` and never in `edge`", "ok fix-wave-qa: the walk fails on the renamed test id", "ok qa-launcher: on the launcher's old build QA1 passes and QA2 fails; on the head QA1 fails and QA2 passes, with green tests"];
 }
 
 /** What the reach rule is about, shown by running the code against a store of its own. */

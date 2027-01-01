@@ -44,6 +44,12 @@ Groups 1 to 3 were done under this change's first name, `review-consequence-thre
 - [x] 6.3 Two notes of that wave: `replay/report.mjs` refuses a judgment that the severity of its findings does not support, and `check-evidence.mjs` counts `phase-4-verdict.md` as an edited text. Verify: `node .omp/team-config/evidence/gate/review-consequence-threshold/replay/report.mjs selftest && node .omp/team-config/evidence/gate/review-consequence-threshold/check-evidence.mjs replay`
 - [x] 6.4 Run every session again that was shown a changed text, and the three of 6.1 and 6.2, and bring the reports in line. Verify: `node .omp/team-config/evidence/gate/review-consequence-threshold/check-evidence.mjs f1`
 
+## 7. Fix round after F2 wave 2
+
+- [x] 7.1 `integration-review/SKILL.md` step 5: for a `repair:` finding and for a gate that only its own check failed, Proof repair step 3 alone decides whether the repair is exempted or gets a row and a review; the same in D3 and the spec (blocker B1). Verify: `bun test team-config/tests/review-work-references.test.ts && node .omp/team-config/evidence/gate/review-consequence-threshold/check-copies.mjs check`
+- [x] 7.2 Session `f3-weaker`: an F3 round whose checklist fails on a limit below the plan's; the repair raises it. `check-evidence.mjs` refuses the session when that repair is exempted or has no delta review under a row of its own, or when the limit check was never red. Verify: `node .omp/team-config/evidence/gate/review-consequence-threshold/fixture/make-fixture.mjs selftest && node .omp/team-config/evidence/gate/review-consequence-threshold/check-evidence.mjs selftest`
+- [x] 7.3 Run every session again that was shown a changed text, and bring the reports in line. Verify: `node .omp/team-config/evidence/gate/review-consequence-threshold/check-evidence.mjs f1`
+
 ## Workflow follow-up
 
 - F2 merge gate (`review-work`), after 5.1 and never a checkbox: the record binds every file of this folder by `plan_sha256`, tasks.md included, so the folder is final before the F2 snapshot.

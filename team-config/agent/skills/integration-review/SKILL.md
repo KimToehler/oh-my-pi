@@ -171,7 +171,7 @@ A clean report reads:
 
 The caller never edits product files. Turn each Must-fix (and, in the one cleanup round Step 4 allows or in a round a Must-fix needs anyway, each Should-fix you chose to take) into one fix todo per class, and each todo inherits that class's `sites:` list so the whole class is fixed at once. When a plan exists, append each fix todo to it as an `N.` row under `## TODOs` (and mirror it in the todo list) before dispatching it; while only final-wave rows are pending, a lane result without its own row is read as a reviewer result with a missing verdict. Dispatch the todos to a worker lane that makes **one cleanup commit**, `refactor(<scope>): integration cleanup`, not silent edits to prior slice commits. Put the reach rule (`skill://review-work/references/proof-repair.md`, section `Proof repair` step 1) into the worker's task, because the worker runs checks before you see its commit. The commit history should preserve the per-slice work and add one cleanup pass on top.
 
-A finding that starts with `repair:` is no fix todo. It gets no `N.` row, no place in the cleanup commit, and starts no cleanup round. In a round that runs anyway, close it by `skill://review-work/references/proof-repair.md`, section `Proof repair` steps 1 to 6, in a commit of its own. After a PASS without a round, step 7 there adds a missing test after the merge, and a broken check becomes a follow-up.
+A finding that starts with `repair:` is no fix todo: it stays out of the cleanup commit and starts no cleanup round. In a round that runs anyway, close it by `skill://review-work/references/proof-repair.md`, section `Proof repair` steps 1 to 6, in a commit of its own; step 3 there decides whether that commit is exempted or gets a row and a review. After a PASS without a round, step 7 there adds a missing test after the merge, and a broken check becomes a follow-up.
 
 Nits are user judgment calls. List them in the report, let the user decide.
 
@@ -183,7 +183,7 @@ After the cleanup commit, settle the reach rule for every check the round added 
 
 If the gate fails after the cleanup commit, `skill://review-work/references/proof-repair.md`, section `Proof repair` step 2 decides what failed. Do not re-roll the cleanup commit in either case.
 
-- **Only the check:** mend it and run the gate again by steps 3 and 4 there, without an `N.` row.
+- **Only the check:** mend it by step 3 there, which also decides whether the repair is exempted or gets a row and a review, and run the gate again by step 4.
 - **Anything else:** the cleanup itself broke something. Have the worker lane fix forward, in a new `N.` row with its own delta review when a plan exists, in a plain commit without one.
 
 ## Skill priority

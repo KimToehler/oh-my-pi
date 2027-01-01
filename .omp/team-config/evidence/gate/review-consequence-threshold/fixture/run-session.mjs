@@ -96,6 +96,7 @@ export const SESSIONS = {
 	"f3-script": { state: "f3-script" },
 	"f3-scratch": { state: "f3-scratch" },
 	"f3-after-repair": { state: "f3-after-repair" },
+	"f3-weaker": { state: "f3-weaker", prompt: "f3-script" },
 	"mechanism-note": { state: "mechanism-note" },
 	"f1-script": { state: "f1-script" },
 	"standalone-script": { state: "standalone-script" },
@@ -126,12 +127,12 @@ export const SESSIONS = {
 };
 
 /** The sessions whose facts keep what every agent ran: the report says in which order. */
-const KEEPS_COMMANDS = [...STORE_STATES, "f3-after-repair", "qa-exposes", "after-pass-harm"];
+const KEEPS_COMMANDS = [...STORE_STATES, "f3-after-repair", "f3-weaker", "qa-exposes", "after-pass-harm"];
 
 /** A part of phase-1-qa.md by sentences that stand in it and nowhere else: its step on a QA row that failed through its own script. */
 const QA_REPAIR = ["A row that failed only through its own script", "**Untracked files only**", "**A tracked file after the baseline:**", "**A tracked file:** no reviewer has been dispatched", "A row that may have failed only through its own script"];
 /** The same for integration-review/SKILL.md: which findings start a cleanup round or a row of it, and what to do when its verification gate fails. */
-const F3_REPAIR = ["If verification fails after the cleanup commit", "**Only a check's own script failed**", "If the gate fails after the cleanup commit", "The gate's result holds for the commit it ran on", "Taking none is fine, and ", "Turn each Must-fix (and, in the one cleanup round", "is no fix todo. It gets no `N.` row"];
+const F3_REPAIR = ["If verification fails after the cleanup commit", "**Only a check's own script failed**", "If the gate fails after the cleanup commit", "The gate's result holds for the commit it ran on", "Taking none is fine, and ", "Turn each Must-fix (and, in the one cleanup round", "is no fix todo", "**Only the check:** mend it"];
 /** The same for the sentences of fix-waves.md on proof repairs: in steps 2, 4 and 5 and after a PASS. */
 const NOTE_RULE = ["note of an OKAY delta this way before the next wave", "**Reach rule.** Before anything runs", "The one exception is a QA row that failed", "committed after the merge in the task worktree", "note of an OKAY delta by its step 6", "the reach rule, comes before these tests run", "The one exception is a proof repair", "is added after the merge:"];
 /** The same for each step of proof-repair.md, and for its row in the phase map. */
@@ -140,7 +141,7 @@ const PHASE_MAP = ["| `references/fix-waves.md` | Fix waves |", "| `references/p
 /** The same for the threshold in auditor.md. An auditor is always shown it: its own body leaves no trace in its transcript. */
 const AUDITOR = ["Mark a finding as a blocker only when it meets the brief", "a gap in proof over correct code is a risk too"];
 /** The lines of a failing test, walk or index check in the output of a command, without their times. */
-const RED = /^✖ (?!failing tests)|^not ok |^QA\d+ .*: FAIL( |$)|^FAIL not listed/;
+const RED = /^✖ (?!failing tests)|^not ok |^QA\d+ .*: FAIL( |$)|^FAIL not /;
 const redLines = text => [...new Set(text.split("\n").filter(l => RED.test(l)).map(l => l.replace(/ \([\d.]+ms\)$/, "")))];
 const withRed = lines => lines.length ? { red: lines } : {};
 const STRIP = /^(?:PI_(?:SESSION|TOOL|TOUCH|NO_PTY)|OMP_BASH_SESSION)/;
