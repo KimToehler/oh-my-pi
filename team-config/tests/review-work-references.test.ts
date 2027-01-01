@@ -24,7 +24,13 @@ const CORE = `${SKILL}/SKILL.md`;
 const REFERENCES = `${SKILL}/references/`;
 const README = "README.md";
 const CORE_MAX_LINES = 150;
-const NAMED_SECTIONS = ["Change verification", "Blocker disposition", "Fix waves", "Standing answers in a goal run"];
+const NAMED_SECTIONS = [
+	"Change verification",
+	"Blocker disposition",
+	"Fix waves",
+	"Proof repair",
+	"Standing answers in a goal run",
+];
 const GUARDED = [...["0", "0.5", "0.6", "1", "2", "2.5", "3", "4", "5"].map(n => `Phase ${n}`), ...NAMED_SECTIONS];
 const FENCE = /^\s*(```|~~~)/;
 const CANONICAL = /`skill:\/\/review-work\/references\/([\w.-]+\.md)`, section `([^`]+)`(?: step (\d+[a-z]?))?/g;
@@ -241,7 +247,7 @@ function syntheticSkill(): Map<string, string> {
 				"# Review Work\n\n| File | Holds | Read |\n|---|---|---|",
 				"| `references/phases.md` | Phase 0, Phase 0.5, Phase 0.6, Phase 1, Phase 2 with both briefs, Phase 2.5, Phase 3, Phase 4, Phase 5 | always |",
 				"| `references/fix-waves.md` | Fix waves | F2 |",
-				"| `references/sections.md` | Change verification, Blocker disposition, Standing answers in a goal run | on demand |\n",
+				"| `references/sections.md` | Change verification, Blocker disposition, Proof repair, Standing answers in a goal run | on demand |\n",
 			].join("\n"),
 		],
 		[
@@ -254,7 +260,7 @@ function syntheticSkill(): Map<string, string> {
 		],
 		[
 			`${REFERENCES}sections.md`,
-			"## Change verification\n\nText.\n\n## Blocker disposition\n\nText.\n\n## Standing answers in a goal run\n\nSee Fix waves step 3a.\n",
+			"## Change verification\n\nText.\n\n## Blocker disposition\n\nText.\n\n## Proof repair\n\nText.\n\n## Standing answers in a goal run\n\nSee Fix waves step 3a.\n",
 		],
 		[
 			"agent/rules/gate.md",

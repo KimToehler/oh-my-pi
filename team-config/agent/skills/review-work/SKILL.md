@@ -34,6 +34,7 @@ Each phase and section lives in one reference file below this skill's directory.
 | `references/phase-3-collect.md` | Phase 3 | before dispatch (its model check resolves the pin first) and when a reviewer returns |
 | `references/phase-4-verdict.md` | Phase 4 with the final report template | after the last verdict, and before judging a stored record or saying whether a change may merge |
 | `references/blocker-disposition.md` | Blocker disposition | when a blocker needs a disposition |
+| `references/proof-repair.md` | Proof repair | before you add or mend a test, QA script, fixture or evidence record, also without a plan and after a PASS, and before you run one that the work added or changed |
 | `references/fix-waves.md` | Fix waves | F2: before Phase 1, for step 1; after each wave's verdicts |
 | `references/standing-answers.md` | Standing answers in a goal run | in a goal run: when it starts or resumes, also after a compaction, because from inside a stuck run looks like progress; and on a budget ask or an F2 STOP |
 | `references/phase-5-record.md` | Phase 5, Enforcement | after the last verdict, and before judging a stored record or saying whether a change may merge |
