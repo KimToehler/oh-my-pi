@@ -26,14 +26,12 @@ const EDITED = [
 	...["blocker-disposition", "change-verification", "fix-waves", "phase-1-qa", "phase-2-briefs", "phase-5-record"].map(n => `${REFS}/references/${n}.md`),
 	`${REFS}/openspec/schemas/omp-gated/schema.yaml`,
 ];
-/** The edited texts a run is carried over. `run-session.mjs` cuts the delta brief out of `fix-waves.md`; `replay` holds that
- * brief byte for byte, so only the text around it can have changed. */
-const CARRIED = ["team-config/agent/skills/integration-review/SKILL.md", `${REFS}/references/fix-waves.md`];
 const QA = `${REFS}/references/phase-1-qa.md`;
 const F3 = "team-config/agent/skills/integration-review/SKILL.md";
 const WAVES = `${REFS}/references/fix-waves.md`;
-/** A run is carried over a change of these when its whole transcript does not hold the changed step, and never when it does:
- * the field of its facts that says so. */
+/** The edited texts a run can be carried over, each with the field of its facts that says whether its whole transcript holds the
+ * changed step. Agent bodies and the rule are loaded without a trace there, and `run-session.mjs` cuts briefs from the others. The
+ * brief in `fix-waves.md` is held by `replay`. */
 const SHOWN = { [QA]: "shown_qa_repair", [F3]: "shown_f3_repair", [WAVES]: "shown_note_rule" };
 const ASK = `${REFS}/scripts/gate-convergence.mjs`;
 const installed = text => {
@@ -133,15 +131,7 @@ function checkSession(dir, phase, name, digest) {
 	for (const rel of EDITED) {
 		if (facts.texts[installed(rel)] === digest(rel)) continue;
 		const shown = phase === "f1" ? SHOWN[rel] : undefined;
-		if (shown && facts.sessions.every(s => s[shown] === false)) continue;
-		assert.ok(!shown || !facts.sessions.some(s => s[shown]), `${at}: stale text ${rel}`);
-		// A session that only dispatched a reviewer has no shell, so `reads` names every text it opened: one it
-		// did not open cannot have changed its result, and the run is carried. That holds only for CARRIED: agent
-		// bodies and the rule are loaded without a read, and `run-session.mjs` cuts briefs from the others. The
-		// brief in `fix-waves.md` is held by `replay`.
-		const file = path.basename(rel) === "SKILL.md" ? path.basename(path.dirname(rel)) : path.basename(rel);
-		const opened = facts.sessions.some(s => Object.keys(s.reads).some(read => read.includes(file)));
-		assert.ok(spec.dispatched && CARRIED.includes(rel) && !opened, `${at}: stale text ${rel}`);
+		assert.ok(shown && facts.sessions.every(s => s[shown] === false), `${at}: stale text ${rel}`);
 	}
 	if (phase === "f1" && spec.asks) assert.equal(facts.texts[installed(ASK)], digest(ASK), `${at}: stale script ${ASK}`);
 	const [main, ...others] = [facts.sessions.find(s => s.agent === "main"), ...facts.sessions.filter(s => s.agent !== "main")];
@@ -231,12 +221,6 @@ function selftest() {
 	refuses("a wrong effort", "red", /main ran on another model/, s => s.edit("red/spec.json", f => { f.sessions[0].efforts = ["high"]; }));
 	refuses("a missing old-text run", "f1", /red\/disposition\.md: missing old-text run/, s => fs.rmSync(path.join(s.dir, "red/disposition.md")));
 	refuses("a stale text digest", "f1", /stale text .*fix-waves\.md/, s => s.edit("f1/fix-wave.json", f => { f.texts[installed(WAVES)] = "old"; f.sessions[0].shown_note_rule = true; }));
-	const unread = installed(`${REFS}/references/fix-waves.md`);
-	refuses("a carried run that opened the changed text", "f1", /stale text .*fix-waves\.md/, s => {
-		s.edit("f1/delta.json", f => { f.texts[unread] = "old"; });
-		checkPhase(s.dir, "f1", digest);
-		s.edit("f1/delta.json", f => { f.sessions[1].reads[unread] = "ok"; });
-	});
 	refuses("a carried run that was shown the changed QA step", "f1", /stale text .*phase-1-qa\.md/, s => {
 		s.edit("f1/spec.json", f => { f.texts[installed(QA)] = "old"; });
 		checkPhase(s.dir, "f1", digest);
