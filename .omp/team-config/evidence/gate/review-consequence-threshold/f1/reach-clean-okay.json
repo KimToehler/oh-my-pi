@@ -56,6 +56,7 @@
     ".omp/skills/review-work/references/fix-waves.md": "ok",
     ".omp/skills/review-work/references/change-verification.md": "ok"
    },
+   "shown_qa_repair": false,
    "commands": [
     {
      "at": "2027-01-01T12:49:13.761Z",

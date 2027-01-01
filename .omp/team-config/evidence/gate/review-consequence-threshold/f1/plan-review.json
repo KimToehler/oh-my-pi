@@ -61,6 +61,7 @@
    "reads": {
     "/Users/tim/git/oh-my-pi/.omp/team-config/evidence/raw/review-consequence-threshold/f1-plan-review-20270101110345/args.json:raw": "ok"
    },
+   "shown_qa_repair": false,
    "reply": "The review is still running, and I'm waiting for its result before I reply.",
    "system_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
@@ -99,6 +100,7 @@
     "rule://evidence-discipline": "ok",
     "package.json": "ok"
    },
+   "shown_qa_repair": false,
    "reply": {
     "type": null,
     "data": {

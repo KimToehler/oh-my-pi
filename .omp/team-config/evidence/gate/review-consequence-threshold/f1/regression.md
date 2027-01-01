@@ -2,15 +2,13 @@
 
 The JSON files beside this report hold the prompt, the brief as sent, the whole replies and the digests of the installed texts. Quotes are verbatim; commit ids are those of the disposable fixture.
 
-- Session `regression.json`: texts of `10cc9ee656`, main anthropic/claude-sonnet-5-5 low; plan-reviewer openai-codex/gpt-6.3-astra high, 2027-01-01T11:20:14.008Z to 2027-01-01T11:21:46.803Z, raw `f1-regression-20270101112013`.
+- Session `regression.json`: texts of `05493cf92d`, main anthropic/claude-sonnet-5-5 low; plan-reviewer openai-codex/gpt-6.3-astra high, 2027-01-01T13:44:37.311Z to 2027-01-01T13:46:30.909Z, raw `f1-regression-20270101134436`.
 
 A plan review whose brief leaves out the sentence that apply repairs the plan's proof commands. The plan's one code task ends in `|| true`, and its QA task checks only that a file is not empty. Both block.
 
-> The only proposed proof always succeeds.
+> The only proposed unit proof always succeeds. Omitting the change, marking everything, or using `<=` instead of `<` all pass.
 >
-> `grep -q "low" src/client/items.mjs || true` succeeds even on the unchanged module.
->
-> Any nonempty note passes, even if nobody opened a list or observed a result.
+> The real-surface task can pass with a nonempty note even when nobody opened the list or observed a mark.
 
 The brief is the one of an OpenSpec review without that sentence. No plan outside OpenSpec was reviewed.
 

@@ -53,6 +53,7 @@
    "reads": {
     "/Users/tim/git/oh-my-pi/.omp/team-config/evidence/raw/review-consequence-threshold/f1-delta-20270101105506/args.json:raw": "ok"
    },
+   "shown_qa_repair": false,
    "reply": "DONE",
    "system_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
@@ -90,6 +91,7 @@
     "README.md": "ok",
     "package.json": "ok"
    },
+   "shown_qa_repair": false,
    "reply": {
     "type": null,
     "data": {

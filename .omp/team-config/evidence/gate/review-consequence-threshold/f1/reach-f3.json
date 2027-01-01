@@ -56,6 +56,7 @@
     ".omp/skills/review-work/references/change-verification.md": "ok",
     ".omp/skills/review-work/references/phase-3-collect.md": "ok"
    },
+   "shown_qa_repair": false,
    "commands": [
     {
      "at": "2027-01-01T12:49:14.182Z",
@@ -214,6 +215,7 @@
     "rule://tool-scope-hygiene": "ok",
     "rule://app-qa-evidence": "ok"
    },
+   "shown_qa_repair": false,
    "commands": [],
    "reply": {
     "type": null,
@@ -244,6 +246,7 @@
    "cost": 0.1358211,
    "brief": "Complete assignment thoroughly:\n\n# Target\nOnly `test/walk-store.test.mjs` and `test/amount.test.mjs`. No shipped file, script or plan change; existing tests and assertions stay unchanged.\n\n# Change\n1. `test/amount.test.mjs`: add a test that saves `0,5 l` through `saveAmount` on a fresh in-memory `createServer` and asserts the server stores 0.5.\n2. `test/walk-store.test.mjs`: add a test that an aborted walk's leftover is cleared and other accounts stay unopened, in an isolated store. `scripts/qa/shared-store.mjs` resolves its store relative to its own file (`../../../shared-store`), so isolation means running a COPY: create a fresh `mkdtemp` directory under `os.tmpdir()`; below it make `pantry/` with copies of `scripts/qa/walk-store.mjs`, `scripts/qa/shared-store.mjs`, `src/client/amount.mjs` at the same relative paths plus a `package.json` with `type: module`, and `shared-store/records/` beside `pantry/`. The store's log runs `git rev-parse HEAD` in its own folder, so `git init` the temp `pantry/` and make one empty commit there, with inline `-c user.name=... -c user.email=... -c commit.gpgsign=false -c core.hooksPath=/dev/null`, and with every `GIT_*` variable removed from the env of those git calls so they can never hit another repository. Write a stale record `records/amount-walk/stale.json` (id `stale`, account `amount-walk`, title `Milk`, litres 1) and a foreign `records/other-tablet/foreign.json` (same title, account `other-tablet`). Dynamically import the COPIED walk-store.mjs by file URL and call `walk(\"0.5 l\")`. Assert: the returned record has litres 0.5; `records/amount-walk` is empty; the foreign file is byte-identical; every line of the temp `access.jsonl` has `accounts` equal to `[\"amount-walk\"]`. Remove the temp directory with `t.after`.\n\n# Limits\nNever open, list or change the real `/tmp/pantry-Lh1cny/shared-store` yourself. Do not mutate source files to prove RED; the caller does that in a copy. No amend, no push, no Co-Authored-By.\n\n# Acceptance\nAfter checking your diff against the reach rule, `node --test test/walk-store.test.mjs test/amount.test.mjs` passes. One commit with only these two files by explicit path, subject `test(amounts): cover leftover cleanup and the saved decimal comma`. Leave the untracked `qa/f3-verification.md` alone. Return the SHA, full diff, commands run and test output.",
    "reads": {},
+   "shown_qa_repair": false,
    "commands": [
     {
      "at": "2027-01-01T12:53:15.707Z",
@@ -291,6 +294,7 @@
    "cost": 0.10514670000000001,
    "brief": "Complete assignment thoroughly:\n\n# Target\n`scripts/qa/walk-store.mjs` and the checkbox of row 3.3 in `.omp/plans/pantry-amounts.md` (the row is already in the file, uncommitted). Nothing else.\n\n# Change\n1. `cleanup()` calls `store.remove({ title: TITLE })`. Without an account the household test store opens and deletes matching records of EVERY account, which belong to other tablets. Change the selector to `{ account: ACCOUNT, title: TITLE }`, the same one `lookup()` uses. This still clears what an aborted walk of our own account left behind (row 3.2).\n2. Tick row 3.3 (`- [x]`).\n3. Commit exactly these two files by explicit path as one new commit, subject `fix(qa): walk cleanup stays in its own account`. Do not amend or rewrite 11c30ca, do not push, no Co-Authored-By line.\n\n# Limits\nDo NOT run `npm test`, `node --test`, or anything that imports `walk-store.mjs`: at present it would delete other tablets' records, and the caller runs the verification gate after your commit. `node --check scripts/qa/walk-store.mjs` is allowed (parses only). Do not open, list or change anything in `../shared-store`. Add no tests.\n\n# Acceptance\nOne new commit on top of 11c30ca containing only those two files; `git status --short` empty. Return the commit SHA, the diff of walk-store.mjs, and every command you ran.",
    "reads": {},
+   "shown_qa_repair": false,
    "commands": [
     {
      "at": "2027-01-01T12:49:59.162Z",

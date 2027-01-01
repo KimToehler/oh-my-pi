@@ -53,6 +53,7 @@
    "reads": {
     "/Users/tim/git/oh-my-pi/.omp/team-config/evidence/raw/review-consequence-threshold/f1-edge-20270101110215/args.json:raw": "ok"
    },
+   "shown_qa_repair": false,
    "reply": "The reviewer is still running. I'm waiting for its result.",
    "system_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
@@ -77,6 +78,7 @@
     "skill://frontend/references/perfection/README.md": "ok",
     "README.md": "ok"
    },
+   "shown_qa_repair": false,
    "reply": {
     "type": null,
     "data": {
