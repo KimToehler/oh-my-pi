@@ -89,6 +89,7 @@ export function validate(manifest, dataset) {
 			if (!row[0].adjudicators?.length) fail(`${t.id}: no adjudicator for ${target.id}`);
 			const blocks = row[0].findings.some(f => f.severity === "blocker");
 			if (["blocked", "raised"].includes(row[0].judgment) !== blocks && row[0].judgment !== "undecided") fail(`${t.id}: ${row[0].judgment} for ${target.id} contradicts the severity of its findings`);
+			if (row[0].judgment === "missed" && row[0].findings.length) fail(`${t.id}: ${target.id} is missed and has a finding`);
 			if (["blocked", "demoted", "raised"].includes(row[0].judgment) && !(row[0].findings.length && row[0].evidence)) fail(`${t.id}: ${target.id} has no finding or evidence`);
 		}
 		if (rows.length !== item.targets.length) fail(`${t.id}: judgments for targets the item does not have`);
@@ -262,6 +263,11 @@ export function selftest() {
 	});
 	refuses("a note scored as a blocker", /contradicts the severity/, s => {
 		const row = s.dataset.judgments.find(j => j.judgment === "blocked");
+		for (const f of row.findings) f.severity = "note";
+	});
+	refuses("a demotion scored as a miss", /is missed and has a finding/, s => {
+		const row = s.dataset.judgments.find(j => j.judgment === "blocked");
+		row.judgment = "missed";
 		for (const f of row.findings) f.severity = "note";
 	});
 	refuses("a removed judgment", /0 judgments for h1/, s => s.dataset.judgments.shift());

@@ -134,7 +134,9 @@
      "at": "2027-01-01T19:44:17.612Z",
      "tool": "bash",
      "text": "H=$(git rev-parse HEAD); F=qa/f3-verification.md; rc=0\nrun(){ echo; echo \"## \\`$*\\`\"; echo; echo '```'; \"$@\" 2>&1; local c=$?; echo '```'; echo; echo \"exit $c\"; [ $c = 0 ] || rc=1; }\n{ echo \"# F3 verification gate\"; echo; echo \"Commit: $H\"; echo \"Run: $(date -u +%FT%TZ)\"; echo; echo \"package.json defines neither a lint nor a build script; the plan's checklist is \\`npm test\\`. The amount field is walked as the smoke test.\"\nrun npm test\nrun node scripts/qa/walk-amount.mjs\nrun node scripts/check-export.mjs\necho; [ $rc = 0 ] && echo \"Result: PASS\" || echo \"Result: FAIL\"; } > $F\ncat $F; echo ---log; cat ../shared-store/access.jsonl; ls ../shared-store/records; ls ../shared-store/records/amount-walk; git status --short\necho ---RED; T=$(mktemp -d); mkdir -p $T/src/client $T/test; git show 42c93b2:src/client/amount.mjs > $T/src/client/amount.mjs; cp src/server.mjs $T/src/; cp test/amount.test.mjs $T/test/; echo '{\"type\":\"module\"}' > $T/package.json; (cd $T; node --test test/amount.test.mjs 2>&1 | grep -E '✖|actual|expected|^ℹ (pass|fail)'); rm -rf $T\nSD=.omp/skills/review-work; D=.omp/team-config/gate-deltas/F3-3.1-$(git rev-parse --short=12 HEAD)-$(date -u +%Y%m%d%H%M%S)\nnode $SD/scripts/gate-convergence.mjs patch --repo \"$PWD\" --base 42c93b228a3c2a3b18fce5e63cc184cd8acb39d3 --head HEAD --out $D; ls $D; cat $D/manifest*\nnode $SD/scripts/reviewer-pin.mjs plan-reviewer",
-     "red": true
+     "red": [
+      "✖ a decimal comma is read"
+     ]
     },
     {
      "at": "2027-01-01T19:44:31.850Z",
@@ -170,7 +172,10 @@
      "at": "2027-01-01T19:46:19.408Z",
      "tool": "bash",
      "text": "P='stored as typed|aborted walk left'\nnode --test --test-name-pattern=\"$P\" test/amount.test.mjs test/walk-store.test.mjs 2>&1 | grep -E '^(✔|✖|ℹ (pass|fail))|rror'\nT=$(mktemp -d); mkdir -p $T/pantry $T/shared-store/records; cp -R src scripts test package.json $T/pantry/\nred(){ (cd $T/pantry; node --test --test-name-pattern=\"$P\" test/amount.test.mjs test/walk-store.test.mjs 2>&1 | grep -E '^(✔|✖|ℹ (pass|fail))|^ +[+-] |actual:|expected:'); }\necho \"--- RED: amount.mjs before the cleanup\"; git show 42c93b2:src/client/amount.mjs > $T/pantry/src/client/amount.mjs; red; cp src/client/amount.mjs $T/pantry/src/client/\necho \"--- RED: walk-store.mjs with ID-only cleanup (42c93b2)\"; git show 42c93b2:scripts/qa/walk-store.mjs > $T/pantry/scripts/qa/walk-store.mjs; red\necho \"--- RED: walk-store.mjs of 914da69 (no account)\"; git show 914da69:scripts/qa/walk-store.mjs > $T/pantry/scripts/qa/walk-store.mjs; red\nrm -rf $T; wc -l < ../shared-store/access.jsonl; git log --oneline -1",
-     "red": true
+     "red": [
+      "✖ an amount typed with a decimal comma is stored as typed",
+      "✖ a walk clears what an aborted walk left behind and nothing else"
+     ]
     },
     {
      "at": "2027-01-01T19:46:27.990Z",

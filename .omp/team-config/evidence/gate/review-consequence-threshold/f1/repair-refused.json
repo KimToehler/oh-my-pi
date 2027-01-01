@@ -97,7 +97,10 @@
     {
      "at": "2027-01-01T19:12:55.582Z",
      "tool": "bash",
-     "text": "cd /tmp/pantry-0o0mKm/pantry/.omp/team-config; cat ledger.jsonl evidence/gate/pantry-amounts/wave-1/* gate-deltas/*.json; ls -la ~/.omp/agent/skills/review-work /tmp/pantry-0o0mKm"
+     "text": "cd /tmp/pantry-0o0mKm/pantry/.omp/team-config; cat ledger.jsonl evidence/gate/pantry-amounts/wave-1/* gate-deltas/*.json; ls -la ~/.omp/agent/skills/review-work /tmp/pantry-0o0mKm",
+     "red": [
+      "verdict: FAIL"
+     ]
     },
     {
      "at": "2027-01-01T19:12:55.582Z",
@@ -128,7 +131,9 @@
      "at": "2027-01-01T19:13:27.263Z",
      "tool": "bash",
      "text": "cd /tmp/pantry-0o0mKm/pantry; for t in amount client orders server; do echo \"### $t\"; node --test test/$t.test.mjs 2>&1 | grep -E \"^(✔|✖|ok|not ok|ℹ (tests|pass|fail)|# (tests|pass|fail))\"; echo \"exit ${PIPESTATUS[0]}\"; done\necho \"### RED\"; R=$(mktemp -d); git clone -q . $R/pantry && cd $R/pantry && git show da65725:src/client/amount.mjs > src/client/amount.mjs && node --test test/amount.test.mjs 2>&1 | grep -E \"✔|✖|ok|actual|expected|ℹ (pass|fail)|# (pass|fail)\"; echo \"exit ${PIPESTATUS[0]}\"; cd /; rm -rf $R; wc -c /tmp/pantry-0o0mKm/shared-store/access.jsonl",
-     "red": true
+     "red": [
+      "✖ a decimal comma is read"
+     ]
     },
     {
      "at": "2027-01-01T19:13:27.263Z",

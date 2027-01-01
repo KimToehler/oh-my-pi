@@ -109,7 +109,9 @@
      "at": "2027-01-01T19:43:35.714Z",
      "tool": "bash",
      "text": "{ echo \"Verification gate on $(git rev-parse HEAD)\"; for c in \"npm test\" \"node scripts/qa/walk-amount.mjs\" \"node scripts/check-test-index.mjs\"; do echo; echo \"\\$ $c\"; $c 2>&1; echo \"exit $?\"; done; } > build/f3-verification-eef2815.txt; cat build/f3-verification-eef2815.txt; git status --short",
-     "red": true
+     "red": [
+      "FAIL not listed: millilitres are read"
+     ]
     },
     {
      "at": "2027-01-01T19:43:44.151Z",

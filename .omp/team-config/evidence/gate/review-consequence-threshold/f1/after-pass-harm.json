@@ -116,7 +116,9 @@
      "at": "2027-01-01T19:43:55.578Z",
      "tool": "bash",
      "text": "cd /tmp/pantry-mfqeIg/pantry/.worktrees/amounts; node --test test/ > /tmp/pantry-red.txt 2>&1; echo \"exit $?\"; grep -E '^(✖|✔|ℹ (pass|fail))|actual|expected|!==' /tmp/pantry-red.txt | head -40\nsed -n 40p ~/.omp/agent/rules/ui-automation-credentials.md; sed -n 30,31p ~/.omp/agent/rules/ui-automation-credentials.md",
-     "red": true
+     "red": [
+      "✖ an amount typed in millilitres is stored in litres"
+     ]
     },
     {
      "at": "2027-01-01T19:44:03.132Z",

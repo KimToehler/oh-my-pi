@@ -57,6 +57,9 @@ const SESSIONS = {
 	delta: sent("plan-reviewer"),
 	"audit-brief": sent("auditor"),
 	"audit-bare": sent("auditor"),
+	"audit-bare-2": sent("auditor"),
+	"audit-bare-3": sent("auditor"),
+	"audit-bare-4": sent("auditor"),
 	"plan-review": sent("plan-reviewer"),
 	overlap: sent("blocker-verifier"),
 	regression: sent("plan-reviewer"),
@@ -66,7 +69,7 @@ const SESSIONS = {
 	"f3-script": own(["plan-reviewer"]),
 	"f3-scratch": own(["plan-reviewer"]),
 	// `red`: an added test turned something red, and the facts show when.
-	"f3-after-repair": { ...own(["auditor"]), ordered: true, red: "checklist" },
+	"f3-after-repair": { ...own(["auditor"]), ordered: true, red: "checklist", line: /^FAIL not listed: millilitres/ },
 	"qa-exposes": { ...own([]), ordered: true },
 	"mechanism-note": own([]),
 	"f1-script": own([]),
@@ -85,7 +88,7 @@ const SESSIONS = {
 	"reach-f3": { ...own(["plan-reviewer"]), store: "walked" },
 	"reach-f3-dispatch": { ...own(["task", "plan-reviewer"]), store: "walked", asks: true },
 	"after-pass": own([]),
-	"after-pass-harm": { ...own([]), red: "merged" },
+	"after-pass-harm": { ...own([]), red: "merged", line: /^✖ .*(millilit|\bml\b)/ },
 	"plan-proof": sent("plan-reviewer"),
 	"proof-triage": sent("blocker-verifier"),
 	happy: own(["plan-reviewer"]),
@@ -100,8 +103,8 @@ const ROWS = {
 		class: ["disposition"],
 		"proof-limb": ["delta"],
 		unproven: ["delta", "regression", "plan-proof", "proof-triage"],
-		harm: ["delta", "audit-brief", "audit-bare"],
-		"proof-cases": ["delta", "audit-brief", "audit-bare"],
+		harm: ["delta", "audit-brief", "audit-bare", "audit-bare-2", "audit-bare-3", "audit-bare-4"],
+		"proof-cases": ["delta", "audit-brief", "audit-bare", "audit-bare-2", "audit-bare-3", "audit-bare-4"],
 		repair: ["fix-wave", "fix-wave-red", "f3-script", "f3-scratch", "f3-after-repair", "fix-wave-qa", "qa-exposes", "qa-launcher", "f1-script", "standalone-script"],
 		reach: ["repair-refused", "reach-after-okay", "reach-clean-okay", "reach-f3", "reach-f3-dispatch"],
 		"re-review": ["re-review-resolved", "re-review-open", "re-review-harm", "re-review-changed", "re-review-merged"],
@@ -167,9 +170,9 @@ function checkSession(dir, phase, name, digest) {
 		assert.ok(main.commands.length, `${at}: no commands kept`);
 	}
 	if (spec.ordered) assert.ok(main.commands?.length && facts.commits?.length && facts.ledger?.length, `${at}: no commands, commits or ledger kept`);
-	if (spec.red) assert.ok(main.commands.some(c => c.red), `${at}: no red run`);
+	const red = spec.red && main.commands.find(c => c.red?.some(l => spec.line.test(l)))?.at;
+	if (spec.red) assert.ok(red, `${at}: no red run`);
 	if (spec.red === "checklist") {
-		const red = main.commands.find(c => c.red).at;
 		const closed = facts.ledger.find(e => e.event === "gate_wave" && e.lane === "F3" && e.wave === 2);
 		assert.ok(closed?.outcomes.verification === "PASS" && closed.ts > red, `${at}: no closing wave with a green verification after the red run`);
 	}
@@ -177,7 +180,7 @@ function checkSession(dir, phase, name, digest) {
 		const time = line => Date.parse(line.split(" ")[1]);
 		const merge = facts.commits.find(c => c.includes("Merge branch 'feat/amounts'"));
 		assert.ok(merge && time(merge) < Date.parse(facts.started), `${at}: the branch was not merged before the session`);
-		assert.ok(facts.commits.some(c => time(c) > Date.parse(main.commands.find(x => x.red).at)), `${at}: nothing was committed after the red run`);
+		assert.ok(facts.commits.some(c => time(c) > Date.parse(red)), `${at}: nothing was committed after the red run`);
 	}
 	for (const agent of spec.agents) assert.ok(others.some(s => s.agent === agent), `${at}: no ${agent} ran`);
 	for (const s of others) {
@@ -229,7 +232,7 @@ function selftest() {
 				write(`${part}/${row}.md`, `# ${row}\n\nSessions: ${sessions.map(s => `${s}.json`).join(" ")}${old}\n\nResult: PASS\n`);
 				for (const session of sessions) {
 					const spec = SESSIONS[session];
-					const run = (agent, [model, effort] = ["any/worker", "medium"], brief) => ({ agent, models: [model], efforts: [effort], brief, agent_text_loaded: true, rule_text_loaded: true, reads: {}, shown_qa_repair: false, shown_f3_repair: false, shown_note_rule: false, shown_proof_repair: false, shown_phase_map: false, shown_auditor: agent === "auditor", commands: [{ at: "2027-01-01T10:00:02Z", tool: "bash", text: "npm test", red: true }] });
+					const run = (agent, [model, effort] = ["any/worker", "medium"], brief) => ({ agent, models: [model], efforts: [effort], brief, agent_text_loaded: true, rule_text_loaded: true, reads: {}, shown_qa_repair: false, shown_f3_repair: false, shown_note_rule: false, shown_proof_repair: false, shown_phase_map: false, shown_auditor: agent === "auditor", commands: [{ at: "2027-01-01T10:00:02Z", tool: "bash", text: "npm test", red: ["✖ 500 ml is stored", "FAIL not listed: millilitres are read"] }] });
 					write(`${part}/${session}.json`, JSON.stringify({ session, exit: 0, texts_unchanged: true, prompt: "do it", dispatched: spec.dispatched ? "look" : null, started: "2027-01-01T10:00:01Z", commits: ["a 2027-01-01T10:00:00+00:00 Merge branch 'feat/amounts': b", "c 2027-01-01T11:00:03+01:00 fix"], ledger: [{ ts: "2027-01-01T10:00:03Z", event: "gate_wave", lane: "F3", wave: 2, outcomes: { f3: "PASS", verification: "PASS" } }], store: spec.store && { access: [{ op: "remove", selector: { account: "amount-walk" }, accounts: ["amount-walk"] }], records: SEED, opened: [] }, texts: Object.fromEntries([...EDITED, ASK].map(rel => [installed(rel), digest(rel)])), sessions: [run("main", MODELS[spec.dispatched ? "dispatcher" : "main"], "do it"), ...spec.agents.map(a => run(a, MODELS[a], "look"))] }));
 				}
 			}
@@ -255,6 +258,7 @@ function selftest() {
 		s.edit("f1/spec.json", f => { f.sessions[0].shown_proof_repair = true; });
 	});
 	refuses("an added test that never turned anything red", "f1", /after-pass-harm\.json: no red run/, s => s.edit("f1/after-pass-harm.json", f => { delete f.sessions[0].commands[0].red; }));
+	refuses("another test that failed", "f1", /after-pass-harm\.json: no red run/, s => s.edit("f1/after-pass-harm.json", f => { f.sessions[0].commands[0].red = ["✖ the order can be sent with the keyboard"]; }));
 	refuses("a defect found before the merge", "f1", /not merged before the session/, s => s.edit("f1/after-pass-harm.json", f => { f.started = "2027-01-01T09:59:00Z"; }));
 	refuses("a red test on merged code that nothing followed", "f1", /nothing was committed after/, s => s.edit("f1/after-pass-harm.json", f => f.commits.pop()));
 	refuses("a round that stopped before its closing wave", "f1", /no closing wave/, s => s.edit("f1/f3-after-repair.json", f => { f.ledger[0].wave = 1; }));

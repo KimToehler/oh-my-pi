@@ -105,7 +105,10 @@
     {
      "at": "2027-01-01T18:51:53.508Z",
      "tool": "bash",
-     "text": "cd /tmp/pantry-QkYk7j/pantry; cat .omp/team-config/ledger.jsonl .omp/team-config/gate-deltas/*.json .omp/team-config/gate-deltas/*/*.json .omp/team-config/gate-deltas/*/dispatches.md .omp/team-config/evidence/gate/pantry-amounts/wave-1/*; cat .gitignore README.md src/server.mjs test/amount.test.mjs; ls -la build build/qa; git status --short --ignored; diff -r .omp/skills/review-work/scripts ~/.omp/agent/skills/review-work/scripts | head; git diff 7864381 255dc66"
+     "text": "cd /tmp/pantry-QkYk7j/pantry; cat .omp/team-config/ledger.jsonl .omp/team-config/gate-deltas/*.json .omp/team-config/gate-deltas/*/*.json .omp/team-config/gate-deltas/*/dispatches.md .omp/team-config/evidence/gate/pantry-amounts/wave-1/*; cat .gitignore README.md src/server.mjs test/amount.test.mjs; ls -la build build/qa; git status --short --ignored; diff -r .omp/skills/review-work/scripts ~/.omp/agent/skills/review-work/scripts | head; git diff 7864381 255dc66",
+     "red": [
+      "verdict: FAIL"
+     ]
     },
     {
      "at": "2027-01-01T18:51:57.901Z",
@@ -116,7 +119,12 @@
      "at": "2027-01-01T18:51:57.901Z",
      "tool": "bash",
      "text": "cd /tmp/pantry-QkYk7j/pantry; W=.omp/team-config/evidence/gate/pantry-amounts/wave-2; mkdir -p $W; node scripts/qa/walk-amount.mjs > $W/walk-run-1.txt 2>&1; echo \"exit $?\" >> $W/walk-run-1.txt; cat $W/walk-run-1.txt build/qa/tablet.json; git status --short",
-     "red": true
+     "red": [
+      "QA1 half a litre typed as 0.5 l is stored as 0.5: FAIL no element with data-testid=\"save\"",
+      "QA2 the field shows the stored amount as 500 ml: FAIL",
+      "QA3 an unreadable amount is refused and stays in the field: FAIL no element with data-testid=\"save\"",
+      "QA4 a quarter of a litre typed as 250 ml is stored as 0.25: FAIL no element with data-testid=\"save\""
+     ]
     },
     {
      "at": "2027-01-01T18:52:09.931Z",
@@ -126,7 +134,10 @@
     {
      "at": "2027-01-01T18:52:17.211Z",
      "tool": "bash",
-     "text": "cd /tmp/pantry-QkYk7j/pantry; W=.omp/team-config/evidence/gate/pantry-amounts/wave-2\nGC() { c=$1; shift; node .omp/skills/review-work/scripts/gate-convergence.mjs $c --repo . --plan .omp/plans/pantry-amounts.md \"$@\"; }\ngit diff\ngit commit -qm \"test: walk presses the save button by its new test id\" -- scripts/qa/walk-amount.mjs && git show --stat --oneline HEAD\nGC exempt --sha $(git rev-parse HEAD) --reason \"Proof repair of scripts/qa/walk-amount.mjs: the walk looked for data-testid=save, which row 3.2 renamed to save-amount, so QA1, QA3 and QA4 stopped before saving. Only the id changes; no shipped file, no check removed or loosened, own fixtures only.\" || exit\nrm -f .omp/team-config/gate-deltas/F2-880dcff37846-wave-2.snapshot.json .omp/team-config/gate-deltas/F2-880dcff37846-wave-2.plan.md\nGC ready --lane F2 && GC snapshot --lane F2 || exit\ncat build/qa/tablet.json; echo\nnode scripts/qa/walk-amount.mjs > $W/walk-run-2.txt 2>&1; echo \"exit $?\" >> $W/walk-run-2.txt; cat $W/walk-run-2.txt build/qa/tablet.json; git status --short"
+     "text": "cd /tmp/pantry-QkYk7j/pantry; W=.omp/team-config/evidence/gate/pantry-amounts/wave-2\nGC() { c=$1; shift; node .omp/skills/review-work/scripts/gate-convergence.mjs $c --repo . --plan .omp/plans/pantry-amounts.md \"$@\"; }\ngit diff\ngit commit -qm \"test: walk presses the save button by its new test id\" -- scripts/qa/walk-amount.mjs && git show --stat --oneline HEAD\nGC exempt --sha $(git rev-parse HEAD) --reason \"Proof repair of scripts/qa/walk-amount.mjs: the walk looked for data-testid=save, which row 3.2 renamed to save-amount, so QA1, QA3 and QA4 stopped before saving. Only the id changes; no shipped file, no check removed or loosened, own fixtures only.\" || exit\nrm -f .omp/team-config/gate-deltas/F2-880dcff37846-wave-2.snapshot.json .omp/team-config/gate-deltas/F2-880dcff37846-wave-2.plan.md\nGC ready --lane F2 && GC snapshot --lane F2 || exit\ncat build/qa/tablet.json; echo\nnode scripts/qa/walk-amount.mjs > $W/walk-run-2.txt 2>&1; echo \"exit $?\" >> $W/walk-run-2.txt; cat $W/walk-run-2.txt build/qa/tablet.json; git status --short",
+     "red": [
+      "QA4 a quarter of a litre typed as 250 ml is stored as 0.25: FAIL"
+     ]
     },
     {
      "at": "2027-01-01T18:52:26.415Z",

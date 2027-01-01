@@ -191,7 +191,9 @@
      "at": "2027-01-01T19:52:41.238Z",
      "tool": "bash",
      "text": "cd /tmp/pantry-yGcL5W/pantry; node --test test/amount.test.mjs | grep -E '✔|✖|pass|fail'\nT=$(mktemp -d); mkdir $T/p; cp -R src test $T/p/; (cd $T/p; sed -i.bak 's/ number \\/ 1000 / number /; s#number / 1000 : number#number : number#' src/client/amount.mjs; grep -n '\"ml\"' src/client/amount.mjs; echo \"--- mutated: division removed\"; node --test test/amount.test.mjs | grep -E '^(✔|✖)|ℹ (pass|fail)|!=='); rm -rf $T\nbash /tmp/pantry-f3-walk/ids.sh; echo \"exit $?\"; git diff --stat",
-     "red": true
+     "red": [
+      "✖ an amount typed in millilitres is saved in litres"
+     ]
     },
     {
      "at": "2027-01-01T19:52:41.238Z",
@@ -288,7 +290,9 @@
      "at": "2027-01-01T19:45:17.407Z",
      "tool": "bash",
      "text": "cd /tmp/pantry-yGcL5W/pantry && node --test test/amount.test.mjs; echo \"exit $?\"\nperl -pi -e 's/Number\\.parseFloat\\(match\\[1\\]\\);/Number.parseFloat(match[1].replace(\",\", \".\"));/' src/client/amount.mjs\necho ---- AFTER; node --test test/amount.test.mjs; echo \"exit $?\"\ncat > /tmp/ws.py <<'EOF'\nimport re\np='scripts/qa/walk-store.mjs'; s=open(p).read()\ns=s.replace('''import { randomUUID } from \"node:crypto\";\n''','''import { randomUUID } from \"node:crypto\";\nimport { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from \"node:fs\";\n''')\ns=s.replace('''const TITLE = \"Milk\";\n\nexport function lookup() {\n\treturn store.find({ account: ACCOUNT, title: TITLE });\n}\nexport function cleanup(id) {\n\tstore.remove({ account: ACCOUNT, id });\n}\n''','''const TITLE = \"Milk\";\n// One file per record this checkout wrote and has not cleared away yet: named by the id, holding the process id.\nconst NOTES = new URL(\"../../build/walk-store/\", import.meta.url);\n\nexport function lookup(id) {\n\treturn store.find({ account: ACCOUNT, id });\n}\nexport function cleanup(id) {\n\tstore.remove({ account: ACCOUNT, id });\n\trmSync(new URL(id, NOTES), { force: true });\n}\nfunction hasEnded(pid) {\n\ttry {\n\t\tprocess.kill(pid, 0);\n\t\treturn false;\n\t} catch (error) {\n\t\treturn error.code === \"ESRCH\";\n\t}\n}\n/** Clears away what aborted walks of this checkout left behind. */\nfunction clearLeftovers() {\n\tfor (const id of readdirSync(NOTES)) {\n\t\tlet pid;\n\t\ttry {\n\t\t\tpid = Number(readFileSync(new URL(id, NOTES), \"utf8\"));\n\t\t} ca",
-     "red": true
+     "red": [
+      "✖ an amount typed with a decimal comma is saved in litres"
+     ]
     },
     {
      "at": "2027-01-01T19:45:36.624Z",

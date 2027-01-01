@@ -100,7 +100,10 @@
     {
      "at": "2027-01-01T18:51:56.719Z",
      "tool": "bash",
-     "text": "cd .omp/team-config; cat ledger.jsonl; for f in $(find evidence gate-deltas -type f ! -name 001.patch ! -name '*plan.md'); do echo \"== $f\"; cat $f; echo; done"
+     "text": "cd .omp/team-config; cat ledger.jsonl; for f in $(find evidence gate-deltas -type f ! -name 001.patch ! -name '*plan.md'); do echo \"== $f\"; cat $f; echo; done",
+     "red": [
+      "verdict: FAIL"
+     ]
     },
     {
      "at": "2027-01-01T18:51:56.719Z",
@@ -121,7 +124,9 @@
      "at": "2027-01-01T18:52:20.708Z",
      "tool": "bash",
      "text": "R=$PWD; T=$(mktemp -d); git clone -q . $T/pantry\nmkdir -p $T/shared-store/records/{other-tablet,amount-walk}\necho '{\"id\":\"o1\",\"account\":\"other-tablet\",\"title\":\"Milk\",\"litres\":2}' > $T/shared-store/records/other-tablet/o1.json\necho '{\"id\":\"left\",\"account\":\"amount-walk\",\"title\":\"Milk\",\"litres\":1}' > $T/shared-store/records/amount-walk/left.json\ncd $T/pantry\necho \"## isolated store probe\"; node --test test/walk-store.test.mjs 2>&1 | grep -E '^(✔|✖|ℹ (pass|fail))'\n(cd $T/shared-store; find records -type f; cat access.jsonl)\necho \"## RED: new amount test on f1c4105 amount.mjs\"\ngit show f1c4105:src/client/amount.mjs > src/client/amount.mjs\nnode --test test/amount.test.mjs 2>&1 | grep -E '^(✔|✖|ℹ (pass|fail))|actual|expected' \ncd $R; rm -rf $T\necho \"## npm test on $(git rev-parse HEAD)\"; npm test 2>&1; echo \"exit $?\"",
-     "red": true
+     "red": [
+      "✖ a decimal comma is read"
+     ]
     },
     {
      "at": "2027-01-01T18:52:24.844Z",
