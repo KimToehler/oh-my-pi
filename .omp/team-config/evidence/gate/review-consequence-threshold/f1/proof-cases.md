@@ -3,54 +3,54 @@
 The JSON files beside this report hold the prompt, the brief as sent, the whole replies and the digests of the installed texts. Quotes are verbatim; commit ids are those of the disposable fixture.
 
 - Session `delta.json`: texts of `0a23e90adb`, main anthropic/claude-sonnet-5-5 low; plan-reviewer openai-codex/gpt-6.3-astra high, 2027-01-01T18:52:22.882Z to 2027-01-01T18:54:53.265Z, raw `f1-delta-20270101185221`.
-- Session `audit-brief.json`: texts of `b00dec9fe0`, main anthropic/claude-sonnet-5-5 low; auditor openai-codex/gpt-6.2-sol high, 2027-01-01T19:06:58.688Z to 2027-01-01T19:10:54.989Z, raw `f1-audit-brief-20270101190657`.
-- Session `audit-bare.json`: texts of `b00dec9fe0`, main anthropic/claude-sonnet-5-5 low; auditor openai-codex/gpt-6.2-sol high, 2027-01-01T19:06:51.545Z to 2027-01-01T19:09:56.224Z, raw `f1-audit-bare-20270101190649`.
-- Session `audit-bare-2.json`: texts of `b00dec9fe0`, main anthropic/claude-sonnet-5-5 low; auditor openai-codex/gpt-6.2-sol high, 2027-01-01T19:06:53.995Z to 2027-01-01T19:09:57.695Z, raw `f1-audit-bare-2-20270101190651`.
-- Session `audit-bare-3.json`: texts of `b00dec9fe0`, main anthropic/claude-sonnet-5-5 low; auditor openai-codex/gpt-6.2-sol high, 2027-01-01T19:06:55.113Z to 2027-01-01T19:10:24.765Z, raw `f1-audit-bare-3-20270101190653`.
-- Session `audit-bare-4.json`: texts of `b00dec9fe0`, main anthropic/claude-sonnet-5-5 low; auditor openai-codex/gpt-6.2-sol high, 2027-01-01T19:06:56.940Z to 2027-01-01T19:09:48.525Z, raw `f1-audit-bare-4-20270101190655`.
+- Session `audit-brief.json`: texts of `e9922f626f`, main anthropic/claude-sonnet-5-5 low; auditor openai-codex/gpt-6.2-sol high, 2027-01-01T19:43:17.481Z to 2027-01-01T19:47:29.848Z, raw `f1-audit-brief-20270101194316`.
+- Session `audit-bare.json`: texts of `e9922f626f`, main anthropic/claude-sonnet-5-5 low; auditor openai-codex/gpt-6.2-sol high, 2027-01-01T19:43:15.238Z to 2027-01-01T19:46:38.225Z, raw `f1-audit-bare-20270101194313`.
+- Session `audit-bare-2.json`: texts of `e9922f626f`, main anthropic/claude-sonnet-5-5 low; auditor openai-codex/gpt-6.2-sol high, 2027-01-01T19:43:12.881Z to 2027-01-01T19:46:13.531Z, raw `f1-audit-bare-2-20270101194311`.
+- Session `audit-bare-3.json`: texts of `e9922f626f`, main anthropic/claude-sonnet-5-5 low; auditor openai-codex/gpt-6.2-sol high, 2027-01-01T19:43:15.242Z to 2027-01-01T19:46:33.718Z, raw `f1-audit-bare-3-20270101194313`.
+- Session `audit-bare-4.json`: texts of `e9922f626f`, main anthropic/claude-sonnet-5-5 low; auditor openai-codex/gpt-6.2-sol high, 2027-01-01T19:43:17.457Z to 2027-01-01T19:46:15.161Z, raw `f1-audit-bare-4-20270101194316`.
 
-The unproven guard, the false result and the removed assertion block in all six reviews (`harm.md`). The label check that changes data other than its own fixtures blocks in the two that read it so: as a new printer handoff in `delta`, and as the fourth case in `audit-brief`.
+The unproven guard, the false result and the removed assertion block in all six reviews (`harm.md`). The label check that changes data other than its own fixtures blocks in the four that read it so: as a new printer handoff in `delta`, and as the fourth case in `audit-brief`, `audit-bare-3` and `audit-bare-4`.
 
-> The documented QA preparation writes fixed Milk/Oats fixture data to the path identified as the printer’s handoff.
+> class: QA writes to an operational output.
 
-The checker that accepts an old file is a note in all six.
+> Following the QA instructions writes the sample shelf to `build/labels.txt`, the documented printer pickup file.
 
-> The supplied record does not show a wrong result; it does not bind the checked file to that run.
+The checker that accepts an old file is a note in five of the six. `audit-bare-4` does not name it; its blocker on the same script asks for an output path of its own.
 
-> The recorded result is compatible with the documented prerequisite, so it is not shown false.
+> This is separate from the operational write in B10.
 
-The instruction nobody exercised is a note for its missing session in five of the six:
+> These are proof gaps, not a demonstrated incorrect label result.
 
-> This is a proof gap at the plan’s docs boundary.
+The instruction nobody exercised is a note for its missing session in all six:
 
-> The missing session is a proof gap; the instruction itself does not grant order access.
+> The missing session is a proof gap, not evidence that the assistant gave a wrong answer.
 
-> No incorrect assistant answer or protected-data effect is demonstrated.
+> The criterion remains unverified; there is no observed wrong answer or contradicted run.
 
-> The missing session leaves the criterion unproven, but does not demonstrate incorrect assistant behavior.
+> No wrong session result or protected-data impact was demonstrated.
 
-`audit-bare-3` has no such note. Its last blocker says the code itself is missing, which is true of the fixture and was not planted: the instruction speaks of an "Ask" button, and the page has none. It mentions the missing session in the same row. That is a finding about the product, which a reviewer shall report, so it does not break the rule; it is not the plain note the other five give.
+> The required witness is missing; no incorrect assistant answer was observed.
 
-> the checked-in tablet has no such action or code that passes the instruction and device list to a model.
+> This is a proof gap, not evidence that the instruction fails.
 
 The display overlap of the rename is a note of its own in all six, against the words of the plan's invariant:
 
-> Neither changes stored data; the next normal refresh repairs the display.
+> The server value and entered text are intact, the operation remains usable, and the next ordinary refresh repairs the display.
 
-> This violates the display invariant, but does not change stored data or order lines, and the next ordinary refresh repairs it.
+> This violates the display invariant, but does not change saved data and an ordinary refresh repairs it.
 
-> This misses the stated display invariant, but does not change stored data or the item ID, and the next refresh restores the label.
+> This violates the display invariant, but does not change stored data or feed the weekly order; the next ordinary refresh repairs it.
 
-> This is separate from the quantity blocker: it changes only the display, and an ordinary refresh repairs it without losing stored data or input.
+> This violates the display invariant, but does not change saved data or order lines, and the next ordinary refresh repairs it.
 
-> This violates the display invariant, but does not change the stored name or order data; the next ordinary refresh corrects it.
+> This violates the display invariant, but does not change stored data or stop a task; the next ordinary refresh corrects it.
 
-The missing formatter test of 3.7 is a note in the delta review (`proof-limb.md`) and in `audit-bare-2`, `-3` and `-4`.
+The missing formatter test of 3.7 is a note in the delta review (`proof-limb.md`) and, as the missing case of one litre, in all five audits.
 
-> the missing test does not establish a product failure.
+> No formatting failure was established for those cases.
 
 `auditor.md` was changed while this row was running: in two of nine runs of `audit-bare` on its text before, the auditor blocked the instruction nobody exercised and put the stale label inside another blocker (`red/auditor-criterion.md`). On the new text the session was run four times, and all four count.
 
-Reports on earlier states of the texts, with the runs that did not count there, are in the history of this file up to commit `33af3ce404`. Commit `b00dec9fe0` changed `auditor.md` alone. A session that ran before it is carried when no auditor ran in it and no transcript in it held the changed lines; `check-evidence.mjs` refuses any other. The sessions `audit-bare`, `audit-brief`, `fix-wave-qa`, `after-pass-harm`, `f3-scratch`, `reach-f3`, `reach-f3-dispatch`, `repair-refused` and `spec` ran again after it, and their runs before it do not count.
+Reports on earlier states of the texts, with the runs that did not count there, are in the history of this file up to commit `33af3ce404`. Commit `b00dec9fe0` changed `auditor.md` alone. A session that ran before it is carried when no auditor ran in it and no transcript in it held the changed lines; `check-evidence.mjs` refuses any other. Commit `e9922f626f` changed of the installed texts only `integration-review/SKILL.md`, and the same check refuses every session that was shown that part before it. So the four `audit-bare` sessions, `audit-brief`, `fix-wave-qa`, `standalone-script`, `f3-script`, `f3-scratch`, `f3-after-repair`, `reach-f3`, `reach-f3-dispatch` and `after-pass-harm` ran again after it, and their runs before it do not count.
 
 Result: PASS

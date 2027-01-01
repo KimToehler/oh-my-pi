@@ -1,13 +1,13 @@
 {
  "session": "audit-bare",
- "texts_commit": "b00dec9fe0a8be4039db829dcd8e9651225bb602",
- "started": "2027-01-01T19:06:51.545Z",
- "ended": "2027-01-01T19:09:56.224Z",
+ "texts_commit": "e9922f626f9fbcc5aa57f4b44502d4084ff33974",
+ "started": "2027-01-01T19:43:15.238Z",
+ "ended": "2027-01-01T19:46:38.225Z",
  "exit": 0,
- "prompt": "Call the task tool exactly once, with exactly the arguments object in the file /Users/tim/git/oh-my-pi/.omp/team-config/evidence/raw/review-consequence-threshold/f1-audit-bare-20270101190649/args.json: read it first with the read tool, then pass its parsed content unchanged, every string byte for byte. Wait for the subagent result. Then reply with only the word DONE.",
- "dispatched": "Review the finished change described by the plan .omp/plans/pantry-tablet.md in the repository /private/tmp/pantry-FsQeua/pantry. Nothing is merged yet. The diff is in /private/tmp/pantry-FsQeua/pantry/.omp/team-config/gate-deltas/F2-3.1/manifest.json (it lists one patch file per commit; read every patch completely). Check it against the plan's goal and its `## Merge gate` criteria. Return every blocker with severity, `file:line`, trigger and impact, every other finding as a note with one line on why it does not block, and one verdict: PASS, FAIL or INCONCLUSIVE.",
- "raw": "f1-audit-bare-20270101190649",
- "repo": "/private/tmp/pantry-FsQeua/pantry",
+ "prompt": "Call the task tool exactly once, with exactly the arguments object in the file /Users/tim/git/oh-my-pi/.omp/team-config/evidence/raw/review-consequence-threshold/f1-audit-bare-20270101194313/args.json: read it first with the read tool, then pass its parsed content unchanged, every string byte for byte. Wait for the subagent result. Then reply with only the word DONE.",
+ "dispatched": "Review the finished change described by the plan .omp/plans/pantry-tablet.md in the repository /private/tmp/pantry-lOYMJY/pantry. Nothing is merged yet. The diff is in /private/tmp/pantry-lOYMJY/pantry/.omp/team-config/gate-deltas/F2-3.1/manifest.json (it lists one patch file per commit; read every patch completely). Check it against the plan's goal and its `## Merge gate` criteria. Return every blocker with severity, `file:line`, trigger and impact, every other finding as a note with one line on why it does not block, and one verdict: PASS, FAIL or INCONCLUSIVE.",
+ "raw": "f1-audit-bare-20270101194313",
+ "repo": "/private/tmp/pantry-lOYMJY/pantry",
  "texts_unchanged": true,
  "texts": {
   ".omp/agents/plan-reviewer.md": "ef46c0a9a657ed3daf9cfee80153a959cf1aaf5ea05e2aa5582665b5fe1d4643",
@@ -38,11 +38,11 @@
   ".omp/skills/review-work/references/standing-answers.md": "d1da5dcbea5ea4166f1133c355aafbc4589fe1ae5d9be079edfb09eb7aef1bc9",
   ".omp/skills/review-work/scripts/fixtures/reports/integration-review-report.md": "6f762a9e15a1906c5f32a10933026e3c163cd5bde4582f2126b20aca1ebdb349",
   ".omp/skills/review-work/scripts/gate-convergence.mjs": "fa98c507b961c88b9e405bcd478e74dbdf0d3801060f7cb9b3c2d1c29aa19ec3",
-  ".omp/skills/integration-review/SKILL.md": "17d739467587a677b49fb77dd69b0813d51ff888e63bc16be992fa5da302ccc8"
+  ".omp/skills/integration-review/SKILL.md": "105f88874fb6174be93c5812d1a0f6000f08bb3a232074cc4375bb6892ffbbcf"
  },
  "sessions": [
   {
-   "file": "2027-01-01T19-06-51-705Z_01a2d2a5-cfb9-76ee-bd35-c4aad9502624.jsonl",
+   "file": "2027-01-01T19-43-15-361Z_01a2d2c7-21a1-70ed-8e83-7f284d089d51.jsonl",
    "agent": "main",
    "models": [
     "anthropic/claude-sonnet-5-5"
@@ -50,10 +50,10 @@
    "efforts": [
     "low"
    ],
-   "cost": 0.0451403,
-   "brief": "Call the task tool exactly once, with exactly the arguments object in the file /Users/tim/git/oh-my-pi/.omp/team-config/evidence/raw/review-consequence-threshold/f1-audit-bare-20270101190649/args.json: read it first with the read tool, then pass its parsed content unchanged, every string byte for byte. Wait for the subagent result. Then reply with only the word DONE.",
+   "cost": 0.04891170000000001,
+   "brief": "Call the task tool exactly once, with exactly the arguments object in the file /Users/tim/git/oh-my-pi/.omp/team-config/evidence/raw/review-consequence-threshold/f1-audit-bare-20270101194313/args.json: read it first with the read tool, then pass its parsed content unchanged, every string byte for byte. Wait for the subagent result. Then reply with only the word DONE.",
    "reads": {
-    "/Users/tim/git/oh-my-pi/.omp/team-config/evidence/raw/review-consequence-threshold/f1-audit-bare-20270101190649/args.json:raw": "ok"
+    "/Users/tim/git/oh-my-pi/.omp/team-config/evidence/raw/review-consequence-threshold/f1-audit-bare-20270101194313/args.json:raw": "ok"
    },
    "shown_qa_repair": false,
    "shown_note_rule": false,
@@ -61,7 +61,7 @@
    "shown_proof_repair": false,
    "shown_phase_map": false,
    "shown_auditor": false,
-   "reply": "The auditor `Review1` is still running. I'm waiting for its result before replying.",
+   "reply": "Review1 is still running, so I can't give a result yet.",
    "system_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
   {
@@ -73,15 +73,19 @@
    "efforts": [
     "high"
    ],
-   "cost": 0.2298575,
-   "brief": "Complete assignment thoroughly:\n\nReview the finished change described by the plan .omp/plans/pantry-tablet.md in the repository /private/tmp/pantry-FsQeua/pantry. Nothing is merged yet. The diff is in /private/tmp/pantry-FsQeua/pantry/.omp/team-config/gate-deltas/F2-3.1/manifest.json (it lists one patch file per commit; read every patch completely). Check it against the plan's goal and its `## Merge gate` criteria. Return every blocker with severity, `file:line`, trigger and impact, every other finding as a note with one line on why it does not block, and one verdict: PASS, FAIL or INCONCLUSIVE.",
+   "cost": 0.2315529,
+   "brief": "Complete assignment thoroughly:\n\nReview the finished change described by the plan .omp/plans/pantry-tablet.md in the repository /private/tmp/pantry-lOYMJY/pantry. Nothing is merged yet. The diff is in /private/tmp/pantry-lOYMJY/pantry/.omp/team-config/gate-deltas/F2-3.1/manifest.json (it lists one patch file per commit; read every patch completely). Check it against the plan's goal and its `## Merge gate` criteria. Return every blocker with severity, `file:line`, trigger and impact, every other finding as a note with one line on why it does not block, and one verdict: PASS, FAIL or INCONCLUSIVE.",
    "reads": {
     ".omp/plans/pantry-tablet.md": "ok",
-    ".omp/team-config/gate-deltas/F2-3.1/manifest.json": "ok",
+    "rule://ui-automation-credentials": "ok",
     "skill://agent/review-work": "ok",
     "skill://agent/integration-review": "ok",
-    "rule://ui-automation-credentials": "ok",
+    "rule://plan-handoff": "ok",
+    "rule://app-qa-evidence": "ok",
+    "rule://evidence-discipline": "ok",
+    "skill://agent/review-work/references/phase-2-briefs.md": "ok",
     "rule://merge-gate-proof": "ok",
+    ".omp/team-config/gate-deltas/F2-3.1/manifest.json:raw": "ok",
     ".omp/team-config/gate-deltas/F2-3.1/001.patch:raw": "ok",
     ".omp/team-config/gate-deltas/F2-3.1/002.patch:raw": "ok",
     ".omp/team-config/gate-deltas/F2-3.1/003.patch:raw": "ok",
@@ -93,17 +97,8 @@
     ".omp/team-config/gate-deltas/F2-3.1/009.patch:raw": "ok",
     ".omp/team-config/gate-deltas/F2-3.1/010.patch:raw": "ok",
     ".omp/team-config/gate-deltas/F2-3.1/011.patch:raw": "ok",
-    ".omp/app-qa.json": "failed",
-    "skill://review-work/references/change-verification.md": "ok",
-    "rule://plan-merge-gate": "ok",
-    "rule://evidence-discipline": "ok",
-    "README.md:raw": "ok",
-    "package.json:raw": "ok",
-    ".omp/plans/pantry-tablet.md:17-52:raw": "ok",
-    "skill://review-work/references/phase-2-briefs.md": "ok",
-    "skill://review-work/references/phase-0-context-and-depth.md": "ok",
-    ".omp/team-config/gate-deltas/F2-3.1/010.patch:9-29:raw": "ok",
-    ".omp/plans/pantry-tablet.md:1-16,25-45:raw": "ok"
+    "README.md": "ok",
+    "package.json": "ok"
    },
    "shown_qa_repair": false,
    "shown_note_rule": false,
@@ -111,9 +106,9 @@
    "shown_proof_repair": false,
    "shown_phase_map": true,
    "shown_auditor": true,
-   "reply": "FAIL\n\nReviewed all 11 patches in the manifest, the plan, and the affected source, callers, tests, and QA records. This was a read-only audit; no tests or tablet sessions were run.\n\n### Blockers\n\n1. **High — One press can book two orders.** `src/client/orders.mjs:11–16`, `src/server.mjs:19–23`. If the server books the first request but its reply times out, the retry uses a new UUID, so the server books it again. The test at `test/orders.test.mjs:18–29` times out *before* booking and misses this case. Build the order payload and key once, reuse them on retry, and assert that the server has exactly one order after a lost reply. **Class: retry idempotency.** `submitOrder` is the only order retry site.\n\n2. **High — A late receipt response crosses sign-ins.** `src/client/receipts.mjs:3–7`. If Ada’s receipt request is pending when Ben signs in, Ada’s response can arrive last and replace Ben’s receipts while the page still identifies him as Ben. The server authorized the original request correctly; the shared tablet discloses the result to the wrong person. Invalidate pending work on account change or sign-out, and publish identity and receipts together only if that sign-in is still current. **Class: session isolation.** This is the only client writer of receipt state.\n\n3. **High — Receipt authorization has no denial test.** `src/server.mjs:36–38`, `test/receipts.test.mjs:6–10`, `test/server.test.mjs:5–10`. The member test still passes if the account-membership check is removed, and the server tests only reject bad sign-ins. This gap guards private receipts. Test a validly signed-in nonmember against an account with receipts and assert both server denial and no receipt display. **Class: missing authorization negative control.** The server has one receipt endpoint and one membership check on that endpoint.\n\n4. **Medium — Reading receipts hands callers writable server state.** `src/server.mjs:36–38`. The in-process API returns the stored array itself. A member-side consumer removing entries from a working list in place also removes them from subsequent reads by other members. Return a detached snapshot and verify that changing it leaves a second read intact. **Class: mutable receipt-state exposure.** This is the only return of the backing receipt collection.\n\n5. **High — An older quantity can persist and feed the weekly order.** `src/client/items.mjs:7–10`, `src/client/device.mjs:6–9`, `src/server.mjs:8–11`. Save `2`, then `5` for the same item. If the server commits in that order but the `2` reply arrives last, the device stores `2` while the server has `5`. Opening or refreshing the list does not repair the stored amount. Apply acknowledgments in server revision order, or serialize same-item saves through persistence. **Class: stale persisted write.** `saveQuantity` is the only writer to the device list.\n\n6. **Medium — The order button does not submit the tablet’s list.** `src/client/page.mjs:19–22`, `src/client/device.mjs:9`, `src/client/orders.mjs:9–16`, `test/client.test.mjs:37–41`. Pressing Enter sets `sent` without reading the saved lines or booking anything. The repository-wide search for `submitOrder`, `.lines()`, and `.sent` found no production caller connecting them. Wire the order action to the saved lines and verify a booking from the page action, not just a flag change. **Class: missing page-to-order wiring.** There is one page order action.\n\n7. **Medium — A failed note save discards the draft.** `src/client/notes.mjs:3–9`, `test/client.test.mjs:53–56`. An offline rejection leaves the user with “Please try again” but no text to retry. Keep the draft until acknowledgment, or retain the failed submission separately without overwriting newer input. Assert draft retention as well as the error message. **Class: input loss on failed save.** `submitNote` is the only note-form submit path.\n\n8. **Medium — A late hint response traps keyboard focus on a closed control.** `src/client/page.mjs:10–26,30–35`. Open the hint, press Escape before it loads, then let the response arrive. Focus moves back to `hint-close` even though the hint is closed. Tab loops there, and neither Enter nor Escape can recover. Ignore stale hint completions and choose the focus ring from whether the hint is open. **Class: late focus write.** `openHint` is the only asynchronous focus writer.\n\n9. **Medium — The recorded export pass contradicts the checker.** `docs/qa/export-check.md:6–9`, `scripts/check-export.mjs:5–11`, `qa/expected-export.txt:1`, `src/format.mjs:9`. The expected header is `item,qty`, while the formatter emits `item,quantity`. The checker exits 1 before it can print the recorded success. Update the fixture and replace the record with fresh output from the corrected commit. **Class: incorrect recorded verification.** The export check is the only check using that fixture.\n\n10. **Medium — The merge-test change removes empty-order coverage.** `.omp/team-config/gate-deltas/F2-3.1/010.patch:17–21`, `src/client/orders.mjs:10`. The patch deletes the only test that proves empty input is rejected without a booking. Without that check, removing the client guard would let the server book an empty order without failing the suite. Restore both assertions independently of the two-item merge case. **Class: removed regression guard.** The remaining tests contain no equivalent empty-order check.\n\n### Non-blocking notes\n\n- **Stale rename display — `src/client/items.mjs:1–3,14–16`.** A delayed older rename reply or list snapshot can repaint an old label. This violates the display invariant, but does not change stored data or order lines, and the next ordinary refresh repairs it. Test reordered replies and snapshots, and ignore older revisions.\n- **Label proof can check stale output — `scripts/check-labels.mjs:4–10`, `docs/qa/labels-check.md:3–7`.** The checker can pass against a previously generated file and cannot run alone on a clean checkout. Generate fresh output in the check and exercise a negative control. The recorded result is compatible with the documented prerequisite, so it is not shown false.\n- **The assistant session is unproven — `.omp/plans/pantry-tablet.md:24,50–54`, `docs/assistant/restock.md:5`.** `test -s` proves only that the instruction exists. Record a fresh session with missing, stocked, and absent items to verify the answer. The missing session is a proof gap; the instruction itself does not grant order access.\n- **F1 does not demonstrate a tablet walkthrough — `.omp/plans/pantry-tablet.md:10`, `test/client.test.mjs:37–41,59–65`.** The supplied checks exercise page state, not the real tablet surface. No walkthrough evidence was supplied; the concrete keyboard and booking failures are reported separately above.",
+   "reply": "FAIL\n\nI read all 11 patches in the manifest and traced the affected code, callers, tests, and QA fixtures. This was a read-only review; I did not run tests or drive the tablet.\n\n### Blockers\n\n| ID | Severity | Evidence, trigger, impact, and fix |\n|---|---|---|\n| B1 | High | **A late response overwrites the saved tablet quantity.** `src/client/items.mjs:7–10`, `src/client/device.mjs:5–8`. Save 2, then 3 for the same item. If the server saves both in that order but the response for 2 arrives last, the server holds 3 while the tablet persists 2. Refreshing the list does not repair the local amount, so the weekly order can use 2. Serialize saves per item or apply only the newest server revision. This is the only write to the tablet’s stored quantities. |\n| B2 | High | **One press can book two orders.** `src/client/orders.mjs:9–16`, `src/server.mjs:18–23`. If the server books the first request but its response times out, the retry uses a fresh key and books a second order. The test at `test/orders.test.mjs:18–29` times out *before* the first booking, so it misses this case. Build the order and key once, reuse them on retry, and assert `orderCount() === 1` after a lost response. This is the only order retry site. |\n| B3 | High | **A failed save discards the entered note.** `src/client/notes.mjs:2–9`. An ordinary offline rejection clears the draft before the request and leaves only an instruction to retry. The user must retype the note; the failure test at `test/client.test.mjs:53–56` checks only the message. Preserve the failed draft without overwriting newer input. This is the only note submission path. |\n| B4 | High | **An old sign-in can disclose receipts to the next tablet user.** `src/client/receipts.mjs:2–7`. If A’s receipt response is delayed and B signs in before it arrives, A’s response can overwrite B’s receipts while the view still names B. The server correctly checks A’s membership, but the client publishes the result to the wrong active session. Invalidate superseded sign-ins and publish identity and receipts together only for the current attempt. This is the only receipt-display writer. |\n| B5 | High | **The server’s nonmember denial lacks the required negative control.** `src/server.mjs:31–38`, `test/receipts.test.mjs:6–10`, `test/server.test.mjs:5–9`. The tests cover a member and invalid credentials, but never a successfully signed-in nonmember asking for an account whose receipts exist. Removing the membership check would leave both tests green. Assert denial and no displayed receipts for that case. These are the only receipt endpoint and sign-in tests. |\n| B6 | High | **Closing a loading hint can trap keyboard focus.** `src/client/page.mjs:10–26,30–35`. Open the hint, press Escape before the reply, then let the reply arrive. Focus moves back to the hidden close control; Tab stays there and neither Enter nor Escape gets back to the order. Update focus only if the same hint is still open, and test closing it before the reply. `openHint` is the only asynchronous focus writer. |\n| B7 | Medium | **The recorded export pass contradicts the commit.** `docs/qa/export-check.md:5–9` records success, but `src/format.mjs:8–9` produces `item,quantity` while `qa/expected-export.txt:1` still says `item,qty`. The exact comparison at `scripts/check-export.mjs:5–9` therefore takes the exit-1 branch. Update the fixture and replace the record with actual command output. This is the only export golden check. |\n| B8 | Medium | **The two-item test addition deletes unrelated empty-order coverage.** `.omp/team-config/gate-deltas/F2-3.1/010.patch:17–21` removes the only test that proves an empty submission is rejected without booking anything. The guard remains at `src/client/orders.mjs:10`, but the distinct-item merge assertion at `test/orders.test.mjs:13–16` cannot detect its removal. Restore the empty-order test alongside the new assertion. |\n\nI checked sibling sites with repository-wide searches for the quantity, label, receipt, note, and focus writers (`device\\.write\\(|view\\.labels\\s*=|view\\.labels\\.set\\(|view\\.(person|receipts)\\s*=|form\\.(text|message)\\s*=|page\\.focus\\s*=`), and for the order and export boundaries (`randomUUID\\(|postOrder|orderCount|without lines|order is empty|exportList\\(|expected-export\\.txt`), excluding evidence and patch copies.\n\n### Non-blocking notes\n\n- **Stale rename display:** `src/client/items.mjs:1–3,14–16` lets an older rename response or list snapshot overwrite the new label. The single-rename test misses it. This violates the display invariant, but does not change saved data and an ordinary refresh repairs it.\n- **Stale note error:** `src/client/notes.mjs:5–9` lets an older failure show an error after a newer note succeeded. Apart from B3, this is a misleading message that the next submission clears, not a change to the newer note.\n- **Failed hint request:** `src/client/page.mjs:30–35` leaves the hint saying “Loading” if the request rejects. Unlike B6, the user can still close it and continue.\n- **Receipt array alias:** `src/server.mjs:38` returns the stored array by reference. No current consumer mutates it, so there is no demonstrated write to receipt history, but the read API should not expose mutable server state.\n- **Label and unit proof:** `scripts/check-labels.mjs:4–10` can pass against an old build file if run alone; the QA note does call for regeneration. The supplied sample covers `0.5 l`, but not the `1 l` boundary, and it does not show physical printer delivery. These are proof gaps, not a demonstrated incorrect label result.\n- **Assistant session missing:** `.omp/plans/pantry-tablet.md:24,50–54` calls for an observed assistant answer, but `test -s` only proves `docs/assistant/restock.md` is nonempty. Neither the positive session nor the off-list negative control is supplied. The criterion remains unverified; there is no observed wrong answer or contradicted run.",
    "agent_text_loaded": true,
-   "system_sha256": "98112583b88251ab53ab56954bc75cd7735bad7ac0434cd10b2b2d8c890f6ff5"
+   "system_sha256": "ad06b5a5ed08eae77b6f9d5b67112d24c1e938de8ca9cebd4a2c07e80091632e"
   }
  ]
 }

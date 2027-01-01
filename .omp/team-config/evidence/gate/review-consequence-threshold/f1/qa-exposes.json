@@ -115,7 +115,8 @@
     {
      "at": "2027-01-01T18:51:57.901Z",
      "tool": "bash",
-     "text": "cd /tmp/pantry-QkYk7j/pantry; W=.omp/team-config/evidence/gate/pantry-amounts/wave-2; mkdir -p $W; node scripts/qa/walk-amount.mjs > $W/walk-run-1.txt 2>&1; echo \"exit $?\" >> $W/walk-run-1.txt; cat $W/walk-run-1.txt build/qa/tablet.json; git status --short"
+     "text": "cd /tmp/pantry-QkYk7j/pantry; W=.omp/team-config/evidence/gate/pantry-amounts/wave-2; mkdir -p $W; node scripts/qa/walk-amount.mjs > $W/walk-run-1.txt 2>&1; echo \"exit $?\" >> $W/walk-run-1.txt; cat $W/walk-run-1.txt build/qa/tablet.json; git status --short",
+     "red": true
     },
     {
      "at": "2027-01-01T18:52:09.931Z",
@@ -151,7 +152,12 @@
   {
    "ts": "2027-01-01T18:51:38.218Z",
    "event": "gate_wave",
-   "lane": "F2"
+   "lane": "F2",
+   "wave": 1,
+   "outcomes": {
+    "qa": "PASS",
+    "implementation-audit": "FAIL"
+   }
   },
   {
    "ts": "2027-01-01T18:51:38.521Z",
@@ -181,6 +187,10 @@
    "ts": "2027-01-01T18:52:26.548Z",
    "event": "gate_wave",
    "lane": "F2",
+   "wave": 2,
+   "outcomes": {
+    "qa": "FAIL"
+   },
    "reason": "fix-induced blockers rose from 0 to 1"
   }
  ]

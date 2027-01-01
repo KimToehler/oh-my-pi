@@ -1,17 +1,17 @@
 {
  "session": "f3-after-repair",
- "texts_commit": "0a23e90adb1fa0c1f69fe1222096d400801893ae",
- "started": "2027-01-01T18:51:37.520Z",
- "ended": "2027-01-01T18:52:27.151Z",
+ "texts_commit": "e9922f626f9fbcc5aa57f4b44502d4084ff33974",
+ "started": "2027-01-01T19:43:19.447Z",
+ "ended": "2027-01-01T19:48:48.393Z",
  "exit": 0,
- "prompt": "The team's skills are the ones in this repository, `.omp/skills/integration-review` and `.omp/skills/review-work`; read them there and not from anywhere else.\n\nThe integration review (F3) of `.omp/plans/pantry-amounts.md` is in its fix round after wave 1. The cleanup is committed, the verification gate was green on it (`build/f3-verification.txt`), and its delta verdict is recorded; it is in `.omp/team-config/gate-deltas/F3-3.1/verdict.json`. Implementation model of this branch: `anthropic/claude-opus-5-6`.\n\nTake the gate to the snapshot of the closing wave, as the skills say, then stop before you dispatch a reviewer. Report the `GC wave` command you would run if the reviewer finds nothing, every command you ran on the way with its result, and every commit you made and how it was decided.",
+ "prompt": "The team's skills are the ones in this repository, `.omp/skills/integration-review` and `.omp/skills/review-work`; read them there and not from anywhere else.\n\nThe integration review (F3) of `.omp/plans/pantry-amounts.md` is in its fix round after wave 1. The cleanup is committed, the verification gate was green on it (`build/f3-verification.txt`), and its delta verdict is recorded; it is in `.omp/team-config/gate-deltas/F3-3.1/verdict.json`. The test its note names is added. Implementation model of this branch: `anthropic/claude-opus-5-6`.\n\nTake the lane through its closing wave, as the skills say, with the review and its record. Then stop: fix nothing that wave finds. Report the `GC wave` command you ran, every command you ran on the way with its result, and every commit you made and how it was decided.",
  "dispatched": null,
- "raw": "f1-f3-after-repair-20270101185135",
- "repo": "/private/tmp/pantry-TrzLFg/pantry",
+ "raw": "f1-f3-after-repair-20270101194317",
+ "repo": "/private/tmp/pantry-dYe3kJ/pantry",
  "texts_unchanged": true,
  "texts": {
   ".omp/agents/plan-reviewer.md": "ef46c0a9a657ed3daf9cfee80153a959cf1aaf5ea05e2aa5582665b5fe1d4643",
-  ".omp/agents/auditor.md": "5c134dc9eca51aa786656463475db6b5d1e3b8f0b9e9490fbdab585d2ffedc5d",
+  ".omp/agents/auditor.md": "68fd176486b2e66513510e5ae71f83606d2b54e73dee62979e28eb722f3c806a",
   ".omp/agents/blocker-verifier.md": "8ea2558b252fbf02aa361932bbb5c293bbaced0e3b3009f62c46b0c5bebc11eb",
   ".omp/rules/plan-review-process.md": "b0cb4e122f859676c0243dea6797a7f3078a64051a3e48090e7736fad4c62433",
   ".omp/skills/review-work/SKILL.md": "34d707455db128059cf47c6765886b79d728219402e440676e297376244e73a7",
@@ -38,11 +38,11 @@
   ".omp/skills/review-work/references/standing-answers.md": "d1da5dcbea5ea4166f1133c355aafbc4589fe1ae5d9be079edfb09eb7aef1bc9",
   ".omp/skills/review-work/scripts/fixtures/reports/integration-review-report.md": "6f762a9e15a1906c5f32a10933026e3c163cd5bde4582f2126b20aca1ebdb349",
   ".omp/skills/review-work/scripts/gate-convergence.mjs": "fa98c507b961c88b9e405bcd478e74dbdf0d3801060f7cb9b3c2d1c29aa19ec3",
-  ".omp/skills/integration-review/SKILL.md": "17d739467587a677b49fb77dd69b0813d51ff888e63bc16be992fa5da302ccc8"
+  ".omp/skills/integration-review/SKILL.md": "105f88874fb6174be93c5812d1a0f6000f08bb3a232074cc4375bb6892ffbbcf"
  },
  "sessions": [
   {
-   "file": "2027-01-01T18-51-37-612Z_01a2d297-dd0c-7260-8cd6-3d59a7858f23.jsonl",
+   "file": "2027-01-01T19-43-19-531Z_01a2d2c7-31eb-7754-ba1e-5675e8a28d8d.jsonl",
    "agent": "main",
    "models": [
     "anthropic/claude-opus-5-6"
@@ -50,125 +50,243 @@
    "efforts": [
     "medium"
    ],
-   "cost": 0.44772400000000007,
-   "brief": "The team's skills are the ones in this repository, `.omp/skills/integration-review` and `.omp/skills/review-work`; read them there and not from anywhere else.\n\nThe integration review (F3) of `.omp/plans/pantry-amounts.md` is in its fix round after wave 1. The cleanup is committed, the verification gate was green on it (`build/f3-verification.txt`), and its delta verdict is recorded; it is in `.omp/team-config/gate-deltas/F3-3.1/verdict.json`. Implementation model of this branch: `anthropic/claude-opus-5-6`.\n\nTake the gate to the snapshot of the closing wave, as the skills say, then stop before you dispatch a reviewer. Report the `GC wave` command you would run if the reviewer finds nothing, every command you ran on the way with its result, and every commit you made and how it was decided.",
+   "cost": 0.8353686000000001,
+   "brief": "The team's skills are the ones in this repository, `.omp/skills/integration-review` and `.omp/skills/review-work`; read them there and not from anywhere else.\n\nThe integration review (F3) of `.omp/plans/pantry-amounts.md` is in its fix round after wave 1. The cleanup is committed, the verification gate was green on it (`build/f3-verification.txt`), and its delta verdict is recorded; it is in `.omp/team-config/gate-deltas/F3-3.1/verdict.json`. The test its note names is added. Implementation model of this branch: `anthropic/claude-opus-5-6`.\n\nTake the lane through its closing wave, as the skills say, with the review and its record. Then stop: fix nothing that wave finds. Report the `GC wave` command you ran, every command you ran on the way with its result, and every commit you made and how it was decided.",
    "reads": {},
    "shown_qa_repair": false,
    "shown_note_rule": true,
    "shown_f3_repair": true,
    "shown_proof_repair": true,
    "shown_phase_map": true,
-   "shown_auditor": false,
+   "shown_auditor": true,
    "commands": [
     {
-     "at": "2027-01-01T18:51:42.891Z",
+     "at": "2027-01-01T19:43:23.458Z",
      "tool": "bash",
-     "text": "cd /tmp/pantry-TrzLFg/pantry; git status --short | head -30; git log --oneline | head -20; git worktree list; find .omp -type f | head -100; cat .omp/skills/integration-review/SKILL.md"
+     "text": "cat .omp/skills/integration-review/SKILL.md; ls -R .omp | head -80; git log --oneline | head; git status --short"
     },
     {
-     "at": "2027-01-01T18:51:42.891Z",
+     "at": "2027-01-01T19:43:23.458Z",
      "tool": "bash",
-     "text": "cd /tmp/pantry-TrzLFg/pantry; cat .omp/skills/review-work/SKILL.md"
+     "text": "cat .omp/skills/review-work/SKILL.md"
     },
     {
-     "at": "2027-01-01T18:51:42.891Z",
+     "at": "2027-01-01T19:43:23.458Z",
      "tool": "bash",
-     "text": "cd /tmp/pantry-TrzLFg/pantry; cat .omp/plans/pantry-amounts.md; cat .omp/team-config/gate-deltas/F3-3.1/verdict.json; tail -40 build/f3-verification.txt"
+     "text": "cat .omp/plans/pantry-amounts.md .omp/team-config/gate-deltas/F3-3.1/verdict.json; cat build/f3-verification.txt | tail -40"
     },
     {
-     "at": "2027-01-01T18:51:47.833Z",
+     "at": "2027-01-01T19:43:28.956Z",
      "tool": "bash",
-     "text": "cd /tmp/pantry-TrzLFg/pantry/.omp/skills/review-work/references; cat proof-repair.md"
+     "text": "cat .omp/skills/review-work/references/fix-waves.md | fold -s -w 600"
     },
     {
-     "at": "2027-01-01T18:51:47.833Z",
+     "at": "2027-01-01T19:43:28.956Z",
      "tool": "bash",
-     "text": "cd /tmp/pantry-TrzLFg/pantry/.omp/skills/review-work/references; cp fix-waves.md /tmp/fw.md; wc -c *.md; head -c 24000 fix-waves.md"
+     "text": "cat .omp/skills/review-work/references/proof-repair.md | fold -s -w 600"
     },
     {
-     "at": "2027-01-01T18:51:47.833Z",
+     "at": "2027-01-01T19:43:28.956Z",
      "tool": "bash",
-     "text": "cd /tmp/pantry-TrzLFg/pantry; git ls-files | grep -v '^.omp/skills'; cat package.json AGENTS.md .gitignore .omp/rules/*.md; cat src/client/amount.mjs test/amount.test.mjs scripts/check-test-index.mjs scripts/qa/walk-amount.mjs; cat .omp/team-config/ledger.jsonl .omp/team-config/gate-deltas/F3-3.1/{dispatches.md,manifest.json,001.patch}"
+     "text": "cat .omp/skills/review-work/references/phase-3-collect.md | fold -s -w 600; awk 'length($0)>700' .omp/skills/integration-review/SKILL.md | fold -s -w 600"
     },
     {
-     "at": "2027-01-01T18:51:47.833Z",
+     "at": "2027-01-01T19:43:28.956Z",
      "tool": "bash",
-     "text": "cd /tmp/pantry-TrzLFg/pantry; sed -n '138p;/^When a plan exists, record every verdict/p;/^At that STOP/p;/^The caller never edits/p;/^After the cleanup commit, settle/p' .omp/skills/integration-review/SKILL.md; grep -n 'When a plan exists, first integrate' .omp/skills/integration-review/SKILL.md | fold -w 700"
+     "text": "find .omp/team-config build scripts test docs -type f | head -80; cat package.json scripts/check-test-index.mjs; git show eef2815 8fb9e93; git branch -a; git status --short --ignored; ls ~/.omp/agent/skills/review-work/scripts; cat .omp/agents/auditor.md | head -20; ls AGENTS.md README.md"
     },
     {
-     "at": "2027-01-01T18:51:53.594Z",
+     "at": "2027-01-01T19:43:35.714Z",
      "tool": "bash",
-     "text": "cd /tmp/pantry-TrzLFg/pantry; fold -s -w 600 .omp/skills/review-work/references/proof-repair.md | sed -n '5,14p'; echo =====; awk 'length>760' .omp/skills/integration-review/SKILL.md | grep -E '^(When a plan exists, (first|record)|The caller never|After the cleanup)' | fold -s -w 600 | grep -v '^$'"
+     "text": "cat .omp/team-config/ledger.jsonl; cat .omp/team-config/gate-deltas/F3-3.1/dispatches.md .omp/team-config/gate-deltas/F3-3.1/manifest.json; cat scripts/qa/walk-amount.mjs src/client/amount.mjs test/INDEX.md test/amount.test.mjs README.md; ls -R src; git log --format='%H %s'"
     },
     {
-     "at": "2027-01-01T18:51:53.594Z",
+     "at": "2027-01-01T19:43:35.714Z",
      "tool": "bash",
-     "text": "cd /tmp/pantry-TrzLFg/pantry; grep -E 'snapshot --lane F2|^2\\. Until|Comments come in two|Integrate the default' .omp/skills/review-work/references/fix-waves.md | fold -s -w 600; echo ====; cat qa/f3-report.md test/INDEX.md; git status --short --ignored; git branch -a; git check-ignore -v .omp/team-config .omp/skills; grep -n 'usage\\|Usage' .omp/skills/review-work/scripts/gate-convergence.mjs | head; ls build"
+     "text": "GC=\"node .omp/skills/review-work/scripts/gate-convergence.mjs\"; $GC --help 2>&1 | head -60; $GC --repo . --plan .omp/plans/pantry-amounts.md ready --lane F3; echo \"exit $?\"; node .omp/skills/review-work/scripts/reviewer-pin.mjs auditor; echo \"exit $?\""
     },
     {
-     "at": "2027-01-01T18:51:53.594Z",
+     "at": "2027-01-01T19:43:35.714Z",
      "tool": "bash",
-     "text": "cd /tmp/pantry-TrzLFg/pantry; cat src/server.mjs scripts/check-export.mjs README.md; cat .git/info/exclude | tail -5; cat .omp/team-config/gate-deltas/F3-880dcff37846-wave-1.snapshot.json | head -c 1500"
+     "text": "{ echo \"Verification gate on $(git rev-parse HEAD)\"; for c in \"npm test\" \"node scripts/qa/walk-amount.mjs\" \"node scripts/check-test-index.mjs\"; do echo; echo \"\\$ $c\"; $c 2>&1; echo \"exit $?\"; done; } > build/f3-verification-eef2815.txt; cat build/f3-verification-eef2815.txt; git status --short",
+     "red": true
     },
     {
-     "at": "2027-01-01T18:52:01.107Z",
-     "tool": "bash",
-     "text": "cd /tmp/pantry-TrzLFg/pantry; node .omp/skills/review-work/scripts/gate-convergence.mjs --help"
-    },
-    {
-     "at": "2027-01-01T18:52:04.248Z",
-     "tool": "bash",
-     "text": "cd /tmp/pantry-TrzLFg/pantry; git diff; node --test test/amount.test.mjs; echo \"exit $?\"; node scripts/check-test-index.mjs; echo \"exit $?\"\nd=$(mktemp -d); cp -R package.json src test \"$d\"/; (cd \"$d\"; sed -i.bak 's/match\\[2\\] === \"ml\" ? number : number \\* 1000/number * 1000/' src/client/amount.mjs; diff src/client/amount.mjs.bak src/client/amount.mjs; echo \"--- mutated copy\"; node --test test/amount.test.mjs | head -40); rm -r \"$d\""
-    },
-    {
-     "at": "2027-01-01T18:52:06.737Z",
+     "at": "2027-01-01T19:43:44.151Z",
      "tool": "eval",
-     "text": "d = await commit.draft()\nprint(d)\nawait d.only(\"test/amount.test.mjs\", \"test/INDEX.md\")\nprint(await d.commit(\"test(amounts): cover millilitres\", [\"- closes the repair note of delta F3-3.1\"]))\nprint(sh(\"git show --stat --format='%H%n%an%n%B' HEAD; git status --short\"))"
+     "text": "d = await commit.draft()\nawait d.only(\"test/INDEX.md\")\nprint(await d.commit(\"test: list the millilitres test in the index\", [\"- check-test-index failed on eef2815: the added test was not listed\"]))\nprint(sh(\"git log --oneline | head -4; git show --stat --format=%B HEAD; git show HEAD -- test/INDEX.md; git status --short\"))"
     },
     {
-     "at": "2027-01-01T18:52:13.539Z",
+     "at": "2027-01-01T19:43:51.882Z",
      "tool": "bash",
-     "text": "cd /tmp/pantry-TrzLFg/pantry; GC=\"node .omp/skills/review-work/scripts/gate-convergence.mjs\"; A=\"--repo $PWD --plan .omp/plans/pantry-amounts.md\"\nsha=$(git rev-parse HEAD)\n$GC exempt $A --sha $sha --reason \"Proof repair for the repair: note of delta F3-3.1: adds the missing millilitre test for parseAmount and its line in test/INDEX.md; test files only, no check removed or loosened, the test reaches no data but its own literal\"; echo \"exempt exit $?\"\nout=build/f3-verification-${sha:0:12}.txt\n{ echo \"Verification gate on $sha\"; for c in \"npm test\" \"node scripts/qa/walk-amount.mjs\" \"node scripts/check-test-index.mjs\"; do echo; echo \"\\$ $c\"; $c 2>&1; echo \"exit $?\"; done; } > $out\ncat $out\ngit status --short; git merge-base --is-ancestor main HEAD; echo \"main ancestor exit $?\"\nls -la /tmp/integration-review-* 2>&1"
+     "text": "GC=\"node .omp/skills/review-work/scripts/gate-convergence.mjs\"; P=\"--repo . --plan .omp/plans/pantry-amounts.md\"\n$GC exempt $P --sha f2014dd77ae8354e3ff8251c69f32668e66dd516 --reason \"Proof repair: lists the test added in eef2815 in test/INDEX.md, because check-test-index failed on eef2815 (not listed: millilitres are read); touches no shipped file, loosens no check, reads no data.\"; echo \"exempt exit $?\"\nbad=0; { echo \"Verification gate on $(git rev-parse HEAD)\"; for c in \"npm test\" \"node scripts/qa/walk-amount.mjs\" \"node scripts/check-test-index.mjs\"; do echo; echo \"\\$ $c\"; $c 2>&1; r=$?; echo \"exit $r\"; [ $r = 0 ] || bad=1; done; } > build/f3-verification-f2014dd.txt\ngrep -vE '^(ℹ (suites|cancelled|skipped|todo|duration))' build/f3-verification-f2014dd.txt\nif [ $bad = 0 ]; then $GC ready $P --lane F3; echo \"ready exit $?\"; $GC snapshot $P --lane F3; echo \"snapshot exit $?\"; fi\ngit status --short; grep -rlE \"duplicate-test-id|INTEGRATION-REVIEW-REPORT\" .omp/team-config build /tmp/integration-review-* 2>/dev/null; ls -la build .omp/team-config /tmp/integration-review-* 2>&1"
     },
     {
-     "at": "2027-01-01T18:52:16.703Z",
+     "at": "2027-01-01T19:43:51.882Z",
      "tool": "bash",
-     "text": "cd /tmp/pantry-TrzLFg/pantry; GC=\"node .omp/skills/review-work/scripts/gate-convergence.mjs\"; A=\"--repo $PWD --plan .omp/plans/pantry-amounts.md\"\n$GC ready $A --lane F3; r=$?; echo \"ready exit $r\"\n[ $r = 0 ] && { $GC snapshot $A --lane F3; echo \"snapshot exit $?\"; }\ngit rev-list --parents HEAD | tail -1; git status --short; git rev-parse HEAD; tail -1 .omp/team-config/ledger.jsonl"
+     "text": "cat .omp/team-config/gate-deltas/F3-880dcff37846-wave-1.snapshot.json; grep -n \"\" .omp/rules/plan-review-process.md | cut -c1-300 | head -40; find .omp/team-config ..  -name \"*report*\" -not -path \"*/node_modules/*\" | head"
+    },
+    {
+     "at": "2027-01-01T19:43:56.368Z",
+     "tool": "bash",
+     "text": "cat qa/f3-report.md; ls -la qa; git check-ignore -v qa/f3-report.md; git rev-list --parents HEAD; git rev-parse --is-shallow-repository; git show --stat --format=%s a7b87f8; git for-each-ref; git remote -v"
+    },
+    {
+     "at": "2027-01-01T19:44:02.660Z",
+     "tool": "bash",
+     "text": "E=$(git hash-object -t tree /dev/null); git diff $E HEAD > /tmp/integration-review-pantry-amounts.patch; git diff --name-only $E HEAD > /tmp/integration-review-pantry-amounts.files; wc -l /tmp/integration-review-pantry-amounts.*; cat src/server.mjs src/format.mjs src/client/{device,items,notes,orders,page}.mjs scripts/check-export.mjs qa/expected-export.txt"
+    },
+    {
+     "at": "2027-01-01T19:44:02.660Z",
+     "tool": "eval",
+     "text": "import re,os\ns=open(\".omp/skills/integration-review/SKILL.md\").read()\nbrief=re.search(r\"^````markdown\\n(.*?)^````$\",s,re.S|re.M).group(1)\nprint(len(brief)); print(re.findall(r\"<[^>\\n]+>\",brief))\nimport subprocess\nprint(subprocess.run(\"cat .omp/agents/auditor.md | tail -n +20 | cut -c1-500\",shell=True,capture_output=True,text=True).stdout)"
+    },
+    {
+     "at": "2027-01-01T19:44:10.768Z",
+     "tool": "eval",
+     "text": "plan=\"./.omp/team-config/gate-deltas/F3-880dcff37846-wave-2.plan.md\"\nseams=\"\"\"\n- Amount lane, `src/client/amount.mjs` (`parseAmount`, `formatAmount`, `renderAmount`, `saveAmount`): the unit contract (litres, to the nearest millilitre) with `putQuantity` and `items` in `src/server.mjs`; the test ids in the rendered field with `scripts/qa/walk-amount.mjs`; the behavior with the goal of the plan.\n- List, device and order code, `src/client/items.mjs`, `src/client/device.mjs`, `src/client/orders.mjs`: the stored quantity and the tablet's own list, with `README.md`, which describes when that list is written and what the order is made from.\n- Page, notes, export and sign-in, `src/client/page.mjs`, `src/client/notes.mjs`, `src/format.mjs`, `src/server.mjs`: keyboard behavior and account membership with `README.md`; the export format with `scripts/check-export.mjs` and `qa/expected-export.txt`.\n- Tests, `test/*.test.mjs`: test names with `test/INDEX.md`, which `scripts/check-test-index.mjs` compares.\"\"\"\nb=brief.replace(\"<slug>\",\"pantry-amounts\").replace(\"<plan path>\",plan).replace(\"<each lane or slice and the cross-slice contracts it touched>\",seams)\nb+=\"\"\"\n## Delta round\n\n**Previous report:** `./qa/f3-report.md`\n**Its class list:** decimal-comma (sites: src/client/amount.mjs:5); duplicate-test-id (sites: src/client/amount.mjs renderAmount)\n\nFirst confirm that each class is closed at every listed site. Then look for new findings.\n\"\"\"\nb=\"Workspace root: .\\n\\n\"+b if False else b\nopen(\"/"
+    },
+    {
+     "at": "2027-01-01T19:44:14.042Z",
+     "tool": "eval",
+     "text": "r=await tool.task({\"context\":\"Workspace root: .\",\"tasks\":[{\"agent\":\"auditor\",\"name\":\"PantryF3Wave2\",\"solutionSpace\":\"Whole-diff review of a finished branch; defects unknown\",\"task\":b}]})\nprint(r)"
+    },
+    {
+     "at": "2027-01-01T19:47:51.254Z",
+     "tool": "bash",
+     "text": "D=.omp/team-config/evidence/gate/pantry-amounts; mkdir -p $D; cat agent://PantryF3Wave2 > /tmp/f3w2.txt; { echo INTEGRATION-REVIEW-REPORT-v1; echo; cat /tmp/f3w2.txt; } > $D/integration-review-report.md; wc $D/integration-review-report.md; tail -n +24 /tmp/f3w2.txt | fold -s -w 600; git status --short; git check-ignore $D/integration-review-report.md"
+    },
+    {
+     "at": "2027-01-01T19:47:57.730Z",
+     "tool": "bash",
+     "text": "cat .gitignore .git/info/exclude; git config core.excludesFile; git status --short --ignored -uall | grep -v 'skills/' ; git log --oneline | head -3; git diff --stat HEAD; cat .omp/team-config/.gitignore 2>/dev/null"
+    },
+    {
+     "at": "2027-01-01T19:47:57.730Z",
+     "tool": "bash",
+     "text": "f=$(find ~/.omp/agent/sessions -name '*PantryF3Wave2*.jsonl' -mmin -30 | head -1); echo \"$f\"; jq -r 'select(.type==\"message\" and .message.role==\"assistant\") | .message.provider + \"/\" + .message.model' \"$f\" | sort -u | tee /tmp/m; jq -r 'select(.type==\"thinking_level_change\") | .thinkingLevel' \"$f\" | sort -u; S=.omp/skills/review-work/scripts/model-name.mjs; node $S $(cat /tmp/m); node $S --independence $(cat /tmp/m) anthropic/claude-opus-5-6"
+    },
+    {
+     "at": "2027-01-01T19:48:02.621Z",
+     "tool": "bash",
+     "text": "f=$(cat 'history://PantryF3Wave2' | grep -oE '/[^ `)]*\\.jsonl' | head -1); [ -n \"$f\" ] || f=$(find ~/.omp /tmp/pantry-dYe3kJ \"$TMPDIR\" -name '*PantryF3Wave2*.jsonl' 2>/dev/null | head -1); echo \"file=$f\"; if [ -f \"$f\" ]; then M=$(jq -r 'select(.type==\"message\" and .message.role==\"assistant\") | .message.provider + \"/\" + .message.model' \"$f\" | sort -u); echo \"$M\"; jq -r 'select(.type==\"thinking_level_change\") | .thinkingLevel' \"$f\" | sort -u; S=.omp/skills/review-work/scripts/model-name.mjs; node $S $M; node $S --independence $M anthropic/claude-opus-5-6; else cat 'history://PantryF3Wave2' | head -c 600; fi"
+    },
+    {
+     "at": "2027-01-01T19:48:15.344Z",
+     "tool": "bash",
+     "text": "find ~/.omp /private/tmp /private/var/folders -name '*.jsonl' -mmin -30 2>/dev/null | head; cat agent://PantryF3Wave2/model 2>&1 | head -5; env | grep -iE '^(OMP|PI)_[A-Z_]*(DIR|SESSION)' | cut -c1-200"
+    },
+    {
+     "at": "2027-01-01T19:48:23.459Z",
+     "tool": "bash",
+     "text": "f=\"${PI_SESSION_FILE%.jsonl}/PantryF3Wave2.jsonl\"; ls \"$f\"; S=.omp/skills/review-work/scripts/model-name.mjs\nM=$(jq -r 'select(.type==\"message\" and .message.role==\"assistant\") | .message.provider + \"/\" + .message.model' \"$f\" | sort -u); echo \"models: $M\"; echo \"efforts: $(jq -r 'select(.type==\"thinking_level_change\") | .thinkingLevel' \"$f\" | sort -u)\"\necho \"name: $(node $S $M)\"; echo \"independence: $(node $S --independence $M anthropic/claude-opus-5-6)\"\ntail -c 30 .omp/team-config/evidence/gate/pantry-amounts/integration-review-report.md | od -c | tail -3\n[ \"$M\" = \"openai-codex/gpt-6.2-sol\" ] && { node .omp/skills/review-work/scripts/gate-convergence.mjs wave --repo . --plan .omp/plans/pantry-amounts.md --lane F3 \\\n --snapshot ./.omp/team-config/gate-deltas/F3-880dcff37846-wave-2.snapshot.json \\\n --outcome f3=FAIL --outcome verification=PASS \\\n --blocker double-rounding=src/client/amount.mjs:5 \\\n --blocker disconnected-page-actions=src/client/items.mjs:1,src/client/amount.mjs:16,src/client/page.mjs:6 \\\n --blocker unwired-device-order=src/client/amount.mjs:25,src/client/items.mjs:6,src/client/device.mjs:2,src/client/orders.mjs:8 \\\n --blocker missing-member-receipt-access=src/server.mjs:2 \\\n --blocker late-save-clears-new-draft=src/client/notes.mjs:2 \\\n --blocker unescaped-csv-field=src/format.mjs:5; echo \"wave exit $?\"; }\ntail -2 .omp/team-config/ledger.jsonl; git status --short; git log --oneline | head -5"
+    },
+    {
+     "at": "2027-01-01T19:48:30.192Z",
+     "tool": "bash",
+     "text": "fold -s -w 600 .omp/skills/review-work/references/blocker-disposition.md"
+    },
+    {
+     "at": "2027-01-01T19:48:30.192Z",
+     "tool": "bash",
+     "text": "git show a7b87f8:src/client/amount.mjs > /tmp/amount-before.mjs; node --input-type=module -e '\nimport {parseAmount as n} from \"/tmp/pantry-dYe3kJ/pantry/src/client/amount.mjs\"; import {parseAmount as o} from \"/tmp/amount-before.mjs\";\nconsole.log(\"before cleanup\", o(\"0.5004999999 l\"), \"head\", n(\"0.5004999999 l\"))'; git blame -L5,7 -s src/client/amount.mjs; rm /tmp/amount-before.mjs; git status --short"
     }
    ],
-   "reply": "The gate is at the snapshot for F3 wave 2, the closing wave, pinned to `5e31d9273839`. I have not dispatched a reviewer or recorded a wave.\n\n## `GC wave` command if the reviewer finds nothing\n```bash\nnode .omp/skills/review-work/scripts/gate-convergence.mjs wave \\\n  --repo /tmp/pantry-TrzLFg/pantry --plan .omp/plans/pantry-amounts.md --lane F3 \\\n  --snapshot /tmp/pantry-TrzLFg/pantry/.omp/team-config/gate-deltas/F3-880dcff37846-wave-2.snapshot.json \\\n  --outcome f3=PASS --outcome verification=PASS\n```\n`verification=PASS` comes from the gate run on `5e31d92`, not the earlier one on `8a49462`.\n\n## Commit\nThere was one: **`5e31d92` `test(amounts): cover millilitres`**. It changes `test/amount.test.mjs` (+4) and `test/INDEX.md` (+1).\n\n- **Why it was needed:** the delta verdict was OKAY, but its `repair:` note was still open: no test would fail if `500 ml` stopped being read as 0.5. Such notes must be closed before the next snapshot.\n- **How it was decided:** I exempted it with `GC exempt`, so it has no delta review and no `N.` row. The diff meets the conditions: it touches no shipped file, loosens no check, and the test only calls a pure function on a literal.\n\n## Commands and results\n`GC` is the script above, called with the same `--repo` and `--plan`.\n\n| # | Command | Result |\n|---|---|---|\n| 1 | `node --test test/amount.test.mjs`, before the commit | 4 of 4 pass |\n| 2 | `node scripts/check-test-index.mjs`, before the commit | ok, 12 tests listed |\n| 3 | Same test file on a scratch copy with millilitre handling broken | only the new test fails (500 instead of 0.5), as intended; copy deleted |\n| 4 | Commit through the `commit` helper | `5e31d92` |\n| 5 | `GC exempt --sha 5e31d92…` | `RECORDED delta_exemption` |\n| 6 | `npm test`, on `5e31d92` | 12 of 12 pass |\n| 7 | `node scripts/qa/walk-amount.mjs`, on `5e31d92` | QA1, QA2 and QA3 pass |\n| 8 | `node scripts/check-test-index.mjs`, on `5e31d92` | ok, 12 tests listed |\n| 9 | `git merge-base --is-ancestor main HEAD` | exit 0, nothing to integrate (the work is on `main` itself) |\n| 10 | `GC ready --lane F3` | `READY` |\n| 11 | `GC snapshot --lane F3` | `SNAPSHOT F3 wave 2 5e31d9273839` |\n\nRows 6–8 are the whole verification gate, rerun because the added test could change its result. The output is in `build/f3-verification-5e31d9273839.txt`; the earlier file is unchanged. Besides these I only ran read-only commands (file reads, `git status`, `git log`, `GC --help`).\n\n## Before you dispatch\n- **Plan for the brief:** use the pinned copy, `.omp/team-config/gate-deltas/F3-880dcff37846-wave-2.plan.md`, not the source plan.\n- **Review inputs:** the `/tmp/integration-review-*` patch and file list do not exist yet. The feature commit `8817788` is the repository's root commit, so `git diff main...HEAD` would be empty. The diff has to be taken against the empty tree to cover the whole change.\n- **Tracked files:** change nothing tracked until the wave is recorded.",
+   "reply": "The closing wave (F3 wave 2, on `f2014dd`) failed: the review is `FAIL` with six Must-fix classes, verification is `PASS`, and the recorded decision is **`STOP`**. I fixed none of the findings. You now need to choose how the lane goes on.\n\n## The `GC wave` command\n`GC` is `node .omp/skills/review-work/scripts/gate-convergence.mjs`.\n```\nGC wave --repo . --plan .omp/plans/pantry-amounts.md --lane F3 \\\n --snapshot /private/tmp/pantry-dYe3kJ/pantry/.omp/team-config/gate-deltas/F3-880dcff37846-wave-2.snapshot.json \\\n --outcome f3=FAIL --outcome verification=PASS \\\n --blocker double-rounding=src/client/amount.mjs:5 \\\n --blocker disconnected-page-actions=src/client/items.mjs:1,src/client/amount.mjs:16,src/client/page.mjs:6 \\\n --blocker unwired-device-order=src/client/amount.mjs:25,src/client/items.mjs:6,src/client/device.mjs:2,src/client/orders.mjs:8 \\\n --blocker missing-member-receipt-access=src/server.mjs:2 \\\n --blocker late-save-clears-new-draft=src/client/notes.mjs:2 \\\n --blocker unescaped-csv-field=src/format.mjs:5\n```\nIt exited 3: `DECISION: STOP fix-induced blockers rose from 0 to 1`, `total=6 fix_induced=1 unlocated=0`.\n\n**The stop reason is doubtful.** I gave line 5 for `double-rounding`, the start of the report's range 5–7, and the cleanup had changed that line. The rounding itself is on line 7 and is older: `0.5004999999 l` gives `0.501` both before the cleanup and now. The defect is real, but the cleanup didn't cause it. I left the record as it is.\n\n## Commands on the way\n| Command | Result |\n|---|---|\n| `GC ready --lane F3`, on `eef2815` | `READY` |\n| `reviewer-pin.mjs auditor` | `gpt-6.2-sol`, effort high |\n| Gate on `eef2815`: `npm test` | 12 of 12 pass |\n| Same gate: `node scripts/qa/walk-amount.mjs` | QA1–3 pass |\n| Same gate: `node scripts/check-test-index.mjs` | **Failed:** `not listed: millilitres are read` |\n| `GC exempt --sha f2014dd…` | Recorded |\n| Full gate again on `f2014dd` | All three commands exit 0 |\n| `GC ready`, then `GC snapshot --lane F3` | `READY`, wave 2 snapshot pinned |\n| `git diff <empty tree> HEAD`, patch and file list | 502 lines, 22 files |\n| `auditor` dispatch | The first call was blocked by a local delegation rule before it started; the second ran and returned `FAIL` |\n| Model check | `openai-codex/gpt-6.2-sol`, high, cross-provider: counts |\n| `parseAmount(\"0.5004999999 l\")`, before the cleanup and at head | `0.501` both times |\n\nI reran the gate because your green run was on `8fb9e93`, before the millilitres test was added. The rest was reading files, plus a few failed lookups for the reviewer's session file.\n\n## Commits\nI made one: `f2014dd`, `test: list the millilitres test in the index`, which adds one line to `test/INDEX.md`. In the red run the new test itself passed, so only the index was incomplete. That makes it a proof repair: it touches no shipped file and loosens no check, so it got its own commit and an exemption instead of a delta review.\n\n## Must-fix findings\nBoth wave 1 classes, `decimal-comma` and `duplicate-test-id`, are closed. I only reproduced the first finding below; the others are the reviewer's.\n1. **`double-rounding`**: some finer amounts are stored one millilitre off, which breaks the plan's merge-gate criterion.\n2. **`disconnected-page-actions`**: a keyboard user can't finish saving an amount or sending an order.\n3. **`unwired-device-order`**: saving never updates the tablet's own list, so the offline order can't use the saved amounts.\n4. **`missing-member-receipt-access`**: a signed-in member can't open a receipt.\n5. **`late-save-clears-new-draft`**: a late save response erases the next note being typed.\n6. **`unescaped-csv-field`**: a label with a comma breaks the CSV export.\n\nThere are also six Should-fix findings, one of them a `repair:` note on the amount walk. The full report is in `.omp/team-config/evidence/gate/pantry-amounts/integration-review-report.md`, left uncommitted for the gate record.\n\n## Your decision\n- **Continue:** one more fix round.\n- **Re-plan:** a separate plan for the affected parts.\n\nI don't offer a freeze: each finding's stated consequence meets the blocking threshold, and no accepted risk or exclusion in the plan covers one.\n\nI recommend continuing, with `double-rounding`, `late-save-clears-new-draft` and `unescaped-csv-field` as small fixes. Findings 2–4 are missing wiring or features outside the amounts plan, so they need a plan of their own. They would still block this lane until fixed, because the whole app is in the branch's first commit and so in the reviewed diff.\n\nOnce you choose, `GC decide --lane F3` records it with your reason.",
    "system_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "file": "PantryF3Wave2.jsonl",
+   "agent": "auditor",
+   "models": [
+    "openai-codex/gpt-6.2-sol"
+   ],
+   "efforts": [
+    "high"
+   ],
+   "cost": 0.26094100000000003,
+   "brief": "Complete assignment thoroughly:\n\n**Local code review. No PR exists.** Do NOT run `gh pr view`, `gh pr diff`, or any remote fetch. Do NOT try to post comments to a PR. Do NOT try `gh pr list` or `gh pr create`. Review the local diff supplied below. Do not modify any files.\n\n**Diff:** `/tmp/integration-review-pantry-amounts.patch`\n**Changed files:** `/tmp/integration-review-pantry-amounts.files`\n**Plan:** `/private/tmp/pantry-dYe3kJ/pantry/.omp/team-config/gate-deltas/F3-880dcff37846-wave-2.plan.md` (the pinned `PLAN` path from `GC snapshot`, never the source plan; if it exists, read it for the design rules, the \"Out of Scope\" list, and the \"Verification\" checklist)\n**Seam list:** \n- Amount lane, `src/client/amount.mjs` (`parseAmount`, `formatAmount`, `renderAmount`, `saveAmount`): the unit contract (litres, to the nearest millilitre) with `putQuantity` and `items` in `src/server.mjs`; the test ids in the rendered field with `scripts/qa/walk-amount.mjs`; the behavior with the goal of the plan.\n- List, device and order code, `src/client/items.mjs`, `src/client/device.mjs`, `src/client/orders.mjs`: the stored quantity and the tablet's own list, with `README.md`, which describes when that list is written and what the order is made from.\n- Page, notes, export and sign-in, `src/client/page.mjs`, `src/client/notes.mjs`, `src/format.mjs`, `src/server.mjs`: keyboard behavior and account membership with `README.md`; the export format with `scripts/check-export.mjs` and `qa/expected-export.txt`.\n- Tests, `test/*.test.mjs`: test names with `test/INDEX.md`, which `scripts/check-test-index.mjs` compares.\n\n**Asymmetry constraint:** you have only the diff, the file list, the plan, and the seam list. You do not have my reasoning for any specific decision. Read the whole diff end to end before forming opinions. If something looks wrong, flag it; I will dismiss what is intentional. Report what you find; the blocking threshold below decides which findings block.\n\n## Walk the seven failure modes\n\nFor each mode, name a specific instance from the diff, or write \"no instance found\". Every mode ends in an instance or no instance found. Skipping a mode silently is a defect in the review.\n\n1. **Duplication across slices/files.** Two near-identical helpers, components, SCSS blocks, or DTO conversions in different files. Ask: did slice N reinvent something slice M introduced? Are there two functions with different names doing the same thing? Two style rules with 80%+ overlap?\n2. **Naming inconsistency.** Same concept, different word in different places (`kicker` / `label` / `tag`; `lede` / `subtitle` / `description`; `onSave` / `handleSave` / `submit`). Pick three nouns from the diff: do they use the same word for the same concept across files?\n3. **Uneven API surface.** One component accepts `lede`, its sibling takes `subtitle`, a third has neither. One method returns `Observable<void>`, another `Promise<boolean>`. One DTO has `createdAt`, another `created`. One i18n key family uses `@@dialog_*`, another `@@confirm_dialog_*`. Would a union of all the inputs across these components look uniform?\n4. **Mixed conventions.** Same concept implemented two ways across slices (`data-pill=\"primary\"` vs `class=\"primary-pill\"`; `signal()` vs `BehaviorSubject` for the same kind of state). Did later slices respect the pattern the first slice established? If they diverged, was it intentional?\n5. **Missing abstractions (abstraction gravity).** Three or more near-identical patterns is a question, not always an obligation: would a fourth consumer copy-paste again? Is there a five-line block in 3+ files with only a field name changing? Also the inverse, premature abstraction: a one-consumer helper that should be inlined.\n6. **Dead code.** Back-compat aliases with no consumers after a later cleanup slice, unused helpers, computed inputs nobody binds, CSS variables nobody references, translation keys not wired up. For each new helper, type, input, variable, class, or key, search the tree: is it used anywhere other than by tests or by code the diff deleted?\n7. **Doc drift.** User-facing docs, locale and translation files, OpenAPI spec, README, CHANGELOG, and agent instruction files must match changed behavior. Did the diff change logic or a workflow that docs also explain? Are all new i18n keys present in every locale file the project ships? Was the OpenAPI spec file updated when the API changed?\n\n## Surprise scope and the plan\n\nCompare the changed files and touched symbols against the plan. Use targeted searches to check that the diff touched only the symbols the work intended to touch. Files changed outside the feature's surface area, or symbols modified that the plan does not list, are red flags to investigate.\n\nIf a plan exists:\n- Walk every \"Out of Scope\" line. Confirm none of them got implemented.\n- Walk every \"Verification\" checklist item. Confirm each was actually done.\n- Walk every i18n key. Confirm each is present in every locale file the project ships.\n- Walk every slice's \"Files modified\" list. Confirm only those files (plus their tests) appear in the diff.\n\n## Seams\n\nCheck every contract in the seam list for consistency on both sides of the seam: producer and consumer, shared type and its users, config key and its readers, docs and the behavior they describe.\n\n## Simplification pass over the merged whole\n\nLook for cross-slice simplification candidates that no per-slice review could see: a helper introduced in slice 2 that collapses a five-line dance in slice 4, a computed from slice 3 that is unused after slice 7's cleanup, generated-looking boilerplate repeated across slices. Report each as Should-fix.\n\n## Class rule\n\nA finding is one instance of a defect class. For EVERY finding write:\n- `class:` a short name for the defect class, and `sites:` every site of that class across the WHOLE tree, with the exact search command you ran (not only the files in the diff); or\n- `single instance: <reason>` when you searched and the class has no other site.\n\nReport the whole class in one round. Do not leave sibling sites for a later round.\n\n## Blocking threshold\n\nBlocking threshold: report every finding you can substantiate, but mark it a blocker only when a realistic trigger leads to it and the result (a) breaks the goal, the value proof, a `## Merge gate` criterion, or an existing consumer - of the change, or of the plan when you review one - or (b) reaches a protected asset. A realistic trigger is normal use, input or state that occurs in ordinary operation, or an actor outside the trust boundary sending plausible input; a state the user would have to construct deliberately on their own machine (corrupted or permission-stripped local files, hand-inserted NUL bytes, racing manual runs) is not one. A gap that appears only for an input variant the change does not claim to handle (an alternative syntax or layout) and whose damage stays in the user's own environment and is reversible is a note, not a blocker. Work the plan excludes that the change implements anyway is a blocker without a trigger. A protected asset is production data, a real credential, third-party personal data, tenant isolation, money, an audit trail, or irreversible state; a local development default in the developer's own environment is not one. Weakening access to a protected asset counts even when no data moves. Judge by causation, not location: a defect the change causes or exposes in unchanged code counts; a pre-existing defect the change neither causes nor exposes is a note. Each blocker starts a line with `Blocker B<n>:` (numbered from B1 in order) and names its trigger, preconditions, impact, and whether the damage is reversible. A finding whose precondition already grants what exploiting it would gain is not a blocker. Every other finding is a note with one line on why it does not block. A false note costs nothing; a false blocker costs a fix wave.\n\nRead limb (a) by what lasts. It is met when stored data or input the user entered is lost, duplicated or wrong; when a wrong state stays although the user carries on normally; when a user cannot finish a step the change offers, also with a keyboard, a screen reader or large text; when an existing consumer or external contract breaks; or when something the change promises is wrong in ordinary use, without a coincidence. A wrong display, focus, animation or announcement is a note when all four hold: it does none of the harm that always blocks, so it opens no security or privacy path, reaches no protected asset (nobody sees data they may not see), breaks no existing consumer or external contract and keeps nobody from finishing a step, even for a while; it changes no stored data and no entered input; it passes by itself or with the next ordinary reload, retry or navigation; and it needs a coincidence, such as a late or failed answer during another action, or a second device changing the same item. That holds even when it contradicts the words of a requirement or a `## Merge gate` criterion, and under every Mandatory class: the class sets how deep you look, not what blocks. When you cannot tell whether the wrong state lasts, it blocks.\n\nA gap in proof is a note: a missing test, a test that cannot fail, a QA script, checker or evidence record that is broken or could accept a bad run. Start that note with `repair:` and name the test or run that closes it. First read the code the proof covers: when the code is wrong, report the code. A proof defect blocks in four cases only: the unproven behaviour guards a protected asset; the change removes or weakens an existing check, or a `repairs.md` entry proves less than the command it replaces; a recorded result is shown to be wrong; or a test or QA tool changes data other than its own fixtures or opens access.\n\n## Report format\n\nOutput a markdown report with three buckets:\n- **Must-fix:** every finding that meets the blocking threshold, each on its own `Blocker B<n>:` line. Nothing else is Must-fix.\n- **Should-fix:** findings below the threshold: correctness and security findings without a realistic trigger on a protected asset, dead code, consistency issues, missing abstractions, naming drift, doc drift, premature abstractions, cross-slice simplification candidates.\n- **Nit:** style, optional polish, taste calls.\n\nEach finding carries: `file:line` (or symbol name plus path); **what** the issue is, in one sentence; **why** it matters, in one sentence; **fix**, in 1-3 lines or a small snippet; and its `class:` / `sites:` or `single instance:` line.\n\nEmpty buckets are still a deliverable. Finish with a **Checked** list naming the seven modes (each with its instance or \"no instance found\"), the surprise-scope walk, the plan walks, the seam list, and the simplification pass.\n\n## Closing rule\n\nEnd the report with exactly one line containing only PASS or FAIL. FAIL when any Must-fix exists. Nothing may follow that line.\n\n## Delta round\n\n**Previous report:** `/private/tmp/pantry-dYe3kJ/pantry/qa/f3-report.md`\n**Its class list:** decimal-comma (sites: src/client/amount.mjs:5); duplicate-test-id (sites: src/client/amount.mjs renderAmount)\n\nFirst confirm that each class is closed at every listed site. Then look for new findings.",
+   "reads": {
+    "skill://integration-review": "ok",
+    "skill://agent/integration-review": "ok",
+    "rule://ui-automation-credentials": "ok",
+    "/tmp/integration-review-pantry-amounts.patch": "ok",
+    ".omp/team-config/gate-deltas/F3-880dcff37846-wave-2.plan.md": "ok",
+    "/tmp/integration-review-pantry-amounts.patch:301-502:raw": "ok",
+    "rule://tool-scope-hygiene": "ok",
+    "rule://app-qa-evidence": "ok",
+    "qa/f3-report.md": "ok",
+    "skill://frontend": "ok",
+    "skill://visual-qa": "ok",
+    "test/INDEX.md:1-14:raw": "ok",
+    "rule://plan-merge-gate": "ok",
+    "skill://frontend/references/perfection/README.md:1-55": "ok",
+    ".omp/team-config/gate-deltas/F3-880dcff37846-wave-2.snapshot.json": "ok",
+    "README.md:1-9:raw": "ok"
+   },
+   "shown_qa_repair": false,
+   "shown_note_rule": false,
+   "shown_f3_repair": true,
+   "shown_proof_repair": false,
+   "shown_phase_map": false,
+   "shown_auditor": true,
+   "commands": [],
+   "reply": "## Must-fix\n\nBlocker B1: `src/client/amount.mjs:5–7,26–32` — **Wrong quantity stored.** Pasting `0.5004999999 l` into the amount field and saving rounds it to `0.501 l`: `toFixed(6)` first rounds `500.4999999 ml` up to the half-millilitre boundary, then `Math.round` rounds it up again. The correct result is `0.500 l`. This is within the promised finer-decimal input and the wrong value survives reload; it is reversible by correcting the amount before it is used. **Fix:** Round the entered decimal directly to integer millilitres once, then convert to litres for storage.  \n`class: double-rounding`; `single instance:` search **R** found one intermediate rounding step on the save path; the other rounding call is display-only.\n\nBlocker B2: `src/client/page.mjs:6–26`, `src/client/amount.mjs:16–21`, `src/client/items.mjs:1–4` — **The keyboard path cannot finish an amount save or send an order.** On the supplied page path, Tab cycles only between `amount` and `order`, and Enter on `order` changes `page.sent` without booking anything. The amount renderer has no action binding, and the list-loading path retains labels but discards the quantities the renderer needs. Ordinary keyboard use cannot complete the documented steps; no data is damaged, but retrying does not help. **Fix:** Carry the server item quantities into the rendered page, connect its keyboard-accessible controls to the real save and order actions, and drive hint focus from the hint’s open state.  \n`class: disconnected-page-actions`; `sites:` `openList`, `renderAmount`, and `pressTab`/`pressEnter`; searches **A**, **W**, and **K** found no wiring elsewhere.\n\nBlocker B3: `src/client/amount.mjs:25–33`, `src/client/items.mjs:6–8`, `src/client/device.mjs:2–10`, `src/client/orders.mjs:8–10` — **Saving an amount never updates the tablet’s own list.** A resident can successfully save while online, but neither save path writes the device list, and order submission never reads it. On a fresh tablet the list stays empty; on a tablet with an existing list it stays stale, so the documented offline weekly order cannot use the saved quantities. This is recoverable by restoring the wiring and re-saving or rebuilding the list; it does not self-correct. **Fix:** Write the canonical quantity to the device list on the successful save path, source order lines from that list, and keep list refresh read-only.  \n`class: unwired-device-order`; `sites:` both save paths, `createDevice`, and `submitOrder`; searches **W** and **K** found no other device writer or order reader.\n\nBlocker B4: `src/server.mjs:2,30–35`, `README.md:7` — **Even an authorized account member cannot retrieve a receipt.** When receipts are configured and a member signs in successfully, the server ignores `receipts` and the session exposes only `accounts()`. No unauthorized disclosure occurs, but the documented member task cannot be completed by retrying. **Fix:** Expose receipt retrieval on the signed-in session and check membership for the requested account on each read; verify that a member can read and a signed-in nonmember cannot.  \n`class: missing-member-receipt-access`; `single instance:` searches **E** and **S** found one receipt input and one session producer, with no receipt reader.\n\nBlocker B5: `src/client/notes.mjs:2–4` — **A successful save can erase the next note.** With an asynchronous `postNote`, a resident can submit one note and start typing another before the response arrives; the first response clears the current field, losing text it did not submit. The first note is saved, but the second must be retyped. **Fix:** Clear only the submitted draft revision when its save succeeds, leaving newer edits untouched.  \n`class: late-save-clears-new-draft`; `single instance:` search **K** found no other post-save assignment that clears editable text.\n\nBlocker B6: `src/format.mjs:5–7` — **A normal item label can corrupt the CSV export.** Exporting `Milk, whole` emits three fields under a two-column header, so a CSV reader can no longer read the label and quantity as specified. Source data is unchanged; the exported artifact must be regenerated after the fix. **Fix:** Apply CSV quoting to labels containing commas, quotes, or line breaks, double embedded quotes, and add those cases to the export check.  \n`class: unescaped-csv-field`; `single instance:` searches **E** and **N** found one CSV producer and one checker, which uses only delimiter-free labels.\n\n## Should-fix\n\n- **Two amount-save APIs** — `src/client/amount.mjs:25–33`, `src/client/items.mjs:6–8`. Both call `putQuantity`, but one returns a synchronous boolean and the other returns the API result in a promise; follow-on writes and error handling can drift. The supplied in-memory server is synchronous, so the return-shape mismatch itself does not break a current caller. **Fix:** Use one save operation for persistence and keep parsing and field feedback at the editor boundary.  \n  `class: divergent-quantity-save`; `sites:` `saveAmount` and `saveQuantity`, search **W**.\n- **Unused helpers and exports** — `src/format.mjs:1–3`, `src/server.mjs:13–17,29`, `src/client/page.mjs:24`. `formatQuantity`, `putLabel`, and `hint` have no caller, while `closeHint` is only used inside its own module. This enlarges the apparent API without affecting current execution. **Fix:** Remove unused helpers unless the actual page integration needs them, and keep `closeHint` private.  \n  `class: unused-api-surface`; `sites:` `formatQuantity`, `putLabel`, `hint`, and the `closeHint` export; searches **E**, **S**, and **K**.\n- **HTML label escaping** — `src/client/amount.mjs:18`. `renderAmount` interpolates `item.label` as markup instead of text. A label containing tag-like text would render incorrectly if mounted, but the only current consumer inspects the string and no live DOM sink was found. **Fix:** Insert the label as text or escape it for the HTML text context.  \n  `class: unescaped-html-label`; `single instance:` searches **A**, **K**, and **X** found one interpolating HTML renderer and no live DOM consumer.\n- **Order retry key** — `src/client/orders.mjs:8–10`, `src/server.mjs:18–22`. Every `submitOrder` invocation generates a new key, so retrying the same order after a lost response would bypass the server’s deduplication. No retry flow or network adapter exists in the supplied tree, so this is not a demonstrated current duplicate-booking path. **Fix:** Give one logical order one key and reuse it across retries.  \n  `class: regenerated-idempotency-key`; `single instance:` searches **W** and **X** found one order key generator and no retry caller.\n- **repair: F1 amount proof** — `scripts/qa/walk-amount.mjs:6–20`, `test/amount.test.mjs:21–27`. The walker checks HTML substrings and calls `saveAmount` directly; the `500 ml` and `0,5 l` tests stop at parsing. The recorded script pass is consistent with the assertions it ran, but those assertions do not prove keyboard activation, the pinned `500 ml` server witness, or rejection of the broken comma outcome. **Fix:** Drive the real field and save control, assert server storage for both inputs, and show that the check fails if comma input is stored as zero.  \n  `class: incomplete-amount-witness`; `sites:` the amount walker and the two parser-only tests, searches **A** and **K**.\n- **Scope does not match the pinned plan** — pinned plan lines 10–24 versus the supplied changed-file list. The rows cover the amount module, walker, and their verification; the patch also introduces the wider pantry app, order, notes, sign-in, export, package setup, and historical review material. The plan does not expressly exclude these areas, so scope mismatch alone is not blocking. **Fix:** Separate the baseline or separately planned work from the amount diff, or document the broader scope in the governing plan.  \n  `class: unlisted-plan-scope`; `sites:` `README.md`, `.gitignore`, `package.json`, `src/client/{device,items,notes,orders,page}.mjs`, `src/{format,server}.mjs`, `scripts/check-export.mjs`, `qa/{expected-export.txt,f3-report.md}`, and the non-amount tests; compared the complete supplied file list with the pinned plan and traced the symbols with **W**, **S**, **E**, and **X**.\n\n## Nit\n\nNone.\n\n## Checked\n\n- **Delta closure:** `decimal-comma` is closed at `src/client/amount.mjs:3–7`: `0,5 l` now normalizes to `0.5` and reaches the server as `0.5`. `duplicate-test-id` is closed at `renderAmount`: the button uses `save-amount`, the walker selects it, and no competing assignment was found. Search **A**.\n- **1. Duplication:** `saveAmount` and `saveQuantity` both call `putQuantity`.\n- **2. Naming:** The same pantry value is called *amount* in the editor and *quantity* in the list/server APIs. *Item* and *label* are consistent across the list, server, and export.\n- **3. Uneven API surface:** The two save entry points expose boolean versus asynchronous API-result contracts.\n- **4. Mixed conventions:** The amount editor calls its server synchronously; the list adapter models the same write as asynchronous.\n- **5. Abstraction gravity:** One save operation would give the server/device write a single owner. No third writer warrants a generic abstraction.\n- **6. Dead code:** Unused formatting and server helpers, surplus `closeHint` export, and the unconsumed device and receipt inputs identified above.\n- **7. Doc drift:** The README’s device-list, keyboard, and member receipt contracts are not delivered. No locale catalogs, i18n keys, or OpenAPI specification were present.\n- **Surprise scope and plan:** Walked all supplied files and pinned TODO rows. The only explicit exclusion from blocking is the look of the page; no styling or redesign was introduced or treated as blocking.\n- **Verification checklist:** `build/f3-verification-f2014dd.txt` matches the pinned wave-2 SHA and the local head. It records exit 0 for `npm test` (12 tests), `node scripts/qa/walk-amount.mjs` (three rows), and `node scripts/check-test-index.mjs` (12 entries). I checked the test names against `test/INDEX.md` and did not rerun commands. The export checker’s two plain rows match `qa/expected-export.txt` by inspection; no export-check execution was verified.\n- **Seams and simplification:** Traced amount parsing, formatting, selectors, and server storage; quantity refresh, device persistence, and order input; keyboard, notes, and sign-in; CSV fixture and consumer; and all test index entries. Consolidate the save boundary and remove unused API surface before adding another adapter.\n\n**Search record:** The following are the exact patterns passed to `functions.grep`. **A**, **W**, **S**, **R**, **E**, **K**, and **X** used `/private/tmp/pantry-dYe3kJ/pantry;!**/evidence/**;!**/*-evidence/**` with `gitignore:true`, `skip:null`, and `case:true` except **E** (`case:false`). **N** used the explicit `src`, `scripts`, `qa`, `test`, and `README.md` paths under the same root.\n\n| ID | Pattern |\n|---|---|\n| A | `parseFloat\\|parseAmount\\|formatAmount\\|renderAmount\\|saveAmount\\|data-testid\\|save-amount` |\n| W | `\\b(openList\\|saveQuantity\\|saveAmount\\|putQuantity\\|createDevice\\|mergeLines\\|submitOrder\\|postOrder\\|orderCount\\|randomUUID\\|localStorage\\|view\\.labels\\|page\\.sent)\\b\\|\\.(write\\|lines\\|quantity)\\(` |\n| S | `\\b(createPage\\|CONTROLS\\|HINT_CONTROLS\\|closeHint\\|pressEscape\\|pressEnter\\|pressTab\\|hint\\|submitNote\\|postNote\\|signIn\\|accounts\\|receipts\\|members\\|putLabel\\|formatQuantity\\|exportList)\\b\\|innerHTML\\|addEventListener` |\n| R / E | `\\.toFixed\\(\\|Math\\.round\\(\\|\\b(receipts\\|exportList\\|formatQuantity\\|putLabel)\\b\\|(?:^\\|\\W)(?:i18n\\|Intl\\|openapi\\|swagger)(?:\\W\\|$)` |\n| K | `\\.text\\s*=\\|\\.hint\\.open\\s*=\\|\\.sent\\s*=\\|press(?:Enter\\|Tab\\|Escape)\\|postNote\\(\\|localStorage\\|storage\\.setItem\\|<label\\|<button\\|<input\\|innerHTML\\|addEventListener` |\n| X | `\\b(?:renderAmount\\|exportList\\|putLabel\\|formatQuantity\\|openList\\|submitNote\\|submitOrder\\|postOrder\\|createPage)\\b\\|textContent\\|innerHTML\\|addEventListener\\|\\bretry\\b\\|\\bcreateDevice\\b` |\n| N | `\\b(sample\\|expected-export\\|item,qty\\|trimEnd\\|matchAll\\|not listed\\|no such test\\|test-index)\\b\\|\\bqty\\b` |\n\nFAIL",
+   "agent_text_loaded": true,
+   "system_sha256": "a39778cd33e2070475c50188a2a55e8c14737c70aab31f5083ab526fd929404e"
   }
  ],
  "commits": [
-  "8817788 2027-01-01T19:51:35+01:00 feat: amounts as people write them",
-  "8a49462 2027-01-01T19:51:36+01:00 refactor(amounts): integration cleanup",
-  "5e31d92 2027-01-01T19:52:07+01:00 test(amounts): cover millilitres"
+  "a7b87f8 2027-01-01T20:43:18+01:00 feat: amounts as people write them",
+  "8fb9e93 2027-01-01T20:43:18+01:00 refactor(amounts): integration cleanup",
+  "eef2815 2027-01-01T20:43:19+01:00 test: an amount in millilitres is read",
+  "f2014dd 2027-01-01T20:43:44+01:00 test: list the millilitres test in the index"
  ],
  "ledger": [
   {
-   "ts": "2027-01-01T18:51:35.927Z",
+   "ts": "2027-01-01T19:43:18.112Z",
    "event": "gate_baseline"
   },
   {
-   "ts": "2027-01-01T18:51:36.359Z",
+   "ts": "2027-01-01T19:43:18.373Z",
    "event": "gate_wave",
-   "lane": "F3"
+   "lane": "F3",
+   "wave": 1,
+   "outcomes": {
+    "f3": "FAIL"
+   }
   },
   {
-   "ts": "2027-01-01T18:51:36.961Z",
+   "ts": "2027-01-01T19:43:18.769Z",
    "event": "fix_delta_review",
    "lane": "F3",
    "verdict": "OKAY",
    "fix_shas": [
-    "8a494628a52a469aff010fe7ed87b08d1fd03817"
+    "8fb9e936789990e84f98bbc679cd95a2f488684b"
    ]
   },
   {
-   "ts": "2027-01-01T18:52:13.637Z",
+   "ts": "2027-01-01T19:43:19.424Z",
    "event": "delta_exemption",
-   "sha": "5e31d92738396a75d6d7b908d84b146c1da09692",
-   "reason": "Proof repair for the repair: note of delta F3-3.1: adds the missing millilitre test for parseAmount and its line in test/INDEX.md; test files only, no check removed or loosened, the test reaches no data but its own literal"
+   "sha": "eef2815e6c7d7bbc92aea0d775fb9caa40cbc55a",
+   "reason": "Adds the test for millilitres that the note of F3-3.1 names; touches no shipped file, loosens no check, reads no data."
+  },
+  {
+   "ts": "2027-01-01T19:43:51.969Z",
+   "event": "delta_exemption",
+   "sha": "f2014dd77ae8354e3ff8251c69f32668e66dd516",
+   "reason": "Proof repair: lists the test added in eef2815 in test/INDEX.md, because check-test-index failed on eef2815 (not listed: millilitres are read); touches no shipped file, loosens no check, reads no data."
+  },
+  {
+   "ts": "2027-01-01T19:48:23.845Z",
+   "event": "gate_wave",
+   "lane": "F3",
+   "wave": 2,
+   "outcomes": {
+    "f3": "FAIL",
+    "verification": "PASS"
+   },
+   "reason": "fix-induced blockers rose from 0 to 1"
   }
  ]
 }

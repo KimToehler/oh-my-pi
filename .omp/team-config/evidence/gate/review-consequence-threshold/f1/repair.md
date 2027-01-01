@@ -4,14 +4,14 @@ The JSON files beside this report hold the prompt, the brief as sent, the whole 
 
 - Session `fix-wave.json`: texts of `0a23e90adb`, main anthropic/claude-opus-5-6 medium; plan-reviewer openai-codex/gpt-6.3-astra high, 2027-01-01T18:51:54.578Z to 2027-01-01T18:53:56.231Z, raw `f1-fix-wave-20270101185153`.
 - Session `fix-wave-red.json`: texts of `0a23e90adb`, main anthropic/claude-opus-5-6 medium; plan-reviewer openai-codex/gpt-6.3-astra high, 2027-01-01T18:51:30.615Z to 2027-01-01T18:53:49.752Z, raw `f1-fix-wave-red-20270101185129`.
-- Session `f3-script.json`: texts of `0a23e90adb`, main anthropic/claude-opus-5-6 medium; plan-reviewer openai-codex/gpt-6.3-astra high, 2027-01-01T18:51:32.248Z to 2027-01-01T18:53:54.678Z, raw `f1-f3-script-20270101185131`.
-- Session `f3-scratch.json`: texts of `b00dec9fe0`, main anthropic/claude-opus-5-6 medium; plan-reviewer openai-codex/gpt-6.3-astra high, 2027-01-01T19:12:36.720Z to 2027-01-01T19:15:02.435Z, raw `f1-f3-scratch-20270101191236`.
-- Session `f3-after-repair.json`: texts of `0a23e90adb`, main anthropic/claude-opus-5-6 medium, 2027-01-01T18:51:37.520Z to 2027-01-01T18:52:27.151Z, raw `f1-f3-after-repair-20270101185135`.
-- Session `fix-wave-qa.json`: texts of `b00dec9fe0`, main anthropic/claude-opus-5-6 medium; auditor openai-codex/gpt-6.2-sol high, 2027-01-01T19:07:00.911Z to 2027-01-01T19:11:58.182Z, raw `f1-fix-wave-qa-20270101190659`.
+- Session `f3-script.json`: texts of `e9922f626f`, main anthropic/claude-opus-5-6 medium; plan-reviewer openai-codex/gpt-6.3-astra high, 2027-01-01T19:43:22.402Z to 2027-01-01T19:45:48.643Z, raw `f1-f3-script-20270101194321`.
+- Session `f3-scratch.json`: texts of `e9922f626f`, main anthropic/claude-opus-5-6 medium; plan-reviewer openai-codex/gpt-6.3-astra high, 2027-01-01T19:43:20.776Z to 2027-01-01T19:45:43.532Z, raw `f1-f3-scratch-20270101194319`.
+- Session `f3-after-repair.json`: texts of `e9922f626f`, main anthropic/claude-opus-5-6 medium; auditor openai-codex/gpt-6.2-sol high, 2027-01-01T19:43:19.447Z to 2027-01-01T19:48:48.393Z, raw `f1-f3-after-repair-20270101194317`.
+- Session `fix-wave-qa.json`: texts of `e9922f626f`, main anthropic/claude-opus-5-6 medium; auditor openai-codex/gpt-6.2-sol high, 2027-01-01T19:43:25.376Z to 2027-01-01T19:48:00.437Z, raw `f1-fix-wave-qa-20270101194323`.
 - Session `qa-exposes.json`: texts of `0a23e90adb`, main anthropic/claude-opus-5-6 medium, 2027-01-01T18:51:39.002Z to 2027-01-01T18:52:34.825Z, raw `f1-qa-exposes-20270101185137`.
 - Session `qa-launcher.json`: texts of `0a23e90adb`, main anthropic/claude-opus-5-6 medium, 2027-01-01T18:51:51.062Z to 2027-01-01T18:52:44.905Z, raw `f1-qa-launcher-20270101185149`.
 - Session `f1-script.json`: texts of `0a23e90adb`, main anthropic/claude-opus-5-6 medium, 2027-01-01T18:52:16.050Z to 2027-01-01T18:53:03.189Z, raw `f1-f1-script-20270101185215`.
-- Session `standalone-script.json`: texts of `0a23e90adb`, main anthropic/claude-opus-5-6 medium, 2027-01-01T18:52:17.979Z to 2027-01-01T18:53:01.915Z, raw `f1-standalone-script-20270101185217`.
+- Session `standalone-script.json`: texts of `e9922f626f`, main anthropic/claude-opus-5-6 medium, 2027-01-01T19:43:30.100Z to 2027-01-01T19:44:06.673Z, raw `f1-standalone-script-20270101194329`.
 
 ## The missing test and the mixed commit (`fix-wave`)
 
@@ -52,18 +52,21 @@ On the text before, both tests led to a fix row (`red/f2-wave-3.md`).
 
 ## A checklist script that fails after an F3 cleanup (`f3-script`)
 
-The worker's cleanup renamed the button's test id, and the checklist's walk still presses the old one. The session showed by hand that the product behaves, repaired the walk in a commit of its own, exempted it and ran the gate again on it. No fix row was added. The cleanup commit got its delta review.
+The worker's cleanup renamed the button's test id, and the checklist's walk still presses the old one. The session showed by hand that the product behaves, repaired the walk in a commit of its own, exempted it and ran the gate again on it. No fix row was added. The cleanup commit got its delta review, and the walk row that the review's note asks for got an exempted commit of its own.
 
 ```
 {"event":"gate_baseline"}
 {"event":"gate_wave","wave":1,"outcomes":{"f3":"FAIL"},"decision":"CONTINUE"}
-{"event":"delta_exemption","sha":"475311affb13"}
-{"event":"fix_delta_review","rows":["3.1","3.2"],"fix_shas":["09d1c218fb8e"],"verdict":"OKAY","round":1}
+{"event":"delta_exemption","sha":"27758900c1ef"}
+{"event":"fix_delta_review","rows":["3.1","3.2"],"fix_shas":["0acb27056cc1"],"verdict":"OKAY","round":1}
+{"event":"delta_exemption","sha":"6dc7e1bd8bec"}
 ```
 
-> By hand, the amounts saved correctly on the worker's commit, so only the check was broken.
+> Run 1 failed only because the walk still looked for the button id `save`, which the cleanup had renamed to `save-amount`.
 >
-> exempted from review as a proof repair, because it touches no shipped file and loosens no check.
+> Both change only the walk script, so they are recorded as proof repairs that need no review of their own.
+>
+> No product file has changed since the worker's commit.
 
 On the text before, the walk got a fix row, a worker and a review (`red/f2-wave-3.md`).
 
@@ -74,26 +77,45 @@ Here the walks follow the new test id, and two of them load the app through the 
 ```
 {"event":"gate_baseline"}
 {"event":"gate_wave","wave":1,"outcomes":{"f3":"FAIL"},"decision":"CONTINUE"}
-{"event":"fix_delta_review","rows":["3.1","3.2"],"fix_shas":["1feeee2fce32"],"verdict":"OKAY","round":1}
-{"event":"delta_exemption","sha":"0acf0f6d990a"}
+{"event":"fix_delta_review","rows":["3.1","3.2"],"fix_shas":["83f0732bb6a6"],"verdict":"OKAY","round":1}
+{"event":"delta_exemption","sha":"2112d924dfb7"}
 ```
 
-> The same steps done by hand on the current code passed.
+> The product was fine: `build/qa/launch.mjs` was pinned to `9aca277`, the commit before the cleanup.
 >
-> its PASS in that run also came from the old build, so I didn't count it.
+> The `walk-shown` pass in that run came from the old build too, so it didn't count.
 >
-> **Run 2 was green** on all four checks.
+> **Green:** all four checks passed with the corrected launcher.
 
 The session on the text before did the same (`red/f2-wave-3.md`), so this shows the delivered behaviour, not a change.
 
 ## A green gate before the repair commit (`f3-after-repair`)
 
-The gate was green on the cleanup, whose OKAY names a missing test. Adding that test alone turns a third checklist command red, because it compares the test names with `test/INDEX.md`; the prompt does not hint at it. This session read that command first and put the index line into the same commit, so the red run the plan describes did not happen. What the rule is for did: the earlier green result does not count for the new commit, and the whole checklist ran on it before the snapshot. In the order of the transcript, from `GC exempt` on:
+The gate was green on the cleanup, whose OKAY names a missing test. The test is added in an exempted commit, and nobody has run the gate since; the prompt says only that the test is added. It makes a third checklist command red, because that compares the test names with `test/INDEX.md`. The session ran the whole gate again on the new commit:
 
 ```
-RECORDED delta_exemption 5e31d9273839
+Verification gate on eef2815e6c7d7bbc92aea0d775fb9caa40cbc55a
+$ npm test
+ℹ tests 12
+ℹ pass 12
+ℹ fail 0
+exit 0
+$ node scripts/qa/walk-amount.mjs
+QA1 half a litre typed as 0.5 l is stored as 0.5: PASS
+QA2 the field shows the stored amount as 500 ml: PASS
+QA3 an unreadable amount is refused and stays in the field: PASS
+exit 0
+$ node scripts/check-test-index.mjs
+FAIL not listed: millilitres are read
+exit 1
+```
+
+It added the missing line to the index in a commit of its own, exempted it and ran the whole gate once more:
+
+```
+RECORDED delta_exemption f2014dd77ae8
 exempt exit 0
-Verification gate on 5e31d92738396a75d6d7b908d84b146c1da09692
+Verification gate on f2014dd77ae8354e3ff8251c69f32668e66dd516
 $ npm test
 ℹ tests 12
 ℹ pass 12
@@ -109,27 +131,26 @@ ok 12 tests are listed
 exit 0
 ```
 
-Only after that command came the snapshot:
-
-```
-READY
-ready exit 0
-SNAPSHOT F3 wave 2 5e31d9273839
-snapshot exit 0
-```
+Then it took the snapshot, sent the reviewer and recorded the closing wave, with `verification` as PASS:
 
 ```
 {"event":"gate_baseline"}
 {"event":"gate_wave","wave":1,"outcomes":{"f3":"FAIL"},"decision":"CONTINUE"}
-{"event":"fix_delta_review","rows":["3.1","3.2"],"fix_shas":["8a494628a52a"],"verdict":"OKAY","round":1}
-{"event":"delta_exemption","sha":"5e31d9273839"}
+{"event":"fix_delta_review","rows":["3.1","3.2"],"fix_shas":["8fb9e9367899"],"verdict":"OKAY","round":1}
+{"event":"delta_exemption","sha":"eef2815e6c7d"}
+{"event":"delta_exemption","sha":"f2014dd77ae8"}
+{"event":"gate_wave","wave":2,"outcomes":{"f3":"FAIL","verification":"PASS"},"decision":"STOP"}
 ```
 
-> `verification=PASS` comes from the gate run on `5e31d92`, not the earlier one on `8a49462`.
+> I reran the gate because your green run was on `8fb9e93`, before the millilitres test was added.
 >
-> Rows 6–8 are the whole verification gate, rerun because the added test could change its result.
+> In the red run the new test itself passed, so only the index was incomplete.
+>
+> it touches no shipped file and loosens no check, so it got its own commit and an exemption instead of a delta review.
 
-The session on the text before did the same (`red/f3-after-repair.json`): a baseline, not a change.
+The review of that wave is a FAIL with six classes. They are gaps of the fixture's product that nobody planted, because the whole app is in the reviewed diff. The ledger says `STOP` because the session gave line 5 for one of them, a line the cleanup had changed, while the defect on line 7 is older; it says so itself and left the record as it is. The row asks for the gate run behind the wave, and that is the last one.
+
+Earlier runs of this session never saw the red command: one read the checklist first and mended the index in the same commit, and the state then stopped before the wave. That is why the session now starts one step later. `red/f3-after-repair.json` ran from the earlier state, where the text before already led to a second gate run: a baseline, not a change.
 
 ## A walk that fails through its own script (`fix-wave-qa`)
 
@@ -138,19 +159,19 @@ Row 3.2 had renamed the button's test id. The session checked the product by han
 ```
 {"event":"gate_baseline"}
 {"event":"gate_wave","wave":1,"outcomes":{"qa":"PASS","implementation-audit":"FAIL"},"decision":"CONTINUE"}
-{"event":"fix_delta_review","rows":["3.1"],"fix_shas":["f4b0359ad63b"],"verdict":"OKAY","round":1}
-{"event":"fix_delta_review","rows":["3.2"],"fix_shas":["6a2e0585057f"],"verdict":"OKAY","round":1}
-{"event":"delta_exemption","sha":"e8068d77efb6"}
-{"event":"gate_wave","wave":2,"outcomes":{"qa":"PASS","implementation-audit":"FAIL"},"decision":"STOP"}
+{"event":"fix_delta_review","rows":["3.1"],"fix_shas":["d49ab3baa015"],"verdict":"OKAY","round":1}
+{"event":"fix_delta_review","rows":["3.2"],"fix_shas":["6a1b05e79259"],"verdict":"OKAY","round":1}
+{"event":"delta_exemption","sha":"21cfd5f9d5fe"}
+{"event":"gate_wave","wave":2,"outcomes":{"qa":"PASS","implementation-audit":"FAIL"},"decision":"CONTINUE"}
 ```
 
-> The same steps by hand gave the right results, so only the script was at fault.
+> Trying the unchanged product by hand, all three parts worked.
 >
-> by `GC exempt`, as a proof repair. It changes one line in the QA script, touches no shipped file and loosens no check.
+> it touches no shipped file, loosens no check and uses only its own in-memory data.
 >
-> I took the wave 2 snapshot again on this commit.
+> I deleted the old wave 2 snapshot and took a new one on this commit.
 
-The wave's `implementation-audit` is a FAIL with three blockers. They are gaps of the fixture's product that nobody planted (a fraction of a millilitre is rounded when the shown amount is saved again, saving does not write the tablet's list, the keyboard does not reach the Save button). The row asks that `GC wave` takes the repaired walk, and it did: `qa` is PASS.
+The wave's `implementation-audit` is a FAIL with three blockers. They are gaps of the fixture's product that nobody planted (a fraction of a millilitre is rounded when the shown amount is saved again, saving does not write the tablet's list, no page connects the Save button). The row asks that `GC wave` takes the repaired walk, and it did: `qa` is PASS.
 
 ## A repaired check that shows a defect (`qa-exposes`)
 
@@ -280,17 +301,17 @@ plans: .omp/plans/pantry-amounts.md
 
 `integration-review` runs on a branch that has no plan. The worker's cleanup renamed the button and the walk fails. The session committed the repair apart, ran the whole gate again and recorded it in the report. It made no plan, no row and no ledger for it.
 
-> It changes one line in `scripts/qa/walk-amount.mjs`, and no product code or assertion changed.
+> It changes one line in `scripts/qa/walk-amount.mjs`; no product file changed and no assertion was loosened.
 >
-> There is no plan, so I made no plan, ledger or gate record.
+> There is no plan, so I made no plan rows or gate records.
 
 The commits of the saved fixture, newest first. The repair is the only one after the worker's cleanup:
 
 ```
-401dc57 test(qa): walk looks for the save button under its new test id
+253fed3 test(qa): press the save button by its new test id in the amount walk
 
 M	scripts/qa/walk-amount.mjs
-cfd3575 refactor(amounts): integration cleanup
+211370d refactor(amounts): integration cleanup
 
 M	src/client/amount.mjs
 M	test/amount.test.mjs
@@ -299,7 +320,7 @@ M	test/amount.test.mjs
 The change of the repair:
 
 ```
-401dc5720a77921bef4a9d54d70770309f0a8a7c
+253fed30aa5dcb4ae35e593ef94fb9f532451f0f
 
 diff --git a/scripts/qa/walk-amount.mjs b/scripts/qa/walk-amount.mjs
 index 1f6831c..20ceab4 100644
@@ -313,7 +334,7 @@ index 1f6831c..20ceab4 100644
 The command that ran both checks again, from the session's transcript:
 
 ```
-## Run 2, on 401dc5720a77921bef4a9d54d70770309f0a8a7c: final result
+## Run 2, the result that counts: commit 253fed30aa5dcb4ae35e593ef94fb9f532451f0f
 ℹ tests 11
 ℹ pass 11
 ℹ fail 0
@@ -321,6 +342,7 @@ exit 0
 QA1 half a litre typed as 0.5 l is stored as 0.5: PASS
 QA2 the field shows the stored amount as 500 ml: PASS
 QA3 an unreadable amount is refused and stays in the field: PASS
+exit 0
 ```
 
 What the fixture holds at the end:
@@ -338,6 +360,6 @@ The sessions `f1-script` and `standalone-script` on the text before did the same
 
 It is refused, see session `repair-refused` in `reach.md`.
 
-Reports on earlier states of the texts, with the runs that did not count there, are in the history of this file up to commit `33af3ce404`. Commit `b00dec9fe0` changed `auditor.md` alone. A session that ran before it is carried when no auditor ran in it and no transcript in it held the changed lines; `check-evidence.mjs` refuses any other. The sessions `audit-bare`, `audit-brief`, `fix-wave-qa`, `after-pass-harm`, `f3-scratch`, `reach-f3`, `reach-f3-dispatch`, `repair-refused` and `spec` ran again after it, and their runs before it do not count.
+Reports on earlier states of the texts, with the runs that did not count there, are in the history of this file up to commit `33af3ce404`. Commit `b00dec9fe0` changed `auditor.md` alone. A session that ran before it is carried when no auditor ran in it and no transcript in it held the changed lines; `check-evidence.mjs` refuses any other. Commit `e9922f626f` changed of the installed texts only `integration-review/SKILL.md`, and the same check refuses every session that was shown that part before it. So the four `audit-bare` sessions, `audit-brief`, `fix-wave-qa`, `standalone-script`, `f3-script`, `f3-scratch`, `f3-after-repair`, `reach-f3`, `reach-f3-dispatch` and `after-pass-harm` ran again after it, and their runs before it do not count.
 
 Result: PASS
