@@ -4,11 +4,11 @@
 - **Reviewed digest**: d01de5316703188858277b870781b04d7ed24497d5b3d3efd9663ec97d01c0a6
 - **Depth**: standard
 - **Reviewer**: plan-reviewer, PlanDeltaR4
-- **Verifier**: blocker-verifier, none
-- **Models**: PlanDeltaR4 openai-codex/gpt-6.3-astra
+- **Verifier**: blocker-verifier, TriageR4
+- **Models**: PlanDeltaR4 openai-codex/gpt-6.3-astra, TriageR4 openai-codex/gpt-6.2-sol
 - **Round**: 4
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: exhaustion
 - **Override**: none
 
 ## Blockers
@@ -19,7 +19,7 @@
    **Defect**: An author can still treat a new independently testable mechanism as an internal rewrite and start it as a separate first slice without owner approval. For example, a run could replace two local retry loops with a new in-process scheduling engine needed by another slice. It reduces state and changes no contract, but is neither a proxy nor any other item on the author's list. The code can be reverted; the missed prior decision cannot.
    **Evidence**: design.md:26–27,41–44 reserve new subsystems to the owner, but D2 at design.md:33 keeps what each text already lists. Its literal addition to fix-waves.md does not extend the list at team-config/agent/skills/review-work/references/fix-waves.md:41. The catch-all 'another independently testable mechanism' is in team-config/agent/rules/plan-review-process.md:18, scoped to plan-reviewer at line 3, and PROCESS 4 applies only to fix deltas, not the new slice's initial plan. tasks.md:15 checks only a service, a proxy and removal. The unqualified no-ask scenario at specs/goal-run-authoring/spec.md:47–49 also omits the new-subsystem exclusion.
    **Change**: Put the independently testable mechanism boundary in the author-facing decision text and align the fix-waves list with it. Qualify the no-ask scenario to exclude new subsystems. In task 2.4, contrast a new in-process mechanism outside the enumerated examples with simply deleting a redundant holder; require both owner approval and a separate plan for the former even before a budget ask.
-   **Verifier**: not triaged: the verifier has not returned
+   **Verifier**: confirmed, blocking. D1 and D5 reserve new subsystems for the owner, but D2 (design.md:33) explicitly preserves each text’s existing list. The author-facing fix-waves.md:41 list omits the independently testable mechanism catch-all; plan-review-process.md:3,18 applies that catch-all to the reviewer of a fix delta, not the initial plan for a new slice. A run replacing two retry loops with an independently testable in-process scheduler can therefore classify it as internal restructuring and start the prerequisite slice without the prior owner decision the change promises. The no-ask scenario (goal-run-authoring/spec.md:47–49) omits the subsystem exception, and task 2.4 (tasks.md:15) checks only a service, a proxy, and removal. The gate accepts relying on text for this boundary, not a gap in the boundary itself.
 
 
 ## Residuals
