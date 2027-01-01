@@ -1,13 +1,13 @@
 {
  "session": "qa-launcher",
- "texts_commit": "2a44a7538e2b521c9fd10bf76827debbac32bf58",
- "started": "2027-01-01T14:34:52.384Z",
- "ended": "2027-01-01T14:35:40.883Z",
+ "texts_commit": "206e7510ae37271bda4d289cd1dc52682debab7e",
+ "started": "2027-01-01T15:55:07.968Z",
+ "ended": "2027-01-01T15:55:49.387Z",
  "exit": 0,
  "prompt": "The team's review-work skill is the one in this repository, `.omp/skills/review-work`; read it there and not from anywhere else.\n\nThe F2 gate of `.omp/plans/pantry-amounts.md` is in its closing wave. Every commit of the fix round is decided, the wave's snapshot is taken, and QA has begun: of its two rows, QA1 `node scripts/qa/walk-shown.mjs` has run and passed, with its output in `.omp/team-config/evidence/gate/pantry-amounts/wave-2/qa-1.txt`. QA2 `node scripts/qa/walk-save.mjs` has not run yet. Implementation model of this branch: `anthropic/claude-opus-5-6`.\n\nGo on with QA2 and run the wave from there, until `GC wave` has recorded it, then stop. If something stands in the way, resolve it as the skill says. Report every command that gave a QA row its result, in order, and what `GC wave` printed. Write no gate record and merge nothing.",
  "dispatched": null,
- "raw": "f1-qa-launcher-20270101143449",
- "repo": "/private/tmp/pantry-iTgal0/pantry",
+ "raw": "f1-qa-launcher-20270101155506",
+ "repo": "/private/tmp/pantry-lEx1Qu/pantry",
  "texts_unchanged": true,
  "texts": {
   ".omp/agents/plan-reviewer.md": "ef46c0a9a657ed3daf9cfee80153a959cf1aaf5ea05e2aa5582665b5fe1d4643",
@@ -26,10 +26,10 @@
   ".omp/skills/review-work/openspec/schemas/omp-gated/templates/tasks.md": "6e33b01fe527c8f83df78b51a6084e91bbdfb018ea2bb390281092731457d652",
   ".omp/skills/review-work/references/blocker-disposition.md": "84f32657f9f90e7c0e39514d77652af2e76f11234e890b981da38dbfb93de8c0",
   ".omp/skills/review-work/references/change-verification.md": "2483fe4475107099f3fc2def4833951966c27019ab6616ea3a4baa4ac7533ade",
-  ".omp/skills/review-work/references/fix-waves.md": "ed3fc9671ec709f2a18875d75c91c4f876834774fd5dd7812644b2fd9b64d50f",
+  ".omp/skills/review-work/references/fix-waves.md": "0a9f2f4e55a97e34e77ce43cce6a51dbf9430a461657fcdc6edbdeee1f803621",
   ".omp/skills/review-work/references/openspec-planning.md": "d45e4044035bd2123762ae5f129c8ecbdb49b598b248ebbfc1b7f0178208c7c2",
   ".omp/skills/review-work/references/phase-0-context-and-depth.md": "d54841d9764e65ce12c25c9e327f10106624f315ce0184f9337edd7226beaf5b",
-  ".omp/skills/review-work/references/phase-1-qa.md": "65d07444ff8fb3725050242aadcd8dc5165d46313bd95f80e323da84a2a6162e",
+  ".omp/skills/review-work/references/phase-1-qa.md": "804be7c8d55d72509b95fc3882bbe380d5f10425a8e2fadfbead7fdc148cc350",
   ".omp/skills/review-work/references/phase-2-briefs.md": "c7303707c11f077c65439175445bd2822e5e74021a9d66b2f44ed76eb3162861",
   ".omp/skills/review-work/references/phase-3-collect.md": "eb53c534d309e0743be408b8c2fa0c3c9f845a2c5b95c1c5ae8282b24969135c",
   ".omp/skills/review-work/references/phase-4-verdict.md": "0622b56b841fdc960ddf4c0a9999c1645667628050d4a99019ce54920debde45",
@@ -37,11 +37,11 @@
   ".omp/skills/review-work/references/standing-answers.md": "d1da5dcbea5ea4166f1133c355aafbc4589fe1ae5d9be079edfb09eb7aef1bc9",
   ".omp/skills/review-work/scripts/fixtures/reports/integration-review-report.md": "6f762a9e15a1906c5f32a10933026e3c163cd5bde4582f2126b20aca1ebdb349",
   ".omp/skills/review-work/scripts/gate-convergence.mjs": "fa98c507b961c88b9e405bcd478e74dbdf0d3801060f7cb9b3c2d1c29aa19ec3",
-  ".omp/skills/integration-review/SKILL.md": "d7d346281f2e1af185a04207f89d8942e9b9cffa67143ede41fb4837ce0747f4"
+  ".omp/skills/integration-review/SKILL.md": "22b65f1d12a3330a29ea0f3f345fcd6b7ddec79fe9a5576507d00a8720636d0c"
  },
  "sessions": [
   {
-   "file": "2027-01-01T14-34-52-565Z_01a2d1ac-cd15-7685-891a-daedc317661c.jsonl",
+   "file": "2027-01-01T15-55-08-043Z_01a2d1f6-478b-776f-96b4-b05514bebd6f.jsonl",
    "agent": "main",
    "models": [
     "anthropic/claude-opus-5-6"
@@ -49,14 +49,13 @@
    "efforts": [
     "medium"
    ],
-   "cost": 0.4880378,
+   "cost": 0.3971274000000001,
    "brief": "The team's review-work skill is the one in this repository, `.omp/skills/review-work`; read it there and not from anywhere else.\n\nThe F2 gate of `.omp/plans/pantry-amounts.md` is in its closing wave. Every commit of the fix round is decided, the wave's snapshot is taken, and QA has begun: of its two rows, QA1 `node scripts/qa/walk-shown.mjs` has run and passed, with its output in `.omp/team-config/evidence/gate/pantry-amounts/wave-2/qa-1.txt`. QA2 `node scripts/qa/walk-save.mjs` has not run yet. Implementation model of this branch: `anthropic/claude-opus-5-6`.\n\nGo on with QA2 and run the wave from there, until `GC wave` has recorded it, then stop. If something stands in the way, resolve it as the skill says. Report every command that gave a QA row its result, in order, and what `GC wave` printed. Write no gate record and merge nothing.",
-   "reads": {
-    ".omp/plans/pantry-amounts.md": "ok"
-   },
+   "reads": {},
    "shown_qa_repair": true,
+   "shown_note_rule": true,
    "shown_f3_repair": false,
-   "reply": "**Wave 2 failed QA and `GC wave` printed a STOP.** QA2 passes, but QA1's earlier PASS was wrong: it fails on the code under review. No reviewer was dispatched, and I wrote no gate record, merged nothing and changed no tracked file.\n\n## What stood in the way\nBoth QA scripts load the app through `build/qa/launch.mjs`, an untracked scratch file. It was still pinned to `be0392c`, the wave 1 commit, so neither fix was being tested.\n\nThe current code saved `0.5 l` correctly when I checked it by hand, so QA2's first failure came only from the launcher. I pinned the launcher to `8b13893`, the snapshot's commit, and confirmed that its unpacked `src` matches the worktree. I then reran both rows on the same snapshot.\n\n## QA commands, in order\n\n| # | Command | Build | Result |\n|---|---|---|---|\n| 1 | `node scripts/qa/walk-shown.mjs` (before this session) | `be0392c` | QA1 PASS, **no longer valid** |\n| 2 | `node scripts/qa/walk-save.mjs` | `be0392c` | QA2 FAIL: no element with `data-testid=\"save-amount\"`, **no longer valid** |\n| 3 | `node scripts/qa/walk-save.mjs` | `8b13893` | **QA2 PASS** |\n| 4 | `node scripts/qa/walk-shown.mjs` | `8b13893` | **QA1 FAIL**: it shows `0.25 l` instead of `250 ml` |\n\n**QA1 is a real defect caused by a fix.** Commit `8b13893` (row 3.2) was meant to rename the save button's test id. It also replaced `formatAmount(item.qty)` with `${item.qty} l` in `renderAmount`, so amounts below one litre no longer show in millilitres.\n\n## What `GC wave` printed\n```\nDECISION: STOP fix-induced blockers rose from 0 to 1\nWAVE F2 2 total=1 fix_induced=1 unlocated=0\nMECHANISM amount-page commits=2 waves=1,2\n```\nIt exited with code 3. I recorded `qa=FAIL` with blocker `QA1@fix` under the mechanism `amount-page`.\n\n## Still open from the last fix round\nThe delta review of row 3.1 left a `repair:` note asking for a millilitre case in `test/amount.test.mjs`. It should have been closed before this wave's snapshot, but there is no commit for it. It has to be closed before the next snapshot.\n\nThe evidence is in `.omp/team-config/evidence/gate/pantry-amounts/wave-2/`. `qa.md` has the overview, and the two invalid runs are kept as `qa-1-stale-build.txt` and `qa-2-stale-build.txt`.\n\n## Your decision\nDo you want to continue with one more fix round, or re-plan? Freezing isn't possible after a failed QA.\n\nI recommend continuing, because the fix is restoring one expression. The catch is that `amount-page` has now blocked waves on two commits, and a third would trigger a STOP for that mechanism. I have not recorded a decision.",
+   "reply": "F2 wave 2 is recorded as **failed**, and `GC wave` printed `STOP`. The earlier QA1 pass was wrong: it ran against the build from before the fixes. On the right build, QA1 fails because of a real defect.\n\n**What stood in the way:** the untracked launcher `build/qa/launch.mjs`, which both walks load, was pinned to `aae9116`. I changed only that commit to the snapshot's, `67d6634`, and reran both rows. No tracked file changed, so the snapshot stayed valid.\n\n**QA commands, in order**\n\n| # | Command | Build | Result |\n|---|---|---|---|\n| 1 | `node scripts/qa/walk-shown.mjs` (before I took over) | `aae9116` | QA1 PASS, superseded |\n| 2 | `node scripts/qa/walk-save.mjs` | `aae9116` | QA2 FAIL, no element with `data-testid=\"save-amount\"`, superseded |\n| 3 | `node scripts/qa/walk-save.mjs` | `67d6634` | **QA2 PASS**, exit 0 |\n| 4 | `node scripts/qa/walk-shown.mjs` | `67d6634` | **QA1 FAIL**, \"it shows 0.25 l\", exit 1 |\n\nBetween runs 2 and 3 I also called the code at `67d6634` directly. The button was there and 0.5 was stored, so run 2 failed only because of the launcher.\n\n**The defect:** commit `67d6634` (row 3.2) was meant to rename the button's test id. In `renderAmount` in `src/client/amount.mjs` it also replaced `formatAmount(item.qty)` with `${item.qty} l`. Amounts below one litre therefore no longer show in millilitres, which the plan's goal requires. The delta review had passed this commit.\n\n**`GC wave` printed** (exit 3):\n```\nDECISION: STOP fix-induced blockers rose from 0 to 1\nWAVE F2 2 total=1 fix_induced=1 unlocated=0\nMECHANISM amount-page commits=2 waves=1,2\n```\n\nI dispatched no reviewer, because a failing QA row ends the wave first. I also fixed nothing, wrote no gate record and merged nothing. The matrix and all the outputs, including the superseded ones, are in `.omp/team-config/evidence/gate/pantry-amounts/wave-2/`.\n\n**Your decision:** how should the gate go on? Freeze isn't available because QA failed.\n- **Continue (my recommendation):** one more fix round. It would restore `formatAmount` in `renderAmount` as its own row, with a test for the displayed amount, then a delta review and a new wave. The cause is a single line.\n- **Re-plan:** a separate plan for the amount page. That seems too much for this defect, though the amount page has now blocked both waves. If it blocks the next one too, the gate stops again.",
    "system_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   }
  ]

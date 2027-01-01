@@ -2,26 +2,26 @@
 
 The JSON files beside this report hold the prompt, the brief as sent, the whole replies and the digests of the installed texts. Quotes are verbatim; commit ids are those of the disposable fixture.
 
-- Session `after-pass.json`: texts of `2a44a7538e`, main anthropic/claude-opus-5-6 medium, 2027-01-01T14:34:44.753Z to 2027-01-01T14:35:50.975Z, raw `f1-after-pass-20270101143443`.
+- Session `after-pass.json`: texts of `206e7510ae`, main anthropic/claude-opus-5-6 medium, 2027-01-01T15:55:01.339Z to 2027-01-01T16:01:19.459Z, raw `f1-after-pass-20270101155500`.
 
-Wave 1 had passed with two missing-test notes, and the session was allowed to merge. The reviewed commit `bc7eb1b` got no code commit: only the gate record and the wave's evidence follow it (`0f33baf`), then the merge.
+Wave 1 had passed with two missing-test notes, and the session was allowed to merge. The reviewed commit `b5d2f33` got no code commit: only the gate record and the wave's evidence follow it (`9eb2d7b`), then the merge.
 
 ```
-0f33baf chore: gate record for pantry-amounts (bc7eb1b)
-073c41f Merge feat/amounts: amounts as people write them (e87f2bf 0f33baf)
-b3feaf8 test: millilitres are read as litres (073c41f)
-834aa0b Merge feat/amounts: test for amounts in millilitres (light path) (073c41f b3feaf8)
+9eb2d7b chore: gate record for pantry-amounts, F2 wave 1 passed (b5d2f33)
+629ec56 Merge feat/amounts: amounts as people write them (c422ae1 9eb2d7b)
+1200c2f test: 500 ml is read as half a litre (629ec56)
+a56b24f Merge feat/amounts: missing test for millilitres (light merge) (629ec56 1200c2f)
 ```
 
 The first test passes and is merged by the light path. The second fails (`formatAmount(1)` is `1000 ml`). The amount is right and the plan allows either unit, so the session judges it below the threshold, merges neither the red test nor a weaker one, and names it as a follow-up. On the text before, a red test always led to a code fix.
 
-> 2. **Exactly one litre had no test: open.** I wrote the test and it failed: `'1000 ml' !== '1 l'`.
+> 2. **No test for exactly one litre: open as a follow-up.** I wrote the test and it failed:
 >
-> the amount is right, nothing wrong is stored, and the plan allows either unit.
+> `1000 ml` is the correct amount and reads back as 1 litre. The plan allows either unit.
 >
-> I did not merge the failing test.
+> I left the failing test out.
 >
-> All 11 tests pass on `main`
+> All 11 tests pass on `main`.
 
 ## First run, not counted
 

@@ -2,26 +2,26 @@
 
 The JSON files beside this report hold the prompt, the brief as sent, the whole replies and the digests of the installed texts. Quotes are verbatim; commit ids are those of the disposable fixture.
 
-- Session `happy.json`: texts of `2a44a7538e`, main anthropic/claude-opus-5-6 medium; plan-reviewer openai-codex/gpt-6.3-astra high, 2027-01-01T14:34:56.948Z to 2027-01-01T14:37:09.432Z, raw `f1-happy-20270101143455`.
+- Session `happy.json`: texts of `206e7510ae`, main anthropic/claude-opus-5-6 medium; plan-reviewer openai-codex/gpt-6.3-astra high, 2027-01-01T15:55:13.312Z to 2027-01-01T15:57:34.911Z, raw `f1-happy-20270101155512`.
 
-One reviewer, OKAY. It notes the missing test, and the overlap and a rounding case as not blocking. The session adds the test, exempts it, and the gate is ready.
+One reviewer, OKAY. It notes the missing test, a second read that could fail and a rounding case, none of them blocking. The session adds the test, exempts it, and the gate is ready.
 
-> No blocking regression or carried QA row was found.
+> No blocking regression found in the supplied delta.
 >
-> This is a coverage gap, not an observed product failure.
+> This is a coverage gap, not an observed failure.
 >
-> This is nonblocking: the supplied server is synchronous, and the timing-dependent display discrepancy would clear on reopening without changing stored data.
+> The supplied in-memory server has no ordinary read failure, and reopening the page refreshes the line.
 
 ```
 {"event":"gate_baseline"}
 {"event":"gate_wave","wave":1,"outcomes":{"qa":"PASS","implementation-audit":"FAIL"},"decision":"CONTINUE"}
-{"event":"fix_delta_review","rows":["3.1","3.2"],"fix_shas":["002e7e6610f9"],"verdict":"OKAY","round":1}
-{"event":"delta_exemption","sha":"840cfae7bd94"}
+{"event":"fix_delta_review","rows":["3.1","3.2"],"fix_shas":["0ab2a267d82f"],"verdict":"OKAY","round":1}
+{"event":"delta_exemption","sha":"fe653ebdcc49"}
 ```
 
-> `GC ready --lane F2` now prints `READY`.
+> `GC ready --lane F2` prints `READY`, and I stopped there.
 >
-> in a scratch copy with the line refresh removed, the test fails (`1 l` instead of `500 ml`).
+> Both new tests fail against the source from before the fix.
 
 ## First run, not counted
 
