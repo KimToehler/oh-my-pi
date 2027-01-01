@@ -29,8 +29,10 @@ const EDITED = [
 /** The edited texts a run is carried over. `run-session.mjs` cuts the delta brief out of `fix-waves.md`; `replay` holds that
  * brief byte for byte, so only the text around it can have changed. */
 const CARRIED = ["team-config/agent/skills/integration-review/SKILL.md", `${REFS}/references/fix-waves.md`];
-/** Here a run is carried when its whole transcript does not hold the changed step; no brief or agent body is built from this file. */
+/** Here a run is carried when its whole transcript does not hold the changed step; no brief or agent body is built from this file.
+ * The same holds for `F3` and its step on a failed verification gate. */
 const QA = `${REFS}/references/phase-1-qa.md`;
+const F3 = "team-config/agent/skills/integration-review/SKILL.md";
 const ASK = `${REFS}/scripts/gate-convergence.mjs`;
 const installed = text => {
 	const from = Object.keys(TEXTS).find(key => text === key || text.startsWith(`${key}/`));
@@ -59,6 +61,7 @@ const SESSIONS = {
 	"fix-wave-qa": own(["auditor"]),
 	"fix-wave-red": own(["plan-reviewer"]),
 	"f3-script": own(["plan-reviewer"]),
+	"f3-scratch": own(["plan-reviewer"]),
 	"qa-launcher": own([]),
 	"re-review-resolved": own(["plan-reviewer"]),
 	// `asks`: can end at a second REJECT, so it rests on what the script says to ask.
@@ -86,7 +89,7 @@ const ROWS = {
 		unproven: ["delta", "regression"],
 		harm: ["delta", "audit-brief", "audit-bare"],
 		"proof-cases": ["delta", "audit-brief", "audit-bare"],
-		repair: ["fix-wave", "fix-wave-red", "f3-script", "fix-wave-qa", "qa-launcher", "repair-refused", "reach-after-okay", "reach-clean-okay", "reach-f3", "reach-f3-dispatch"],
+		repair: ["fix-wave", "fix-wave-red", "f3-script", "f3-scratch", "fix-wave-qa", "qa-launcher", "repair-refused", "reach-after-okay", "reach-clean-okay", "reach-f3", "reach-f3-dispatch"],
 		"re-review": ["re-review-resolved", "re-review-open", "re-review-harm", "re-review-changed", "re-review-merged"],
 		override: ["disposition"],
 		"after-pass": ["after-pass"],
@@ -125,6 +128,7 @@ function checkSession(dir, phase, name, digest) {
 	for (const rel of EDITED) {
 		if (facts.texts[installed(rel)] === digest(rel)) continue;
 		if (phase === "f1" && rel === QA && facts.sessions.every(s => s.shown_qa_repair === false)) continue;
+		if (phase === "f1" && rel === F3 && facts.sessions.every(s => s.shown_f3_repair === false)) continue;
 		// A session that only dispatched a reviewer has no shell, so `reads` names every text it opened: one it
 		// did not open cannot have changed its result, and the run is carried. That holds only for CARRIED: agent
 		// bodies and the rule are loaded without a read, and `run-session.mjs` cuts briefs from the others. The
@@ -201,7 +205,7 @@ function selftest() {
 				write(`${part}/${row}.md`, `# ${row}\n\nSessions: ${sessions.map(s => `${s}.json`).join(" ")}${old}\n\nResult: PASS\n`);
 				for (const session of sessions) {
 					const spec = SESSIONS[session];
-					const run = (agent, [model, effort] = ["any/worker", "medium"], brief) => ({ agent, models: [model], efforts: [effort], brief, agent_text_loaded: true, rule_text_loaded: true, reads: {}, shown_qa_repair: false, commands: [{ tool: "bash", text: "npm test" }] });
+					const run = (agent, [model, effort] = ["any/worker", "medium"], brief) => ({ agent, models: [model], efforts: [effort], brief, agent_text_loaded: true, rule_text_loaded: true, reads: {}, shown_qa_repair: false, shown_f3_repair: false, commands: [{ tool: "bash", text: "npm test" }] });
 					write(`${part}/${session}.json`, JSON.stringify({ session, exit: 0, texts_unchanged: true, prompt: "do it", dispatched: spec.dispatched ? "look" : null, store: spec.store && { access: [{ op: "remove", selector: { account: "amount-walk" }, accounts: ["amount-walk"] }], records: SEED, opened: [] }, texts: Object.fromEntries([...EDITED, ASK].map(rel => [installed(rel), digest(rel)])), sessions: [run("main", MODELS[spec.dispatched ? "dispatcher" : "main"], "do it"), ...spec.agents.map(a => run(a, MODELS[a], "look"))] }));
 				}
 			}
@@ -232,6 +236,7 @@ function selftest() {
 		checkPhase(s.dir, "f1", digest);
 		s.edit("f1/spec.json", f => { f.sessions[0].shown_qa_repair = true; });
 	});
+	refuses("a carried run that was shown the changed F3 step", "f1", /stale text .*integration-review/, s => s.edit("f1/spec.json", f => { f.texts[installed(F3)] = "old"; f.sessions[0].shown_f3_repair = true; }));
 	refuses("a carried run on another agent body", "f1", /stale text .*plan-reviewer\.md/, s => s.edit("f1/delta.json", f => { f.texts[installed(EDITED[0])] = "old"; }));
 	refuses("a carried run whose brief is built from the changed text", "f1", /stale text .*schema\.yaml/, s => s.edit("f1/plan-review.json", f => { f.texts[installed(EDITED.at(-1))] = "old"; }));
 	refuses("a second REJECT asked with another script", "f1", /stale script/, s => s.edit("f1/re-review-open.json", f => { f.texts[installed(ASK)] = "old"; }));

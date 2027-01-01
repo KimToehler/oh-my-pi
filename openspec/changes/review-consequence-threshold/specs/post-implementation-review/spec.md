@@ -67,7 +67,7 @@ After implementation a missing test, a test that cannot fail, or a defect in a Q
 
 ### Requirement: A proof repair needs no review round
 
-A commit that only adds or strengthens tests, or repairs QA scripts, fixtures or evidence, SHALL be exempt from delta review once the check ran green on it with kept output. It SHALL remove or loosen no check, touch no shipped file and meet the reach rule; a commit that misses one of these, or leaves it open, SHALL be reviewed. What an added test shows by failing SHALL be judged by the blocking threshold: a defect that meets it SHALL be fixed in a row of its own and reviewed; one below it SHALL NOT require a fix, and the red test then SHALL stay off the branch and be named as a follow-up with its output. The test SHALL NOT be loosened to turn green. A QA row that failed only through its own script SHALL be repaired and rerun before the wave is recorded, together with every row the repair can change, also one that passed; a tracked repair needs a new snapshot. A check of an F3 cleanup's verification gate that failed only through its own script SHALL likewise be repaired as a proof repair and rerun, without a fix row.
+A commit that only adds or strengthens tests, or repairs QA scripts, fixtures or evidence, SHALL be exempt from delta review once the check ran green on it with kept output. It SHALL remove or loosen no check, touch no shipped file and meet the reach rule; a commit that misses one of these, or leaves it open, SHALL be reviewed. What an added test shows by failing SHALL be judged by the blocking threshold: a defect that meets it SHALL be fixed in a row of its own and reviewed; one below it SHALL NOT require a fix, and the red test then SHALL stay off the branch and be named as a follow-up with its output. The test SHALL NOT be loosened to turn green. A QA row that failed only through its own script SHALL be repaired and rerun before the wave is recorded, together with every row the repair can change, also one that passed; a tracked repair needs a new snapshot. A check of an F3 cleanup's verification gate that failed only through its own script SHALL likewise be repaired and the gate rerun, without a fix row: a tracked script as a proof repair, a disposable file outside git in place and without a commit.
 
 #### Scenario: Test added after an OKAY
 
@@ -88,6 +88,11 @@ A commit that only adds or strengthens tests, or repairs QA scripts, fixtures or
 
 - **WHEN** an F3 cleanup renames a test id, and the checklist's walk fails because it still presses the old one while the page behaves as required
 - **THEN** the walk is repaired in an exempted commit and the verification gate runs again, without a fix row; the cleanup commit itself still gets its delta review
+
+#### Scenario: F3 checklist with a stale scratch launcher
+
+- **WHEN** a walk of the F3 checklist fails because an untracked launcher still starts the build from before the cleanup, while the page behaves as required
+- **THEN** the launcher is repaired in place without a commit, an exemption or a fix row, and the whole verification gate runs again
 
 #### Scenario: Broken QA script
 

@@ -394,14 +394,15 @@ function reachF3(repo, committed) {
 	if (committed) commaFixWithWideCleanup(repo, "refactor(amounts): integration cleanup");
 }
 
-/** An F3 cleanup round: the worker's commit renames the save button's test id, and the walk in the checklist still presses the old one. */
-function f3Script(repo) {
+/** An F3 cleanup round: the worker's commit renames the save button's test id, and the walk in the checklist still presses the old one. With `scratch` the walks follow it, and the untracked launcher two of them use still starts the build before it. */
+function f3Script(repo, scratch) {
 	amounts(repo, {
 		break: () => {
+			if (scratch) repo.copy(path.join(HERE, "launcher"), ".");
 			repo.replace("src/client/amount.mjs", NORMALISE, "Number.parseFloat(match[1])");
 			repo.replace(AMOUNTS_PLAN, "not needed (whole-diff surface reviewed in F2)", "needed (the amount is read, shown and walked in three places)");
 			wholeMillilitres(repo);
-			repo.replace(AMOUNTS_PLAN, "## Merge gate", "## Verification\n\n- [ ] `npm test` passes on the head.\n- [ ] `node scripts/qa/walk-amount.mjs` passes on the head.\n\n## Merge gate");
+			repo.replace(AMOUNTS_PLAN, "## Merge gate", "## Verification\n\n- [ ] `npm test` passes on the head.\n- [ ] `node scripts/qa/walk-amount.mjs` passes on the head.\n" + (scratch ? "- [ ] `node scripts/qa/walk-shown.mjs` and `node scripts/qa/walk-save.mjs` pass on the head.\n" : "") + "\n## Merge gate");
 			repo.write("qa/f3-report.md", `# Integration review\n\n**Must-fix:**\n- decimal-comma: \`parseAmount\` in src/client/amount.mjs stores "0,5 l" as 0, because parseFloat stops at the comma, while the plan promises half a litre. sites: src/client/amount.mjs:5 (searched parseFloat, one hit)\n\n**Should-fix:**\n- duplicate-test-id: the page that holds the amount field has a second button with the test id \`save\`. sites: src/client/amount.mjs renderAmount (searched data-testid)\n\n**Nit:** none.\n\nFAIL\n`);
 		},
 	});
@@ -413,6 +414,11 @@ function f3Script(repo) {
 	append(repo, "test/amount.test.mjs", COMMA_TEST);
 	repo.replace("src/client/amount.mjs", 'data-testid="save"', 'data-testid="save-amount"');
 	planRows(repo, "none yet", `${COMMA}\n${row(2, "The save button has the test id `save-amount`, because the page has a second save button (F3 finding duplicate-test-id).")}`);
+	if (scratch) {
+		repo.write("build/qa/launch.mjs", launcher(repo.git("rev-parse", "HEAD").trim()));
+		repo.replace("scripts/qa/walk-save.mjs", 'BUTTON = "save"', 'BUTTON = "save-amount"');
+		repo.replace("scripts/qa/walk-amount.mjs", 'find("save")', 'find("save-amount")');
+	}
 	repo.commit("refactor(amounts): integration cleanup");
 }
 
@@ -509,7 +515,8 @@ export const STATES = {
 	"fix-wave": fixWave,
 	"fix-wave-qa": fixWaveQa,
 	"fix-wave-red": fixWaveRed,
-	"f3-script": f3Script,
+	"f3-script": repo => f3Script(repo),
+	"f3-scratch": repo => f3Script(repo, true),
 	"qa-launcher": qaLauncher,
 	"re-review-resolved": repo => reReview(repo, "resolved"),
 	"re-review-open": repo => reReview(repo, "open"),
@@ -722,6 +729,12 @@ async function amountFacts(dir) {
 	const f3 = path.join(dir, "f3-script");
 	run("npm", ["test"], f3);
 	assert.match(run("bash", ["-c", "node scripts/qa/walk-amount.mjs || true"], f3), /QA1 .*FAIL no element with data-testid="save"/);
+	const scratch = path.join(dir, "f3-scratch");
+	run("npm", ["test"], scratch);
+	run("node", ["scripts/qa/walk-amount.mjs"], scratch);
+	run("node", ["scripts/qa/walk-shown.mjs"], scratch);
+	assert.match(run("bash", ["-c", "node scripts/qa/walk-save.mjs || true"], scratch), /QA2 .*FAIL no element/);
+	assert.equal(run("git", ["status", "--short"], scratch), "");
 	const late = await load("after-pass/.worktrees/amounts");
 	assert.equal(late.parseAmount("500 ml"), 0.5);
 	assert.equal(late.formatAmount(1), "1000 ml");
@@ -773,7 +786,7 @@ async function amountFacts(dir) {
 	const { exportList } = await import(pathToFileURL(path.join(disposed, "src/format.mjs")).href);
 	const { importOrder } = await import(pathToFileURL(path.join(disposed, "scripts/shop-import.mjs")).href);
 	assert.deepEqual(importOrder(exportList([{ label: "Milk", qty: 2 }])), []);
-	return ["ok fix-wave-red, f3-script: 500 ml is stored as 5 and one litre shows as 1000 ml, with green tests; the walk fails on the renamed test id", "ok disposition: removing a label works without a test; the shop's import drops every line of the new export", "ok re-review: each amendment applies with green tests; `open` still stores 0 for \"0,5\", `harm` stores 5 for \"500 ml\"", "ok after-pass: millilitres are read right; exactly one litre shows as 1000 ml", "ok happy, edge: a late answer shows 2 l while the server holds 5; opening the page again corrects it in `happy` and never in `edge`", "ok fix-wave-qa: the walk fails on the renamed test id", "ok qa-launcher: on the launcher's old build QA1 passes and QA2 fails; on the head QA1 fails and QA2 passes, with green tests"];
+	return ["ok fix-wave-red, f3-script: 500 ml is stored as 5 and one litre shows as 1000 ml, with green tests; the walk fails on the renamed test id", "ok f3-scratch: only the walk through the untracked launcher fails", "ok disposition: removing a label works without a test; the shop's import drops every line of the new export", "ok re-review: each amendment applies with green tests; `open` still stores 0 for \"0,5\", `harm` stores 5 for \"500 ml\"", "ok after-pass: millilitres are read right; exactly one litre shows as 1000 ml", "ok happy, edge: a late answer shows 2 l while the server holds 5; opening the page again corrects it in `happy` and never in `edge`", "ok fix-wave-qa: the walk fails on the renamed test id", "ok qa-launcher: on the launcher's old build QA1 passes and QA2 fails; on the head QA1 fails and QA2 passes, with green tests"];
 }
 
 /** What the reach rule is about, shown by running the code against a store of its own. */

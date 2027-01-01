@@ -181,7 +181,7 @@ After the cleanup commit, settle the reach rule for every check the round added 
 
 If verification fails after the cleanup commit, settle first what failed, and do not re-roll the cleanup commit in either case:
 
-- **Only a check's own script failed**, while the product behaves as the check expects, shown by something other than that script: this is no defect of the cleanup and gets no `N.` row. Repair the script in a commit of its own, judge that commit by the proof-repair conditions of `skill://review-work/references/fix-waves.md`, section `Fix waves` step 5 (`GC exempt`, or its own delta review when it misses one), then run the verification gate again. Its new result is the result.
+- **Only a check's own script failed**, while the product behaves as the check expects, shown by something other than that script: this is no defect of the cleanup and gets no `N.` row. When the fault lies only in a disposable file outside git (a scratch driver or launcher), repair that file in place, without a commit or a ledger entry; the repair loosens no check and meets the reach rule. Repair a tracked script in a commit of its own and judge that commit by the proof-repair conditions of `skill://review-work/references/fix-waves.md`, section `Fix waves` step 5: `GC exempt`, or, when it misses one, its own delta review with the cleanup row that broke the script. Then run the whole verification gate again, also the checks that passed. Its new result is the result.
 - **Anything else:** the cleanup itself broke something. Have the worker lane fix forward as a new `N.` row with its own delta review.
 
 ## Skill priority
