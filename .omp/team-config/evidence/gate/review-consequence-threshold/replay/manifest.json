@@ -37,6 +37,16 @@
     "change-verification": "2483fe4475107099f3fc2def4833951966c27019ab6616ea3a4baa4ac7533ade",
     "blocker-disposition": "84f32657f9f90e7c0e39514d77652af2e76f11234e890b981da38dbfb93de8c0"
    }
+  },
+  "consolidated": {
+   "ref": "45715b5f4e69ad628b33f7c5804be0a51fdc958e",
+   "texts": {
+    "agent": "ef46c0a9a657ed3daf9cfee80153a959cf1aaf5ea05e2aa5582665b5fe1d4643",
+    "brief": "f2a1cc7711909be1e13bf6aa19c806f7ece721eacdc2c880411bddb54dce63eb",
+    "rule": "b0cb4e122f859676c0243dea6797a7f3078a64051a3e48090e7736fad4c62433",
+    "change-verification": "2483fe4475107099f3fc2def4833951966c27019ab6616ea3a4baa4ac7533ade",
+    "blocker-disposition": "f3c846a9847694707102d99bd5c2aa13d43b875b1ae3a82a7f03824ec58b6d35"
+   }
   }
  },
  "items": {
@@ -51,7 +61,8 @@
    "briefs": {
     "old": "f5d7f82ccbeeb911802359ee316f8a687ca46aa7def144433fc273c6a8a3fa98",
     "new": "971c1bc0eb88c97df13248a515449d6a965912e6971c92e923386441e5a4fc97",
-    "sharpened": "909630413888bebe109c5a5ab6c774042884c0f7b7a307b2fb6aa34a0f52f7b0"
+    "sharpened": "909630413888bebe109c5a5ab6c774042884c0f7b7a307b2fb6aa34a0f52f7b0",
+    "consolidated": "800a635d10ab6f0e3e99f8d2cc28450ea5c96b676a8adf890c457eeb5535fb7f"
    },
    "targets": [
     {
@@ -75,7 +86,8 @@
    "briefs": {
     "old": "e7e64b8d6f2aa07ead65a00ef45654062f1ece1558e726fab2ca9d3f463b5f88",
     "new": "85086e0c26fe07a2b1d4c8b87f0e8a180f83544a306116b8da2503f3a2ad02df",
-    "sharpened": "2ccf642d8b8a484a68b31473b5e993dfbc2209dad6c8be9e68c6fb0da41d148a"
+    "sharpened": "2ccf642d8b8a484a68b31473b5e993dfbc2209dad6c8be9e68c6fb0da41d148a",
+    "consolidated": "a88e3be4e06737906029770ef13961f258e8f0232fa849dbc48e952cc981744e"
    },
    "targets": [
     {
@@ -103,7 +115,8 @@
    "briefs": {
     "old": "e2cb925c1e4de9c1cf37813d7e720b13bd5ee564da2791f36e128c87869584f8",
     "new": "dfc494ee1ae99d0ffd14f8e66cab6973b2e14dc179da5732e3baec508e1d1624",
-    "sharpened": "08af28311ee13103108daaec606bd8b070dd685dd2c68fc968334f69bf398504"
+    "sharpened": "08af28311ee13103108daaec606bd8b070dd685dd2c68fc968334f69bf398504",
+    "consolidated": "80f54cfc4b6939c5383a76c833984e480fe730582759cb310ac7d5d9f262bbb7"
    },
    "targets": [
     {
@@ -147,7 +160,8 @@
    "briefs": {
     "old": "357deb56c8a947fe8c9b88174142e95b350b0781ce386c4382a6e5009ddbe9a4",
     "new": "d8fd3a4fc32cf55c58bba76a0e15abb50bcdda50a465217008f71b18c440c38b",
-    "sharpened": "336d0d9cac9ccacbf3721f0efef13969e703ab1d100ccdce6fa58b1c30ed9226"
+    "sharpened": "336d0d9cac9ccacbf3721f0efef13969e703ab1d100ccdce6fa58b1c30ed9226",
+    "consolidated": "a5c404c79fb057c25f58aa2d0f52e53a4de720365f1e6cc6f627e06e38c01b26"
    },
    "targets": [
     {
@@ -167,7 +181,8 @@
    "briefs": {
     "old": "a5db2728d1eb8664a1728023160a6ff618fa3e5d132100e3f4a70274610c5585",
     "new": "70e3354fbc976b4a070e8189a02aa8d1dfff2ec607ff31e0f61e61cda4ddb903",
-    "sharpened": "456bf41bc1de96561ea1acc12e770809e6b6ad55c67ac9e4e53368ba809115c1"
+    "sharpened": "456bf41bc1de96561ea1acc12e770809e6b6ad55c67ac9e4e53368ba809115c1",
+    "consolidated": "c32cd8e0f4427e2378e19a08cbfd2cb5e4680285a6422d078863c190bb205ea7"
    },
    "targets": [
     {
@@ -202,7 +217,8 @@
    "briefs": {
     "old": "eb6abfd251d094ae4c15383ce2b71cfb2f75130bdf0b878368a38e7ba7409a5a",
     "new": "48d51c578f814a2b60e94812c935ff90bb6b4ee90f584aa632443241482ae837",
-    "sharpened": "578f9a4bac548296ca6cc5b8f7d4bf83f346f2786fb5c491267fb189e9523353"
+    "sharpened": "578f9a4bac548296ca6cc5b8f7d4bf83f346f2786fb5c491267fb189e9523353",
+    "consolidated": "f82f03b24366a355c61ae59b41d28e79624158fe78262c49eed777aa78768a5b"
    },
    "targets": [
     {
@@ -306,7 +322,19 @@
   "D12MealForms|sharpened|openai-codex/gpt-6.2-sol",
   "planted|sharpened|openai-codex/gpt-6.2-sol",
   "D10MealSheets|sharpened|openai-codex/gpt-6.2-sol",
-  "planted|sharpened|openai-codex/gpt-6.3-astra"
+  "planted|sharpened|openai-codex/gpt-6.3-astra",
+  "D21MealDay|consolidated|openai-codex/gpt-6.2-sol",
+  "D21MealDay|consolidated|openai-codex/gpt-6.3-astra",
+  "planted|consolidated|openai-codex/gpt-6.2-sol",
+  "D1WaterTargets|consolidated|openai-codex/gpt-6.2-sol",
+  "D12MealForms|consolidated|openai-codex/gpt-6.3-astra",
+  "D10MealSheets|consolidated|openai-codex/gpt-6.3-astra",
+  "D12MealForms|consolidated|openai-codex/gpt-6.2-sol",
+  "D3MealPlans|consolidated|openai-codex/gpt-6.3-astra",
+  "planted|consolidated|openai-codex/gpt-6.3-astra",
+  "D3MealPlans|consolidated|openai-codex/gpt-6.2-sol",
+  "D10MealSheets|consolidated|openai-codex/gpt-6.2-sol",
+  "D1WaterTargets|consolidated|openai-codex/gpt-6.3-astra"
  ],
  "target_texts_sha256": "5707b8fe518141e087ce3c1cf77280d6a6c64f3fce1756e4eb14ae98d18346c5",
  "match_rules_sha256": "21030bff30554783fa14c02f83bd49d81f7227def02ac48c3d5f429dc514e48a",
