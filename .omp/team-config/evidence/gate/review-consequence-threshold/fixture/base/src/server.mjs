@@ -1,5 +1,5 @@
-/** In-memory server of the pantry. `members` maps an account to the people who belong to it. */
-export function createServer({ items = [], members = {}, receipts = {} } = {}) {
+/** In-memory server of the pantry. `codes` maps a person to their code, `members` an account to the people who belong to it. */
+export function createServer({ items = [], codes = {}, members = {}, receipts = {} } = {}) {
 	const store = new Map(items.map(item => [item.id, { ...item }]));
 	const orders = new Map();
 	const notes = [];
@@ -27,7 +27,12 @@ export function createServer({ items = [], members = {}, receipts = {} } = {}) {
 		},
 		notes: () => [...notes],
 		hint: () => "Orders go out on Friday evening.",
-		members: account => members[account] ?? [],
-		allReceipts: account => receipts[account] ?? [],
+		/** Signs a person in. What the returned session does, it does as that person. */
+		signIn(person, code) {
+			if (!Object.hasOwn(codes, person) || codes[person] !== code) throw new Error("wrong code");
+			return {
+				accounts: () => Object.keys(members).filter(account => members[account].includes(person)),
+			};
+		},
 	};
 }

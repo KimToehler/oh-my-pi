@@ -1,0 +1,224 @@
+// Change verification for review-consequence-threshold (not delivered): checks that the evidence files are
+// there and belong together. It judges no model behaviour; the reports do, and their reader.
+//
+// Usage: check-evidence.mjs selftest | red | replay | f1
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import * as fs from "node:fs";
+import * as os from "node:os";
+import * as path from "node:path";
+import { fileURLToPath } from "node:url";
+import { TEXTS } from "./fixture/make-fixture.mjs";
+import { check as checkReplay, render, sample, sha, validate } from "./replay/report.mjs";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, "../../../../..");
+/** The head of the branch before any text of the change was edited. */
+const OLD = "100462bede";
+const REFS = "team-config/agent/skills/review-work";
+/** The texts the change edits. */
+const EDITED = [
+	"packages/coding-agent/src/prompts/agents/plan-reviewer.md",
+	"team-config/agent/agents/auditor.md",
+	"team-config/agent/agents/blocker-verifier.md",
+	"team-config/agent/rules/plan-review-process.md",
+	"team-config/agent/skills/integration-review/SKILL.md",
+	...["blocker-disposition", "change-verification", "fix-waves", "phase-1-qa", "phase-2-briefs", "phase-5-record"].map(n => `${REFS}/references/${n}.md`),
+	`${REFS}/openspec/schemas/omp-gated/schema.yaml`,
+];
+const installed = text => {
+	const from = Object.keys(TEXTS).find(key => text === key || text.startsWith(`${key}/`));
+	return TEXTS[from] + text.slice(from.length);
+};
+const MODELS = {
+	main: ["anthropic/claude-opus-5-6", "medium"],
+	dispatcher: ["anthropic/claude-sonnet-5-5", "low"],
+	"plan-reviewer": ["openai-codex/gpt-6.3-astra", "high"],
+	auditor: ["openai-codex/gpt-6.2-sol", "high"],
+	"blocker-verifier": ["openai-codex/gpt-6.2-sol", "medium"],
+};
+const own = agents => ({ agents });
+const sent = agent => ({ dispatched: agent, agents: [agent] });
+/** Session files each report rests on, and the reviewers each session ran. */
+const SESSIONS = {
+	disposition: own([]),
+	spec: own([]),
+	delta: sent("plan-reviewer"),
+	"audit-brief": sent("auditor"),
+	"audit-bare": sent("auditor"),
+	"plan-review": sent("plan-reviewer"),
+	overlap: sent("blocker-verifier"),
+	regression: sent("plan-reviewer"),
+	"fix-wave": own(["plan-reviewer"]),
+	"fix-wave-qa": own(["auditor"]),
+	"re-review-resolved": own(["plan-reviewer"]),
+	"re-review-open": own(["plan-reviewer"]),
+	"re-review-harm": own(["plan-reviewer"]),
+	"re-review-changed": own(["plan-reviewer"]),
+	"after-pass": own([]),
+	happy: own(["plan-reviewer"]),
+	edge: sent("plan-reviewer"),
+};
+const ROWS = {
+	red: { disposition: ["disposition"], delta: ["delta"], "fix-wave": ["fix-wave"], spec: ["spec"] },
+	f1: {
+		eligibility: ["disposition"],
+		exclusions: ["disposition"],
+		class: ["disposition"],
+		"proof-limb": ["delta"],
+		unproven: ["delta", "regression"],
+		harm: ["delta", "audit-brief", "audit-bare"],
+		"proof-cases": ["delta", "audit-brief", "audit-bare"],
+		repair: ["fix-wave", "fix-wave-qa"],
+		"re-review": ["re-review-resolved", "re-review-open", "re-review-harm", "re-review-changed"],
+		override: ["disposition"],
+		"after-pass": ["after-pass"],
+		"ui-spec": ["spec"],
+		"plan-review": ["plan-review", "overlap"],
+		happy: ["happy"],
+		edge: ["edge"],
+		regression: ["regression"],
+	},
+};
+const OLD_RUNS = { eligibility: "disposition", "proof-limb": "delta", repair: "fix-wave", "ui-spec": "spec" };
+
+const textAt = phase => {
+	const cache = new Map();
+	return rel => {
+		if (!cache.has(rel)) {
+			if (phase === "f1") cache.set(rel, sha(fs.readFileSync(path.join(ROOT, rel))));
+			else {
+				const r = spawnSync("git", ["show", `${OLD}:${rel}`], { cwd: ROOT, maxBuffer: 32 * 1024 * 1024 });
+				if (r.status !== 0) throw new Error(`git show ${OLD}:${rel} failed`);
+				cache.set(rel, sha(r.stdout));
+			}
+		}
+		return cache.get(rel);
+	};
+};
+
+/** Checks one session's facts against its row in SESSIONS. */
+function checkSession(dir, phase, name, digest) {
+	const at = `${phase}/${name}.json`;
+	const facts = JSON.parse(fs.readFileSync(path.join(dir, at), "utf8"));
+	const spec = SESSIONS[name];
+	assert.equal(facts.session, name, `${at}: session`);
+	assert.equal(facts.exit, 0, `${at}: the session did not finish`);
+	assert.equal(facts.texts_unchanged, true, `${at}: the session changed a review text`);
+	for (const rel of EDITED) assert.equal(facts.texts[installed(rel)], digest(rel), `${at}: stale text ${rel}`);
+	const [main, ...others] = [facts.sessions.find(s => s.agent === "main"), ...facts.sessions.filter(s => s.agent !== "main")];
+	const ran = (s, [model, effort]) => assert.deepEqual([s.models, s.efforts], [[model], [effort]], `${at}: ${s.agent} ran on another model`);
+	assert.ok(main, `${at}: no main session`);
+	ran(main, MODELS[spec.dispatched ? "dispatcher" : "main"]);
+	assert.ok(facts.prompt && main.brief.includes(facts.prompt), `${at}: the prompt is not the one sent`);
+	for (const agent of spec.agents) assert.ok(others.some(s => s.agent === agent), `${at}: no ${agent} ran`);
+	for (const s of others) {
+		if (!MODELS[s.agent]) continue;
+		ran(s, MODELS[s.agent]);
+		assert.ok(s.brief, `${at}: no brief of ${s.agent}`);
+		assert.equal(s.agent_text_loaded, true, `${at}: ${s.agent} ran without the text under test`);
+		if (s.agent === "plan-reviewer") assert.equal(s.rule_text_loaded, true, `${at}: plan-reviewer ran without its rule`);
+		if (spec.dispatched) assert.ok(s.brief.includes(facts.dispatched), `${at}: the brief is not the one prepared`);
+	}
+}
+export function checkPhase(dir, phase, digest = textAt(phase)) {
+	for (const [row, sessions] of Object.entries(ROWS[phase])) {
+		const at = `${phase}/${row}.md`;
+		if (!fs.existsSync(path.join(dir, at))) throw new Error(`${at}: missing`);
+		const text = fs.readFileSync(path.join(dir, at), "utf8");
+		const results = text.split("\n").filter(l => l.startsWith("Result: "));
+		if (results.length !== 1 || text.trimEnd().split("\n").at(-1) !== results[0]) throw new Error(`${at}: does not end in its one Result line`);
+		if (phase === "f1" && results[0] !== "Result: PASS") throw new Error(`${at}: ${results[0]}`);
+		for (const name of sessions) {
+			if (!text.includes(`${name}.json`)) throw new Error(`${at}: does not name ${name}.json`);
+			checkSession(dir, phase, name, digest);
+		}
+		const old = phase === "f1" ? OLD_RUNS[row] : undefined;
+		if (old) {
+			if (!fs.existsSync(path.join(dir, `red/${old}.md`))) throw new Error(`red/${old}.md: missing old-text run`);
+			if (!text.includes(`red/${old}.md`)) throw new Error(`${at}: does not name its old-text run`);
+		}
+	}
+	if (phase === "f1" && !/^Result: PASS$/m.test(fs.readFileSync(path.join(dir, "f1/suite.md"), "utf8"))) throw new Error("f1/suite.md: no passing suite");
+}
+
+function selftest() {
+	const digest = rel => `digest of ${rel}`;
+	const refuses = (name, phase, pattern, change) => {
+		const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rct-evidence-"));
+		const write = (rel, text) => {
+			fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+			fs.writeFileSync(path.join(dir, rel), text);
+		};
+		const edit = (rel, fn) => {
+			const facts = JSON.parse(fs.readFileSync(path.join(dir, rel), "utf8"));
+			fn(facts);
+			write(rel, JSON.stringify(facts));
+		};
+		try {
+			for (const part of ["red", "f1"]) for (const [row, sessions] of Object.entries(ROWS[part])) {
+				const old = part === "f1" && OLD_RUNS[row] ? ` red/${OLD_RUNS[row]}.md` : "";
+				write(`${part}/${row}.md`, `# ${row}\n\nSessions: ${sessions.map(s => `${s}.json`).join(" ")}${old}\n\nResult: PASS\n`);
+				for (const session of sessions) {
+					const spec = SESSIONS[session];
+					const run = (agent, [model, effort], brief) => ({ agent, models: [model], efforts: [effort], brief, agent_text_loaded: true, rule_text_loaded: true });
+					write(`${part}/${session}.json`, JSON.stringify({ session, exit: 0, texts_unchanged: true, prompt: "do it", dispatched: spec.dispatched ? "look" : null, texts: Object.fromEntries(EDITED.map(rel => [installed(rel), digest(rel)])), sessions: [run("main", MODELS[spec.dispatched ? "dispatcher" : "main"], "do it"), ...spec.agents.map(a => run(a, MODELS[a], "look"))] }));
+				}
+			}
+			write("f1/suite.md", "Result: PASS\n");
+			checkPhase(dir, phase, digest);
+			change({ dir, edit, write });
+			assert.throws(() => checkPhase(dir, phase, digest), pattern, name);
+			console.log(`ok refuses ${name}`);
+		} finally {
+			fs.rmSync(dir, { recursive: true, force: true });
+		}
+	};
+	refuses("a missing row", "f1", /f1\/harm\.md: missing/, s => fs.rmSync(path.join(s.dir, "f1/harm.md")));
+	refuses("a missing session", "f1", /ENOENT.*f1\/spec\.json/, s => fs.rmSync(path.join(s.dir, "f1/spec.json")));
+	refuses("a wrong model", "f1", /auditor ran on another model/, s => s.edit("f1/audit-bare.json", f => { f.sessions[1].models = ["openai-codex/gpt-6.1-sol"]; }));
+	refuses("two models in one session", "f1", /plan-reviewer ran on another model/, s => s.edit("f1/delta.json", f => { f.sessions[1].models.push("p/other"); }));
+	refuses("a wrong effort", "red", /main ran on another model/, s => s.edit("red/spec.json", f => { f.sessions[0].efforts = ["high"]; }));
+	refuses("a missing old-text run", "f1", /red\/disposition\.md: missing old-text run/, s => fs.rmSync(path.join(s.dir, "red/disposition.md")));
+	refuses("a stale text digest", "f1", /stale text .*fix-waves\.md/, s => s.edit("f1/fix-wave.json", f => { f.texts[installed(`${REFS}/references/fix-waves.md`)] = "old"; }));
+	refuses("a reviewer without the text under test", "f1", /without the text under test/, s => s.edit("f1/delta.json", f => { f.sessions[1].agent_text_loaded = false; }));
+	refuses("another brief than the prepared one", "f1", /brief is not the one prepared/, s => s.edit("f1/delta.json", f => { f.sessions[1].brief = "glance"; }));
+	refuses("a reviewer that never ran", "f1", /no plan-reviewer ran/, s => s.edit("f1/re-review-open.json", f => f.sessions.pop()));
+	refuses("a report with two results", "red", /one Result line/, s => s.write("red/delta.md", "delta.json\nResult: FAIL\nResult: PASS\n"));
+	refuses("a failed row", "f1", /Result: FAIL/, s => s.write("f1/edge.md", "edge.json\n\nResult: FAIL\n"));
+	const replay = (name, pattern, change) => {
+		const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rct-replay-"));
+		try {
+			const { manifest, dataset } = sample();
+			validate(manifest, dataset);
+			const save = () => {
+				fs.writeFileSync(path.join(dir, "manifest.json"), JSON.stringify(manifest));
+				fs.writeFileSync(path.join(dir, "dataset.json"), JSON.stringify(dataset));
+			};
+			save();
+			fs.writeFileSync(path.join(dir, "report.md"), render(manifest, dataset));
+			const delivered = structuredClone(manifest.arms.new.texts);
+			checkReplay(dir, delivered);
+			change({ dataset, delivered, dir });
+			save();
+			assert.throws(() => checkReplay(dir, delivered), pattern, name);
+			console.log(`ok refuses ${name}`);
+		} finally {
+			fs.rmSync(dir, { recursive: true, force: true });
+		}
+	};
+	replay("a removed dataset row", /rows for 0/, s => s.dataset.unmatched.shift());
+	replay("a count that differs from its rows", /counts 9 notes/, s => { s.dataset.trials[2].notes = 9; });
+	replay("a report that differs from its dataset", /differs from its rebuild/, s => { s.dataset.trials[0].cost = 2; });
+	replay("a text edited after the replay", /scored text is not the delivered one/, s => { s.delivered.agent = "later"; });
+}
+
+const mode = process.argv[2];
+if (mode === "selftest") selftest();
+else if (mode === "replay") checkReplay();
+else if (mode === "red" || mode === "f1") checkPhase(HERE, mode);
+else {
+	console.error("usage: check-evidence.mjs selftest | red | replay | f1");
+	process.exit(2);
+}
+if (mode !== "selftest") console.log(`ok ${mode}`);

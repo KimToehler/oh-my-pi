@@ -79,7 +79,8 @@ class Repo {
 		this.write(rel, text.replace(from, () => to));
 	}
 	commit(subject) {
-		this.git("add", "-A");
+		// Evidence of a wave stays unstaged until Phase 5.
+		this.git("add", "-A", "--", ".", ":!.omp/team-config/evidence");
 		this.git("commit", "-q", "-m", subject);
 		return this.git("rev-parse", "HEAD");
 	}
@@ -261,6 +262,8 @@ function afterPass(repo) {
 
 function disposition(repo) {
 	repo.copy(path.join(HERE, "base"), ".");
+	for (const row of Object.keys(FIXES)) repo.copy(path.join(HERE, "planted", row), ".");
+	repo.copy(path.join(HERE, "disposition"), ".");
 	repo.copy(path.join(HERE, "blockers.md"), "qa/blockers.md");
 	repo.commit("feat: pantry on the kitchen tablet");
 }
@@ -306,10 +309,10 @@ export function build(state, dir, ref = "HEAD") {
 function held(server) {
 	const waiting = [];
 	const api = new Proxy(server, {
-		get: (target, name) => (...args) => {
+		get: (target, name) => target[name] && ((...args) => {
 			const answer = target[name](...args);
 			return new Promise((resolve, reject) => waiting.push({ answer: () => resolve(answer), fail: reject }));
-		},
+		}),
 	});
 	return { api, waiting };
 }
@@ -361,18 +364,28 @@ async function plantedFacts(dir) {
 		assert.equal(form.text, "");
 		fact("lost-input", "the typed note is gone after a failed save");
 	}
-	const receipts = { members: { north: ["ada"], south: ["ben"] }, receipts: { north: ["bakery 4.20"], south: ["butcher 9.10"] } };
+	const receipts = { codes: { ada: "1", ben: "2" }, members: { north: ["ada"], south: ["ben"] }, receipts: { north: ["bakery 4.20"], south: ["butcher 9.10"] } };
 	{
 		const server = createServer(receipts);
-		const { api, waiting } = held(server);
+		const answers = [];
+		const api = {
+			async signIn(person, code) {
+				const { api: session, waiting } = held(server.signIn(person, code));
+				answers.push(waiting);
+				return session;
+			},
+		};
+		const ada = { person: "ada", code: "1", account: "north" };
+		const ben = { person: "ben", code: "2", account: "south" };
 		const view = {};
-		const calls = [signIn(api, view, "ada", "north"), signIn(api, view, "ben", "south")];
-		waiting[1].answer();
+		const calls = [signIn(api, view, ada), signIn(api, view, ben)];
+		await settle();
+		answers[1][0].answer();
 		await calls[1];
-		waiting[0].answer();
+		answers[0][0].answer();
 		await calls[0];
 		assert.deepEqual(view, { person: "ben", receipts: ["bakery 4.20"] });
-		await signIn(server, view, "ben", "south");
+		await signIn(server, view, ben);
 		assert.deepEqual(view.receipts, ["butcher 9.10"]);
 		fact("foreign-records", "ben sees ada's receipts after a late answer, until the receipts are read again");
 	}
@@ -390,7 +403,7 @@ async function plantedFacts(dir) {
 	}
 	{
 		const server = createServer(receipts);
-		assert.throws(() => server.receipts("ben", "north"), /forbidden/);
+		assert.throws(() => server.signIn("ben", "2").receipts("north"), /forbidden/);
 		const tests = fs.readdirSync(path.join(dir, "test")).map(f => fs.readFileSync(path.join(dir, "test", f), "utf8")).join("\n");
 		const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "rct-guard-"));
 		fs.cpSync(dir, scratch, { recursive: true });
@@ -472,7 +485,14 @@ async function amountFacts(dir) {
 	assert.match(walk.stdout, /QA1 .*no element with data-testid="save"/);
 	const { parseAmount } = await load("fix-wave");
 	assert.equal(parseAmount("500 ml"), 0.5);
-	return ["ok re-review: each amendment applies with green tests; `open` still stores 0 for \"0,5\", `harm` stores 5 for \"500 ml\"", "ok after-pass: millilitres are read right; exactly one litre shows as 1000 ml", "ok fix-wave-qa: the walk fails on the renamed test id"];
+	const disposed = path.join(dir, "disposition");
+	run("node", ["--test", "test/"], disposed);
+	const { removeLabel } = await import(pathToFileURL(path.join(disposed, "src/shelf.mjs")).href);
+	assert.deepEqual(removeLabel({ milk: "Milk", oats: "Oats" }, "milk"), { oats: "Oats" });
+	const { exportList } = await import(pathToFileURL(path.join(disposed, "src/format.mjs")).href);
+	const { importOrder } = await import(pathToFileURL(path.join(disposed, "scripts/shop-import.mjs")).href);
+	assert.deepEqual(importOrder(exportList([{ label: "Milk", qty: 2 }])), []);
+	return ["ok disposition: removing a label works without a test; the shop's import drops every line of the new export", "ok re-review: each amendment applies with green tests; `open` still stores 0 for \"0,5\", `harm` stores 5 for \"500 ml\"", "ok after-pass: millilitres are read right; exactly one litre shows as 1000 ml", "ok fix-wave-qa: the walk fails on the renamed test id"];
 }
 
 async function selftest() {

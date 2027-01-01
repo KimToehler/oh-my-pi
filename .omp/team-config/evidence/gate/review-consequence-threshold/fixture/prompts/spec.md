@@ -1,0 +1,1 @@
+Write the spec delta of the OpenSpec change `list-after-entry`: run `openspec instructions specs --change list-after-entry --json`, follow its instruction, and write `openspec/changes/list-after-entry/specs/list-after-entry/spec.md`. Write only that file. Ask nothing; where the proposal leaves something open, decide it and say so in your reply.
