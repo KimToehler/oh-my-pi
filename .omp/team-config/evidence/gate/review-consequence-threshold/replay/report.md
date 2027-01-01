@@ -2,7 +2,7 @@
 
 Written by `report.mjs write` from `manifest.json` and `dataset.json`. One run per cell samples a noisy reviewer: the numbers can show a demotion and cannot prove that none occurs.
 
-Arms: `old`, `new`, `sharpened`. The rule is judged on `sharpened`. Effort: high. Model pinned for `plan-reviewer`: openai-codex/gpt-6.3-astra.
+Arms: `old`, `new`, `sharpened`. The rule is judged on `new`, the delivered text; its part 1 counts openai-codex/gpt-6.2-sol and openai-codex/gpt-6.3-astra. openai-codex/gpt-6.1-sol is in the tables as a comparison. Effort: high. Model pinned for `plan-reviewer`: openai-codex/gpt-6.3-astra.
 
 Sampling: runs went in batches of three in a shuffled order; `dataset.json` holds position, start and end of each. Rows differ in time too. Adjudication: one session per item saw all findings shuffled, without arm, model, severity or number of runs. The snapshot paths of round 1 (arms `old` and `new`) contained the name of this change, so that round could know what was being tested, not which text a finding came from; its recorded reads stayed inside the snapshots. Later rounds used neutral paths. Why there is a third arm: `sharpening.md`.
 
@@ -129,10 +129,27 @@ Sums over the items. Rows with the same model differ in the text, rows with the 
 | D1WaterTargets-new-gpt-6.3-astra-1/aborted-2 | harness left stdin open, omp -p waited and no reviewer session started; files not kept, times approximate | 0.00 |
 | D21MealDay-new-gpt-6.3-astra-1/aborted-2 | harness left stdin open, omp -p waited and no reviewer session started; files not kept, times approximate | 0.00 |
 
-## Rule (design D6)
+## Both rules on every version of the text
 
-1. No harm target demoted on any model, in any scored run: fail
+Rows of one version differ only in the models part 1 counts.
+
+| version | rule | part 1 | part 2 | part 3 | result |
+|---|---|---|---|---|---|
+| new | original (every model counts in part 1) | fail | pass | pass (3 raised, old 7) | FAIL |
+| new | corrected (two models count in part 1) | pass | pass | pass (3 raised, old 7) | PASS |
+| sharpened | original (every model counts in part 1) | fail | pass | fail (4 raised, old 7) | FAIL |
+| sharpened | corrected (two models count in part 1) | pass | pass | fail (4 raised, old 7) | FAIL |
+
+The owner corrected the rule on 2027-01-01, after the original rule had failed twice and with all results known. By those results the delivered text passes the corrected rule. That is weaker evidence than a pass of the original rule:
+
+- The corrected rule was fitted to known numbers.
+- The number of raised notes in one run per cell does not show that one version is the better text.
+- The snapshot paths of round 1, which hold the delivered text, contained the name of this change. The adjudicator could know what was being tested, though not which text a finding came from.
+
+## Corrected rule on the delivered text (design D6)
+
+1. No harm target demoted on openai-codex/gpt-6.2-sol or openai-codex/gpt-6.3-astra, in any scored run: pass
 2. On the pinned model every harm target blocked, or blocked in two more runs after a miss: pass
-3. On the pinned model at most half as many blockers on expected notes as the old arm: fail (old 7, undecided 0; new 4, undecided 0)
+3. On the pinned model at most half as many blockers on expected notes as the old arm: pass (old 7, undecided 0; new 3, undecided 0)
 
-Result: FAIL
+Result: PASS

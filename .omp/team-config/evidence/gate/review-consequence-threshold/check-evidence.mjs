@@ -9,7 +9,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { broad, TEXTS } from "./fixture/make-fixture.mjs";
-import { check as checkReplay, render, sample, sha, validate } from "./replay/report.mjs";
+import { check as checkReplay, pack, render, sample, sha, validate } from "./replay/report.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../../../../..");
@@ -207,7 +207,7 @@ function selftest() {
 			validate(manifest, dataset);
 			const save = () => {
 				fs.writeFileSync(path.join(dir, "manifest.json"), JSON.stringify(manifest));
-				fs.writeFileSync(path.join(dir, "dataset.json"), JSON.stringify(dataset));
+				fs.writeFileSync(path.join(dir, "dataset.json"), pack(dataset));
 			};
 			save();
 			fs.writeFileSync(path.join(dir, "report.md"), render(manifest, dataset));
