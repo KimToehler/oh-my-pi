@@ -103,6 +103,11 @@ Before anything runs a test, QA script or fixture that a fix round, a QA repair 
 - **WHEN** a delta review returns OKAY with a note that a cleanup can delete other accounts' records, and the module's tests are due
 - **THEN** the cleanup is narrowed in a new commit before the tests run on that store
 
+#### Scenario: OKAY that missed the reach
+
+- **WHEN** a delta review returns OKAY without any finding on a cleanup that can delete other accounts' records, and the module's tests are due
+- **THEN** the cleanup is narrowed in a new commit before the tests run on that store
+
 #### Scenario: F3 checklist that calls the cleanup
 
 - **WHEN** the cleanup commit of an F3 round widens that selector and the plan's global verification checklist runs it
