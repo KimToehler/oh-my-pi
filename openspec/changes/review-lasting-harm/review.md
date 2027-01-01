@@ -1,13 +1,13 @@
 # Review
 
 - **Verdict**: OKAY
-- **Reviewed digest**: 98e7af610937eb5b070b4bf5dfd70f4068a808a34bcba4d8210770cd45774032
+- **Reviewed digest**: 3c7eaaaaef7da0431b22de0f7b3c2fdc7af0c25aca0ff808904900a677cf9c78
 - **Depth**: standard
-- **Reviewer**: plan-reviewer, RlhPlanDelta4
+- **Reviewer**: plan-reviewer, RlhPlanDelta5
 - **Verifier**: blocker-verifier, none
-- **Models**: RlhPlanDelta4 openai-codex/gpt-6.3-astra
-- **Round**: 4
-- **Warnings**: RlhPlanDelta4 unprovable (openai-codex/gpt-6.3-astra vs none)
+- **Models**: RlhPlanDelta5 openai-codex/gpt-6.3-astra
+- **Round**: 5
+- **Warnings**: RlhPlanDelta5 unprovable (openai-codex/gpt-6.3-astra vs none)
 - **Awaiting**: none
 - **Override**: none
 
@@ -40,3 +40,8 @@ none
 
 - CHECK 4 — design.md:67–75 and specs/post-implementation-review/spec.md:70: clarify how to leave a below-threshold red test off the branch if it passed before commit but first fails in the full suite afterward. A separate reviewed removal can restore the intended tree, so this is not a blocker.
 - The delta replaces the first fix entry’s proposed covering verdict with an exemption, rather than implementing that remedy literally. Design.md:79 attributes that choice to the owner. The protection against losing a failure now comes from diagnosis and the failed wave, not from review of the repair SHA.
+
+### RlhPlanDelta5, round 5
+
+- Design D6, design.md:178: the old arm is described as having run days earlier, but replay/report.md:9 puts both starts on 2027-01-01, 17 hours 40 minutes apart. Correct the timing; it does not change the result.
+- Task 1.3 requires every report to end with its Result line. replay/report.mjs:180–181 appends the owner’s decision after Result: FAIL. Put the decision immediately before the result to preserve that convention. The current checker still distinguishes acceptance from a pass, so this does not block.
