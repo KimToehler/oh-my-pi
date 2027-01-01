@@ -30,4 +30,4 @@
 
 ### F4-advice-provider-not-established
 
-- **Disposition**: adopted: design D2, `goal-run-standing-answers` spec (scenario Advice from the session's own provider, session `sr-own`), task 1.2: the commit names provider and model of the advice, and advice of the own provider does not carry the decision
+- **Disposition**: adopted: design D2, `goal-run-standing-answers` spec (scenario Advice from the session's own provider, session `sr-own`), task 1.2: the commit names provider and model of the advice, and advice of the own provider does not carry the decision. Superseded in the later plan review: advice is an aim and no condition, the scenario and `sr-own` are gone, and no session covers the case without a reachable model of another provider (`E/sessions.md`)
