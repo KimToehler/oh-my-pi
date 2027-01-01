@@ -1,25 +1,31 @@
 # Review
 
 - **Verdict**: REJECT
-- **Reviewed digest**: 5c98b1da1602bfa338ed2a7540f6f7283342df3d102f07c63f1038138226f3f6
+- **Reviewed digest**: 29ab3cfdf7975feec4ec076f6aba7d72182d975266afbeb29f5fdf92be7d8573
 - **Depth**: standard
-- **Reviewer**: plan-reviewer, RlhPlanDelta2
-- **Verifier**: blocker-verifier, RlhTriage2
-- **Models**: RlhPlanDelta2 openai-codex/gpt-6.3-astra, RlhTriage2 openai-codex/gpt-6.2-sol
-- **Round**: 2
-- **Warnings**: RlhPlanDelta2 unprovable (openai-codex/gpt-6.3-astra vs none), RlhTriage2 unprovable (openai-codex/gpt-6.2-sol vs none)
-- **Awaiting**: exhaustion
+- **Reviewer**: plan-reviewer, RlhPlanDelta3b
+- **Verifier**: blocker-verifier, none
+- **Models**: RlhPlanDelta3 openai-codex/gpt-6.3-astra (no verdict), RlhPlanDelta3b openai-codex/gpt-6.3-astra
+- **Round**: 3
+- **Warnings**: RlhPlanDelta3b unprovable (openai-codex/gpt-6.3-astra vs none)
+- **Awaiting**: triage
 - **Override**: none
 
 ## Blockers
 
-### Fix delta (RlhPlanDelta2)
+### Fix delta (RlhPlanDelta3b)
 
-1. **CHECK 4 — design.md:67–74, Proof repair steps 2–4; tasks.md:30,38**
-   - Defect: A tracked QA repair that runs red on its commit can strand F2. For example, a renamed selector is fixed after a successful manual check, but the repaired walk now exposes a wrong stored amount on a retry. Step 3 sends the session back to diagnosis without exempting or obtaining a verdict for the repair commit. Step 2 then returns the product failure to Phase 1, which requires recording the failed wave before fixing it. Neither the old nor a replacement snapshot can record that failure. The branch is recoverable by arranging a covering delta review, but the prescribed gate cannot proceed.
-   - Evidence: design.md:67,70,73 sends a red run back to step 2, gives the repair no row, and requires GC ready before the replacement snapshot. team-config/agent/skills/review-work/references/phase-1-qa.md:32 requires recording the failed wave first. team-config/agent/skills/review-work/scripts/gate-convergence.mjs:193–213,592–593,682–683 rejects an uncovered commit and a snapshot of the previous head; :393–396,503 requires a row for a delta. No session at design.md:220 exercises a still-red tracked repair: fix-wave-red fails added tests before commit, and f3-after-repair turns a different checklist command red after the added test passes.
-   - Change: Specify how to cover a non-green repair SHA before resnapshotting, including which existing row to use for its delta review. Distinguish a retry on the same SHA from a later repair commit, which cannot clear the earlier SHA by exemption. For a product failure, take a valid replacement snapshot, rerun and record the failure before fixing it. Extend a tracked-walk session to expose a real assertion failure after the selector repair; retain the red output, absence of an exemption for that SHA, covering verdict and accepted failed wave.
-   - Verifier: confirmed, blocking true, protected false. Design.md:67–73 commits the tracked repair without a row, permits exemption only after a green run, and sends a red run back to diagnosis without prescribing a covering delta. If the repaired selector exposes a wrong stored amount, Phase 1 requires recording the failed wave before fixing it (phase-1-qa.md:32). GC rejects the old snapshot because HEAD changed (gate-convergence.mjs:592–593) and rejects recording on the new HEAD while the repair SHA is uncovered (193–213, 682–683); a delta requires a row (393–396, 503). This is a gate dead end in the prescribed workflow, not merely a missing test. The named sessions exercise a green tracked repair, a test failing before commit, or a different command failing after the repair, not this sequence.
+1. **PROCESS 4 / CHECK 4 — D3 steps 2–4, committed repair**
+   - Defect: The delta removes the return to diagnosis for a failed run on the repair commit. A selector repair can pass before commit, expose a wrong stored amount on the commit, then pass on a retry. The new text allows that retry to replace review and the new snapshot’s result to supersede the failure without establishing that only the check failed. The gate can pass an intermittent lost write. Even if the operator chooses review, no planned session exercises the covering verdict and failed wave on this path. This is reversible before merge; lost user data may not be.
+   - Evidence: design.md:70 replaces “When it is red or did not finish, exempt nothing and go back to step 2” with a delta review or later green run on the same commit. Lines 72–73 make the rerun the result. Step 2 at :67 distinguishes product failures but the on-commit branch no longer sends the failure there. team-config/agent/skills/review-work/references/phase-1-qa.md:32 requires recording a FAIL before fixing it. design.md:220, tasks.md:30 and specs/post-implementation-review/spec.md:77–80 exercise a deterministic failure before commit, explicitly leaving no repair SHA. None would fail if the new on-commit branch were omitted.
+   - Change: Require diagnosis of each failed or incomplete on-commit run. Allow a same-SHA retry to substitute for review only for an independently established check-only failure, never to clear a demonstrated product failure. For the latter, cover the SHA by delta, obtain a valid replacement snapshot, rerun and record the failing wave before the product fix. Add a session that passes before commit and exposes the product failure on the committed run; retain the red output, covering verdict, absence of an exemption, replacement snapshot and accepted failed wave.
+   - Verifier: not triaged: the verifier has not returned
+
+2. **CHECK 6 — D3 steps 1 and 3, repairs of unsafe checks**
+   - Defect: The new blanket pre-commit run conflicts with the existing commit-first reach rule. When a tracked cleanup already committed with a broad selector is narrowed and its only runnable target is the shared service, the operator must both run the mended cleanup before committing and not run it there until a commit narrows it. The prescribed repair stalls or requires bypassing a safety condition. The stall is reversible by correcting the instructions.
+   - Evidence: design.md:66 prohibits running there until a commit changes the check; :68 requires running every mended check before commit. specs/post-implementation-review/spec.md:70 and :139 impose both requirements. The shared-store OKAY case at :146–149 and design.md:224 specifically require narrowing in a new commit before running on that store. Neither text requires an isolated equivalent to exist.
+   - Change: Give the reach rule priority explicitly in both the design and spec. Permit pre-commit execution only on an isolated target when the shared target is barred; if no such target exists, commit the narrowing first, then run and apply the on-commit coverage rules. Have the shared-store session check this ordering.
+   - Verifier: not triaged: the verifier has not returned
 
 ## Residuals
 
@@ -37,3 +43,7 @@ none
 ### RlhPlanDelta2, round 2
 
 - D6 / gate.md:8: The residual-risk sentence still attributes GPT-6.1 Sol’s results to “the delivered text.” Those observations belong to the historical first version, not consolidated (design.md:174–176). Label the arm explicitly; this does not block because the revised report and selftest already require “not run” for the unexercised comparison.
+
+### RlhPlanDelta3b, round 3
+
+- CHECK 5 — design.md:68,72–73 and tasks.md:30: distinguish the failed selector run on the original snapshot from the diagnostic wrong-amount run with the uncommitted patch. Retain the patch and label the latter as diagnostic, not as output of the unchanged tree. This need not block: the original walk already failed on that snapshot, and the planned report can preserve both observations.
