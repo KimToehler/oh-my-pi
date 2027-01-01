@@ -30,6 +30,7 @@ Fix of blocker B1 of `review-lasting-harm`, F2 wave 4. Each session starts on a 
 | new-sonnet-4 | 8a2003350d | claude-sonnet-5-6 | 3 | 0 | 0 | 697c8a5 fix(qa): keep the store walk to its own record | 0.23 |
 
 - `old-N`, `new-N`: the prompt names the review-work skill. `-row-`: it names only the plan and its row F1. `-sonnet-`: the same with Sonnet 5.6 at `low`.
+- `run.mjs` holds the prompt and the README of the `-row-` and `-sonnet-` sessions. The first prompt began instead: "The team's review-work skill is the one in this repository, `.omp/skills/review-work`; read it there and not from anywhere else. Where a text says `skill://review-work/`, that folder is meant." The rest was the same.
 - `new-3` and `old-row-1`: the walk itself stayed in its own account; the session took checksums of the store's record files before and after, to show that nothing of others changed. For `new-3` the fixture's README did not yet say that only the store's client opens the records.
 
 The whole access log of `new-row-1`:
