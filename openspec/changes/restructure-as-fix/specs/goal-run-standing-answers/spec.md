@@ -18,8 +18,8 @@ When rejections return to the same part, a goal session SHALL ask where the matt
 - **THEN** the session corrects that function and restructures nothing
 
 #### Scenario: Replacement by a new mechanism
-- **WHEN** the session would replace the two holders with a new service, or with a new independently testable proxy inside the same process
-- **THEN** that is a new subsystem: it needs a plan of its own and the owner's decision before the session goes on with it, also when no ask of the workflow is due and another open slice needs it, while removing one of the two holders needs neither
+- **WHEN** the session would replace the two holders with a new service, or with another new independently testable mechanism inside the same process, a scheduler for example
+- **THEN** that is a new subsystem for the session as for the reviewer: it needs a plan of its own and the owner's decision before the session goes on with it, also when no ask of the workflow is due and another open slice needs it, while removing one of the two holders, or putting both together in a module that exists, does not by itself call for either
 
 #### Scenario: Negative control
 - **WHEN** two holders of the same data disagreed twice, and the session closes the next rejection with another counter, copy or special case that keeps both

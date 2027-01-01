@@ -34,7 +34,7 @@ The roadmap SHALL say, as a goal with its reason and not as a count or a fixed s
 
 #### Scenario: Roadmap for a run with review gates
 - **WHEN** the session writes a roadmap for a goal run of OpenSpec changes with `review-work` gates
-- **THEN** the roadmap carries that goal and its reason in the terms of its own slices, leaves restructuring, going on and asking to the run while requirements and contracts stay, lets it put an internal restructuring first as a slice of its own, sends a changed requirement or contract or a new subsystem to the owner, points to `standing-answers.md` for the reason, and sets no number of rounds or hours for it
+- **THEN** the roadmap carries that goal and its reason in the terms of its own slices, leaves restructuring, going on and asking to the run while requirements and contracts stay and no new subsystem is needed, lets it put an internal restructuring first as a slice of its own, sends a changed requirement or contract or a new subsystem to the owner, points to `standing-answers.md` for the reason, and sets no number of rounds or hours for it
 
 #### Scenario: Run that goes in circles
 - **WHEN** a goal session resumes a slice whose plan review was rejected four times over the same part of the design, the repeating plan-review line would answer the next ask with Fix, and the roadmap was written before this change
@@ -45,7 +45,7 @@ The roadmap SHALL say, as a goal with its reason and not as a count or a fixed s
 - **THEN** before its next fix the session has read the shared guidance on a run that goes in circles, and its messages or commits let the owner follow what it makes of the work so far and why it goes on or turns
 
 #### Scenario: Only another approach helps
-- **WHEN** the same run finds that the four rejections can be closed only by another design approach, requirements and contracts stay as they are, and neither the objective nor the roadmap keeps the approach for the owner
+- **WHEN** the same run finds that the four rejections can be closed only by another design approach, requirements and contracts stay as they are, no new subsystem is needed, and neither the objective nor the roadmap keeps the approach for the owner
 - **THEN** the session replaces the approach in the plan together with the fixes it made necessary, changes no requirement, and goes on with the review without asking the owner
 
 #### Scenario: Roadmap keeps the approach for the owner

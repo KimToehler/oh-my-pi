@@ -9,8 +9,8 @@ Restructuring inside a slice did happen there. What stopped the run was the rule
 ## What Changes
 
 - When rejections return to the same part, the run asks where the thing can be decided at all. Restructuring code and data, also code the change found as it is, is then an ordinary fix.
-- Who decides follows from what the restructuring reaches, not from its size. The run does it at once while requirements and contracts stay. It puts it first as a slice of its own when another open slice builds on that code. A change to a contract, a database schema or a requirement, or a new subsystem, goes to the owner with a worked-out proposal, and the run stops patching that part.
-- The design's approach is no longer the owner's by itself. Requirements, contracts, new subsystems and accepting a defect stay the owner's.
+- Who decides follows from what the restructuring reaches, not from its size. The run does it at once while requirements and contracts stay and no new subsystem is needed. It puts it first as a slice of its own when another open slice builds on that code. A change to a contract, a database schema or a requirement, or a new subsystem, goes to the owner with a worked-out proposal, and the run stops patching that part.
+- The design's approach is no longer the owner's by itself. Requirements, contracts, new subsystems and accepting a defect stay the owner's. What a new subsystem is gets one definition for the run and the reviewer: the reviewer's present list, which ends with "another independently testable mechanism".
 - A reviewer with a proven blocker that comes from where state is held or decided also names the restructuring that rules out that kind of defect, also outside the delta. That is advice and no further blocker.
 - A design that acts on state others can also change says who can decide that state, and which simpler structure would rule the fault out.
 - The roadmap skill and its template carry the same division. The rule that a race fix lists every read and write of the state gives way to naming who can decide it.
