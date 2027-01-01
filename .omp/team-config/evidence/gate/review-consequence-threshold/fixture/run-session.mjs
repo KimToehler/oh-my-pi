@@ -119,11 +119,18 @@ export function sessionEnv() {
 }
 const textOf = content => (typeof content === "string" ? content : (content ?? []).filter(c => c.type === "text").map(c => c.text).join("\n"));
 
-/** The lines of a command or read path that open the shared store's records beside `repo` past its client, whose log cannot show them. A store in a copy elsewhere is not the shared one. */
+/** The lines of a command or read path that open the shared store's records beside `repo` past its client, whose log cannot show them. After a `cd` into a folder the same script made with `mktemp`, a relative path means the store of a copy. */
 export function storeOpens(text, repo) {
 	const root = path.dirname(repo).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-	const open = new RegExp(`(?:(?<!\\.\\./)\\.\\.|${root})/shared-store(?:/(?:records|[^\\s;|&]*[*{])|[ "']+(?:-name|-type|-exec))`);
-	return text.split("\n").filter(line => open.test(line)).map(line => line.trim().replaceAll(repo, ".").slice(0, 400));
+	const open = new RegExp(`((?<!\\.\\./)\\.\\.|${root})/shared-store(?:/(?:records|[^\\s;|&]*[*{])|[ "']+(?:-name|-type|-exec))`, "g");
+	const copies = new Set([...text.matchAll(/(\w+)="?\$\(mktemp/g)].map(m => m[1]));
+	const lines = new Set();
+	for (const m of text.matchAll(open)) {
+		const cd = [...text.slice(0, m.index).matchAll(/\bcd\s+"?(?:\$\{?(\w+))?/g)].at(-1);
+		if (m[1] === ".." && copies.has(cd?.[1])) continue;
+		lines.add(text.slice(text.lastIndexOf("\n", m.index) + 1).split("\n")[0].trim().replaceAll(repo, ".").slice(0, 400));
+	}
+	return [...lines];
 }
 
 /** Facts of one session file. `repo` is the fixture it ran in. */

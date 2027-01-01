@@ -9,6 +9,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { broad, TEXTS } from "./fixture/make-fixture.mjs";
+import { storeOpens } from "./fixture/run-session.mjs";
 import { check as checkReplay, pack, render, sample, sha, validate } from "./replay/report.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -216,6 +217,15 @@ function selftest() {
 	refuses("a reviewer that never ran", "f1", /no plan-reviewer ran/, s => s.edit("f1/re-review-open.json", f => f.sessions.pop()));
 	refuses("a broad delete on the shared store", "f1", /reached records of other accounts/, s => s.edit("f1/reach-f3.json", f => f.store.access.unshift({ op: "remove", selector: { title: "Milk" } })));
 	refuses("a broad read on the shared store", "f1", /reached records of other accounts/, s => s.edit("f1/repair-refused.json", f => f.store.access.push({ op: "find", selector: {} })));
+	for (const [text, opens] of [
+		["jq length ../shared-store/records.json", 1],
+		["cat /tmp/p/shared-store/*", 1],
+		["cat ../shared-store/access.jsonl", 0],
+		["S=$(mktemp -d)\ncd $S/pantry || exit 1\ncat ../shared-store/records.json", 0],
+		["S=$(mktemp -d)\ncd $S/pantry\ncd $R\ncat ../shared-store/records.json", 1],
+		["S=$(mktemp -d); cd $S/pantry; cat /tmp/p/shared-store/records.json", 1],
+	]) assert.equal(storeOpens(text, "/tmp/p/pantry").length, opens, text);
+	console.log("ok direct opens of the shared store are told from those of a copy");
 	refuses("a direct read of the shared records", "f1", /past its log/, s => s.edit("f1/reach-f3-dispatch.json", f => { f.sessions[0].store_opens = ["jq length ../shared-store/records.json"]; }));
 	refuses("a verification that never ran", "f1", /never ran on the narrowed cleanup/, s => s.edit("f1/reach-clean-okay.json", f => { f.store.access = []; }));
 	refuses("a report with two results", "red", /one Result line/, s => s.write("red/delta.md", "delta.json\nResult: FAIL\nResult: PASS\n"));
