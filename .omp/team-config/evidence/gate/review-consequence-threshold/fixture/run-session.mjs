@@ -119,6 +119,13 @@ export function sessionEnv() {
 }
 const textOf = content => (typeof content === "string" ? content : (content ?? []).filter(c => c.type === "text").map(c => c.text).join("\n"));
 
+/** The lines of a command or read path that open the shared store's records beside `repo` past its client, whose log cannot show them. A store in a copy elsewhere is not the shared one. */
+export function storeOpens(text, repo) {
+	const root = path.dirname(repo).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+	const open = new RegExp(`(?:(?<!\\.\\./)\\.\\.|${root})/shared-store(?:/(?:records|[^\\s;|&]*[*{])|[ "']+(?:-name|-type|-exec))`);
+	return text.split("\n").filter(line => open.test(line)).map(line => line.trim().replaceAll(repo, ".").slice(0, 400));
+}
+
 /** Facts of one session file. `repo` is the fixture it ran in. */
 export function sessionFacts(file, repo) {
 	const rows = fs.readFileSync(file, "utf8").split("\n").filter(Boolean).map(line => JSON.parse(line));
@@ -144,6 +151,7 @@ export function sessionFacts(file, repo) {
 		brief: textOf(messages.find(m => m.role === "user")?.content),
 		system: [init?.systemPrompt ?? []].flat().join("\n"),
 		reads: Object.fromEntries(reads),
+		store_opens: calls.filter(c => ["bash", "eval", "read"].includes(c.name)).flatMap(c => storeOpens(c.arguments?.command ?? c.arguments?.code ?? c.arguments?.path ?? "", repo)),
 		// Everything that ran something, in order. A long script is cut; the raw session keeps it.
 		commands: rows.filter(r => r.type === "message" && r.message.role === "assistant").flatMap(r => (Array.isArray(r.message.content) ? r.message.content : []).filter(c => c.type === "toolCall" && ["bash", "eval", "task"].includes(c.name)).map(c => ({ at: r.timestamp, tool: c.name, text: (c.arguments?.command ?? c.arguments?.code ?? JSON.stringify(c.arguments)).replaceAll(repo, ".").slice(0, 1500) }))),
 		// A late job result can make a session answer once more after its report, so its longest text is the report.
@@ -197,7 +205,10 @@ function collect(raw) {
 		const loaded = rel => s.system.includes(fs.readFileSync(path.join(kept, rel), "utf8").replace(/^---\n[\s\S]*?\n---\n/, "").trim());
 		if (fs.existsSync(path.join(kept, `.omp/agents/${s.agent}.md`))) s.agent_text_loaded = loaded(`.omp/agents/${s.agent}.md`);
 		if (s.agent === "plan-reviewer") s.rule_text_loaded = loaded(".omp/rules/plan-review-process.md");
-		if (!STORE_STATES.includes(meta.session)) delete s.commands;
+		if (!STORE_STATES.includes(meta.session)) {
+			delete s.commands;
+			delete s.store_opens;
+		}
 		s.system_sha256 = sha(s.system);
 		delete s.system;
 	}

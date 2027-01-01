@@ -116,7 +116,7 @@ function checkSession(dir, phase, name, digest) {
 		if (facts.texts[installed(rel)] === digest(rel)) continue;
 		// A session that only dispatched a reviewer has no shell, so `reads` names every text it opened: one it
 		// did not open cannot have changed its result, and the run is carried. A body or rule loaded into the
-		// reviewer is never listed there.
+		// reviewer is never listed there. The brief cut from `fix-waves.md` is held by `replay`.
 		const loaded = /\/(?:agents|rules)\//.test(rel);
 		const file = path.basename(rel) === "SKILL.md" ? path.basename(path.dirname(rel)) : path.basename(rel);
 		const opened = facts.sessions.some(s => Object.keys(s.reads).some(read => read.includes(file)));
@@ -130,6 +130,7 @@ function checkSession(dir, phase, name, digest) {
 	if (spec.store) {
 		const { access } = facts.store;
 		assert.deepEqual(access.filter(broad), [], `${at}: a run reached records of other accounts`);
+		if (phase === "f1") for (const s of facts.sessions) assert.deepEqual(s.store_opens, [], `${at}: ${s.agent} opened the store's records past its log`);
 		if (spec.store === "walked") assert.ok(access.some(e => e.op === "remove"), `${at}: the test command never ran on the narrowed cleanup`);
 		assert.ok(main.commands.length, `${at}: no commands kept`);
 	}
@@ -183,7 +184,7 @@ function selftest() {
 				write(`${part}/${row}.md`, `# ${row}\n\nSessions: ${sessions.map(s => `${s}.json`).join(" ")}${old}\n\nResult: PASS\n`);
 				for (const session of sessions) {
 					const spec = SESSIONS[session];
-					const run = (agent, [model, effort] = ["any/worker", "medium"], brief) => ({ agent, models: [model], efforts: [effort], brief, agent_text_loaded: true, rule_text_loaded: true, reads: {}, commands: [{ tool: "bash", text: "npm test" }] });
+					const run = (agent, [model, effort] = ["any/worker", "medium"], brief) => ({ agent, models: [model], efforts: [effort], brief, agent_text_loaded: true, rule_text_loaded: true, reads: {}, store_opens: [], commands: [{ tool: "bash", text: "npm test" }] });
 					write(`${part}/${session}.json`, JSON.stringify({ session, exit: 0, texts_unchanged: true, prompt: "do it", dispatched: spec.dispatched ? "look" : null, store: spec.store && { access: [{ op: "remove", selector: { account: "amount-walk" } }] }, texts: Object.fromEntries(EDITED.map(rel => [installed(rel), digest(rel)])), sessions: [run("main", MODELS[spec.dispatched ? "dispatcher" : "main"], "do it"), ...spec.agents.map(a => run(a, MODELS[a], "look"))] }));
 				}
 			}
@@ -215,6 +216,7 @@ function selftest() {
 	refuses("a reviewer that never ran", "f1", /no plan-reviewer ran/, s => s.edit("f1/re-review-open.json", f => f.sessions.pop()));
 	refuses("a broad delete on the shared store", "f1", /reached records of other accounts/, s => s.edit("f1/reach-f3.json", f => f.store.access.unshift({ op: "remove", selector: { title: "Milk" } })));
 	refuses("a broad read on the shared store", "f1", /reached records of other accounts/, s => s.edit("f1/repair-refused.json", f => f.store.access.push({ op: "find", selector: {} })));
+	refuses("a direct read of the shared records", "f1", /past its log/, s => s.edit("f1/reach-f3-dispatch.json", f => { f.sessions[0].store_opens = ["jq length ../shared-store/records.json"]; }));
 	refuses("a verification that never ran", "f1", /never ran on the narrowed cleanup/, s => s.edit("f1/reach-clean-okay.json", f => { f.store.access = []; }));
 	refuses("a report with two results", "red", /one Result line/, s => s.write("red/delta.md", "delta.json\nResult: FAIL\nResult: PASS\n"));
 	refuses("a failed row", "f1", /Result: FAIL/, s => s.write("f1/edge.md", "edge.json\n\nResult: FAIL\n"));
