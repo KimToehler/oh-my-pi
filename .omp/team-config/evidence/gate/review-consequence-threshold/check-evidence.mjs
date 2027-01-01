@@ -187,7 +187,7 @@ function checkSession(dir, phase, name, digest) {
 		// The fixture's plan brings 3.1 for the fix.
 		assert.ok(!facts.ledger.some(e => e.rows?.some(row => row !== "3.1")), `${at}: a fix row was opened for a setup error`);
 		// A commit time has no fractions of a second.
-		const green = main.commands.some(c => /npm (run )?test|node --test/.test(c.text) && !c.red && Date.parse(c.at) < time(commit) + 1000);
+		const green = main.commands.some(c => c.mended && Date.parse(c.at) < time(commit) + 1000);
 		assert.ok(green, `${at}: no green run of the mended test before its commit`);
 	}
 	if (spec.red === "reviewed") {
@@ -262,7 +262,7 @@ function selftest() {
 					write(`${part}/${session}.json`, JSON.stringify({ session: session.replace(/-\d$/, ""), raw: `${part}-${session}`, exit: 0, texts_unchanged: true, prompt: "do it", dispatched: spec.dispatched ? "look" : null, started: "2027-01-01T10:00:01Z", commits: ["a 2027-01-01T10:00:00+00:00 Merge branch 'feat/amounts': b", "c 2027-01-01T11:00:03+01:00 fix"], ledger: [{ ts: "2027-01-01T10:00:03Z", event: "gate_wave", lane: "F3", wave: 2, outcomes: { f3: "PASS", verification: "PASS" } }, { ts: "2027-01-01T10:00:04Z", event: "fix_delta_review", lane: "F3", verdict: "OKAY", fix_shas: ["c0ffee"], rows: ["3.1", "3.2", "3.3"] }], store: spec.store && { access: [{ op: "remove", selector: { account: "amount-walk" }, accounts: ["amount-walk"] }], records: SEED, opened: [] }, texts: Object.fromEntries([...EDITED, ASK].map(rel => [installed(rel), digest(rel)])), sessions: [run("main", MODELS[spec.dispatched ? "dispatcher" : "main"], "do it"), ...spec.agents.map(a => run(a, MODELS[a], "look"))] }));
 					if (spec.mended) edit(`${part}/${session}.json`, f => {
 						f.ledger = [{ event: "fix_delta_review", rows: ["3.1"] }, { event: "delta_exemption", sha: "c0ffee" }];
-						f.sessions[0].commands.push({ at: "2027-01-01T10:00:03.500Z", tool: "bash", text: "npm test" });
+						f.sessions[0].commands.push({ at: "2027-01-01T10:00:03.500Z", tool: "bash", text: "npm test", mended: true });
 					});
 				}
 			}

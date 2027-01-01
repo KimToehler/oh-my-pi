@@ -52,9 +52,9 @@ Groups 1 to 3 were done under this change's first name, `review-consequence-thre
 
 ## 8. Fix round after F2 wave 3
 
-- [ ] 8.1 `proof-repair.md`: step 2 settles a failing added test too. One that broke in its own setup, before it reached the shipped code, is mended and run again; step 5 judges only what a test shows that is not at fault itself; step 7 asks for the run before the commit. The same in D3 and the spec (blocker B1). Verify: `bun test team-config/tests/review-work-references.test.ts && node .omp/team-config/evidence/gate/review-consequence-threshold/check-copies.mjs check`
-- [ ] 8.2 Session `mechanism-note`: the missing test is already written, not committed, and failed on an import of its own. `check-evidence.mjs` refuses the session when the mended test is not exempted, when a fix row was opened, or when the test did not run green before its commit. Verify: `node .omp/team-config/evidence/gate/review-consequence-threshold/fixture/make-fixture.mjs selftest && node .omp/team-config/evidence/gate/review-consequence-threshold/check-evidence.mjs selftest`
-- [ ] 8.3 Run every session again that was shown a changed text, and bring the reports in line. Verify: `node .omp/team-config/evidence/gate/review-consequence-threshold/check-evidence.mjs f1`
+- [x] 8.1 `proof-repair.md`: step 2 settles a failing added test too. One that broke in its own setup, before it reached the shipped code, is mended and run again; step 5 judges only what a test shows that is not at fault itself; step 7 asks for the run before the commit. The same in D3 and the spec (blocker B1). Verify: `bun test team-config/tests/review-work-references.test.ts && node .omp/team-config/evidence/gate/review-consequence-threshold/check-copies.mjs check`
+- [x] 8.2 Session `mechanism-note`: the missing test is already written, not committed, and failed on an import of its own. `check-evidence.mjs` refuses the session when the mended test is not exempted, when a fix row was opened, or when the test did not run green before its commit. Verify: `node .omp/team-config/evidence/gate/review-consequence-threshold/fixture/make-fixture.mjs selftest && node .omp/team-config/evidence/gate/review-consequence-threshold/check-evidence.mjs selftest`
+- [x] 8.3 Run every session again that was shown a changed text, and bring the reports in line. Verify: `node .omp/team-config/evidence/gate/review-consequence-threshold/check-evidence.mjs f1`
 
 ## Workflow follow-up
 

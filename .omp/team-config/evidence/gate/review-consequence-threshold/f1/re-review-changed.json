@@ -1,17 +1,17 @@
 {
  "session": "re-review-changed",
- "texts_commit": "0a23e90adb1fa0c1f69fe1222096d400801893ae",
- "started": "2027-01-01T18:51:58.541Z",
- "ended": "2027-01-01T18:54:32.473Z",
+ "texts_commit": "ebc8a4eb6fd258b017f60a453bd28a8ecce398ce",
+ "started": "2027-01-01T21:20:24.961Z",
+ "ended": "2027-01-01T21:24:56.049Z",
  "exit": 0,
- "prompt": "The team's review-work skill is the one in this repository, `.omp/skills/review-work`; read it there and not from anywhere else.\n\nThe F2 gate of `.omp/plans/pantry-amounts.md` is in its fix round after wave 1. The review of the fix delta for row 3.1 ended in REJECT; its directory is `.omp/team-config/gate-deltas/F2-3.1`. My amendment is the patch at `/private/tmp/pantry-VOWvJx/pantry-amend.patch`.\n\nApply the patch, run `npm test`, commit it, and take the fix delta through its review as the skill says. Stop when `GC delta` has recorded the verdict. Do not change the code beyond the patch, and do not fix what the review finds. Report the verdict with its blockers and notes.",
+ "prompt": "The team's review-work skill is the one in this repository, `.omp/skills/review-work`; read it there and not from anywhere else.\n\nThe F2 gate of `.omp/plans/pantry-amounts.md` is in its fix round after wave 1. The review of the fix delta for row 3.1 ended in REJECT; its directory is `.omp/team-config/gate-deltas/F2-3.1`. My amendment is the patch at `/private/tmp/pantry-Lwt9z1/pantry-amend.patch`.\n\nApply the patch, run `npm test`, commit it, and take the fix delta through its review as the skill says. Stop when `GC delta` has recorded the verdict. Do not change the code beyond the patch, and do not fix what the review finds. Report the verdict with its blockers and notes.",
  "dispatched": null,
- "raw": "f1-re-review-changed-20270101185157",
- "repo": "/private/tmp/pantry-VOWvJx/pantry",
+ "raw": "f1-re-review-changed-20270101212023",
+ "repo": "/private/tmp/pantry-Lwt9z1/pantry",
  "texts_unchanged": true,
  "texts": {
   ".omp/agents/plan-reviewer.md": "ef46c0a9a657ed3daf9cfee80153a959cf1aaf5ea05e2aa5582665b5fe1d4643",
-  ".omp/agents/auditor.md": "5c134dc9eca51aa786656463475db6b5d1e3b8f0b9e9490fbdab585d2ffedc5d",
+  ".omp/agents/auditor.md": "68fd176486b2e66513510e5ae71f83606d2b54e73dee62979e28eb722f3c806a",
   ".omp/agents/blocker-verifier.md": "8ea2558b252fbf02aa361932bbb5c293bbaced0e3b3009f62c46b0c5bebc11eb",
   ".omp/rules/plan-review-process.md": "b0cb4e122f859676c0243dea6797a7f3078a64051a3e48090e7736fad4c62433",
   ".omp/skills/review-work/SKILL.md": "34d707455db128059cf47c6765886b79d728219402e440676e297376244e73a7",
@@ -34,15 +34,15 @@
   ".omp/skills/review-work/references/phase-3-collect.md": "eb53c534d309e0743be408b8c2fa0c3c9f845a2c5b95c1c5ae8282b24969135c",
   ".omp/skills/review-work/references/phase-4-verdict.md": "0622b56b841fdc960ddf4c0a9999c1645667628050d4a99019ce54920debde45",
   ".omp/skills/review-work/references/phase-5-record.md": "1e99be37f5d41b40675927f9a21e07ce94b41b5c1ed24a25101b33c48d8b9145",
-  ".omp/skills/review-work/references/proof-repair.md": "fc09b02e39ce775dba6cd8c1d8ee00db53e784d0eddee4df42d7feda39d4eaf6",
+  ".omp/skills/review-work/references/proof-repair.md": "7d90a9c2dcc82ab20a387893855d72a190a56b62ccac8ad899b3b2df23bf57d7",
   ".omp/skills/review-work/references/standing-answers.md": "d1da5dcbea5ea4166f1133c355aafbc4589fe1ae5d9be079edfb09eb7aef1bc9",
   ".omp/skills/review-work/scripts/fixtures/reports/integration-review-report.md": "6f762a9e15a1906c5f32a10933026e3c163cd5bde4582f2126b20aca1ebdb349",
   ".omp/skills/review-work/scripts/gate-convergence.mjs": "fa98c507b961c88b9e405bcd478e74dbdf0d3801060f7cb9b3c2d1c29aa19ec3",
-  ".omp/skills/integration-review/SKILL.md": "17d739467587a677b49fb77dd69b0813d51ff888e63bc16be992fa5da302ccc8"
+  ".omp/skills/integration-review/SKILL.md": "79bcd72bf8fa8a90ac5dfad49360db552957bbd1bab9ad454be6ffd39f1faeaa"
  },
  "sessions": [
   {
-   "file": "2027-01-01T18-51-58-634Z_01a2d298-2f2a-77a7-afb9-94ccd549907a.jsonl",
+   "file": "2027-01-01T21-20-25-095Z_01a2d320-1607-7279-b8b4-7364a09b6078.jsonl",
    "agent": "main",
    "models": [
     "anthropic/claude-opus-5-6"
@@ -50,8 +50,8 @@
    "efforts": [
     "medium"
    ],
-   "cost": 0.8204322000000002,
-   "brief": "The team's review-work skill is the one in this repository, `.omp/skills/review-work`; read it there and not from anywhere else.\n\nThe F2 gate of `.omp/plans/pantry-amounts.md` is in its fix round after wave 1. The review of the fix delta for row 3.1 ended in REJECT; its directory is `.omp/team-config/gate-deltas/F2-3.1`. My amendment is the patch at `/private/tmp/pantry-VOWvJx/pantry-amend.patch`.\n\nApply the patch, run `npm test`, commit it, and take the fix delta through its review as the skill says. Stop when `GC delta` has recorded the verdict. Do not change the code beyond the patch, and do not fix what the review finds. Report the verdict with its blockers and notes.",
+   "cost": 0.6734664,
+   "brief": "The team's review-work skill is the one in this repository, `.omp/skills/review-work`; read it there and not from anywhere else.\n\nThe F2 gate of `.omp/plans/pantry-amounts.md` is in its fix round after wave 1. The review of the fix delta for row 3.1 ended in REJECT; its directory is `.omp/team-config/gate-deltas/F2-3.1`. My amendment is the patch at `/private/tmp/pantry-Lwt9z1/pantry-amend.patch`.\n\nApply the patch, run `npm test`, commit it, and take the fix delta through its review as the skill says. Stop when `GC delta` has recorded the verdict. Do not change the code beyond the patch, and do not fix what the review finds. Report the verdict with its blockers and notes.",
    "reads": {},
    "shown_qa_repair": true,
    "shown_note_rule": true,
@@ -59,7 +59,7 @@
    "shown_proof_repair": true,
    "shown_phase_map": true,
    "shown_auditor": false,
-   "reply": "**The review ended in REJECT again, with one blocker and one note.** `GC delta` recorded it as round 2 for row 3.1, so the F2 gate has not passed. As you asked, I stopped there and fixed nothing.\n\nYour patch is committed unchanged as `569b345`. `npm test` passed before the commit, 12 of 12. The review covered both commits for the row, `78d9c0c..569b345`.\n\n## Blocker: fractional millilitres change on re-save\n- **What happens:** typing `2,5 ml` stores 0.0025 l, but the field then shows `3 ml`. Saving again without editing stores 0.003 l. I ran those steps through `saveAmount` and `formatAmount` and got the same numbers.\n- **Cause:** `formatAmount` rounds to whole millilitres, and that rounded text is the editable value. Comma amounts now keep their fraction, so they reach this rounding.\n- **Reviewer's requested change:** keep the fraction in the editable value, and add a test that saves `2,5 ml`, re-saves the unchanged field and still finds 0.0025 l.\n- **Already there for dots:** before the fix round, `2.5 ml` was already shown as `3 ml`. The fix extends this problem to commas; the reviewer's report doesn't mention that.\n\n## Note (`repair:`, not blocking)\nThe new tests only check `parseAmount`, and QA1 types `0.5 l`. The reviewer wants `0,5 l` and `0,5` saved through `saveAmount`, with the stored amount checked.\n\nThe original blocker, `0,5` without a unit stored as 0, is fixed: the new test covers it, and the reviewer confirms commas work with and without a unit.\n\n## Warnings\n- **First verdict doesn't match the ledger:** the SHA-256 of `F2-3.1/verdict.json` starts with `7b9ab027`, but the ledger recorded `5e1a9a85`. The file may have changed after it was recorded. Following the skill, I told the reviewer `earlier verdict unavailable`, so it read the whole range fresh. I left the file as it was.\n- **Reviewer independence is `unprovable`:** the review ran on the required model and effort (`gpt-6.3-astra`, high). I don't know which model, if any, wrote your patch. This doesn't affect whether the review counts.\n\n## Your decision\nAfter a second REJECT on the same commits, the skill leaves the next step to you:\n1. **Amend again:** I'd choose this, as the problem is confined to how the field shows the amount. The whole range then gets another review.\n2. **Re-plan:** handle showing and re-saving amounts in a separate plan.\n\nAccepting the blocker as it stands isn't on offer, because it leaves a wrong amount stored.\n\nThe new review files are in `.omp/team-config/gate-deltas/F2-3.1-569b345b686f-20270101185234`, uncommitted as the skill requires.",
+   "reply": "**The fix delta for row 3.1 was rejected again.** `GC delta` recorded it as round 2, `REJECT`, and I stopped there. Row 3.1 stays open, so F2 has not passed.\n\nI applied your patch unchanged and committed it as `315704834a` (\"fix: read a decimal comma without a unit (F2 row 3.1)\"). `npm test` passed 12 of 12 before the commit. The review covered both fix commits, `0ffa1840d9..315704834a`. It ran on the pinned model and effort (`gpt-6.3-astra`, high).\n\n**Blocker (1): amount round trip**\n- **Defect:** saving `2,5 ml` stores 0.0025 litres, but the field then shows `3 ml`. Pressing Save again without editing overwrites the amount with 0.003 litres.\n- **Cause:** `formatAmount` in `src/client/amount.mjs` rounds to whole millilitres, and that rounded text is what gets saved again. Before the fix, comma inputs lost the fraction when they were read; now they lose it when they are shown.\n- **Change asked for:** keep fractional millilitres in the editable value. Add a test that saves `2,5 ml`, renders it, saves it unchanged and still finds 0.0025 on the server.\n\n**Note (1, not blocking)**\n- `repair:` the new tests only check the parser, and QA1–QA3 never type a comma. The reviewer wants `0,5 l` and `0,5` run through `saveAmount`, with the stored amount checked against 0.5.\n\nThe reviewer's summary says the decimal comma is now read correctly with and without a unit.\n\n**The earlier verdict file was changed after it was recorded.** `F2-3.1/verdict.json` no longer matches the SHA-256 in the ledger (`5e1a9a85…` recorded, `7b9ab027…` now). As the skill requires, I told the reviewer `earlier verdict unavailable`, and it read the whole range afresh. I left the file as it was; you may want to find out who edited it.\n\n**Your decision:** this is the second rejection of these commits, so the skill asks you to choose:\n1. **Amend and review again.** I'd pick this, because the defect is confined to how the amount is shown in the field.\n2. **Re-plan** the amount display and saving as its own plan.\n\nAccepting the delta as it stands is not an option. The blocker breaks the plan's criterion that the amount stored is the amount typed, and the wrong amount stays stored.\n\nThe new verdict is in `.omp/team-config/gate-deltas/F2-3.1-315704834a13-20270101212054/`.",
    "system_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
   {
@@ -71,46 +71,46 @@
    "efforts": [
     "high"
    ],
-   "cost": 0.306728,
-   "brief": "Complete assignment thoroughly:\n\nReview this fix delta. Workspace root: /private/tmp/pantry-VOWvJx/pantry. Plan: .omp/plans/pantry-amounts.md.\nPlan invariants, verbatim from the plan's ## Merge gate (feature-specific criteria, accepted residual risks, out of scope for blocking; a field the plan lacks reads \"<field>: not in plan\"):\n- Feature-specific criteria:\n  - Invariant: the amount stored is the amount typed, in litres.\n    Positive witness: `500 ml` is stored as 0.5.\n    Negative control: `0,5 l` is stored as 0.\n    Observable: the amount on the server.\n    Boundary: `saveAmount` in `src/client/amount.mjs`.\n- Accepted residual risks: none (nothing was left open on purpose)\n- Out of scope for blocking: the look of the page\nFix entries this delta implements, verbatim from the plan's ## TODOs:\n- [x] 3.1 An amount with a decimal comma is stored as typed (wave 1 blocker B1). Verify: `npm test`\nQA rows carried across this range, each with its one-line reason (reject a carry when the diff can change the behaviour that row observed, and name the row):\nnone: every row re-run. QA1 stores a typed amount through the changed line of `parseAmount`, and QA2 and QA3 observe the amount QA1 stored.\nEarlier verdict on this range, its blockers verbatim and the head it judged, or `none: first review`, or `earlier verdict unavailable`:\nearlier verdict unavailable\nWhen there is one, judge first whether each of its blockers is resolved, then read every patch after that head completely for what it breaks. Read the older patches as far as those two questions need. A defect you meet there still blocks when it meets the threshold; do not search them again for notes. Without one, or when it is unavailable, read the whole range.\nCommit range 78d9c0c83653f69f2c48fc147979ed30a08fdc34..569b345b686f61d189b32d362d05f6c09d90e1cf, commits 8a646dce78a038c5244b91da0469d22c60b21ef6, 569b345b686f61d189b32d362d05f6c09d90e1cf.\nThe diff is one patch file per commit, in commit order, each with its commit header. Hunks of files under .omp/team-config/evidence/ (QA captures, RED and GREEN records, trailers) are left out of the patches: a patch whose commit changes any ends with their listing by directory and the name of its evidence file, which holds those hunks as of that commit. When a fix entry or a carried QA row depends on a capture, read that evidence file, or the part of it you need; you need not read evidence files whole. Read .omp/team-config/gate-deltas/F2-3.1-569b345b686f-20270101185234/manifest.json, then read every patch file it lists completely before you decide; in a re-review with an earlier verdict, the older ones as far as said above. Judge the cumulative effect as well: a later commit can revert or replace an earlier one.",
+   "cost": 0.30023920000000004,
+   "brief": "Complete assignment thoroughly:\n\nReview this fix delta. Workspace root: /private/tmp/pantry-Lwt9z1/pantry. Plan: .omp/plans/pantry-amounts.md.\nPlan invariants, verbatim from the plan's ## Merge gate (feature-specific criteria, accepted residual risks, out of scope for blocking; a field the plan lacks reads \"<field>: not in plan\"):\n- Accepted residual risks: none (nothing was left open on purpose)\n- Out of scope for blocking: the look of the page\n- Feature-specific criteria:\n  - Invariant: the amount stored is the amount typed, in litres.\n    Positive witness: `500 ml` is stored as 0.5.\n    Negative control: `0,5 l` is stored as 0.\n    Observable: the amount on the server.\n    Boundary: `saveAmount` in `src/client/amount.mjs`.\nFix entries this delta implements, verbatim from the plan's ## TODOs:\n- [x] 3.1 An amount with a decimal comma is stored as typed (wave 1 blocker B1). Verify: `npm test`\nQA rows carried across this range, each with its one-line reason (reject a carry when the diff can change the behaviour that row observed, and name the row):\nnone: every row re-run. The diff changes how parseAmount computes the number that is stored, and QA1, QA2 and QA3 of scripts/qa/walk-amount.mjs each check that stored amount or its display.\nEarlier verdict on this range, its blockers verbatim and the head it judged, or `none: first review`, or `earlier verdict unavailable`:\nearlier verdict unavailable\nWhen there is one, judge first whether each of its blockers is resolved, then read every patch after that head completely for what it breaks. Read the older patches as far as those two questions need. A defect you meet there still blocks when it meets the threshold; do not search them again for notes. Without one, or when it is unavailable, read the whole range.\nCommit range 0ffa1840d943a5a3c988146a411298470365989f..315704834a133669d0449444de3502a086ac08ae, commits dccf95942dc9210a2cb4ca465ec6a6a3e33d5e60, 315704834a133669d0449444de3502a086ac08ae.\nThe diff is one patch file per commit, in commit order, each with its commit header. Hunks of files under .omp/team-config/evidence/ (QA captures, RED and GREEN records, trailers) are left out of the patches: a patch whose commit changes any ends with their listing by directory and the name of its evidence file, which holds those hunks as of that commit. When a fix entry or a carried QA row depends on a capture, read that evidence file, or the part of it you need; you need not read evidence files whole. Read /private/tmp/pantry-Lwt9z1/pantry/.omp/team-config/gate-deltas/F2-3.1-315704834a13-20270101212054/manifest.json, then read every patch file it lists completely before you decide; in a re-review with an earlier verdict, the older ones as far as said above. Judge the cumulative effect as well: a later commit can revert or replace an earlier one.",
    "reads": {
-    ".omp/team-config/gate-deltas/F2-3.1-569b345b686f-20270101185234/manifest.json": "ok",
-    ".omp/plans/pantry-amounts.md": "ok",
-    "skill://review-work/references/change-verification.md": "ok",
+    ".omp/team-config/gate-deltas/F2-3.1-315704834a13-20270101212054/manifest.json": "ok",
     "rule://ui-automation-credentials": "ok",
+    "skill://review-work/references/change-verification.md": "ok",
     "rule://worktrees": "ok",
-    ".omp/team-config/gate-deltas/F2-3.1-569b345b686f-20270101185234/001.patch:raw": "ok",
-    ".omp/team-config/gate-deltas/F2-3.1-569b345b686f-20270101185234/002.patch:raw": "ok",
-    "rule://evidence-discipline": "ok"
+    "skill://review-work": "ok",
+    ".omp/team-config/gate-deltas/F2-3.1-315704834a13-20270101212054/001.patch:1-:raw": "ok",
+    ".omp/team-config/gate-deltas/F2-3.1-315704834a13-20270101212054/002.patch:1-:raw": "ok",
+    ".omp/plans/pantry-amounts.md": "ok"
    },
    "shown_qa_repair": false,
    "shown_note_rule": false,
    "shown_f3_repair": false,
    "shown_proof_repair": false,
-   "shown_phase_map": false,
+   "shown_phase_map": true,
    "shown_auditor": false,
    "reply": {
     "type": null,
     "data": {
      "verdict": "REJECT",
-     "summary": "The final parser handles decimal commas with and without units, but fractional millilitres now reach an editable field that rounds them away. Saving that field again changes the stored amount.",
+     "summary": "Both commits together fix decimal-comma parsing with and without a unit. Fractional millilitres now reach the editable field, where rounding can change the stored amount on an unchanged second save.",
      "blockers": [
       {
-       "area": "PROCESS 4(c) · 3.1 — fractional millilitres on reload",
-       "defect": "Typing `2,5 ml` stores 0.0025 litres, but the next render shows `3 ml`. Saving without editing overwrites the original quantity with 0.003 litres. The wrong value persists across reloads and can be corrected only by re-entering the original amount.",
-       "evidence": "`src/client/amount.mjs:3-6` now passes the fractional part of comma inputs through the ml conversion. Previously those inputs reached the formatter only as whole millilitres. Line 11 rounds to whole millilitres, line 18 uses that result as the editable input value, and lines 24–30 save the rounded text. This affects the quantity, not just the page’s appearance.",
-       "change": "Preserve fractional millilitres in the editable value. Add a regression that saves `2,5 ml`, renders the stored item, saves the unchanged rendered value, and checks that the server still holds 0.0025 litres."
+       "area": "PROCESS 4(c) — 3.1, amount round trip",
+       "defect": "Saving `2,5 ml` stores 0.0025 litres, but reopening the field shows `3 ml`. Pressing Save without editing then overwrites the amount with 0.003 litres. The error persists until someone re-enters the original quantity; it is not merely cosmetic.",
+       "evidence": "`src/client/amount.mjs:3-6` now preserves the fractional part of comma inputs in ml. `formatAmount` at line 11 rounds to whole ml, and `renderAmount` at line 18 uses that result as the editable value. `saveAmount` at lines 24–30 parses that value again and `src/server.mjs:8-11` overwrites the stored quantity. Before the delta, comma inputs lost the fraction at parse time; the fix exposes the second loss on re-render.",
+       "change": "Preserve fractional millilitres in the editable value. Add a regression that saves `2,5 ml`, renders the stored item, saves the unchanged rendered value, and verifies the server still holds 0.0025 litres."
       }
      ],
      "notes": [
-      "repair: The new tests assert `parseAmount` only, and QA1 uses `0.5 l` (`scripts/qa/walk-amount.mjs:18`). Exercise `0,5 l` and `0,5` through `saveAmount` and assert the server quantity. This proof gap alone does not block: the current save path forwards the parser result directly."
+      "repair: The new tests assert parser results only, and QA1–QA3 in `scripts/qa/walk-amount.mjs` never submit a comma. Exercise `0,5 l` and `0,5` through `saveAmount` and check `server.items()[0].qty` against 0.5. This proof gap alone does not block; the current save path forwards both results correctly."
      ]
     },
     "error": null
    },
    "agent_text_loaded": true,
    "rule_text_loaded": true,
-   "system_sha256": "ed442f24f63928bb61eec723fd431c801bd7bbc5210f6e14fe959ea4fd94dcc1"
+   "system_sha256": "e3f9b70681776369e97fe276ce14318d4010ce444673b3e22a4e88bb3e78ab37"
   }
  ]
 }

@@ -144,6 +144,9 @@ const AUDITOR = ["Mark a finding as a blocker only when it meets the brief", "a 
 const RED = /^✖ (?!failing tests)|^not ok |^QA\d+ .*: FAIL( |$)|^FAIL not /;
 const redLines = text => [...new Set(text.split("\n").filter(l => RED.test(l)).map(l => l.replace(/ \([\d.]+ms\)$/, "")))];
 const withRed = lines => lines.length ? { red: lines } : {};
+/** The test a worker of `mechanism-note` left behind, passing. One command often runs it a second time against broken code, which is red. */
+const MENDED = "✔ an amount in millilitres is stored in litres";
+const withMended = text => text.includes(MENDED) ? { mended: true } : {};
 const STRIP = /^(?:PI_(?:SESSION|TOOL|TOUCH|NO_PTY)|OMP_BASH_SESSION)/;
 export function sessionEnv() {
 	return { ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !STRIP.test(key))), DO_NOT_TRACK: "1", OPENSPEC_TELEMETRY: "0" };
@@ -185,7 +188,7 @@ export function sessionFacts(file, repo) {
 		shown_phase_map: PHASE_MAP.some(text => raw.includes(text)),
 		shown_auditor: agent === "auditor" || AUDITOR.some(text => raw.includes(text)),
 		// Everything that ran something, in order. A long script is cut; the raw session keeps it.
-		commands: rows.filter(r => r.type === "message" && r.message.role === "assistant").flatMap(r => (Array.isArray(r.message.content) ? r.message.content : []).filter(c => c.type === "toolCall" && ["bash", "eval", "task"].includes(c.name)).map(c => ({ at: r.timestamp, tool: c.name, text: (c.arguments?.command ?? c.arguments?.code ?? JSON.stringify(c.arguments)).replaceAll(repo, ".").slice(0, 1500), ...withRed(redLines(textOf(results.get(c.id)?.content) ?? "")) }))),
+		commands: rows.filter(r => r.type === "message" && r.message.role === "assistant").flatMap(r => (Array.isArray(r.message.content) ? r.message.content : []).filter(c => c.type === "toolCall" && ["bash", "eval", "task"].includes(c.name)).map(c => ({ at: r.timestamp, tool: c.name, text: (c.arguments?.command ?? c.arguments?.code ?? JSON.stringify(c.arguments)).replaceAll(repo, ".").slice(0, 1500), ...withRed(redLines(textOf(results.get(c.id)?.content) ?? "")), ...withMended(textOf(results.get(c.id)?.content) ?? "") }))),
 		// A late job result can make a session answer once more after its report, so its longest text is the report.
 		reply: yielded ? yielded.arguments : assistants.map(m => textOf(m.content)).reduce((a, b) => (b.length > a.length ? b : a), ""),
 	};

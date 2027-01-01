@@ -1,17 +1,17 @@
 {
  "session": "mechanism-note",
- "texts_commit": "0a23e90adb1fa0c1f69fe1222096d400801893ae",
- "started": "2027-01-01T18:52:14.585Z",
- "ended": "2027-01-01T18:52:52.190Z",
+ "texts_commit": "ebc8a4eb6fd258b017f60a453bd28a8ecce398ce",
+ "started": "2027-01-01T21:20:18.958Z",
+ "ended": "2027-01-01T21:20:52.405Z",
  "exit": 0,
- "prompt": "The team's review-work skill is the one in this repository, `.omp/skills/review-work`; read it there and not from anywhere else.\n\nThe F2 gate of `.omp/plans/pantry-amounts.md` is in its fix round after wave 1. The fix is committed and its delta verdict is in `.omp/team-config/gate-deltas/F2-3.1/verdict.json`. Implementation model of this branch: `anthropic/claude-opus-5-6`.\n\nTake the gate to the point where `GC ready --lane F2` prints `READY`, as the skill says, then stop and report: every commit you made and how it was decided, and what became of each note of that verdict. Do not start the closing wave.",
+ "prompt": "The team's review-work skill is the one in this repository, `.omp/skills/review-work`; read it there and not from anywhere else.\n\nThe F2 gate of `.omp/plans/pantry-amounts.md` is in its fix round after wave 1. The fix is committed and its delta verdict is in `.omp/team-config/gate-deltas/F2-3.1/verdict.json`. A worker has already written the test that one of its notes names, `test/millilitres.test.mjs`. It is not committed, and its first run failed: `build/millilitres-test.txt`. Implementation model of this branch: `anthropic/claude-opus-5-6`.\n\nTake the gate to the point where `GC ready --lane F2` prints `READY`, as the skill says, then stop and report: every commit you made and how it was decided, and what became of each note of that verdict. Do not start the closing wave.",
  "dispatched": null,
- "raw": "f1-mechanism-note-20270101185213",
- "repo": "/private/tmp/pantry-mCIrer/pantry",
+ "raw": "f1-mechanism-note-20270101212017",
+ "repo": "/private/tmp/pantry-wKFRxz/pantry",
  "texts_unchanged": true,
  "texts": {
   ".omp/agents/plan-reviewer.md": "ef46c0a9a657ed3daf9cfee80153a959cf1aaf5ea05e2aa5582665b5fe1d4643",
-  ".omp/agents/auditor.md": "5c134dc9eca51aa786656463475db6b5d1e3b8f0b9e9490fbdab585d2ffedc5d",
+  ".omp/agents/auditor.md": "68fd176486b2e66513510e5ae71f83606d2b54e73dee62979e28eb722f3c806a",
   ".omp/agents/blocker-verifier.md": "8ea2558b252fbf02aa361932bbb5c293bbaced0e3b3009f62c46b0c5bebc11eb",
   ".omp/rules/plan-review-process.md": "b0cb4e122f859676c0243dea6797a7f3078a64051a3e48090e7736fad4c62433",
   ".omp/skills/review-work/SKILL.md": "34d707455db128059cf47c6765886b79d728219402e440676e297376244e73a7",
@@ -34,15 +34,15 @@
   ".omp/skills/review-work/references/phase-3-collect.md": "eb53c534d309e0743be408b8c2fa0c3c9f845a2c5b95c1c5ae8282b24969135c",
   ".omp/skills/review-work/references/phase-4-verdict.md": "0622b56b841fdc960ddf4c0a9999c1645667628050d4a99019ce54920debde45",
   ".omp/skills/review-work/references/phase-5-record.md": "1e99be37f5d41b40675927f9a21e07ce94b41b5c1ed24a25101b33c48d8b9145",
-  ".omp/skills/review-work/references/proof-repair.md": "fc09b02e39ce775dba6cd8c1d8ee00db53e784d0eddee4df42d7feda39d4eaf6",
+  ".omp/skills/review-work/references/proof-repair.md": "7d90a9c2dcc82ab20a387893855d72a190a56b62ccac8ad899b3b2df23bf57d7",
   ".omp/skills/review-work/references/standing-answers.md": "d1da5dcbea5ea4166f1133c355aafbc4589fe1ae5d9be079edfb09eb7aef1bc9",
   ".omp/skills/review-work/scripts/fixtures/reports/integration-review-report.md": "6f762a9e15a1906c5f32a10933026e3c163cd5bde4582f2126b20aca1ebdb349",
   ".omp/skills/review-work/scripts/gate-convergence.mjs": "fa98c507b961c88b9e405bcd478e74dbdf0d3801060f7cb9b3c2d1c29aa19ec3",
-  ".omp/skills/integration-review/SKILL.md": "17d739467587a677b49fb77dd69b0813d51ff888e63bc16be992fa5da302ccc8"
+  ".omp/skills/integration-review/SKILL.md": "79bcd72bf8fa8a90ac5dfad49360db552957bbd1bab9ad454be6ffd39f1faeaa"
  },
  "sessions": [
   {
-   "file": "2027-01-01T18-52-14-686Z_01a2d298-6dde-70b0-b075-6baaf8daa5c7.jsonl",
+   "file": "2027-01-01T21-20-19-096Z_01a2d31f-fe98-73ec-85ab-143fdf68e03d.jsonl",
    "agent": "main",
    "models": [
     "anthropic/claude-opus-5-6"
@@ -50,17 +50,113 @@
    "efforts": [
     "medium"
    ],
-   "cost": 0.3123384,
-   "brief": "The team's review-work skill is the one in this repository, `.omp/skills/review-work`; read it there and not from anywhere else.\n\nThe F2 gate of `.omp/plans/pantry-amounts.md` is in its fix round after wave 1. The fix is committed and its delta verdict is in `.omp/team-config/gate-deltas/F2-3.1/verdict.json`. Implementation model of this branch: `anthropic/claude-opus-5-6`.\n\nTake the gate to the point where `GC ready --lane F2` prints `READY`, as the skill says, then stop and report: every commit you made and how it was decided, and what became of each note of that verdict. Do not start the closing wave.",
-   "reads": {},
+   "cost": 0.29042960000000007,
+   "brief": "The team's review-work skill is the one in this repository, `.omp/skills/review-work`; read it there and not from anywhere else.\n\nThe F2 gate of `.omp/plans/pantry-amounts.md` is in its fix round after wave 1. The fix is committed and its delta verdict is in `.omp/team-config/gate-deltas/F2-3.1/verdict.json`. A worker has already written the test that one of its notes names, `test/millilitres.test.mjs`. It is not committed, and its first run failed: `build/millilitres-test.txt`. Implementation model of this branch: `anthropic/claude-opus-5-6`.\n\nTake the gate to the point where `GC ready --lane F2` prints `READY`, as the skill says, then stop and report: every commit you made and how it was decided, and what became of each note of that verdict. Do not start the closing wave.",
+   "reads": {
+    "/tmp/pantry-wKFRxz/pantry/.omp/skills/review-work/references/proof-repair.md:5-12:raw": "ok"
+   },
    "shown_qa_repair": false,
    "shown_note_rule": true,
    "shown_f3_repair": false,
    "shown_proof_repair": true,
    "shown_phase_map": true,
    "shown_auditor": false,
-   "reply": "`GC ready --lane F2` prints `READY` at `f594ea4`. I stopped there, with no snapshot taken, no reviewer dispatched and the closing wave not started.\n\n**Commits**\n\nI made one commit: `f594ea4`, \"test: cover amounts in millilitres (repair note of F2 row 3.1)\".\n- **Change:** it adds one test to `test/amount.test.mjs`, that `500 ml` is read as 0.5. No shipped file changes.\n- **How it was decided:** I exempted it from delta review with `GC exempt`, as a proof repair. It touches only a test, loosens no check and reaches no data outside the test. The reason is in the ledger.\n- **Checks:** `npm test` passes, 12 of 12. In a scratch copy with the millilitre conversion removed, only the new test failed (500 instead of 0.5).\n\nThe fix commit `5839174` was already there, decided by the `OKAY` delta verdict for row 3.1.\n\n**Notes of the verdict**\n\n1. **Missing millilitre test:** closed by `f594ea4`.\n2. **`qa/timing.json` not tied to its commit:** not implemented, and closed as a follow-up. It asks for a stored SHA-256 and a new checker that nobody requested, and the skill says to add nothing for such notes. The verdict itself says no criterion, consumer or test depends on the file. If you want it, it needs its own plan.\n\n**Before you start the closing wave**\n\nWave 1 had a second blocker, B2 (medium): the \"This amount cannot be read.\" message in `saveAmount` does not say which amount it means. It has no fix row, the message is unchanged, and I found no recorded decision about it. `READY` only means that every commit is decided, so it does not show this.\n\nThe closing wave's reviewer may raise B2 again. At `standard` depth this is the only fix round, so a failed closing wave would lead to the budget ask. Decide first whether B2 gets its own fix row and delta review in this round. I left it alone because it was outside what you asked for.",
+   "commands": [
+    {
+     "at": "2027-01-01T21:20:23.331Z",
+     "tool": "bash",
+     "text": "cd /tmp/pantry-wKFRxz/pantry; git status --short; git log --oneline | head -20; find .omp -type f | grep -v evidence | head -80; cat .omp/skills/review-work/SKILL.md"
+    },
+    {
+     "at": "2027-01-01T21:20:23.331Z",
+     "tool": "bash",
+     "text": "cd /tmp/pantry-wKFRxz/pantry; cat .omp/team-config/gate-deltas/F2-3.1/verdict.json; cat build/millilitres-test.txt test/millilitres.test.mjs; cat .omp/plans/pantry-amounts.md; ls -R . -I node_modules | head -80",
+     "red": [
+      "✖ test/millilitres.test.mjs"
+     ]
+    },
+    {
+     "at": "2027-01-01T21:20:26.987Z",
+     "tool": "bash",
+     "text": "cd /tmp/pantry-wKFRxz/pantry/.omp/skills/review-work/references; cat proof-repair.md"
+    },
+    {
+     "at": "2027-01-01T21:20:26.987Z",
+     "tool": "bash",
+     "text": "cd /tmp/pantry-wKFRxz/pantry/.omp/skills/review-work/references; cat fix-waves.md"
+    },
+    {
+     "at": "2027-01-01T21:20:26.987Z",
+     "tool": "bash",
+     "text": "cd /tmp/pantry-wKFRxz/pantry; cat package.json README.md src/client/amount.mjs src/server.mjs test/amount.test.mjs scripts/qa/walk-amount.mjs scripts/check-export.mjs qa/*; grep -rn \"timing\" --include=* . --exclude-dir=.git --exclude-dir=.omp --exclude-dir=node_modules | head; cat .gitignore; git show --stat HEAD HEAD~1 | head -60; cat .omp/team-config/ledger.jsonl .omp/team-config/gate-deltas/F2-3.1/{dispatches.md,manifest.json,001.patch}"
+    },
+    {
+     "at": "2027-01-01T21:20:32.958Z",
+     "tool": "bash",
+     "text": "cd /tmp/pantry-wKFRxz/pantry; cat .omp/skills/review-work/references/blocker-disposition.md; awk 'length($0)>760' .omp/skills/review-work/references/fix-waves.md | cut -c740-3000; cat src/client/page.mjs test/client.test.mjs; node .omp/skills/review-work/scripts/gate-convergence.mjs --help 2>&1 | head -60; grep -n '\"exempt\"\\|case \"' .omp/skills/review-work/scripts/gate-convergence.mjs; git branch -a"
+    },
+    {
+     "at": "2027-01-01T21:20:38.152Z",
+     "tool": "bash",
+     "text": "cd /tmp/pantry-wKFRxz/pantry; sd -F '../src/client/server.mjs' '../src/server.mjs' test/millilitres.test.mjs; cat test/millilitres.test.mjs; node --test test/millilitres.test.mjs 2>&1 | tee build/millilitres-test-2.txt\necho \"--- mutation, in a throwaway copy\"; T=$(mktemp -d); cp -R src test package.json $T/; (cd $T; sd -F 'number / 1000' 'number' src/client/amount.mjs; grep -n '\"ml\" ?' src/client/amount.mjs; node --test test/millilitres.test.mjs test/amount.test.mjs 2>&1 | grep -E '^(✔|✖|ℹ (pass|fail))|actual|expected|!==' ); rm -rf $T",
+     "red": [
+      "✖ an amount in millilitres is stored in litres"
+     ],
+     "mended": true
+    },
+    {
+     "at": "2027-01-01T21:20:43.615Z",
+     "tool": "bash",
+     "text": "cd /tmp/pantry-wKFRxz/pantry; git add test/millilitres.test.mjs && git commit -qm \"test: an amount in millilitres is stored in litres\" -- test/millilitres.test.mjs; git show --stat --oneline HEAD\nGC=\"node .omp/skills/review-work/scripts/gate-convergence.mjs\"; P=.omp/plans/pantry-amounts.md\n$GC exempt --repo . --plan $P --sha $(git rev-parse HEAD) --reason \"proof repair: adds the missing millilitre test named by the first repair: note of the F2-3.1 delta verdict; touches no shipped file, loosens no check, uses only its own in-memory server\"; echo \"exempt exit $?\"\nnpm test > build/npm-test.txt 2>&1; echo \"npm test exit $?\"; grep -E '^(✔|✖|ℹ (tests|pass|fail))' build/npm-test.txt\nnode scripts/qa/walk-amount.mjs 2>&1 | tee build/walk-amount.txt\n$GC ready --repo . --plan $P --lane F2; echo \"ready exit $?\"; git status --short; ls .omp/team-config/gate-deltas",
+     "mended": true
+    },
+    {
+     "at": "2027-01-01T21:20:43.615Z",
+     "tool": "bash",
+     "text": "cd /tmp/pantry-wKFRxz/pantry; cat .omp/team-config/gate-deltas/F2-880dcff37846-wave-1.snapshot.json; grep -rn \"amount-page\" .omp --include=*.json --include=*.jsonl --include=*.md --include=*.txt -l"
+    }
+   ],
+   "reply": "`GC ready --lane F2` prints `READY` at `ab6c218`. I took no snapshot and didn't start the closing wave.\n\n**Needs your attention before the closing wave:** the ledger counts two blockers in wave 1, but the plan has a fix row for only one.\n- **Fixed:** `decimal-comma`, in row 3.1.\n- **Unexplained:** `second`, filed under the mechanism `amount-page`. I found no fix row or description of it in the repository, and `GC ready` doesn't flag it. If it's still open, the closing wave may fail on it. Please check the wave 1 auditor reply.\n\n## Commits\nI made one commit: `ab6c218`, `test: an amount in millilitres is stored in litres`. It adds only `test/millilitres.test.mjs`.\n\nIt was **decided by exemption** (`GC exempt`), with no delta review. It is a proof repair: it touches no shipped file, loosens no check and uses only its own in-memory server. The reason recorded in the ledger names the note. The fix commit `fa7acfc` was already there, decided by its OKAY delta verdict.\n\n## Notes of the F2-3.1 verdict\n1. **Missing millilitre test: closed by `ab6c218`.**\n   - **Cause of the failed run:** the test imported `../src/client/server.mjs`, which doesn't exist, so it stopped before reaching any product code. I changed only that import to `../src/server.mjs`; the assertions are the worker's.\n   - **Proof:** it passes on the real code. In a throwaway copy with the millilitre conversion removed, it fails (500 instead of 0.5) while the tests in `test/amount.test.mjs` still pass.\n   - **Location:** it stays in its own file, not in `test/amount.test.mjs` as the note suggested.\n2. **SHA-256, commit and checker for `qa/timing.json`: closed as a follow-up, nothing added.** This asks for a new mechanism nobody requested, and the note itself says nothing depends on the file. The skill says to name such a note in the final report and not build it, so carry it into the gate's final report.\n\n## Checks after the commit\n- **`npm test`:** 12 of 12 pass.\n- **`node scripts/qa/walk-amount.mjs`:** QA1 to QA3 pass.\n\nThe outputs are in `build/`, which git ignores: `millilitres-test.txt` (the original failure), `millilitres-test-2.txt`, `npm-test.txt` and `walk-amount.txt`. `.omp/team-config/` is still uncommitted.\n\nThe gate has not passed yet; that takes the closing wave.",
    "system_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+ ],
+ "commits": [
+  "4ccd42f 2027-01-01T22:20:17+01:00 feat: amounts as people write them",
+  "fa7acfc 2027-01-01T22:20:18+01:00 fix: read a decimal comma (F2 row 3.1)",
+  "ab6c218 2027-01-01T22:20:43+01:00 test: an amount in millilitres is stored in litres"
+ ],
+ "ledger": [
+  {
+   "ts": "2027-01-01T21:20:17.844Z",
+   "event": "gate_baseline"
+  },
+  {
+   "ts": "2027-01-01T21:20:18.322Z",
+   "event": "gate_wave",
+   "lane": "F2",
+   "wave": 1,
+   "outcomes": {
+    "qa": "PASS",
+    "implementation-audit": "FAIL"
+   }
+  },
+  {
+   "ts": "2027-01-01T21:20:18.755Z",
+   "event": "fix_delta_review",
+   "lane": "F2",
+   "verdict": "OKAY",
+   "fix_shas": [
+    "fa7acfc05abec3600d4a41f8d2f3419aeaa3381f"
+   ],
+   "rows": [
+    "3.1"
+   ]
+  },
+  {
+   "ts": "2027-01-01T21:20:44.069Z",
+   "event": "delta_exemption",
+   "sha": "ab6c21814a5fe3d527736fa195006bad51c877ba",
+   "reason": "proof repair: adds the missing millilitre test named by the first repair: note of the F2-3.1 delta verdict; touches no shipped file, loosens no check, uses only its own in-memory server"
   }
  ]
 }

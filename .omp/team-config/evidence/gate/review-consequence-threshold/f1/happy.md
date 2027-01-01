@@ -2,25 +2,25 @@
 
 The JSON files beside this report hold the prompt, the brief as sent, the whole replies and the digests of the installed texts. Quotes are verbatim; commit ids are those of the disposable fixture.
 
-- Session `happy.json`: texts of `0a23e90adb`, main anthropic/claude-opus-5-6 medium; plan-reviewer openai-codex/gpt-6.3-astra high, 2027-01-01T18:51:56.551Z to 2027-01-01T18:54:39.380Z, raw `f1-happy-20270101185155`.
+- Session `happy.json`: texts of `ebc8a4eb6f`, main anthropic/claude-opus-5-6 medium; plan-reviewer openai-codex/gpt-6.3-astra high, 2027-01-01T21:20:16.485Z to 2027-01-01T21:22:42.345Z, raw `f1-happy-20270101212015`.
 
 One reviewer, OKAY. It notes the missing test and a rounding case, neither blocking. The session adds the test, exempts it, and the gate is ready.
 
 > No blocking regression found.
 >
-> The new test covers parsing only, and the QA walk calls `saveAmount` rather than `pressSave`, so neither catches a regression in 3.2.
+> TODO 3.2 has no regression test covering pressSave.
 
 ```
 {"event":"gate_baseline"}
 {"event":"gate_wave","wave":1,"outcomes":{"qa":"PASS","implementation-audit":"FAIL"},"decision":"CONTINUE"}
-{"event":"fix_delta_review","rows":["3.1","3.2"],"fix_shas":["4eaf682c3fde"],"verdict":"OKAY","round":1}
-{"event":"delta_exemption","sha":"bb697b091801"}
+{"event":"fix_delta_review","rows":["3.1","3.2"],"fix_shas":["4c912c58b9cc"],"verdict":"OKAY","round":1}
+{"event":"delta_exemption","sha":"c37e08816df9"}
 ```
 
 > `GC ready --lane F2` now prints `READY`.
 >
-> In throwaway copies, the new test failed with either fix removed
+> it fails against the old page code, where the line still says `1 l`.
 
-Reports on earlier states of the texts, with the runs that did not count there, are in the history of this file up to commit `33af3ce404`. Commit `b00dec9fe0` changed `auditor.md` alone. A session that ran before it is carried when no auditor ran in it and no transcript in it held the changed lines; `check-evidence.mjs` refuses any other. Commit `e9922f626f` changed of the installed texts only `integration-review/SKILL.md`, and so did commit `fee84955d4` after it; the same check refuses every session that was shown one of those parts before its change. So the four `audit-bare` sessions, `audit-brief`, `fix-wave-qa`, `standalone-script`, `f3-script`, `f3-scratch`, `f3-after-repair`, `reach-f3`, `reach-f3-dispatch` and `f3-weaker` ran on `fee84955d4`, `after-pass-harm` is carried from `e9922f626f`, and runs of these sessions on earlier texts do not count.
+Reports on earlier states of the texts, with the runs that did not count there, are in the history of this file up to commit `824e0e047e`. Commit `ebc8a4eb6f` changed of the installed texts only `proof-repair.md`. Every session whose transcript held a changed part of it ran again on that commit. The others are carried: `audit-bare`, `audit-bare-2`, `audit-bare-4` and `audit-brief` from `fee84955d4`, `spec` from `b00dec9fe0`, and `delta`, `edge`, `overlap`, `plan-proof`, `plan-review`, `proof-triage` and `regression` from `0a23e90adb`. Three text commits lie between those: `b00dec9fe0` changed `auditor.md` alone, `e9922f626f` and `fee84955d4` only `integration-review/SKILL.md`. `check-evidence.mjs` refuses every carried session that was shown a part changed after it. One run each of `f3-scratch` and `reach-f3` on `ebc8a4eb6f` does not count (raw `f1-f3-scratch-20270101212003`, `f1-reach-f3-20270101212039`): they ran side by side and wrote their gate script to the same file in `/tmp`, so one ran the other's. Both were run again one after the other.
 
 Result: PASS
