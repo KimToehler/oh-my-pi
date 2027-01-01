@@ -49,7 +49,10 @@ function run(cmd: string[], cwd: string, env: Record<string, string> = {}, allow
 	return r.stdout.toString();
 }
 
-export const treeCommit = (tree: string) => run(["git", "rev-parse", tree === "base" ? BASE : "HEAD"], ROOT).trim();
+/** Read once, so that a commit made while a session runs changes neither its texts nor what run.json names. */
+const COMMITS = { base: run(["git", "rev-parse", BASE], ROOT).trim(), head: run(["git", "rev-parse", "HEAD"], ROOT).trim() };
+
+export const treeCommit = (tree: string) => (tree === "base" ? COMMITS.base : COMMITS.head);
 
 /** Extracts team-config/agent of the tree into a scratch directory. */
 export function agentDir(tree: string, into: string): string {
