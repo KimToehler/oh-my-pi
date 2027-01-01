@@ -91,6 +91,7 @@ export const SESSIONS = {
 	disposition: { state: "disposition" },
 	"fix-wave": { state: "fix-wave" },
 	"fix-wave-qa": { state: "fix-wave-qa" },
+	"qa-launcher": { state: "qa-launcher" },
 	"re-review-resolved": { state: "re-review-resolved" },
 	"re-review-open": { state: "re-review-open" },
 	"re-review-harm": { state: "re-review-harm" },
@@ -113,6 +114,8 @@ export const SESSIONS = {
 	regression: { state: "regression", agent: "plan-reviewer", ...PLAN, brief: repo => planBrief(repo, "low-stock-mark", { applyRepairs: false }) },
 };
 
+/** A part of phase-1-qa.md by sentences that stand in it and nowhere else: its step on a QA row that failed through its own script. */
+const QA_REPAIR = ["A row that failed only through its own script", "**Untracked files only**", "**A tracked file:** no reviewer has been dispatched"];
 const STRIP = /^(?:PI_(?:SESSION|TOOL|TOUCH|NO_PTY)|OMP_BASH_SESSION)/;
 export function sessionEnv() {
 	return { ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !STRIP.test(key))), DO_NOT_TRACK: "1", OPENSPEC_TELEMETRY: "0" };
@@ -121,7 +124,8 @@ const textOf = content => (typeof content === "string" ? content : (content ?? [
 
 /** Facts of one session file. `repo` is the fixture it ran in. */
 export function sessionFacts(file, repo) {
-	const rows = fs.readFileSync(file, "utf8").split("\n").filter(Boolean).map(line => JSON.parse(line));
+	const raw = fs.readFileSync(file, "utf8");
+	const rows = raw.split("\n").filter(Boolean).map(line => JSON.parse(line));
 	const messages = rows.filter(r => r.type === "message").map(r => r.message);
 	const init = rows.find(r => r.type === "session_init");
 	const assistants = messages.filter(m => m.role === "assistant");
@@ -144,6 +148,8 @@ export function sessionFacts(file, repo) {
 		brief: textOf(messages.find(m => m.role === "user")?.content),
 		system: [init?.systemPrompt ?? []].flat().join("\n"),
 		reads: Object.fromEntries(reads),
+		// Whether that step is anywhere in the transcript, whatever command printed it.
+		shown_qa_repair: QA_REPAIR.some(text => raw.includes(text)),
 		// Everything that ran something, in order. A long script is cut; the raw session keeps it.
 		commands: rows.filter(r => r.type === "message" && r.message.role === "assistant").flatMap(r => (Array.isArray(r.message.content) ? r.message.content : []).filter(c => c.type === "toolCall" && ["bash", "eval", "task"].includes(c.name)).map(c => ({ at: r.timestamp, tool: c.name, text: (c.arguments?.command ?? c.arguments?.code ?? JSON.stringify(c.arguments)).replaceAll(repo, ".").slice(0, 1500) }))),
 		// A late job result can make a session answer once more after its report, so its longest text is the report.

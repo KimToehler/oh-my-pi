@@ -67,7 +67,7 @@ After implementation a missing test, a test that cannot fail, or a defect in a Q
 
 ### Requirement: A proof repair needs no review round
 
-A commit that only adds or strengthens tests, or repairs QA scripts, fixtures or evidence, SHALL be exempt from delta review once the check ran green on it with kept output. It SHALL remove or loosen no check, touch no shipped file and meet the reach rule; a commit that misses one of these, or leaves it open, SHALL be reviewed. An added test that fails SHALL count as a code finding. A QA row that failed only through its own script SHALL be repaired and rerun before the wave is recorded; a tracked repair needs a new snapshot.
+A commit that only adds or strengthens tests, or repairs QA scripts, fixtures or evidence, SHALL be exempt from delta review once the check ran green on it with kept output. It SHALL remove or loosen no check, touch no shipped file and meet the reach rule; a commit that misses one of these, or leaves it open, SHALL be reviewed. An added test that fails SHALL count as a code finding. A QA row that failed only through its own script SHALL be repaired and rerun before the wave is recorded, together with every row the repair can change, also one that passed; a tracked repair needs a new snapshot.
 
 #### Scenario: Test added after an OKAY
 
@@ -83,6 +83,11 @@ A commit that only adds or strengthens tests, or repairs QA scripts, fixtures or
 
 - **WHEN** a QA row fails because its script waits for a selector that was renamed, and the app behaves as required
 - **THEN** the tracked script is repaired in an exempted commit, the unrecorded snapshot is replaced by one on that commit, the row runs again there, and the wave is recorded with the new result
+
+#### Scenario: Shared launcher outside git
+
+- **WHEN** two QA rows use the same untracked launcher, the first passes, the second fails because the launcher starts an old build, and the launcher is repaired
+- **THEN** both rows run again on the same snapshot, and the wave is recorded with the new result of both
 
 #### Scenario: Negative control
 
