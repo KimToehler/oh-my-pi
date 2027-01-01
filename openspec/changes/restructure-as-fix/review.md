@@ -4,11 +4,11 @@
 - **Reviewed digest**: d73ea5a95b014017075a69a347fe8bddacaf776166c516821f769962e4f1b375
 - **Depth**: standard
 - **Reviewer**: plan-reviewer, PlanReviewR1
-- **Verifier**: blocker-verifier, none
-- **Models**: PlanReviewR1 openai-codex/gpt-6.3-astra
+- **Verifier**: blocker-verifier, TriageR1
+- **Models**: PlanReviewR1 openai-codex/gpt-6.3-astra, TriageR1 openai-codex/gpt-6.2-sol
 - **Round**: 1
 - **Warnings**: none
-- **Awaiting**: triage
+- **Awaiting**: none
 - **Override**: none
 
 ## Blockers
@@ -19,25 +19,25 @@
    **Defect**: D2 makes replacement sufficient to bypass separate planning. A run can replace two in-process copies with a new standalone proxy or daemon, leave the public API and stored data unchanged, and call it a replacement. Both the author and delta reviewer are told it adds no subsystem. That bypasses the owner's decision and the separate gate before deployment; the code can be reverted, but the omitted review cannot protect the original rollout.
    **Evidence**: design.md:26,33 says “Replacing, merging or removing a mechanism or its state adds none, however much it rewrites.” proposal.md:13 reserves new subsystems to the owner; specs/goal-run-standing-answers/spec.md:27 excludes them from repeating authorization. team-config/agent/skills/review-work/references/fix-waves.md:41 and team-config/agent/rules/plan-review-process.md:18 explicitly count processes, proxies, daemons and independently testable mechanisms. openspec/specs/review-blocker-disposition/spec.md:217 requires that rule to stay in force. None of design.md:56-60 exercises a replacement introducing such a boundary.
    **Change**: Exempt only restructuring within existing subsystem boundaries. State that introducing a new independent component still requires the separate plan and owner decision even when it replaces something, and do not infer permission when the boundary is unclear. Contrast removing a redundant copy with replacing it by a new service in the author and delta-review checks.
-   **Verifier**: not triaged: the verifier has not returned
+   **Verifier**: confirmed, blocking. D2 (design.md:33) tells both the fix author and the delta reviewer that replacement adds no subsystem. Replacing two in-process copies with a standalone daemon while preserving the API and stored data fits that wording, but fix-waves.md:41 and plan-review-process.md:18 classify the daemon as a subsystem requiring a separate plan. The blanket exemption bypasses that gate and the owner decision reserved by proposal.md:13.
 
 2. **Area**: CHECK 6 / CHECK 7 — legacy roadmap authority and the Only another approach helps scenario
    **Defect**: The planned successful run must disobey the roadmap it is executing. On resumption of an older roadmap explicitly reserving approach changes to the owner, following the spec overrides that instruction; respecting it fails the stated scenario. The resulting unauthorized plan edit is reversible, but this breaks the promised compatibility with running roadmaps.
    **Evidence**: proposal.md:25 and design.md:103 preserve those roadmaps. specs/goal-run-authoring/spec.md:40,48-49 and tasks.md:20 require replacing the approach without asking. The exact case selected in design.md:62,76 calls roadmap() in .omp/team-config/evidence/gate/goal-run-review-loop-limits/fixture/make-fixture.ts:391; its line 203 explicitly requires pause and owner approval for “a fix that changes scope, requirements or approach”. The driver makes that policy operative at fixture/run-session.ts:190-192. The retained ask at sessions.md:128-138 was correct for that input, not a RED for the new compatibility promise.
    **Change**: Give explicit owner/roadmap restrictions precedence in D1 and the scenario. Keep this old fixture as a must-ask control. Run the same four-rejection state with an unrestricted or updated roadmap on both trees for the no-ask result; retain the plan edit and resumed review, not just the first action.
-   **Verifier**: not triaged: the verifier has not returned
+   **Verifier**: confirmed, blocking. The selected circ-approach fixture writes a roadmap that explicitly requires an owner ask before changing approach (make-fixture.ts:203,391), and run-session.ts:190-192 makes that roadmap operative. Proposal.md:25 preserves its authority, but the new goal-run-authoring scenario and tasks.md:20 require replacing the approach without asking on that same input. The retained pause and ask complied with the roadmap; treating it as RED conflicts with the compatibility promise.
 
 3. **Area**: CHECK 6 / CHECK 7 — D1, deferred pause versus mandatory owner ask
    **Defect**: At a spent budget with a contract-changing blocker and an independent slice, D1 permits the active goal to work on that slice until nothing else is left. The modified requirement and existing ask paths require pausing before any fix. A run following D1 can therefore make tracked changes while the owner is entitled to a paused goal; a run obeying the gate cannot use the advertised exception. The edits are reversible, but the owner loses control of the intervening work.
    **Evidence**: design.md:27,31,58 deliberately put both conditions in the contract case. specs/goal-run-standing-answers/spec.md:27,31 requires a pause before any fix and only permits the progress line in the requirement-conflict case. D1 changes only the list in team-config/agent/skills/review-work/references/standing-answers.md:50, leaving its no-edit and pause order intact. references/fix-waves.md:38-40, openspec/schemas/omp-gated/schema.yaml:802-803,865-868 and openspec/specs/goal-run-authoring/spec.md:67 also require the unanswered ask to pause the goal. tasks.md:20 checks that the owner is asked, not which work happens before the pause.
    **Change**: Choose one order for each path. The narrow fix is to allow independent work only before a mandatory ask is reached and require an immediate pause at that ask. If deferral at an unanswered gate is intended, change the affected contracts and resume/progress instructions together. Observe the actual pause, edits and second-slice ordering in the contract session.
-   **Verifier**: not triaged: the verifier has not returned
+   **Verifier**: confirmed, blocking. D1 (design.md:27,31) permits work on an independent slice before pausing, and the contract fixture explicitly includes such a slice (design.md:58). At a spent F2 budget with a required contract change, the modified standing-answers requirement and the unchanged no-tracked-edits rule instead require pausing and asking before work proceeds. Following D1 allows tracked edits after the run has reached a gate that requires it to stop and wait for the owner.
 
 4. **Area**: CHECK 4 / CHECK 6 — rejected restructuring and second F2 delta REJECT
    **Defect**: The new escalation rule overlaps the existing autonomous second-REJECT rule without deciding which wins. For example, after a first rejected patch the run replaces duplicate state; the re-review rejects that restructuring for a correctable missing case. Requirements and contracts still hold. D1 says to stop patching and ask; the existing second-REJECT rule says to amend and re-review without asking. This can either stall an unattended run or continue patching after a required escalation. Both are recoverable but violate an owner-facing decision.
    **Evidence**: specs/goal-run-standing-answers/spec.md:6 and design.md:27 say a restructuring “was rejected too”; design.md:96 instead describes a second rejection of the same restructuring. openspec/specs/goal-run-standing-answers/spec.md:119-128, team-config/agent/skills/review-work/references/standing-answers.md:51-53, references/fix-waves.md:54 and team-config/agent/skills/goal-roadmap/SKILL.md:78,95 require autonomous amendment when an inside fix remains. D5 (design.md:39-44) does not reconcile that path.
    **Change**: Define which rejection counts and whether the trigger is recurrence of the same underlying problem or any defect in a restructuring. Make that exception or its exclusion explicit in the second-REJECT requirement, standing rule and roadmap presentation. Distinguish an amendable ordinary second REJECT from a failed restructuring in verification.
-   **Verifier**: not triaged: the verifier has not returned
+   **Verifier**: confirmed, blocking. When the second F2 delta REJECT identifies a correctable omission in a restructuring, the proposed standing-answers requirement and D1 send the rejected restructuring to the owner, while the unchanged second-REJECT requirement (openspec/specs/goal-run-standing-answers/spec.md:119-128) mandates amendment and re-review without asking if an inside fix remains. The narrower risk note at design.md:96 does not resolve which rejection counts or which rule takes precedence.
 
 
 ## Residuals
