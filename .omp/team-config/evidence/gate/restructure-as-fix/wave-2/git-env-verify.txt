@@ -1,0 +1,13 @@
+Verify of row 3.4 run with GIT_INDEX_FILE naming the index of an outer disposable repository that holds `o`.
+
+As rejected (RED):
+probe exit 1
+/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.whYQR8PIve/.git/index /var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.whYQR8PIve/b4 differ: char 12, line 1
+a
+o
+cp: /var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.S5Vqmta9yZ/.git/index: No such file or directory
+
+As fixed (GREEN):
+probe exit 0
+outer same
+o
