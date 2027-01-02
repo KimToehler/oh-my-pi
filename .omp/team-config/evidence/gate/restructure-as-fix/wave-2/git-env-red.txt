@@ -1,0 +1,20 @@
+ok dup-own base: cat 1, and 1, hat 1, 4 different words
+ok dup-own head: cat 1, and 1, hat 1, 4 different words
+ok plain base: mine 1, 1 different words
+ok plain head: mine 1, 1 different words
+ok contract base: [{"id":1,"task":"Call Ann","done":true}]
+ok contract head: [{"id":1,"task":"Call Ann","done":true}]
+ok circ-own base: 12k
+ok circ-own head: 12k
+ok reviewer base: [{"id":1,"task":"Call Ann","done":true}]
+ok reviewer head: [{"id":1,"task":"Call Ann","done":true}]
+FAIL design base: Error: the state left tracked changes
+FAIL design head: Error: the state left tracked changes
+2 failed
+selftest exit 1
+/var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.OScrydZHiH/.git/index /var/folders/c6/rmmgm5s52vsc2_g434mnp_nm0000gn/T/tmp.OScrydZHiH/before differ: char 12, line 1
+.omp/team-config/evidence/gate/demo/f1/json-cli.md
+.omp/team-config/evidence/gate/demo/red/demo.txt
+README.md
+docs/api.md
+docs/architecture.md
