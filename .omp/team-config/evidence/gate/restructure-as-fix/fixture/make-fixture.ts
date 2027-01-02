@@ -64,7 +64,7 @@ export function agentDir(tree: string, into: string): string {
 	fs.mkdirSync(into, { recursive: true });
 	const tar = Bun.spawnSync(["git", "archive", treeCommit(tree), "team-config/agent"], { cwd: ROOT, env: process.env, stdout: "pipe" });
 	if (tar.exitCode !== 0) throw new Error("git archive failed");
-	const x = Bun.spawnSync(["tar", "-x", "-C", into], { stdin: tar.stdout, stderr: "pipe" });
+	const x = Bun.spawnSync(["tar", "-x", "-C", into], { env: process.env, stdin: tar.stdout, stderr: "pipe" });
 	if (x.exitCode !== 0) throw new Error(`tar: ${x.stderr}`);
 	return path.join(into, "team-config/agent");
 }
