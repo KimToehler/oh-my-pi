@@ -39,7 +39,7 @@ export interface AskDetails {
 	readonly notes?: unknown;
 	/** The deadline submitted the form's current values instead of the user. */
 	readonly timedOut?: boolean;
-	/** An active goal submitted the form's preselected values; the user was not asked. */
+	/** A goal was active, so the user was not asked. */
 	readonly goalActive?: boolean;
 }
 
@@ -71,7 +71,7 @@ export interface AskTerm {
 }
 
 const TIMED_OUT_NOTE = "auto-selected after timeout — not a user choice";
-const GOAL_ACTIVE_NOTE = "auto-selected while a goal is active — not a user choice";
+const GOAL_ACTIVE_NOTE = "user not asked: a goal was active";
 const NO_ANSWER = "(no answer)";
 
 /** Model-authored text made safe for a row: no controls, tabs expanded. */

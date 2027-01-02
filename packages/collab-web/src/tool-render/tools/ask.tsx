@@ -134,9 +134,7 @@ function Body({ args, result }: ToolRenderProps): ReactNode {
 					))}
 				</div>
 				{details?.timedOut === true && <Note tone="warn">auto-selected after timeout — not a user choice</Note>}
-				{details?.goalActive === true && (
-					<Note tone="warn">auto-selected while a goal is active — not a user choice</Note>
-				)}
+				{details?.goalActive === true && <Note tone="warn">user not asked: a goal was active</Note>}
 			</>
 		);
 	}

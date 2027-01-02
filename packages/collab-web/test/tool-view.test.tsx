@@ -210,7 +210,7 @@ it("shows timed-out ask answers, matching option notes and an explicit empty ans
 	expect(html).toContain("(no answer)");
 	expect(html).toContain("auto-selected after timeout");
 	expect(render("ask", { result: result({ answers, goalActive: true }) })).toContain(
-		"auto-selected while a goal is active",
+		"user not asked: a goal was active",
 	);
 	expect(html).toContain("✎ Postgres, managed: Team standard");
 	expect(html.indexOf("Team standard")).toBeGreaterThan(html.lastIndexOf("Storage backend"));

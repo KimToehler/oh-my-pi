@@ -8,6 +8,6 @@ export interface AskToolDetails {
 	notes?: OptionNote[];
 	/** The deadline submitted the form's current values instead of the user. */
 	timedOut?: boolean;
-	/** An active goal submitted the form's preselected values; the user was not asked. */
+	/** A goal was active, so the user was not asked. Older sessions can hold the preselected values as answers. */
 	goalActive?: boolean;
 }

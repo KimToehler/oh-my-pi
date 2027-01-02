@@ -185,7 +185,7 @@ describe("AskTool form dialog", () => {
 		expect(timeouts).toEqual([undefined, 30_000, undefined]);
 	});
 
-	it("submits the preselected values without asking while a goal is active, and asks again once it is not", async () => {
+	it("returns no answer and no preselected value while a goal is active, and asks again once it is not", async () => {
 		const formDialog = vi.fn(async () => ({ data: { store: "redis" } }));
 		const withGoal = (status: GoalStatus, enabled: boolean): Partial<ToolSession> => ({
 			getGoalModeState: () => ({
@@ -205,18 +205,16 @@ describe("AskTool form dialog", () => {
 
 		const auto = await ask({ formDialog }, DB_FORM, withGoal("active", true));
 		expect(formDialog).not.toHaveBeenCalled();
-		expect(text(auto)).toContain(JSON.stringify({ store: "sqlite", ttl: 30 }, null, 2));
-		expect(text(auto)).not.toContain("User answers");
-		expect(auto.details?.goalActive).toBe(true);
-
-		// Nothing recommended: no made-up answer, and no wait.
-		const bare = await ask(
-			{ formDialog },
-			'<form><label><input type="radio" name="db" value="a" required> A</label><label><input type="radio" name="db" value="b"> B</label></form>',
-			withGoal("active", true),
-		);
-		expect(formDialog).not.toHaveBeenCalled();
-		expect(text(bare)).toContain("{}");
+		// The model would read its own recommendation back as the user's consent.
+		expect(text(auto)).not.toContain("sqlite");
+		expect(text(auto)).toContain("`pause`");
+		expect(auto.details).toEqual({
+			answers: [
+				{ name: "store", question: "Session store", answer: "" },
+				{ name: "ttl", question: "Lifetime (days)", answer: "" },
+			],
+			goalActive: true,
+		});
 
 		await ask({ formDialog }, DB_FORM, withGoal("paused", false));
 		await ask({ formDialog }, DB_FORM, withGoal("budget-limited", true));
