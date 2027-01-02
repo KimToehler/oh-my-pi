@@ -256,10 +256,10 @@ describe("AgentSession prompt admission racing abort", () => {
 		expect(handled()).toBe(2);
 	});
 
-	// deferAgentInitiatedTurns marks the session ACP-owned: no continuation may run without a client-owned prompt.
+	// allowAgentInitiatedTurns returning false marks the session ACP-owned: no continuation may run without a client-owned prompt.
 	// The park-until-live contract is client-independent: without a bridge the steer is refused the same way.
 	it.each([
-		["under an ACP client", { capabilities: {}, deferAgentInitiatedTurns: true }],
+		["under an ACP client", { capabilities: {}, allowAgentInitiatedTurns: () => false }],
 		["without a client", undefined],
 	] as const)("refuses a steer whose owning prompt fails in setup, %s", async (_name, bridge) => {
 		const { session, modelRegistry, handled } = create([{ content: ["one"] }, { content: ["two"] }]);

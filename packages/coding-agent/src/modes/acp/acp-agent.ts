@@ -4323,6 +4323,8 @@ export class AcpAgent implements Agent {
 			{
 				getModel: () => record.session.model,
 				isIdle: () => !record.session.isStreaming,
+				canStartTurn: options =>
+					!record.goal.continuationPending && !record.inputs.holdsWork && record.session.canStartTurn(options),
 				abort: () => {
 					void record.session.abort({ reason: USER_INTERRUPT_LABEL });
 				},

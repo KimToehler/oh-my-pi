@@ -4,6 +4,7 @@
 
 ### Breaking Changes
 
+- `ShellConfig.prefix` is now a `ShellPrefix` that says how the wrapper takes the command; build the command line with `applyShellPrefix()` ([#25343](https://github.com/can1357/oh-my-pi/issues/25343)).
 - ACP: the `AgentSideConnection` factory now returns `AgentSurfaces` instead of an `Agent`; wrap an existing agent as `{ v1: agent, maxVersion: () => 1 }` to keep protocol v1 only, or add a `v2` handler with `maxVersion: () => 2` to negotiate v2
 
 ### Added
@@ -12,6 +13,7 @@
 
 ### Fixed
 
+- Parsing HTML with a nested `<constructor>` tag no longer throws or closes the surrounding paragraph ([#24297](https://github.com/can1357/oh-my-pi/pull/24297) by [@jorgoose](https://github.com/jorgoose)).
 - ACP connections now accept JSON-RPC batch messages and answer malformed lines with a parse error instead of dropping the connection
 
 ## [19.9.1] - 2026-12-30
