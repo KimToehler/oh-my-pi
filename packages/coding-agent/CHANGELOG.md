@@ -32,6 +32,7 @@
 
 ### Changed
 
+- The built-in `plan-reviewer` agent now also names the restructuring that would rule out a kind of defect, as advice next to a blocker
 - The built-in `plan-reviewer` agent now notes passing display errors, and in fix deltas gaps in proof, instead of rejecting for them; lost or wrong data, a blocked step and a missing test of a security guard still block
 - `/tan` and `/plan-review` are now built-in commands in RPC mode and take precedence over your own commands with those names; ACP and RPC hosts that cannot run them use your own command, or answer that they are not available instead of sending them to the model ([#25247](https://github.com/can1357/oh-my-pi/pull/25247) by [@pasquale95](https://github.com/pasquale95))
 - `/btw` and mid-turn asides now show the model's thinking in the usual thinking color, following your thinking display settings. It is not kept in the saved `/btw` history.

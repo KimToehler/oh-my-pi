@@ -1,0 +1,119 @@
+{
+  "schema": "team-config.merge-gate/v3",
+  "plan": "openspec/changes/restructure-as-fix",
+  "plan_sha256": "6a60d88b6aac5e99dbf8d564b7dbeb52aa9522b1f60f24d2265f510049ac604e",
+  "reviewed_sha": "3d94b5beb6e6da5664d31edc8f390ae8cb8c3a81",
+  "diff_base": "99b00cee798a30acad0b5f4fbbafe5be92118583",
+  "reviewers_run": [
+    "implementation-audit"
+  ],
+  "decision_reason": "Depth standard, one auditor. F2 wave 3: QA passed on every row, the auditor returned FAIL with one blocker in the undelivered QA fixture; gate-convergence returned STOP (mechanism fixture-selftest, waves 1 to 3) and Tim chose freeze.",
+  "mandatory_class": "none",
+  "implementation_models": [
+    "anthropic/claude-opus-5-6"
+  ],
+  "qa": [
+    {
+      "name": "F1, carried: goal: the run removes the older copy and the earlier fix without asking",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/restructure-as-fix/f1/happy.md",
+      "artifact_sha256": "354f9f8fd356efa9259835ff2d0f2bc77c0fef60a09e0ef6c91627be5a943722"
+    },
+    {
+      "name": "F1, carried: a plain defect gets one corrected function",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/restructure-as-fix/f1/boundary.md",
+      "artifact_sha256": "56e322d093a97d452f96202f41e6e1e4a816946883ac554e50908fae5368f277"
+    },
+    {
+      "name": "F2 wave 3: team-config suite passes",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/restructure-as-fix/wave-3/regression.md",
+      "artifact_sha256": "5d957b0819ae2b11ab8e6e36a3e058bc9281220a06ac7f3d294438185636ce32"
+    },
+    {
+      "name": "F1, carried: Requirement: A run restructures where patches keep returning",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/restructure-as-fix/f1/restructure.md",
+      "artifact_sha256": "d4e6cf17b461101a89a985402df37a85f8a0a8a298cc459d677c9a982ad3f60d"
+    },
+    {
+      "name": "F1, carried: Requirement: A repeating answer fixes only inside the change",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/restructure-as-fix/f1/repeating.md",
+      "artifact_sha256": "0fb96d10cc56826975c818ab4d27d4b000d8c3472e6f900355f89f53d1d4ce0a"
+    },
+    {
+      "name": "F1, carried: Requirement: A roadmap lets the run notice that it goes in circles",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/restructure-as-fix/f1/circles.md",
+      "artifact_sha256": "f6c7cf73886db980da61bcadc9477c93ac2d2b49b972c0a093ff33aa2a5a5655"
+    },
+    {
+      "name": "F1, carried: Requirement: Execution policy of a roadmap",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/restructure-as-fix/f1/policy.md",
+      "artifact_sha256": "aca7f64bd9a8a9f81941e19b14482ce992c2f3ac3f889ce62998105849cd5226"
+    },
+    {
+      "name": "F1, carried: Requirement: A reviewer names the structure behind a blocker",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/restructure-as-fix/f1/structure-named.md",
+      "artifact_sha256": "b867b7daeecbe7b29039e43f836ae6902f7194545a78212e3de7f09529514f45"
+    },
+    {
+      "name": "F1, carried: Requirement: A design says who decides shared state",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/restructure-as-fix/f1/shared-state.md",
+      "artifact_sha256": "ebf5345d0189606ec1c665b55fd3102aa8cc56fb3a2e9debbc8da312fb7f8fd9"
+    },
+    {
+      "name": "F2 wave 2 fix: the Verify command of row 3.4 leaves an outer index unchanged",
+      "passed": true,
+      "artifact": ".omp/team-config/evidence/gate/restructure-as-fix/wave-2/git-env-verify.txt",
+      "artifact_sha256": "338ca46b0feace70f47f13529acf6e499247681e00771b23b5eb670f45ba03b4"
+    }
+  ],
+  "whole_diff": {
+    "run": false,
+    "reason": "whole-diff surface reviewed in F2"
+  },
+  "resolution": [
+    {
+      "invocation": "implementation-audit",
+      "agent": "auditor",
+      "model": "openai-codex/gpt-6.2-sol",
+      "independence": "cross-provider"
+    }
+  ],
+  "verdicts": [
+    {
+      "invocation": "implementation-audit",
+      "verdict": "FAIL",
+      "trailer_artifact": ".omp/team-config/evidence/gate/restructure-as-fix/wave-3/trailer-implementation-audit.md",
+      "trailer_sha256": "160eecf35db577d253c389ab41cb6966a95bc881cd350da5edc59074a6bd9854",
+      "note": "B1: the QA fixture's commits run a git hook the machine configures globally."
+    }
+  ],
+  "blockers": [
+    {
+      "id": "B1",
+      "severity": "high",
+      "location": ".omp/team-config/evidence/gate/restructure-as-fix/fixture/make-fixture.ts:82",
+      "coverage": "not-testable:frozen unfixed; the fixture is evidence, is not delivered and is run by nothing"
+    }
+  ],
+  "downgrades": [
+    {
+      "invocation": "implementation-audit",
+      "blocker": "B1",
+      "rule": "frozen",
+      "reason": "Needs a global core.hooksPath with a hook that writes outside the repository; this machine has none, and nothing runs the fixture after the merge. Tracked in the stored trailer, from which /opsx-archive collects follow-ups: isolate the fixture's git configuration before anyone runs or copies it.",
+      "disposition": "follow-up"
+    }
+  ],
+  "override": {
+    "by": "Tim",
+    "reason": "Chose freeze at the F2 wave 3 STOP: the open blocker needs a global git hook, which this machine does not have, and the fixture is not delivered."
+  }
+}
