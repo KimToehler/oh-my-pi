@@ -18,7 +18,7 @@ if (!session || !["base", "head"].includes(tree)) {
 }
 const GRA = path.join(ROOT, ".omp/team-config/evidence/gate/goal-run-repeating-answers/fixture");
 const CEILING_MS = 50 * 60_000;
-const rawBase = Bun.spawnSync(["node", path.join(ROOT, "team-config/agent/skills/review-work/scripts/evidence-policy.mjs"), "raw-dir", "--repo", ROOT, "--slug", "restructure-as-fix"]).stdout.toString().trim();
+const rawBase = Bun.spawnSync(["node", path.join(ROOT, "team-config/agent/skills/review-work/scripts/evidence-policy.mjs"), "raw-dir", "--repo", ROOT, "--slug", "restructure-as-fix"], { env: process.env }).stdout.toString().trim();
 if (!path.isAbsolute(rawBase)) throw new Error("no raw directory");
 const raw = path.join(rawBase, `${tree}-${name}-${new Date().toISOString().replace(/\D/g, "").slice(0, 14)}`);
 fs.mkdirSync(rawBase, { recursive: true, mode: 0o700 });

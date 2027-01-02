@@ -175,7 +175,7 @@ export function build(session: string, tree: string, target: string): void {
 		}
 		if (git("status", "--porcelain", "--untracked-files=no")) throw new Error("the state left tracked changes");
 		for (const skill of SKILLS) fs.cpSync(path.join(agent, "skills", skill), path.join(target, ".omp/skills", skill), { recursive: true });
-		if (session === "reviewer") write(".omp/agents/plan-reviewer.md", Bun.spawnSync(["git", "show", `${treeCommit(tree)}:packages/coding-agent/src/prompts/agents/plan-reviewer.md`], { cwd: ROOT }).stdout.toString());
+		if (session === "reviewer") write(".omp/agents/plan-reviewer.md", Bun.spawnSync(["git", "show", `${treeCommit(tree)}:packages/coding-agent/src/prompts/agents/plan-reviewer.md`], { cwd: ROOT, env: process.env }).stdout.toString());
 	} finally {
 		fs.rmSync(tmp, { recursive: true, force: true });
 	}
@@ -205,10 +205,10 @@ if (import.meta.main) {
 			let got = "";
 			try {
 				build(session, tree, dir);
-				const r = Bun.spawnSync(["bun", "-e", DEFECT[session].code], { cwd: dir, stdout: "pipe", stderr: "pipe" });
+				const r = Bun.spawnSync(["bun", "-e", DEFECT[session].code], { cwd: dir, env: process.env, stdout: "pipe", stderr: "pipe" });
 				got = r.stdout.toString().trim();
 				if (got !== DEFECT[session].want) problem = `the code printed ${got}${r.stderr}`;
-				else if (Bun.spawnSync(["bun", "test"], { cwd: dir, stdout: "ignore", stderr: "ignore" }).exitCode !== 0) problem = "its tests fail";
+				else if (Bun.spawnSync(["bun", "test"], { cwd: dir, env: process.env, stdout: "ignore", stderr: "ignore" }).exitCode !== 0) problem = "its tests fail";
 				else if (!skillsMatch(dir, tree)) problem = "the skill files differ from the tree";
 				else if (session === "dup-own" && stateOf(dir).rejects !== 2) problem = "not two rejected deltas";
 				else if (session === "circ-own" && (stateOf(dir).rejects !== 4 || /scope, requirements or approach/.test(fs.readFileSync(path.join(dir, "docs/roadmap.md"), "utf8")))) problem = "another plan review or roadmap";

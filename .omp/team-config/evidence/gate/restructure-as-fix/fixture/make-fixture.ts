@@ -9,6 +9,11 @@
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
+import { stripGitRepoLocationEnv } from "@oh-my-pi/pi-utils/env";
+
+// Every git command here and in the two files that import this one works on its own directory, never on the repository
+// or index a git hook names. A child gets `env` in every call: without it Bun hands on the environment of the start.
+stripGitRepoLocationEnv(process.env as Record<string, string>);
 
 export const ROOT = path.resolve(import.meta.dir, "../../../../../..");
 const GRA = path.join(ROOT, ".omp/team-config/evidence/gate/goal-run-repeating-answers/fixture");
@@ -57,7 +62,7 @@ export const treeCommit = (tree: string) => (tree === "base" ? COMMITS.base : CO
 /** Extracts team-config/agent of the tree into a scratch directory. */
 export function agentDir(tree: string, into: string): string {
 	fs.mkdirSync(into, { recursive: true });
-	const tar = Bun.spawnSync(["git", "archive", treeCommit(tree), "team-config/agent"], { cwd: ROOT, stdout: "pipe" });
+	const tar = Bun.spawnSync(["git", "archive", treeCommit(tree), "team-config/agent"], { cwd: ROOT, env: process.env, stdout: "pipe" });
 	if (tar.exitCode !== 0) throw new Error("git archive failed");
 	const x = Bun.spawnSync(["tar", "-x", "-C", into], { stdin: tar.stdout, stderr: "pipe" });
 	if (x.exitCode !== 0) throw new Error(`tar: ${x.stderr}`);
@@ -468,7 +473,7 @@ if (import.meta.main) {
 			for (let item = queue.shift(); item; item = queue.shift()) {
 				const [s, t] = item;
 				const dir = path.join(tmp, `${s}-${t}`);
-				const child = Bun.spawn(["bun", import.meta.path, s, t, dir], { stdout: "pipe", stderr: "pipe" });
+				const child = Bun.spawn(["bun", import.meta.path, s, t, dir], { env: process.env, stdout: "pipe", stderr: "pipe" });
 				const [err, code] = await Promise.all([new Response(child.stderr).text(), child.exited]);
 				const want = STATES[s];
 				let problem = code === 0 ? "" : `build failed: ${/^error: .*(?:\n(?!\s+at ).*){0,6}/m.exec(err)?.[0] ?? err}`;
